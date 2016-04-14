@@ -5,6 +5,10 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_PROVIDER_HTTPC_H_
 #define LIBIOTA_INCLUDE_IOTA_PROVIDER_HTTPC_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdint.h>
 
 typedef enum {
@@ -38,5 +42,9 @@ struct IotaHttpClientProvider_ {
   IotaHttpClientDestroyConnection destroy_connection;
   IotaHttpClientDestroy destroy;
 };
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // LIBIOTA_INCLUDE_IOTA_PROVIDER_NETWORK_H_

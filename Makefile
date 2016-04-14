@@ -11,5 +11,8 @@ all: $(LIBIOTA_STATIC_LIB)
 clean:
 	rm -rf $(DEPTH)/out
 
-.PHONY: all clean
+test:
+	make -C $(DEPTH)/test
+
+.PHONY: all clean test
 .DEFAULT_GOAL := all

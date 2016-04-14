@@ -5,11 +5,19 @@
 #ifndef LIBIOTA_SRC_DEVICE_H_
 #define LIBIOTA_SRC_DEVICE_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include "iota/device.h"
 #include "src/trait/trait.h"
 
 struct IotaDevice_ {
   IotaProviders providers;
 };
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // LIBIOTA_SRC_DEVICE_H_

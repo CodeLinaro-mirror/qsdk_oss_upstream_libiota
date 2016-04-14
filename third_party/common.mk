@@ -5,6 +5,31 @@
 THIRD_PARTY_OUT_DIR := $(ARCH_OUT_DIR)/third_party
 THIRD_PARTY_SRC_DIR := $(IOTA_ROOT)/third_party
 
+# GTEST
+
+LIBGTEST_OUT_DIR := $(THIRD_PARTY_OUT_DIR)/googletest/googletest
+LIBGTEST_DIR := $(THIRD_PARTY_SRC_DIR)/googletest/googletest
+
+LIBGTEST_INCLUDE_DIR := $(LIBGTEST_DIR)/include
+
+LIBGTEST_SOURCES := $(LIBGTEST_DIR)/src/gtest-all.cc
+LIBGTEST_OBJECTS := $(LIBGTEST_OUT_DIR)/gtest-all.o
+LIBGTEST := $(LIBGTEST_OUT_DIR)/libgtest.a
+
+$(LIBGTEST_OUT_DIR):
+	echo "making " $@
+	@mkdir -p $@
+
+$(LIBGTEST_OUT_DIR)/%.o: $(LIBGTEST_DIR)/src/%.cc | $(LIBGTEST_OUT_DIR)
+	$(CXX) $(CFLAGS) -isystem $(LIBGTEST_INCLUDE_DIR) -I$(LIBGTEST_DIR) -pthread -c -o $@ $<
+
+$(LIBGTEST): $(LIBGTEST_OBJECTS) | $(LIBGTEST_OUT_DIR)
+	$(AR) -rv $@ $^
+
+-include $(LIBGTEST_OBJECTS:.o=.d)
+
+# JSMN
+
 JSMN_OUT_DIR := $(THIRD_PARTY_OUT_DIR)/jsmn
 JSMN_SRC_DIR := $(THIRD_PARTY_SRC_DIR)/jsmn
 
