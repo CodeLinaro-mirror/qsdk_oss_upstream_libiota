@@ -5,6 +5,10 @@
 #ifndef LIBIOTA_SRC_IOTA_ASSERT_H_
 #define LIBIOTA_SRC_IOTA_ASSERT_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <assert.h>
 
 #include "src/log.h"
@@ -20,6 +24,10 @@
     assert((cond_));                        \
   }                                         \
   IOTA_MACRO_END
+#endif
+
+#ifdef __cplusplus
+}
 #endif
 
 #endif  // LIBIOTA_SRC_IOTA_ASSERT_H_

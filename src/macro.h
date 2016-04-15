@@ -2,12 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef LIBUWEAVE_SRC_MACRO_H_
-#define LIBUWEAVE_SRC_MACRO_H_
+#ifndef LIBIOTA_SRC_MACRO_H_
+#define LIBIOTA_SRC_MACRO_H_
 
-#define UW_MACRO_BEGIN do {
-#define UW_MACRO_END \
-  }                  \
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define IOTA_MACRO_BEGIN do {
+#define IOTA_MACRO_END \
+  }                    \
   while (0)
 
-#endif  // LIBUWEAVE_SRC_MACRO_H_
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_SRC_MACRO_H_
