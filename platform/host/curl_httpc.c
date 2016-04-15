@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "examples/host/provider/curl_httpc.h"
+#include "platform/host/curl_httpc.h"
 
 #include <stdlib.h>
 #include <curl/curl.h>
