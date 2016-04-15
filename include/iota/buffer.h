@@ -9,8 +9,9 @@
 extern "C" {
 #endif
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 typedef struct {
   uint8_t* bytes;
@@ -19,12 +20,12 @@ typedef struct {
 } IotaBuffer;
 
 /**
- * Return an initialized IotaBuffer struct.
+ * Returns an initialized IotaBuffer struct.
  */
 IotaBuffer iota_buffer(uint8_t* bytes, size_t length, size_t capacity);
 
 /**
- * Initialize the given IotaBuffer struct.
+ * Initializes the given IotaBuffer struct.
  */
 void iota_buffer_init(IotaBuffer* iota_buffer,
                       uint8_t* bytes,
@@ -32,19 +33,19 @@ void iota_buffer_init(IotaBuffer* iota_buffer,
                       size_t capacity);
 
 /**
- * Set buffer length to 0 and overwrite the full capacity with '\0'.
+ * Sets the buffer length to 0 and overwrite the full capacity with '\0'.
  */
 void iota_buffer_reset(IotaBuffer* buffer);
 
 /**
- * Return true if the buffer object has no backing bytes.
+ * Returns true if the buffer object has no backing bytes.
  */
 bool iota_buffer_is_null(const IotaBuffer* buffer);
 
 /**
- * Copy src_bytes to the current buffer position, advance the current position.
+ * Copies src_bytes to the current buffer position, advance the current position.
  *
- * Return `false` if the buffer is not large enough.
+ * Returns `false` if the buffer is not large enough.
  */
 bool iota_buffer_append(IotaBuffer* buffer,
                         const uint8_t* src_bytes,
@@ -59,17 +60,17 @@ void iota_buffer_get_bytes(const IotaBuffer* buffer,
                            size_t* capacity);
 
 /**
- * Return the max capacity of the buffer.
+ * Returns the max capacity of the buffer.
  */
 size_t iota_buffer_get_capacity(const IotaBuffer* buffer);
 
 /**
- * Return the length in use.
+ * Returns the length in use.
  */
 size_t iota_buffer_get_length(const IotaBuffer* buffer);
 
 /**
- * Set the length in use.
+ * Sets the length in use.
  *
  * Use this if you directly modify the length of the backing bytes outside of the
  * iota_buffer interface.
