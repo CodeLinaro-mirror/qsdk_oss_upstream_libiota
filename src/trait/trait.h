@@ -18,9 +18,13 @@ typedef void (*IotaTraitExecute)(IotaTrait* trait, const char* command,
 typedef void (*IotaTraitGetState)(IotaTrait* trait, char* state_buf,
                                   size_t state_buf_size);
 
-struct IotaTrait_ {
+typedef struct IotaTraitVtable {
   IotaTraitExecute execute;
   IotaTraitGetState get_state;
+} IotaTraitVtable;
+
+struct IotaTrait_ {
+  const IotaTraitVtable *vtable;
 };
 
 #ifdef __cplusplus
