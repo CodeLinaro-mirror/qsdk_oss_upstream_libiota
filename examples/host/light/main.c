@@ -4,8 +4,11 @@
 
 #include "examples/host/provider/curl_httpc.h"
 #include "iota/device.h"
+#include "src/log.h"
 
 int main(int argc, const char** argv) {
+  IOTA_LOG_INFO("Starting light example.\n");
+
   IotaDevice* device =
       iota_device_create((IotaProviders){.httpc = curl_iota_httpc_create()});
 

@@ -1,0 +1,57 @@
+// Copyright 2015 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef LIBIOTA_SRC_LOG_H_
+#define LIBIOTA_SRC_LOG_H_
+
+#include <stdarg.h>
+#include "iota/config.h"
+#include "src/macro.h"
+
+#ifdef __GNUC__
+#define IOTA_PRINTFLIKE(n_, m_) __attribute__((format(printf, n_, m_)))
+#else
+#define IOTA_PRINTFLIKE(n_, m_)
+#endif
+
+#define IOTA_LOG(file_, line_, level_, format_, ...)                            \
+  ((level_ <= IOTA_LOG_LEVEL)                                                   \
+       ? iota_log_append_((file_), (line_), (level_), (format_), ##__VA_ARGS__) \
+       : 0)
+
+#define IOTA_LOG_LEVEL_NONE 0
+#define IOTA_LOG_LEVEL_ERROR 1
+#define IOTA_LOG_LEVEL_WARN 2
+#define IOTA_LOG_LEVEL_INFO 3
+#define IOTA_LOG_LEVEL_DEBUG 4
+
+#define IOTA_LOG_ERROR(format_, ...) \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_ERROR, (format_), ##__VA_ARGS__)
+#define IOTA_LOG_WARN(format_, ...) \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (format_), ##__VA_ARGS__)
+#define IOTA_LOG_INFO(format_, ...) \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (format_), ##__VA_ARGS__)
+#define IOTA_LOG_DEBUG(format_, ...) \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__)
+
+/** Logs the origin of a status value and returns the status. */
+// We use the comma operator to discard the log statement value.
+#define IOTA_STATUS_AND_LOG_DEBUG(status_, format_, ...)                       \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__) \
+  , (status_)
+
+#define IOTA_STATUS_AND_LOG_WARN(status_, format_, ...)                       \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (format_), ##__VA_ARGS__) \
+  , (status_)
+
+void iota_log_append_(const char* source_path,
+                    int line,
+                    int level,
+                    const char* format,
+                    ...) IOTA_PRINTFLIKE(4, 5);
+
+/** Log raw format without any prefixes. */
+void iota_log_simple_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);
+
+#endif  // LIBIOTA_SRC_LOG_H_
