@@ -29,7 +29,9 @@ typedef enum {
 } IotaHttpMethod;
 
 typedef IotaHttpClientConnection* (*IotaHttpClientConnect)(
-    IotaHttpClientProvider* network, const char* url, IotaHttpMethod method,
+    IotaHttpClientProvider* network,
+    const char* url,
+    IotaHttpMethod method,
     const char* data);
 
 typedef void (*IotaHttpClientDestroyConnection)(IotaHttpClientProvider* client,

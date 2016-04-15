@@ -13,9 +13,12 @@ extern "C" {
 
 #include <stdlib.h>
 
-typedef void (*IotaTraitExecute)(IotaTrait* trait, const char* command,
-                                 char* reply_buf, size_t reply_buf_size);
-typedef void (*IotaTraitGetState)(IotaTrait* trait, char* state_buf,
+typedef void (*IotaTraitExecute)(IotaTrait* trait,
+                                 const char* command,
+                                 char* reply_buf,
+                                 size_t reply_buf_size);
+typedef void (*IotaTraitGetState)(IotaTrait* trait,
+                                  char* state_buf,
                                   size_t state_buf_size);
 
 typedef struct IotaTraitVtable {
@@ -24,7 +27,7 @@ typedef struct IotaTraitVtable {
 } IotaTraitVtable;
 
 struct IotaTrait_ {
-  const IotaTraitVtable *vtable;
+  const IotaTraitVtable* vtable;
 };
 
 #ifdef __cplusplus

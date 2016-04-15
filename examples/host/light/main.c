@@ -6,8 +6,8 @@
 #include "iota/device.h"
 
 int main(int argc, const char** argv) {
-  IotaDevice* device = iota_device_create(
-      (IotaProviders){.httpc = curl_iota_httpc_create()});
+  IotaDevice* device =
+      iota_device_create((IotaProviders){.httpc = curl_iota_httpc_create()});
 
   iota_device_destroy(device);
 

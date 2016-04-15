@@ -7,12 +7,10 @@
 #include <stdlib.h>
 #include <curl/curl.h>
 
-typedef struct {
-  IotaHttpClientProvider iota_provider;
-} CurlHttpClientProvider;
+typedef struct { IotaHttpClientProvider iota_provider; } CurlHttpClientProvider;
 
 struct IotaHttpClientConnection_ {
-  CURL *curl;
+  CURL* curl;
 };
 
 static void destroy_(IotaHttpClientProvider* iota_network) {
@@ -21,7 +19,9 @@ static void destroy_(IotaHttpClientProvider* iota_network) {
 }
 
 static IotaHttpClientConnection* create_https_connection_(
-    IotaHttpClientProvider* network, const char* url, IotaHttpMethod method,
+    IotaHttpClientProvider* network,
+    const char* url,
+    IotaHttpMethod method,
     const char* data) {
   IotaHttpClientConnection* connection =
       (IotaHttpClientConnection*)malloc(sizeof(IotaHttpClientConnection));

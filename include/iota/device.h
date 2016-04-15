@@ -13,9 +13,7 @@ extern "C" {
 
 typedef struct IotaDevice_ IotaDevice;
 
-typedef struct {
-  IotaHttpClientProvider* httpc;
-} IotaProviders;
+typedef struct { IotaHttpClientProvider* httpc; } IotaProviders;
 
 IotaDevice* iota_device_create(IotaProviders providers);
 void iota_device_destroy(IotaDevice* device);
