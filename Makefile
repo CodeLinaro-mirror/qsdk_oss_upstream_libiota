@@ -5,14 +5,15 @@
 DEPTH := .
 
 include $(DEPTH)/build/common.mk
+include $(DEPTH)/test/common.mk
 
-all: $(LIBIOTA_STATIC_LIB)
+all: $(LIBIOTA_STATIC_LIB) $(TEST_RUNNER_BIN)
 
 clean:
 	rm -rf $(DEPTH)/out
 
-test:
-	make -C $(DEPTH)/test
+test: $(TEST_RUNNER_BIN)
+	$(TEST_RUNNER_BIN)
 
 # Clang-Format changes in the code.
 #  https://llvm.org/svn/llvm-project/cfe/trunk/tools/clang-format/git-clang-format
@@ -21,7 +22,7 @@ clang-format:
 
 clang-format-all:
 	clang-format -style=file -i \
-	  $$(find src examples include test \
+	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
 .PHONY: all clean test

@@ -8,15 +8,20 @@ IOTA_ROOT := $(abspath $(DEPTH))
 OUT_DIR := $(IOTA_ROOT)/out
 ARCH_OUT_DIR := $(OUT_DIR)/$(ARCH)
 
-CFLAGS += -Wall
-CFLAGS += -Werror
-CFLAGS += -Os
-CFLAGS += -fno-builtin
-CFLAGS += -ffunction-sections
-CFLAGS += -fdata-sections
-CFLAGS += -MMD
+COMMON_FLAGS += -Wall
+COMMON_FLAGS += -Werror
+COMMON_FLAGS += -Os
+COMMON_FLAGS += -fno-builtin
+COMMON_FLAGS += -ffunction-sections
+COMMON_FLAGS += -fdata-sections
+COMMON_FLAGS += -MMD
 
+CFLAGS += $(COMMON_FLAGS)
+CFLAGS += -std=c99
 CFLAGS += $(EXTRA_CFLAGS)
+
+CXXFLAGS += $(COMMON_FLAGS)
+CXXFLAGS += $(EXTRA_CFLAGS)
 
 export IOTA_ROOT
 

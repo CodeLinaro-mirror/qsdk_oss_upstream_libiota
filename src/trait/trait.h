@@ -20,15 +20,23 @@ typedef void (*IotaTraitExecute)(IotaTrait* trait,
 typedef void (*IotaTraitGetState)(IotaTrait* trait,
                                   char* state_buf,
                                   size_t state_buf_size);
+typedef void (*IotaTraitDestroy)(IotaTrait* trait);
 
 typedef struct IotaTraitVtable {
   IotaTraitExecute execute;
   IotaTraitGetState get_state;
+  IotaTraitDestroy destroy;
 } IotaTraitVtable;
 
 struct IotaTrait_ {
   const IotaTraitVtable* vtable;
+  const char* name;
 };
+
+static inline IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
+                                          const char* name) {
+  return (IotaTrait){.vtable = vtable, .name = name};
+}
 
 #ifdef __cplusplus
 }

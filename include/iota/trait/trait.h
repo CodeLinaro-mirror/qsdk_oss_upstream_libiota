@@ -9,7 +9,21 @@
 extern "C" {
 #endif
 
+#include <stdlib.h>
+
 typedef struct IotaTrait_ IotaTrait;
+
+/**
+ * Returns the number of trait pointers in a traits array.
+ *
+ * IotaTrait* traits[] = {(IotaTrait*)foo, (IotaTrait*)bar};
+ *
+ * IotaDaemon* daemon = iota_daemon_create(traits,
+ *     iota_traits_count(sizeof(traits)));
+ */
+static inline size_t iota_traits_count(size_t size) {
+  return size / sizeof(IotaTrait*);
+}
 
 #ifdef __cplusplus
 }

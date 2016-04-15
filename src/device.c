@@ -5,26 +5,30 @@
 #include "src/device.h"
 
 #include <stdlib.h>
+#include <string.h>
 
-IotaDevice* iota_device_create(IotaProviders providers) {
+IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count) {
   IotaDevice* device = (IotaDevice*)malloc(sizeof(IotaDevice));
   *device = (IotaDevice){
-      .providers = providers,
+      .traits = (IotaTrait**)malloc(trait_count * sizeof(IotaTrait*)),
+      .trait_count = trait_count,
   };
+  memcpy(device->traits, traits, trait_count * sizeof(IotaTrait*));
   return device;
 }
 
-static void providers_destroy_(IotaProviders* providers) {
-  if (providers->httpc != NULL) {
-    IotaHttpClientDestroy destroy = providers->httpc->destroy;
-    if (destroy != NULL) {
-      destroy(providers->httpc);
-      providers->httpc = NULL;
-    }
-  }
-}
-
 void iota_device_destroy(IotaDevice* device) {
-  providers_destroy_(&device->providers);
+  if (device->traits != NULL) {
+    for (size_t i = 0; i < device->trait_count; ++i) {
+      if (device->traits[i]->vtable->destroy != NULL) {
+        device->traits[i]->vtable->destroy(device->traits[i]);
+      } else {
+        free(device->traits[i]);
+      }
+    }
+    free(device->traits);
+    device->traits = NULL;
+    device->trait_count = 0;
+  }
   free(device);
 }

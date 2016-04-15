@@ -13,7 +13,8 @@ extern "C" {
 #include "src/trait/trait.h"
 
 struct IotaDevice_ {
-  IotaProviders providers;
+  IotaTrait** traits;
+  size_t trait_count;
 };
 
 #ifdef __cplusplus

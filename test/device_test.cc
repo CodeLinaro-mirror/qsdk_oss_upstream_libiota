@@ -2,7 +2,6 @@
 #include "iota/device.h"
 
 TEST(DeviceTest, Constructor) {
-  IotaProviders providers = {};
-  IotaDevice* device = iota_device_create(providers);
+  IotaDevice* device = iota_device_create(NULL, 0);
   iota_device_destroy(device);
 }

@@ -1,0 +1,42 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef LIBIOTA_PLATFORM_HOST_DAEMON_H_
+#define LIBIOTA_PLATFORM_HOST_DAEMON_H_
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <stdlib.h>
+
+#include "iota/trait/trait.h"
+
+typedef struct IotaDaemon_ IotaDaemon;
+
+/**
+ * Mallocs and initalizes the daemon.
+ *
+ * Copies the provided array and takes ownership of the contained traits.
+ * The traits will be alive until iota_daemon_destroy is invoked.
+ *
+ * Caller maintains ownership of the traits array.
+ */
+IotaDaemon* iota_daemon_create(IotaTrait** traits, size_t trait_count);
+
+/**
+ * Runs the daemon and blocks until the daemon is shutdown.
+ */
+void iota_daemon_run(IotaDaemon* daemon);
+
+/**
+ * Destroys the daemon and associated traits.
+ */
+void iota_daemon_destroy(IotaDaemon* daemon);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_PLATFORM_HOST_DAEMON_H_

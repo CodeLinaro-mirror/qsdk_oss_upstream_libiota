@@ -21,7 +21,7 @@ $(LIBGTEST_OUT_DIR):
 	@mkdir -p $@
 
 $(LIBGTEST_OUT_DIR)/%.o: $(LIBGTEST_DIR)/src/%.cc | $(LIBGTEST_OUT_DIR)
-	$(CXX) $(CFLAGS) -isystem $(LIBGTEST_INCLUDE_DIR) -I$(LIBGTEST_DIR) -pthread -c -o $@ $<
+	$(CXX) $(CXXFLAGS) -isystem $(LIBGTEST_INCLUDE_DIR) -I$(LIBGTEST_DIR) -pthread -c -o $@ $<
 
 $(LIBGTEST): $(LIBGTEST_OBJECTS) | $(LIBGTEST_OUT_DIR)
 	$(AR) -rv $@ $^

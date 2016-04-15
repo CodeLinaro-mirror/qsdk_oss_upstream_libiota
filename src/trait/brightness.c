@@ -2,11 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "iota/trait/light.h"
+#include "iota/trait/brightness.h"
 
 #include "src/trait/trait.h"
 
-struct LightTrait_ {
+struct IotaBrightnessTrait_ {
   IotaTrait base;
 };
 
@@ -19,15 +19,16 @@ static void get_state_(IotaTrait* trait,
                        char* reply_buf,
                        size_t reply_buf_size) {}
 
-static const IotaTraitVtable light_vtable = {.execute = &execute_,
-                                             .get_state = &get_state_};
+static const IotaTraitVtable brightness_vtable = {.execute = &execute_,
+                                                  .get_state = &get_state_};
 
-LightTrait* light_trait_create() {
-  LightTrait* light = (LightTrait*)malloc(sizeof(LightTrait));
+IotaBrightnessTrait* iota_brightness_trait_create(const char* name) {
+  IotaBrightnessTrait* brightness =
+      (IotaBrightnessTrait*)malloc(sizeof(IotaBrightnessTrait));
 
-  *light = (LightTrait){
-      .base = (IotaTrait){.vtable = &light_vtable},
+  *brightness = (IotaBrightnessTrait){
+      .base = iota_trait_create(&brightness_vtable, name),
   };
 
-  return light;
+  return brightness;
 }
