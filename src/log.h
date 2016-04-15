@@ -5,9 +5,12 @@
 #ifndef LIBIOTA_SRC_LOG_H_
 #define LIBIOTA_SRC_LOG_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include <stdarg.h>
 #include "iota/config.h"
-#include "src/macro.h"
 
 #ifdef __GNUC__
 #define IOTA_PRINTFLIKE(n_, m_) __attribute__((format(printf, n_, m_)))
@@ -53,5 +56,9 @@ void iota_log_append_(const char* source_path,
 
 /** Log raw format without any prefixes. */
 void iota_log_simple_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // LIBIOTA_SRC_LOG_H_
