@@ -56,6 +56,14 @@ bool iota_buffer_append(IotaBuffer* buffer,
   return true;
 }
 
+bool iota_buffer_append_byte(IotaBuffer* buffer, uint8_t byte) {
+  if (buffer->length >= buffer->capacity) {
+    return false;
+  }
+  buffer->bytes[buffer->length++] = byte;
+  return true;
+}
+
 size_t iota_buffer_get_capacity(const IotaBuffer* buffer) {
   return buffer->capacity;
 }

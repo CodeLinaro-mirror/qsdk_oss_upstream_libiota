@@ -52,7 +52,14 @@ bool iota_buffer_append(IotaBuffer* buffer,
                         size_t src_length);
 
 /**
- * Return the backing storage of this buffer.
+ * Appends byte to the buffer and advance the position.
+ *
+ * Return `false` if the buffer is not large enough.
+ */
+bool iota_buffer_append_byte(IotaBuffer* buffer, uint8_t byte);
+
+/**
+ * Returns the backing storage of this buffer.
  */
 void iota_buffer_get_bytes(const IotaBuffer* buffer,
                            uint8_t** bytes,
