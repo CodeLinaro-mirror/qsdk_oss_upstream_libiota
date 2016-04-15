@@ -11,6 +11,8 @@ extern "C" {
 
 #include <stdlib.h>
 
+#include "iota/device.h"
+#include "iota/settings.h"
 #include "iota/trait/trait.h"
 
 typedef struct IotaDaemon_ IotaDaemon;
@@ -26,9 +28,24 @@ typedef struct IotaDaemon_ IotaDaemon;
 IotaDaemon* iota_daemon_create(IotaTrait** traits, size_t trait_count);
 
 /**
+ * Returns the daemon device.
+ */
+IotaDevice* iota_daemon_get_device(IotaDaemon* daemon);
+
+/**
+ * Returns the daemon settings.
+ */
+IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
+
+/**
  * Runs the daemon and blocks until the daemon is shutdown.
  */
 void iota_daemon_run(IotaDaemon* daemon);
+
+/**
+ * Initiates device registration with the provided registration ticket.
+ */
+void iota_daemon_register(IotaDaemon* daemon, const char* registration_ticket);
 
 /**
  * Destroys the daemon and associated traits.
