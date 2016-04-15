@@ -1,0 +1,83 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef LIBIOTA_INCLUDE_IOTA_BUFFER_H_
+#define LIBIOTA_INCLUDE_IOTA_BUFFER_H_
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <stdint.h>
+#include <stdbool.h>
+
+typedef struct {
+  uint8_t* bytes;
+  size_t length;
+  size_t capacity;
+} IotaBuffer;
+
+/**
+ * Return an initialized IotaBuffer struct.
+ */
+IotaBuffer iota_buffer(uint8_t* bytes, size_t length, size_t capacity);
+
+/**
+ * Initialize the given IotaBuffer struct.
+ */
+void iota_buffer_init(IotaBuffer* iota_buffer,
+                      uint8_t* bytes,
+                      size_t length,
+                      size_t capacity);
+
+/**
+ * Set buffer length to 0 and overwrite the full capacity with '\0'.
+ */
+void iota_buffer_reset(IotaBuffer* buffer);
+
+/**
+ * Return true if the buffer object has no backing bytes.
+ */
+bool iota_buffer_is_null(const IotaBuffer* buffer);
+
+/**
+ * Copy src_bytes to the current buffer position, advance the current position.
+ *
+ * Return `false` if the buffer is not large enough.
+ */
+bool iota_buffer_append(IotaBuffer* buffer,
+                        const uint8_t* src_bytes,
+                        size_t src_length);
+
+/**
+ * Return the backing storage of this buffer.
+ */
+void iota_buffer_get_bytes(const IotaBuffer* buffer,
+                           uint8_t** bytes,
+                           size_t* length,
+                           size_t* capacity);
+
+/**
+ * Return the max capacity of the buffer.
+ */
+size_t iota_buffer_get_capacity(const IotaBuffer* buffer);
+
+/**
+ * Return the length in use.
+ */
+size_t iota_buffer_get_length(const IotaBuffer* buffer);
+
+/**
+ * Set the length in use.
+ *
+ * Use this if you directly modify the length of the backing bytes outside of the
+ * iota_buffer interface.
+ */
+void iota_buffer_set_length(IotaBuffer* buffer, size_t length);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_BUFFER_H_

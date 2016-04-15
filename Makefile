@@ -16,7 +16,7 @@ test: $(TEST_RUNNER_BIN)
 	$(TEST_RUNNER_BIN)
 
 # Clang-Format changes in the code.
-#  https://llvm.org/svn/llvm-project/cfe/trunk/tools/clang-format/git-clang-format
+# https://llvm.org/svn/llvm-project/cfe/trunk/tools/clang-format/git-clang-format
 clang-format:
 	git clang-format --style=file
 

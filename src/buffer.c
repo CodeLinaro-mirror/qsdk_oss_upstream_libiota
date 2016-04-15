@@ -1,0 +1,117 @@
+// Copyright 2015 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include <string.h>
+
+#include "iota/buffer.h"
+#include "src/log.h"
+#include "src/iota_assert.h"
+
+IotaBuffer iota_buffer(uint8_t* bytes, size_t length, size_t capacity) {
+  if (bytes == NULL) {
+    IOTA_ASSERT(capacity == 0, "Expected NULL buffer to have capacity 0\n");
+  }
+
+  IOTA_ASSERT(length <= capacity, "Expected length <= capacity\n");
+
+  return (IotaBuffer){
+    .bytes = bytes,
+    .length = length,
+    .capacity = capacity
+  };
+}
+
+void iota_buffer_init(IotaBuffer* buffer,
+                      uint8_t* bytes,
+                      size_t length,
+                      size_t capacity) {
+  *buffer = iota_buffer(bytes, length, capacity);
+}
+
+void iota_buffer_reset(IotaBuffer* buffer) {
+  buffer->length = 0;
+  if (buffer->bytes != NULL) {
+    memset(buffer->bytes, 0, buffer->capacity);
+  }
+}
+
+bool iota_buffer_is_null(const IotaBuffer* buffer) {
+  return buffer->bytes == NULL;
+}
+
+bool iota_buffer_append(IotaBuffer* buffer,
+                        const uint8_t* src_bytes,
+                        size_t src_length) {
+  if (src_length == 0) {
+    return true;
+  }
+
+  if (buffer->length + src_length > buffer->capacity) {
+    return false;
+  }
+
+  memcpy(buffer->bytes + buffer->length, src_bytes, src_length);
+  buffer->length += src_length;
+  return true;
+}
+
+size_t iota_buffer_get_capacity(const IotaBuffer* buffer) {
+  return buffer->capacity;
+}
+
+size_t iota_buffer_get_length(const IotaBuffer* buffer) {
+  if (buffer->bytes == NULL) {
+    return 0;
+  }
+
+  return buffer->length;
+}
+
+void iota_buffer_set_length(IotaBuffer* buffer, size_t length) {
+  IOTA_ASSERT(buffer->bytes != NULL, "Attempt to set_length on a NULL buffer\n");
+  IOTA_ASSERT(length <= buffer->capacity, "Length too long, %zu > %zu]\n",
+              length, buffer->capacity);
+  buffer->length = length;
+}
+
+void iota_buffer_get_bytes(const IotaBuffer* buffer,
+                           uint8_t** bytes,
+                           size_t* length,
+                           size_t* capacity) {
+  *bytes = buffer->bytes;
+  *length = buffer->length;
+  *capacity = buffer->capacity;
+}
+
+// TODO(rginda): Wrap in debug defines or move to log.h
+void iota_buffer_dump_for_debug_(IotaBuffer* buffer, char* name) {
+  char ascii[17];
+  memset(ascii, 0, sizeof(ascii));
+  iota_log_simple_("%s : IotaBuffer[len=%u, capacity=%u]\n", name,
+                 (unsigned)iota_buffer_get_length(buffer),
+                 (unsigned)iota_buffer_get_capacity(buffer));
+  uint8_t* p = buffer->bytes;
+  size_t ascii_idx = 0;
+  while (p < buffer->bytes + buffer->length) {
+    if (ascii_idx == 0) {
+      iota_log_simple_("  0x%04x: ", (unsigned)(p - buffer->bytes));
+    }
+    iota_log_simple_(" %02x", *p);
+    ascii[ascii_idx] = *p > 31 && *p < 127 ? *p : '.';
+    ++p;
+    if (++ascii_idx > 15) {
+      iota_log_simple_(" %s\n", ascii);
+      memset(ascii, 0, sizeof(ascii));
+      ascii_idx = 0;
+    }
+  }
+  if (ascii_idx != 0) {
+    // Pad out to the width of a normal buffer.
+    for (int i = ascii_idx; i < 16; ++i) {
+      iota_log_simple_("   ");
+    }
+    iota_log_simple_(" %s\n", ascii);
+  }
+  iota_log_simple_("\n");
+}
