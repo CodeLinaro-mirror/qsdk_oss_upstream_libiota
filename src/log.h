@@ -18,10 +18,10 @@ extern "C" {
 #define IOTA_PRINTFLIKE(n_, m_)
 #endif
 
-#define IOTA_LOG(file_, line_, level_, format_, ...)                            \
-  ((level_ <= IOTA_LOG_LEVEL)                                                   \
-       ? iota_log_append_((file_), (line_), (level_), (format_), ##__VA_ARGS__) \
-       : 0)
+#define IOTA_LOG(file_, line_, level_, format_, ...)                         \
+  ((level_ <= IOTA_LOG_LEVEL) ? iota_log_append_((file_), (line_), (level_), \
+                                                 (format_), ##__VA_ARGS__)   \
+                              : 0)
 
 #define IOTA_LOG_LEVEL_NONE 0
 #define IOTA_LOG_LEVEL_ERROR 1
@@ -49,10 +49,10 @@ extern "C" {
   , (status_)
 
 void iota_log_append_(const char* source_path,
-                    int line,
-                    int level,
-                    const char* format,
-                    ...) IOTA_PRINTFLIKE(4, 5);
+                      int line,
+                      int level,
+                      const char* format,
+                      ...) IOTA_PRINTFLIKE(4, 5);
 
 /** Log raw format without any prefixes. */
 void iota_log_simple_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);

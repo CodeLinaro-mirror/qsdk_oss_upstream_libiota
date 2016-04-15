@@ -7,14 +7,17 @@
 #include <stdlib.h>
 
 #include "iota/device.h"
+#include "iota/settings.h"
 
 struct IotaDaemon_ {
   IotaDevice* device;
+  IotaSettings settings;
 };
 
 IotaDaemon* iota_daemon_create(IotaTrait** traits, size_t trait_count) {
   IotaDaemon* daemon = (IotaDaemon*)malloc(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count)};
+  // TODO(jmccullough): Read settings from somewhere.
   return daemon;
 }
 

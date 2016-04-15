@@ -23,10 +23,10 @@ void call_vprintf_(const char* format, ...) {
 }
 
 void iota_log_append_(const char* source_path,
-                    int line,
-                    int level,
-                    const char* format,
-                    ...) {
+                      int line,
+                      int level,
+                      const char* format,
+                      ...) {
   const char* basename = strrchr(source_path, '/');
   if (basename != NULL) {
     basename = basename + sizeof(char);
