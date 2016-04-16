@@ -24,6 +24,11 @@ typedef enum {
   kIotaStatusHttpClientHeaderListAppendFailed = 201,
   kIotaStatusHttpClientAddHeaderSetFailed = 202,
 
+  // Storage Provider Status Codes.
+  kIotaStatusStorageError = 110,
+  kIotaStatusStorageBufferTooSmall = 111,
+  kIotaStatusStorageUnsupportedType = 112,
+
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
   kIotaStatusRegistrationFailedInit = 1001,

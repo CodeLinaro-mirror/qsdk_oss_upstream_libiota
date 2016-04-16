@@ -1,0 +1,208 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "platform/host/posix_storage.h"
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <unistd.h>
+
+#include "src/iota_assert.h"
+#include "src/log.h"
+
+static const char kPosixStorageProviderSettingsFileName[] = {"settings"};
+static const char kPosixStorageProviderKeysFileName[] = {"name_keys"};
+static const char kPosixStorageProviderCountersFileName[] = {"counters"};
+
+typedef struct {
+  IotaStorageProvider iota_provider;
+  char *dir_name;
+} PosixStorageProvider;
+
+/**
+ * Given an input name (enum), create file name with full path.
+ * The caller MUST free the returned full_filename pointer.
+ * On error, NULL is returned and status provides the error
+ * code.
+ */
+char *create_filename(IotaStorageProvider *provider, IotaStorageFileName name,
+                      IotaStatus *status) {
+  PosixStorageProvider *posix_provider = (PosixStorageProvider *)provider;
+  int dir_name_size = strlen(posix_provider->dir_name);
+  int file_path_length = 0;
+  const char *filename;
+
+  switch (name) {
+    case kIotaStorageFileNameSettings:
+      file_path_length =
+          dir_name_size + sizeof(kPosixStorageProviderSettingsFileName);
+      filename = kPosixStorageProviderSettingsFileName;
+      break;
+    case kIotaStorageFileNameKeys:
+      file_path_length =
+          dir_name_size + sizeof(kPosixStorageProviderKeysFileName);
+      filename = kPosixStorageProviderKeysFileName;
+      break;
+    case kIotaStorageFileNameCounters:
+      file_path_length =
+          dir_name_size + sizeof(kPosixStorageProviderCountersFileName);
+      filename = kPosixStorageProviderCountersFileName;
+      break;
+    default:
+      IOTA_LOG_ERROR("Unsupported file type: %d\n", name);
+      *status = kIotaStatusStorageUnsupportedType;
+      return NULL;
+      break;
+  }
+
+  // Allocate storage space for directory+filename and create a string
+  // with full path
+  char *full_filename = (char *)malloc(file_path_length + 1 /* for '\0' */);
+  IOTA_ASSERT((full_filename) != 0, "Allocation failure");
+  IOTA_ASSERT(snprintf(full_filename, file_path_length + 1, "%s%s",
+                       posix_provider->dir_name, filename) > 0,
+              "snprintf failed");
+  IOTA_LOG_DEBUG("Storage filename used: %s\n", full_filename);
+
+  return full_filename;
+}
+
+/**
+ * Opens a file and returns the file pointer.
+ * Returns NULL if file open fails and provides error code in
+ * status.
+ */
+FILE *open_file(IotaStorageProvider *provider, IotaStorageFileName name,
+                const char *mode, IotaStatus *status) {
+  *status = kIotaStatusSuccess;
+  char *full_filename = create_filename(provider, name, status);
+  if (full_filename == NULL) {
+    return NULL;
+  }
+
+  FILE *fp = fopen(full_filename, mode);
+  if (fp == NULL) {
+    IOTA_LOG_ERROR("File open for %s failed, errno: %d\n", full_filename,
+                   errno);
+    // TODO(borthakur): Check for more detailed errors here.
+    *status = kIotaStatusStorageError;
+  }
+
+  free(full_filename);
+  return fp;
+}
+
+bool unlink_file(IotaStorageProvider *provider, IotaStorageFileName name) {
+  IotaStatus status = kIotaStatusSuccess;
+
+  char *full_filename = create_filename(provider, name, &status);
+  if (unlink(full_filename) == -1) {
+    if (errno != ENOENT) {
+      status = kIotaStatusStorageError;
+    }
+  }
+  free(full_filename);
+
+  return (status == kIotaStatusSuccess) ? true : false;
+}
+
+IotaStatus posix_iota_storage_get_(IotaStorageProvider *provider,
+                                   IotaStorageFileName name, uint8_t buf[],
+                                   size_t buf_len, size_t *result_len) {
+  IotaStatus return_result = kIotaStatusSuccess;
+
+  FILE *fp = open_file(provider, name, "rb", &return_result);
+  if (fp == NULL) {
+    return return_result;
+  }
+
+  *result_len = fread(buf, 1, buf_len, fp);
+  int file_error = ferror(fp);
+  if (file_error != 0) {
+    // TODO(borthakur): Check for more detailed errors here.
+    IOTA_LOG_ERROR("Get failed for file type: %d, ferror: %d\n", name,
+                   file_error);
+    return_result = kIotaStatusStorageError;
+  }
+
+  // Test if the entire file is read and if not return an error
+  // and set result_len to the size of the file to indicate to the
+  // caller how much space is required in the buffer.
+  if (file_error == 0 && feof(fp) == 0) {
+    IOTA_ASSERT(fseek(fp, 0L, SEEK_END) == 0, "fseek failed");
+    *result_len = ftell(fp);
+    if (*result_len != -1) {
+      return_result = kIotaStatusStorageBufferTooSmall;
+    } else {
+      return_result = kIotaStatusStorageError;
+    }
+  }
+
+  fclose(fp);
+  return return_result;
+}
+
+IotaStatus posix_iota_storage_put_(IotaStorageProvider *provider,
+                                   IotaStorageFileName name, uint8_t buf[],
+                                   size_t buf_len) {
+  IotaStatus return_result = kIotaStatusSuccess;
+  FILE *fp = open_file(provider, name, "wb", &return_result);
+  if (fp == NULL) {
+    return return_result;
+  }
+
+  if (fwrite(buf, buf_len, 1, fp) == 0) {
+    // TODO(borthakur): Add more detailed error values.
+    IOTA_LOG_ERROR("Error in reading from file type: %d, ferror: %d\n", name,
+                   ferror(fp));
+    return_result = kIotaStatusStorageError;
+  }
+
+  fclose(fp);
+  return return_result;
+}
+
+IotaStatus posix_iota_storage_clear_(IotaStorageProvider *provider) {
+  return (unlink_file(provider, kIotaStorageFileNameSettings) &&
+          unlink_file(provider, kIotaStorageFileNameKeys) &&
+          unlink_file(provider, kIotaStorageFileNameCounters))
+             ? kIotaStatusSuccess
+             : kIotaStatusStorageError;
+}
+
+IotaStorageProvider *posix_iota_storage_provider_create(const char *root_dir) {
+  char *dir_name = (char *)malloc(strlen(root_dir) + 2 /* '\0' and '/' */);
+  IOTA_ASSERT(dir_name != 0, "Allocation Failure");
+  strcpy(dir_name, root_dir);
+  strcat(dir_name, "/");  // In linux '//' is same as '/'.
+
+  if (mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO) == -1 && errno != EEXIST) {
+    IOTA_LOG_ERROR("Directory %s create failed.\n", dir_name);
+    return NULL;
+  }
+
+  PosixStorageProvider *provider =
+      (PosixStorageProvider *)malloc(sizeof(PosixStorageProvider));
+  IOTA_ASSERT(provider != 0, "Allocation failure");
+
+  *provider = (PosixStorageProvider){
+      .iota_provider =
+          (IotaStorageProvider){.put = &posix_iota_storage_put_,
+                                .get = &posix_iota_storage_get_,
+                                .clear = &posix_iota_storage_clear_},
+      .dir_name = dir_name,
+  };
+
+  return (IotaStorageProvider *)provider;
+}
+
+void posix_iota_storage_provider_destroy(
+    IotaStorageProvider *storage_provider) {
+  free(((PosixStorageProvider *)storage_provider)->dir_name);
+  free(storage_provider);
+}
