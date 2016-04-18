@@ -30,6 +30,7 @@ TEST(Weave, RegistrationData) {
                 kRegistrationTicket + "?key=" + daemon.kApiKey,
             testing::ToString(url_buf));
 
-  EXPECT_EQ(R"'({"oauthClientId":"TEST_CLIENT_ID"})'",
-            testing::ToString(payload_buf));
+  EXPECT_EQ(
+      R"'({"oauthClientId":"TEST_CLIENT_ID","deviceDraft":{"traits":{"switch":{}}}})'",
+      testing::ToString(payload_buf));
 }

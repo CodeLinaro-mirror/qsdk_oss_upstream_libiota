@@ -30,6 +30,13 @@ IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count);
  */
 void iota_device_destroy(IotaDevice* device);
 
+/** Returns the ith IotaTrait* */
+const IotaTrait* iota_device_get_trait_const(const IotaDevice* device,
+                                             size_t i);
+
+/** Returns the count of top-level traits. */
+size_t iota_device_get_trait_count(const IotaDevice* device);
+
 #ifdef __cplusplus
 }
 #endif

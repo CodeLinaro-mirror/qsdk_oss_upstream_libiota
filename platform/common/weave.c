@@ -7,6 +7,35 @@
 #include "src/json_encoder.h"
 #include "src/log.h"
 
+static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
+                                         const void* data) {
+  const IotaDevice* device = (const IotaDevice*)data;
+  size_t trait_count = iota_device_get_trait_count(device);
+
+  for (size_t i = 0; i < trait_count; ++i) {
+    const IotaTrait* trait = iota_device_get_trait_const(device, i);
+    // TODO(rginda): Trait definition?
+    IotaJsonObjectPair trait_pair = iota_json_object_pair(
+        iota_trait_get_name(trait),
+        iota_json_object_value(iota_json_object(NULL, 0)));
+    if (!iota_json_object_callback_append(context, &trait_pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static bool device_draft_callback_(IotaJsonObjectCallbackContext* context,
+                                   const void* data) {
+  static const char kTraits[] = "traits";
+
+  // TODO(jmccullough): deviceKind, name, components, channel.
+  IotaJsonObjectPair traits = iota_json_object_pair(
+      kTraits, iota_json_object_callback(device_draft_trait_callback_, data));
+
+  return iota_json_object_callback_append(context, &traits);
+}
+
 bool iota_weave_build_registration_ticket(const IotaSettings* settings,
                                           const IotaDevice* device,
                                           const char* registration_ticket,
@@ -36,11 +65,14 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
   }
 
   static const char kOauthClientId[] = "oauthClientId";
+  static const char kDeviceDraft[] = "deviceDraft";
 
-  // TODO(jmccullough): deviceDraft.
   IotaJsonObjectPair values[] = {
       iota_json_object_pair(kOauthClientId,
                             iota_json_string(settings->oauth2_client_id)),
+      iota_json_object_pair(kDeviceDraft,
+                            iota_json_object_callback(device_draft_callback_,
+                                                      (const void*)device)),
   };
 
   IotaJsonObject registration_object =

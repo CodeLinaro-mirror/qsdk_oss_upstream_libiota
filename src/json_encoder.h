@@ -75,8 +75,41 @@ static inline IotaJsonValue iota_json_string(const char* string) {
   return iota_json_string_with_length(string, strlen(string));
 }
 
+/**
+ * Creates an array value.
+ *
+ * IotaJsonValue values[] = {
+ *   iota_json_string("one"),
+ *   iota_json_string("two"),
+ * };
+ * IotaJsonValue array_value =
+ *   iota_json_array(values, iota_json_array_count(sizeof(values)));
+ */
 IotaJsonValue iota_json_array(IotaJsonValue values[], size_t count);
 
+/**
+ * Creates a value that can be constructed within a callback.  The inner append
+ * can be invoked as many times as fit in the buffer.  Inner encoding errors
+ * must be propagated up.
+ *
+ * typedef struct MyData_ {
+ *   const char* foo;
+ *   struct MyData_* next;
+ * } MyData;
+ *
+ * static bool my_callback(IotaJsonArrayCallbackContext* context, void* data) {
+ *   MyData* my_data = (MyData*)data;
+ *
+ *   for (MyData* my_data = (MyData*)data; my_data->next != NULL;
+ *       my_data = my_data->next) {
+ *     IotaJsonValue value = iota_json_string(my_data->foo);
+ *     if (!iota_json_array_callback_append(context, &value)) {
+ *       return false;
+ *     }
+ *   }
+ *   return true;
+ * }
+ */
 IotaJsonValue iota_json_array_callback(IotaJsonArrayCallback callback,
                                        const void* data);
 
@@ -98,6 +131,12 @@ static inline IotaJsonObjectPair iota_json_object_pair(const char* key,
 static inline IotaJsonObject iota_json_object(const IotaJsonObjectPair* values,
                                               size_t count) {
   return (IotaJsonObject){.count = count, .values = values};
+}
+
+static inline IotaJsonValue iota_json_object_value(IotaJsonObject object) {
+  IotaJsonValue value = {.type = kIotaJsonTypeObject};
+  value.object = object;
+  return value;
 }
 
 /** Helper to count the number of key-value pairs in an inline array. */

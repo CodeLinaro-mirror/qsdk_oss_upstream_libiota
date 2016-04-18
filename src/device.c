@@ -32,3 +32,12 @@ void iota_device_destroy(IotaDevice* device) {
   }
   free(device);
 }
+
+const IotaTrait* iota_device_get_trait_const(const IotaDevice* device,
+                                             size_t i) {
+  return device->traits[i];
+}
+
+size_t iota_device_get_trait_count(const IotaDevice* device) {
+  return device->trait_count;
+}

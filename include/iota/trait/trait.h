@@ -25,6 +25,9 @@ static inline size_t iota_traits_count(size_t size) {
   return size / sizeof(IotaTrait*);
 }
 
+/** Returns the name of the trait. */
+const char* iota_trait_get_name(const IotaTrait* trait);
+
 #ifdef __cplusplus
 }
 #endif
