@@ -15,4 +15,12 @@ std::string ToString(const IotaBuffer& buf) {
   return std::string(reinterpret_cast<const char*>(bytes), length);
 }
 
+std::string ToString(const IotaConstBuffer& buf) {
+  const uint8_t* bytes;
+  size_t length;
+
+  iota_const_buffer_get_bytes(&buf, &bytes, &length);
+  return std::string(reinterpret_cast<const char*>(bytes), length);
+}
+
 }  // namespace testing

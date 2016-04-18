@@ -39,8 +39,8 @@ void iota_const_buffer_init(IotaConstBuffer* const_buffer,
  * IotaBuffer.
  */
 void iota_const_buffer_init_from_buffer(IotaConstBuffer* const_buffer,
-
                                         IotaBuffer* buffer);
+
 /**
  * Returns true if the buffer object has no backing bytes.
  */
@@ -49,7 +49,7 @@ bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer);
 /**
  * Returns the backing storage of this buffer.
  */
-void iota_const_buffer_get_bytes(IotaConstBuffer* const_buffer,
+void iota_const_buffer_get_bytes(const IotaConstBuffer* const_buffer,
                                  const uint8_t** bytes,
                                  size_t* length);
 

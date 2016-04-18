@@ -8,10 +8,13 @@
 #include <string>
 
 #include "iota/buffer.h"
+#include "iota/const_buffer.h"
 
 namespace testing {
 
 std::string ToString(const IotaBuffer& buf);
+
+std::string ToString(const IotaConstBuffer& buf);
 
 }  // namespace testing
 
