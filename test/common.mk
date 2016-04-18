@@ -33,3 +33,23 @@ $(TEST_RUNNER_BIN): \
 	$(CXX) -o $@ $^ $(TEST_LIBS)
 
 -include $(TEST_OBJECTS:.o=.d)
+
+###
+# coverage
+# This runs coverage against unit tests, invoke with "make coverage".
+# Output "homepage" is $(ARCH_OUT_DIR)/coverage_html/index.html
+# Building with the standard -Os will result in incorrect coverage data.
+# https://gcc.gnu.org/onlinedocs/gcc/Gcov-and-Optimization.html
+
+coverage: CFLAGS += --coverage -O0
+coverage: CXXFLAGS += --coverage -O0
+coverage: TEST_LIBS += --coverage
+
+run_coverage: test
+	lcov --capture --directory $(ARCH_OUT_DIR) --output-file $(ARCH_OUT_DIR)/coverage.info
+	lcov -b . --remove $(ARCH_OUT_DIR)/coverage.info "*/third_party/*" "/usr/include/*" "*/test/*" -o $(ARCH_OUT_DIR)/coverage_filtered.info
+	genhtml $(ARCH_OUT_DIR)/coverage_filtered.info --output-directory $(ARCH_OUT_DIR)/coverage_html
+
+coverage: run_coverage
+
+.PHONY : coverage run_coverage
