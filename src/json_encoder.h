@@ -20,10 +20,13 @@ typedef struct IotaJsonValue_ IotaJsonValue;
 typedef struct IotaJsonObject_ IotaJsonObject;
 typedef struct IotaJsonObjectPair_ IotaJsonObjectPair;
 
+typedef struct IotaJsonObjectCallbackContext_ IotaJsonObjectCallbackContext;
+
 typedef enum {
   kIotaJsonTypeUnknown = 0,
   kIotaJsonTypeString = 1,
   kIotaJsonTypeObject = 2,
+  kIotaJsonTypeObjectCallback = 3,
 } IotaJsonType;
 
 struct IotaJsonObject_ {
@@ -31,12 +34,19 @@ struct IotaJsonObject_ {
   const IotaJsonObjectPair* values;
 };
 
+typedef bool (*IotaJsonObjectCallback)(IotaJsonObjectCallbackContext* context,
+                                       void* data);
+
 struct IotaJsonValue_ {
   IotaJsonType type;
   size_t count;
   union {
     const char* string;
     IotaJsonObject object;
+    struct {
+      IotaJsonObjectCallback callback;
+      void* data;
+    } object_callback;
   };
 };
 
@@ -79,11 +89,46 @@ static inline size_t iota_json_object_pair_count(size_t size) {
   return size / sizeof(IotaJsonObjectPair);
 }
 
+/**
+ * Creates a value that can be constructed within a callback.  The inner append
+ * can be invoked as many times as fit in the buffer.  Inner encoding errors
+ * must be propagated up.
+ *
+ * typedef struct MyData_ {
+ *   const char* foo;
+ *   const char* bar;
+ *   struct MyData_* next;
+ * } MyData;
+ *
+ * static bool my_callback(IotaJsonObjectCallbackContext* context, void* data) {
+ *   MyData* my_data = (MyData*)data;
+ *
+ *   for (MyData* my_data = (MyData*)data; my_data->next != NULL;
+ *       my_data = my_data->next) {
+ *     IotaJsonObjectPair pair =
+ *       iota_json_object_pair(my_data->foo, iota_json_string(my_data->bar));
+ *     if (!iota_json_object_callback_append(context, &pair)) {
+ *       return false;
+ *     }
+ *   }
+ *   return true;
+ * }
+ */
+IotaJsonValue iota_json_object_callback(IotaJsonObjectCallback callback,
+                                        void* data);
+
 /** Encodes a value to the provided buffer. */
 bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer);
 
 /** Encodes an object to the provided buffer. */
 bool iota_json_encode_object(const IotaJsonObject* object, IotaBuffer* buffer);
+
+/**
+ * Appends an ObjectPair to the current callback object.
+ * Returns false on encoding failure, which must be propagated up.
+ */
+bool iota_json_object_callback_append(IotaJsonObjectCallbackContext* context,
+                                      IotaJsonObjectPair* pair);
 
 #ifdef __cplusplus
 }
