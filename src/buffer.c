@@ -15,11 +15,7 @@ IotaBuffer iota_buffer(uint8_t* bytes, size_t length, size_t capacity) {
 
   IOTA_ASSERT(length <= capacity, "Expected length <= capacity\n");
 
-  return (IotaBuffer){
-    .bytes = bytes,
-    .length = length,
-    .capacity = capacity
-  };
+  return (IotaBuffer){.bytes = bytes, .length = length, .capacity = capacity};
 }
 
 void iota_buffer_init(IotaBuffer* buffer,
@@ -69,7 +65,8 @@ size_t iota_buffer_get_length(const IotaBuffer* buffer) {
 }
 
 void iota_buffer_set_length(IotaBuffer* buffer, size_t length) {
-  IOTA_ASSERT(buffer->bytes != NULL, "Attempt to set_length on a NULL buffer\n");
+  IOTA_ASSERT(buffer->bytes != NULL,
+              "Attempt to set_length on a NULL buffer\n");
   IOTA_ASSERT(length <= buffer->capacity, "Length too long, %zu > %zu]\n",
               length, buffer->capacity);
   buffer->length = length;
@@ -89,8 +86,8 @@ void iota_buffer_dump_for_debug_(IotaBuffer* buffer, char* name) {
   char ascii[17];
   memset(ascii, 0, sizeof(ascii));
   iota_log_simple_("%s : IotaBuffer[len=%u, capacity=%u]\n", name,
-                 (unsigned)iota_buffer_get_length(buffer),
-                 (unsigned)iota_buffer_get_capacity(buffer));
+                   (unsigned)iota_buffer_get_length(buffer),
+                   (unsigned)iota_buffer_get_capacity(buffer));
   uint8_t* p = buffer->bytes;
   size_t ascii_idx = 0;
   while (p < buffer->bytes + buffer->length) {

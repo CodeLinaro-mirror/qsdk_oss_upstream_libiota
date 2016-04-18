@@ -43,7 +43,8 @@ void iota_buffer_reset(IotaBuffer* buffer);
 bool iota_buffer_is_null(const IotaBuffer* buffer);
 
 /**
- * Copies src_bytes to the current buffer position, advance the current position.
+ * Copies src_bytes to the current buffer position, advance the current
+ * position.
  *
  * Returns `false` if the buffer is not large enough.
  */
@@ -72,8 +73,8 @@ size_t iota_buffer_get_length(const IotaBuffer* buffer);
 /**
  * Sets the length in use.
  *
- * Use this if you directly modify the length of the backing bytes outside of the
- * iota_buffer interface.
+ * Use this if you directly modify the length of the backing bytes outside of
+ * the iota_buffer interface.
  */
 void iota_buffer_set_length(IotaBuffer* buffer, size_t length);
 
