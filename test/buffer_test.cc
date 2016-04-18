@@ -63,8 +63,9 @@ TEST(BufferTest, CtorAssertions) {
   IotaBuffer buffer = {};
   EXPECT_DEATH(iota_buffer_init(&buffer, NULL, 0, 1), "");
   EXPECT_DEATH(iota_buffer_init(&buffer, NULL, 1, 0), "");
-  EXPECT_DEATH(iota_buffer_init(&buffer, &bytes[0],
-                                sizeof(bytes) + 1, sizeof(bytes)), "");
+  EXPECT_DEATH(
+      iota_buffer_init(&buffer, &bytes[0], sizeof(bytes) + 1, sizeof(bytes)),
+      "");
 }
 
 TEST(BufferTest, SetLength) {
@@ -110,8 +111,8 @@ TEST(BufferTest, Append) {
 
   // Sizeof-buffer succeeds.
   iota_buffer_reset(&buffer);
-  EXPECT_TRUE(iota_buffer_append(&buffer, copy_buf,
-                                 iota_buffer_get_capacity(&buffer)));
+  EXPECT_TRUE(
+      iota_buffer_append(&buffer, copy_buf, iota_buffer_get_capacity(&buffer)));
   for (size_t i = 0; i < sizeof(underlying_buf); ++i) {
     ASSERT_EQ('a', underlying_buf[i]);
   }

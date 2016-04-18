@@ -16,7 +16,6 @@ typedef struct {
   size_t length;
 } IotaConstBuffer;
 
-
 /**
  * Returns an initialized IotaConstBuffer struct.
  */

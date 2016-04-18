@@ -7,8 +7,8 @@
 
 TEST(ConstBufferTest, Init) {
   const uint8_t const_bytes[] = {0x01, 0x02, 0x03, 0x04};
-  IotaConstBuffer const_buffer = iota_const_buffer(&const_bytes[0],
-                                                   sizeof(const_bytes));
+  IotaConstBuffer const_buffer =
+      iota_const_buffer(&const_bytes[0], sizeof(const_bytes));
 
   const uint8_t* ret_bytes;
   size_t ret_length;
