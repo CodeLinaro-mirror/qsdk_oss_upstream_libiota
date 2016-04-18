@@ -4,6 +4,11 @@
 
 #include "src/json_encoder.h"
 
+struct IotaJsonArrayCallbackContext_ {
+  IotaBuffer* buffer;
+  bool need_comma;
+};
+
 struct IotaJsonObjectCallbackContext_ {
   IotaBuffer* buffer;
   bool need_comma;
@@ -11,14 +16,32 @@ struct IotaJsonObjectCallbackContext_ {
 
 IotaJsonValue iota_json_string_with_length(const char* string, size_t len) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeString, .count = len, .string = string};
+      .type = kIotaJsonTypeString, .count = len, .string = string,
+  };
+}
+
+IotaJsonValue iota_json_array(IotaJsonValue values[], size_t count) {
+  return (IotaJsonValue){
+      .type = kIotaJsonTypeArray, .count = count, .array = values,
+  };
+}
+
+IotaJsonValue iota_json_array_callback(IotaJsonArrayCallback callback,
+                                       const void* data) {
+  return (IotaJsonValue){
+      .type = kIotaJsonTypeArrayCallback,
+      .array_callback.callback = callback,
+      .array_callback.data = data,
+  };
 }
 
 IotaJsonValue iota_json_object_callback(IotaJsonObjectCallback callback,
-                                        void* data) {
-  return (IotaJsonValue){.type = kIotaJsonTypeObjectCallback,
-                         .object_callback.callback = callback,
-                         .object_callback.data = data};
+                                        const void* data) {
+  return (IotaJsonValue){
+      .type = kIotaJsonTypeObjectCallback,
+      .object_callback.callback = callback,
+      .object_callback.data = data,
+  };
 }
 
 static bool string_to_buf_(const char* str, size_t len, IotaBuffer* buffer) {
@@ -34,13 +57,41 @@ static bool pair_to_buf_(const IotaJsonObjectPair* pair, IotaBuffer* buffer) {
           iota_json_encode_value(&pair->value, buffer));
 }
 
+static bool encode_array_callback_(IotaJsonArrayCallback callback,
+                                   const void* data,
+                                   IotaBuffer* buffer) {
+  IotaJsonArrayCallbackContext context = {.buffer = buffer,
+                                          .need_comma = false};
+  return iota_buffer_append_byte(buffer, '[') && callback(&context, data) &&
+         iota_buffer_append_byte(buffer, ']');
+}
+
 static bool encode_object_callback_(IotaJsonObjectCallback callback,
-                                    void* data,
+                                    const void* data,
                                     IotaBuffer* buffer) {
   IotaJsonObjectCallbackContext context = {.buffer = buffer,
                                            .need_comma = false};
   return iota_buffer_append_byte(buffer, '{') && callback(&context, data) &&
          iota_buffer_append_byte(buffer, '}');
+}
+
+static bool encode_array_punt_to_callback_(
+    IotaJsonArrayCallbackContext* context,
+    const void* data) {
+  const IotaJsonValue* value = (IotaJsonValue*)data;
+
+  for (size_t i = 0; i < value->count; ++i) {
+    if (!iota_json_array_callback_append(context, &value->array[i])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+static bool encode_array_(const IotaJsonValue* value, IotaBuffer* buffer) {
+  return encode_array_callback_(encode_array_punt_to_callback_,
+                                (const void*)value, buffer);
 }
 
 bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
@@ -55,31 +106,51 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
       return encode_object_callback_(value->object_callback.callback,
                                      value->object_callback.data, buffer);
     }
+    case kIotaJsonTypeArray: {
+      return encode_array_(value, buffer);
+    }
+    case kIotaJsonTypeArrayCallback: {
+      return encode_array_callback_(value->array_callback.callback,
+                                    value->array_callback.data, buffer);
+    }
     default:
       return false;
   }
   return false;
 }
 
-bool iota_json_encode_object(const IotaJsonObject* object, IotaBuffer* buffer) {
-  if (!iota_buffer_append_byte(buffer, '{')) {
-    return false;
-  }
+static bool encode_object_punt_to_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  const IotaJsonObject* object = (const IotaJsonObject*)data;
 
   for (int i = 0; i < object->count; ++i) {
-    if ((i > 0) && !iota_buffer_append_byte(buffer, ',')) {
-      return false;
-    }
-    if (!pair_to_buf_(&object->values[i], buffer)) {
+    if (!iota_json_object_callback_append(context, &object->values[i])) {
       return false;
     }
   }
+  return true;
+}
 
-  return iota_buffer_append_byte(buffer, '}');
+bool iota_json_encode_object(const IotaJsonObject* object, IotaBuffer* buffer) {
+  return encode_object_callback_(encode_object_punt_to_callback_,
+                                 (const void*)object, buffer);
+}
+
+bool iota_json_array_callback_append(IotaJsonArrayCallbackContext* context,
+                                     const IotaJsonValue* value) {
+  if (context->need_comma && !iota_buffer_append_byte(context->buffer, ',')) {
+    return false;
+  }
+  if (!iota_json_encode_value(value, context->buffer)) {
+    return false;
+  }
+  context->need_comma = true;
+  return true;
 }
 
 bool iota_json_object_callback_append(IotaJsonObjectCallbackContext* context,
-                                      IotaJsonObjectPair* pair) {
+                                      const IotaJsonObjectPair* pair) {
   if (context->need_comma && !iota_buffer_append_byte(context->buffer, ',')) {
     return false;
   }

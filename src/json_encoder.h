@@ -20,6 +20,7 @@ typedef struct IotaJsonValue_ IotaJsonValue;
 typedef struct IotaJsonObject_ IotaJsonObject;
 typedef struct IotaJsonObjectPair_ IotaJsonObjectPair;
 
+typedef struct IotaJsonArrayCallbackContext_ IotaJsonArrayCallbackContext;
 typedef struct IotaJsonObjectCallbackContext_ IotaJsonObjectCallbackContext;
 
 typedef enum {
@@ -27,6 +28,8 @@ typedef enum {
   kIotaJsonTypeString = 1,
   kIotaJsonTypeObject = 2,
   kIotaJsonTypeObjectCallback = 3,
+  kIotaJsonTypeArray = 4,
+  kIotaJsonTypeArrayCallback = 5,
 } IotaJsonType;
 
 struct IotaJsonObject_ {
@@ -34,8 +37,11 @@ struct IotaJsonObject_ {
   const IotaJsonObjectPair* values;
 };
 
+typedef bool (*IotaJsonArrayCallback)(IotaJsonArrayCallbackContext* context,
+                                      const void* data);
+
 typedef bool (*IotaJsonObjectCallback)(IotaJsonObjectCallbackContext* context,
-                                       void* data);
+                                       const void* data);
 
 struct IotaJsonValue_ {
   IotaJsonType type;
@@ -45,8 +51,13 @@ struct IotaJsonValue_ {
     IotaJsonObject object;
     struct {
       IotaJsonObjectCallback callback;
-      void* data;
+      const void* data;
     } object_callback;
+    IotaJsonValue* array;
+    struct {
+      IotaJsonArrayCallback callback;
+      const void* data;
+    } array_callback;
   };
 };
 
@@ -63,6 +74,11 @@ IotaJsonValue iota_json_string_with_length(const char* string, size_t len);
 static inline IotaJsonValue iota_json_string(const char* string) {
   return iota_json_string_with_length(string, strlen(string));
 }
+
+IotaJsonValue iota_json_array(IotaJsonValue values[], size_t count);
+
+IotaJsonValue iota_json_array_callback(IotaJsonArrayCallback callback,
+                                       const void* data);
 
 /** Returns a key value dict object with an explicit key length. */
 static inline IotaJsonObjectPair iota_json_object_pair_with_length(
@@ -82,6 +98,11 @@ static inline IotaJsonObjectPair iota_json_object_pair(const char* key,
 static inline IotaJsonObject iota_json_object(const IotaJsonObjectPair* values,
                                               size_t count) {
   return (IotaJsonObject){.count = count, .values = values};
+}
+
+/** Helper to count the number of key-value pairs in an inline array. */
+static inline size_t iota_json_array_count(size_t size) {
+  return size / sizeof(IotaJsonValue);
 }
 
 /** Helper to count the number of key-value pairs in an inline array. */
@@ -115,7 +136,7 @@ static inline size_t iota_json_object_pair_count(size_t size) {
  * }
  */
 IotaJsonValue iota_json_object_callback(IotaJsonObjectCallback callback,
-                                        void* data);
+                                        const void* data);
 
 /** Encodes a value to the provided buffer. */
 bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer);
@@ -124,11 +145,18 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer);
 bool iota_json_encode_object(const IotaJsonObject* object, IotaBuffer* buffer);
 
 /**
+ * Appends a Value to the current callback object.
+ * Returns false on encoding failure, which must be propagated up.
+ */
+bool iota_json_array_callback_append(IotaJsonArrayCallbackContext* context,
+                                     const IotaJsonValue* value);
+
+/**
  * Appends an ObjectPair to the current callback object.
  * Returns false on encoding failure, which must be propagated up.
  */
 bool iota_json_object_callback_append(IotaJsonObjectCallbackContext* context,
-                                      IotaJsonObjectPair* pair);
+                                      const IotaJsonObjectPair* pair);
 
 #ifdef __cplusplus
 }
