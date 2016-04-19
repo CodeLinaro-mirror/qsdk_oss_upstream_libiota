@@ -6,6 +6,18 @@
 
 #include <string.h>
 
+IotaHttpFormValue iota_http_form_buffer_value(
+    const char* name,
+    const IotaConstBuffer* const_buffer) {
+  const uint8_t* bytes = NULL;
+  size_t len = 0;
+
+  iota_const_buffer_get_bytes(const_buffer, &bytes, &len);
+
+  return (IotaHttpFormValue){
+      .name = name, .value = (const char*)bytes, .value_len = len};
+}
+
 bool iota_http_form_encode(IotaHttpFormValue form[],
                            size_t form_count,
                            IotaBuffer* result) {
@@ -18,7 +30,7 @@ bool iota_http_form_encode(IotaHttpFormValue form[],
                             strlen(form[i].name)) ||
         !iota_buffer_append_byte(result, '=') ||
         !iota_buffer_append(result, (const uint8_t*)form[i].value,
-                            strlen(form[i].value))) {
+                            form[i].value_len)) {
       return false;
     }
   }

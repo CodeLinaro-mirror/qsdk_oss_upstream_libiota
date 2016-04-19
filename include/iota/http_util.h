@@ -9,11 +9,15 @@
 extern "C" {
 #endif
 
+#include <string.h>
+
 #include "iota/buffer.h"
+#include "iota/const_buffer.h"
 
 typedef struct {
   const char* name;
   const char* value;
+  size_t value_len;
 } IotaHttpFormValue;
 
 static inline size_t iota_http_form_value_count(size_t size) {
@@ -22,8 +26,13 @@ static inline size_t iota_http_form_value_count(size_t size) {
 
 static inline IotaHttpFormValue iota_http_form_value(const char* name,
                                                      const char* value) {
-  return (IotaHttpFormValue){.name = name, .value = value};
+  return (IotaHttpFormValue){
+      .name = name, .value = value, .value_len = strlen(value)};
 }
+
+IotaHttpFormValue iota_http_form_buffer_value(
+    const char* name,
+    const IotaConstBuffer* const_buffer);
 
 bool iota_http_form_encode(IotaHttpFormValue form[],
                            size_t form_count,

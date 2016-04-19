@@ -86,3 +86,85 @@ TEST(Weave, InvalidAuthorizationToken) {
   IotaConstBuffer auth_code;
   ASSERT_TRUE(iota_weave_get_finalize_results(&result_buffer, &auth_code));
 }
+
+TEST(Weave, InitialOAuthRequest) {
+  testing::TestDaemon daemon;
+  const char kAuthCode[] = "open the pod bay doors hal";
+  IotaConstBuffer auth_buf =
+      iota_const_buffer((const uint8_t*)kAuthCode, strlen(kAuthCode));
+
+  uint8_t data_bytes[512];
+  IotaBuffer data_buf = iota_buffer(data_bytes, 0, sizeof(data_bytes));
+
+  ASSERT_TRUE(iota_weave_build_initial_oauth_request(daemon.settings(),
+                                                     &auth_buf, &data_buf));
+
+  std::string expected =
+      std::string("client_id=") + testing::TestDaemon::kClientId +  //
+      "&redirect_uri=oob" +                                         //
+      "&client_secret=" + testing::TestDaemon::kClientSecret +      //
+      "&grant_type=authorization_code" + "&code=" + kAuthCode;
+  EXPECT_EQ(expected, testing::ToString(data_buf));
+}
+
+TEST(Weave, InitialOAuthResult) {
+  std::string result = R"'({
+    "access_token": "daisy daisy",
+    "expires_in": 3523,
+    "token_type": "Bearer",
+    "refresh_token": "i can't do that dave"
+  })'";
+
+  IotaConstBuffer result_buffer = iota_const_buffer(
+      reinterpret_cast<const uint8_t*>(result.c_str()), result.length());
+
+  IotaConstBuffer access_token;
+  IotaConstBuffer refresh_token;
+  int32_t expires_in = -1;
+
+  ASSERT_TRUE(iota_weave_get_initial_oauth_results(
+      &result_buffer, &access_token, &expires_in, &refresh_token));
+
+  EXPECT_EQ("daisy daisy", testing::ToString(access_token));
+  EXPECT_EQ(3523, expires_in);
+  EXPECT_EQ("i can't do that dave", testing::ToString(refresh_token));
+}
+
+TEST(Weave, RefreshOAuthRequest) {
+  testing::TestDaemon daemon;
+
+  static const char kRefreshToken[] = "hyperspace sequence initiated";
+  daemon.set_refresh_token(kRefreshToken);
+
+  uint8_t data_bytes[512];
+  IotaBuffer data_buf = iota_buffer(data_bytes, 0, sizeof(data_bytes));
+
+  ASSERT_TRUE(
+      iota_weave_build_refresh_oauth_request(daemon.settings(), &data_buf));
+
+  std::string expected = std::string("refresh_token=") + kRefreshToken +   //
+                         "&client_id=" + testing::TestDaemon::kClientId +  //
+                         "&client_secret=" +
+                         testing::TestDaemon::kClientSecret +  //
+                         "&grant_type=refresh_token";
+  EXPECT_EQ(expected, testing::ToString(data_buf));
+}
+
+TEST(Weave, RefreshOAuthResult) {
+  std::string result = R"'({
+    "access_token": "turtles all the way down",
+    "expires_in": 3521,
+  })'";
+
+  IotaConstBuffer result_buffer = iota_const_buffer(
+      reinterpret_cast<const uint8_t*>(result.c_str()), result.length());
+
+  IotaConstBuffer access_token;
+  int32_t expires_in = -1;
+
+  ASSERT_TRUE(iota_weave_get_refresh_oauth_results(&result_buffer,
+                                                   &access_token, &expires_in));
+
+  EXPECT_EQ("turtles all the way down", testing::ToString(access_token));
+  EXPECT_EQ(3521, expires_in);
+}

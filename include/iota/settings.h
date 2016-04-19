@@ -13,6 +13,8 @@ typedef struct {
   const char* oauth2_api_key;
   const char* oauth2_client_id;
   const char* oauth2_client_secret;
+
+  const char* oauth2_refresh_token;
 } IotaSettings;
 
 #ifdef __cplusplus

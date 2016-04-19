@@ -4,6 +4,7 @@
 
 #include "platform/common/weave.h"
 
+#include "iota/http_util.h"
 #include "src/json_encoder.h"
 #include "src/log.h"
 #include "third_party/jsmn/jsmn.h"
@@ -15,6 +16,33 @@ static const char kKeyParam[] = "?key=";
 
 static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
+
+static const char kOAuthClientIdFormName[] = "client_id";
+static const char kOAuthRefreshTokenFormName[] = "refresh_token";
+static const char kOAuthRedirectUriFormName[] = "redirect_uri";
+static const char kOAuthClientSecretFormName[] = "client_secret";
+static const char kOauthGrantTypeFormName[] = "grant_type";
+static const char kOauthCodeFormName[] = "code";
+
+static const char kRedirectRobotOutOfBandValue[] = "oob";
+static const char kGrantTypeAuthorizationCode[] = "authorization_code";
+static const char kGrantTypeRefreshToken[] = "refresh_token";
+
+static bool has_oauth2_settings_(const IotaSettings* settings) {
+  if (settings->oauth2_api_key == NULL) {
+    IOTA_LOG_ERROR("Missing oauth2 api key\n");
+    return false;
+  }
+  if (settings->oauth2_client_id == NULL) {
+    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+    return false;
+  }
+  if (settings->oauth2_client_secret == NULL) {
+    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+    return false;
+  }
+  return true;
+}
 
 static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
                                          const void* data) {
@@ -50,13 +78,7 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
                                           const char* registration_ticket,
                                           IotaBuffer* url_buffer,
                                           IotaBuffer* payload_buffer) {
-
-  if (settings->oauth2_api_key == NULL) {
-    IOTA_LOG_ERROR("Missing oauth2 api key\n");
-    return false;
-  }
-  if (settings->oauth2_client_id == NULL) {
-    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+  if (!has_oauth2_settings_(settings)) {
     return false;
   }
   if (!iota_buffer_append(url_buffer, (const uint8_t*)kRegistrationTicketsUrl,
@@ -175,4 +197,200 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
   }
 
   return !iota_const_buffer_is_null(auth_code);
+}
+
+bool iota_weave_build_initial_oauth_request(const IotaSettings* settings,
+                                            const IotaConstBuffer* auth_code,
+                                            IotaBuffer* payload_buffer) {
+  if (!has_oauth2_settings_(settings)) {
+    return false;
+  }
+
+  IotaHttpFormValue values[] = {
+      iota_http_form_value(kOAuthClientIdFormName, settings->oauth2_client_id),
+      iota_http_form_value(kOAuthRedirectUriFormName,
+                           kRedirectRobotOutOfBandValue),
+      iota_http_form_value(kOAuthClientSecretFormName,
+                           settings->oauth2_client_secret),
+      iota_http_form_value(kOauthGrantTypeFormName,
+                           kGrantTypeAuthorizationCode),
+      iota_http_form_buffer_value(kOauthCodeFormName, auth_code),
+  };
+
+  return iota_http_form_encode(
+      values, iota_http_form_value_count(sizeof(values)), payload_buffer);
+}
+
+bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
+                                          IotaConstBuffer* access_token,
+                                          int32_t* expires_in,
+                                          IotaConstBuffer* refresh_token) {
+  if ((result_json == NULL) || (access_token == NULL) || (expires_in == NULL) ||
+      (refresh_token == NULL)) {
+    return false;
+  }
+  // Initialize the buffer to null.
+  *access_token = iota_const_buffer(NULL, 0);
+  *expires_in = -1;
+  *refresh_token = iota_const_buffer(NULL, 0);
+
+  // TODO(jmccullough): De-copypasta this.
+  static const int kMaxTokens = 256;
+  jsmntok_t tokens[kMaxTokens];
+  jsmn_parser parser;
+
+  jsmn_init(&parser);
+
+  const uint8_t* json;
+  size_t json_len;
+
+  iota_const_buffer_get_bytes(result_json, &json, &json_len);
+
+  int count =
+      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
+  if (count <= 0) {
+    IOTA_LOG_ERROR("Failed to parse json\n");
+    return false;
+  }
+
+  if (tokens[0].type != JSMN_OBJECT) {
+    IOTA_LOG_ERROR("Expecting top-level object\n");
+  }
+
+  int accessTokenIndex = -1;
+  int refreshTokenIndex = -1;
+  int expiresTokenIndex = -1;
+  for (int i = 0; i < count; ++i) {
+// TODO(jmccullough): Move debug output to common json code.
+#if 0
+    IOTA_LOG_WARN("tok_type: %d parent: %d str: %.*s\n", tokens[i].type,
+                  tokens[i].parent,
+                  tokens[i].end - tokens[i].start,
+                  (const char*)json + tokens[i].start);
+#endif
+    // Only compare top-level tokens.
+    if ((tokens[i].parent == 0) &&
+        (json_strcmp_((const char*)json, &tokens[i], "access_token") == 0)) {
+      accessTokenIndex = i;
+    }
+    if ((tokens[i].parent == 0) &&
+        (json_strcmp_((const char*)json, &tokens[i], "refresh_token") == 0)) {
+      refreshTokenIndex = i;
+    }
+    if ((tokens[i].parent == 0) &&
+        (json_strcmp_((const char*)json, &tokens[i], "expires_in") == 0)) {
+      expiresTokenIndex = i;
+    }
+
+    if ((accessTokenIndex > 0) && (tokens[i].parent == accessTokenIndex) &&
+        (tokens[i].type == JSMN_STRING)) {
+      *access_token = iota_const_buffer(json + tokens[i].start,
+                                        tokens[i].end - tokens[i].start);
+    }
+    if ((refreshTokenIndex > 0) && (tokens[i].parent == refreshTokenIndex) &&
+        (tokens[i].type == JSMN_STRING)) {
+      *refresh_token = iota_const_buffer(json + tokens[i].start,
+                                         tokens[i].end - tokens[i].start);
+    }
+    if ((expiresTokenIndex > 0) && (tokens[i].parent == expiresTokenIndex) &&
+        (tokens[i].type == JSMN_PRIMITIVE)) {
+      // TODO(jmccullough): detect decoding errors.
+      *expires_in = strtol((const char*)json + tokens[i].start, NULL, 10);
+    }
+  }
+
+  return !iota_const_buffer_is_null(access_token) &&
+         !iota_const_buffer_is_null(refresh_token) && (*expires_in > 0);
+}
+
+bool iota_weave_build_refresh_oauth_request(const IotaSettings* settings,
+                                            IotaBuffer* payload_buffer) {
+  if (!has_oauth2_settings_(settings)) {
+    return false;
+  }
+
+  if (settings->oauth2_refresh_token == NULL) {
+    IOTA_LOG_ERROR("Missing refresh token\n");
+    return false;
+  }
+
+  IotaHttpFormValue values[] = {
+      iota_http_form_value(kOAuthRefreshTokenFormName,
+                           settings->oauth2_refresh_token),
+      iota_http_form_value(kOAuthClientIdFormName, settings->oauth2_client_id),
+      iota_http_form_value(kOAuthClientSecretFormName,
+                           settings->oauth2_client_secret),
+      iota_http_form_value(kOauthGrantTypeFormName, kGrantTypeRefreshToken),
+  };
+
+  return iota_http_form_encode(
+      values, iota_http_form_value_count(sizeof(values)), payload_buffer);
+}
+
+bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
+                                          IotaConstBuffer* access_token,
+                                          int32_t* expires_in) {
+  if ((result_json == NULL) || (access_token == NULL) || (expires_in == NULL)) {
+    return false;
+  }
+  // Initialize default values.
+  *access_token = iota_const_buffer(NULL, 0);
+  *expires_in = -1;
+
+  // TODO(jmccullough): De-copypasta this.
+  static const int kMaxTokens = 256;
+  jsmntok_t tokens[kMaxTokens];
+  jsmn_parser parser;
+
+  jsmn_init(&parser);
+
+  const uint8_t* json;
+  size_t json_len;
+
+  iota_const_buffer_get_bytes(result_json, &json, &json_len);
+
+  int count =
+      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
+  if (count <= 0) {
+    IOTA_LOG_ERROR("Failed to parse json\n");
+    return false;
+  }
+
+  if (tokens[0].type != JSMN_OBJECT) {
+    IOTA_LOG_ERROR("Expecting top-level object\n");
+  }
+
+  int accessTokenIndex = -1;
+  int expiresTokenIndex = -1;
+  for (int i = 0; i < count; ++i) {
+// TODO(jmccullough): Move debug output to common json code.
+#if 0
+    IOTA_LOG_WARN("tok_type: %d parent: %d str: %.*s\n", tokens[i].type,
+                  tokens[i].parent,
+                  tokens[i].end - tokens[i].start,
+                  (const char*)json + tokens[i].start);
+#endif
+    // Only compare top-level tokens.
+    if ((tokens[i].parent == 0) &&
+        (json_strcmp_((const char*)json, &tokens[i], "access_token") == 0)) {
+      accessTokenIndex = i;
+    }
+    if ((tokens[i].parent == 0) &&
+        (json_strcmp_((const char*)json, &tokens[i], "expires_in") == 0)) {
+      expiresTokenIndex = i;
+    }
+
+    if ((accessTokenIndex > 0) && (tokens[i].parent == accessTokenIndex) &&
+        (tokens[i].type == JSMN_STRING)) {
+      *access_token = iota_const_buffer(json + tokens[i].start,
+                                        tokens[i].end - tokens[i].start);
+    }
+    if ((expiresTokenIndex > 0) && (tokens[i].parent == expiresTokenIndex) &&
+        (tokens[i].type == JSMN_PRIMITIVE)) {
+      // TODO(jmccullough): detect decoding errors.
+      *expires_in = strtol((const char*)json + tokens[i].start, NULL, 10);
+    }
+  }
+
+  return !iota_const_buffer_is_null(access_token) && (*expires_in > 0);
 }

@@ -15,6 +15,7 @@ class TestDaemon {
  public:
   static constexpr char kApiKey[] = "TEST_API_KEY";
   static constexpr char kClientId[] = "TEST_CLIENT_ID";
+  static constexpr char kClientSecret[] = "TEST_CLIENT_SECRET";
 
   TestDaemon();
   ~TestDaemon();
@@ -24,6 +25,9 @@ class TestDaemon {
   IotaDevice* device();
 
   IotaSettings* settings();
+
+  // Does not take ownership.  Must remain live for duration of TestDaemon.
+  void set_refresh_token(const char* refresh_token);
 
  private:
   IotaOnOffTrait* onoff_;

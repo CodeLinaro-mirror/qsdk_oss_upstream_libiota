@@ -8,6 +8,7 @@ namespace testing {
 
 constexpr const char TestDaemon::kApiKey[];
 constexpr const char TestDaemon::kClientId[];
+constexpr const char TestDaemon::kClientSecret[];
 
 TestDaemon::TestDaemon() {
   onoff_ = iota_onoff_trait_create("switch");
@@ -20,6 +21,7 @@ TestDaemon::TestDaemon() {
   IotaSettings* device_settings = settings();
   device_settings->oauth2_api_key = kApiKey;
   device_settings->oauth2_client_id = kClientId;
+  device_settings->oauth2_client_secret = kClientSecret;
 }
 
 TestDaemon::~TestDaemon() {
@@ -36,6 +38,10 @@ IotaDevice* TestDaemon::device() {
 
 IotaSettings* TestDaemon::settings() {
   return iota_daemon_get_settings(daemon_);
+}
+
+void TestDaemon::set_refresh_token(const char* refresh_token) {
+  settings()->oauth2_refresh_token = refresh_token;
 }
 
 }  // namespace testing
