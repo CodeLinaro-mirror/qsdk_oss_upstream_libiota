@@ -17,7 +17,7 @@ COMMON_FLAGS += -fdata-sections
 COMMON_FLAGS += -MMD
 
 CFLAGS += $(COMMON_FLAGS)
-CFLAGS += -std=c99
+CFLAGS += -std=gnu99
 CFLAGS += $(EXTRA_CFLAGS)
 
 CXXFLAGS += $(COMMON_FLAGS)
