@@ -5,8 +5,11 @@
 #ifndef LIBIOTA_TEST_TEST_DAEMON_H_
 #define LIBIOTA_TEST_TEST_DAEMON_H_
 
+#include <memory>
+
 #include "iota/device.h"
 #include "iota/trait/onoff.h"
+#include "platform/common/weave.h"
 #include "platform/host/daemon.h"
 
 namespace testing {
@@ -19,6 +22,8 @@ class TestDaemon {
 
   TestDaemon();
   ~TestDaemon();
+
+  IotaWeaveCloud* cloud();
 
   IotaDaemon* daemon();
 
@@ -33,6 +38,7 @@ class TestDaemon {
   IotaOnOffTrait* onoff_;
 
   IotaDaemon* daemon_;
+  IotaWeaveCloud cloud_;
 };
 
 }  // namespace testing

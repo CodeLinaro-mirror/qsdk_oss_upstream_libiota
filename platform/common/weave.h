@@ -13,6 +13,50 @@ extern "C" {
 #include "iota/const_buffer.h"
 #include "iota/device.h"
 #include "iota/settings.h"
+#include "iota/status.h"
+
+typedef struct IotaWeaveCloud_ IotaWeaveCloud;
+
+typedef void (*IotaWeaveCloudRegistrationComplete)(IotaWeaveCloud* cloud,
+                                                   IotaStatus status,
+                                                   void* data);
+typedef enum {
+  kIotaWeaveCloudStateUnknown = 0,
+  kIotaWeaveCloudStateRegistrationFailed = 1,
+  kIotaWeaveCloudStateRegistrationStarted = 2,
+  kIotaWeaveCloudStateRegistrationFinalizing = 3,
+  kIotaWeaveCloudStateRegistrationOAuth = 4,
+  kIotaWeaveCloudStateRegistrationComplete = 5,
+} IotaWeaveCloudState;
+
+struct IotaWeaveCloud_ {
+  IotaWeaveCloudState state;
+  IotaSettings* settings;
+  IotaDevice* device;
+
+  IotaWeaveCloudRegistrationComplete registration_callback;
+  void* registration_data;
+};
+
+/** Returns an initialized cloud weave instance. */
+IotaWeaveCloud iota_weave_cloud(IotaSettings* settings, IotaDevice* device);
+
+/**
+ * Initiates registration.  The non-null callback will be invoked on success or
+ * failure.
+ */
+void iota_weave_cloud_register(IotaWeaveCloud* cloud,
+                               const char* registration_token,
+                               IotaWeaveCloudRegistrationComplete callback,
+                               void* callback_data);
+
+/**
+ * Returns the current state of the IotaWeaveCloud.
+ */
+static inline IotaWeaveCloudState iota_weave_cloud_get_state(
+    IotaWeaveCloud* cloud) {
+  return cloud->state;
+}
 
 /**
  * Populates the url_buffer and payload buffer for a registration ticket based
@@ -27,6 +71,14 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
                                           IotaBuffer* payload_buffer);
 
 /**
+ * Extracts the registration ticket from the result_json string.
+ *
+ * If successful, the registration_ticket references the result_json data.
+ */
+bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
+                                         IotaConstBuffer* registration_ticket);
+
+/**
  * Populates the url_buffer buffer for a registration finalize based
  * on settings and the device.
  *
@@ -34,11 +86,12 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
  */
 // TODO(jmccullough): Remove payload_buffer if standardizing the signature
 // doesn't help.
-bool iota_weave_build_finalize_registration(const IotaSettings* settings,
-                                            const IotaDevice* device,
-                                            const char* registration_ticket,
-                                            IotaBuffer* url_buffer,
-                                            IotaBuffer* payload_buffer);
+bool iota_weave_build_finalize_registration(
+    const IotaSettings* settings,
+    const IotaDevice* device,
+    const IotaConstBuffer* registration_ticket,
+    IotaBuffer* url_buffer,
+    IotaBuffer* payload_buffer);
 
 /**
  * Extracts the authorization code from the result_json string.

@@ -43,8 +43,12 @@ TEST(Weave, FinalizeRegistrationURL) {
   uint8_t finalize_url_bytes[256];
   IotaBuffer finalize_url_buf =
       iota_buffer(finalize_url_bytes, 0, sizeof(finalize_url_bytes));
+
+  IotaConstBuffer registration_ticket = iota_const_buffer(
+      (const uint8_t*)kRegistrationTicket, strlen(kRegistrationTicket));
+
   ASSERT_TRUE(iota_weave_build_finalize_registration(
-      daemon.settings(), daemon.device(), kRegistrationTicket,
+      daemon.settings(), daemon.device(), &registration_ticket,
       &finalize_url_buf, NULL));
 
   EXPECT_EQ(std::string("/clouddevices/v1/registrationTickets/") +
@@ -167,4 +171,34 @@ TEST(Weave, RefreshOAuthResult) {
 
   EXPECT_EQ("turtles all the way down", testing::ToString(access_token));
   EXPECT_EQ(3521, expires_in);
+}
+
+struct RegistrationCallbackData {
+  IotaStatus registration_status = kIotaStatusUnknown;
+};
+
+static void registration_callback_(IotaWeaveCloud* cloud,
+                                   IotaStatus status,
+                                   void* data) {
+  RegistrationCallbackData* callback_data =
+      reinterpret_cast<RegistrationCallbackData*>(data);
+  callback_data->registration_status = status;
+}
+
+TEST(Weave, RegistrationFlow) {
+  testing::TestDaemon daemon;
+
+  IotaWeaveCloud* cloud = daemon.cloud();
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown, iota_weave_cloud_get_state(cloud));
+
+  RegistrationCallbackData callback_data;
+
+  iota_weave_cloud_register(cloud, kRegistrationTicket, &registration_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  EXPECT_EQ(kIotaStatusSuccess, callback_data.registration_status);
+
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
+            iota_weave_cloud_get_state(cloud));
 }

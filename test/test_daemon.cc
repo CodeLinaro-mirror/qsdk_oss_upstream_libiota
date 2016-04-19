@@ -22,10 +22,16 @@ TestDaemon::TestDaemon() {
   device_settings->oauth2_api_key = kApiKey;
   device_settings->oauth2_client_id = kClientId;
   device_settings->oauth2_client_secret = kClientSecret;
+
+  cloud_ = iota_weave_cloud(settings(), device());
 }
 
 TestDaemon::~TestDaemon() {
   iota_daemon_destroy(daemon_);
+}
+
+IotaWeaveCloud* TestDaemon::cloud() {
+  return &cloud_;
 }
 
 IotaDaemon* TestDaemon::daemon() {

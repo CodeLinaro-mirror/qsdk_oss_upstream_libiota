@@ -9,7 +9,15 @@
 extern "C" {
 #endif
 
-typedef enum { kIotaStatusSuccess = 0 } IotaStatus;
+typedef enum {
+  kIotaStatusUnknown = -1,
+  kIotaStatusSuccess = 0,
+  kIotaStatusRegistrationInProgress = 1000,
+  kIotaStatusRegistrationFailedInit = 1001,
+  kIotaStatusRegistrationFailedInitResponse = 1002,
+  kIotaStatusRegistrationFailedFinalize = 1003,
+  kIotaStatusRegistrationFailedOAuth = 1004,
+} IotaStatus;
 
 static inline bool iota_status_is_success(IotaStatus status) {
   return status == kIotaStatusSuccess;
