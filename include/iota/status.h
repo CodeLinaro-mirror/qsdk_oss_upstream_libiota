@@ -19,6 +19,11 @@ typedef enum {
   kIotaStatusCommandParseFailure = 100,
   kIotaStatusCommandComponentNotFound = 101,
 
+  // HTTP Client Status Codes.
+  kIotaStatusHttpClientHeaderTooLong = 200,
+  kIotaStatusHttpClientHeaderListAppendFailed = 201,
+  kIotaStatusHttpClientAddHeaderSetFailed = 202,
+
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
   kIotaStatusRegistrationFailedInit = 1001,
