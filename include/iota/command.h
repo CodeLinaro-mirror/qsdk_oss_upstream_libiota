@@ -2,10 +2,13 @@
 #define LIBIOTA_IOTA_COMMAND_H_
 
 #include "iota/const_buffer.h"
+#include "iota/command_entry.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+extern const int kMaxParameterTokens;
 
 typedef struct {
   IotaConstBuffer component_;
@@ -21,13 +24,15 @@ void iota_json_command_init_(IotaJsonCommand_* command);
 
 void iota_json_command_destroy_(IotaJsonCommand_* command);
 
-extern const int kMaxParameterTokens;
-
 bool parse_trait_command_name_(const IotaConstBuffer* trait_command,
                                IotaConstBuffer* trait,
                                IotaConstBuffer* command);
 
-int parse_json_command_(const char* json_str, IotaJsonCommand_* iotaCommand);
+int parse_json_command_(const IotaConstBuffer* json_buf,
+                        IotaJsonCommand_* iotaCommand);
+
+void* parse_parameters_buffer_(const IotaConstBuffer* params,
+                               ParameterParser param_parser);
 
 #ifdef __cplusplus
 }

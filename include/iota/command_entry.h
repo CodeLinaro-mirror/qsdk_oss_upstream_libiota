@@ -8,7 +8,10 @@ extern "C" {
 #include "iota/const_buffer.h"
 #include "third_party/jsmn/jsmn.h"
 
-typedef void* (*ParameterParser)(const char* json, int len);
+typedef void* (*ParameterParser)(const IotaConstBuffer* json,
+                                 jsmntok_t* tokens,
+                                 size_t start,
+                                 size_t end);
 
 struct CommandEntry_ {
   const char* trait;

@@ -30,7 +30,8 @@ bool parse_trait_command_name_(const IotaConstBuffer* trait_command,
       NULL) {
     int trait_len = dot - trait_command->bytes;
     if (trait_len > 0) {
-      iota_const_buffer_init(trait, (uint8_t*)(trait_command->bytes), trait_len);
+      iota_const_buffer_init(trait, (uint8_t*)(trait_command->bytes),
+                             trait_len);
       int command_len = trait_command->length - (trait_len + 1);
       if (command_len > 0) {
         // Add one to skip over the '.'
@@ -47,23 +48,43 @@ bool parse_trait_command_name_(const IotaConstBuffer* trait_command,
   return false;
 }
 
+void* parse_parameters_buffer_(const IotaConstBuffer* params,
+                               ParameterParser param_parser) {
+  jsmn_parser parser;
+  jsmntok_t t[kMaxParameterTokens];
+
+  jsmn_init(&parser);
+
+  int num_tokens = jsmn_parse(&parser, (const char*)params->bytes,
+                              (int)params->length, t, sizeof(t) / sizeof(t[0]));
+
+  if (num_tokens < 0) {
+    printf("Failed to parse parameters: %d\n", num_tokens);
+    return NULL;
+  }
+
+  return param_parser(params, t, 1, num_tokens);
+}
+
 // Return 0 on success
-int parse_json_command_(const char* json_str, IotaJsonCommand_* iotaCommand) {
+int parse_json_command_(const IotaConstBuffer* json_buf,
+                        IotaJsonCommand_* iotaCommand) {
   int r;
-  jsmn_parser p;
-  jsmntok_t t[kMaxCommandTokens];
+  jsmn_parser parser;
+  jsmntok_t tokens[kMaxCommandTokens];
 
   iota_json_command_init_(iotaCommand);
 
-  jsmn_init(&p);
-  r = jsmn_parse(&p, json_str, strlen(json_str), t, sizeof(t) / sizeof(t[0]));
+  jsmn_init(&parser);
+  r = jsmn_parse(&parser, (const char*)json_buf->bytes, json_buf->length,
+                 tokens, sizeof(tokens) / sizeof(tokens[0]));
   if (r < 0) {
     printf("Failed to parse JSON: %d\n", r);
     return 1;
   }
 
   /* Assume the top-level element is an object */
-  if (r < 1 || t[0].type != JSMN_OBJECT) {
+  if (r < 1 || tokens[0].type != JSMN_OBJECT) {
     printf("Object expected\n");
     return 1;
   }
@@ -73,22 +94,25 @@ int parse_json_command_(const char* json_str, IotaJsonCommand_* iotaCommand) {
   /* Loop over all keys of the root object */
   for (int i = 1; i < r; i++) {
     // TODO(dkhawk): check if if this is the top-level element
-    if (jsoneq_(json_str, &t[i], "component") == 0) {
-      iota_const_buffer_init(&iotaCommand->component_,
-                             (const uint8_t*)(json_str + t[i + 1].start),
-                             (size_t)(t[i + 1].end - t[i + 1].start));
+    if (jsoneq_(json_buf, &tokens[i], "component") == 0) {
+      iota_const_buffer_init(
+          &iotaCommand->component_,
+          (const uint8_t*)(json_buf->bytes + tokens[i + 1].start),
+          (size_t)(tokens[i + 1].end - tokens[i + 1].start));
       i++;
-    } else if (jsoneq_(json_str, &t[i], "name") == 0) {
+    } else if (jsoneq_(json_buf, &tokens[i], "name") == 0) {
       IotaConstBuffer trait_command;
-      iota_const_buffer_init(&trait_command,
-                             (const uint8_t*)(json_str + t[i + 1].start),
-                             (size_t)(t[i + 1].end - t[i + 1].start));
+      iota_const_buffer_init(
+          &trait_command,
+          (const uint8_t*)(json_buf->bytes + tokens[i + 1].start),
+          (size_t)(tokens[i + 1].end - tokens[i + 1].start));
 
       parse_trait_command_name_(&trait_command, &iotaCommand->trait_,
                                 &iotaCommand->command_);
+
       i++;
-    } else if (jsoneq_(json_str, &t[i], "parameters") == 0) {
-      parameterTokenIndex = i + 1;
+    } else if (jsoneq_(json_buf, &tokens[i], "parameters") == 0) {
+      parameterTokenIndex = i + 2;
       i++;
     } else {
       // drop the key and value
@@ -107,8 +131,8 @@ int parse_json_command_(const char* json_str, IotaJsonCommand_* iotaCommand) {
     }
 
     iotaCommand->parameters = commandEntry->parameterParser(
-        json_str + t[parameterTokenIndex].start,
-        t[parameterTokenIndex].end - t[parameterTokenIndex].start);
+        json_buf, tokens, parameterTokenIndex,
+        parameterTokenIndex + tokens[parameterTokenIndex].size);
   }
 
   return 0;

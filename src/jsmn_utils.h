@@ -6,9 +6,10 @@ extern "C" {
 #endif
 
 #include "third_party/jsmn/jsmn.h"
+#include "iota/const_buffer.h"
 
-int jsoneq_(const char *json, jsmntok_t *tok, const char *s);
-void printToken_(const char *json, jsmntok_t *token);
+int jsoneq_(const IotaConstBuffer* json, jsmntok_t* tok, const char* s);
+void printToken_(const char* json, jsmntok_t* token);
 
 #ifdef __cplusplus
 }

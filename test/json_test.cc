@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 #include "iota/command.h"
+#include "iota/brightness_trait.h"
 #include "iota/on_off_trait.h"
 
 #include <string.h>
@@ -10,29 +11,53 @@
 #include "gtest/gtest.h"
 #include "test/buffer_util.h"
 
-const char* JSON_STRING =
-    "{"
-    "  \"kind\": \"weave#command\","
-    "  \"id\": "
-    "\"c63a1a1f-8ad1-8b33-9362-5986330024d94de8a144-9b92-ca51-c0e0-"
-    "ca56515b353a\","
-    "  \"deviceId\": \"c63a1a1f-8ad1-8b33-9362-5986330024d9\","
-    "  \"creatorEmail\": \"dkhawk@google.com\","
-    "  \"component\": \"light\","
-    "  \"name\": \"onOff.setConfig\","
-    "  \"parameters\": {"
-    "    \"state\": \"on\""
-    "  },"
-    "  \"state\": \"done\","
-    "  \"creationTimeMs\": \"1460571993849\","
-    "  \"expirationTimeMs\": \"1460572293849\","
-    "  \"expirationTimeoutMs\": \"300000\""
-    "}";
+const char* kOnOffJsonCommandString =
+    R"'(
+{
+  "kind": "weave#command",
+  "id":
+  "c63a1a1f-8ad1-8b33-9362-5986330024d94de8a144-9b92-ca51-c0e0-ca56515b353a",
+  "deviceId": "c63a1a1f-8ad1-8b33-9362-5986330024d9",
+  "creatorEmail": "dkhawk@google.com",
+  "component": "light",
+  "name": "onOff.setConfig",
+  "parameters": {
+    "state": "on"
+  },
+  "state": "done",
+  "creationTimeMs": "1460571993849",
+  "expirationTimeMs": "1460572293849",
+  "expirationTimeoutMs": "300000"
+}
+)'";
 
-TEST(IotaJsonCommandTest, ParseCommand) {
+const char* kBrightnessJsonCommandString =
+    R"'(
+{
+  "kind": "weave#command",
+  "id":
+  "c63a1a1f-8ad1-8b33-9362-5986330024d9c1b25e65-7215-0302-0fce-504a6425d7d0",
+  "deviceId": "c63a1a1f-8ad1-8b33-9362-5986330024d9",
+  "creatorEmail": "dkhawk@google.com",
+  "component": "light",
+  "name": "brightness.setConfig",
+  "parameters": {
+    "brightness": 0.5
+  },
+  "state": "queued",
+  "creationTimeMs": "1461103563467",
+  "expirationTimeMs": "1461103863467",
+  "expirationTimeoutMs": "300000"
+}
+)'";
+
+TEST(IotaJsonCommandTest, ParseCommandOnOff) {
   IotaJsonCommand_ iotaCommand;
 
-  ASSERT_EQ(0, parse_json_command_(JSON_STRING, &iotaCommand));
+  IotaConstBuffer json_buf = iota_const_buffer(
+      (const uint8_t*)kOnOffJsonCommandString, strlen(kOnOffJsonCommandString));
+
+  ASSERT_EQ(0, parse_json_command_(&json_buf, &iotaCommand));
   EXPECT_EQ("light", testing::ToString(iotaCommand.component_));
   EXPECT_EQ("onOff", testing::ToString(iotaCommand.trait_));
   EXPECT_EQ("setConfig", testing::ToString(iotaCommand.command_));
@@ -43,6 +68,28 @@ TEST(IotaJsonCommandTest, ParseCommand) {
   OnOff_SetConfig* config = (OnOff_SetConfig*)iotaCommand.parameters;
 
   EXPECT_EQ(ON, config->state);
+
+  iota_json_command_destroy_(&iotaCommand);
+}
+
+TEST(IotaJsonCommandTest, ParseCommandBrightness) {
+  IotaJsonCommand_ iotaCommand;
+
+  IotaConstBuffer json_buf =
+      iota_const_buffer((const uint8_t*)kBrightnessJsonCommandString,
+                        strlen(kBrightnessJsonCommandString));
+
+  ASSERT_EQ(0, parse_json_command_(&json_buf, &iotaCommand));
+  EXPECT_EQ("light", testing::ToString(iotaCommand.component_));
+  EXPECT_EQ("brightness", testing::ToString(iotaCommand.trait_));
+  EXPECT_EQ("setConfig", testing::ToString(iotaCommand.command_));
+
+  // Check the type.
+  // Should add a level of dump inspection... (a print function ptr for
+  // commands...)
+  Brightness_SetConfig* config = (Brightness_SetConfig*)iotaCommand.parameters;
+
+  EXPECT_FLOAT_EQ(0.5, config->brightness);
 
   iota_json_command_destroy_(&iotaCommand);
 }
