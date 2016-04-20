@@ -89,7 +89,7 @@ TEST(WeaveTest, InvalidAuthorizationToken) {
       nested_finalize_result.length());
 
   IotaConstBuffer auth_code;
-  ASSERT_TRUE(iota_weave_get_finalize_results(&result_buffer, &auth_code));
+  ASSERT_FALSE(iota_weave_get_finalize_results(&result_buffer, &auth_code));
 }
 
 TEST(WeaveTest, InitialOAuthRequest) {
