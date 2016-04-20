@@ -21,11 +21,24 @@ typedef struct {
  */
 IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length);
 
+/*
+ * Returns an IotaConstBuffer initialized from a null-terminated string.
+ */
+IotaConstBuffer iota_const_buffer_from_str(const char* str);
+
 /**
  * Returns an initialized IotaConstBuffer struct containing the used portion
  * of the given IotaBuffer.
  */
 IotaConstBuffer iota_const_buffer_from_buffer(IotaBuffer* buffer);
+
+/**
+ * Returns a slice of a const buffer.  If the start or end are out of bounds, a
+ * null buffer is returned.
+ */
+IotaConstBuffer iota_const_buffer_slice(const IotaConstBuffer* const_buffer,
+                                        size_t start,
+                                        size_t length);
 
 /**
  * Initializes the given IotaConstBuffer struct.
@@ -52,6 +65,12 @@ bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer);
 void iota_const_buffer_get_bytes(const IotaConstBuffer* const_buffer,
                                  const uint8_t** bytes,
                                  size_t* length);
+
+/**
+ * Returns a strcmp-like result based on the comparison of the two strings.
+ */
+int iota_const_buffer_strcmp(const IotaConstBuffer* const_buffer,
+                             const char* str);
 
 #ifdef __cplusplus
 }

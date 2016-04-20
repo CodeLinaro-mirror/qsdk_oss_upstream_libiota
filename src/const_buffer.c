@@ -3,6 +3,9 @@
 // found in the LICENSE file.
 
 #include "iota/const_buffer.h"
+
+#include <string.h>
+
 #include "src/iota_assert.h"
 
 IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length) {
@@ -13,8 +16,22 @@ IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length) {
   return (IotaConstBuffer){.bytes = bytes, .length = length};
 }
 
+IotaConstBuffer iota_const_buffer_from_str(const char* str) {
+  return (IotaConstBuffer){.bytes = (const uint8_t*)str, .length = strlen(str)};
+}
+
 IotaConstBuffer iota_const_buffer_from_buffer(IotaBuffer* buffer) {
   return iota_const_buffer(buffer->bytes, buffer->length);
+}
+
+IotaConstBuffer iota_const_buffer_slice(const IotaConstBuffer* const_buffer,
+                                        size_t start,
+                                        size_t length) {
+  if (start >= const_buffer->length || start + length >= const_buffer->length) {
+    return (IotaConstBuffer){};
+  }
+
+  return iota_const_buffer(const_buffer->bytes + start, length);
 }
 
 void iota_const_buffer_init(IotaConstBuffer* const_buffer,
@@ -37,4 +54,13 @@ void iota_const_buffer_get_bytes(const IotaConstBuffer* const_buffer,
                                  size_t* length) {
   *bytes = const_buffer->bytes;
   *length = const_buffer->length;
+}
+
+int iota_const_buffer_strcmp(const IotaConstBuffer* const_buffer,
+                             const char* str) {
+  size_t str_len = strlen(str);
+  if (str_len != const_buffer->length) {
+    return str_len - const_buffer->length;
+  }
+  return strncmp((const char*)const_buffer->bytes, str, str_len);
 }

@@ -32,6 +32,19 @@ TEST(ConstBufferTest, FromBuffer) {
   EXPECT_EQ(sizeof(bytes) / 2, const_length);
 }
 
+TEST(ConstBufferTest, Slice) {
+  IotaConstBuffer base = iota_const_buffer_from_str("012345");
+
+  IotaConstBuffer slice0_1 = iota_const_buffer_slice(&base, 0, 1);
+  EXPECT_EQ(0, iota_const_buffer_strcmp(&slice0_1, "0"));
+
+  IotaConstBuffer slice5_1 = iota_const_buffer_slice(&base, 5, 1);
+  EXPECT_EQ(0, iota_const_buffer_strcmp(&slice5_1, "5"));
+
+  IotaConstBuffer slice2_3 = iota_const_buffer_slice(&base, 2, 3);
+  EXPECT_EQ(0, iota_const_buffer_strcmp(&slice2_3, "234"));
+}
+
 TEST(ConstBufferTest, CtorAssertions) {
   IotaConstBuffer const_buffer = {};
   EXPECT_DEATH(iota_const_buffer_init(&const_buffer, NULL, 1), "");
@@ -53,4 +66,14 @@ TEST(ConstBufferTest, NullBuffer) {
     iota_const_buffer_init(&const_buffer, NULL, 0);
     EXPECT_EQ(iota_const_buffer_is_null(&const_buffer), true);
   }
+}
+
+TEST(ConstBufferTest, StrCmp) {
+  IotaConstBuffer base_buf = iota_const_buffer_from_str("hello");
+
+  EXPECT_LT(0, iota_const_buffer_strcmp(&base_buf, "hellothere"));
+  EXPECT_GT(0, iota_const_buffer_strcmp(&base_buf, "h"));
+  EXPECT_EQ(0, iota_const_buffer_strcmp(&base_buf, "hello"));
+
+  EXPECT_NE(0, iota_const_buffer_strcmp(&base_buf, "jello"));
 }
