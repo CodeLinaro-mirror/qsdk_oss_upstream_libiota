@@ -10,9 +10,9 @@
 // Statically defined set of recognized commands
 const CommandEntry COMMAND_TABLE_[COMMAND_TABLE_SIZE_] = {
     {ON_OFF_TRAIT, ON_OFF_TRAIT_SET_CONIG,
-     onOff_parse_parameters_using_tokens_},
+     iota_onOff_parse_parameters_},
     {BRIGHTNESS_TRAIT, BRIGHTNESS_TRAIT_SET_CONIG,
-     brightness_parse_parameters_using_tokens_}};
+     iota_brightness_parse_parameters_}};
 
 const CommandEntry* get_command_entry_(const IotaConstBuffer* trait,
                                        const IotaConstBuffer* command) {

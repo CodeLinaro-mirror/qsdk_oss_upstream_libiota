@@ -14,10 +14,10 @@ typedef enum { INVALID = -1, OFF = 0, ON } OnOffStateValues;
 
 typedef struct { OnOffStateValues state; } OnOff_SetConfig;
 
-void* onOff_parse_parameters_using_tokens_(const IotaConstBuffer* json,
-                                           jsmntok_t* tokens,
-                                           size_t start,
-                                           size_t end);
+void* iota_onOff_parse_parameters_(const IotaConstBuffer* json,
+                                   jsmntok_t* tokens,
+                                   size_t start,
+                                   size_t end);
 
 #define ON_OFF_TRAIT "onOff"
 #define ON_OFF_TRAIT_SET_CONIG "setConfig"

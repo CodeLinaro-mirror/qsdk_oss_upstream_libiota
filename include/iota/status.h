@@ -17,6 +17,8 @@ typedef enum {
   kIotaStatusRegistrationFailedInitResponse = 1002,
   kIotaStatusRegistrationFailedFinalize = 1003,
   kIotaStatusRegistrationFailedOAuth = 1004,
+  kIotaStatusJsonParserFailed = 1100,
+  kIotaStatusJsonParserInvalidCommand = 1101,
 } IotaStatus;
 
 static inline bool iota_status_is_success(IotaStatus status) {

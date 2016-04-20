@@ -8,10 +8,10 @@
 
 // Returns a pointer to the parsed commands which is owned by the
 // caller or NULL if there was an error.
-void* onOff_parse_parameters_using_tokens_(const IotaConstBuffer* json,
-                                           jsmntok_t* tokens,
-                                           size_t start,
-                                           size_t end) {
+void* iota_onOff_parse_parameters_(const IotaConstBuffer* json,
+                                   jsmntok_t* tokens,
+                                   size_t start,
+                                   size_t end) {
   bool error = true;
   OnOffStateValues state = INVALID;
 

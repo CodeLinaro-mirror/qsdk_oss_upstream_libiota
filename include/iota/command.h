@@ -24,15 +24,15 @@ void iota_json_command_init_(IotaJsonCommand_* command);
 
 void iota_json_command_destroy_(IotaJsonCommand_* command);
 
-bool parse_trait_command_name_(const IotaConstBuffer* trait_command,
-                               IotaConstBuffer* trait,
-                               IotaConstBuffer* command);
+bool iota_parse_trait_command_name_(const IotaConstBuffer* trait_command,
+                                    IotaConstBuffer* trait,
+                                    IotaConstBuffer* command);
 
-int parse_json_command_(const IotaConstBuffer* json_buf,
-                        IotaJsonCommand_* iotaCommand);
+int iota_parse_json_command_(const IotaConstBuffer* json_buf,
+                             IotaJsonCommand_* iotaCommand);
 
-void* parse_parameters_buffer_(const IotaConstBuffer* params,
-                               ParameterParser param_parser);
+void* iota_parse_parameters_buffer_(const IotaConstBuffer* params,
+                                    ParameterParser param_parser);
 
 #ifdef __cplusplus
 }

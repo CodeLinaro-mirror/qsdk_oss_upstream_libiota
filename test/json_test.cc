@@ -16,9 +16,9 @@ const char* kOnOffJsonCommandString =
 {
   "kind": "weave#command",
   "id":
-  "c63a1a1f-8ad1-8b33-9362-5986330024d94de8a144-9b92-ca51-c0e0-ca56515b353a",
+  "ab3e7e5c-ede6-8980-d437-06c1746644227eb4e3e5-9123-dc01-5976-6f62591d6574",
   "deviceId": "c63a1a1f-8ad1-8b33-9362-5986330024d9",
-  "creatorEmail": "dkhawk@google.com",
+  "creatorEmail": "boaty@mcboatface.uk",
   "component": "light",
   "name": "onOff.setConfig",
   "parameters": {
@@ -36,9 +36,9 @@ const char* kBrightnessJsonCommandString =
 {
   "kind": "weave#command",
   "id":
-  "c63a1a1f-8ad1-8b33-9362-5986330024d9c1b25e65-7215-0302-0fce-504a6425d7d0",
+  "ab3e7e5c-ede6-8980-d437-06c1746644227eb4e3e5-9123-dc01-5976-6f62591d6574",
   "deviceId": "c63a1a1f-8ad1-8b33-9362-5986330024d9",
-  "creatorEmail": "dkhawk@google.com",
+  "creatorEmail": "boaty@mcboatface.uk",
   "component": "light",
   "name": "brightness.setConfig",
   "parameters": {
@@ -57,7 +57,7 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
   IotaConstBuffer json_buf = iota_const_buffer(
       (const uint8_t*)kOnOffJsonCommandString, strlen(kOnOffJsonCommandString));
 
-  ASSERT_EQ(0, parse_json_command_(&json_buf, &iotaCommand));
+  ASSERT_EQ(0, iota_parse_json_command_(&json_buf, &iotaCommand));
   EXPECT_EQ("light", testing::ToString(iotaCommand.component_));
   EXPECT_EQ("onOff", testing::ToString(iotaCommand.trait_));
   EXPECT_EQ("setConfig", testing::ToString(iotaCommand.command_));
@@ -79,7 +79,7 @@ TEST(IotaJsonCommandTest, ParseCommandBrightness) {
       iota_const_buffer((const uint8_t*)kBrightnessJsonCommandString,
                         strlen(kBrightnessJsonCommandString));
 
-  ASSERT_EQ(0, parse_json_command_(&json_buf, &iotaCommand));
+  ASSERT_EQ(0, iota_parse_json_command_(&json_buf, &iotaCommand));
   EXPECT_EQ("light", testing::ToString(iotaCommand.component_));
   EXPECT_EQ("brightness", testing::ToString(iotaCommand.trait_));
   EXPECT_EQ("setConfig", testing::ToString(iotaCommand.command_));
@@ -101,22 +101,22 @@ TEST(IotaJsonCommandTest, ParseTrait) {
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)"a.b", 3);
 
-  ASSERT_TRUE(parse_trait_command_name_(&trait_command, &trait, &command));
+  ASSERT_TRUE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
   EXPECT_STREQ("a", testing::ToString(trait).c_str());
   EXPECT_STREQ("b", testing::ToString(command).c_str());
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)".ab", 3);
-  ASSERT_FALSE(parse_trait_command_name_(&trait_command, &trait, &command));
+  ASSERT_FALSE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)"ba.", 3);
-  ASSERT_FALSE(parse_trait_command_name_(&trait_command, &trait, &command));
+  ASSERT_FALSE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)"", 0);
-  ASSERT_FALSE(parse_trait_command_name_(&trait_command, &trait, &command));
+  ASSERT_FALSE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)"no dot for you!", 15);
-  ASSERT_FALSE(parse_trait_command_name_(&trait_command, &trait, &command));
+  ASSERT_FALSE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)"too.many.dots", 13);
-  ASSERT_FALSE(parse_trait_command_name_(&trait_command, &trait, &command));
+  ASSERT_FALSE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
 }

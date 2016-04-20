@@ -1,5 +1,6 @@
 #include "iota/command.h"
 #include "iota/command_entry.h"
+#include "iota/status.h"
 #include "third_party/jsmn/jsmn.h"
 #include "jsmn_utils.h"
 
@@ -22,9 +23,9 @@ void iota_json_command_destroy_(IotaJsonCommand_* command) {
   free(command->parameters);
 }
 
-bool parse_trait_command_name_(const IotaConstBuffer* trait_command,
-                               IotaConstBuffer* trait,
-                               IotaConstBuffer* command) {
+bool iota_parse_trait_command_name_(const IotaConstBuffer* trait_command,
+                                    IotaConstBuffer* trait,
+                                    IotaConstBuffer* command) {
   uint8_t* dot;
   if ((dot = memchr(trait_command->bytes, '.', trait_command->length)) !=
       NULL) {
@@ -48,8 +49,8 @@ bool parse_trait_command_name_(const IotaConstBuffer* trait_command,
   return false;
 }
 
-void* parse_parameters_buffer_(const IotaConstBuffer* params,
-                               ParameterParser param_parser) {
+void* iota_parse_parameters_buffer_(const IotaConstBuffer* params,
+                                    ParameterParser param_parser) {
   jsmn_parser parser;
   jsmntok_t t[kMaxParameterTokens];
 
@@ -66,9 +67,8 @@ void* parse_parameters_buffer_(const IotaConstBuffer* params,
   return param_parser(params, t, 1, num_tokens);
 }
 
-// Return 0 on success
-int parse_json_command_(const IotaConstBuffer* json_buf,
-                        IotaJsonCommand_* iotaCommand) {
+IotaStatus iota_parse_json_command_(const IotaConstBuffer* json_buf,
+                                    IotaJsonCommand_* iotaCommand) {
   int r;
   jsmn_parser parser;
   jsmntok_t tokens[kMaxCommandTokens];
@@ -80,13 +80,13 @@ int parse_json_command_(const IotaConstBuffer* json_buf,
                  tokens, sizeof(tokens) / sizeof(tokens[0]));
   if (r < 0) {
     printf("Failed to parse JSON: %d\n", r);
-    return 1;
+    return kIotaStatusJsonParserFailed;
   }
 
   /* Assume the top-level element is an object */
   if (r < 1 || tokens[0].type != JSMN_OBJECT) {
     printf("Object expected\n");
-    return 1;
+    return kIotaStatusJsonParserFailed;
   }
 
   int parameterTokenIndex = -1;
@@ -107,8 +107,8 @@ int parse_json_command_(const IotaConstBuffer* json_buf,
           (const uint8_t*)(json_buf->bytes + tokens[i + 1].start),
           (size_t)(tokens[i + 1].end - tokens[i + 1].start));
 
-      parse_trait_command_name_(&trait_command, &iotaCommand->trait_,
-                                &iotaCommand->command_);
+      iota_parse_trait_command_name_(&trait_command, &iotaCommand->trait_,
+                                     &iotaCommand->command_);
 
       i++;
     } else if (jsoneq_(json_buf, &tokens[i], "parameters") == 0) {
@@ -127,7 +127,7 @@ int parse_json_command_(const IotaConstBuffer* json_buf,
     if (commandEntry == NULL) {
       printf("Invalid command\n");
       iota_json_command_destroy_(iotaCommand);
-      return 2;
+      return kIotaStatusJsonParserInvalidCommand;
     }
 
     iotaCommand->parameters = commandEntry->parameterParser(
@@ -135,5 +135,5 @@ int parse_json_command_(const IotaConstBuffer* json_buf,
         parameterTokenIndex + tokens[parameterTokenIndex].size);
   }
 
-  return 0;
+  return kIotaStatusSuccess;
 }

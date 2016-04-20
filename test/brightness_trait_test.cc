@@ -10,8 +10,8 @@ Brightness_SetConfig* getBrightnessConfig(const char* params) {
   IotaConstBuffer params_buf =
       iota_const_buffer((const uint8_t*)params, strlen(params));
 
-  return (Brightness_SetConfig*)parse_parameters_buffer_(
-      &params_buf, brightness_parse_parameters_using_tokens_);
+  return (Brightness_SetConfig*)iota_parse_parameters_buffer_(
+      &params_buf, iota_brightness_parse_parameters_);
 }
 
 TEST(BrightnessTraitTest, ParseBrightness_Zero) {

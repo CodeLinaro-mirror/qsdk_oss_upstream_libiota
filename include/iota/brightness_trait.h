@@ -12,10 +12,11 @@ extern "C" {
 
 typedef struct { float brightness; } Brightness_SetConfig;
 
-void* brightness_parse_parameters_using_tokens_(const IotaConstBuffer* json,
-                                                jsmntok_t* tokens,
-                                                size_t start,
-                                                size_t end);
+void* iota_brightness_parse_parameters_(const IotaConstBuffer* json,
+                                        jsmntok_t* tokens,
+                                        size_t start,
+                                        size_t end);
+
 #define BRIGHTNESS_TRAIT "brightness"
 #define BRIGHTNESS_TRAIT_SET_CONIG "setConfig"
 
