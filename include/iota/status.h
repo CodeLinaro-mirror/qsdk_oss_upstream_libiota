@@ -12,6 +12,12 @@ extern "C" {
 typedef enum {
   kIotaStatusUnknown = -1,
   kIotaStatusSuccess = 0,
+
+  // Command Parsing Status Codes.
+  kIotaStatusCommandParseFailure = 100,
+  kIotaStatusCommandComponentNotFound = 101,
+
+  // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
   kIotaStatusRegistrationFailedInit = 1001,
   kIotaStatusRegistrationFailedInitResponse = 1002,
