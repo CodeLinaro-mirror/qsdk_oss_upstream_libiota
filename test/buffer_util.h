@@ -5,12 +5,50 @@
 #ifndef LIBIOTA_TEST_BUFFER_UTIL_H_
 #define LIBIOTA_TEST_BUFFER_UTIL_H_
 
+#include <stdint.h>
 #include <string>
+#include <vector>
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 
 namespace testing {
+
+/**
+ * Helper class to simplify passing values between interfaces that expect
+ * IotaBuffer/IotaConstBuffer.
+ */
+class TestBuffer {
+ public:
+  /** Creates a buffer with a 512byte backing array. */
+  TestBuffer();
+
+  /** Creates a buffer with a n-byte backing array. */
+  TestBuffer(size_t n);
+
+  /** Copies the data to the internal array. */
+  TestBuffer(const std::string& s);
+
+  /** Returns a reference to a IotaBuffer referencing the backing data. */
+  IotaBuffer& buf();
+
+  /** Returns a const reference to the backing buffer. */
+  const IotaBuffer& buf() const;
+
+  /** Returns a const reference to the backing IotaConstBuffer. */
+  const IotaConstBuffer& const_buf() const;
+
+  /** Returns a copy of the data as a string. */
+  std::string ToString() const;
+
+  /** Resets the underlying data to zero. */
+  void reset();
+
+ private:
+  std::vector<uint8_t> data_;
+  IotaBuffer buf_;
+  IotaConstBuffer const_buf_;
+};
 
 std::string ToString(const IotaBuffer& buf);
 

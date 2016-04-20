@@ -10,7 +10,7 @@
 #include "src/trait/command_context.h"
 
 IotaStatus iota_weave_dispatch(IotaDevice* device,
-                               IotaConstBuffer* command_json,
+                               const IotaConstBuffer* command_json,
                                IotaBuffer* result_buffer) {
   IotaTraitCommandContext cmd_ctx;
   IotaStatus parse_status =

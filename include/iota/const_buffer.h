@@ -21,11 +21,6 @@ typedef struct {
  */
 IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length);
 
-/*
- * Returns an IotaConstBuffer initialized from a null-terminated string.
- */
-IotaConstBuffer iota_const_buffer_from_str(const char* str);
-
 /**
  * Returns an initialized IotaConstBuffer struct containing the used portion
  * of the given IotaBuffer.

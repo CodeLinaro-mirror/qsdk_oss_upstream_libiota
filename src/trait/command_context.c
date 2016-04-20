@@ -60,7 +60,7 @@ static IotaStatus get_names_(IotaTraitCommandContext* ctx) {
 
 IotaStatus iota_trait_command_context_parse_json(
     IotaTraitCommandContext* command_context,
-    IotaConstBuffer* command_json) {
+    const IotaConstBuffer* command_json) {
   *command_context = (IotaTraitCommandContext){.json = command_json};
 
   // TODO(jmccullough): Move parsing to common json code.

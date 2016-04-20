@@ -16,10 +16,6 @@ IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length) {
   return (IotaConstBuffer){.bytes = bytes, .length = length};
 }
 
-IotaConstBuffer iota_const_buffer_from_str(const char* str) {
-  return (IotaConstBuffer){.bytes = (const uint8_t*)str, .length = strlen(str)};
-}
-
 IotaConstBuffer iota_const_buffer_from_buffer(IotaBuffer* buffer) {
   return iota_const_buffer(buffer->bytes, buffer->length);
 }

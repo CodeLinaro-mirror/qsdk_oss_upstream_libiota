@@ -27,7 +27,7 @@ struct IotaTraitCommandContext_ {
 
 IotaStatus iota_trait_command_context_parse_json(
     IotaTraitCommandContext* command_context,
-    IotaConstBuffer* command_json);
+    const IotaConstBuffer* command_json);
 
 #ifdef __cplusplus
 }

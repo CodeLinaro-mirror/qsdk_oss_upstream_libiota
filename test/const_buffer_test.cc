@@ -5,6 +5,8 @@
 #include "gtest/gtest.h"
 #include "iota/const_buffer.h"
 
+#include "test/buffer_util.h"
+
 TEST(ConstBufferTest, Init) {
   const uint8_t const_bytes[] = {0x01, 0x02, 0x03, 0x04};
   IotaConstBuffer const_buffer =
@@ -33,16 +35,19 @@ TEST(ConstBufferTest, FromBuffer) {
 }
 
 TEST(ConstBufferTest, Slice) {
-  IotaConstBuffer base = iota_const_buffer_from_str("012345");
+  testing::TestBuffer base("012345");
 
-  IotaConstBuffer slice0_1 = iota_const_buffer_slice(&base, 0, 1);
-  EXPECT_EQ(0, iota_const_buffer_strcmp(&slice0_1, "0"));
+  EXPECT_EQ(
+      "0", testing::ToString(iota_const_buffer_slice(&base.const_buf(), 0, 1)));
 
-  IotaConstBuffer slice5_1 = iota_const_buffer_slice(&base, 5, 1);
-  EXPECT_EQ(0, iota_const_buffer_strcmp(&slice5_1, "5"));
+  EXPECT_EQ(
+      "5", testing::ToString(iota_const_buffer_slice(&base.const_buf(), 5, 1)));
 
-  IotaConstBuffer slice2_3 = iota_const_buffer_slice(&base, 2, 3);
-  EXPECT_EQ(0, iota_const_buffer_strcmp(&slice2_3, "234"));
+  EXPECT_EQ("234", testing::ToString(
+                       iota_const_buffer_slice(&base.const_buf(), 2, 3)));
+
+  EXPECT_EQ(
+      "", testing::ToString(iota_const_buffer_slice(&base.const_buf(), 6, 1)));
 }
 
 TEST(ConstBufferTest, CtorAssertions) {
@@ -69,13 +74,13 @@ TEST(ConstBufferTest, NullBuffer) {
 }
 
 TEST(ConstBufferTest, StrCmp) {
-  IotaConstBuffer base_buf = iota_const_buffer_from_str("hello");
+  testing::TestBuffer base_buf("hello");
 
-  EXPECT_LT(0, iota_const_buffer_strcmp(&base_buf, "hellothere"));
-  EXPECT_GT(0, iota_const_buffer_strcmp(&base_buf, "h"));
-  EXPECT_EQ(0, iota_const_buffer_strcmp(&base_buf, "hello"));
+  EXPECT_LT(0, iota_const_buffer_strcmp(&base_buf.const_buf(), "hellothere"));
+  EXPECT_GT(0, iota_const_buffer_strcmp(&base_buf.const_buf(), "h"));
+  EXPECT_EQ(0, iota_const_buffer_strcmp(&base_buf.const_buf(), "hello"));
 
-  EXPECT_NE(0, iota_const_buffer_strcmp(&base_buf, "jello"));
+  EXPECT_NE(0, iota_const_buffer_strcmp(&base_buf.const_buf(), "jello"));
 }
 
 TEST(ConstBufferTest, StrCmpNull) {

@@ -33,26 +33,22 @@ TEST(JsonEncoder, BooleanValue) {
 }
 
 TEST(JsonEncoder, StringValue) {
-  uint8_t bytes[256];
-  IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));
+  testing::TestBuffer buf;
 
   const char kString[] = "1234";
   IotaJsonValue str_value = iota_json_string(kString);
 
-  ASSERT_TRUE(iota_json_encode_value(&str_value, &buf));
+  ASSERT_TRUE(iota_json_encode_value(&str_value, &buf.buf()));
   std::string expected = R"'("1234")'";
-  EXPECT_EQ(expected, ::testing::ToString(buf));
+  EXPECT_EQ(expected, buf.ToString());
 
   for (size_t i = 0; i < expected.size() - 1; ++i) {
-    IotaBuffer small_buf = iota_buffer(bytes, 0, i);
-    ASSERT_FALSE(iota_json_encode_value(&str_value, &small_buf));
+    testing::TestBuffer small_buf(i);
+    ASSERT_FALSE(iota_json_encode_value(&str_value, &small_buf.buf()));
   }
 }
 
 TEST(JsonEncoder, ArrayValue) {
-  uint8_t bytes[256];
-  IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));
-
   IotaJsonValue values[] = {
       iota_json_string("1234"), iota_json_string("5678"),
   };
@@ -60,14 +56,15 @@ TEST(JsonEncoder, ArrayValue) {
   IotaJsonValue array_value =
       iota_json_array(values, iota_json_array_count(sizeof(values)));
 
-  ASSERT_TRUE(iota_json_encode_value(&array_value, &buf));
+  testing::TestBuffer buf;
+  ASSERT_TRUE(iota_json_encode_value(&array_value, &buf.buf()));
 
   std::string expected = R"'(["1234","5678"])'";
-  EXPECT_EQ(expected, ::testing::ToString(buf));
+  EXPECT_EQ(expected, buf.ToString());
 
   for (size_t i = 0; i < expected.size(); ++i) {
-    IotaBuffer small_buf = iota_buffer(bytes, 0, i);
-    ASSERT_FALSE(iota_json_encode_value(&array_value, &small_buf));
+    testing::TestBuffer small_buf(i);
+    ASSERT_FALSE(iota_json_encode_value(&array_value, &small_buf.buf()));
   }
 }
 
@@ -82,18 +79,16 @@ static bool empty_array_fail_(IotaJsonArrayCallbackContext* context,
 }
 
 TEST(JsonEncoder, ArrayCallbackEmpty) {
-  uint8_t bytes[16];
-  IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));
-
+  testing::TestBuffer buf;
   IotaJsonValue array_success =
       iota_json_array_callback(empty_array_success_, nullptr);
-  ASSERT_TRUE(iota_json_encode_value(&array_success, &buf));
-  EXPECT_EQ("[]", testing::ToString(buf));
+  ASSERT_TRUE(iota_json_encode_value(&array_success, &buf.buf()));
+  EXPECT_EQ("[]", buf.ToString());
 
   IotaJsonValue array_fail =
       iota_json_array_callback(empty_array_fail_, nullptr);
-  iota_buffer_reset(&buf);
-  ASSERT_FALSE(iota_json_encode_value(&array_fail, &buf));
+  buf.reset();
+  ASSERT_FALSE(iota_json_encode_value(&array_fail, &buf.buf()));
 }
 
 static bool array_callback_(IotaJsonArrayCallbackContext* context,
