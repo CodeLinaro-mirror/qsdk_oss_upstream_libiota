@@ -8,6 +8,30 @@
 #include "src/json_encoder.h"
 #include "test/buffer_util.h"
 
+TEST(JsonEncoder, BooleanValue) {
+  uint8_t bytes[256];
+  IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));
+
+  // test for true
+  IotaJsonValue bool_value = iota_json_boolean(true);
+  EXPECT_TRUE(bool_value.boolean);
+  EXPECT_EQ(kIotaJsonTypeBoolean, bool_value.type);
+
+  EXPECT_TRUE(iota_json_encode_value(&bool_value, &buf));
+  std::string expected = "true";
+  EXPECT_EQ(expected, ::testing::ToString(buf));
+
+  // test for false
+  bool_value = iota_json_boolean(false);
+  EXPECT_FALSE(bool_value.boolean);
+  EXPECT_EQ(kIotaJsonTypeBoolean, bool_value.type);
+
+  iota_buffer_reset(&buf);
+  EXPECT_TRUE(iota_json_encode_value(&bool_value, &buf));
+  expected = "false";
+  EXPECT_EQ(expected, ::testing::ToString(buf));
+}
+
 TEST(JsonEncoder, StringValue) {
   uint8_t bytes[256];
   IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));

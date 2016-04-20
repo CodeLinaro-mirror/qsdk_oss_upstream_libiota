@@ -14,6 +14,12 @@ struct IotaJsonObjectCallbackContext_ {
   bool need_comma;
 };
 
+IotaJsonValue iota_json_boolean(bool bool_value) {
+  return (IotaJsonValue){
+      .type = kIotaJsonTypeBoolean, .boolean = bool_value,
+  };
+}
+
 IotaJsonValue iota_json_string_with_length(const char* string, size_t len) {
   return (IotaJsonValue){
       .type = kIotaJsonTypeString, .count = len, .string = string,
@@ -42,6 +48,12 @@ IotaJsonValue iota_json_object_callback(IotaJsonObjectCallback callback,
       .object_callback.callback = callback,
       .object_callback.data = data,
   };
+}
+
+static bool boolean_to_buf_(bool b, IotaBuffer* buffer) {
+  const char* json_bool_value = b ? "true" : "false";
+  return iota_buffer_append(buffer, (const uint8_t*)json_bool_value,
+                            strlen(json_bool_value));
 }
 
 static bool string_to_buf_(const char* str, size_t len, IotaBuffer* buffer) {
@@ -96,6 +108,9 @@ static bool encode_array_(const IotaJsonValue* value, IotaBuffer* buffer) {
 
 bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
   switch (value->type) {
+    case kIotaJsonTypeBoolean: {
+      return boolean_to_buf_(value->boolean, buffer);
+    }
     case kIotaJsonTypeString: {
       return string_to_buf_(value->string, value->count, buffer);
     }

@@ -25,11 +25,12 @@ typedef struct IotaJsonObjectCallbackContext_ IotaJsonObjectCallbackContext;
 
 typedef enum {
   kIotaJsonTypeUnknown = 0,
-  kIotaJsonTypeString = 1,
-  kIotaJsonTypeObject = 2,
-  kIotaJsonTypeObjectCallback = 3,
-  kIotaJsonTypeArray = 4,
-  kIotaJsonTypeArrayCallback = 5,
+  kIotaJsonTypeBoolean = 1,
+  kIotaJsonTypeString = 2,
+  kIotaJsonTypeObject = 3,
+  kIotaJsonTypeObjectCallback = 4,
+  kIotaJsonTypeArray = 5,
+  kIotaJsonTypeArrayCallback = 6,
 } IotaJsonType;
 
 struct IotaJsonObject_ {
@@ -47,6 +48,7 @@ struct IotaJsonValue_ {
   IotaJsonType type;
   size_t count;
   union {
+    bool boolean;
     const char* string;
     IotaJsonObject object;
     struct {
@@ -66,6 +68,9 @@ struct IotaJsonObjectPair_ {
   const char* key;
   IotaJsonValue value;
 };
+
+/** Creates a bool value */
+IotaJsonValue iota_json_boolean(bool boolean);
 
 /** Creates a string value with an explicit length */
 IotaJsonValue iota_json_string_with_length(const char* string, size_t len);
