@@ -33,7 +33,7 @@ static bool json_strcmp_(const char* buf,
                          const jsmntok_t* tok,
                          const char* str) {
   if (tok->type != JSMN_STRING) {
-    return false;
+    return -1;
   }
 
   size_t len = tok->end - tok->start;

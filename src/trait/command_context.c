@@ -14,7 +14,7 @@ static bool json_strcmp_(const IotaConstBuffer* json,
                          const jsmntok_t* tok,
                          const char* str) {
   if (tok->type != JSMN_STRING) {
-    return false;
+    return -1;
   }
 
   size_t len = tok->end - tok->start;
