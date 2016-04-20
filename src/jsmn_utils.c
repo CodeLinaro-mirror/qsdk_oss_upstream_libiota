@@ -14,14 +14,14 @@ int jsoneq_(const IotaConstBuffer* json, jsmntok_t* tok, const char* s) {
   return -1;
 }
 
-void printToken_(const char* json, jsmntok_t* token) {
+void printToken_(const char* json, const jsmntok_t* token) {
   printf("Token [[");
   print_token_value_(json, token);
   printf("]] (type = %d) (parent = %d) (size = %d)\n", token->type,
          token->parent, token->size);
 }
 
-void print_token_value_(const char* json_bytes, jsmntok_t* token) {
+void print_token_value_(const char* json_bytes, const jsmntok_t* token) {
   for (int j = token->start; j < token->end; ++j) {
     char c = json_bytes[j];
     if (isprint(c)) {

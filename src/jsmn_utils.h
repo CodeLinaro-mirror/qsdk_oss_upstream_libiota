@@ -10,8 +10,8 @@ extern "C" {
 
 // TODO(dkhawk) replace with iota_buffer_cmp...
 int jsoneq_(const IotaConstBuffer* json, jsmntok_t* tok, const char* s);
-void printToken_(const char* json, jsmntok_t* token);
-void print_token_value_(const char* json_bytes, jsmntok_t* token);
+void printToken_(const char* json, const jsmntok_t* token);
+void print_token_value_(const char* json_bytes, const jsmntok_t* token);
 
 #ifdef __cplusplus
 }

@@ -13,7 +13,7 @@ clean:
 	rm -rf $(DEPTH)/out
 
 test: $(TEST_RUNNER_BIN)
-	$(TEST_RUNNER_BIN)
+	$(TEST_RUNNER_BIN) $(TEST_FLAGS)
 
 # Clang-Format changes in the code.
 # https://llvm.org/svn/llvm-project/cfe/trunk/tools/clang-format/git-clang-format
