@@ -9,21 +9,20 @@
 extern "C" {
 #endif
 
+#include "iota/trait/command_context.h"
 #include "iota/trait/trait.h"
+#include "iota/buffer.h"
 
 #include <stdlib.h>
 
-typedef void (*IotaTraitExecute)(IotaTrait* trait,
-                                 const char* command,
-                                 char* reply_buf,
-                                 size_t reply_buf_size);
-typedef void (*IotaTraitGetState)(IotaTrait* trait,
-                                  char* state_buf,
-                                  size_t state_buf_size);
+typedef void (*IotaTraitDispatch)(IotaTrait* trait,
+                                  IotaTraitCommandContext* command,
+                                  IotaBuffer* result);
+typedef void (*IotaTraitGetState)(IotaTrait* trait, IotaBuffer* result);
 typedef void (*IotaTraitDestroy)(IotaTrait* trait);
 
 typedef struct IotaTraitVtable {
-  IotaTraitExecute execute;
+  IotaTraitDispatch dispatch;
   IotaTraitGetState get_state;
   IotaTraitDestroy destroy;
 } IotaTraitVtable;

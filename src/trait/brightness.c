@@ -10,16 +10,13 @@ struct IotaBrightnessTrait_ {
   IotaTrait base;
 };
 
-static void execute_(IotaTrait* trait,
-                     const char* name,
-                     char* reply_buf,
-                     size_t reply_buf_size) {}
+static void dispatch_(IotaTrait* trait,
+                      IotaTraitCommandContext* command,
+                      IotaBuffer* result) {}
 
-static void get_state_(IotaTrait* trait,
-                       char* reply_buf,
-                       size_t reply_buf_size) {}
+static void get_state_(IotaTrait* trait, IotaBuffer* result_buffer) {}
 
-static const IotaTraitVtable brightness_vtable = {.execute = &execute_,
+static const IotaTraitVtable brightness_vtable = {.dispatch = &dispatch_,
                                                   .get_state = &get_state_};
 
 IotaBrightnessTrait* iota_brightness_trait_create(const char* name) {
