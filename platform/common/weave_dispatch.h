@@ -5,6 +5,7 @@
 #ifndef LIBIOTA_PLATFORM_COMMON_WEAVE_DISPATCH_H_
 #define LIBIOTA_PLATFORM_COMMON_WEAVE_DISPATCH_H_
 
+#include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/device.h"
 #include "iota/status.h"
@@ -14,7 +15,8 @@ extern "C" {
 #endif
 
 IotaStatus iota_weave_dispatch(IotaDevice* device,
-                               IotaConstBuffer* command_json);
+                               IotaConstBuffer* command_json,
+                               IotaBuffer* result_buffer);
 
 #ifdef __cplusplus
 }

@@ -9,6 +9,8 @@
 extern "C" {
 #endif
 
+#include <stdbool.h>
+
 typedef enum {
   kIotaStatusUnknown = -1,
   kIotaStatusSuccess = 0,

@@ -207,23 +207,43 @@ TEST(WeaveTest, RegistrationFlow) {
 TEST(WeaveTest, DispatchPresent) {
   testing::TestDaemon daemon;
   std::string command = R"'({
-    "component": "switch"
+    "component": "switch",
+    "name": "onOff.setConfig"
     })'";
 
   IotaConstBuffer command_buf = iota_const_buffer_from_str(command.c_str());
 
+  uint8_t result_bytes[512];
+  IotaBuffer result_buf = iota_buffer(result_bytes, 0, sizeof(result_bytes));
   EXPECT_EQ(kIotaStatusSuccess,
-            iota_weave_dispatch(daemon.device(), &command_buf));
+            iota_weave_dispatch(daemon.device(), &command_buf, &result_buf));
 }
 
-TEST(WeaveTest, DispatchMissing) {
+TEST(WeaveTest, DispatchComponentNotPresent) {
   testing::TestDaemon daemon;
   std::string command = R"'({
-    "component": "not_a_present_component"
+    "component": "not_a_present_component",
+    "name": "trait.name"
     })'";
 
   IotaConstBuffer command_buf = iota_const_buffer_from_str(command.c_str());
 
+  uint8_t result_bytes[512];
+  IotaBuffer result_buf = iota_buffer(result_bytes, 0, sizeof(result_bytes));
   EXPECT_EQ(kIotaStatusCommandComponentNotFound,
-            iota_weave_dispatch(daemon.device(), &command_buf));
+            iota_weave_dispatch(daemon.device(), &command_buf, &result_buf));
+}
+
+TEST(WeaveTest, DispatchCommandNameMissing) {
+  testing::TestDaemon daemon;
+  std::string command = R"'({
+    "component": "switch",
+    })'";
+
+  IotaConstBuffer command_buf = iota_const_buffer_from_str(command.c_str());
+
+  uint8_t result_bytes[512];
+  IotaBuffer result_buf = iota_buffer(result_bytes, 0, sizeof(result_bytes));
+  EXPECT_EQ(kIotaStatusCommandParseFailure,
+            iota_weave_dispatch(daemon.device(), &command_buf, &result_buf));
 }

@@ -7,3 +7,11 @@
 const char* iota_trait_get_name(const IotaTrait* trait) {
   return trait->name;
 }
+
+IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
+                                       IotaTraitCommandContext* command,
+                                       IotaBuffer* result_buffer) {
+  // TODO(jmccullough): Add output buffer.
+  // TODO(jmccullouh): Hook into trait specific parsing and handoff.
+  return kIotaStatusSuccess;
+}

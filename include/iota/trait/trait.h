@@ -11,6 +11,10 @@ extern "C" {
 
 #include <stdlib.h>
 
+#include "iota/buffer.h"
+#include "iota/status.h"
+#include "iota/trait/command_context.h"
+
 typedef struct IotaTrait_ IotaTrait;
 
 /**
@@ -28,8 +32,12 @@ static inline size_t iota_traits_count(size_t size) {
 /** Returns the name of the trait. */
 const char* iota_trait_get_name(const IotaTrait* trait);
 
+IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
+                                       IotaTraitCommandContext* command_context,
+                                       IotaBuffer* result_buffer);
+
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // LIBIOTA_INCLUDE_IOTA_TRAIT_LIGHT_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_TRAIT_TRAIT_H_
