@@ -77,3 +77,10 @@ TEST(ConstBufferTest, StrCmp) {
 
   EXPECT_NE(0, iota_const_buffer_strcmp(&base_buf, "jello"));
 }
+
+TEST(ConstBufferTest, StrCmpNull) {
+  IotaConstBuffer null_buf = {};
+
+  EXPECT_EQ(0, iota_const_buffer_strcmp(&null_buf, ""));
+  EXPECT_NE(0, iota_const_buffer_strcmp(&null_buf, "hi"));
+}

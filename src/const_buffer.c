@@ -27,7 +27,8 @@ IotaConstBuffer iota_const_buffer_from_buffer(IotaBuffer* buffer) {
 IotaConstBuffer iota_const_buffer_slice(const IotaConstBuffer* const_buffer,
                                         size_t start,
                                         size_t length) {
-  if (start >= const_buffer->length || start + length >= const_buffer->length) {
+  if ((start >= const_buffer->length) ||
+      (start + length > const_buffer->length)) {
     return (IotaConstBuffer){};
   }
 
