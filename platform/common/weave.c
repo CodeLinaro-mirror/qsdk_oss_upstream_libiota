@@ -370,11 +370,6 @@ bool iota_weave_build_refresh_oauth_request(const IotaSettings* settings,
     return false;
   }
 
-  if (settings->oauth2_refresh_token == NULL) {
-    IOTA_LOG_ERROR("Missing refresh token\n");
-    return false;
-  }
-
   IotaHttpFormValue values[] = {
       iota_http_form_value(kOAuthRefreshTokenFormName,
                            settings->oauth2_refresh_token),
@@ -458,9 +453,10 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
 
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
-                                IotaHttpClientProvider* httpc) {
+                                IotaHttpClientProvider* httpc,
+                                IotaTimeProvider* time) {
   return (IotaWeaveCloud){
-      .settings = settings, .device = device, httpc = httpc};
+      .settings = settings, .device = device, .httpc = httpc, .time = time};
 }
 
 static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
@@ -560,7 +556,19 @@ static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
         return;
       }
 
-      // TODO(jmccullough): store tokens.
+      IotaStatus refresh_status = iota_settings_set_oauth2_refresh_token(
+          cloud->settings, &refresh_token);
+      if (!iota_status_is_success(refresh_status)) {
+        register_failure_(cloud, refresh_status);
+      }
+
+      time_t now = cloud->time->get(cloud->time);
+      IotaStatus access_status = iota_settings_set_oauth2_access_token(
+          cloud->settings, &access_token, now + expires_in);
+      if (!iota_status_is_success(access_status)) {
+        register_failure_(cloud, access_status);
+      }
+
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);

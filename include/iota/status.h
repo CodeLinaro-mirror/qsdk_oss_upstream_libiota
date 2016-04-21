@@ -44,6 +44,10 @@ typedef enum {
   kIotaStatusJsonUnexpectedValue = 1204,
   kIotaStatusDuplicateKeyFound = 1205,
   kIotaStatusMissingRequiredKey = 1206,
+
+  // Oauth2 Status Codes.
+  kIotaStatusSettingsRefreshTokenTooLong = 2000,
+  kIotaStatusSettingsAccessTokenTooLong = 2001,
 } IotaStatus;
 
 static inline bool iota_status_is_success(IotaStatus status) {

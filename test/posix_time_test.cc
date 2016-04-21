@@ -5,15 +5,14 @@
 #include "gtest/gtest.h"
 #include "platform/host/posix_time.h"
 
-namespace iota {
-namespace testing {
+namespace {
 
-class TestTimeProvider {
+class ProviderWrapper {
  public:
-  TestTimeProvider() : time_provider_(posix_iota_time_provider_create()) {
-    assert(time_provider_ != 0);
+  ProviderWrapper() : time_provider_(posix_iota_time_provider_create()) {
+    assert(time_provider_ != nullptr);
   }
-  ~TestTimeProvider() { posix_iota_time_provider_destroy(time_provider_); }
+  ~ProviderWrapper() { posix_iota_time_provider_destroy(time_provider_); }
   time_t get_ticks() const { return time_provider_->get_ticks(time_provider_); }
   time_t get() const { return time_provider_->get(time_provider_); }
   uint32_t get_accuracy_bound() const {
@@ -24,17 +23,14 @@ class TestTimeProvider {
   IotaTimeProvider* time_provider_;
 };
 
-}  // end of namespace testing
-}  // end of namespace iota
-
-using namespace iota::testing;
+}  // namespace
 
 TEST(PosixTimeTest, Get) {
-  ASSERT_GE(TestTimeProvider().get(), 0);
+  ASSERT_LE(0, ProviderWrapper().get());
 }
 
 TEST(PosixTimeTest, GetTicks) {
-  TestTimeProvider time_provider;
+  ProviderWrapper time_provider;
   time_t tick1 = time_provider.get_ticks();
   time_t tick2 = time_provider.get_ticks();
 
@@ -44,5 +40,5 @@ TEST(PosixTimeTest, GetTicks) {
 }
 
 TEST(PosixTimeTest, GetAccuracyBound) {
-  EXPECT_EQ(10000, TestTimeProvider().get_accuracy_bound());
+  EXPECT_EQ(10000, ProviderWrapper().get_accuracy_bound());
 }

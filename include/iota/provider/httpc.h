@@ -63,8 +63,7 @@ typedef struct {
  * callback, IotaHttpClientResponseCallback, when there is an error in making
  * the request.
  */
-typedef struct {
-} IotaHttpClientError;
+typedef struct { uint16_t status_code; } IotaHttpClientError;
 
 /**
  * Adds an HTTP header of the form

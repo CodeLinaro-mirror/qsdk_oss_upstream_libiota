@@ -9,13 +9,29 @@
 extern "C" {
 #endif
 
+#include <time.h>
+
+#include "iota/const_buffer.h"
+#include "iota/status.h"
+
+#define IOTA_MAX_OAUTH2_TOKEN_LEN 512
+
 typedef struct {
   const char* oauth2_api_key;
   const char* oauth2_client_id;
   const char* oauth2_client_secret;
 
-  const char* oauth2_refresh_token;
+  char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
+  char oauth2_access_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
+  time_t oauth2_expiration_time;
 } IotaSettings;
+
+IotaStatus iota_settings_set_oauth2_refresh_token(IotaSettings* settings,
+                                                  const IotaConstBuffer* token);
+
+IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
+                                                 const IotaConstBuffer* token,
+                                                 time_t expiration_time);
 
 #ifdef __cplusplus
 }

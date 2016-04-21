@@ -111,7 +111,7 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
   memset(header_line, 0, IOTA_HTTP_MAX_HEADER_LENGTH);
   strncpy(header_line, name, sizeof(header_line));
   strncat(header_line, ": ", 2);
-  strncat(header_line, value, sizeof(header_line) - strlen(header_line));
+  strncat(header_line, value, sizeof(header_line) - strlen(header_line) - 1);
 
   request->slist = curl_slist_append(request->slist, header_line);
   if (request->slist == NULL) {

@@ -249,6 +249,12 @@ TEST(WeaveTest, RegistrationFlow) {
 
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(cloud));
+
+  EXPECT_EQ(std::string("daisy daisy"), daemon.settings()->oauth2_access_token);
+  EXPECT_EQ(daemon.time().now() + 3523,
+            daemon.settings()->oauth2_expiration_time);
+  EXPECT_EQ(std::string("i can't do that dave"),
+            daemon.settings()->oauth2_refresh_token);
 }
 
 TEST(WeaveTest, DispatchPresent) {
