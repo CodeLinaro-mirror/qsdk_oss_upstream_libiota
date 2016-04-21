@@ -10,7 +10,7 @@
 #include "third_party/jsmn/jsmn.h"
 
 static const char kRegistrationTicketsUrl[] =
-    "/clouddevices/v1/registrationTickets/";
+    "https://www.googleapis.com/clouddevices/v1/registrationTickets/";
 static const char kFinalizeFragment[] = "/finalize";
 static const char kKeyParam[] = "?key=";
 
@@ -456,8 +456,11 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
   return !iota_const_buffer_is_null(access_token) && (*expires_in > 0);
 }
 
-IotaWeaveCloud iota_weave_cloud(IotaSettings* settings, IotaDevice* device) {
-  return (IotaWeaveCloud){.settings = settings, .device = device};
+IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
+                                IotaDevice* device,
+                                IotaHttpClientProvider* httpc) {
+  return (IotaWeaveCloud){
+      .settings = settings, .device = device, httpc = httpc};
 }
 
 static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
@@ -475,9 +478,14 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   }
 }
 
-// TODO(jmccullough): Consume http result instead.
-static void iota_weave_cloud_advance_(IotaWeaveCloud* cloud,
-                                      IotaConstBuffer* result_bytes) {
+static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
+                                      IotaHttpClientError* error,
+                                      void* user_data) {
+  // TODO(jmccullough): STOPSHIP error handling/content checking.
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  IotaConstBuffer result_bytes =
+      iota_const_buffer(response->data, response->data_size);
+
   uint8_t url_bytes[256];
   IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
 
@@ -487,7 +495,7 @@ static void iota_weave_cloud_advance_(IotaWeaveCloud* cloud,
   switch (cloud->state) {
     case kIotaWeaveCloudStateRegistrationStarted: {
       IotaConstBuffer registration_ticket;
-      if (!iota_weave_get_registration_results(result_bytes,
+      if (!iota_weave_get_registration_results(&result_bytes,
                                                &registration_ticket)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         return;
@@ -502,25 +510,19 @@ static void iota_weave_cloud_advance_(IotaWeaveCloud* cloud,
 
       cloud->state = kIotaWeaveCloudStateRegistrationFinalizing;
 
-      // TODO(jmccullough): send actual request.
-      const char kFinalizeResult[] =
-          "{ \"kind\": \"clouddevices#registrationTicket\", \"deviceDraft\": "
-          "{\"deviceKind\": \"vendor\", \"foo\": [1,2,3]}, "
-          "\"robotAccountEmail\": \"robot@robotemail.com\", "
-          "\"robotAccountAuthorizationCode\": \"open the pod bay doors hal\" }";
+      IotaHttpClientRequest* request = cloud->httpc->create_request(
+          cloud->httpc, kIotaHttpMethodPost, (const char*)url_bytes,
+          (const char*)payload_bytes);
 
-      IotaConstBuffer finalize_response_buffer = iota_const_buffer(
-          (const uint8_t*)kFinalizeResult, strlen(kFinalizeResult));
+      cloud->httpc->send_request(cloud->httpc, request,
+                                 iota_weave_cloud_advance_, cloud);
 
-      // TODO(jmccullough): The actual result callback must be delivered after
-      // the current callback exits.  Otherwise we risk overflowing the stack.
-      iota_weave_cloud_advance_(cloud, &finalize_response_buffer);
       return;
     }
 
     case kIotaWeaveCloudStateRegistrationFinalizing: {
       IotaConstBuffer auth_code;
-      if (!iota_weave_get_finalize_results(result_bytes, &auth_code)) {
+      if (!iota_weave_get_finalize_results(&result_bytes, &auth_code)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
         return;
       }
@@ -533,15 +535,17 @@ static void iota_weave_cloud_advance_(IotaWeaveCloud* cloud,
 
       cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
 
-      // TODO(jmccullough): send actual request.
-      const char kInitialOAuthResult[] =
-          "{ \"access_token\": \"daisy daisy\", \"expires_in\": 3523, "
-          "\"token_type\": \"Bearer\", \"refresh_token\": \"i can't do that "
-          "dave\" }";
-      IotaConstBuffer initial_oauth_buffer = iota_const_buffer(
-          (const uint8_t*)kInitialOAuthResult, strlen(kInitialOAuthResult));
+      IotaHttpClientRequest* request = cloud->httpc->create_request(
+          cloud->httpc, kIotaHttpMethodPost,
+          "https://accounts.google.com/o/oauth2/token",
+          (const char*)payload_bytes);
 
-      iota_weave_cloud_advance_(cloud, &initial_oauth_buffer);
+      cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
+                                       "application/x-www-form-urlencoded");
+
+      cloud->httpc->send_request(cloud->httpc, request,
+                                 iota_weave_cloud_advance_, cloud);
+
       return;
     }
 
@@ -550,7 +554,7 @@ static void iota_weave_cloud_advance_(IotaWeaveCloud* cloud,
       int32_t expires_in;
       IotaConstBuffer refresh_token;
 
-      if (!iota_weave_get_initial_oauth_results(result_bytes, &access_token,
+      if (!iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
                                                 &expires_in, &refresh_token)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedOAuth);
         return;
@@ -580,10 +584,10 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   cloud->registration_callback = callback;
   cloud->registration_data = callback_data;
 
-  uint8_t url_bytes[256];
+  uint8_t url_bytes[256] = {0};
   IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
 
-  uint8_t payload_bytes[2048];
+  uint8_t payload_bytes[2048] = {0};
   IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
 
   if (!iota_weave_build_registration_ticket(cloud->settings, cloud->device,
@@ -595,9 +599,13 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
 
   cloud->state = kIotaWeaveCloudStateRegistrationStarted;
 
-  // TODO(jmccullough): Send request, stop faking out response.
-  const char kRegisterResponse[] = "{\"id\":\"some_id\"}";
-  IotaConstBuffer registration_response_buf = iota_const_buffer(
-      (const uint8_t*)kRegisterResponse, strlen(kRegisterResponse));
-  iota_weave_cloud_advance_(cloud, &registration_response_buf);
+  IotaHttpClientRequest* request = cloud->httpc->create_request(
+      cloud->httpc, kIotaHttpMethodPatch, (const char*)url_bytes,
+      (const char*)payload_bytes);
+
+  cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
+                                   "application/json; charset=UTF-8");
+
+  cloud->httpc->send_request(cloud->httpc, request, iota_weave_cloud_advance_,
+                             cloud);
 }

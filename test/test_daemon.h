@@ -11,6 +11,7 @@
 #include "iota/trait/onoff.h"
 #include "platform/common/weave.h"
 #include "platform/host/daemon.h"
+#include "test/test_httpc.h"
 
 namespace iota {
 namespace testing {
@@ -35,11 +36,19 @@ class TestDaemon {
   // Does not take ownership.  Must remain live for duration of TestDaemon.
   void set_refresh_token(const char* refresh_token);
 
+  TestHttpcProvider& httpc() { return httpc_; }
+
+  void RunUntilInactive();
+
+  bool RunOnce();
+
  private:
   IotaOnOffTrait* onoff_;
 
   IotaDaemon* daemon_;
   IotaWeaveCloud cloud_;
+
+  TestHttpcProvider httpc_;
 };
 
 }  // namespace testing

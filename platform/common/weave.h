@@ -14,6 +14,7 @@ extern "C" {
 #include "iota/device.h"
 #include "iota/settings.h"
 #include "iota/status.h"
+#include "iota/provider/httpc.h"
 
 typedef struct IotaWeaveCloud_ IotaWeaveCloud;
 
@@ -33,13 +34,16 @@ struct IotaWeaveCloud_ {
   IotaWeaveCloudState state;
   IotaSettings* settings;
   IotaDevice* device;
+  IotaHttpClientProvider* httpc;
 
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;
 };
 
 /** Returns an initialized cloud weave instance. */
-IotaWeaveCloud iota_weave_cloud(IotaSettings* settings, IotaDevice* device);
+IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
+                                IotaDevice* device,
+                                IotaHttpClientProvider* httpc);
 
 /**
  * Initiates registration.  The non-null callback will be invoked on success or

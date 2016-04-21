@@ -127,7 +127,7 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
   return kIotaStatusSuccess;
 }
 
-static void send_request_(const IotaHttpClientProvider* provider,
+static void send_request_(IotaHttpClientProvider* provider,
                           IotaHttpClientRequest* request,
                           IotaHttpClientResponseCallback response_callback,
                           void* user_data) {

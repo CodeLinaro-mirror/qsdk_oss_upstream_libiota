@@ -24,7 +24,7 @@ TestDaemon::TestDaemon() {
   device_settings->oauth2_client_id = kClientId;
   device_settings->oauth2_client_secret = kClientSecret;
 
-  cloud_ = iota_weave_cloud(settings(), device());
+  cloud_ = iota_weave_cloud(settings(), device(), httpc_.provider());
 }
 
 TestDaemon::~TestDaemon() {
@@ -49,6 +49,15 @@ IotaSettings* TestDaemon::settings() {
 
 void TestDaemon::set_refresh_token(const char* refresh_token) {
   settings()->oauth2_refresh_token = refresh_token;
+}
+
+void TestDaemon::RunUntilInactive() {
+  while (RunOnce()) {
+  }
+}
+
+bool TestDaemon::RunOnce() {
+  return httpc_.RunOnce();
 }
 
 }  // namespace testing

@@ -99,7 +99,7 @@ typedef void (*IotaHttpClientResponseCallback)(IotaHttpClientResponse* response,
  * IotaHttpClientCreateRequest.
  */
 typedef void (*IotaHttpClientSendRequest)(
-    const IotaHttpClientProvider* provider,
+    IotaHttpClientProvider* provider,
     IotaHttpClientRequest* request,
     IotaHttpClientResponseCallback response_callback,
     void* user_data);

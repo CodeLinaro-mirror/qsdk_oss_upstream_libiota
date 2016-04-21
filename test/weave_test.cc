@@ -12,9 +12,13 @@
 #include "test/buffer_util.h"
 #include "test/test_daemon.h"
 
-using ::iota::testing::TestDaemon;
 using ::iota::testing::TestBuffer;
+using ::iota::testing::TestDaemon;
 using ::iota::testing::ToString;
+using ::iota::testing::TestHttpcJsonResponse;
+using ::testing::Return;
+using ::testing::StartsWith;
+using ::testing::_;
 
 static const char kRegistrationTicket[] =
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
@@ -32,9 +36,11 @@ TEST(WeaveTest, RegistrationData) {
       daemon.settings(), daemon.device(), kRegistrationTicket, &url_buf,
       &payload_buf));
 
-  EXPECT_EQ(std::string("/clouddevices/v1/registrationTickets/") +
-                kRegistrationTicket + "?key=" + daemon.kApiKey,
-            ToString(url_buf));
+  EXPECT_EQ(
+      std::string(
+          "https://www.googleapis.com/clouddevices/v1/registrationTickets/") +
+          kRegistrationTicket + "?key=" + daemon.kApiKey,
+      ToString(url_buf));
 
   EXPECT_EQ(
       R"'({"oauthClientId":"TEST_CLIENT_ID",)'"
@@ -56,9 +62,11 @@ TEST(WeaveTest, FinalizeRegistrationURL) {
       daemon.settings(), daemon.device(), &registration_ticket,
       &finalize_url_buf, NULL));
 
-  EXPECT_EQ(std::string("/clouddevices/v1/registrationTickets/") +
-                kRegistrationTicket + "/finalize?key=" + daemon.kApiKey,
-            ToString(finalize_url_buf));
+  EXPECT_EQ(
+      std::string(
+          "https://www.googleapis.com/clouddevices/v1/registrationTickets/") +
+          kRegistrationTicket + "/finalize?key=" + daemon.kApiKey,
+      ToString(finalize_url_buf));
 }
 
 TEST(WeaveTest, AuthorizationToken) {
@@ -192,8 +200,50 @@ TEST(WeaveTest, RegistrationFlow) {
 
   RegistrationCallbackData callback_data;
 
+  const std::string register_url_base = std::string(
+      "https://www.googleapis.com/clouddevices/v1/registrationTickets/");
+
+  TestHttpcJsonResponse register_response(std::string("{\"id\":\"") +
+                                          kRegistrationTicket + "\"}");
+
+  const std::string register_url =
+      register_url_base + kRegistrationTicket + "?key=" + TestDaemon::kApiKey;
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, register_url, _))
+      .WillOnce(Return(&register_response));
+
+  const std::string finalize_url = register_url_base + kRegistrationTicket +
+                                   "/finalize?key=" + TestDaemon::kApiKey;
+
+  TestHttpcJsonResponse finalize_response(
+      R"'({
+      "kind": "clouddevices#registrationTicket",
+      "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
+      "robotAccountEmail": "robot@robotemail.com",
+      "robotAccountAuthorizationCode": "open the pod bay doors hal"
+    })'");
+
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, finalize_url, _))
+      .WillOnce(Return(&finalize_response));
+
+  const std::string oauth_url = "https://accounts.google.com/o/oauth2/token";
+
+  TestHttpcJsonResponse token_response(
+      R"'({
+      "access_token": "daisy daisy",
+      "expires_in": 3523,
+      "token_type": "Bearer",
+      "refresh_token": "i can't do that dave"
+    })'");
+
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, oauth_url, _))
+      .WillOnce(Return(&token_response));
+
   iota_weave_cloud_register(cloud, kRegistrationTicket, &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
 
   EXPECT_EQ(kIotaStatusSuccess, callback_data.registration_status);
 
