@@ -12,6 +12,7 @@
 #include "platform/common/weave.h"
 #include "platform/host/daemon.h"
 
+namespace iota {
 namespace testing {
 
 class TestDaemon {
@@ -42,5 +43,6 @@ class TestDaemon {
 };
 
 }  // namespace testing
+}  // namespace iota
 
 #endif  // LIBIOTA_TEST_TEST_DAEMON_H_

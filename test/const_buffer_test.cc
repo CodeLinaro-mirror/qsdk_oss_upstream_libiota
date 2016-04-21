@@ -7,6 +7,9 @@
 
 #include "test/buffer_util.h"
 
+using ::iota::testing::TestBuffer;
+using ::iota::testing::ToString;
+
 TEST(ConstBufferTest, Init) {
   const uint8_t const_bytes[] = {0x01, 0x02, 0x03, 0x04};
   IotaConstBuffer const_buffer =
@@ -35,19 +38,15 @@ TEST(ConstBufferTest, FromBuffer) {
 }
 
 TEST(ConstBufferTest, Slice) {
-  testing::TestBuffer base("012345");
+  TestBuffer base("012345");
 
-  EXPECT_EQ(
-      "0", testing::ToString(iota_const_buffer_slice(&base.const_buf(), 0, 1)));
+  EXPECT_EQ("0", ToString(iota_const_buffer_slice(&base.const_buf(), 0, 1)));
 
-  EXPECT_EQ(
-      "5", testing::ToString(iota_const_buffer_slice(&base.const_buf(), 5, 1)));
+  EXPECT_EQ("5", ToString(iota_const_buffer_slice(&base.const_buf(), 5, 1)));
 
-  EXPECT_EQ("234", testing::ToString(
-                       iota_const_buffer_slice(&base.const_buf(), 2, 3)));
+  EXPECT_EQ("234", ToString(iota_const_buffer_slice(&base.const_buf(), 2, 3)));
 
-  EXPECT_EQ(
-      "", testing::ToString(iota_const_buffer_slice(&base.const_buf(), 6, 1)));
+  EXPECT_EQ("", ToString(iota_const_buffer_slice(&base.const_buf(), 6, 1)));
 }
 
 TEST(ConstBufferTest, CtorAssertions) {
@@ -74,7 +73,7 @@ TEST(ConstBufferTest, NullBuffer) {
 }
 
 TEST(ConstBufferTest, StrCmp) {
-  testing::TestBuffer base_buf("hello");
+  TestBuffer base_buf("hello");
 
   EXPECT_LT(0, iota_const_buffer_strcmp(&base_buf.const_buf(), "hellothere"));
   EXPECT_GT(0, iota_const_buffer_strcmp(&base_buf.const_buf(), "h"));

@@ -16,17 +16,43 @@ LIBGTEST_SOURCES := $(LIBGTEST_DIR)/src/gtest-all.cc
 LIBGTEST_OBJECTS := $(LIBGTEST_OUT_DIR)/gtest-all.o
 LIBGTEST := $(LIBGTEST_OUT_DIR)/libgtest.a
 
+GTEST_INCLUDES_ += -isystem $(LIBGTEST_INCLUDE_DIR)
+GTEST_INCLUDES_ += -I$(LIBGTEST_DIR)
+
 $(LIBGTEST_OUT_DIR):
-	echo "making " $@
 	@mkdir -p $@
 
 $(LIBGTEST_OUT_DIR)/%.o: $(LIBGTEST_DIR)/src/%.cc | $(LIBGTEST_OUT_DIR)
-	$(CXX) $(CXXFLAGS) -isystem $(LIBGTEST_INCLUDE_DIR) -I$(LIBGTEST_DIR) -pthread -c -o $@ $<
+	$(CXX) $(CXXFLAGS) $(GTEST_INCLUDES_) -pthread -c -o $@ $<
 
 $(LIBGTEST): $(LIBGTEST_OBJECTS) | $(LIBGTEST_OUT_DIR)
 	$(AR) -rv $@ $^
 
 -include $(LIBGTEST_OBJECTS:.o=.d)
+
+LIBGMOCK_OUT_DIR := $(THIRD_PARTY_OUT_DIR)/googletest/googlemock
+LIBGMOCK_DIR := $(THIRD_PARTY_SRC_DIR)/googletest/googlemock
+
+LIBGMOCK_INCLUDE_DIR := $(LIBGMOCK_DIR)/include
+
+LIBGMOCK_SOURCES := $(LIBGMOCK_DIR)/src/gmock-all.cc
+LIBGMOCK_OBJECTS := $(LIBGMOCK_OUT_DIR)/gmock-all.o
+LIBGMOCK := $(LIBGMOCK_OUT_DIR)/libgmock.a
+
+GMOCK_INCLUDES_ += $(GTEST_INCLUDES_)
+GMOCK_INCLUDES_ += -isystem $(LIBGMOCK_INCLUDE_DIR)
+GMOCK_INCLUDES_ += -I$(LIBGMOCK_DIR)
+
+$(LIBGMOCK_OUT_DIR):
+	@mkdir -p $@
+
+$(LIBGMOCK_OUT_DIR)/%.o: $(LIBGMOCK_DIR)/src/%.cc | $(LIBGMOCK_OUT_DIR)
+	$(CXX) $(CXXFLAGS) $(GMOCK_INCLUDES_) -c -o $@ $<
+
+$(LIBGMOCK): $(LIBGMOCK_OBJECTS) | $(LIBGMOCK_OUT_DIR)
+	$(AR) -rv $@ $^
+
+-include $(LIBGMOCK_OBJECTS:.o=.d)
 
 # JSMN
 

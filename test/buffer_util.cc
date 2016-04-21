@@ -4,6 +4,7 @@
 
 #include "test/buffer_util.h"
 
+namespace iota {
 namespace testing {
 
 TestBuffer::TestBuffer() : TestBuffer(512) {}
@@ -59,3 +60,4 @@ std::string ToString(const IotaConstBuffer& buf) {
 }
 
 }  // namespace testing
+}  // namepsace iota

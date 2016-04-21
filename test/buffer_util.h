@@ -12,6 +12,7 @@
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 
+namespace iota {
 namespace testing {
 
 /**
@@ -55,5 +56,6 @@ std::string ToString(const IotaBuffer& buf);
 std::string ToString(const IotaConstBuffer& buf);
 
 }  // namespace testing
+}  // namespace iota
 
 #endif  // LIBIOTA_TEST_BUFFER_UTIL_H_

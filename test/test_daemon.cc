@@ -4,6 +4,7 @@
 
 #include "test/test_daemon.h"
 
+namespace iota {
 namespace testing {
 
 constexpr const char TestDaemon::kApiKey[];
@@ -51,3 +52,4 @@ void TestDaemon::set_refresh_token(const char* refresh_token) {
 }
 
 }  // namespace testing
+}  // namepsace iota

@@ -12,11 +12,15 @@
 #include "test/buffer_util.h"
 #include "test/test_daemon.h"
 
+using ::iota::testing::TestDaemon;
+using ::iota::testing::TestBuffer;
+using ::iota::testing::ToString;
+
 static const char kRegistrationTicket[] =
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
 TEST(WeaveTest, RegistrationData) {
-  testing::TestDaemon daemon;
+  TestDaemon daemon;
 
   uint8_t url_bytes[256];
   IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
@@ -30,16 +34,16 @@ TEST(WeaveTest, RegistrationData) {
 
   EXPECT_EQ(std::string("/clouddevices/v1/registrationTickets/") +
                 kRegistrationTicket + "?key=" + daemon.kApiKey,
-            testing::ToString(url_buf));
+            ToString(url_buf));
 
   EXPECT_EQ(
       R"'({"oauthClientId":"TEST_CLIENT_ID",)'"
       R"'("deviceDraft":{"traits":{"switch":{}}}})'",
-      testing::ToString(payload_buf));
+      ToString(payload_buf));
 }
 
 TEST(WeaveTest, FinalizeRegistrationURL) {
-  testing::TestDaemon daemon;
+  TestDaemon daemon;
 
   uint8_t finalize_url_bytes[256];
   IotaBuffer finalize_url_buf =
@@ -54,7 +58,7 @@ TEST(WeaveTest, FinalizeRegistrationURL) {
 
   EXPECT_EQ(std::string("/clouddevices/v1/registrationTickets/") +
                 kRegistrationTicket + "/finalize?key=" + daemon.kApiKey,
-            testing::ToString(finalize_url_buf));
+            ToString(finalize_url_buf));
 }
 
 TEST(WeaveTest, AuthorizationToken) {
@@ -65,13 +69,13 @@ TEST(WeaveTest, AuthorizationToken) {
     "robotAccountAuthorizationCode": "open the pod bay doors hal"
   })'";
 
-  testing::TestBuffer result_buffer(finalize_result);
+  TestBuffer result_buffer(finalize_result);
 
   IotaConstBuffer auth_code;
   ASSERT_TRUE(
       iota_weave_get_finalize_results(&result_buffer.const_buf(), &auth_code));
 
-  EXPECT_EQ("open the pod bay doors hal", testing::ToString(auth_code));
+  EXPECT_EQ("open the pod bay doors hal", ToString(auth_code));
 }
 
 TEST(WeaveTest, InvalidAuthorizationToken) {
@@ -83,7 +87,7 @@ TEST(WeaveTest, InvalidAuthorizationToken) {
     "robotAccountAuthorizationCode": "open the pod bay doors hal"
   }})'";
 
-  testing::TestBuffer result_buffer(nested_finalize_result);
+  TestBuffer result_buffer(nested_finalize_result);
 
   IotaConstBuffer auth_code;
   ASSERT_FALSE(
@@ -91,20 +95,20 @@ TEST(WeaveTest, InvalidAuthorizationToken) {
 }
 
 TEST(WeaveTest, InitialOAuthRequest) {
-  testing::TestDaemon daemon;
+  TestDaemon daemon;
   const char kAuthCode[] = "open the pod bay doors hal";
 
-  testing::TestBuffer auth(kAuthCode);
-  testing::TestBuffer result;
+  TestBuffer auth(kAuthCode);
+  TestBuffer result;
 
   ASSERT_TRUE(iota_weave_build_initial_oauth_request(
       daemon.settings(), &auth.const_buf(), &result.buf()));
 
-  std::string expected =
-      std::string("client_id=") + testing::TestDaemon::kClientId +  //
-      "&redirect_uri=oob" +                                         //
-      "&client_secret=" + testing::TestDaemon::kClientSecret +      //
-      "&grant_type=authorization_code" + "&code=" + kAuthCode;
+  std::string expected = std::string("client_id=") + TestDaemon::kClientId +  //
+                         "&redirect_uri=oob" +                                //
+                         "&client_secret=" + TestDaemon::kClientSecret +      //
+                         "&grant_type=authorization_code" + "&code=" +
+                         kAuthCode;
   EXPECT_EQ(expected, result.ToString());
 }
 
@@ -116,7 +120,7 @@ TEST(WeaveTest, InitialOAuthResult) {
     "refresh_token": "i can't do that dave"
   })'";
 
-  testing::TestBuffer result_buf(result);
+  TestBuffer result_buf(result);
 
   IotaConstBuffer access_token;
   IotaConstBuffer refresh_token;
@@ -125,26 +129,25 @@ TEST(WeaveTest, InitialOAuthResult) {
   ASSERT_TRUE(iota_weave_get_initial_oauth_results(
       &result_buf.const_buf(), &access_token, &expires_in, &refresh_token));
 
-  EXPECT_EQ("daisy daisy", testing::ToString(access_token));
+  EXPECT_EQ("daisy daisy", ToString(access_token));
   EXPECT_EQ(3523, expires_in);
-  EXPECT_EQ("i can't do that dave", testing::ToString(refresh_token));
+  EXPECT_EQ("i can't do that dave", ToString(refresh_token));
 }
 
 TEST(WeaveTest, RefreshOAuthRequest) {
-  testing::TestDaemon daemon;
+  TestDaemon daemon;
 
   static const char kRefreshToken[] = "hyperspace sequence initiated";
   daemon.set_refresh_token(kRefreshToken);
 
-  testing::TestBuffer data;
+  TestBuffer data;
 
   ASSERT_TRUE(
       iota_weave_build_refresh_oauth_request(daemon.settings(), &data.buf()));
 
-  std::string expected = std::string("refresh_token=") + kRefreshToken +   //
-                         "&client_id=" + testing::TestDaemon::kClientId +  //
-                         "&client_secret=" +
-                         testing::TestDaemon::kClientSecret +  //
+  std::string expected = std::string("refresh_token=") + kRefreshToken +  //
+                         "&client_id=" + TestDaemon::kClientId +          //
+                         "&client_secret=" + TestDaemon::kClientSecret +  //
                          "&grant_type=refresh_token";
   EXPECT_EQ(expected, data.ToString());
 }
@@ -164,7 +167,7 @@ TEST(WeaveTest, RefreshOAuthResult) {
   ASSERT_TRUE(iota_weave_get_refresh_oauth_results(&result_buffer,
                                                    &access_token, &expires_in));
 
-  EXPECT_EQ("turtles all the way down", testing::ToString(access_token));
+  EXPECT_EQ("turtles all the way down", ToString(access_token));
   EXPECT_EQ(3521, expires_in);
 }
 
@@ -181,7 +184,7 @@ static void registration_callback_(IotaWeaveCloud* cloud,
 }
 
 TEST(WeaveTest, RegistrationFlow) {
-  testing::TestDaemon daemon;
+  TestDaemon daemon;
 
   IotaWeaveCloud* cloud = daemon.cloud();
 
@@ -199,39 +202,39 @@ TEST(WeaveTest, RegistrationFlow) {
 }
 
 TEST(WeaveTest, DispatchPresent) {
-  testing::TestDaemon daemon;
-  testing::TestBuffer command(R"'({
+  TestDaemon daemon;
+  TestBuffer command(R"'({
     "component": "switch",
     "name": "onOff.setConfig"
     })'");
 
-  testing::TestBuffer result;
+  TestBuffer result;
   EXPECT_EQ(kIotaStatusSuccess,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &result.buf()));
 }
 
 TEST(WeaveTest, DispatchComponentNotPresent) {
-  testing::TestDaemon daemon;
+  TestDaemon daemon;
 
-  testing::TestBuffer command(R"'({
+  TestBuffer command(R"'({
     "component": "not_a_present_component",
     "name": "trait.name"
     })'");
 
-  testing::TestBuffer result;
+  TestBuffer result;
   EXPECT_EQ(kIotaStatusCommandComponentNotFound,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &result.buf()));
 }
 
 TEST(WeaveTest, DispatchCommandNameMissing) {
-  testing::TestDaemon daemon;
-  testing::TestBuffer command(R"'({
+  TestDaemon daemon;
+  TestBuffer command(R"'({
     "component": "switch",
     })'");
 
-  testing::TestBuffer result;
+  TestBuffer result;
   EXPECT_EQ(kIotaStatusCommandParseFailure,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &result.buf()));

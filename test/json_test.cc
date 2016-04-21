@@ -11,6 +11,8 @@
 #include "gtest/gtest.h"
 #include "test/buffer_util.h"
 
+using ::iota::testing::ToString;
+
 const char* kOnOffJsonCommandString =
     R"'(
 {
@@ -58,9 +60,9 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
       (const uint8_t*)kOnOffJsonCommandString, strlen(kOnOffJsonCommandString));
 
   ASSERT_EQ(0, iota_parse_json_command_(&json_buf, &iotaCommand));
-  EXPECT_EQ("light", testing::ToString(iotaCommand.component_));
-  EXPECT_EQ("onOff", testing::ToString(iotaCommand.trait_));
-  EXPECT_EQ("setConfig", testing::ToString(iotaCommand.command_));
+  EXPECT_EQ("light", ToString(iotaCommand.component_));
+  EXPECT_EQ("onOff", ToString(iotaCommand.trait_));
+  EXPECT_EQ("setConfig", ToString(iotaCommand.command_));
 
   // Check the type.
   // Should add a level of dump inspection... (a print function ptr for
@@ -80,9 +82,9 @@ TEST(IotaJsonCommandTest, ParseCommandBrightness) {
                         strlen(kBrightnessJsonCommandString));
 
   ASSERT_EQ(0, iota_parse_json_command_(&json_buf, &iotaCommand));
-  EXPECT_EQ("light", testing::ToString(iotaCommand.component_));
-  EXPECT_EQ("brightness", testing::ToString(iotaCommand.trait_));
-  EXPECT_EQ("setConfig", testing::ToString(iotaCommand.command_));
+  EXPECT_EQ("light", ToString(iotaCommand.component_));
+  EXPECT_EQ("brightness", ToString(iotaCommand.trait_));
+  EXPECT_EQ("setConfig", ToString(iotaCommand.command_));
 
   // Check the type.
   // Should add a level of dump inspection... (a print function ptr for
@@ -102,8 +104,8 @@ TEST(IotaJsonCommandTest, ParseTrait) {
   iota_const_buffer_init(&trait_command, (const uint8_t*)"a.b", 3);
 
   ASSERT_TRUE(iota_parse_trait_command_name_(&trait_command, &trait, &command));
-  EXPECT_STREQ("a", testing::ToString(trait).c_str());
-  EXPECT_STREQ("b", testing::ToString(command).c_str());
+  EXPECT_STREQ("a", ToString(trait).c_str());
+  EXPECT_STREQ("b", ToString(command).c_str());
 
   iota_const_buffer_init(&trait_command, (const uint8_t*)".ab", 3);
   ASSERT_FALSE(iota_parse_trait_command_name_(&trait_command, &trait, &command));

@@ -8,6 +8,8 @@
 #include "iota/http_util.h"
 #include "test/buffer_util.h"
 
+using ::iota::testing::ToString;
+
 TEST(HttpUtil, FormEncodingSingle) {
   IotaHttpFormValue values[] = {
       iota_http_form_value("name1", "value1"),
@@ -19,7 +21,7 @@ TEST(HttpUtil, FormEncodingSingle) {
   ASSERT_TRUE(iota_http_form_encode(
       values, iota_http_form_value_count(sizeof(values)), &form_buf));
 
-  EXPECT_EQ(R"'(name1=value1)'", testing::ToString(form_buf));
+  EXPECT_EQ(R"'(name1=value1)'", ToString(form_buf));
 }
 
 TEST(HttpUtil, FormEncodingMultiple) {
@@ -34,5 +36,5 @@ TEST(HttpUtil, FormEncodingMultiple) {
   ASSERT_TRUE(iota_http_form_encode(
       values, iota_http_form_value_count(sizeof(values)), &form_buf));
 
-  EXPECT_EQ(R"'(name1=value1&name2=value2)'", testing::ToString(form_buf));
+  EXPECT_EQ(R"'(name1=value1&name2=value2)'", ToString(form_buf));
 }
