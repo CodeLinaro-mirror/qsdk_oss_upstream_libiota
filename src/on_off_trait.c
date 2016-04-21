@@ -15,6 +15,10 @@ void* iota_onOff_parse_parameters_(const IotaConstBuffer* json,
   bool error = true;
   OnOffStateValues state = INVALID;
 
+  const uint8_t* json_bytes;
+  size_t json_len;
+  iota_const_buffer_get_bytes(json, &json_bytes, &json_len);
+
   for (int i = start; i < end; i++) {
     // We could probably create a structure to make this code generic
     // struct { "parameter", "type", value_mapping_functor } --> including a set
@@ -27,9 +31,9 @@ void* iota_onOff_parse_parameters_(const IotaConstBuffer* json,
         state = OFF;
         error = false;
       } else {
-        printf("Unknown state value %.*s\n",
-               tokens[i + 1].end - tokens[i + 1].start,
-               json + tokens[i + 1].start);
+        printf("Unknown state value (");
+        print_token_value_((const char*)json_bytes, &tokens[i + 1]);
+        printf(")\n");
       }
       i++;
     } else {
