@@ -35,6 +35,7 @@ typedef enum {
   kIotaStatusRegistrationFailedInitResponse = 1002,
   kIotaStatusRegistrationFailedFinalize = 1003,
   kIotaStatusRegistrationFailedOAuth = 1004,
+  kIotaStatusOAuthRefreshFailed = 1005,
 
   // JSON Processing Codes.
   kIotaStatusJsonParserFailed = 1200,
@@ -48,6 +49,7 @@ typedef enum {
   // Oauth2 Status Codes.
   kIotaStatusSettingsRefreshTokenTooLong = 2000,
   kIotaStatusSettingsAccessTokenTooLong = 2001,
+
 } IotaStatus;
 
 static inline bool iota_status_is_success(IotaStatus status) {

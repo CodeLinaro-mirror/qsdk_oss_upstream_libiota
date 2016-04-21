@@ -617,3 +617,54 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   cloud->httpc->send_request(cloud->httpc, request, iota_weave_cloud_advance_,
                              cloud);
 }
+
+bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud) {
+  return iota_weave_cloud_is_registered(cloud) &&
+         (cloud->settings->oauth2_expiration_time <=
+          cloud->time->get(cloud->time));
+}
+
+static void iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
+                                            IotaHttpClientError* error,
+                                            void* user_data) {
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  IotaConstBuffer result_bytes =
+      iota_const_buffer(response->data, response->data_size);
+
+  IotaConstBuffer access_token;
+  int32_t expires_in;
+  if (!iota_weave_get_refresh_oauth_results(&result_bytes, &access_token,
+                                            &expires_in)) {
+    // XXX Error pathway?
+    return;
+  }
+
+  time_t now = cloud->time->get(cloud->time);
+  IotaStatus access_status = iota_settings_set_oauth2_access_token(
+      cloud->settings, &access_token, now + expires_in);
+
+  if (!iota_status_is_success(access_status)) {
+    // XXX Error pathway.
+  }
+}
+
+IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
+  uint8_t payload_bytes[2048];
+  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
+
+  if (!iota_weave_build_refresh_oauth_request(cloud->settings, &payload_buf)) {
+    return kIotaStatusOAuthRefreshFailed;
+  }
+
+  IotaHttpClientRequest* request = cloud->httpc->create_request(
+      cloud->httpc, kIotaHttpMethodPost,
+      "https://accounts.google.com/o/oauth2/token", (const char*)payload_bytes);
+
+  cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
+                                   "application/x-www-form-urlencoded");
+
+  cloud->httpc->send_request(cloud->httpc, request,
+                             iota_weave_cloud_oauth_refresh_, cloud);
+
+  return kIotaStatusSuccess;
+}

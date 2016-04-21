@@ -65,6 +65,22 @@ static inline IotaWeaveCloudState iota_weave_cloud_get_state(
   return cloud->state;
 }
 
+static inline bool iota_weave_cloud_is_registered(IotaWeaveCloud* cloud) {
+  return cloud->state == kIotaWeaveCloudStateRegistrationComplete;
+}
+
+/**
+ * Returns true if the device is registered and the oauth2 access token has
+ * expired.
+ */
+bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud);
+
+/**
+ * Initiates an asynchronous refresh of the oauth access token.  Returns
+ * kIotaStatusSuccess if the request was initiated.
+ */
+IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud);
+
 /**
  * Populates the url_buffer and payload buffer for a registration ticket based
  * on settings and the device.

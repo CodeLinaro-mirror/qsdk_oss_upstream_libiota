@@ -62,5 +62,10 @@ bool TestDaemon::RunOnce() {
   return httpc_.RunOnce();
 }
 
+void TestDaemon::FakeRegister(time_t access_expiration_time) {
+  cloud()->state = kIotaWeaveCloudStateRegistrationComplete;
+  settings()->oauth2_expiration_time = access_expiration_time;
+}
+
 }  // namespace testing
 }  // namepsace iota

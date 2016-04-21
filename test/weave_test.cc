@@ -257,6 +257,41 @@ TEST(WeaveTest, RegistrationFlow) {
             daemon.settings()->oauth2_refresh_token);
 }
 
+TEST(WeaveTest, OAuth2Refresh) {
+  TestDaemon daemon;
+
+  time_t expiration_time = daemon.time().now() - 1000;
+
+  // If we aren't registered, ignore OAuth.
+  EXPECT_FALSE(iota_weave_cloud_is_registered(daemon.cloud()));
+  EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
+
+  daemon.FakeRegister(expiration_time);
+  EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
+  EXPECT_TRUE(iota_weave_cloud_is_access_expired(daemon.cloud()));
+
+  const std::string oauth_url = "https://accounts.google.com/o/oauth2/token";
+
+  TestHttpcJsonResponse token_response(
+      R"'({
+      "access_token": "beep beep",
+      "expires_in": 1234,
+      "token_type": "Bearer",
+    })'");
+
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, oauth_url, _))
+      .WillOnce(Return(&token_response));
+
+  iota_weave_cloud_refresh_oauth(daemon.cloud());
+
+  daemon.RunUntilInactive();
+  EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
+
+  EXPECT_EQ(std::string("beep beep"), daemon.settings()->oauth2_access_token);
+  EXPECT_EQ(daemon.time().now() + 1234,
+            daemon.settings()->oauth2_expiration_time);
+}
+
 TEST(WeaveTest, DispatchPresent) {
   TestDaemon daemon;
   TestBuffer command(R"'({

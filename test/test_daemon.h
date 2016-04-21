@@ -45,6 +45,8 @@ class TestDaemon {
 
   bool RunOnce();
 
+  void FakeRegister(time_t access_expiration_time);
+
  private:
   IotaOnOffTrait* onoff_;
 
