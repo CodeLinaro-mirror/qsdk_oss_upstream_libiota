@@ -26,12 +26,20 @@ typedef struct IotaJsonObjectCallbackContext_ IotaJsonObjectCallbackContext;
 typedef enum {
   kIotaJsonTypeUnknown = 0,
   kIotaJsonTypeBoolean = 1,
-  kIotaJsonTypeString = 2,
-  kIotaJsonTypeObject = 3,
-  kIotaJsonTypeObjectCallback = 4,
-  kIotaJsonTypeArray = 5,
-  kIotaJsonTypeArrayCallback = 6,
-  kIotaJsonTypeRaw = 7,
+  kIotaJsonTypeUint16 = 2,
+  kIotaJsonTypeInt16 = 3,
+  kIotaJsonTypeUint32 = 4,
+  kIotaJsonTypeInt32 = 5,
+  kIotaJsonTypeUint64 = 6,
+  kIotaJsonTypeInt64 = 7,
+  kIotaJsonTypeFloat = 8,
+  kIotaJsonTypeDouble = 9,
+  kIotaJsonTypeString = 10,
+  kIotaJsonTypeObject = 11,
+  kIotaJsonTypeObjectCallback = 12,
+  kIotaJsonTypeArray = 13,
+  kIotaJsonTypeArrayCallback = 14,
+  kIotaJsonTypeRaw = 15,
 } IotaJsonType;
 
 struct IotaJsonObject_ {
@@ -50,6 +58,14 @@ struct IotaJsonValue_ {
   size_t count;
   union {
     bool boolean;
+    uint16_t uint16;
+    int16_t int16;
+    uint32_t uint32;
+    int32_t int32;
+    uint64_t uint64;
+    int64_t int64;
+    float float_value;
+    double double_value;
     const char* string;
     IotaJsonObject object;
     struct {
@@ -73,6 +89,30 @@ struct IotaJsonObjectPair_ {
 
 /** Creates a bool value */
 IotaJsonValue iota_json_boolean(bool boolean);
+
+/** Creates a uint16 bool value */
+IotaJsonValue iota_json_uint16(uint16_t value);
+
+/** Creates a int16 value */
+IotaJsonValue iota_json_int16(int16_t value);
+
+/** Creates a uint32 value */
+IotaJsonValue iota_json_uint32(uint32_t value);
+
+/** Creates a int32 value */
+IotaJsonValue iota_json_int32(int32_t value);
+
+/** Creates a uint64 value */
+IotaJsonValue iota_json_uint64(uint64_t value);
+
+/** Creates a int64 value */
+IotaJsonValue iota_json_int64(int64_t value);
+
+/** Creates a float value */
+IotaJsonValue iota_json_float(float value);
+
+/** Creates a double value */
+IotaJsonValue iota_json_double(double value);
 
 /** Creates a string value with an explicit length */
 IotaJsonValue iota_json_string_with_length(const char* string, size_t len);

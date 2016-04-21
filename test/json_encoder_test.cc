@@ -14,7 +14,7 @@ using ::iota::testing::TestBuffer;
 TEST(JsonEncoder, BooleanValue) {
   TestBuffer result;
 
-  // test for true
+  // Test for true.
   IotaJsonValue bool_value = iota_json_boolean(true);
   EXPECT_TRUE(bool_value.boolean);
   EXPECT_EQ(kIotaJsonTypeBoolean, bool_value.type);
@@ -23,7 +23,7 @@ TEST(JsonEncoder, BooleanValue) {
   std::string expected = "true";
   EXPECT_EQ(expected, result.ToString());
 
-  // test for false
+  // Test for false.
   bool_value = iota_json_boolean(false);
   EXPECT_FALSE(bool_value.boolean);
   EXPECT_EQ(kIotaJsonTypeBoolean, bool_value.type);
@@ -32,6 +32,86 @@ TEST(JsonEncoder, BooleanValue) {
   EXPECT_TRUE(iota_json_encode_value(&bool_value, &result.buf()));
   expected = "false";
   EXPECT_EQ(expected, result.ToString());
+}
+
+template <typename T>
+class NumberTest {
+ public:
+  typedef IotaJsonValue (*IotaJsonNumberFunction)(T value);
+  /**
+   * A Generic funciton to run similar tests for all types of
+   * numbers.
+   * value: Input value that needs to be encoded to json format.
+   * iota_json_number_func: The function to call to convert input
+   * value to IotaJsonValue.
+   * type: Type of the input value.
+   * result: Address of a IotaJsonStructure where results are
+   * copied so that the result value of correct type is populated.
+   * expected_value: Pointer to the correct field of result to
+   * enable comparision of expected value without a switch
+   * statement on type.
+   * format_specifier: printf format specifier for this type T.
+   */
+  void test_json_encoder(T value,
+                         IotaJsonNumberFunction iota_json_number_func,
+                         IotaJsonType type,
+                         IotaJsonValue* result,
+                         T* expected_value,
+                         const char* format_specifier) {
+    uint8_t bytes[64];
+    IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));
+    IotaJsonValue number_value = iota_json_number_func(value);
+
+    *result = number_value;  // Assigning to result populates expected value.
+    EXPECT_EQ(value, *expected_value);
+    EXPECT_EQ(type, number_value.type);
+
+    EXPECT_TRUE(iota_json_encode_value(&number_value, &buf));
+
+    char expected_value_str[64];
+    snprintf(expected_value_str, sizeof(expected_value_str), format_specifier,
+             value);
+    EXPECT_EQ(0, iota_const_buffer_strcmp((IotaConstBuffer*)&buf,
+                                          expected_value_str));
+  }
+};
+
+TEST(JsonEncoder, NumberTest) {
+  IotaJsonValue number_value;
+
+  NumberTest<uint16_t> uint16_test;
+  uint16_test.test_json_encoder(10, &iota_json_uint16, kIotaJsonTypeUint16,
+                                &number_value, &number_value.uint16, "%hu");
+
+  NumberTest<int16_t> int16_test;
+  int16_test.test_json_encoder(-10888, &iota_json_int16, kIotaJsonTypeInt16,
+                               &number_value, &number_value.int16, "%hd");
+
+  NumberTest<uint32_t> uint32_test;
+  uint32_test.test_json_encoder(17235, &iota_json_uint32, kIotaJsonTypeUint32,
+                                &number_value, &number_value.uint32, "%u");
+
+  NumberTest<int32_t> int32_test;
+  int32_test.test_json_encoder(-1034532, &iota_json_int32, kIotaJsonTypeInt32,
+                               &number_value, &number_value.int32, "%d");
+
+  NumberTest<uint64_t> uint64_test;
+  uint64_test.test_json_encoder(17235, &iota_json_uint64, kIotaJsonTypeUint64,
+                                &number_value, &number_value.uint64, "%lu");
+
+  NumberTest<int64_t> int64_test;
+  int64_test.test_json_encoder(-1034532, &iota_json_int64, kIotaJsonTypeInt64,
+                               &number_value, &number_value.int64, "%ld");
+
+  NumberTest<float> float_test;
+  float_test.test_json_encoder(17235.453242, &iota_json_float,
+                               kIotaJsonTypeFloat, &number_value,
+                               &number_value.float_value, "%f");
+
+  NumberTest<double> double_test;
+  double_test.test_json_encoder(-1034532.34221, &iota_json_double,
+                                kIotaJsonTypeDouble, &number_value,
+                                &number_value.double_value, "%lf");
 }
 
 TEST(JsonEncoder, StringValue) {
