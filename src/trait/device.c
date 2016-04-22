@@ -26,7 +26,24 @@ static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
                       IotaBuffer* result) {}
 
-static void get_state_(IotaTrait* trait, IotaBuffer* result_buffer) {}
+static bool get_state_(IotaJsonObjectCallbackContext* context,
+                       const IotaTrait* trait) {
+  IotaJsonObjectPair name =
+      iota_json_object_pair("name", iota_json_string("HAL"));
+  IotaJsonObjectPair description =
+      iota_json_object_pair("description", iota_json_string("HAL 9000"));
+  IotaJsonObjectPair hardware_id =
+      iota_json_object_pair("hardwareId", iota_json_string("HAL 9000 v1.0"));
+  IotaJsonObjectPair serial_number =
+      iota_json_object_pair("serialNumber", iota_json_string("1"));
+  IotaJsonObjectPair firmware_version =
+      iota_json_object_pair("firmwareVersion", iota_json_string("v0.9beta"));
+  return iota_json_object_callback_append(context, &name) &&
+         iota_json_object_callback_append(context, &description) &&
+         iota_json_object_callback_append(context, &hardware_id) &&
+         iota_json_object_callback_append(context, &serial_number) &&
+         iota_json_object_callback_append(context, &firmware_version);
+}
 
 static const IotaTraitVtable device_vtable = {.dispatch = &dispatch_,
                                               .get_state = &get_state_};

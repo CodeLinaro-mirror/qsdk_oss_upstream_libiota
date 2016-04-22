@@ -22,7 +22,11 @@ static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
                       IotaBuffer* result) {}
 
-static void get_state_(IotaTrait* trait, IotaBuffer* result_buffer) {}
+static bool get_state_(IotaJsonObjectCallbackContext* context,
+                       const IotaTrait* trait) {
+  // TODO(jmccullough): numerical encoding.
+  return true;
+}
 
 static const IotaTraitVtable brightness_vtable = {.dispatch = &dispatch_,
                                                   .get_state = &get_state_};

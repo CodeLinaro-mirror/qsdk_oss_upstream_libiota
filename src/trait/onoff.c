@@ -22,7 +22,12 @@ static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
                       IotaBuffer* result) {}
 
-static void get_state_(IotaTrait* trait, IotaBuffer* result_buffer) {}
+static bool get_state_(IotaJsonObjectCallbackContext* context,
+                       const IotaTrait* trait) {
+  IotaJsonObjectPair state =
+      iota_json_object_pair("state", iota_json_string("on"));
+  return iota_json_object_callback_append(context, &state);
+}
 
 static const IotaTraitVtable onoff_vtable = {.dispatch = &dispatch_,
                                              .get_state = &get_state_};

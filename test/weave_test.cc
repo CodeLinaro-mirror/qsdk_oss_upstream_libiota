@@ -71,7 +71,8 @@ TEST(WeaveTest, RegistrationData) {
           },
           "components":{
             "switch":{
-              "traits":["onOff"]
+              "traits":["onOff"],
+              "state":{"onOff":{"state":"on"}}
             }
           }
         }

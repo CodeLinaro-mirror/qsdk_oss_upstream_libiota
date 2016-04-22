@@ -39,6 +39,13 @@ const char* iota_trait_get_type_name(const IotaTrait* trait);
 /** Gets the schema of the trait. */
 IotaJsonValue iota_trait_get_schema(const IotaTrait* trait);
 
+/**
+ * Encodes the state into the provided object callback. Suitable for an
+ * iota_json_object_callback call.
+ */
+bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
+                             const void* trait);
+
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command_context,
                                        IotaBuffer* result_buffer);

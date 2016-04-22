@@ -28,8 +28,9 @@ static const char kRedirectRobotOutOfBandValue[] = "oob";
 static const char kGrantTypeAuthorizationCode[] = "authorization_code";
 static const char kGrantTypeRefreshToken[] = "refresh_token";
 
-static const char kTraits[] = "traits";
 static const char kComponents[] = "components";
+static const char kState[] = "state";
+static const char kTraits[] = "traits";
 
 // TODO(jmccullough): Move to common json code.
 static bool json_strcmp_(const char* buf,
@@ -88,10 +89,20 @@ static bool device_draft_component_callback_(
     IotaJsonValue trait_names[] = {
         iota_json_string(iota_trait_get_type_name(trait))};
 
+    IotaJsonObjectPair state_data[] = {
+      iota_json_object_pair(iota_trait_get_type_name(trait),
+                              iota_json_object_callback(iota_trait_encode_state,
+                                                        (const void*)trait)),
+    };
+
     IotaJsonObjectPair component_data[] = {
         iota_json_object_pair(
             kTraits, iota_json_array(trait_names, iota_json_array_count(
                                                       sizeof(trait_names)))),
+        iota_json_object_pair(
+            kState,
+            iota_json_object_value(iota_json_object(
+                state_data, iota_json_object_pair_count(sizeof(state_data))))),
     };
 
     IotaJsonObjectPair component_pair = iota_json_object_pair(
