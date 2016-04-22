@@ -44,8 +44,9 @@ typedef struct IotaStorageProvider_ IotaStorageProvider;
  * fails, due to errors or power failure, subsequent calls to
  * IotaStorageGet should return the prior version.
  */
-typedef IotaStatus (*IotaStoragePut)(IotaStorageProvider *provider,
-                                     IotaStorageFileName name, uint8_t buf[],
+typedef IotaStatus (*IotaStoragePut)(IotaStorageProvider* provider,
+                                     IotaStorageFileName name,
+                                     uint8_t buf[],
                                      size_t buf_len);
 /**
  * Reads the named blob into the provided buffer and stores the
@@ -55,14 +56,16 @@ typedef IotaStatus (*IotaStoragePut)(IotaStorageProvider *provider,
  * result_len is set to the blob size in storage
  * To find out the size of blob in storage, pass in buf_len = 0
  */
-typedef IotaStatus (*IotaStorageGet)(IotaStorageProvider *provider,
-                                     IotaStorageFileName, uint8_t buf[],
-                                     size_t buf_len, size_t *result_len);
+typedef IotaStatus (*IotaStorageGet)(IotaStorageProvider* provider,
+                                     IotaStorageFileName,
+                                     uint8_t buf[],
+                                     size_t buf_len,
+                                     size_t* result_len);
 
 /**
  * Clears persistent store by removing all created files.
  */
-typedef IotaStatus (*IotaStorageClear)(IotaStorageProvider *provider);
+typedef IotaStatus (*IotaStorageClear)(IotaStorageProvider* provider);
 
 struct IotaStorageProvider_ {
   IotaStoragePut put;

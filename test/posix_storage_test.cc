@@ -1,9 +1,11 @@
-#define IOTA_LOG_LEVEL 3
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
 
 #include "platform/host/posix_storage.h"
 #include "gtest/gtest.h"
 
-static const char *kTestDirName = {"./iota_store"};
+static const char* kTestDirName = {"./iota_store"};
 
 class PosixStorageTest : public ::testing::Test {
  protected:
@@ -16,7 +18,7 @@ class PosixStorageTest : public ::testing::Test {
     posix_iota_storage_provider_destroy(storage_provider);
   }
 
-  IotaStorageProvider *storage_provider;
+  IotaStorageProvider* storage_provider;
 
   void remove_test_dir() {
     storage_provider->clear(storage_provider);
@@ -27,13 +29,13 @@ class PosixStorageTest : public ::testing::Test {
 
 TEST_F(PosixStorageTest, CreateFailure) {
   // Recursive directory creation fails on posix.
-  IotaStorageProvider *error_storage_provider =
+  IotaStorageProvider* error_storage_provider =
       posix_iota_storage_provider_create("./xyz/abc");
   EXPECT_EQ(NULL, error_storage_provider);
 }
 
 void test_put_get(IotaStorageFileName file_name,
-                  IotaStorageProvider *storage_provider) {
+                  IotaStorageProvider* storage_provider) {
   uint8_t buffer[] = {'A', 'B', 'z'};
   EXPECT_EQ(kIotaStatusSuccess,
             storage_provider->put(storage_provider, file_name, buffer,

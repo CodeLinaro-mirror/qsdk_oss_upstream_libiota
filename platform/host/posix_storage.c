@@ -21,7 +21,7 @@ static const char kPosixStorageProviderCountersFileName[] = {"counters"};
 
 typedef struct {
   IotaStorageProvider iota_provider;
-  char *dir_name;
+  char* dir_name;
 } PosixStorageProvider;
 
 /**
@@ -30,12 +30,13 @@ typedef struct {
  * On error, NULL is returned and status provides the error
  * code.
  */
-char *create_filename(IotaStorageProvider *provider, IotaStorageFileName name,
-                      IotaStatus *status) {
-  PosixStorageProvider *posix_provider = (PosixStorageProvider *)provider;
+char* create_filename(IotaStorageProvider* provider,
+                      IotaStorageFileName name,
+                      IotaStatus* status) {
+  PosixStorageProvider* posix_provider = (PosixStorageProvider*)provider;
   int dir_name_size = strlen(posix_provider->dir_name);
   int file_path_length = 0;
-  const char *filename;
+  const char* filename;
 
   switch (name) {
     case kIotaStorageFileNameSettings:
@@ -62,7 +63,7 @@ char *create_filename(IotaStorageProvider *provider, IotaStorageFileName name,
 
   // Allocate storage space for directory+filename and create a string
   // with full path
-  char *full_filename = (char *)malloc(file_path_length + 1 /* for '\0' */);
+  char* full_filename = (char*)malloc(file_path_length + 1 /* for '\0' */);
   IOTA_ASSERT((full_filename) != 0, "Allocation failure");
   IOTA_ASSERT(snprintf(full_filename, file_path_length + 1, "%s%s",
                        posix_provider->dir_name, filename) > 0,
@@ -77,15 +78,17 @@ char *create_filename(IotaStorageProvider *provider, IotaStorageFileName name,
  * Returns NULL if file open fails and provides error code in
  * status.
  */
-FILE *open_file(IotaStorageProvider *provider, IotaStorageFileName name,
-                const char *mode, IotaStatus *status) {
+FILE* open_file(IotaStorageProvider* provider,
+                IotaStorageFileName name,
+                const char* mode,
+                IotaStatus* status) {
   *status = kIotaStatusSuccess;
-  char *full_filename = create_filename(provider, name, status);
+  char* full_filename = create_filename(provider, name, status);
   if (full_filename == NULL) {
     return NULL;
   }
 
-  FILE *fp = fopen(full_filename, mode);
+  FILE* fp = fopen(full_filename, mode);
   if (fp == NULL) {
     IOTA_LOG_ERROR("File open for %s failed, errno: %d\n", full_filename,
                    errno);
@@ -97,10 +100,10 @@ FILE *open_file(IotaStorageProvider *provider, IotaStorageFileName name,
   return fp;
 }
 
-bool unlink_file(IotaStorageProvider *provider, IotaStorageFileName name) {
+bool unlink_file(IotaStorageProvider* provider, IotaStorageFileName name) {
   IotaStatus status = kIotaStatusSuccess;
 
-  char *full_filename = create_filename(provider, name, &status);
+  char* full_filename = create_filename(provider, name, &status);
   if (unlink(full_filename) == -1) {
     if (errno != ENOENT) {
       status = kIotaStatusStorageError;
@@ -111,12 +114,14 @@ bool unlink_file(IotaStorageProvider *provider, IotaStorageFileName name) {
   return (status == kIotaStatusSuccess) ? true : false;
 }
 
-IotaStatus posix_iota_storage_get_(IotaStorageProvider *provider,
-                                   IotaStorageFileName name, uint8_t buf[],
-                                   size_t buf_len, size_t *result_len) {
+IotaStatus posix_iota_storage_get_(IotaStorageProvider* provider,
+                                   IotaStorageFileName name,
+                                   uint8_t buf[],
+                                   size_t buf_len,
+                                   size_t* result_len) {
   IotaStatus return_result = kIotaStatusSuccess;
 
-  FILE *fp = open_file(provider, name, "rb", &return_result);
+  FILE* fp = open_file(provider, name, "rb", &return_result);
   if (fp == NULL) {
     return return_result;
   }
@@ -147,11 +152,12 @@ IotaStatus posix_iota_storage_get_(IotaStorageProvider *provider,
   return return_result;
 }
 
-IotaStatus posix_iota_storage_put_(IotaStorageProvider *provider,
-                                   IotaStorageFileName name, uint8_t buf[],
+IotaStatus posix_iota_storage_put_(IotaStorageProvider* provider,
+                                   IotaStorageFileName name,
+                                   uint8_t buf[],
                                    size_t buf_len) {
   IotaStatus return_result = kIotaStatusSuccess;
-  FILE *fp = open_file(provider, name, "wb", &return_result);
+  FILE* fp = open_file(provider, name, "wb", &return_result);
   if (fp == NULL) {
     return return_result;
   }
@@ -167,7 +173,7 @@ IotaStatus posix_iota_storage_put_(IotaStorageProvider *provider,
   return return_result;
 }
 
-IotaStatus posix_iota_storage_clear_(IotaStorageProvider *provider) {
+IotaStatus posix_iota_storage_clear_(IotaStorageProvider* provider) {
   return (unlink_file(provider, kIotaStorageFileNameSettings) &&
           unlink_file(provider, kIotaStorageFileNameKeys) &&
           unlink_file(provider, kIotaStorageFileNameCounters))
@@ -175,8 +181,8 @@ IotaStatus posix_iota_storage_clear_(IotaStorageProvider *provider) {
              : kIotaStatusStorageError;
 }
 
-IotaStorageProvider *posix_iota_storage_provider_create(const char *root_dir) {
-  char *dir_name = (char *)malloc(strlen(root_dir) + 2 /* '\0' and '/' */);
+IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
+  char* dir_name = (char*)malloc(strlen(root_dir) + 2 /* '\0' and '/' */);
   IOTA_ASSERT(dir_name != 0, "Allocation Failure");
   strcpy(dir_name, root_dir);
   strcat(dir_name, "/");  // In linux '//' is same as '/'.
@@ -186,8 +192,8 @@ IotaStorageProvider *posix_iota_storage_provider_create(const char *root_dir) {
     return NULL;
   }
 
-  PosixStorageProvider *provider =
-      (PosixStorageProvider *)malloc(sizeof(PosixStorageProvider));
+  PosixStorageProvider* provider =
+      (PosixStorageProvider*)malloc(sizeof(PosixStorageProvider));
   IOTA_ASSERT(provider != 0, "Allocation failure");
 
   *provider = (PosixStorageProvider){
@@ -198,11 +204,11 @@ IotaStorageProvider *posix_iota_storage_provider_create(const char *root_dir) {
       .dir_name = dir_name,
   };
 
-  return (IotaStorageProvider *)provider;
+  return (IotaStorageProvider*)provider;
 }
 
 void posix_iota_storage_provider_destroy(
-    IotaStorageProvider *storage_provider) {
-  free(((PosixStorageProvider *)storage_provider)->dir_name);
+    IotaStorageProvider* storage_provider) {
+  free(((PosixStorageProvider*)storage_provider)->dir_name);
   free(storage_provider);
 }
