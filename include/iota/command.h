@@ -3,6 +3,8 @@
 
 #include "iota/const_buffer.h"
 #include "iota/status.h"
+#include "iota/trait/command_context.h"
+#include "iota/json_parser.h"
 
 #include "third_party/jsmn/jsmn.h"
 
@@ -23,68 +25,9 @@ typedef struct {
   int parameters_index;
 } IotaJsonCommand_;
 
-#define MAX_TOKENS 256
-
-typedef struct {
-  const IotaConstBuffer* json;
-  jsmntok_t tokens[MAX_TOKENS];
-  int token_count;
-} CommandContext_;
-
-typedef struct {
-  const char* name;
-  int value;
-} EnumConversion;
-
-typedef enum {
-  UNKNOWN = 0,
-  INTEGER,
-  FLOAT,
-  BYTE_ARRAY,
-  INDEX,
-  ENUM
-} IotaFieldType;
-
-typedef union {
-  void* unknown_value;
-  int* integer_value;
-  float* float_value;
-  IotaConstBuffer* buffer_value;
-} IotaFieldPointer;
-
-typedef struct {
-  const char* tag;
-
-  IotaFieldType type;
-
-  union {
-    int integer_value;
-    float float_value;
-  } minimum;
-
-  union {
-    int integer_value;
-    float float_value;
-  } maximum;
-
-  bool is_required;
-
-  const EnumConversion* conversion_table;
-  const size_t conversion_table_size;
-
-  IotaFieldPointer field_pointer;
-} IotaField;
-
 IotaStatus iota_parse_trait_command_name_(const IotaConstBuffer* trait_command,
                                           IotaConstBuffer* trait,
                                           IotaConstBuffer* command);
-
-IotaStatus iota_scan_json(const CommandContext_* cmd_ctx,
-                          const IotaField* field_table,
-                          size_t table_size,
-                          size_t parent_id);
-
-IotaStatus iota_tokenize_json(CommandContext_* cmd_ctx);
 
 /**
  * Sets the trait name and command based on the value of trait_command
@@ -111,11 +54,6 @@ IotaField iota_create_enum_field(const char* tag,
  * Saves the index for the given tag to the output_ptr.
  */
 IotaField iota_create_index_field(const char* tag, int* output_ptr);
-
-#if 0
-#define kIotaCommandFieldTableSize 3
-extern const IotaField kIotaCommandFieldTable[kIotaCommandFieldTableSize];
-#endif
 
 #ifdef __cplusplus
 }

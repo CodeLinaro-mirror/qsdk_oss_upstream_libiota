@@ -14,13 +14,30 @@ static const char kOnOffTraitSchema[] =
     "\"state\":{\"type\":\"string\",\"enum\":[\"on\",\"off\"],\"isRequired\":"
     "true}}}";
 
+const char kOnOffTraitConfigState[] = "state";
+
+EnumConversion kOnOffStateTable[] = {
+    {"on", ON_OFF_STATE_ON},
+    {"off", ON_OFF_STATE_OFF},
+};
+
+const size_t kOnOffStateTableSize =
+    sizeof(kOnOffStateTable) / sizeof(EnumConversion);
+
 struct IotaOnOffTrait_ {
   IotaTrait base;
+  OnOffStateValues state;
 };
 
 static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
-                      IotaBuffer* result) {}
+                      IotaBuffer* result) {
+  // struct IotaOnOffTrait_ on_off_trait;
+
+  // Parse command to get parameters
+  //
+  // Result hold the command result
+}
 
 static bool get_state_(const IotaTrait* trait,
                        IotaJsonObjectCallbackContext* context) {

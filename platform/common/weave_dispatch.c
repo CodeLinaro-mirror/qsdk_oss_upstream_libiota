@@ -15,6 +15,7 @@ IotaStatus iota_weave_dispatch(IotaDevice* device,
   IotaTraitCommandContext cmd_ctx;
   IotaStatus parse_status =
       iota_trait_command_context_parse_json(&cmd_ctx, command_json);
+
   if (!iota_status_is_success(parse_status)) {
     return parse_status;
   }
@@ -27,5 +28,6 @@ IotaStatus iota_weave_dispatch(IotaDevice* device,
       return iota_trait_dispatch_command(trait, &cmd_ctx, result_buffer);
     }
   }
+
   return kIotaStatusCommandComponentNotFound;
 }

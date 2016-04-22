@@ -2,26 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "iota/json_parser.h"
+#include "src/jsmn_utils.h"
 #include "src/trait/command_context.h"
 
 #include "src/log.h"
-
-// XXX
-#include <stdio.h>
-
-// TODO(jmccullough): Move to common json code.
-static bool json_strcmp_(const IotaConstBuffer* json,
-                         const jsmntok_t* tok,
-                         const char* str) {
-  if (tok->type != JSMN_STRING) {
-    return -1;
-  }
-
-  size_t len = tok->end - tok->start;
-
-  IotaConstBuffer slice = iota_const_buffer_slice(json, tok->start, len);
-  return iota_const_buffer_strcmp(&slice, str);
-}
 
 static IotaStatus get_names_(IotaTraitCommandContext* ctx) {
   int component_token_index = -1;
@@ -29,11 +14,11 @@ static IotaStatus get_names_(IotaTraitCommandContext* ctx) {
   for (int i = 0; i < ctx->token_count; ++i) {
     // Only compare top-level tokens.
     if ((ctx->tokens[i].parent == 0) &&
-        (json_strcmp_(ctx->json, &ctx->tokens[i], "component") == 0)) {
+        (iota_json_strcmp(ctx->json, &ctx->tokens[i], "component"))) {
       component_token_index = i;
     }
     if ((ctx->tokens[i].parent == 0) &&
-        (json_strcmp_(ctx->json, &ctx->tokens[i], "name") == 0)) {
+        (iota_json_strcmp(ctx->json, &ctx->tokens[i], "name"))) {
       name_token_index = i;
     }
 
@@ -63,25 +48,11 @@ IotaStatus iota_trait_command_context_parse_json(
     const IotaConstBuffer* command_json) {
   *command_context = (IotaTraitCommandContext){.json = command_json};
 
-  // TODO(jmccullough): Move parsing to common json code.
-  jsmn_parser parser;
-  jsmn_init(&parser);
+  IotaJsonContext* json_context = (IotaJsonContext*)command_context;
+  IotaStatus status = iota_tokenize_json(json_context, command_json);
 
-  const uint8_t* json;
-  size_t json_len;
-  iota_const_buffer_get_bytes(command_json, &json, &json_len);
-
-  command_context->token_count = jsmn_parse(
-      &parser, (const char*)json, json_len, command_context->tokens,
-      sizeof(command_context->tokens) / sizeof(command_context->tokens[0]));
-  if (command_context->token_count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse command json\n");
-    return kIotaStatusCommandParseFailure;
-  }
-
-  if (command_context->tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
-    return kIotaStatusCommandParseFailure;
+  if (!iota_status_is_success(status)) {
+    return status;
   }
 
   return get_names_(command_context);

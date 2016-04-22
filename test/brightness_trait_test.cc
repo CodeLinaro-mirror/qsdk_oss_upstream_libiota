@@ -1,7 +1,7 @@
-#include "iota/brightness_trait.h"
 #include "iota/command.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
+#include "iota/trait/brightness.h"
 
 #include <string.h>
 
@@ -12,11 +12,11 @@ IotaStatus getBrightnessConfig(const char* params,
   IotaConstBuffer json_buf =
       iota_const_buffer((const uint8_t*)params, strlen(params));
 
-  CommandContext_ cmd_ctx = {.json = &json_buf};
-  iota_tokenize_json(&cmd_ctx);
+  IotaJsonContext cmd_ctx;
+  iota_tokenize_json(&cmd_ctx, &json_buf);
 
   IotaField brightness_params_table[] = {
-    iota_create_float_field("brightness", &config->brightness, true, 0, 1),
+      iota_create_float_field("brightness", &config->brightness, true, 0, 1),
   };
   const size_t brightness_params_table_size =
       sizeof(brightness_params_table) / sizeof(brightness_params_table[0]);
@@ -73,5 +73,6 @@ TEST(BrightnessTraitTest, ParseBrightness_EmptyInput) {
 TEST(BrightnessTraitTest, ParseBrightness_Superposition) {
   Brightness_SetConfig config;
   ASSERT_EQ(kIotaStatusDuplicateKeyFound,
-            getBrightnessConfig(R"'({ "brightness": 0.0, "brightness": 1.0 })'", &config));
+            getBrightnessConfig(R"'({ "brightness": 0.0, "brightness": 1.0 })'",
+                                &config));
 }

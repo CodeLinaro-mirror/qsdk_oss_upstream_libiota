@@ -8,9 +8,12 @@ extern "C" {
 #include "third_party/jsmn/jsmn.h"
 #include "iota/const_buffer.h"
 
-// TODO(dkhawk) replace with iota_buffer_cmp...
-int jsoneq_(const IotaConstBuffer* json, jsmntok_t* tok, const char* s);
-void printToken_(const char* json, const jsmntok_t* token);
+bool iota_json_strcmp(const IotaConstBuffer* json,
+                      const jsmntok_t* tok,
+                      const char* str);
+
+void print_token_(const char* json, const jsmntok_t* token);
+
 void print_token_value_(const char* json_bytes, const jsmntok_t* token);
 
 #ifdef __cplusplus

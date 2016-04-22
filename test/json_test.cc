@@ -3,8 +3,8 @@
 // found in the LICENSE file.
 
 #include "iota/command.h"
-#include "iota/brightness_trait.h"
-#include "iota/on_off_trait.h"
+#include "iota/trait/brightness.h"
+#include "iota/trait/onoff.h"
 
 #include <string.h>
 
@@ -100,11 +100,11 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
   IotaConstBuffer json_buf = iota_const_buffer(
       (const uint8_t*)kOnOffJsonCommandString, strlen(kOnOffJsonCommandString));
 
-  CommandContext_ cmd_ctx = {.json = &json_buf};
-  iota_tokenize_json(&cmd_ctx);
+  IotaJsonContext cmd_ctx;
+  iota_tokenize_json(&cmd_ctx, &json_buf);
 
-  ASSERT_EQ(kIotaStatusSuccess, iota_scan_json(&cmd_ctx, command_table,
-                                               command_table_size, 0));
+  ASSERT_EQ(kIotaStatusSuccess,
+            iota_scan_json(&cmd_ctx, command_table, command_table_size, 0));
   EXPECT_EQ("light", ToString(iota_command.component_));
   EXPECT_EQ("onOff.setConfig", ToString(iota_command.trait_command_));
   ASSERT_EQ(kIotaStatusSuccess, iota_set_trait_and_command(&iota_command));
@@ -142,14 +142,13 @@ TEST(IotaJsonCommandTest, ParseCommandBrightness) {
       iota_const_buffer((const uint8_t*)kBrightnessJsonCommandString,
                         strlen(kBrightnessJsonCommandString));
 
-  CommandContext_ cmd_ctx = {.json = &json_buf};
-  iota_tokenize_json(&cmd_ctx);
+  IotaJsonContext cmd_ctx;
+  iota_tokenize_json(&cmd_ctx, &json_buf);
 
-  ASSERT_EQ(kIotaStatusSuccess, iota_scan_json(&cmd_ctx, command_table,
-                                               command_table_size, 0));
+  ASSERT_EQ(kIotaStatusSuccess,
+            iota_scan_json(&cmd_ctx, command_table, command_table_size, 0));
   EXPECT_EQ("light", ToString(iota_command.component_));
-  EXPECT_EQ("brightness.setConfig",
-            ToString(iota_command.trait_command_));
+  EXPECT_EQ("brightness.setConfig", ToString(iota_command.trait_command_));
   ASSERT_EQ(kIotaStatusSuccess, iota_set_trait_and_command(&iota_command));
   EXPECT_EQ("brightness", ToString(iota_command.trait_));
   EXPECT_EQ("setConfig", ToString(iota_command.command_));

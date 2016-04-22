@@ -16,6 +16,11 @@ typedef struct IotaBrightnessTrait_ IotaBrightnessTrait;
  */
 IotaBrightnessTrait* iota_brightness_trait_create(const char* name);
 
+typedef struct { float brightness; } Brightness_SetConfig;
+
+#define BRIGHTNESS_TRAIT "brightness"
+#define BRIGHTNESS_TRAIT_SET_CONIG "setConfig"
+
 #ifdef __cplusplus
 }
 #endif

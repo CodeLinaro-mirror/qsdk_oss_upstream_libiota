@@ -5,6 +5,7 @@
 #include "platform/common/weave.h"
 
 #include "iota/http_util.h"
+#include "src/jsmn_utils.h"
 #include "src/json_encoder.h"
 #include "src/log.h"
 #include "third_party/jsmn/jsmn.h"
@@ -31,19 +32,6 @@ static const char kGrantTypeRefreshToken[] = "refresh_token";
 static const char kComponents[] = "components";
 static const char kState[] = "state";
 static const char kTraits[] = "traits";
-
-// TODO(jmccullough): Move to common json code.
-static bool json_strcmp_(const char* buf,
-                         const jsmntok_t* tok,
-                         const char* str) {
-  if (tok->type != JSMN_STRING) {
-    return -1;
-  }
-
-  size_t len = tok->end - tok->start;
-
-  return strncmp(buf + tok->start, str, len);
-}
 
 static bool has_oauth2_settings_(const IotaSettings* settings) {
   if (settings->oauth2_api_key == NULL) {
@@ -92,7 +80,7 @@ static bool device_draft_component_callback_(
         iota_json_string(iota_trait_get_type_name(trait))};
 
     IotaJsonObjectPair state_data[] = {
-      iota_json_object_pair(iota_trait_get_type_name(trait),
+        iota_json_object_pair(iota_trait_get_type_name(trait),
                               iota_json_object_callback(iota_trait_encode_state,
                                                         (const void*)trait)),
     };
@@ -223,7 +211,7 @@ bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
 #endif
     // Only compare top-level tokens.
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i], "id") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i], "id"))) {
       registrationTokenIndex = i;
     }
 
@@ -307,8 +295,8 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
 #endif
     // Only compare top-level tokens.
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i],
-                      "robotAccountAuthorizationCode") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i],
+                          "robotAccountAuthorizationCode"))) {
       robotCodeIndex = i;
     }
 
@@ -393,15 +381,15 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
 #endif
     // Only compare top-level tokens.
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i], "access_token") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i], "access_token"))) {
       accessTokenIndex = i;
     }
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i], "refresh_token") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i], "refresh_token"))) {
       refreshTokenIndex = i;
     }
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i], "expires_in") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i], "expires_in"))) {
       expiresTokenIndex = i;
     }
 
@@ -490,11 +478,11 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
 #endif
     // Only compare top-level tokens.
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i], "access_token") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i], "access_token"))) {
       accessTokenIndex = i;
     }
     if ((tokens[i].parent == 0) &&
-        (json_strcmp_((const char*)json, &tokens[i], "expires_in") == 0)) {
+        (iota_json_strcmp(result_json, &tokens[i], "expires_in"))) {
       expiresTokenIndex = i;
     }
 
