@@ -205,3 +205,14 @@ TEST(JsonEncoder, ObjectCallback) {
     EXPECT_FALSE(iota_json_encode_value(&callback_val, &small_buf));
   }
 }
+
+TEST(JsonEncoder, RawValue) {
+  TestBuffer result;
+
+  const char kRawValue[] = R"'({"one":2})'";
+
+  IotaJsonValue raw_value = iota_json_raw(kRawValue);
+  EXPECT_TRUE(iota_json_encode_value(&raw_value, &result.buf()));
+
+  EXPECT_EQ(kRawValue, result.ToString());
+}

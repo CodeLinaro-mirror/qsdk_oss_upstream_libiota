@@ -4,6 +4,8 @@
 
 #include "src/json_encoder.h"
 
+#include "src/log.h"
+
 struct IotaJsonArrayCallbackContext_ {
   IotaBuffer* buffer;
   bool need_comma;
@@ -24,6 +26,11 @@ IotaJsonValue iota_json_string_with_length(const char* string, size_t len) {
   return (IotaJsonValue){
       .type = kIotaJsonTypeString, .count = len, .string = string,
   };
+}
+
+IotaJsonValue iota_json_raw_with_length(const char* raw_json, size_t len) {
+  return (IotaJsonValue){
+      .type = kIotaJsonTypeRaw, .count = len, .raw_json = raw_json};
 }
 
 IotaJsonValue iota_json_array(IotaJsonValue values[], size_t count) {
@@ -106,6 +113,11 @@ static bool encode_array_(const IotaJsonValue* value, IotaBuffer* buffer) {
                                 (const void*)value, buffer);
 }
 
+static bool encode_raw_(const IotaJsonValue* value, IotaBuffer* buffer) {
+  return iota_buffer_append(buffer, (const uint8_t*)value->raw_json,
+                            value->count);
+}
+
 bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
   switch (value->type) {
     case kIotaJsonTypeBoolean: {
@@ -128,8 +140,13 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
       return encode_array_callback_(value->array_callback.callback,
                                     value->array_callback.data, buffer);
     }
-    default:
-      return false;
+    case kIotaJsonTypeRaw: {
+      return encode_raw_(value, buffer);
+    }
+    default: {
+      IOTA_LOG_ERROR("Unknown value type: %d\n", value->type);
+      break;
+    }
   }
   return false;
 }

@@ -31,6 +31,7 @@ typedef enum {
   kIotaJsonTypeObjectCallback = 4,
   kIotaJsonTypeArray = 5,
   kIotaJsonTypeArrayCallback = 6,
+  kIotaJsonTypeRaw = 7,
 } IotaJsonType;
 
 struct IotaJsonObject_ {
@@ -60,6 +61,7 @@ struct IotaJsonValue_ {
       IotaJsonArrayCallback callback;
       const void* data;
     } array_callback;
+    const char* raw_json;
   };
 };
 
@@ -78,6 +80,17 @@ IotaJsonValue iota_json_string_with_length(const char* string, size_t len);
 /** Creates a string value. */
 static inline IotaJsonValue iota_json_string(const char* string) {
   return iota_json_string_with_length(string, strlen(string));
+}
+
+/**
+ * Creates a value that copies a pre-encoded value into the output with an
+ * explicit length.
+ */
+IotaJsonValue iota_json_raw_with_length(const char* raw_json, size_t len);
+
+/** Creates a value that copies a pre-encoded value into the output. */
+static inline IotaJsonValue iota_json_raw(const char* raw_json) {
+  return iota_json_raw_with_length(raw_json, strlen(raw_json));
 }
 
 /**
