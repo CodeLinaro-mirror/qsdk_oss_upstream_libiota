@@ -39,8 +39,7 @@ TEST(WeaveTest, RegistrationData) {
       &payload_buf));
 
   EXPECT_EQ(
-      std::string(
-          "https://www.googleapis.com/clouddevices/v1/registrationTickets/") +
+      std::string("https://www.googleapis.com/weave/v1/registrationTickets/") +
           kRegistrationTicket + "?key=" + daemon.kApiKey,
       ToString(url_buf));
 
@@ -74,6 +73,10 @@ TEST(WeaveTest, RegistrationData) {
               "traits":["onOff"],
               "state":{"onOff":{"state":"on"}}
             }
+          },
+          "modelManifestId": "AAAAA",
+          "channel":{
+            "supportedType": "xmpp"
           }
         }
       })'";
@@ -95,15 +98,14 @@ TEST(WeaveTest, FinalizeRegistrationURL) {
       &finalize_url_buf, NULL));
 
   EXPECT_EQ(
-      std::string(
-          "https://www.googleapis.com/clouddevices/v1/registrationTickets/") +
+      std::string("https://www.googleapis.com/weave/v1/registrationTickets/") +
           kRegistrationTicket + "/finalize?key=" + daemon.kApiKey,
       ToString(finalize_url_buf));
 }
 
 TEST(WeaveTest, AuthorizationToken) {
   std::string finalize_result = R"'({
-    "kind": "clouddevices#registrationTicket",
+    "kind": "weave#registrationTicket",
     "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
     "robotAccountEmail": "robot@robotemail.com",
     "robotAccountAuthorizationCode": "open the pod bay doors hal"
@@ -121,7 +123,7 @@ TEST(WeaveTest, AuthorizationToken) {
 TEST(WeaveTest, InvalidAuthorizationToken) {
   // Doubly nested.
   std::string nested_finalize_result = R"'({{
-    "kind": "clouddevices#registrationTicket",
+    "kind": "weave#registrationTicket",
     "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
     "robotAccountEmail": "robot@robotemail.com",
     "robotAccountAuthorizationCode": "open the pod bay doors hal"
@@ -232,8 +234,8 @@ TEST(WeaveTest, RegistrationFlow) {
 
   RegistrationCallbackData callback_data;
 
-  const std::string register_url_base = std::string(
-      "https://www.googleapis.com/clouddevices/v1/registrationTickets/");
+  const std::string register_url_base =
+      std::string("https://www.googleapis.com/weave/v1/registrationTickets/");
 
   TestHttpcJsonResponse register_response(std::string("{\"id\":\"") +
                                           kRegistrationTicket + "\"}");
@@ -250,7 +252,7 @@ TEST(WeaveTest, RegistrationFlow) {
 
   TestHttpcJsonResponse finalize_response(
       R"'({
-      "kind": "clouddevices#registrationTicket",
+      "kind": "weave#registrationTicket",
       "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
       "robotAccountEmail": "robot@robotemail.com",
       "robotAccountAuthorizationCode": "open the pod bay doors hal"

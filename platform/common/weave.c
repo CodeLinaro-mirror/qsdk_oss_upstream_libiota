@@ -10,12 +10,13 @@
 #include "third_party/jsmn/jsmn.h"
 
 static const char kRegistrationTicketsUrl[] =
-    "https://www.googleapis.com/clouddevices/v1/registrationTickets/";
+    "https://www.googleapis.com/weave/v1/registrationTickets/";
 static const char kFinalizeFragment[] = "/finalize";
 static const char kKeyParam[] = "?key=";
 
 static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
+static const char kDeviceKindName[] = "deviceKind";
 
 static const char kOAuthClientIdFormName[] = "client_id";
 static const char kOAuthRefreshTokenFormName[] = "refresh_token";
@@ -67,7 +68,9 @@ static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
   size_t trait_count = iota_device_get_trait_count(device);
 
   for (size_t i = 0; i < trait_count; ++i) {
+    // TODO(jmccullough): skip repeat trait definitions.
     const IotaTrait* trait = iota_device_get_trait_const(device, i);
+
     // TODO(rginda): Trait definition?
     IotaJsonObjectPair trait_pair = iota_json_object_pair(
         iota_trait_get_type_name(trait), iota_trait_get_schema(trait));
@@ -120,15 +123,30 @@ static bool device_draft_component_callback_(
 
 static bool device_draft_callback_(IotaJsonObjectCallbackContext* context,
                                    const void* data) {
-  // TODO(jmccullough): deviceKind, name, components, channel.
   IotaJsonObjectPair traits = iota_json_object_pair(
       kTraits, iota_json_object_callback(device_draft_trait_callback_, data));
   IotaJsonObjectPair components = iota_json_object_pair(
       kComponents,
       iota_json_object_callback(device_draft_component_callback_, data));
 
+  // TODO(mcolagrosso): real channel behavior.
+  IotaJsonObjectPair channel_data[] = {
+      iota_json_object_pair("supportedType", iota_json_string("pull")),
+  };
+
+  IotaJsonObjectPair channel = iota_json_object_pair(
+      "channel",
+      iota_json_object_value(iota_json_object(
+          channel_data, iota_json_object_pair_count(sizeof(channel_data)))));
+
+  // TODO(jmccullough): this should come from somewhere.
+  IotaJsonObjectPair modelManifestId =
+      iota_json_object_pair("modelManifestId", iota_json_string("AAAAA"));
+
   return iota_json_object_callback_append(context, &traits) &&
-         iota_json_object_callback_append(context, &components);
+         iota_json_object_callback_append(context, &components) &&
+         iota_json_object_callback_append(context, &modelManifestId) &&
+         iota_json_object_callback_append(context, &channel);
 }
 
 bool iota_weave_build_registration_ticket(const IotaSettings* settings,
@@ -527,10 +545,10 @@ static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
   IotaConstBuffer result_bytes =
       iota_const_buffer(response->data, response->data_size);
 
-  uint8_t url_bytes[256];
+  uint8_t url_bytes[256] = {};
   IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
 
-  uint8_t payload_bytes[2048];
+  uint8_t payload_bytes[2048] = {};
   IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
 
   switch (cloud->state) {
@@ -555,6 +573,7 @@ static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
           cloud->httpc, kIotaHttpMethodPost, (const char*)url_bytes,
           (const char*)payload_bytes);
 
+      IOTA_LOG_INFO("Sending Registration Finalize Request\n");
       cloud->httpc->send_request(cloud->httpc, request,
                                  iota_weave_cloud_advance_, cloud);
 
@@ -584,6 +603,7 @@ static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
       cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
                                        "application/x-www-form-urlencoded");
 
+      IOTA_LOG_INFO("Sending Registration OAuth Request\n");
       cloud->httpc->send_request(cloud->httpc, request,
                                  iota_weave_cloud_advance_, cloud);
 
@@ -708,6 +728,7 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
   cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
                                    "application/x-www-form-urlencoded");
 
+  IOTA_LOG_INFO("Sending Registration Request\n");
   cloud->httpc->send_request(cloud->httpc, request,
                              iota_weave_cloud_oauth_refresh_, cloud);
 

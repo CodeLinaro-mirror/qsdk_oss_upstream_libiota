@@ -14,6 +14,7 @@ extern "C" {
 #include "iota/device.h"
 #include "iota/settings.h"
 #include "iota/trait/trait.h"
+#include "platform/common/weave.h"
 
 typedef struct IotaDaemon_ IotaDaemon;
 
@@ -45,7 +46,10 @@ void iota_daemon_run(IotaDaemon* daemon);
 /**
  * Initiates device registration with the provided registration ticket.
  */
-void iota_daemon_register(IotaDaemon* daemon, const char* registration_ticket);
+void iota_daemon_register(IotaDaemon* daemon,
+                          const char* registration_ticket,
+                          IotaWeaveCloudRegistrationComplete complete_callback,
+                          void* user_data);
 
 /**
  * Destroys the daemon and associated traits.

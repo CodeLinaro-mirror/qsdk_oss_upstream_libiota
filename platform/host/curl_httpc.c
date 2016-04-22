@@ -42,6 +42,7 @@ static size_t write_response_data_(void* contents,
   size_t realsize = size * nmemb;
   IotaHttpClientResponse* response = (IotaHttpClientResponse*)userp;
 
+  // TODO(mcolagrosso): Grow receive buffer in a sane fashion.
   memcpy(&(response->data[response->data_size]), contents, realsize);
   response->data_size += realsize;
   response->data[response->data_size] = 0;

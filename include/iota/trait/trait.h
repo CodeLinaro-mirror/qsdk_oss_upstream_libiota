@@ -30,7 +30,7 @@ static inline size_t iota_traits_count(size_t size) {
   return size / sizeof(IotaTrait*);
 }
 
-/** Returns the name of the trait. */
+/** Returns the name of the instance trait. */
 const char* iota_trait_get_name(const IotaTrait* trait);
 
 /** Returns the name of the trait type. */

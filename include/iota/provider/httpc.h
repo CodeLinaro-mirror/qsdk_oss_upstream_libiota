@@ -14,8 +14,8 @@ extern "C" {
 
 #include "iota/status.h"
 
-#define IOTA_HTTP_MAX_HEADER_LENGTH 4096
-#define IOTA_HTTP_MAX_DATA_LENGTH 4096
+#define IOTA_HTTP_MAX_HEADER_LENGTH 16384
+#define IOTA_HTTP_MAX_DATA_LENGTH (1 << 16)
 
 typedef struct IotaHttpClientProvider_ IotaHttpClientProvider;
 
