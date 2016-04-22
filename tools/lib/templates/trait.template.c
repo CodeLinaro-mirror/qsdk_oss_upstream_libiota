@@ -1,0 +1,260 @@
+// Copyright {{year}} The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: {{date}}
+// SOURCE: {{trait.proto_filename}}
+
+#include "{{trait_header_file}}"
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include "src/json_encoder.h"
+#include "src/log.h"
+#include "src/trait/command_context.h"
+#include "third_party/jsmn/jsmn.h"
+
+## START MACROS
+%% macro encode_struct(struct_name, fields)
+bool {{ struct_name }}_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+
+%% if not fields
+  // No fields.
+%% else
+
+  // The struct we're trying to encode.
+  const {{ struct_name }}* obj = (const {{ struct_name }}*) data;
+  IotaJsonObjectPair pair = {};
+
+%% for field in fields
+  pair = iota_json_object_pair(
+      {{ quote(field.camel_name) }},
+%% if field.is_object
+      iota_json_object_callback(
+          {{ field.c_type + '_json_encode_callback_' }},
+          &obj->{{field.name}})
+%% elif field.is_enum
+      iota_json_string({{ field.c_type }}_value_to_str(obj->{{field.name}}))
+%% elif field.c_type == 'char'
+      iota_json_string(obj->{{field.name}})
+%% elif field.c_type == 'bool'
+      iota_json_boolean(obj->{{field.name}})
+%% elif field.c_type == 'uint16_t'
+      iota_json_uint16(obj->{{field.name}})
+%% elif field.c_type == 'int16_t'
+      iota_json_int16(obj->{{field.name}})
+%% elif field.c_type == 'uint32_t'
+      iota_json_uint32(obj->{{field.name}})
+%% elif field.c_type == 'int32_t'
+      iota_json_int32(obj->{{field.name}})
+%% elif field.c_type == 'uint64_t'
+      iota_json_uint64(obj->{{field.name}})
+%% elif field.c_type == 'int64_t'
+      iota_json_int64(obj->{{field.name}})
+%% elif field.c_type == 'float'
+      iota_json_float(obj->{{field.name}})
+%% elif field.c_type == 'double'
+      iota_json_double(obj->{{field.name}})
+%% else
+      {{ error('Unknown c_type: ' + field.c_type) }}
+%% endif
+  );
+
+  if (!iota_json_object_callback_append(context, &pair)) {
+    return false;
+  }
+%% endfor
+
+%% endif
+## end "if not fields"
+
+  return true;
+}
+%% endmacro
+
+%% macro decode_struct(struct_name, fields)
+bool {{ struct_name}}_jsmn_decode_(
+    const IotaConstBuffer json,
+    const jsmntok_t* tokens,
+    size_t first_token,
+    size_t last_token,
+    {{struct_name}}* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+%% endmacro
+## END MACROS
+
+/** Root struct for the {{ trait.name }} trait. */
+struct {{ trait_type() }}_ {
+  IotaTrait base;
+  {{ trait_type('State') }} state;
+  {{ trait_type('Handlers') }} handlers;
+};
+
+## START ENUMS
+%% for enum in trait.enums
+/** Convert a {{ trait_type(enum) }} enum value to a string. */
+const char* {{ trait_type(enum, 'value_to_str') }}(
+    {{ trait_type(enum) }} value) {
+  switch (value) {
+%% for value in enum['values']
+    case {{ value.number }}:
+      return {{ quote(value.name) }};
+%% endfor
+    default:
+      return {{ quote(trait_type("UNKNOWN_VALUE")) }};
+  }
+}
+
+/** Convert a {{ trait_type(enum) }} enum string to a value. */
+{{ trait_type(enum) }} {{ trait_type(enum, 'str_to_value') }}(
+    const char* str) {
+%% for value in enum['values']
+    if (strcmp({{ quote(value.name) }}, str) == 0) {
+      return {{ trait_type(value.name) }};
+    }
+%% endfor
+
+  return ({{ trait_type(enum) }})0;
+}
+
+%% endfor
+## END ENUMS
+
+## START OBJECTS
+%% for obj in trait.objects
+/**
+ * Iota JSON Encoder callback for the {{ trait.name }} {{ obj.name }} object.
+ */
+{{ encode_struct(trait_type(obj), obj.fields) }}
+
+/**
+ * Decode a {{ trait.name }} {{ obj.name }} object from a tokenized JSON
+ * buffer.
+ */
+{{ decode_struct(trait_type(obj), obj.fields) }}
+%% endfor
+## END OBJECTS
+
+## START COMMANDS
+%% for command in trait.commands
+/** Iota JSON Encoder callback for {{ trait_type(command, 'Params') }}. */
+{{ encode_struct(trait_type(command, 'Params'), command.parameters) }}
+
+/**
+ * Decode a {{ trait_type(command, 'Params') }} object from a tokenized JSON
+ * buffer.
+ */
+{{ decode_struct(trait_type(command, 'Params'), command.parameters) }}
+
+/** Iota JSON Encoder callback for {{ trait_type(command, 'Results') }}. */
+{{ encode_struct(trait_type(command, 'Results'), command.results) }}
+
+/**
+ * Decode a {{ trait_type(command, 'Results') }} object from a tokenized JSON
+ * buffer.
+ */
+{{ decode_struct(trait_type(command, 'Results'), command.results) }}
+
+/** {{ trait_type() }} specific dispatch method. */
+void {{ trait_type(command, 'dispatch_') }}(
+    {{ trait_type() }}* self,
+    IotaTraitCommandContext *command,
+    IotaBuffer* result_buffer) {
+  {{ trait_type(command, 'Params') }} params = {};
+  // TODO(rginda) Parse params.
+  {{ trait_type(command, 'Results') }} results = {};
+  if (self->handlers.{{ command.underscore_name }}) {
+    self->handlers.{{ command.underscore_name }}(self, &params, &results);
+  } else {
+    IOTA_LOG_WARN("No handler for command: %s",
+                  {{ quote(command.underscore_name) }});
+  }
+
+  // TODO(rginda) Encode result.
+}
+%% endfor
+## END COMMANDS
+
+/** Iota JSON Encoder callback for {{ trait_type('State') }}. */
+{{ encode_struct(trait_type('State'), trait.state) }}
+
+/**
+ * Decode a {{ trait_type('State') }} object from a tokenized JSON buffer.
+ */
+{{ decode_struct(trait_type('State'), trait.state) }}
+
+/** Generic destroy callback for the IotaTrait vtable. */
+static void {{ trait_type('destroy_') }}(
+    IotaTrait* self) {
+  {{ trait_type('destroy') }}(({{ trait_type() }}*)self);
+}
+
+/** Generic dispatch callback for the IotaTrait vtable. */
+static void {{ trait_type('dispatch_') }}(
+    IotaTrait* self,
+    IotaTraitCommandContext* command,
+    IotaBuffer* result) {
+  {{ trait_type('dispatch') }}(({{trait_type()}}*)self, command, result);
+}
+
+/** Generic get_state callback for the IotaTrait vtable. */
+static bool {{ trait_type('get_state_') }}(
+    const IotaTrait* self,
+    IotaJsonObjectCallbackContext* context) {
+  return {{ trait_type('State', 'json_encode_callback_') }}(
+      context, (void*)self);
+}
+
+/** IotaTrait vtable for the {{ trait_type() }} trait. */
+static const IotaTraitVtable {{ trait_const('vtable') }} = {
+  .destroy = {{ trait_type('destroy_') }},
+  .dispatch = {{ trait_type('dispatch_') }},
+  .get_state = {{ trait_type('get_state_') }},
+};
+
+/** {{ trait_type() }} specific create method. */
+{{ trait_type() }}* {{ trait_type('create') }}(
+    const char* name) {
+  {{ trait_type() }}* self = ({{ trait_type() }}*)malloc(
+      sizeof({{ trait_type() }}));
+  assert(self != NULL);
+
+  *self = ({{ trait_type() }}){
+    .base = iota_trait_create(&{{ trait_const('vtable') }}, name,
+                              {{ quote(trait.camel_name) }},
+                              iota_json_raw({{ trait_const('JsonSchema') }}))
+  };
+
+  return self;
+}
+
+/** {{ trait_type() }} specific destroy method. */
+void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
+  free(self);
+}
+
+/** {{ trait_type() }} specific dispatch method. */
+void {{ trait_type('dispatch') }}(
+    {{ trait_type() }}* self,
+    IotaTraitCommandContext *command,
+    IotaBuffer* result) {
+%% for command in trait.commands
+  if (iota_const_buffer_strcmp(
+      &command->command_name,
+      {{ quote(trait.camel_name + '.' + command.camel_name) }}) == 0) {
+    {{ trait_type(command, 'dispatch_') }}(
+        self, command, result);
+  }
+%% endfor
+}
+
+static const char {{ trait_const('JsonSchema') }}[] =
+{{ quote(trait.json_schema) }};

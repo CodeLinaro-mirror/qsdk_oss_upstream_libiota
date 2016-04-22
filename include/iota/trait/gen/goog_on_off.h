@@ -1,0 +1,68 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: 2016-04-25 16:19:37.547688
+// SOURCE: gwv/vendor/goog/traits/on_off.proto
+
+#ifndef GOOG_ON_OFF_H_
+#define GOOG_ON_OFF_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "iota/buffer.h"
+#include "iota/const_buffer.h"
+#include "src/trait/trait.h"
+
+// Forward declaration of main trait struct.
+typedef struct GoogOnOff_ GoogOnOff;
+
+typedef enum {
+  GoogOnOff_ERROR_UNKNOWN = 0,
+} GoogOnOff_Errors;
+
+typedef enum {
+  GoogOnOff_ON_OFF_STATE_UNKNOWN = 0,
+  GoogOnOff_ON_OFF_STATE_ON = 1,
+  GoogOnOff_ON_OFF_STATE_OFF = 2,
+} GoogOnOff_OnOffState;
+
+/** State data for the GoogOnOff trait. */
+typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_State;
+
+/** Parameters struct for the SetConfig command. */
+typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_SetConfig_Params;
+
+/** Results struct for the SetConfig command. */
+typedef struct {
+} GoogOnOff_SetConfig_Results;
+
+/** Callback for the SetConfig command. */
+typedef GoogOnOff_Errors (*GoogOnOff_SetConfig_Handler)(
+    GoogOnOff* self,
+    GoogOnOff_SetConfig_Params* params,
+    GoogOnOff_SetConfig_Results* result);
+
+typedef struct { GoogOnOff_SetConfig_Handler set_config; } GoogOnOff_Handlers;
+
+/** Allocate and initialize a new GoogOnOff trait. */
+GoogOnOff* GoogOnOff_create(const char* name);
+
+/** Teardown and deallocate a GoogOnOff trait. */
+void GoogOnOff_destroy(GoogOnOff* self);
+
+/** Dispatch a command targeted at this GoogOnOff trait. */
+void GoogOnOff_dispatch(GoogOnOff* self,
+                        IotaTraitCommandContext* command_context,
+                        IotaBuffer* result);
+
+/** Encore the current state of this GoogOnOff trait. */
+void GoogOnOff_get_state(GoogOnOff* self, IotaBuffer* result);
+
+/** JSON Schema descriptor for the GoogOnOff trait. */
+static const char kGoogOnOff_JsonSchema[];
+
+#endif  // GOOG_ON_OFF_H_

@@ -2,6 +2,10 @@ Dependencies:
 
 -   libcurl4-openssl-dev
 
+Code Deneration Dependencies:
+python-jinja2
+weave-schema repository from https://team.git.corp.google.com/weave-eng/schema
+
 Build the core library:
 
 ```

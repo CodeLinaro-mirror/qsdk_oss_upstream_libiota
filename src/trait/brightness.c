@@ -22,8 +22,8 @@ static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
                       IotaBuffer* result) {}
 
-static bool get_state_(IotaJsonObjectCallbackContext* context,
-                       const IotaTrait* trait) {
+static bool get_state_(const IotaTrait* trait,
+                       IotaJsonObjectCallbackContext* context) {
   // TODO(jmccullough): numerical encoding.
   return true;
 }

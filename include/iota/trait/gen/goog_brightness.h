@@ -1,0 +1,64 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: 2016-04-25 16:19:37.649462
+// SOURCE: gwv/vendor/goog/traits/brightness.proto
+
+#ifndef GOOG_BRIGHTNESS_H_
+#define GOOG_BRIGHTNESS_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "iota/buffer.h"
+#include "iota/const_buffer.h"
+#include "src/trait/trait.h"
+
+// Forward declaration of main trait struct.
+typedef struct GoogBrightness_ GoogBrightness;
+
+typedef enum {
+  GoogBrightness_ERROR_UNKNOWN = 0,
+} GoogBrightness_Errors;
+
+/** State data for the GoogBrightness trait. */
+typedef struct { float brightness; } GoogBrightness_State;
+
+/** Parameters struct for the SetConfig command. */
+typedef struct { float brightness; } GoogBrightness_SetConfig_Params;
+
+/** Results struct for the SetConfig command. */
+typedef struct {
+} GoogBrightness_SetConfig_Results;
+
+/** Callback for the SetConfig command. */
+typedef GoogBrightness_Errors (*GoogBrightness_SetConfig_Handler)(
+    GoogBrightness* self,
+    GoogBrightness_SetConfig_Params* params,
+    GoogBrightness_SetConfig_Results* result);
+
+typedef struct {
+  GoogBrightness_SetConfig_Handler set_config;
+} GoogBrightness_Handlers;
+
+/** Allocate and initialize a new GoogBrightness trait. */
+GoogBrightness* GoogBrightness_create(const char* name);
+
+/** Teardown and deallocate a GoogBrightness trait. */
+void GoogBrightness_destroy(GoogBrightness* self);
+
+/** Dispatch a command targeted at this GoogBrightness trait. */
+void GoogBrightness_dispatch(GoogBrightness* self,
+                             IotaTraitCommandContext* command_context,
+                             IotaBuffer* result);
+
+/** Encore the current state of this GoogBrightness trait. */
+void GoogBrightness_get_state(GoogBrightness* self, IotaBuffer* result);
+
+/** JSON Schema descriptor for the GoogBrightness trait. */
+static const char kGoogBrightness_JsonSchema[];
+
+#endif  // GOOG_BRIGHTNESS_H_

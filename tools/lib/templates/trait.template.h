@@ -1,0 +1,117 @@
+// Copyright {{year}} The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: {{date}}
+// SOURCE: {{trait.proto_filename}}
+
+#ifndef {{trait.macro_name}}_H_
+#define {{trait.macro_name}}_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "iota/buffer.h"
+#include "iota/const_buffer.h"
+#include "src/trait/trait.h"
+
+## START MACROS
+%% macro define_default(name, default)
+#ifndef {{ name }}
+#define {{ name }} {{ default }}
+#endif
+%% endmacro
+
+## Declare a struct and all of its default sizeof defines.
+%% macro define_struct(name, fields)
+%% for field in fields
+%%   if field.c_type == 'char'
+{{ define_default(name + '_SIZEOF_' + field.macro_name, 512) }}
+%%-   endif
+%% endfor
+
+typedef struct {
+%% for field in fields
+%%   if field.c_type == 'char'
+  char {{ field.name }}[{{ name + '_SIZEOF_' + field.macro_name }}];
+%%   else
+  {{ field.c_type }} {{ field.name }};
+%%   endif
+%% endfor
+} {{ name }};
+%% endmacro
+## END MACROS
+
+// Forward declaration of main trait struct.
+typedef struct {{ trait_type() }}_ {{ trait_type() }};
+
+## START ENUMS
+%% for enum in trait.enums
+typedef enum {
+%%   for value in enum['values']
+  {{ trait_type(value.name) }} = {{ value.number }},
+%%   endfor
+} {{ trait_type(enum) }};
+
+%% endfor
+## END ENUMS
+
+## START OBJECTS
+%% for obj in trait.objects
+/** {{ obj.name }} object for the {{ trait_type() }} trait. */
+{{ define_struct(trait_type(obj), obj.fields) }}
+%% endfor
+## END OBJECTS
+
+/** State data for the {{ trait_type() }} trait. */
+{{ define_struct(trait_type('State'), trait.state) }}
+
+## START COMMANDS
+%% for command in trait.commands
+/** Parameters struct for the {{ command.name }} command. */
+{{ define_struct(trait_type(command, 'Params'), command.parameters) }}
+
+/** Results struct for the {{ command.name }} command. */
+{{ define_struct(trait_type(command, 'Results'), command.results) }}
+
+/** Callback for the {{ command.name }} command. */
+typedef {{ trait_type('Errors') }}
+    (*{{ trait_type(command, 'Handler') }})(
+        {{ trait_type() }}* self,
+        {{ trait_type(command, 'Params') }}* params,
+        {{ trait_type(command, 'Results') }}* result);
+
+%% endfor
+## END COMMANDS
+
+## START OF TRAIT CORE
+typedef struct {
+%% for command in trait.commands
+  {{ trait_type(command, 'Handler') }} {{ command.underscore_name }};
+%% endfor
+} {{ trait_type('Handlers') }};
+
+/** Allocate and initialize a new {{ trait_type() }} trait. */
+{{ trait_type() }}* {{ trait_type('create') }}(const char* name);
+
+/** Teardown and deallocate a {{ trait_type() }} trait. */
+void {{ trait_type('destroy') }}({{ trait_type() }}* self);
+
+/** Dispatch a command targeted at this {{ trait_type() }} trait. */
+void {{ trait_type('dispatch') }}(
+  {{ trait_type() }}* self,
+  IotaTraitCommandContext* command_context,
+  IotaBuffer* result);
+
+/** Encore the current state of this {{ trait_type() }} trait. */
+void {{ trait_type('get_state') }}(
+    {{ trait_type() }}* self,
+    IotaBuffer* result);
+
+/** JSON Schema descriptor for the {{ trait_type() }} trait. */
+static const char {{ trait_const('JsonSchema') }}[];
+## END OF TRAIT CORE
+
+#endif  // {{trait.macro_name}}_H_

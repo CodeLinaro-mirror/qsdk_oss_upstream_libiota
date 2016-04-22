@@ -1,0 +1,203 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: 2016-04-25 16:19:37.649462
+// SOURCE: gwv/vendor/goog/traits/brightness.proto
+
+#include "iota/trait/gen/goog_brightness.h"
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include "src/json_encoder.h"
+#include "src/log.h"
+#include "src/trait/command_context.h"
+#include "third_party/jsmn/jsmn.h"
+
+/** Root struct for the Brightness trait. */
+struct GoogBrightness_ {
+  IotaTrait base;
+  GoogBrightness_State state;
+  GoogBrightness_Handlers handlers;
+};
+
+/** Convert a GoogBrightness_Errors enum value to a string. */
+const char* GoogBrightness_Errors_value_to_str(GoogBrightness_Errors value) {
+  switch (value) {
+    case 0:
+      return "ERROR_UNKNOWN";
+    default:
+      return "GoogBrightness_UNKNOWN_VALUE";
+  }
+}
+
+/** Convert a GoogBrightness_Errors enum string to a value. */
+GoogBrightness_Errors GoogBrightness_Errors_str_to_value(const char* str) {
+  if (strcmp("ERROR_UNKNOWN", str) == 0) {
+    return GoogBrightness_ERROR_UNKNOWN;
+  }
+  return (GoogBrightness_Errors)0;
+}
+
+/** Iota JSON Encoder callback for GoogBrightness_SetConfig_Params. */
+bool GoogBrightness_SetConfig_Params_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogBrightness_SetConfig_Params* obj =
+      (const GoogBrightness_SetConfig_Params*)data;
+  IotaJsonObjectPair pair = {};
+
+  pair = iota_json_object_pair("brightness", iota_json_float(obj->brightness));
+
+  if (!iota_json_object_callback_append(context, &pair)) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Decode a GoogBrightness_SetConfig_Params object from a tokenized JSON
+ * buffer.
+ */
+bool GoogBrightness_SetConfig_Params_jsmn_decode_(
+    const IotaConstBuffer json,
+    const jsmntok_t* tokens,
+    size_t first_token,
+    size_t last_token,
+    GoogBrightness_SetConfig_Params* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+
+/** Iota JSON Encoder callback for GoogBrightness_SetConfig_Results. */
+bool GoogBrightness_SetConfig_Results_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+
+  return true;
+}
+
+/**
+ * Decode a GoogBrightness_SetConfig_Results object from a tokenized JSON
+ * buffer.
+ */
+bool GoogBrightness_SetConfig_Results_jsmn_decode_(
+    const IotaConstBuffer json,
+    const jsmntok_t* tokens,
+    size_t first_token,
+    size_t last_token,
+    GoogBrightness_SetConfig_Results* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+
+/** GoogBrightness specific dispatch method. */
+void GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
+                                        IotaTraitCommandContext* command,
+                                        IotaBuffer* result_buffer) {
+  GoogBrightness_SetConfig_Params params = {};
+  // TODO(rginda) Parse params.
+  GoogBrightness_SetConfig_Results results = {};
+  if (self->handlers.set_config) {
+    self->handlers.set_config(self, &params, &results);
+  } else {
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+  }
+
+  // TODO(rginda) Encode result.
+}
+
+/** Iota JSON Encoder callback for GoogBrightness_State. */
+bool GoogBrightness_State_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogBrightness_State* obj = (const GoogBrightness_State*)data;
+  IotaJsonObjectPair pair = {};
+
+  pair = iota_json_object_pair("brightness", iota_json_float(obj->brightness));
+
+  if (!iota_json_object_callback_append(context, &pair)) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Decode a GoogBrightness_State object from a tokenized JSON buffer.
+ */
+bool GoogBrightness_State_jsmn_decode_(const IotaConstBuffer json,
+                                       const jsmntok_t* tokens,
+                                       size_t first_token,
+                                       size_t last_token,
+                                       GoogBrightness_State* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+
+/** Generic destroy callback for the IotaTrait vtable. */
+static void GoogBrightness_destroy_(IotaTrait* self) {
+  GoogBrightness_destroy((GoogBrightness*)self);
+}
+
+/** Generic dispatch callback for the IotaTrait vtable. */
+static void GoogBrightness_dispatch_(IotaTrait* self,
+                                     IotaTraitCommandContext* command,
+                                     IotaBuffer* result) {
+  GoogBrightness_dispatch((GoogBrightness*)self, command, result);
+}
+
+/** Generic get_state callback for the IotaTrait vtable. */
+static bool GoogBrightness_get_state_(const IotaTrait* self,
+                                      IotaJsonObjectCallbackContext* context) {
+  return GoogBrightness_State_json_encode_callback_(context, (void*)self);
+}
+
+/** IotaTrait vtable for the GoogBrightness trait. */
+static const IotaTraitVtable kGoogBrightness_vtable = {
+    .destroy = GoogBrightness_destroy_,
+    .dispatch = GoogBrightness_dispatch_,
+    .get_state = GoogBrightness_get_state_,
+};
+
+/** GoogBrightness specific create method. */
+GoogBrightness* GoogBrightness_create(const char* name) {
+  GoogBrightness* self = (GoogBrightness*)malloc(sizeof(GoogBrightness));
+  assert(self != NULL);
+
+  *self = (GoogBrightness){
+      .base = iota_trait_create(&kGoogBrightness_vtable, name, "brightness",
+                                iota_json_raw(kGoogBrightness_JsonSchema))};
+
+  return self;
+}
+
+/** GoogBrightness specific destroy method. */
+void GoogBrightness_destroy(GoogBrightness* self) {
+  free(self);
+}
+
+/** GoogBrightness specific dispatch method. */
+void GoogBrightness_dispatch(GoogBrightness* self,
+                             IotaTraitCommandContext* command,
+                             IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->command_name,
+                               "brightness.setConfig") == 0) {
+    GoogBrightness_SetConfig_dispatch_(self, command, result);
+  }
+}
+
+static const char kGoogBrightness_JsonSchema[] =
+    "{\"vendor_id\": 1, \"trait_id\": 6, \"commands\": {\"setConfig\": "
+    "{\"command_id\": 0, \"parameters\": {\"brightness\": {\"type\": "
+    "\"number\"}}}}, \"state\": {\"brightness\": {\"type\": \"number\", "
+    "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
+    "\"string\", \"enum\": [\"ERROR_UNKNOWN\"]}}}";

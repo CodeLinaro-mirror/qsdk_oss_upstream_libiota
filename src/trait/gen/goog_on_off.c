@@ -1,0 +1,234 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: 2016-04-25 16:19:37.547688
+// SOURCE: gwv/vendor/goog/traits/on_off.proto
+
+#include "iota/trait/gen/goog_on_off.h"
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include "src/json_encoder.h"
+#include "src/log.h"
+#include "src/trait/command_context.h"
+#include "third_party/jsmn/jsmn.h"
+
+/** Root struct for the OnOff trait. */
+struct GoogOnOff_ {
+  IotaTrait base;
+  GoogOnOff_State state;
+  GoogOnOff_Handlers handlers;
+};
+
+/** Convert a GoogOnOff_Errors enum value to a string. */
+const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value) {
+  switch (value) {
+    case 0:
+      return "ERROR_UNKNOWN";
+    default:
+      return "GoogOnOff_UNKNOWN_VALUE";
+  }
+}
+
+/** Convert a GoogOnOff_Errors enum string to a value. */
+GoogOnOff_Errors GoogOnOff_Errors_str_to_value(const char* str) {
+  if (strcmp("ERROR_UNKNOWN", str) == 0) {
+    return GoogOnOff_ERROR_UNKNOWN;
+  }
+  return (GoogOnOff_Errors)0;
+}
+
+/** Convert a GoogOnOff_OnOffState enum value to a string. */
+const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value) {
+  switch (value) {
+    case 0:
+      return "ON_OFF_STATE_UNKNOWN";
+    case 1:
+      return "ON_OFF_STATE_ON";
+    case 2:
+      return "ON_OFF_STATE_OFF";
+    default:
+      return "GoogOnOff_UNKNOWN_VALUE";
+  }
+}
+
+/** Convert a GoogOnOff_OnOffState enum string to a value. */
+GoogOnOff_OnOffState GoogOnOff_OnOffState_str_to_value(const char* str) {
+  if (strcmp("ON_OFF_STATE_UNKNOWN", str) == 0) {
+    return GoogOnOff_ON_OFF_STATE_UNKNOWN;
+  }
+  if (strcmp("ON_OFF_STATE_ON", str) == 0) {
+    return GoogOnOff_ON_OFF_STATE_ON;
+  }
+  if (strcmp("ON_OFF_STATE_OFF", str) == 0) {
+    return GoogOnOff_ON_OFF_STATE_OFF;
+  }
+  return (GoogOnOff_OnOffState)0;
+}
+
+/** Iota JSON Encoder callback for GoogOnOff_SetConfig_Params. */
+bool GoogOnOff_SetConfig_Params_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogOnOff_SetConfig_Params* obj =
+      (const GoogOnOff_SetConfig_Params*)data;
+  IotaJsonObjectPair pair = {};
+
+  pair = iota_json_object_pair(
+      "state", iota_json_string(GoogOnOff_OnOffState_value_to_str(obj->state)));
+
+  if (!iota_json_object_callback_append(context, &pair)) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Decode a GoogOnOff_SetConfig_Params object from a tokenized JSON
+ * buffer.
+ */
+bool GoogOnOff_SetConfig_Params_jsmn_decode_(const IotaConstBuffer json,
+                                             const jsmntok_t* tokens,
+                                             size_t first_token,
+                                             size_t last_token,
+                                             GoogOnOff_SetConfig_Params* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+
+/** Iota JSON Encoder callback for GoogOnOff_SetConfig_Results. */
+bool GoogOnOff_SetConfig_Results_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+
+  return true;
+}
+
+/**
+ * Decode a GoogOnOff_SetConfig_Results object from a tokenized JSON
+ * buffer.
+ */
+bool GoogOnOff_SetConfig_Results_jsmn_decode_(
+    const IotaConstBuffer json,
+    const jsmntok_t* tokens,
+    size_t first_token,
+    size_t last_token,
+    GoogOnOff_SetConfig_Results* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+
+/** GoogOnOff specific dispatch method. */
+void GoogOnOff_SetConfig_dispatch_(GoogOnOff* self,
+                                   IotaTraitCommandContext* command,
+                                   IotaBuffer* result_buffer) {
+  GoogOnOff_SetConfig_Params params = {};
+  // TODO(rginda) Parse params.
+  GoogOnOff_SetConfig_Results results = {};
+  if (self->handlers.set_config) {
+    self->handlers.set_config(self, &params, &results);
+  } else {
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+  }
+
+  // TODO(rginda) Encode result.
+}
+
+/** Iota JSON Encoder callback for GoogOnOff_State. */
+bool GoogOnOff_State_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogOnOff_State* obj = (const GoogOnOff_State*)data;
+  IotaJsonObjectPair pair = {};
+
+  pair = iota_json_object_pair(
+      "state", iota_json_string(GoogOnOff_OnOffState_value_to_str(obj->state)));
+
+  if (!iota_json_object_callback_append(context, &pair)) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Decode a GoogOnOff_State object from a tokenized JSON buffer.
+ */
+bool GoogOnOff_State_jsmn_decode_(const IotaConstBuffer json,
+                                  const jsmntok_t* tokens,
+                                  size_t first_token,
+                                  size_t last_token,
+                                  GoogOnOff_State* obj) {
+  // TODO(rginda): Implement.
+  return true;
+}
+
+/** Generic destroy callback for the IotaTrait vtable. */
+static void GoogOnOff_destroy_(IotaTrait* self) {
+  GoogOnOff_destroy((GoogOnOff*)self);
+}
+
+/** Generic dispatch callback for the IotaTrait vtable. */
+static void GoogOnOff_dispatch_(IotaTrait* self,
+                                IotaTraitCommandContext* command,
+                                IotaBuffer* result) {
+  GoogOnOff_dispatch((GoogOnOff*)self, command, result);
+}
+
+/** Generic get_state callback for the IotaTrait vtable. */
+static bool GoogOnOff_get_state_(const IotaTrait* self,
+                                 IotaJsonObjectCallbackContext* context) {
+  return GoogOnOff_State_json_encode_callback_(context, (void*)self);
+}
+
+/** IotaTrait vtable for the GoogOnOff trait. */
+static const IotaTraitVtable kGoogOnOff_vtable = {
+    .destroy = GoogOnOff_destroy_,
+    .dispatch = GoogOnOff_dispatch_,
+    .get_state = GoogOnOff_get_state_,
+};
+
+/** GoogOnOff specific create method. */
+GoogOnOff* GoogOnOff_create(const char* name) {
+  GoogOnOff* self = (GoogOnOff*)malloc(sizeof(GoogOnOff));
+  assert(self != NULL);
+
+  *self = (GoogOnOff){
+      .base = iota_trait_create(&kGoogOnOff_vtable, name, "onOff",
+                                iota_json_raw(kGoogOnOff_JsonSchema))};
+
+  return self;
+}
+
+/** GoogOnOff specific destroy method. */
+void GoogOnOff_destroy(GoogOnOff* self) {
+  free(self);
+}
+
+/** GoogOnOff specific dispatch method. */
+void GoogOnOff_dispatch(GoogOnOff* self,
+                        IotaTraitCommandContext* command,
+                        IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->command_name, "onOff.setConfig") ==
+      0) {
+    GoogOnOff_SetConfig_dispatch_(self, command, result);
+  }
+}
+
+static const char kGoogOnOff_JsonSchema[] =
+    "{\"vendor_id\": 1, \"trait_id\": 5, \"commands\": {\"setConfig\": "
+    "{\"command_id\": 0, \"parameters\": {\"state\": {\"$ref\": "
+    "\"#/definitions/OnOffState\"}}}}, \"state\": {\"state\": {\"$ref\": "
+    "\"#/definitions/OnOffState\", \"isRequired\": true}}, \"definitions\": "
+    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"ERROR_UNKNOWN\"]}, "
+    "\"OnOffState\": {\"type\": \"string\", \"enum\": "
+    "[\"ON_OFF_STATE_UNKNOWN\", \"ON_OFF_STATE_ON\", \"ON_OFF_STATE_OFF\"]}}}";

@@ -1,0 +1,100 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// DATE: 2016-04-25 16:19:37.261071
+// SOURCE: gwv/vendor/goog/traits/device.proto
+
+#ifndef GOOG_DEVICE_H_
+#define GOOG_DEVICE_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "iota/buffer.h"
+#include "iota/const_buffer.h"
+#include "src/trait/trait.h"
+
+// Forward declaration of main trait struct.
+typedef struct GoogDevice_ GoogDevice;
+
+typedef enum {
+  GoogDevice_ERROR_UNKNOWN = 0,
+} GoogDevice_Errors;
+
+/** State data for the GoogDevice trait. */
+#ifndef GoogDevice_State_SIZEOF_NAME
+#define GoogDevice_State_SIZEOF_NAME 512
+#endif
+#ifndef GoogDevice_State_SIZEOF_SERIAL_NUMBER
+#define GoogDevice_State_SIZEOF_SERIAL_NUMBER 512
+#endif
+#ifndef GoogDevice_State_SIZEOF_HARDWARE_ID
+#define GoogDevice_State_SIZEOF_HARDWARE_ID 512
+#endif
+#ifndef GoogDevice_State_SIZEOF_LOCATION
+#define GoogDevice_State_SIZEOF_LOCATION 512
+#endif
+#ifndef GoogDevice_State_SIZEOF_FIRMWARE_VERSION
+#define GoogDevice_State_SIZEOF_FIRMWARE_VERSION 512
+#endif
+#ifndef GoogDevice_State_SIZEOF_DESCRIPTION
+#define GoogDevice_State_SIZEOF_DESCRIPTION 512
+#endif
+typedef struct {
+  char name[GoogDevice_State_SIZEOF_NAME];
+  char serial_number[GoogDevice_State_SIZEOF_SERIAL_NUMBER];
+  char hardware_id[GoogDevice_State_SIZEOF_HARDWARE_ID];
+  char location[GoogDevice_State_SIZEOF_LOCATION];
+  char firmware_version[GoogDevice_State_SIZEOF_FIRMWARE_VERSION];
+  char description[GoogDevice_State_SIZEOF_DESCRIPTION];
+} GoogDevice_State;
+
+/** Parameters struct for the SetConfig command. */
+#ifndef GoogDevice_SetConfig_Params_SIZEOF_LOCATION
+#define GoogDevice_SetConfig_Params_SIZEOF_LOCATION 512
+#endif
+#ifndef GoogDevice_SetConfig_Params_SIZEOF_NAME
+#define GoogDevice_SetConfig_Params_SIZEOF_NAME 512
+#endif
+#ifndef GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION
+#define GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION 512
+#endif
+typedef struct {
+  char location[GoogDevice_SetConfig_Params_SIZEOF_LOCATION];
+  char name[GoogDevice_SetConfig_Params_SIZEOF_NAME];
+  char description[GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION];
+} GoogDevice_SetConfig_Params;
+
+/** Results struct for the SetConfig command. */
+typedef struct {
+} GoogDevice_SetConfig_Results;
+
+/** Callback for the SetConfig command. */
+typedef GoogDevice_Errors (*GoogDevice_SetConfig_Handler)(
+    GoogDevice* self,
+    GoogDevice_SetConfig_Params* params,
+    GoogDevice_SetConfig_Results* result);
+
+typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
+
+/** Allocate and initialize a new GoogDevice trait. */
+GoogDevice* GoogDevice_create(const char* name);
+
+/** Teardown and deallocate a GoogDevice trait. */
+void GoogDevice_destroy(GoogDevice* self);
+
+/** Dispatch a command targeted at this GoogDevice trait. */
+void GoogDevice_dispatch(GoogDevice* self,
+                         IotaTraitCommandContext* command_context,
+                         IotaBuffer* result);
+
+/** Encore the current state of this GoogDevice trait. */
+void GoogDevice_get_state(GoogDevice* self, IotaBuffer* result);
+
+/** JSON Schema descriptor for the GoogDevice trait. */
+static const char kGoogDevice_JsonSchema[];
+
+#endif  // GOOG_DEVICE_H_
