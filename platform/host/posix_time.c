@@ -35,7 +35,6 @@ uint32_t iota_posix_time_get_accuracy_bound_(IotaTimeProvider* provider) {
 IotaTimeProvider* posix_iota_time_provider_create() {
   PosixTimeProvider* provider =
       (PosixTimeProvider*)malloc(sizeof(PosixTimeProvider));
-  IOTA_LOG_WARN("malloced %p\n", provider);
   IOTA_ASSERT(provider != 0, "Allocation failure");
 
   *provider = (PosixTimeProvider){
