@@ -28,6 +28,9 @@ static const char kRedirectRobotOutOfBandValue[] = "oob";
 static const char kGrantTypeAuthorizationCode[] = "authorization_code";
 static const char kGrantTypeRefreshToken[] = "refresh_token";
 
+static const char kTraits[] = "traits";
+static const char kComponents[] = "components";
+
 // TODO(jmccullough): Move to common json code.
 static bool json_strcmp_(const char* buf,
                          const jsmntok_t* tok,
@@ -66,9 +69,38 @@ static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
     const IotaTrait* trait = iota_device_get_trait_const(device, i);
     // TODO(rginda): Trait definition?
     IotaJsonObjectPair trait_pair = iota_json_object_pair(
-        iota_trait_get_name(trait),
-        iota_json_object_value(iota_json_object(NULL, 0)));
+        iota_trait_get_type_name(trait), iota_trait_get_schema(trait));
     if (!iota_json_object_callback_append(context, &trait_pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static bool device_draft_component_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  const IotaDevice* device = (const IotaDevice*)data;
+  size_t trait_count = iota_device_get_trait_count(device);
+
+  for (size_t i = 0; i < trait_count; ++i) {
+    const IotaTrait* trait = iota_device_get_trait_const(device, i);
+    IotaJsonValue trait_names[] = {
+        iota_json_string(iota_trait_get_type_name(trait))};
+
+    IotaJsonObjectPair component_data[] = {
+        iota_json_object_pair(
+            kTraits, iota_json_array(trait_names, iota_json_array_count(
+                                                      sizeof(trait_names)))),
+    };
+
+    IotaJsonObjectPair component_pair = iota_json_object_pair(
+        iota_trait_get_name(trait),
+        iota_json_object_value(iota_json_object(
+            component_data,
+            iota_json_object_pair_count(sizeof(component_data)))));
+
+    if (!iota_json_object_callback_append(context, &component_pair)) {
       return false;
     }
   }
@@ -77,13 +109,15 @@ static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
 
 static bool device_draft_callback_(IotaJsonObjectCallbackContext* context,
                                    const void* data) {
-  static const char kTraits[] = "traits";
-
   // TODO(jmccullough): deviceKind, name, components, channel.
   IotaJsonObjectPair traits = iota_json_object_pair(
       kTraits, iota_json_object_callback(device_draft_trait_callback_, data));
+  IotaJsonObjectPair components = iota_json_object_pair(
+      kComponents,
+      iota_json_object_callback(device_draft_component_callback_, data));
 
-  return iota_json_object_callback_append(context, &traits);
+  return iota_json_object_callback_append(context, &traits) &&
+         iota_json_object_callback_append(context, &components);
 }
 
 bool iota_weave_build_registration_ticket(const IotaSettings* settings,

@@ -9,11 +9,12 @@
 extern "C" {
 #endif
 
-#include "iota/trait/command_context.h"
 #include "iota/trait/trait.h"
-#include "iota/buffer.h"
 
 #include <stdlib.h>
+
+#include "iota/buffer.h"
+#include "iota/trait/command_context.h"
 
 typedef void (*IotaTraitDispatch)(IotaTrait* trait,
                                   IotaTraitCommandContext* command,
@@ -30,11 +31,16 @@ typedef struct IotaTraitVtable {
 struct IotaTrait_ {
   const IotaTraitVtable* vtable;
   const char* name;
+  const char* type_name;
+  IotaJsonValue schema;
 };
 
 static inline IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
-                                          const char* name) {
-  return (IotaTrait){.vtable = vtable, .name = name};
+                                          const char* name,
+                                          const char* type_name,
+                                          IotaJsonValue schema) {
+  return (IotaTrait){
+      .vtable = vtable, .name = name, .type_name = type_name, .schema = schema};
 }
 
 #ifdef __cplusplus

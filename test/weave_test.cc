@@ -10,8 +10,10 @@
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "test/buffer_util.h"
+#include "test/json_util.h"
 #include "test/test_daemon.h"
 
+using ::iota::testing::CompactJson;
 using ::iota::testing::TestBuffer;
 using ::iota::testing::TestDaemon;
 using ::iota::testing::ToString;
@@ -42,10 +44,39 @@ TEST(WeaveTest, RegistrationData) {
           kRegistrationTicket + "?key=" + daemon.kApiKey,
       ToString(url_buf));
 
-  EXPECT_EQ(
-      R"'({"oauthClientId":"TEST_CLIENT_ID",)'"
-      R"'("deviceDraft":{"traits":{"switch":{}}}})'",
-      ToString(payload_buf));
+  std::string expected = R"'({
+        "oauthClientId":"TEST_CLIENT_ID",
+        "deviceDraft":{
+          "traits":{
+            "onOff":{
+              "commands":{
+                "setConfig":{
+                  "minimalRole":"user",
+                  "parameters":{
+                    "state":{
+                      "type":"string",
+                      "enum":["on","off"]
+                    }
+                  }
+                }
+              },
+              "state":{
+                "state":{
+                  "type":"string",
+                  "enum":["on","off"],
+                  "isRequired":true
+                }
+              }
+            }
+          },
+          "components":{
+            "switch":{
+              "traits":["onOff"]
+            }
+          }
+        }
+      })'";
+  EXPECT_EQ(CompactJson(expected), ToString(payload_buf));
 }
 
 TEST(WeaveTest, FinalizeRegistrationURL) {

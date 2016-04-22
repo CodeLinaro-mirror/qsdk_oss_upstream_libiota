@@ -5,6 +5,14 @@
 #include "iota/trait/brightness.h"
 
 #include "src/trait/trait.h"
+#include "src/json_encoder.h"
+
+static const char kBrightnessName[] = "brightness";
+static const char kBrightnessSchema[] =
+    "{\"commands\":{\"setConfig\":{\"minimalRole\":\"user\",\"parameters\":{"
+    "\"brightness\":{\"type\":\"number\",\"minimum\":0.0,\"maximum\":1.0}}}},"
+    "\"state\":{\"brightess\":{\"type\":\"number\",\"isRequired\":true,"
+    "\"minimum\":0.0,\"maximum\":1.0}}}";
 
 struct IotaBrightnessTrait_ {
   IotaTrait base;
@@ -24,7 +32,8 @@ IotaBrightnessTrait* iota_brightness_trait_create(const char* name) {
       (IotaBrightnessTrait*)malloc(sizeof(IotaBrightnessTrait));
 
   *brightness = (IotaBrightnessTrait){
-      .base = iota_trait_create(&brightness_vtable, name),
+      .base = iota_trait_create(&brightness_vtable, name, kBrightnessName,
+                                iota_json_raw(kBrightnessSchema)),
   };
 
   return brightness;

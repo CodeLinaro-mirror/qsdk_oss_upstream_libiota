@@ -14,6 +14,7 @@ extern "C" {
 #include "iota/buffer.h"
 #include "iota/status.h"
 #include "iota/trait/command_context.h"
+#include "src/json_encoder.h"
 
 typedef struct IotaTrait_ IotaTrait;
 
@@ -31,6 +32,12 @@ static inline size_t iota_traits_count(size_t size) {
 
 /** Returns the name of the trait. */
 const char* iota_trait_get_name(const IotaTrait* trait);
+
+/** Returns the name of the trait type. */
+const char* iota_trait_get_type_name(const IotaTrait* trait);
+
+/** Gets the schema of the trait. */
+IotaJsonValue iota_trait_get_schema(const IotaTrait* trait);
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command_context,

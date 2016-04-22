@@ -5,6 +5,14 @@
 #include "iota/trait/onoff.h"
 
 #include "src/trait/trait.h"
+#include "src/json_encoder.h"
+
+static const char kOnOffTraitName[] = "onOff";
+static const char kOnOffTraitSchema[] =
+    "{\"commands\":{\"setConfig\":{\"minimalRole\":\"user\",\"parameters\":{"
+    "\"state\":{\"type\":\"string\",\"enum\":[\"on\",\"off\"]}}}},\"state\":{"
+    "\"state\":{\"type\":\"string\",\"enum\":[\"on\",\"off\"],\"isRequired\":"
+    "true}}}";
 
 struct IotaOnOffTrait_ {
   IotaTrait base;
@@ -23,7 +31,8 @@ IotaOnOffTrait* iota_onoff_trait_create(const char* name) {
   IotaOnOffTrait* onoff = (IotaOnOffTrait*)malloc(sizeof(IotaOnOffTrait));
 
   *onoff = (IotaOnOffTrait){
-      .base = iota_trait_create(&onoff_vtable, name),
+      .base = iota_trait_create(&onoff_vtable, name, kOnOffTraitName,
+                                iota_json_raw(kOnOffTraitSchema)),
   };
 
   return onoff;

@@ -8,6 +8,14 @@ const char* iota_trait_get_name(const IotaTrait* trait) {
   return trait->name;
 }
 
+const char* iota_trait_get_type_name(const IotaTrait* trait) {
+  return trait->type_name;
+}
+
+IotaJsonValue iota_trait_get_schema(const IotaTrait* trait) {
+  return trait->schema;
+}
+
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command,
                                        IotaBuffer* result_buffer) {
