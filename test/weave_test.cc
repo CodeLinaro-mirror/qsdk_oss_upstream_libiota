@@ -76,7 +76,7 @@ TEST(WeaveTest, RegistrationData) {
           },
           "modelManifestId": "AAAAA",
           "channel":{
-            "supportedType": "xmpp"
+            "supportedType": "pull"
           }
         }
       })'";
