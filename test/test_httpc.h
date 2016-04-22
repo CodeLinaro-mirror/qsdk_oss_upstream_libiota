@@ -31,6 +31,8 @@ class TestHttpcRequest {
   // TODO(jmccullough): Fix.
   void AddHeader(std::string name, std::string value) {}
 
+  IotaStatus SetStreamCallback(IotaHttpClientResponseCallback c);
+
   IotaHttpClientRequest* request() { return req_.get(); }
 
   IotaHttpMethod method() const { return method_; }
@@ -39,16 +41,18 @@ class TestHttpcRequest {
 
   std::string ToString() const;
 
+  IotaHttpClientResponseCallback stream_callback() { return stream_callback_; }
+
  private:
   std::unique_ptr<IotaHttpClientRequest> req_;
 
   IotaHttpMethod method_;
   std::string url_;
   std::string data_;
+  IotaHttpClientResponseCallback stream_callback_;
 };
 
 /** Generic response wrapper. */
-// TODO(jmccullough): Extend for streaming.
 class TestHttpcResponse {
  public:
   virtual const std::string& content_type() = 0;
@@ -79,18 +83,16 @@ class TestHttpcJsonResponse : public TestHttpcResponse {
 /** Holds the state for the response to a given request. */
 class TestHttpcActiveRequest {
  public:
-  TestHttpcActiveRequest(std::unique_ptr<TestHttpcRequest> r,
-                         IotaHttpClientResponseCallback c,
+  TestHttpcActiveRequest(IotaHttpClientResponseCallback c,
                          void* ud,
                          TestHttpcResponse* resp)
-      : request_(std::move(r)), callback_(c), user_data_(ud), response_(resp) {}
+      : callback_(c), user_data_(ud), response_(resp) {}
 
   // Returns true if more work remains or false if more data is left in the
   // stream.
   bool Run();
 
  private:
-  std::unique_ptr<TestHttpcRequest> request_;
   IotaHttpClientResponseCallback callback_;
   void* user_data_;
   TestHttpcResponse* response_;
@@ -133,6 +135,14 @@ class TestHttpcProvider {
                    void* user_data);
 
   /**
+   * Reactivates the request to process more response data. Simulates new data
+   * arriving on the socket from, say, a stream response.
+   */
+  void ReactivateRequest(IotaHttpClientResponseCallback callback,
+                         TestHttpcResponse* response,
+                         void* user_data);
+
+  /**
    * Mock entry point for specifying the results of a request.
    */
   // TODO(jmccullough): Add headers.
@@ -155,6 +165,31 @@ class TestHttpcProvider {
   std::mutex requests_mutex_;
   std::vector<std::unique_ptr<TestHttpcRequest>> requests_;
   std::queue<std::unique_ptr<TestHttpcActiveRequest>> active_requests_;
+};
+
+/** A text/html content streaming response object. */
+class TestHttpcStreamingTextHtmlResponse : public TestHttpcResponse {
+ public:
+  TestHttpcStreamingTextHtmlResponse(TestHttpcProvider* provider)
+      : provider_(provider), streaming_(true) {}
+
+  const std::string& content_type() override {
+    static std::string content_type("text/html");
+    return content_type;
+  }
+
+  const std::string& data() override { return data_; }
+
+  uint32_t status() override { return 200; }
+
+  void AddChunk(std::string chunk,
+                IotaHttpClientResponseCallback callback,
+                void* user_data);
+
+ private:
+  std::string data_;
+  TestHttpcProvider* provider_;
+  bool streaming_;
 };
 
 }  // namespace testing

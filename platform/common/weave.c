@@ -99,9 +99,9 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
   return false;
 }
 
-static void iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
-                                            IotaHttpClientError* error,
-                                            void* user_data) {
+static size_t iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
+                                              IotaHttpClientError* error,
+                                              void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =
       iota_const_buffer(response->data, response->data_size);
@@ -111,7 +111,7 @@ static void iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
   if (!iota_weave_get_refresh_oauth_results(&result_bytes, &access_token,
                                             &expires_in)) {
     // XXX Error pathway?
-    return;
+    return response->data_size;
   }
 
   time_t now = cloud->time->get(cloud->time);
@@ -120,9 +120,11 @@ static void iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
 
   if (!iota_status_is_success(access_status)) {
     // XXX Error pathway.
+    return response->data_size;
   }
 
   cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
+  return response->data_size;
 }
 
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
@@ -148,9 +150,9 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
   return kIotaStatusSuccess;
 }
 
-static void get_command_queue_callback_(IotaHttpClientResponse* response,
-                                        IotaHttpClientError* error,
-                                        void* user_data) {
+static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
+                                          IotaHttpClientError* error,
+                                          void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
@@ -168,7 +170,7 @@ static void get_command_queue_callback_(IotaHttpClientResponse* response,
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, &data_buf);
   if (!iota_status_is_success(tokenize_status)) {
-    return;
+    return response->data_size;
   }
 
   // TODO(jmccullough): Array support.
@@ -181,7 +183,7 @@ static void get_command_queue_callback_(IotaHttpClientResponse* response,
 
   if (!iota_status_is_success(scan_status) || commands_index < 0) {
     IOTA_LOG_INFO("No commands found in queue\n");
-    return;
+    return response->data_size;
   }
 
   // Assuming all actual commands will be parented to the array at
@@ -199,6 +201,8 @@ static void get_command_queue_callback_(IotaHttpClientResponse* response,
       IOTA_LOG_INFO("Dispatch[%d] result: %d\n", i, dispatch_status);
     }
   }
+
+  return response->data_size;
 }
 
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {

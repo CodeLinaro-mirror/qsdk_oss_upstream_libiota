@@ -239,9 +239,9 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   }
 }
 
-static void advance_registration_(IotaHttpClientResponse* response,
-                                  IotaHttpClientError* error,
-                                  void* user_data) {
+static size_t advance_registration_(IotaHttpClientResponse* response,
+                                    IotaHttpClientError* error,
+                                    void* user_data) {
   // TODO(jmccullough): STOPSHIP error handling/content checking.
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =
@@ -259,14 +259,14 @@ static void advance_registration_(IotaHttpClientResponse* response,
       if (!iota_weave_get_registration_results(&result_bytes,
                                                &registration_ticket)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        return;
+        return response->data_size;
       }
 
       if (!iota_weave_build_finalize_registration(
               cloud->settings, cloud->device, &registration_ticket, &url_buf,
               &payload_buf)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        return;
+        return response->data_size;
       }
 
       cloud->state = kIotaWeaveCloudStateRegistrationFinalizing;
@@ -279,7 +279,7 @@ static void advance_registration_(IotaHttpClientResponse* response,
       cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
                                  cloud);
 
-      return;
+      return response->data_size;
     }
 
     case kIotaWeaveCloudStateRegistrationFinalizing: {
@@ -288,20 +288,20 @@ static void advance_registration_(IotaHttpClientResponse* response,
       if (!iota_weave_get_finalize_results(&result_bytes, &auth_code,
                                            &device_id)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
-        return;
+        return response->data_size;
       }
 
       IotaStatus settings_status =
           iota_settings_set_device_id(cloud->settings, &device_id);
       if (!iota_status_is_success(settings_status)) {
         register_failure_(cloud, settings_status);
-        return;
+        return response->data_size;
       }
 
       if (!iota_weave_build_initial_oauth_request(cloud->settings, &auth_code,
                                                   &payload_buf)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
-        return;
+        return response->data_size;
       }
 
       cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
@@ -318,7 +318,7 @@ static void advance_registration_(IotaHttpClientResponse* response,
       cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
                                  cloud);
 
-      return;
+      return response->data_size;
     }
 
     case kIotaWeaveCloudStateRegistrationOAuth: {
@@ -329,7 +329,7 @@ static void advance_registration_(IotaHttpClientResponse* response,
       if (!iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
                                                 &expires_in, &refresh_token)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedOAuth);
-        return;
+        return response->data_size;
       }
 
       IotaStatus refresh_status = iota_settings_set_oauth2_refresh_token(
@@ -350,9 +350,9 @@ static void advance_registration_(IotaHttpClientResponse* response,
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
-      return;
+      return response->data_size;
     }
-    default: { return; }
+    default: { return response->data_size; }
   }
 }
 

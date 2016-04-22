@@ -21,6 +21,8 @@ using ::iota::testing::TestBuffer;
 using ::iota::testing::TestDaemon;
 using ::iota::testing::ToString;
 using ::iota::testing::TestHttpcJsonResponse;
+using ::iota::testing::TestHttpcRequest;
+using ::iota::testing::TestHttpcStreamingTextHtmlResponse;
 using ::testing::Return;
 using ::testing::StartsWith;
 using ::testing::_;
@@ -444,6 +446,62 @@ TEST(WeaveTest, CommandQueueDispatch) {
   daemon.RunUntilInactive();
 
   // TODO(jmccullough): Get result somehow once rest of dispatch in place.
+}
+
+typedef struct {
+  uint32_t callback_count;
+  std::string full_request_data;
+} ResponseInfo;
+
+static size_t handle_stream_request(IotaHttpClientResponse* response,
+                                    IotaHttpClientError* error,
+                                    void* user_data) {
+  ResponseInfo* response_info = (ResponseInfo*)user_data;
+  response_info->callback_count++;
+  std::string* full_request_data = &response_info->full_request_data;
+  full_request_data->append((const char*)response->data);
+  return response->data_size;
+}
+
+TEST(WeaveTest, StreamingResponse) {
+  TestDaemon daemon;
+  const char* url = "https://localhost:9877";
+  const std::string chunk1("10\n[[0,[{}]]]");
+  const std::string chunk2("10\n[[1,[{}]]]");
+  const std::string chunk3("10\n[[2,[{}]]]");
+  const std::string chunk4("10\n[[3,[{}]]]");
+
+  IotaHttpClientRequest* req = daemon.httpc().provider()->create_request(
+      daemon.httpc().provider(), kIotaHttpMethodGet, url, "" /* data */);
+  daemon.httpc().provider()->set_stream_response_callback(
+      daemon.httpc().provider(), req, &handle_stream_request);
+
+  TestHttpcStreamingTextHtmlResponse streaming_response(&daemon.httpc());
+
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodGet, url, _))
+      .WillOnce(Return(&streaming_response));
+
+  ResponseInfo response_info;
+  response_info.callback_count = 0;
+  response_info.full_request_data = "";
+  daemon.httpc().provider()->send_request(daemon.httpc().provider(), req,
+                                          nullptr /* response callback */,
+                                          &response_info);
+
+  streaming_response.AddChunk(chunk1, &handle_stream_request, &response_info);
+  daemon.RunUntilInactive();
+
+  streaming_response.AddChunk(chunk2, &handle_stream_request, &response_info);
+  daemon.RunUntilInactive();
+
+  streaming_response.AddChunk(chunk3, &handle_stream_request, &response_info);
+  daemon.RunUntilInactive();
+
+  streaming_response.AddChunk(chunk4, &handle_stream_request, &response_info);
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(4, response_info.callback_count);
+  EXPECT_EQ(chunk1 + chunk2 + chunk3 + chunk4, response_info.full_request_data);
 }
 
 TEST(WeaveTest, DispatchPresent) {

@@ -19,6 +19,7 @@ struct IotaHttpClientRequest_ {
   IotaHttpClientResponse* response;
   IotaHttpClientError* error;
   void* user_data;
+  IotaHttpClientResponseCallback stream_response_callback;
 };
 
 static size_t write_header_data_(char* contents,
@@ -39,13 +40,42 @@ static size_t write_response_data_(void* contents,
                                    size_t size,
                                    size_t nmemb,
                                    void* userp) {
+  IotaHttpClientRequest* request = (IotaHttpClientRequest*)userp;
+  IotaHttpClientResponse* response = request->response;
+
   size_t realsize = size * nmemb;
-  IotaHttpClientResponse* response = (IotaHttpClientResponse*)userp;
+  if (realsize > IOTA_HTTP_MAX_DATA_LENGTH - response->data_size) {
+    fprintf(stderr,
+            "Response data size %d is larger than remaining buffer space %d\n",
+            realsize > IOTA_HTTP_MAX_DATA_LENGTH - response->data_size);
+    return 0;  // Returning this will cause a CURLE_WRITE_ERROR.
+  }
 
   // TODO(mcolagrosso): Grow receive buffer in a sane fashion.
   memcpy(&(response->data[response->data_size]), contents, realsize);
   response->data_size += realsize;
   response->data[response->data_size] = 0;
+
+  if (request->stream_response_callback != NULL) {
+    size_t bytes_processed = request->stream_response_callback(
+        response, request->error, request->user_data);
+    if (bytes_processed > 0) {
+      if (bytes_processed > response->data_size) {
+        fprintf(stderr,
+                "bytes_processed too large. bytes_processed > "
+                "response->data_size: %d > %d\n",
+                bytes_processed > response->data_size);
+        return realsize;
+      }
+
+      // Remove the bytes already processed by the the callback and left-shift
+      // the remaining.
+      memmove(response->data, &response->data[bytes_processed],
+              bytes_processed);
+      response->data_size -= bytes_processed;
+      response->data[response->data_size] = 0;
+    }
+  }
 
   return realsize;
 }
@@ -68,6 +98,8 @@ static IotaHttpClientRequest* create_request_(
       .slist = NULL,
       .response = response,
       .error = error,
+      .user_data = NULL,
+      .stream_response_callback = NULL,
   };
 
   switch (method) {
@@ -92,7 +124,7 @@ static IotaHttpClientRequest* create_request_(
   }
 
   curl_easy_setopt(request->curl, CURLOPT_WRITEFUNCTION, &write_response_data_);
-  curl_easy_setopt(request->curl, CURLOPT_WRITEDATA, request->response);
+  curl_easy_setopt(request->curl, CURLOPT_WRITEDATA, request);
 
   curl_easy_setopt(request->curl, CURLOPT_HEADERFUNCTION, &write_header_data_);
   curl_easy_setopt(request->curl, CURLOPT_HEADERDATA, request->response);
@@ -128,10 +160,20 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
   return kIotaStatusSuccess;
 }
 
+static IotaStatus set_stream_response_callback_(
+    const IotaHttpClientProvider* provider,
+    IotaHttpClientRequest* request,
+    IotaHttpClientResponseCallback stream_response_callback) {
+  request->stream_response_callback = stream_response_callback;
+  return kIotaStatusSuccess;
+}
+
 static void send_request_(IotaHttpClientProvider* provider,
                           IotaHttpClientRequest* request,
                           IotaHttpClientResponseCallback response_callback,
                           void* user_data) {
+  request->user_data = user_data;
+
   CURLcode res = curl_easy_perform(request->curl);
 
   if (res != CURLE_OK) {
@@ -141,7 +183,9 @@ static void send_request_(IotaHttpClientProvider* provider,
 
   curl_easy_getinfo(request->curl, CURLINFO_RESPONSE_CODE,
                     &request->response->status_code);
-  response_callback(request->response, request->error, user_data);
+  if (response_callback != NULL) {
+    response_callback(request->response, request->error, request->user_data);
+  }
   curl_easy_cleanup(request->curl);
   if (request->slist) {
     curl_slist_free_all(request->slist);
@@ -163,6 +207,7 @@ IotaHttpClientProvider* curl_iota_httpc_create() {
           (IotaHttpClientProvider){
               .create_request = &create_request_,
               .add_request_header = &add_request_header_,
+              .set_stream_response_callback = &set_stream_response_callback_,
               .send_request = &send_request_,
               .destroy = &destroy_,
           },

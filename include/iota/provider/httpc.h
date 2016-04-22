@@ -72,6 +72,9 @@ typedef struct { uint16_t status_code; } IotaHttpClientError;
  *
  * to the request.
  *
+ * This function must be called before IotaHttpClientSendRequest is called to
+ * have an effect.
+ *
  * Provider implementations must copy the contents of `name` and `value` to the
  * IotaHttpClientRequest.
  *
@@ -86,15 +89,54 @@ typedef IotaStatus (*IotaHttpClientAddRequestHeader)(
 /**
  * Handles the response to an HTTP request. Clients register a callback of this
  * type with IotaHttpClientSendRequest below.
+ *
+ * The return value is the number of bytes of the response data that the client
+ * processed. Normally, clients should return response->data_size. In advanced
+ * usage, if this callback is a stream callback, the client should return the
+ * number of bytes that it actually processed. The provider implementation will
+ * remove those bytes from the response data.
  */
-typedef void (*IotaHttpClientResponseCallback)(IotaHttpClientResponse* response,
-                                               IotaHttpClientError* error,
-                                               void* user_data);
+typedef size_t (*IotaHttpClientResponseCallback)(
+    IotaHttpClientResponse* response,
+    IotaHttpClientError* error,
+    void* user_data);
+
+/**
+ * Requests that the caller should receive HTTP response data immediately as it
+ * is received. For example, if the provider implementation makes an HTTP
+ * request and receives a response with the header "Transfer-Encoding" set to
+ * "chunked", the provider implementation will call the response callback
+ * repeatedly when it receives a chunk.
+ *
+ * When the provided response callback is invoked, it is called with the entire
+ * response received so far.
+ *
+ * The callback should return the number of bytes that it processes. Those bytes
+ * will be removed from the response->data buffer. If the callback returns 0,
+ * the entire response->data buffer will be preserved. The same buffer will be
+ * sent to the IotaHttpClientSendRequest callback when the request is completed.
+ *
+ * Note: This option is rarely used. Most users should make HTTP requests and
+ * wait until the response is fully read before processing it. This is an
+ * advanced feature for hanging-GET style requests that want to process a stream
+ * of responses as they are sent from the server.
+ *
+ * This function must be called before IotaHttpClientSendRequest is called to
+ * have an effect.
+ */
+typedef IotaStatus (*IotaHttpClientSetStreamResponseCallback)(
+    const IotaHttpClientProvider* provider,
+    IotaHttpClientRequest* request,
+    IotaHttpClientResponseCallback stream_response_callback);
 
 /**
  * Sends an HTTP request and invokes the callback with the response.
  *
- * Provider implementations must also cleans up any request state allocated in
+ * The `response_callback' may be set to NULL to ignore the response. This is
+ * usually a bad idea, but may be acceptable if the caller is already receiving
+ * the response via the stream.
+ *
+ * Provider implementations must also clean up any request state allocated in
  * IotaHttpClientCreateRequest.
  */
 typedef void (*IotaHttpClientSendRequest)(
@@ -111,6 +153,7 @@ typedef void (*IotaHttpClientDestroy)(const IotaHttpClientProvider* provider);
 struct IotaHttpClientProvider_ {
   IotaHttpClientCreateRequest create_request;
   IotaHttpClientAddRequestHeader add_request_header;
+  IotaHttpClientSetStreamResponseCallback set_stream_response_callback;
   IotaHttpClientSendRequest send_request;
   IotaHttpClientDestroy destroy;
 };
