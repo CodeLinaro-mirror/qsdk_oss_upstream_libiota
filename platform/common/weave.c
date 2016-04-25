@@ -297,10 +297,9 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      iota_field_byte_array(kAccessTokenName access_token, kIotaFieldRequired),
-      iota_field_byte_array(kRefreshTokenName refresh_token,
-                            kIotaFieldRequired),
-      iota_field_integer(kExpiresDeltaName expires_in, kIotaFieldRequired, 0,
+      iota_field_byte_array(kAccessTokenName, access_token, kIotaFieldRequired),
+      iota_field_byte_array(kRefreshTokenName, refresh_token, kIotaFieldRequired),
+      iota_field_integer(kExpiresDeltaName, expires_in, kIotaFieldRequired, 0,
                          INT_MAX),
   };
 
@@ -346,8 +345,8 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      iota_field_byte_array(kAccessTokenName access_token, kIotaFieldRequired),
-      iota_field_integer(kExpiresDeltaName expires_in, kIotaFieldRequired, 0,
+      iota_field_byte_array(kAccessTokenName, access_token, kIotaFieldRequired),
+      iota_field_integer(kExpiresDeltaName, expires_in, kIotaFieldRequired, 0,
                          INT_MAX),
   };
 
