@@ -75,7 +75,7 @@ typedef struct {
 
 /** Results struct for the UpdateDeviceInfo command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBase_UpdateDeviceInfo_Results;
 
 /** Callback for the UpdateDeviceInfo command. */
@@ -86,12 +86,12 @@ typedef GoogBase_Errors (*GoogBase_UpdateDeviceInfo_Handler)(
 
 /** Parameters struct for the Identify command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBase_Identify_Params;
 
 /** Results struct for the Identify command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBase_Identify_Results;
 
 /** Callback for the Identify command. */
@@ -109,7 +109,7 @@ typedef struct {
 
 /** Results struct for the UpdateBaseConfiguration command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBase_UpdateBaseConfiguration_Results;
 
 /** Callback for the UpdateBaseConfiguration command. */
@@ -120,12 +120,12 @@ typedef GoogBase_Errors (*GoogBase_UpdateBaseConfiguration_Handler)(
 
 /** Parameters struct for the Reboot command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBase_Reboot_Params;
 
 /** Results struct for the Reboot command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBase_Reboot_Results;
 
 /** Callback for the Reboot command. */

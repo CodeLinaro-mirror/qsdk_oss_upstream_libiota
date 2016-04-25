@@ -47,7 +47,7 @@ typedef struct { GoogLock_LockedState locked_state; } GoogLock_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogLock_SetConfig_Results;
 
 /** Callback for the SetConfig command. */

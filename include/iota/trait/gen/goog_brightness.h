@@ -35,7 +35,7 @@ typedef struct { float brightness; } GoogBrightness_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogBrightness_SetConfig_Results;
 
 /** Callback for the SetConfig command. */

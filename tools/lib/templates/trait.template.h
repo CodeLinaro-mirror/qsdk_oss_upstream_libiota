@@ -37,7 +37,7 @@ extern "C" {
 
 typedef struct {
 %% if not fields
-   char _empty[0];  // No fields.
+   char _empty;  // No fields.
 %% else
 %%   for field in fields
 %%     if field.c_type == 'char'

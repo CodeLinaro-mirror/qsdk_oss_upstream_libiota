@@ -41,7 +41,7 @@ typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
-  char _empty[0];  // No fields.
+  char _empty;  // No fields.
 } GoogOnOff_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
