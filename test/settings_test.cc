@@ -1,0 +1,62 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "gtest/gtest.h"
+#include "iota/settings.h"
+#include "test/buffer_util.h"
+#include "test/json_util.h"
+
+using iota::testing::CompactJson;
+using iota::testing::TestBuffer;
+
+TEST(SettingsTest, Parse) {
+  IotaSettings settings = {};
+
+  std::string value = R"'({
+    "oauth2_refresh_token": "bonk",
+    "oauth2_access_token": "beep",
+    "oauth2_expiration_time": 123456789000,
+  })'";
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_settings_parse(&TestBuffer(value).const_buf(), &settings));
+
+  EXPECT_STREQ("bonk", settings.oauth2_refresh_token);
+  EXPECT_STREQ("beep", settings.oauth2_access_token);
+  EXPECT_EQ(123456789000, settings.oauth2_expiration_time);
+}
+
+TEST(SettingsTest, Serialize) {
+  IotaSettings settings = {};
+
+  EXPECT_FALSE(iota_settings_has_changes(&settings));
+
+  iota_settings_set_oauth2_refresh_token(&settings,
+                                         &TestBuffer("arf").const_buf());
+  EXPECT_TRUE(iota_settings_has_changes(&settings));
+
+  iota_settings_set_oauth2_access_token(&settings,
+                                        &TestBuffer("woof").const_buf(), 12345);
+  EXPECT_TRUE(iota_settings_has_changes(&settings));
+
+  std::string value = R"'({
+    "oauth2_refresh_token": "arf",
+    "oauth2_access_token": "woof",
+    "oauth2_expiration_time": 12345
+  })'";
+
+  TestBuffer result;
+  uint32_t result_version;
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_settings_serialize(&settings, &result_version, &result.buf()));
+
+  EXPECT_EQ(CompactJson(value), result.ToString());
+
+  EXPECT_EQ(2, result_version);
+
+  EXPECT_TRUE(iota_settings_has_changes(&settings));
+  iota_settings_mark_persisted(&settings, result_version);
+  EXPECT_FALSE(iota_settings_has_changes(&settings));
+}

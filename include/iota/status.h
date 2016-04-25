@@ -45,6 +45,8 @@ typedef enum {
   kIotaStatusJsonUnexpectedValue = 1204,
   kIotaStatusDuplicateKeyFound = 1205,
   kIotaStatusMissingRequiredKey = 1206,
+  kIotaStatusJsonSerializationFailed = 1207,
+  kIotaStatusJsonParserValueTooLong = 1208,
 
   // Oauth2 Status Codes.
   kIotaStatusSettingsRefreshTokenTooLong = 2000,

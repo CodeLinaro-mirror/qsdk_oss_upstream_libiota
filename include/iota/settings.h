@@ -9,6 +9,7 @@
 extern "C" {
 #endif
 
+#include <stdint.h>
 #include <time.h>
 
 #include "iota/const_buffer.h"
@@ -24,6 +25,9 @@ typedef struct {
   char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_access_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   time_t oauth2_expiration_time;
+
+  uint32_t version;
+  uint32_t persisted_version;
 } IotaSettings;
 
 IotaStatus iota_settings_set_oauth2_refresh_token(IotaSettings* settings,
@@ -32,6 +36,36 @@ IotaStatus iota_settings_set_oauth2_refresh_token(IotaSettings* settings,
 IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
                                                  const IotaConstBuffer* token,
                                                  time_t expiration_time);
+
+/**
+ * Returns true if any of the fields have been mutated by a set_ function and
+ * not yet saved.
+ */
+static inline bool iota_settings_has_changes(const IotaSettings* settings) {
+  return settings->version != settings->persisted_version;
+}
+
+/**
+ * Marks the settings as persisted at a particular value.
+ */
+static inline void iota_settings_mark_persisted(IotaSettings* settings,
+                                                uint32_t persisted_version) {
+  settings->persisted_version = persisted_version;
+}
+
+/**
+ * Parses the settings in the const buffer into the settings struct.
+ */
+IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
+                               IotaSettings* settings);
+
+/**
+ * Serializes the settings into a buffer and populates the serialized_version
+ * pointer with the serialized version (for use in mark_persisted).
+ */
+IotaStatus iota_settings_serialize(const IotaSettings* settings,
+                                   uint32_t* serialized_version,
+                                   IotaBuffer* buffer);
 
 #ifdef __cplusplus
 }
