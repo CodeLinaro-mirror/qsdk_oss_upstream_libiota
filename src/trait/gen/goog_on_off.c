@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.314935
 // SOURCE: gwv/vendor/goog/traits/on_off.proto
 
 #include "iota/trait/gen/goog_on_off.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the OnOff trait. */
+/** Root struct for the GoogOnOff trait. */
 struct GoogOnOff_ {
   IotaTrait base;
   GoogOnOff_State state;
@@ -82,7 +81,6 @@ bool GoogOnOff_SetConfig_Params_json_encode_callback_(
 
   pair = iota_json_object_pair(
       "state", iota_json_string(GoogOnOff_OnOffState_value_to_str(obj->state)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -152,7 +150,6 @@ bool GoogOnOff_State_json_encode_callback_(
 
   pair = iota_json_object_pair(
       "state", iota_json_string(GoogOnOff_OnOffState_value_to_str(obj->state)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

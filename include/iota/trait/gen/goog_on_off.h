@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.314935
 // SOURCE: gwv/vendor/goog/traits/on_off.proto
 
 #ifndef GOOG_ON_OFF_H_
@@ -38,6 +37,7 @@ typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
+  char _empty[0];  // No fields.
 } GoogOnOff_SetConfig_Results;
 
 /** Callback for the SetConfig command. */

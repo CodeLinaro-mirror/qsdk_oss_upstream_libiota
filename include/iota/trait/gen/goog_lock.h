@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.220940
 // SOURCE: gwv/vendor/goog/traits/lock.proto
 
 #ifndef GOOG_LOCK_H_
@@ -44,6 +43,7 @@ typedef struct { GoogLock_LockedState locked_state; } GoogLock_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
+  char _empty[0];  // No fields.
 } GoogLock_SetConfig_Results;
 
 /** Callback for the SetConfig command. */

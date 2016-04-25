@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.129892
 // SOURCE: gwv/vendor/goog/traits/privet.proto
 
 #ifndef GOOG_PRIVET_H_
@@ -50,6 +49,7 @@ typedef struct {
 
 /** Results struct for the SetConfig command. */
 typedef struct {
+  char _empty[0];  // No fields.
 } GoogPrivet_SetConfig_Results;
 
 /** Callback for the SetConfig command. */

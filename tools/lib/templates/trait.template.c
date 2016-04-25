@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: {{date}}
 // SOURCE: {{trait.proto_filename}}
 
 #include "{{trait_header_file}}"
@@ -32,10 +31,10 @@ bool {{ struct_name }}_json_encode_callback_(
   const {{ struct_name }}* obj = (const {{ struct_name }}*) data;
   IotaJsonObjectPair pair = {};
 
-%% for field in fields
+%%   for field in fields
   pair = iota_json_object_pair(
       {{ quote(field.camel_name) }},
-%% if field.is_object
+%%     if field.is_object
       iota_json_object_callback(
           {{ field.c_type + '_json_encode_callback_' }},
           &obj->{{field.name}})
@@ -61,15 +60,15 @@ bool {{ struct_name }}_json_encode_callback_(
       iota_json_float(obj->{{field.name}})
 %% elif field.c_type == 'double'
       iota_json_double(obj->{{field.name}})
-%% else
+%%     else
       {{ error('Unknown c_type: ' + field.c_type) }}
-%% endif
+%%     endif
   );
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
-%% endfor
+
+%%   endfor
 
 %% endif
 ## end "if not fields"
@@ -91,7 +90,7 @@ bool {{ struct_name}}_jsmn_decode_(
 %% endmacro
 ## END MACROS
 
-/** Root struct for the {{ trait.name }} trait. */
+/** Root struct for the {{ trait_type() }} trait. */
 struct {{ trait_type() }}_ {
   IotaTrait base;
   {{ trait_type('State') }} state;
@@ -131,13 +130,12 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
 ## START OBJECTS
 %% for obj in trait.objects
 /**
- * Iota JSON Encoder callback for the {{ trait.name }} {{ obj.name }} object.
+ * Iota JSON Encoder callback for the {{ trait_type(obj) }} object.
  */
 {{ encode_struct(trait_type(obj), obj.fields) }}
 
 /**
- * Decode a {{ trait.name }} {{ obj.name }} object from a tokenized JSON
- * buffer.
+ * Decode a {{ trait_type(obj) }} object from a tokenized JSON buffer.
  */
 {{ decode_struct(trait_type(obj), obj.fields) }}
 %% endfor

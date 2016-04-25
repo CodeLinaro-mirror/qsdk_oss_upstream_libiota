@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.406719
 // SOURCE: gwv/vendor/goog/traits/brightness.proto
 
 #ifndef GOOG_BRIGHTNESS_H_
@@ -32,6 +31,7 @@ typedef struct { float brightness; } GoogBrightness_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
+  char _empty[0];  // No fields.
 } GoogBrightness_SetConfig_Results;
 
 /** Callback for the SetConfig command. */

@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.129892
 // SOURCE: gwv/vendor/goog/traits/privet.proto
 
 #include "iota/trait/gen/goog_privet.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the Privet trait. */
+/** Root struct for the GoogPrivet trait. */
 struct GoogPrivet_ {
   IotaTrait base;
   GoogPrivet_State state;
@@ -93,13 +92,12 @@ bool GoogPrivet_SetConfig_Params_json_encode_callback_(
   pair = iota_json_object_pair("maxRoleForAnonymousAccess",
                                iota_json_string(GoogPrivet_MaxRole_value_to_str(
                                    obj->max_role_for_anonymous_access)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("isLocalAccessEnabled",
                                iota_json_boolean(obj->is_local_access_enabled));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -171,19 +169,18 @@ bool GoogPrivet_State_json_encode_callback_(
   pair = iota_json_object_pair("maxRoleForAnonymousAccess",
                                iota_json_string(GoogPrivet_MaxRole_value_to_str(
                                    obj->max_role_for_anonymous_access)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("isLocalAccessEnabled",
                                iota_json_boolean(obj->is_local_access_enabled));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair =
       iota_json_object_pair("apiVersion", iota_json_string(obj->api_version));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

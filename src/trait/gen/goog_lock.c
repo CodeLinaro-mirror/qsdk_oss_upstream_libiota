@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.220940
 // SOURCE: gwv/vendor/goog/traits/lock.proto
 
 #include "iota/trait/gen/goog_lock.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the Lock trait. */
+/** Root struct for the GoogLock trait. */
 struct GoogLock_ {
   IotaTrait base;
   GoogLock_State state;
@@ -97,7 +96,6 @@ bool GoogLock_SetConfig_Params_json_encode_callback_(
   pair = iota_json_object_pair(
       "lockedState",
       iota_json_string(GoogLock_LockedState_value_to_str(obj->locked_state)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -167,13 +165,12 @@ bool GoogLock_State_json_encode_callback_(
   pair = iota_json_object_pair(
       "lockedState",
       iota_json_string(GoogLock_LockedState_value_to_str(obj->locked_state)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("isLockingSupported",
                                iota_json_boolean(obj->is_locking_supported));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.494524
 // SOURCE: gwv/vendor/goog/traits/color_xy.proto
 
 #include "iota/trait/gen/goog_color_xy.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the ColorXY trait. */
+/** Root struct for the GoogColorXY trait. */
 struct GoogColorXY_ {
   IotaTrait base;
   GoogColorXY_State state;
@@ -49,7 +48,7 @@ GoogColorXY_Errors GoogColorXY_Errors_str_to_value(const char* str) {
 }
 
 /**
- * Iota JSON Encoder callback for the ColorXY ColorCoordinate object.
+ * Iota JSON Encoder callback for the GoogColorXY_ColorCoordinate object.
  */
 bool GoogColorXY_ColorCoordinate_json_encode_callback_(
     IotaJsonObjectCallbackContext* context,
@@ -60,12 +59,11 @@ bool GoogColorXY_ColorCoordinate_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("colorY", iota_json_float(obj->colorY));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
-  pair = iota_json_object_pair("colorX", iota_json_float(obj->colorX));
 
+  pair = iota_json_object_pair("colorX", iota_json_float(obj->colorX));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -74,8 +72,7 @@ bool GoogColorXY_ColorCoordinate_json_encode_callback_(
 }
 
 /**
- * Decode a ColorXY ColorCoordinate object from a tokenized JSON
- * buffer.
+ * Decode a GoogColorXY_ColorCoordinate object from a tokenized JSON buffer.
  */
 bool GoogColorXY_ColorCoordinate_jsmn_decode_(
     const IotaConstBuffer json,
@@ -100,7 +97,6 @@ bool GoogColorXY_SetConfig_Params_json_encode_callback_(
       "colorSetting", iota_json_object_callback(
                           GoogColorXY_ColorCoordinate_json_encode_callback_,
                           &obj->color_setting));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -173,31 +169,30 @@ bool GoogColorXY_State_json_encode_callback_(
       "colorCapGreen", iota_json_object_callback(
                            GoogColorXY_ColorCoordinate_json_encode_callback_,
                            &obj->color_cap_green));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair(
       "colorSetting", iota_json_object_callback(
                           GoogColorXY_ColorCoordinate_json_encode_callback_,
                           &obj->color_setting));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair(
       "colorCapBlue", iota_json_object_callback(
                           GoogColorXY_ColorCoordinate_json_encode_callback_,
                           &obj->color_cap_blue));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair(
       "colorCapRed", iota_json_object_callback(
                          GoogColorXY_ColorCoordinate_json_encode_callback_,
                          &obj->color_cap_red));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

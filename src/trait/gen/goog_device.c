@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.039615
 // SOURCE: gwv/vendor/goog/traits/device.proto
 
 #include "iota/trait/gen/goog_device.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the Device trait. */
+/** Root struct for the GoogDevice trait. */
 struct GoogDevice_ {
   IotaTrait base;
   GoogDevice_State state;
@@ -53,18 +52,17 @@ bool GoogDevice_SetConfig_Params_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("location", iota_json_string(obj->location));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("name", iota_json_string(obj->name));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair =
       iota_json_object_pair("description", iota_json_string(obj->description));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -134,36 +132,35 @@ bool GoogDevice_State_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("name", iota_json_string(obj->name));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("serialNumber",
                                iota_json_string(obj->serial_number));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair =
       iota_json_object_pair("hardwareId", iota_json_string(obj->hardware_id));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("location", iota_json_string(obj->location));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("firmwareVersion",
                                iota_json_string(obj->firmware_version));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair =
       iota_json_object_pair("description", iota_json_string(obj->description));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:39.406518
 // SOURCE: gwv/vendor/goog/traits/base.proto
 
 #include "iota/trait/gen/goog_base.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the Base trait. */
+/** Root struct for the GoogBase trait. */
 struct GoogBase_ {
   IotaTrait base;
   GoogBase_State state;
@@ -82,7 +81,7 @@ GoogBase_MaxRole GoogBase_MaxRole_str_to_value(const char* str) {
 }
 
 /**
- * Iota JSON Encoder callback for the Base Network object.
+ * Iota JSON Encoder callback for the GoogBase_Network object.
  */
 bool GoogBase_Network_json_encode_callback_(
     IotaJsonObjectCallbackContext* context,
@@ -92,7 +91,6 @@ bool GoogBase_Network_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("name", iota_json_string(obj->name));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -101,8 +99,7 @@ bool GoogBase_Network_json_encode_callback_(
 }
 
 /**
- * Decode a Base Network object from a tokenized JSON
- * buffer.
+ * Decode a GoogBase_Network object from a tokenized JSON buffer.
  */
 bool GoogBase_Network_jsmn_decode_(const IotaConstBuffer json,
                                    const jsmntok_t* tokens,
@@ -123,18 +120,17 @@ bool GoogBase_UpdateDeviceInfo_Params_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("location", iota_json_string(obj->location));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("name", iota_json_string(obj->name));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair =
       iota_json_object_pair("description", iota_json_string(obj->description));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -264,20 +260,19 @@ bool GoogBase_UpdateBaseConfiguration_Params_json_encode_callback_(
 
   pair = iota_json_object_pair("localPairingEnabled",
                                iota_json_boolean(obj->local_pairing_enabled));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("localAnonymousAccessMaxRole",
                                iota_json_string(GoogBase_MaxRole_value_to_str(
                                    obj->local_anonymous_access_max_role)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("localDiscoveryEnabled",
                                iota_json_boolean(obj->local_discovery_enabled));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -409,39 +404,38 @@ bool GoogBase_State_json_encode_callback_(
 
   pair = iota_json_object_pair("localPairingEnabled",
                                iota_json_boolean(obj->local_pairing_enabled));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair(
       "network", iota_json_object_callback(
                      GoogBase_Network_json_encode_callback_, &obj->network));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("localDiscoveryEnabled",
                                iota_json_boolean(obj->local_discovery_enabled));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("connectionStatus",
                                iota_json_string(obj->connection_status));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("localAnonymousAccessMaxRole",
                                iota_json_string(GoogBase_MaxRole_value_to_str(
                                    obj->local_anonymous_access_max_role)));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
+
   pair = iota_json_object_pair("firmwareVersion",
                                iota_json_string(obj->firmware_version));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

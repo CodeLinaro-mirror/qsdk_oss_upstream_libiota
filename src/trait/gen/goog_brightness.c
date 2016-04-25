@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 17:23:40.406719
 // SOURCE: gwv/vendor/goog/traits/brightness.proto
 
 #include "iota/trait/gen/goog_brightness.h"
@@ -18,7 +17,7 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the Brightness trait. */
+/** Root struct for the GoogBrightness trait. */
 struct GoogBrightness_ {
   IotaTrait base;
   GoogBrightness_State state;
@@ -53,7 +52,6 @@ bool GoogBrightness_SetConfig_Params_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("brightness", iota_json_float(obj->brightness));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -123,7 +121,6 @@ bool GoogBrightness_State_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("brightness", iota_json_float(obj->brightness));
-
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }

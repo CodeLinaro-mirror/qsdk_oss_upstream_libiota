@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: {{date}}
 // SOURCE: {{trait.proto_filename}}
 
 #ifndef {{trait.macro_name}}_H_
@@ -33,13 +32,17 @@
 %% endfor
 
 typedef struct {
-%% for field in fields
-%%   if field.c_type == 'char'
+%% if not fields
+   char _empty[0];  // No fields.
+%% else
+%%   for field in fields
+%%     if field.c_type == 'char'
   char {{ field.name }}[{{ name + '_SIZEOF_' + field.macro_name }}];
-%%   else
+%%     else
   {{ field.c_type }} {{ field.name }};
-%%   endif
-%% endfor
+%%     endif
+%%   endfor
+%% endif
 } {{ name }};
 %% endmacro
 ## END MACROS
