@@ -36,9 +36,9 @@ static const char kComponents[] = "components";
 static const char kState[] = "state";
 static const char kTraits[] = "traits";
 
-static const char kAccessTokenName = "access_token";
-static const char kRefreshTokenName = "refresh_token";
-static const char kExpiresDeltaName = "expires_in";
+static const char kAccessTokenName[] = "access_token";
+static const char kRefreshTokenName[] = "refresh_token";
+static const char kExpiresDeltaName[] = "expires_in";
 
 static bool has_oauth2_settings_(const IotaSettings* settings) {
   if (settings->oauth2_api_key == NULL) {
