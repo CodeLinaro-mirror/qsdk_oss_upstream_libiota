@@ -90,9 +90,11 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
   IotaJsonCommand_ iota_command;
 
   IotaField command_table[] = {
-      iota_create_byte_array_field("component", &iota_command.component_),
-      iota_create_byte_array_field("name", &iota_command.trait_command_),
-      iota_create_index_field("parameters", &iota_command.parameters_index),
+      iota_field_byte_array("component", &iota_command.component_,
+                            kIotaFieldOptional),
+      iota_field_byte_array("name", &iota_command.trait_command_,
+                            kIotaFieldOptional),
+      iota_field_index("parameters", &iota_command.parameters_index),
   };
   const size_t command_table_size =
       sizeof(command_table) / sizeof(command_table[0]);
@@ -115,8 +117,8 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
 
   OnOff_SetConfig config;
   IotaField config_params_table[] = {
-      iota_create_enum_field("state", &config.state, true, kOnOffStateTable,
-                             kOnOffStateTableSize),
+      iota_field_enum("state", &config.state, kIotaFieldRequired,
+                      kOnOffStateTable, kOnOffStateTableSize),
   };
   const size_t config_params_table_size =
       sizeof(config_params_table) / sizeof(config_params_table[0]);
@@ -131,9 +133,11 @@ TEST(IotaJsonCommandTest, ParseCommandBrightness) {
   IotaJsonCommand_ iota_command;
 
   IotaField command_table[] = {
-      iota_create_byte_array_field("component", &iota_command.component_),
-      iota_create_byte_array_field("name", &iota_command.trait_command_),
-      iota_create_index_field("parameters", &iota_command.parameters_index),
+      iota_field_byte_array("component", &iota_command.component_,
+                            kIotaFieldOptional),
+      iota_field_byte_array("name", &iota_command.trait_command_,
+                            kIotaFieldOptional),
+      iota_field_index("parameters", &iota_command.parameters_index),
   };
   const size_t command_table_size =
       sizeof(command_table) / sizeof(command_table[0]);
@@ -157,8 +161,8 @@ TEST(IotaJsonCommandTest, ParseCommandBrightness) {
 
   Brightness_SetConfig brightness_config;
   IotaField brightness_params_table[] = {
-      iota_create_float_field("brightness", &brightness_config.brightness, true,
-                              0, 1),
+      iota_field_float("brightness", &brightness_config.brightness,
+                       kIotaFieldRequired, 0, 1),
   };
   const size_t brightness_params_table_size =
       sizeof(brightness_params_table) / sizeof(brightness_params_table[0]);

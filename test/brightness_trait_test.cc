@@ -16,7 +16,8 @@ IotaStatus getBrightnessConfig(const char* params,
   iota_tokenize_json(&cmd_ctx, &json_buf);
 
   IotaField brightness_params_table[] = {
-      iota_create_float_field("brightness", &config->brightness, true, 0, 1),
+      iota_field_float("brightness", &config->brightness, kIotaFieldRequired, 0,
+                       1),
   };
   const size_t brightness_params_table_size =
       sizeof(brightness_params_table) / sizeof(brightness_params_table[0]);

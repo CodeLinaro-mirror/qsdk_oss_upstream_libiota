@@ -25,19 +25,18 @@ typedef struct {
 
 // TODO(jmccullough): Remove INTEGER/FLOAT/etc.
 typedef enum {
-  UNKNOWN = 0,
   kIotaFieldTypeUnknown = 0,
-  INTEGER,
-  kIotaFieldTypeInteger = 1,
-  FLOAT,
-  kIotaFieldTypeFloat = 2,
-  BYTE_ARRAY,
-  kIotaFieldTypeByteArray = 3,
-  INDEX,
-  kIotaFieldTypeIndex = 4,
-  ENUM,
-  kIotaFieldTypeEnum = 5,
+  kIotaFieldTypeInteger,
+  kIotaFieldTypeFloat,
+  kIotaFieldTypeByteArray,
+  kIotaFieldTypeIndex,
+  kIotaFieldTypeEnum,
 } IotaFieldType;
+
+typedef enum {
+  kIotaFieldOptional = 0,
+  kIotaFieldRequired = 1,
+} IotaFieldRequiredType;
 
 typedef union {
   void* unknown_value;
@@ -80,6 +79,33 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
 static inline size_t iota_field_count(size_t size) {
   return size / sizeof(IotaField);
 }
+
+IotaField iota_field_byte_array(const char* tag,
+                                IotaConstBuffer* buffer,
+                                IotaFieldRequiredType is_required);
+
+IotaField iota_field_float(const char* tag,
+                           float* output_ptr,
+                           IotaFieldRequiredType is_required,
+                           float min,
+                           float max);
+
+IotaField iota_field_integer(const char* tag,
+                             int* output_ptr,
+                             IotaFieldRequiredType is_required,
+                             int min,
+                             int max);
+
+IotaField iota_field_enum(const char* tag,
+                          int* output_ptr,
+                          IotaFieldRequiredType is_required,
+                          const EnumConversion* conversion_table,
+                          size_t conversion_table_size);
+
+/**
+ * Saves the index for the given tag to the output_ptr.
+ */
+IotaField iota_field_index(const char* tag, int* output_ptr);
 
 #ifdef __cplusplus
 }

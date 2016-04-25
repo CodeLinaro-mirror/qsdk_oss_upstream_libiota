@@ -22,8 +22,9 @@ IotaStatus get_on_off_config(const char* params, OnOff_SetConfig* config) {
   }
 
   IotaField config_params_table[] = {
-      iota_create_enum_field(kOnOffTraitConfigState, &config->state, true,
-                             kOnOffStateTable, kOnOffStateTableSize),
+      iota_field_enum(kOnOffTraitConfigState, &config->state,
+                      kIotaFieldRequired, kOnOffStateTable,
+                      kOnOffStateTableSize),
   };
 
   const size_t config_table_size =

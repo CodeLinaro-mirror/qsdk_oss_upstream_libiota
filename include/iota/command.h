@@ -35,26 +35,6 @@ IotaStatus iota_parse_trait_command_name_(const IotaConstBuffer* trait_command,
  */
 IotaStatus iota_set_trait_and_command(IotaJsonCommand_* iota_command);
 
-IotaField iota_create_byte_array_field(const char* tag,
-                                       IotaConstBuffer* buffer);
-
-IotaField iota_create_float_field(const char* tag,
-                                  float* output_ptr,
-                                  bool is_required,
-                                  float min,
-                                  float max);
-
-IotaField iota_create_enum_field(const char* tag,
-                                 int* output_ptr,
-                                 bool is_required,
-                                 const EnumConversion* conversion_table,
-                                 size_t conversion_table_size);
-
-/**
- * Saves the index for the given tag to the output_ptr.
- */
-IotaField iota_create_index_field(const char* tag, int* output_ptr);
-
 #ifdef __cplusplus
 }
 #endif

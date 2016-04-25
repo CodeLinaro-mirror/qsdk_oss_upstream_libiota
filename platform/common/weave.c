@@ -36,6 +36,10 @@ static const char kComponents[] = "components";
 static const char kState[] = "state";
 static const char kTraits[] = "traits";
 
+static const char kAccessTokenName = "access_token";
+static const char kRefreshTokenName = "refresh_token";
+static const char kExpiresDeltaName = "expires_in";
+
 static bool has_oauth2_settings_(const IotaSettings* settings) {
   if (settings->oauth2_api_key == NULL) {
     IOTA_LOG_ERROR("Missing oauth2 api key\n");
@@ -241,10 +245,8 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      {.tag = "robotAccountAuthorizationCode",
-       .type = kIotaFieldTypeByteArray,
-       .is_required = true,
-       .field_pointer.buffer_value = auth_code},
+      iota_field_byte_array("robotAccountAuthorizationCode", auth_code,
+                            kIotaFieldRequired),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -295,20 +297,11 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      {.tag = "access_token",
-       .type = kIotaFieldTypeByteArray,
-       .is_required = true,
-       .field_pointer.buffer_value = access_token},
-      {.tag = "refresh_token",
-       .type = kIotaFieldTypeByteArray,
-       .is_required = true,
-       .field_pointer.buffer_value = refresh_token},
-      {.tag = "expires_in",
-       .type = kIotaFieldTypeInteger,
-       .minimum.integer_value = 0,
-       .maximum.integer_value = INT_MAX,
-       .is_required = true,
-       .field_pointer.integer_value = expires_in},
+      iota_field_byte_array(kAccessTokenName access_token, kIotaFieldRequired),
+      iota_field_byte_array(kRefreshTokenName refresh_token,
+                            kIotaFieldRequired),
+      iota_field_integer(kExpiresDeltaName expires_in, kIotaFieldRequired, 0,
+                         INT_MAX),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -353,16 +346,9 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      {.tag = "access_token",
-       .type = kIotaFieldTypeByteArray,
-       .is_required = true,
-       .field_pointer.buffer_value = access_token},
-      {.tag = "expires_in",
-       .type = kIotaFieldTypeInteger,
-       .minimum.integer_value = 0,
-       .maximum.integer_value = INT_MAX,
-       .is_required = true,
-       .field_pointer.integer_value = expires_in},
+      iota_field_byte_array(kAccessTokenName access_token, kIotaFieldRequired),
+      iota_field_integer(kExpiresDeltaName expires_in, kIotaFieldRequired, 0,
+                         INT_MAX),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,

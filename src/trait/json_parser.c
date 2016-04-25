@@ -76,7 +76,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
     for (int j = 0; j < table_size; ++j) {
       if (token->parent == key_index_table[j]) {
         switch (field_table[j].type) {
-          case INTEGER: {
+          case kIotaFieldTypeInteger: {
             if (!iota_status_is_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
                                         field_table[j].tag))) {
@@ -92,7 +92,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
-          case FLOAT: {
+          case kIotaFieldTypeFloat: {
             if (!iota_status_is_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
                                         field_table[j].tag))) {
@@ -110,11 +110,11 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.float_value) = value;
             break;
           }
-          case BYTE_ARRAY:
+          case kIotaFieldTypeByteArray:
             *(field_table[j].field_pointer.buffer_value) =
                 iota_const_buffer_slice(cmd_ctx->json, token->start, token_len);
             break;
-          case ENUM: {
+          case kIotaFieldTypeEnum: {
             if (!iota_status_is_success(status =
                                             check_type(JSMN_STRING, token->type,
                                                        field_table[j].tag))) {
@@ -134,7 +134,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
-          case INDEX:
+          case kIotaFieldTypeIndex:
             // HACK, HACK, HACK
             *(field_table[j].field_pointer.integer_value) = token->parent + 1;
             break;
@@ -174,4 +174,58 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
   }
 
   return kIotaStatusSuccess;
+}
+
+IotaField iota_field_byte_array(const char* tag,
+                                IotaConstBuffer* buffer,
+                                IotaFieldRequiredType is_required) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeByteArray,
+                     .field_pointer.buffer_value = buffer,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_float(const char* tag,
+                           float* output_ptr,
+                           IotaFieldRequiredType is_required,
+                           float min,
+                           float max) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeFloat,
+                     .field_pointer.float_value = output_ptr,
+                     .minimum.float_value = min,
+                     .maximum.float_value = max,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_integer(const char* tag,
+                             int* output_ptr,
+                             IotaFieldRequiredType is_required,
+                             int min,
+                             int max) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeInteger,
+                     .field_pointer.integer_value = output_ptr,
+                     .minimum.integer_value = min,
+                     .maximum.integer_value = max,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_index(const char* tag, int* output_ptr) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeIndex,
+                     .field_pointer.integer_value = output_ptr};
+}
+
+IotaField iota_field_enum(const char* tag,
+                          int* output_ptr,
+                          IotaFieldRequiredType is_required,
+                          const EnumConversion* conversion_table,
+                          size_t conversion_table_size) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeEnum,
+                     .field_pointer.integer_value = output_ptr,
+                     .is_required = (is_required == kIotaFieldRequired),
+                     .conversion_table = conversion_table,
+                     .conversion_table_size = conversion_table_size};
 }
