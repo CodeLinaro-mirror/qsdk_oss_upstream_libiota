@@ -10,6 +10,9 @@
 // Maximum 24 digit json numbers are supported.
 static const int kMaxJsonNumberSize = 24;
 
+// Format specifier for escaping json code points.
+static const char kU16EscapeFormat[] = "\\u%04X";
+
 #include "src/log.h"
 
 struct IotaJsonArrayCallbackContext_ {
@@ -180,10 +183,70 @@ static bool double_to_buf_(double value, IotaBuffer* buffer) {
                             strlen(json_value));
 }
 
+bool escape_json_string(const char* str, size_t len, IotaBuffer* buffer) {
+  for (unsigned index = 0; index < len; ++index) {
+    unsigned current_char = (unsigned char)str[index];
+    bool is_special_char = true;
+    char* replaced_encoded_char;
+
+    // Check for special json characters.
+    switch (current_char) {
+      case '"':
+        replaced_encoded_char = "\\\"";
+        break;
+      case '\\':
+        replaced_encoded_char = "\\\\";
+        break;
+      case '\b':
+        replaced_encoded_char = "\\b";
+        break;
+      case '\f':
+        replaced_encoded_char = "\\f";
+        break;
+      case '\n':
+        replaced_encoded_char = "\\n";
+        break;
+      case '\r':
+        replaced_encoded_char = "\\r";
+        break;
+      case '\t':
+        replaced_encoded_char = "\\t";
+        break;
+      default:
+        is_special_char = false;
+        break;
+    }
+
+    if (is_special_char) {
+      if (!iota_buffer_append(buffer, (uint8_t*)replaced_encoded_char,
+                              strlen(replaced_encoded_char))) {
+        return false;
+      }
+      continue;
+    }
+
+    // Check for non printable characters.
+    if (current_char <= 0x1F || current_char >= 0x80) {
+      char encoded_char[7];  // Space for \uxxxx'\0'.
+      IOTA_ASSERT(snprintf(encoded_char, sizeof(encoded_char), kU16EscapeFormat,
+                           current_char) >= 0,
+                  "snprintf failed");
+      if (!iota_buffer_append(buffer, (const uint8_t*)encoded_char,
+                              strlen(encoded_char))) {
+        return false;
+      }
+    } else {
+      if (!iota_buffer_append_byte(buffer, (uint8_t)current_char)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 static bool string_to_buf_(const char* str, size_t len, IotaBuffer* buffer) {
-  // TODO(jmccullough): STOPSHIP escape string.
   return iota_buffer_append_byte(buffer, '"') &&
-         iota_buffer_append(buffer, (const uint8_t*)str, len) &&
+         escape_json_string(str, len, buffer) &&
          iota_buffer_append_byte(buffer, '"');
 }
 
