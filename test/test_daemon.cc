@@ -16,7 +16,8 @@ TestDaemon::TestDaemon() {
 
   IotaTrait* traits[] = {(IotaTrait*)onoff_};
 
-  daemon_ = iota_daemon_create(traits, iota_traits_count(sizeof(traits)));
+  daemon_ =
+      iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "test");
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();

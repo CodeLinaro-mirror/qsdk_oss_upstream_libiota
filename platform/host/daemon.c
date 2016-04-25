@@ -38,6 +38,7 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
       "com";
   daemon->settings.oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
 
+#if 0
   const char* home = getenv("HOME");
 
   if (strlen(home) == 0 || strlen(name) == 0) {
@@ -56,6 +57,7 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
     fprintf(stderr, "Try mkdir -p %s -m 0700\n", storage_root);
     exit(-1);
   }
+#endif
 
   daemon->time = posix_iota_time_provider_create();
 
