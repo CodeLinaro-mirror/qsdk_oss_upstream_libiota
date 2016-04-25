@@ -7,6 +7,9 @@
 
 #include "iota/trait/gen/goog_on_off.h"
 
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -33,7 +36,7 @@ const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value) {
 }
 
 /** Convert a GoogOnOff_Errors enum string to a value. */
-GoogOnOff_Errors GoogOnOff_Errors_str_to_value(const char* str) {
+GoogOnOff_Errors GoogOnOff_Errors_str_to_value(const IotaConstBuffer* buffer) {
   return (GoogOnOff_Errors)0;
 }
 
@@ -50,11 +53,12 @@ const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value) {
 }
 
 /** Convert a GoogOnOff_OnOffState enum string to a value. */
-GoogOnOff_OnOffState GoogOnOff_OnOffState_str_to_value(const char* str) {
-  if (strcmp("on", str) == 0) {
+GoogOnOff_OnOffState GoogOnOff_OnOffState_str_to_value(
+    const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "on") == 0) {
     return GoogOnOff_ON_OFF_STATE_ON;
   }
-  if (strcmp("off", str) == 0) {
+  if (iota_const_buffer_strcmp(buffer, "off") == 0) {
     return GoogOnOff_ON_OFF_STATE_OFF;
   }
   return (GoogOnOff_OnOffState)0;
@@ -82,13 +86,18 @@ bool GoogOnOff_SetConfig_Params_json_encode_callback_(
  * Decode a GoogOnOff_SetConfig_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogOnOff_SetConfig_Params_jsmn_decode_(const IotaConstBuffer json,
-                                             const jsmntok_t* tokens,
-                                             size_t first_token,
-                                             size_t last_token,
-                                             GoogOnOff_SetConfig_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogOnOff_SetConfig_Params* obj) {
+  IotaField config_params_table[] = {
+      iota_field_enum("state", (int*)(&obj->state), true,
+                      (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogOnOff_SetConfig_Results. */
@@ -104,14 +113,12 @@ bool GoogOnOff_SetConfig_Results_json_encode_callback_(
  * Decode a GoogOnOff_SetConfig_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogOnOff_SetConfig_Results_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogOnOff_SetConfig_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogOnOff_SetConfig_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogOnOff specific dispatch method. */
@@ -150,13 +157,17 @@ bool GoogOnOff_State_json_encode_callback_(
 /**
  * Decode a GoogOnOff_State object from a tokenized JSON buffer.
  */
-bool GoogOnOff_State_jsmn_decode_(const IotaConstBuffer json,
-                                  const jsmntok_t* tokens,
-                                  size_t first_token,
-                                  size_t last_token,
-                                  GoogOnOff_State* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogOnOff_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                        size_t parent_token,
+                                        GoogOnOff_State* obj) {
+  IotaField config_params_table[] = {
+      iota_field_enum("state", (int*)(&obj->state), true,
+                      (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

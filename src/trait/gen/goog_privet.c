@@ -7,6 +7,9 @@
 
 #include "iota/trait/gen/goog_privet.h"
 
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -33,7 +36,8 @@ const char* GoogPrivet_Errors_value_to_str(GoogPrivet_Errors value) {
 }
 
 /** Convert a GoogPrivet_Errors enum string to a value. */
-GoogPrivet_Errors GoogPrivet_Errors_str_to_value(const char* str) {
+GoogPrivet_Errors GoogPrivet_Errors_str_to_value(
+    const IotaConstBuffer* buffer) {
   return (GoogPrivet_Errors)0;
 }
 
@@ -54,17 +58,18 @@ const char* GoogPrivet_MaxRole_value_to_str(GoogPrivet_MaxRole value) {
 }
 
 /** Convert a GoogPrivet_MaxRole enum string to a value. */
-GoogPrivet_MaxRole GoogPrivet_MaxRole_str_to_value(const char* str) {
-  if (strcmp("none", str) == 0) {
+GoogPrivet_MaxRole GoogPrivet_MaxRole_str_to_value(
+    const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "none") == 0) {
     return GoogPrivet_MAX_ROLE_NONE;
   }
-  if (strcmp("viewer", str) == 0) {
+  if (iota_const_buffer_strcmp(buffer, "viewer") == 0) {
     return GoogPrivet_MAX_ROLE_VIEWER;
   }
-  if (strcmp("user", str) == 0) {
+  if (iota_const_buffer_strcmp(buffer, "user") == 0) {
     return GoogPrivet_MAX_ROLE_USER;
   }
-  if (strcmp("manager", str) == 0) {
+  if (iota_const_buffer_strcmp(buffer, "manager") == 0) {
     return GoogPrivet_MAX_ROLE_MANAGER;
   }
   return (GoogPrivet_MaxRole)0;
@@ -99,14 +104,19 @@ bool GoogPrivet_SetConfig_Params_json_encode_callback_(
  * Decode a GoogPrivet_SetConfig_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogPrivet_SetConfig_Params_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogPrivet_SetConfig_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogPrivet_SetConfig_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  IotaField config_params_table[] = {
+      iota_field_enum("max_role_for_anonymous_access",
+                      (int*)(&obj->max_role_for_anonymous_access), true,
+                      (EnumParserCallback)GoogPrivet_MaxRole_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogPrivet_SetConfig_Results. */
@@ -122,14 +132,12 @@ bool GoogPrivet_SetConfig_Results_json_encode_callback_(
  * Decode a GoogPrivet_SetConfig_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogPrivet_SetConfig_Results_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogPrivet_SetConfig_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogPrivet_SetConfig_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogPrivet specific dispatch method. */
@@ -181,13 +189,18 @@ bool GoogPrivet_State_json_encode_callback_(
 /**
  * Decode a GoogPrivet_State object from a tokenized JSON buffer.
  */
-bool GoogPrivet_State_jsmn_decode_(const IotaConstBuffer json,
-                                   const jsmntok_t* tokens,
-                                   size_t first_token,
-                                   size_t last_token,
-                                   GoogPrivet_State* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogPrivet_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                         size_t parent_token,
+                                         GoogPrivet_State* obj) {
+  IotaField config_params_table[] = {
+      iota_field_enum("max_role_for_anonymous_access",
+                      (int*)(&obj->max_role_for_anonymous_access), true,
+                      (EnumParserCallback)GoogPrivet_MaxRole_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

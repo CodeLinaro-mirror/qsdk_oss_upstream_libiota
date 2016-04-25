@@ -4,23 +4,57 @@
 
 #include "iota/trait/gen/goog_on_off.h"
 
+#include "iota/json_parser.h"
+
+#include "goog_on_off_test_helper.h"
 #include "gtest/gtest.h"
 
-TEST(OnOffTraitTest, DispatchTest) {
-#if 0
-  // Given a device, implement the OnOff trait, and ensure our
-  // callback is called.
+IotaStatus get_on_off_config(const char* json_str,
+                             GoogOnOff_SetConfig_Params* params) {
+  IotaConstBuffer json_buf =
+      iota_const_buffer((const uint8_t*)json_str, strlen(json_str));
 
-  IotaOnOffTrait* onOffTrait = iota_onoff_trait_create("switch");
+  IotaJsonContext json_ctx;
+  IotaStatus status = iota_tokenize_json(&json_ctx, &json_buf);
 
-  IotaTrait* traits = {
-    { /* on off trait */}
-  };
+  if (!iota_status_is_success(status)) {
+    return status;
+  }
 
-  IotaDevice* device = iota_device_create(&traits, iota_traits_count(traits));
+  int parent_token = 0;
 
-  free(onOffTrait);
+  return GoogOnOff_SetConfig_Params_jsmn_decode_(
+      &json_ctx, parent_token, params);
+}
 
-  iota_device_destroy(device);
-#endif
+TEST(GoogOnOffTest, ParseState_ON) {
+  GoogOnOff_SetConfig_Params config;
+  ASSERT_EQ(kIotaStatusSuccess,
+            get_on_off_config(R"'({ "state": "on" })'", &config));
+  ASSERT_EQ(GoogOnOff_ON_OFF_STATE_ON, config.state);
+}
+
+TEST(GoogOnOffTest, ParseState_OFF) {
+  GoogOnOff_SetConfig_Params config;
+  ASSERT_EQ(kIotaStatusSuccess,
+            get_on_off_config(R"'({ "state": "off" })'", &config));
+  ASSERT_EQ(GoogOnOff_ON_OFF_STATE_OFF, config.state);
+}
+
+TEST(GoogOnOffTest, ParseState_Empty) {
+  GoogOnOff_SetConfig_Params config;
+  ASSERT_EQ(kIotaStatusMissingRequiredKey,
+            get_on_off_config(R"'({ })'", &config));
+}
+
+TEST(GoogOnOffTest, ParseState_Garbage) {
+  GoogOnOff_SetConfig_Params config;
+  ASSERT_EQ(kIotaStatusJsonUnexpectedValue,
+            get_on_off_config(R"'({ "state": "foobar" })'", &config));
+}
+
+TEST(GoogOnOffTest, ParseState_WrongType) {
+  GoogOnOff_SetConfig_Params config;
+  ASSERT_EQ(kIotaStatusJsonUnexpectedType,
+            get_on_off_config(R"'({ "state": 1 })'", &config));
 }

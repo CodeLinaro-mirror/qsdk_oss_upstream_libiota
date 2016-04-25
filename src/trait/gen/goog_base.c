@@ -7,6 +7,9 @@
 
 #include "iota/trait/gen/goog_base.h"
 
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,8 +38,8 @@ const char* GoogBase_Errors_value_to_str(GoogBase_Errors value) {
 }
 
 /** Convert a GoogBase_Errors enum string to a value. */
-GoogBase_Errors GoogBase_Errors_str_to_value(const char* str) {
-  if (strcmp("notEnoughBattery", str) == 0) {
+GoogBase_Errors GoogBase_Errors_str_to_value(const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "notEnoughBattery") == 0) {
     return GoogBase_ERROR_NOT_ENOUGH_BATTERY;
   }
   return (GoogBase_Errors)0;
@@ -57,14 +60,14 @@ const char* GoogBase_MaxRole_value_to_str(GoogBase_MaxRole value) {
 }
 
 /** Convert a GoogBase_MaxRole enum string to a value. */
-GoogBase_MaxRole GoogBase_MaxRole_str_to_value(const char* str) {
-  if (strcmp("none", str) == 0) {
+GoogBase_MaxRole GoogBase_MaxRole_str_to_value(const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "none") == 0) {
     return GoogBase_MAX_ROLE_NONE;
   }
-  if (strcmp("viewer", str) == 0) {
+  if (iota_const_buffer_strcmp(buffer, "viewer") == 0) {
     return GoogBase_MAX_ROLE_VIEWER;
   }
-  if (strcmp("user", str) == 0) {
+  if (iota_const_buffer_strcmp(buffer, "user") == 0) {
     return GoogBase_MAX_ROLE_USER;
   }
   return (GoogBase_MaxRole)0;
@@ -91,13 +94,14 @@ bool GoogBase_Network_json_encode_callback_(
 /**
  * Decode a GoogBase_Network object from a tokenized JSON buffer.
  */
-bool GoogBase_Network_jsmn_decode_(const IotaConstBuffer json,
-                                   const jsmntok_t* tokens,
-                                   size_t first_token,
-                                   size_t last_token,
-                                   GoogBase_Network* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogBase_Network_jsmn_decode_(const IotaJsonContext* json_context,
+                                         size_t parent_token,
+                                         GoogBase_Network* obj) {
+  IotaField config_params_table[] = {};
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogBase_UpdateDeviceInfo_Params. */
@@ -132,14 +136,15 @@ bool GoogBase_UpdateDeviceInfo_Params_json_encode_callback_(
  * Decode a GoogBase_UpdateDeviceInfo_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_UpdateDeviceInfo_Params_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogBase_UpdateDeviceInfo_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogBase_UpdateDeviceInfo_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  IotaField config_params_table[] = {};
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogBase_UpdateDeviceInfo_Results. */
@@ -155,14 +160,12 @@ bool GoogBase_UpdateDeviceInfo_Results_json_encode_callback_(
  * Decode a GoogBase_UpdateDeviceInfo_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_UpdateDeviceInfo_Results_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogBase_UpdateDeviceInfo_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogBase_UpdateDeviceInfo_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogBase specific dispatch method. */
@@ -193,13 +196,12 @@ bool GoogBase_Identify_Params_json_encode_callback_(
  * Decode a GoogBase_Identify_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_Identify_Params_jsmn_decode_(const IotaConstBuffer json,
-                                           const jsmntok_t* tokens,
-                                           size_t first_token,
-                                           size_t last_token,
-                                           GoogBase_Identify_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogBase_Identify_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogBase_Identify_Params* obj) {
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** Iota JSON Encoder callback for GoogBase_Identify_Results. */
@@ -215,13 +217,12 @@ bool GoogBase_Identify_Results_json_encode_callback_(
  * Decode a GoogBase_Identify_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_Identify_Results_jsmn_decode_(const IotaConstBuffer json,
-                                            const jsmntok_t* tokens,
-                                            size_t first_token,
-                                            size_t last_token,
-                                            GoogBase_Identify_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogBase_Identify_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogBase_Identify_Results* obj) {
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogBase specific dispatch method. */
@@ -274,14 +275,19 @@ bool GoogBase_UpdateBaseConfiguration_Params_json_encode_callback_(
  * Decode a GoogBase_UpdateBaseConfiguration_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_UpdateBaseConfiguration_Params_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogBase_UpdateBaseConfiguration_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogBase_UpdateBaseConfiguration_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  IotaField config_params_table[] = {
+      iota_field_enum("local_anonymous_access_max_role",
+                      (int*)(&obj->local_anonymous_access_max_role), true,
+                      (EnumParserCallback)GoogBase_MaxRole_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogBase_UpdateBaseConfiguration_Results. */
@@ -298,14 +304,12 @@ bool GoogBase_UpdateBaseConfiguration_Results_json_encode_callback_(
  * JSON
  * buffer.
  */
-bool GoogBase_UpdateBaseConfiguration_Results_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogBase_UpdateBaseConfiguration_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogBase_UpdateBaseConfiguration_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogBase specific dispatch method. */
@@ -337,13 +341,12 @@ bool GoogBase_Reboot_Params_json_encode_callback_(
  * Decode a GoogBase_Reboot_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_Reboot_Params_jsmn_decode_(const IotaConstBuffer json,
-                                         const jsmntok_t* tokens,
-                                         size_t first_token,
-                                         size_t last_token,
-                                         GoogBase_Reboot_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogBase_Reboot_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogBase_Reboot_Params* obj) {
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** Iota JSON Encoder callback for GoogBase_Reboot_Results. */
@@ -359,13 +362,12 @@ bool GoogBase_Reboot_Results_json_encode_callback_(
  * Decode a GoogBase_Reboot_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogBase_Reboot_Results_jsmn_decode_(const IotaConstBuffer json,
-                                          const jsmntok_t* tokens,
-                                          size_t first_token,
-                                          size_t last_token,
-                                          GoogBase_Reboot_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogBase_Reboot_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogBase_Reboot_Results* obj) {
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogBase specific dispatch method. */
@@ -436,13 +438,18 @@ bool GoogBase_State_json_encode_callback_(
 /**
  * Decode a GoogBase_State object from a tokenized JSON buffer.
  */
-bool GoogBase_State_jsmn_decode_(const IotaConstBuffer json,
-                                 const jsmntok_t* tokens,
-                                 size_t first_token,
-                                 size_t last_token,
-                                 GoogBase_State* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogBase_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                       size_t parent_token,
+                                       GoogBase_State* obj) {
+  IotaField config_params_table[] = {
+      iota_field_enum("local_anonymous_access_max_role",
+                      (int*)(&obj->local_anonymous_access_max_role), true,
+                      (EnumParserCallback)GoogBase_MaxRole_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

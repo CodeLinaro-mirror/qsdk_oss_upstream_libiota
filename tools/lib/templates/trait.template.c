@@ -7,6 +7,9 @@
 
 #include "{{trait_header_file}}"
 
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -78,14 +81,33 @@ bool {{ struct_name }}_json_encode_callback_(
 %% endmacro
 
 %% macro decode_struct(struct_name, fields)
-bool {{ struct_name}}_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus {{ struct_name}}_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     {{struct_name}}* obj) {
-  // TODO(rginda): Implement.
-  return true;
+
+%% if not fields
+  // No fields
+  return kIotaStatusSuccess;
+%% else
+
+  IotaField config_params_table[] = {
+%%  for field in fields
+%%    if field.is_enum
+      iota_field_enum(
+          "{{ field.name }}", (int*)(&obj->{{ field.name }}), true,
+            (EnumParserCallback){{ (field.c_type + '_str_to_value') }}),
+%%    elif field.c_type == 'float'
+      iota_field_float(
+      "{{ field.name }}", &obj->{{ field.name }}, true, 0, 1),
+%%    endif
+%%  endfor
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
+%% endif
 }
 %% endmacro
 ## END MACROS
@@ -116,10 +138,10 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
 
 /** Convert a {{ trait_type(enum) }} enum string to a value. */
 {{ trait_type(enum) }} {{ trait_type(enum, 'str_to_value') }}(
-    const char* str) {
+    const IotaConstBuffer* buffer) {
 %% for value in enum['values']
 %%   if value.number > 0
-    if (strcmp({{ quote(value.json_name) }}, str) == 0) {
+    if (iota_const_buffer_strcmp(buffer, {{ quote(value.json_name) }}) == 0) {
       return {{ trait_type(value.name) }};
     }
 %%   endif

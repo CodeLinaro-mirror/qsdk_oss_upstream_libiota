@@ -5,9 +5,11 @@
 #include "iota/command.h"
 #include "iota/trait/brightness.h"
 #include "iota/trait/onoff.h"
+#include "iota/trait/gen/goog_on_off.h"
 
 #include <string.h>
 
+#include "goog_on_off_test_helper.h"
 #include "gtest/gtest.h"
 #include "test/buffer_util.h"
 
@@ -115,18 +117,13 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
 
   ASSERT_EQ(14, iota_command.parameters_index);
 
-  OnOff_SetConfig config;
-  IotaField config_params_table[] = {
-      iota_field_enum("state", &config.state, kIotaFieldRequired,
-                      kOnOffStateTable, kOnOffStateTableSize),
-  };
-  const size_t config_params_table_size =
-      sizeof(config_params_table) / sizeof(config_params_table[0]);
+  GoogOnOff_SetConfig_Params config;
 
-  ASSERT_EQ(
-      0, iota_scan_json(&cmd_ctx, config_params_table, config_params_table_size,
-                        iota_command.parameters_index));
-  EXPECT_EQ(ON_OFF_STATE_ON, config.state);
+  ASSERT_EQ(kIotaStatusSuccess,
+            GoogOnOff_SetConfig_Params_jsmn_decode_(
+                &cmd_ctx, iota_command.parameters_index, &config));
+
+  ASSERT_EQ(GoogOnOff_ON_OFF_STATE_ON, config.state);
 }
 
 TEST(IotaJsonCommandTest, ParseCommandBrightness) {

@@ -11,6 +11,8 @@
 extern "C" {
 #endif
 
+// TODO(dkhawk) delete this file
+
 typedef struct IotaOnOffTrait_ IotaOnOffTrait;
 
 /**
@@ -21,7 +23,6 @@ IotaOnOffTrait* iota_onoff_trait_create(const char* name);
 typedef enum { ON_OFF_STATE_OFF = 0, ON_OFF_STATE_ON } OnOffStateValues;
 
 extern const size_t kOnOffStateTableSize;
-extern EnumConversion kOnOffStateTable[];
 
 typedef struct { int state; } OnOff_SetConfig;
 

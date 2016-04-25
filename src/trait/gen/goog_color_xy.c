@@ -7,6 +7,9 @@
 
 #include "iota/trait/gen/goog_color_xy.h"
 
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -35,8 +38,9 @@ const char* GoogColorXY_Errors_value_to_str(GoogColorXY_Errors value) {
 }
 
 /** Convert a GoogColorXY_Errors enum string to a value. */
-GoogColorXY_Errors GoogColorXY_Errors_str_to_value(const char* str) {
-  if (strcmp("colorOutOfRange", str) == 0) {
+GoogColorXY_Errors GoogColorXY_Errors_str_to_value(
+    const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "colorOutOfRange") == 0) {
     return GoogColorXY_ERROR_COLOR_OUT_OF_RANGE;
   }
   return (GoogColorXY_Errors)0;
@@ -69,14 +73,18 @@ bool GoogColorXY_ColorCoordinate_json_encode_callback_(
 /**
  * Decode a GoogColorXY_ColorCoordinate object from a tokenized JSON buffer.
  */
-bool GoogColorXY_ColorCoordinate_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogColorXY_ColorCoordinate_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogColorXY_ColorCoordinate* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  IotaField config_params_table[] = {
+      iota_field_float("colorY", &obj->colorY, true, 0, 1),
+      iota_field_float("colorX", &obj->colorX, true, 0, 1),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogColorXY_SetConfig_Params. */
@@ -103,14 +111,15 @@ bool GoogColorXY_SetConfig_Params_json_encode_callback_(
  * Decode a GoogColorXY_SetConfig_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogColorXY_SetConfig_Params_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogColorXY_SetConfig_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogColorXY_SetConfig_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  IotaField config_params_table[] = {};
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogColorXY_SetConfig_Results. */
@@ -126,14 +135,12 @@ bool GoogColorXY_SetConfig_Results_json_encode_callback_(
  * Decode a GoogColorXY_SetConfig_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogColorXY_SetConfig_Results_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogColorXY_SetConfig_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogColorXY_SetConfig_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogColorXY specific dispatch method. */
@@ -198,13 +205,14 @@ bool GoogColorXY_State_json_encode_callback_(
 /**
  * Decode a GoogColorXY_State object from a tokenized JSON buffer.
  */
-bool GoogColorXY_State_jsmn_decode_(const IotaConstBuffer json,
-                                    const jsmntok_t* tokens,
-                                    size_t first_token,
-                                    size_t last_token,
-                                    GoogColorXY_State* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogColorXY_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                          size_t parent_token,
+                                          GoogColorXY_State* obj) {
+  IotaField config_params_table[] = {};
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

@@ -16,14 +16,6 @@ static const char kOnOffTraitSchema[] =
 
 const char kOnOffTraitConfigState[] = "state";
 
-EnumConversion kOnOffStateTable[] = {
-    {"on", ON_OFF_STATE_ON},
-    {"off", ON_OFF_STATE_OFF},
-};
-
-const size_t kOnOffStateTableSize =
-    sizeof(kOnOffStateTable) / sizeof(EnumConversion);
-
 struct IotaOnOffTrait_ {
   IotaTrait base;
   OnOffStateValues state;

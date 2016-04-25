@@ -18,11 +18,6 @@ typedef struct {
   int token_count;
 } IotaJsonContext;
 
-typedef struct {
-  const char* name;
-  int value;
-} EnumConversion;
-
 typedef enum {
   kIotaFieldTypeUnknown = 0,
   kIotaFieldTypeInteger,
@@ -46,6 +41,8 @@ typedef union {
   IotaConstBuffer* buffer_value;
 } IotaFieldPointer;
 
+typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
+
 typedef struct {
   const char* tag;
 
@@ -65,8 +62,7 @@ typedef struct {
 
   bool is_required;
 
-  const EnumConversion* conversion_table;
-  const size_t conversion_table_size;
+  const EnumParserCallback enum_parser_callback;
 
   IotaFieldPointer field_pointer;
 } IotaField;
@@ -108,8 +104,7 @@ IotaField iota_field_integer64(const char* tag,
 IotaField iota_field_enum(const char* tag,
                           int* output_ptr,
                           IotaFieldRequiredType is_required,
-                          const EnumConversion* conversion_table,
-                          size_t conversion_table_size);
+                          EnumParserCallback enum_parser_callback);
 
 /**
  * Saves the index for the given tag to the output_ptr.

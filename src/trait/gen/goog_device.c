@@ -7,6 +7,9 @@
 
 #include "iota/trait/gen/goog_device.h"
 
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -33,7 +36,8 @@ const char* GoogDevice_Errors_value_to_str(GoogDevice_Errors value) {
 }
 
 /** Convert a GoogDevice_Errors enum string to a value. */
-GoogDevice_Errors GoogDevice_Errors_str_to_value(const char* str) {
+GoogDevice_Errors GoogDevice_Errors_str_to_value(
+    const IotaConstBuffer* buffer) {
   return (GoogDevice_Errors)0;
 }
 
@@ -69,14 +73,15 @@ bool GoogDevice_SetConfig_Params_json_encode_callback_(
  * Decode a GoogDevice_SetConfig_Params object from a tokenized JSON
  * buffer.
  */
-bool GoogDevice_SetConfig_Params_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogDevice_SetConfig_Params* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  IotaField config_params_table[] = {};
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Iota JSON Encoder callback for GoogDevice_SetConfig_Results. */
@@ -92,14 +97,12 @@ bool GoogDevice_SetConfig_Results_json_encode_callback_(
  * Decode a GoogDevice_SetConfig_Results object from a tokenized JSON
  * buffer.
  */
-bool GoogDevice_SetConfig_Results_jsmn_decode_(
-    const IotaConstBuffer json,
-    const jsmntok_t* tokens,
-    size_t first_token,
-    size_t last_token,
+IotaStatus GoogDevice_SetConfig_Results_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
     GoogDevice_SetConfig_Results* obj) {
-  // TODO(rginda): Implement.
-  return true;
+  // No fields
+  return kIotaStatusSuccess;
 }
 
 /** GoogDevice specific dispatch method. */
@@ -166,13 +169,14 @@ bool GoogDevice_State_json_encode_callback_(
 /**
  * Decode a GoogDevice_State object from a tokenized JSON buffer.
  */
-bool GoogDevice_State_jsmn_decode_(const IotaConstBuffer json,
-                                   const jsmntok_t* tokens,
-                                   size_t first_token,
-                                   size_t last_token,
-                                   GoogDevice_State* obj) {
-  // TODO(rginda): Implement.
-  return true;
+IotaStatus GoogDevice_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                         size_t parent_token,
+                                         GoogDevice_State* obj) {
+  IotaField config_params_table[] = {};
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

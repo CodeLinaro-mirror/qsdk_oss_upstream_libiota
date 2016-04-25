@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 IotaStatus iota_tokenize_json(IotaJsonContext* cmd_ctx,
                               const IotaConstBuffer* command_json) {
@@ -27,18 +28,6 @@ IotaStatus iota_tokenize_json(IotaJsonContext* cmd_ctx,
   }
 
   return kIotaStatusSuccess;
-}
-
-static int get_enum_value_for_string(IotaConstBuffer buffer,
-                                     const EnumConversion* conversion_table,
-                                     size_t conversion_table_size) {
-  for (int i = 0; i < conversion_table_size; ++i) {
-    if (iota_const_buffer_strcmp(&buffer, conversion_table[i].name) == 0) {
-      return conversion_table[i].value;
-    }
-  }
-
-  return -1;
 }
 
 static IotaStatus check_type(int expected_type,
@@ -137,19 +126,20 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
               return status;
             }
 
-            int value = get_enum_value_for_string(
-                iota_const_buffer_slice(cmd_ctx->json, token->start, token_len),
-                field_table[j].conversion_table,
-                field_table[j].conversion_table_size);
+            IotaConstBuffer buffer =
+                iota_const_buffer_slice(cmd_ctx->json, token->start, token_len);
+            int value = field_table[j].enum_parser_callback(&buffer);
 
-            if (value < 0) {
-              printf("Unexpected value for %s: ", field_table[j].tag);
+            // Enum values start at 1.  0 is UNKNOWN.
+            if (value <= 0) {
+              printf("Unexpected value(%d) for %s: ", value, field_table[j].tag);
               print_token_((const char*)cmd_ctx->json->bytes, token);
               return kIotaStatusJsonUnexpectedValue;
             }
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
+
           case kIotaFieldTypeIndex:
             // HACK, HACK, HACK
             *(field_table[j].field_pointer.integer_value) = token->parent + 1;
@@ -247,14 +237,12 @@ IotaField iota_field_index(const char* tag, int* output_ptr) {
 }
 
 IotaField iota_field_enum(const char* tag,
-                          int* output_ptr,
-                          IotaFieldRequiredType is_required,
-                          const EnumConversion* conversion_table,
-                          size_t conversion_table_size) {
+                                      int* output_ptr,
+                                      IotaFieldRequiredType is_required,
+                                      EnumParserCallback enum_parser_callback) {
   return (IotaField){.tag = tag,
                      .type = kIotaFieldTypeEnum,
                      .field_pointer.integer_value = output_ptr,
                      .is_required = (is_required == kIotaFieldRequired),
-                     .conversion_table = conversion_table,
-                     .conversion_table_size = conversion_table_size};
+                     .enum_parser_callback = enum_parser_callback};
 }

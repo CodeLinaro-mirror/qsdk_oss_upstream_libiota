@@ -9,6 +9,8 @@
 extern "C" {
 #endif
 
+// TODO(dkhawk) delete this file
+
 typedef struct IotaBrightnessTrait_ IotaBrightnessTrait;
 
 /**
