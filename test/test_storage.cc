@@ -30,6 +30,9 @@ static IotaStatus get_(IotaStorageProvider* provider,
   if (result.size() > buf_len) {
     return kIotaStatusStorageBufferTooSmall;
   }
+  if (result.empty()) {
+    return kIotaStatusStorageNotFound;
+  }
   memcpy(reinterpret_cast<char*>(buf), result.c_str(), result.size());
   *result_len = result.size();
   return kIotaStatusSuccess;

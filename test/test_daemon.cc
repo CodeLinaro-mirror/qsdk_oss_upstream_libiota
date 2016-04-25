@@ -12,6 +12,16 @@ constexpr const char TestDaemon::kClientId[];
 constexpr const char TestDaemon::kClientSecret[];
 
 TestDaemon::TestDaemon() {
+  Reset();
+}
+
+TestDaemon::~TestDaemon() {
+  if (daemon_ != nullptr) {
+    iota_daemon_destroy(daemon_);
+  }
+}
+
+void TestDaemon::Reset() {
   onoff_ = iota_onoff_trait_create("switch");
 
   IotaTrait* traits[] = {(IotaTrait*)onoff_};
@@ -32,10 +42,6 @@ TestDaemon::TestDaemon() {
 
   cloud_ = iota_weave_cloud(settings(), device(), httpc_.provider(),
                             time_.provider());
-}
-
-TestDaemon::~TestDaemon() {
-  iota_daemon_destroy(daemon_);
 }
 
 IotaWeaveCloud* TestDaemon::cloud() {
@@ -65,7 +71,7 @@ void TestDaemon::RunUntilInactive() {
 }
 
 bool TestDaemon::RunOnce() {
-  return httpc_.RunOnce();
+  return httpc_.RunOnce() || iota_daemon_run_once(daemon_);
 }
 
 void TestDaemon::FakeRegister(time_t access_expiration_time) {

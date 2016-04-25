@@ -15,7 +15,11 @@ extern "C" {
 struct IotaDevice_ {
   IotaTrait** traits;
   size_t trait_count;
+  IotaSettings* settings;
+  IotaStorageProvider* storage;
 };
+
+bool iota_device_run(IotaDevice* device);
 
 #ifdef __cplusplus
 }

@@ -12,7 +12,9 @@ extern "C" {
 #include <stdint.h>
 #include <time.h>
 
+#include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/provider/storage.h"
 #include "iota/status.h"
 
 #define IOTA_MAX_OAUTH2_TOKEN_LEN 512
@@ -66,6 +68,22 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
 IotaStatus iota_settings_serialize(const IotaSettings* settings,
                                    uint32_t* serialized_version,
                                    IotaBuffer* buffer);
+
+/**
+ * Saves the current settings to storage, using the scratch_buffer for
+ * intermediate data.
+ */
+IotaStatus iota_settings_save(IotaSettings* settings,
+                              IotaBuffer* scratch_buffer,
+                              IotaStorageProvider* storage);
+
+/**
+ * Loads the current settings from storage, using the scratch_buffer for
+ * intermediate data.
+ */
+IotaStatus iota_settings_load(IotaSettings* settings,
+                              IotaBuffer* scratch_buffer,
+                              IotaStorageProvider* storage);
 
 #ifdef __cplusplus
 }

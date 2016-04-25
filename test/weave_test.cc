@@ -5,10 +5,11 @@
 #include <string>
 
 #include "gtest/gtest.h"
-#include "platform/common/weave.h"
-#include "platform/common/weave_dispatch.h"
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/provider/storage.h"
+#include "platform/common/weave.h"
+#include "platform/common/weave_dispatch.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
 #include "test/test_daemon.h"
@@ -289,6 +290,18 @@ TEST(WeaveTest, RegistrationFlow) {
             daemon.settings()->oauth2_expiration_time);
   EXPECT_EQ(std::string("i can't do that dave"),
             daemon.settings()->oauth2_refresh_token);
+
+  EXPECT_NE("", daemon.storage().Get(kIotaStorageFileNameSettings));
+
+  // Verify registration status is preserved.
+  daemon.Reset();
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
+            iota_weave_cloud_get_state(cloud));
+
+  // Wiping storage and restarting should wipe registration.
+  daemon.storage().Clear();
+  daemon.Reset();
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown, iota_weave_cloud_get_state(cloud));
 }
 
 TEST(WeaveTest, OAuth2Refresh) {

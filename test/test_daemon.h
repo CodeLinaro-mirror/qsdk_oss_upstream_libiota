@@ -27,6 +27,11 @@ class TestDaemon {
   TestDaemon();
   ~TestDaemon();
 
+  /**
+   * Resets the daemon instance and forces re-initialization from saved values.
+   */
+  void Reset();
+
   IotaWeaveCloud* cloud();
 
   IotaDaemon* daemon();

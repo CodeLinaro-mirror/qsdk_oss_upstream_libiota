@@ -152,3 +152,58 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
              ? kIotaStatusSuccess
              : kIotaStatusJsonSerializationFailed;
 }
+
+IotaStatus iota_settings_save(IotaSettings* settings,
+                              IotaBuffer* scratch_buffer,
+                              IotaStorageProvider* storage) {
+  uint32_t version;
+
+  IotaStatus status =
+      iota_settings_serialize(settings, &version, scratch_buffer);
+  if (!iota_status_is_success(status)) {
+    IOTA_LOG_ERROR("Failed to serialize settings: %d\n", status);
+    return status;
+  }
+
+  uint8_t* bytes;
+  size_t bytes_len;
+  size_t bytes_capacity;
+  iota_buffer_get_bytes(scratch_buffer, &bytes, &bytes_len, &bytes_capacity);
+
+  IotaStatus put_status =
+      storage->put(storage, kIotaStorageFileNameSettings, bytes, bytes_len);
+  if (!iota_status_is_success(put_status)) {
+    IOTA_LOG_ERROR("Failed to write settings: %d\n", put_status);
+    return put_status;
+  }
+
+  iota_settings_mark_persisted(settings, version);
+
+  iota_buffer_reset(scratch_buffer);
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus iota_settings_load(IotaSettings* settings,
+                              IotaBuffer* scratch_buffer,
+                              IotaStorageProvider* storage) {
+  uint8_t* bytes;
+  size_t bytes_len;
+  size_t bytes_capacity;
+  iota_buffer_get_bytes(scratch_buffer, &bytes, &bytes_len, &bytes_capacity);
+
+  IotaStatus get_status = storage->get(storage, kIotaStorageFileNameSettings,
+                                       bytes, bytes_capacity, &bytes_len);
+
+  if (!iota_status_is_success(get_status)) {
+    return get_status;
+  }
+
+  IotaConstBuffer settings_buf = iota_const_buffer(bytes, bytes_len);
+
+  IotaStatus parse_status = iota_settings_parse(&settings_buf, settings);
+
+  iota_buffer_reset(scratch_buffer);
+
+  return parse_status;
+}

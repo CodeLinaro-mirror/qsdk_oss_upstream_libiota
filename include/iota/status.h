@@ -28,6 +28,7 @@ typedef enum {
   kIotaStatusStorageError = 110,
   kIotaStatusStorageBufferTooSmall = 111,
   kIotaStatusStorageUnsupportedType = 112,
+  kIotaStatusStorageNotFound = 113,
 
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
@@ -36,6 +37,7 @@ typedef enum {
   kIotaStatusRegistrationFailedFinalize = 1003,
   kIotaStatusRegistrationFailedOAuth = 1004,
   kIotaStatusOAuthRefreshFailed = 1005,
+  kIotaStatusRegistrationExists = 1006,
 
   // JSON Processing Codes.
   kIotaStatusJsonParserFailed = 1200,

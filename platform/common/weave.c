@@ -505,8 +505,15 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaHttpClientProvider* httpc,
                                 IotaTimeProvider* time) {
-  return (IotaWeaveCloud){
-      .settings = settings, .device = device, .httpc = httpc, .time = time};
+  IotaWeaveCloudState state = kIotaWeaveCloudStateUnknown;
+  if (strlen(settings->oauth2_refresh_token) > 0) {
+    state = kIotaWeaveCloudStateRegistrationComplete;
+  }
+  return (IotaWeaveCloud){.state = state,
+                          .settings = settings,
+                          .device = device,
+                          .httpc = httpc,
+                          .time = time};
 }
 
 static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
@@ -634,6 +641,12 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
                                const char* registration_token,
                                IotaWeaveCloudRegistrationComplete callback,
                                void* callback_data) {
+  if (cloud->state != kIotaWeaveCloudStateUnknown) {
+    if (callback != NULL) {
+      callback(cloud, kIotaStatusRegistrationExists, callback_data);
+    }
+    return;
+  }
   if (cloud->registration_callback != NULL || callback == NULL) {
     if (callback != NULL) {
       callback(cloud, kIotaStatusRegistrationInProgress, callback_data);

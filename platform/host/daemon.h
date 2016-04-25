@@ -66,6 +66,11 @@ IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
 void iota_daemon_run(IotaDaemon* daemon);
 
 /**
+ * Executes any work that the daemon is aware of.
+ */
+bool iota_daemon_run_once(IotaDaemon* daemon);
+
+/**
  * Initiates device registration with the provided registration ticket.
  */
 void iota_daemon_register(IotaDaemon* daemon,
