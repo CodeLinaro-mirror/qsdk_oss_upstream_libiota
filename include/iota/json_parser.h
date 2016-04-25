@@ -23,13 +23,20 @@ typedef struct {
   int value;
 } EnumConversion;
 
+// TODO(jmccullough): Remove INTEGER/FLOAT/etc.
 typedef enum {
   UNKNOWN = 0,
+  kIotaFieldTypeUnknown = 0,
   INTEGER,
+  kIotaFieldTypeInteger = 1,
   FLOAT,
+  kIotaFieldTypeFloat = 2,
   BYTE_ARRAY,
+  kIotaFieldTypeByteArray = 3,
   INDEX,
-  ENUM
+  kIotaFieldTypeIndex = 4,
+  ENUM,
+  kIotaFieldTypeEnum = 5,
 } IotaFieldType;
 
 typedef union {
@@ -69,6 +76,10 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                           const IotaField* field_table,
                           size_t table_size,
                           size_t parent_id);
+
+static inline size_t iota_field_count(size_t size) {
+  return size / sizeof(IotaField);
+}
 
 #ifdef __cplusplus
 }

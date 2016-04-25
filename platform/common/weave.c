@@ -4,7 +4,10 @@
 
 #include "platform/common/weave.h"
 
+#include <limits.h>
+
 #include "iota/http_util.h"
+#include "iota/json_parser.h"
 #include "src/jsmn_utils.h"
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -177,53 +180,23 @@ bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
   // Initialize the buffer to null.
   *registration_ticket = iota_const_buffer(NULL, 0);
 
-  // TODO(jmccullough): De-copypasta this.
-  static const int kMaxTokens = 256;
-  jsmntok_t tokens[kMaxTokens];
-  jsmn_parser parser;
-
-  jsmn_init(&parser);
-
-  const uint8_t* json;
-  size_t json_len;
-
-  iota_const_buffer_get_bytes(result_json, &json, &json_len);
-
-  int count =
-      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
-  if (count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse json\n");
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
+  if (!iota_status_is_success(tokenize_status)) {
     return false;
   }
 
-  if (tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
-  }
+  IotaField fields[] = {
+      {.tag = "id",
+       .type = kIotaFieldTypeByteArray,
+       .is_required = true,
+       .field_pointer.buffer_value = registration_ticket},
+  };
 
-  int registrationTokenIndex = -1;
-  for (int i = 0; i < count; ++i) {
-// TODO(jmccullough): Move debug output to common json code.
-#if 0
-    IOTA_LOG_WARN("tok_type: %d parent: %d str: %.*s\n", tokens[i].type,
-                  tokens[i].parent,
-                  tokens[i].end - tokens[i].start,
-                  (const char*)json + tokens[i].start);
-#endif
-    // Only compare top-level tokens.
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i], "id"))) {
-      registrationTokenIndex = i;
-    }
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
 
-    if ((registrationTokenIndex > 0) &&
-        (tokens[i].parent == registrationTokenIndex) &&
-        (tokens[i].type == JSMN_STRING)) {
-      *registration_ticket = iota_const_buffer(json + tokens[i].start,
-                                               tokens[i].end - tokens[i].start);
-    }
-  }
-
-  return !iota_const_buffer_is_null(registration_ticket);
+  return iota_status_is_success(scan_status);
 }
 
 bool iota_weave_build_finalize_registration(
@@ -261,53 +234,23 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
   // Initialize the buffer to null.
   *auth_code = iota_const_buffer(NULL, 0);
 
-  // TODO(jmccullough): Move parsing to common json code.
-  static const int kMaxTokens = 256;
-  jsmntok_t tokens[kMaxTokens];
-  jsmn_parser parser;
-
-  jsmn_init(&parser);
-
-  const uint8_t* json;
-  size_t json_len;
-
-  iota_const_buffer_get_bytes(result_json, &json, &json_len);
-
-  int count =
-      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
-  if (count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse json\n");
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
+  if (!iota_status_is_success(tokenize_status)) {
     return false;
   }
 
-  if (tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
-  }
+  IotaField fields[] = {
+      {.tag = "robotAccountAuthorizationCode",
+       .type = kIotaFieldTypeByteArray,
+       .is_required = true,
+       .field_pointer.buffer_value = auth_code},
+  };
 
-  int robotCodeIndex = -1;
-  for (int i = 0; i < count; ++i) {
-// TODO(jmccullough): Move debug output to common json code.
-#if 0
-    IOTA_LOG_WARN("tok_type: %d parent: %d str: %.*s\n", tokens[i].type,
-                  tokens[i].parent,
-                  tokens[i].end - tokens[i].start,
-                  (const char*)json + tokens[i].start);
-#endif
-    // Only compare top-level tokens.
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i],
-                          "robotAccountAuthorizationCode"))) {
-      robotCodeIndex = i;
-    }
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
 
-    if ((robotCodeIndex > 0) && (tokens[i].parent == robotCodeIndex) &&
-        (tokens[i].type == JSMN_STRING)) {
-      *auth_code = iota_const_buffer(json + tokens[i].start,
-                                     tokens[i].end - tokens[i].start);
-    }
-  }
-
-  return !iota_const_buffer_is_null(auth_code);
+  return iota_status_is_success(scan_status);
 }
 
 bool iota_weave_build_initial_oauth_request(const IotaSettings* settings,
@@ -345,73 +288,33 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
   *expires_in = -1;
   *refresh_token = iota_const_buffer(NULL, 0);
 
-  // TODO(jmccullough): De-copypasta this.
-  static const int kMaxTokens = 256;
-  jsmntok_t tokens[kMaxTokens];
-  jsmn_parser parser;
-
-  jsmn_init(&parser);
-
-  const uint8_t* json;
-  size_t json_len;
-
-  iota_const_buffer_get_bytes(result_json, &json, &json_len);
-
-  int count =
-      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
-  if (count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse json\n");
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
+  if (!iota_status_is_success(tokenize_status)) {
     return false;
   }
 
-  if (tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
-  }
+  IotaField fields[] = {
+      {.tag = "access_token",
+       .type = kIotaFieldTypeByteArray,
+       .is_required = true,
+       .field_pointer.buffer_value = access_token},
+      {.tag = "refresh_token",
+       .type = kIotaFieldTypeByteArray,
+       .is_required = true,
+       .field_pointer.buffer_value = refresh_token},
+      {.tag = "expires_in",
+       .type = kIotaFieldTypeInteger,
+       .minimum.integer_value = 0,
+       .maximum.integer_value = INT_MAX,
+       .is_required = true,
+       .field_pointer.integer_value = expires_in},
+  };
 
-  int accessTokenIndex = -1;
-  int refreshTokenIndex = -1;
-  int expiresTokenIndex = -1;
-  for (int i = 0; i < count; ++i) {
-// TODO(jmccullough): Move debug output to common json code.
-#if 0
-    IOTA_LOG_WARN("tok_type: %d parent: %d str: %.*s\n", tokens[i].type,
-                  tokens[i].parent,
-                  tokens[i].end - tokens[i].start,
-                  (const char*)json + tokens[i].start);
-#endif
-    // Only compare top-level tokens.
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i], "access_token"))) {
-      accessTokenIndex = i;
-    }
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i], "refresh_token"))) {
-      refreshTokenIndex = i;
-    }
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i], "expires_in"))) {
-      expiresTokenIndex = i;
-    }
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
 
-    if ((accessTokenIndex > 0) && (tokens[i].parent == accessTokenIndex) &&
-        (tokens[i].type == JSMN_STRING)) {
-      *access_token = iota_const_buffer(json + tokens[i].start,
-                                        tokens[i].end - tokens[i].start);
-    }
-    if ((refreshTokenIndex > 0) && (tokens[i].parent == refreshTokenIndex) &&
-        (tokens[i].type == JSMN_STRING)) {
-      *refresh_token = iota_const_buffer(json + tokens[i].start,
-                                         tokens[i].end - tokens[i].start);
-    }
-    if ((expiresTokenIndex > 0) && (tokens[i].parent == expiresTokenIndex) &&
-        (tokens[i].type == JSMN_PRIMITIVE)) {
-      // TODO(jmccullough): detect decoding errors.
-      *expires_in = strtol((const char*)json + tokens[i].start, NULL, 10);
-    }
-  }
-
-  return !iota_const_buffer_is_null(access_token) &&
-         !iota_const_buffer_is_null(refresh_token) && (*expires_in > 0);
+  return iota_status_is_success(scan_status);
 }
 
 bool iota_weave_build_refresh_oauth_request(const IotaSettings* settings,
@@ -443,62 +346,29 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
   *access_token = iota_const_buffer(NULL, 0);
   *expires_in = -1;
 
-  // TODO(jmccullough): De-copypasta this.
-  static const int kMaxTokens = 256;
-  jsmntok_t tokens[kMaxTokens];
-  jsmn_parser parser;
-
-  jsmn_init(&parser);
-
-  const uint8_t* json;
-  size_t json_len;
-
-  iota_const_buffer_get_bytes(result_json, &json, &json_len);
-
-  int count =
-      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
-  if (count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse json\n");
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
+  if (!iota_status_is_success(tokenize_status)) {
     return false;
   }
 
-  if (tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
-  }
+  IotaField fields[] = {
+      {.tag = "access_token",
+       .type = kIotaFieldTypeByteArray,
+       .is_required = true,
+       .field_pointer.buffer_value = access_token},
+      {.tag = "expires_in",
+       .type = kIotaFieldTypeInteger,
+       .minimum.integer_value = 0,
+       .maximum.integer_value = INT_MAX,
+       .is_required = true,
+       .field_pointer.integer_value = expires_in},
+  };
 
-  int accessTokenIndex = -1;
-  int expiresTokenIndex = -1;
-  for (int i = 0; i < count; ++i) {
-// TODO(jmccullough): Move debug output to common json code.
-#if 0
-    IOTA_LOG_WARN("tok_type: %d parent: %d str: %.*s\n", tokens[i].type,
-                  tokens[i].parent,
-                  tokens[i].end - tokens[i].start,
-                  (const char*)json + tokens[i].start);
-#endif
-    // Only compare top-level tokens.
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i], "access_token"))) {
-      accessTokenIndex = i;
-    }
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(result_json, &tokens[i], "expires_in"))) {
-      expiresTokenIndex = i;
-    }
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
 
-    if ((accessTokenIndex > 0) && (tokens[i].parent == accessTokenIndex) &&
-        (tokens[i].type == JSMN_STRING)) {
-      *access_token = iota_const_buffer(json + tokens[i].start,
-                                        tokens[i].end - tokens[i].start);
-    }
-    if ((expiresTokenIndex > 0) && (tokens[i].parent == expiresTokenIndex) &&
-        (tokens[i].type == JSMN_PRIMITIVE)) {
-      // TODO(jmccullough): detect decoding errors.
-      *expires_in = strtol((const char*)json + tokens[i].start, NULL, 10);
-    }
-  }
-
-  return !iota_const_buffer_is_null(access_token) && (*expires_in > 0);
+  return iota_status_is_success(scan_status);
 }
 
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
