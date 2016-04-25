@@ -1,7 +1,24 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
 #include "gtest/gtest.h"
 #include "platform/host/daemon.h"
+#include "test/test_httpc.h"
+#include "test/test_storage.h"
+#include "test/test_time.h"
 
 TEST(DaemonTest, Constructor) {
-  IotaDaemon* daemon = iota_daemon_create(NULL, 0, "test");
+  iota::testing::TestHttpcProvider httpc;
+  iota::testing::TestTimeProvider time;
+  iota::testing::TestStorageProvider storage;
+
+  IotaDaemonProviders providers = {};
+  providers.time = time.provider();
+  providers.httpc = httpc.provider();
+  providers.storage = storage.provider();
+
+  IotaDaemon* daemon = iota_daemon_create_with_providers(NULL, 0, "test",
+                                                         providers);
   iota_daemon_destroy(daemon);
 }
