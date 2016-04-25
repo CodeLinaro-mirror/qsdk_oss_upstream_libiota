@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogOnOff_ GoogOnOff;
 
@@ -63,6 +67,10 @@ void GoogOnOff_dispatch(GoogOnOff* self,
 void GoogOnOff_get_state(GoogOnOff* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogOnOff trait. */
-static const char kGoogOnOff_JsonSchema[];
+extern const char kGoogOnOff_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_ON_OFF_H_

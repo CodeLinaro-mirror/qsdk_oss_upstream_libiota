@@ -192,7 +192,7 @@ void GoogBrightness_dispatch(GoogBrightness* self,
   }
 }
 
-static const char kGoogBrightness_JsonSchema[] =
+const char kGoogBrightness_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 6, \"commands\": {\"setConfig\": "
     "{\"command_id\": 0, \"parameters\": {\"brightness\": {\"type\": "
     "\"number\"}}}}, \"state\": {\"brightness\": {\"type\": \"number\", "

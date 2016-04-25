@@ -252,7 +252,7 @@ void GoogPrivet_dispatch(GoogPrivet* self,
   }
 }
 
-static const char kGoogPrivet_JsonSchema[] =
+const char kGoogPrivet_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 3, \"commands\": {\"setConfig\": "
     "{\"command_id\": 0, \"minimalRole\": \"manager\", \"parameters\": "
     "{\"maxRoleForAnonymousAccess\": {\"$ref\": \"#/definitions/MaxRole\"}, "

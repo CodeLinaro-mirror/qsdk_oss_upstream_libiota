@@ -241,7 +241,7 @@ void GoogLock_dispatch(GoogLock* self,
   }
 }
 
-static const char kGoogLock_JsonSchema[] =
+const char kGoogLock_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 4, \"commands\": {\"setConfig\": "
     "{\"command_id\": 0, \"parameters\": {\"lockedState\": {\"$ref\": "
     "\"#/definitions/LockedState\"}}}}, \"state\": {\"lockedState\": "

@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 ## START MACROS
 %% macro define_default(name, default)
 #ifndef {{ name }}
@@ -114,7 +118,11 @@ void {{ trait_type('get_state') }}(
     IotaBuffer* result);
 
 /** JSON Schema descriptor for the {{ trait_type() }} trait. */
-static const char {{ trait_const('JsonSchema') }}[];
+extern const char {{ trait_const('JsonSchema') }}[];
+
+#ifdef __cplusplus
+}
+#endif
 ## END OF TRAIT CORE
 
 #endif  // {{trait.macro_name}}_H_

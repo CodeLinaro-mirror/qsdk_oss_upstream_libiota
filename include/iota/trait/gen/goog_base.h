@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogBase_ GoogBase;
 
@@ -152,6 +156,10 @@ void GoogBase_dispatch(GoogBase* self,
 void GoogBase_get_state(GoogBase* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogBase trait. */
-static const char kGoogBase_JsonSchema[];
+extern const char kGoogBase_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_BASE_H_

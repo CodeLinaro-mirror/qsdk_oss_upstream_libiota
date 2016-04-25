@@ -221,7 +221,7 @@ void GoogOnOff_dispatch(GoogOnOff* self,
   }
 }
 
-static const char kGoogOnOff_JsonSchema[] =
+const char kGoogOnOff_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 5, \"commands\": {\"setConfig\": "
     "{\"command_id\": 0, \"parameters\": {\"state\": {\"$ref\": "
     "\"#/definitions/OnOffState\"}}}}, \"state\": {\"state\": {\"$ref\": "

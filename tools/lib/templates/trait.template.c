@@ -254,5 +254,5 @@ void {{ trait_type('dispatch') }}(
 %% endfor
 }
 
-static const char {{ trait_const('JsonSchema') }}[] =
+const char {{ trait_const('JsonSchema') }}[] =
 {{ quote(trait.json_schema) }};

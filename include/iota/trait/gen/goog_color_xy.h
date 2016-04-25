@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogColorXY_ GoogColorXY;
 
@@ -73,6 +77,10 @@ void GoogColorXY_dispatch(GoogColorXY* self,
 void GoogColorXY_get_state(GoogColorXY* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogColorXY trait. */
-static const char kGoogColorXY_JsonSchema[];
+extern const char kGoogColorXY_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_COLOR_XY_H_

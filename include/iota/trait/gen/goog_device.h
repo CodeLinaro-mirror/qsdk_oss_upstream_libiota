@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogDevice_ GoogDevice;
 
@@ -95,6 +99,10 @@ void GoogDevice_dispatch(GoogDevice* self,
 void GoogDevice_get_state(GoogDevice* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogDevice trait. */
-static const char kGoogDevice_JsonSchema[];
+extern const char kGoogDevice_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_DEVICE_H_

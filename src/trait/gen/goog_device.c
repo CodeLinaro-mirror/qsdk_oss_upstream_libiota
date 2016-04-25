@@ -232,7 +232,7 @@ void GoogDevice_dispatch(GoogDevice* self,
   }
 }
 
-static const char kGoogDevice_JsonSchema[] =
+const char kGoogDevice_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 2, \"commands\": {\"setConfig\": "
     "{\"command_id\": 0, \"parameters\": {\"description\": {\"type\": "
     "\"string\"}, \"location\": {\"type\": \"string\"}, \"name\": {\"type\": "

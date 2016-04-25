@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogBrightness_ GoogBrightness;
 
@@ -59,6 +63,10 @@ void GoogBrightness_dispatch(GoogBrightness* self,
 void GoogBrightness_get_state(GoogBrightness* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogBrightness trait. */
-static const char kGoogBrightness_JsonSchema[];
+extern const char kGoogBrightness_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_BRIGHTNESS_H_

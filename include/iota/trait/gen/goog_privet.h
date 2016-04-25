@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogPrivet_ GoogPrivet;
 
@@ -75,6 +79,10 @@ void GoogPrivet_dispatch(GoogPrivet* self,
 void GoogPrivet_get_state(GoogPrivet* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogPrivet trait. */
-static const char kGoogPrivet_JsonSchema[];
+extern const char kGoogPrivet_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_PRIVET_H_

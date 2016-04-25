@@ -16,6 +16,10 @@
 #include "iota/const_buffer.h"
 #include "src/trait/trait.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // Forward declaration of main trait struct.
 typedef struct GoogLock_ GoogLock;
 
@@ -69,6 +73,10 @@ void GoogLock_dispatch(GoogLock* self,
 void GoogLock_get_state(GoogLock* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogLock trait. */
-static const char kGoogLock_JsonSchema[];
+extern const char kGoogLock_JsonSchema[];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_LOCK_H_

@@ -517,7 +517,7 @@ void GoogBase_dispatch(GoogBase* self,
   }
 }
 
-static const char kGoogBase_JsonSchema[] =
+const char kGoogBase_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 1, \"commands\": {\"updateDeviceInfo\": "
     "{\"command_id\": 0, \"minimalRole\": \"manager\", \"parameters\": "
     "{\"description\": {\"type\": \"string\"}, \"location\": {\"type\": "

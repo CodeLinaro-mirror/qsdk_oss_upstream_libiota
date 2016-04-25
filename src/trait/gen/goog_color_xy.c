@@ -264,7 +264,7 @@ void GoogColorXY_dispatch(GoogColorXY* self,
   }
 }
 
-static const char kGoogColorXY_JsonSchema[] =
+const char kGoogColorXY_JsonSchema[] =
     "{\"vendor_id\": 1, \"trait_id\": 7, \"commands\": {\"setConfig\": "
     "{\"command_id\": 0, \"parameters\": {\"colorSetting\": {\"$ref\": "
     "\"#/definitions/ColorCoordinate\"}}}}, \"state\": {\"colorCapGreen\": "
