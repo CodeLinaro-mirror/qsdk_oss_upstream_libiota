@@ -4,21 +4,26 @@
 
 #include "platform/host/daemon.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 
 #include "platform/host/curl_httpc.h"
+#include "platform/host/posix_storage.h"
 #include "platform/host/posix_time.h"
 
 struct IotaDaemon_ {
   IotaDevice* device;
   IotaSettings settings;
   IotaTimeProvider* time;
+  IotaStorageProvider* storage;
   IotaHttpClientProvider* httpc;
   IotaWeaveCloud cloud;
 };
 
-IotaDaemon* iota_daemon_create(IotaTrait** traits, size_t trait_count) {
+IotaDaemon* iota_daemon_create(IotaTrait** traits,
+                               size_t trait_count,
+                               const char* name) {
   IotaDaemon* daemon = (IotaDaemon*)malloc(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count)};
 
@@ -33,8 +38,28 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits, size_t trait_count) {
       "com";
   daemon->settings.oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
 
-  daemon->httpc = curl_iota_httpc_create();
+  const char* home = getenv("HOME");
+
+  if (strlen(home) == 0 || strlen(name) == 0) {
+    fprintf(stderr, "homedir missing or name empty\n");
+    exit(-1);
+  }
+
+  char storage_root[512] = {};
+  snprintf(storage_root, sizeof(storage_root), "%s/.iota/%s", home, name);
+
+  daemon->storage = posix_iota_storage_provider_create(storage_root);
+  if (daemon->storage == NULL) {
+    fprintf(stderr,
+            "Failed to initialize storage.  Attempting to use directory %s\n",
+            storage_root);
+    fprintf(stderr, "Try mkdir -p %s -m 0700\n", storage_root);
+    exit(-1);
+  }
+
   daemon->time = posix_iota_time_provider_create();
+
+  daemon->httpc = curl_iota_httpc_create();
   daemon->cloud = iota_weave_cloud(&daemon->settings, daemon->device,
                                    daemon->httpc, daemon->time);
 
@@ -69,6 +94,21 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
   }
 
   iota_device_destroy(daemon->device);
+
+  if (daemon->httpc != NULL) {
+    daemon->httpc->destroy(daemon->httpc);
+    daemon->httpc = NULL;
+  }
+
+  if (daemon->time != NULL) {
+    posix_iota_time_provider_destroy(daemon->time);
+    daemon->time = NULL;
+  }
+
+  if (daemon->storage != NULL) {
+    posix_iota_storage_provider_destroy(daemon->storage);
+    daemon->storage = NULL;
+  }
 
   free(daemon);
 }

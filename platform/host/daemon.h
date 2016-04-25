@@ -26,7 +26,9 @@ typedef struct IotaDaemon_ IotaDaemon;
  *
  * Caller maintains ownership of the traits array.
  */
-IotaDaemon* iota_daemon_create(IotaTrait** traits, size_t trait_count);
+IotaDaemon* iota_daemon_create(IotaTrait** traits,
+                               size_t trait_count,
+                               const char* name);
 
 /**
  * Returns the daemon device.

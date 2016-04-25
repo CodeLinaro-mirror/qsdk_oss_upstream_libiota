@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
   };
 
   IotaDaemon* daemon =
-      iota_daemon_create(traits, iota_traits_count(sizeof(traits)));
+      iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
 
   if (registration_ticket != NULL) {
     iota_daemon_register(daemon, registration_ticket, registration_complete_,
