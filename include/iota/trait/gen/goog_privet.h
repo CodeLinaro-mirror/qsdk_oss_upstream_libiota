@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.356561
+// DATE: 2016-04-25 17:23:40.129892
 // SOURCE: gwv/vendor/goog/traits/privet.proto
 
 #ifndef GOOG_PRIVET_H_
@@ -71,7 +71,7 @@ void GoogPrivet_dispatch(GoogPrivet* self,
                          IotaTraitCommandContext* command_context,
                          IotaBuffer* result);
 
-/** Encore the current state of this GoogPrivet trait. */
+/** Encode the current state of this GoogPrivet trait. */
 void GoogPrivet_get_state(GoogPrivet* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogPrivet trait. */

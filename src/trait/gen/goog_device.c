@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.261071
+// DATE: 2016-04-25 17:23:40.039615
 // SOURCE: gwv/vendor/goog/traits/device.proto
 
 #include "iota/trait/gen/goog_device.h"

@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.649462
+// DATE: 2016-04-25 17:23:40.406719
 // SOURCE: gwv/vendor/goog/traits/brightness.proto
 
 #ifndef GOOG_BRIGHTNESS_H_
@@ -55,7 +55,7 @@ void GoogBrightness_dispatch(GoogBrightness* self,
                              IotaTraitCommandContext* command_context,
                              IotaBuffer* result);
 
-/** Encore the current state of this GoogBrightness trait. */
+/** Encode the current state of this GoogBrightness trait. */
 void GoogBrightness_get_state(GoogBrightness* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogBrightness trait. */

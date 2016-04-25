@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.745434
+// DATE: 2016-04-25 17:23:40.494524
 // SOURCE: gwv/vendor/goog/traits/color_xy.proto
 
 #ifndef GOOG_COLOR_XY_H_
@@ -69,7 +69,7 @@ void GoogColorXY_dispatch(GoogColorXY* self,
                           IotaTraitCommandContext* command_context,
                           IotaBuffer* result);
 
-/** Encore the current state of this GoogColorXY trait. */
+/** Encode the current state of this GoogColorXY trait. */
 void GoogColorXY_get_state(GoogColorXY* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogColorXY trait. */

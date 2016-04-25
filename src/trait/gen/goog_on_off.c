@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.547688
+// DATE: 2016-04-25 17:23:40.314935
 // SOURCE: gwv/vendor/goog/traits/on_off.proto
 
 #include "iota/trait/gen/goog_on_off.h"

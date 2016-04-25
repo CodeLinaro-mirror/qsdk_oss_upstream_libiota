@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.446041
+// DATE: 2016-04-25 17:23:40.220940
 // SOURCE: gwv/vendor/goog/traits/lock.proto
 
 #ifndef GOOG_LOCK_H_
@@ -65,7 +65,7 @@ void GoogLock_dispatch(GoogLock* self,
                        IotaTraitCommandContext* command_context,
                        IotaBuffer* result);
 
-/** Encore the current state of this GoogLock trait. */
+/** Encode the current state of this GoogLock trait. */
 void GoogLock_get_state(GoogLock* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogLock trait. */

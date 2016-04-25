@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.356561
+// DATE: 2016-04-25 17:23:40.129892
 // SOURCE: gwv/vendor/goog/traits/privet.proto
 
 #include "iota/trait/gen/goog_privet.h"

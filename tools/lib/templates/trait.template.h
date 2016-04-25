@@ -105,7 +105,7 @@ void {{ trait_type('dispatch') }}(
   IotaTraitCommandContext* command_context,
   IotaBuffer* result);
 
-/** Encore the current state of this {{ trait_type() }} trait. */
+/** Encode the current state of this {{ trait_type() }} trait. */
 void {{ trait_type('get_state') }}(
     {{ trait_type() }}* self,
     IotaBuffer* result);

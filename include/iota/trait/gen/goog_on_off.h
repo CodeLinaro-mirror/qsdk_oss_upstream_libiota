@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.547688
+// DATE: 2016-04-25 17:23:40.314935
 // SOURCE: gwv/vendor/goog/traits/on_off.proto
 
 #ifndef GOOG_ON_OFF_H_
@@ -59,7 +59,7 @@ void GoogOnOff_dispatch(GoogOnOff* self,
                         IotaTraitCommandContext* command_context,
                         IotaBuffer* result);
 
-/** Encore the current state of this GoogOnOff trait. */
+/** Encode the current state of this GoogOnOff trait. */
 void GoogOnOff_get_state(GoogOnOff* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogOnOff trait. */

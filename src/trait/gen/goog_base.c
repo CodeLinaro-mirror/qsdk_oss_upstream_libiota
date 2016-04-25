@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.094903
+// DATE: 2016-04-25 17:23:39.406518
 // SOURCE: gwv/vendor/goog/traits/base.proto
 
 #include "iota/trait/gen/goog_base.h"

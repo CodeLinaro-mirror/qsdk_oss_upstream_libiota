@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.745434
+// DATE: 2016-04-25 17:23:40.494524
 // SOURCE: gwv/vendor/goog/traits/color_xy.proto
 
 #include "iota/trait/gen/goog_color_xy.h"

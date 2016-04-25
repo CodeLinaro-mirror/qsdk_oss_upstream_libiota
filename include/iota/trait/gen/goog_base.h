@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// DATE: 2016-04-25 16:19:37.094903
+// DATE: 2016-04-25 17:23:39.406518
 // SOURCE: gwv/vendor/goog/traits/base.proto
 
 #ifndef GOOG_BASE_H_
@@ -143,7 +143,7 @@ void GoogBase_dispatch(GoogBase* self,
                        IotaTraitCommandContext* command_context,
                        IotaBuffer* result);
 
-/** Encore the current state of this GoogBase trait. */
+/** Encode the current state of this GoogBase trait. */
 void GoogBase_get_state(GoogBase* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogBase trait. */
