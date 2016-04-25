@@ -27,21 +27,16 @@ struct GoogBase_ {
 /** Convert a GoogBase_Errors enum value to a string. */
 const char* GoogBase_Errors_value_to_str(GoogBase_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     case 1:
-      return "ERROR_NOT_ENOUGH_BATTERY";
+      return "notEnoughBattery";
     default:
-      return "GoogBase_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogBase_Errors enum string to a value. */
 GoogBase_Errors GoogBase_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogBase_ERROR_UNKNOWN;
-  }
-  if (strcmp("ERROR_NOT_ENOUGH_BATTERY", str) == 0) {
+  if (strcmp("notEnoughBattery", str) == 0) {
     return GoogBase_ERROR_NOT_ENOUGH_BATTERY;
   }
   return (GoogBase_Errors)0;
@@ -50,31 +45,26 @@ GoogBase_Errors GoogBase_Errors_str_to_value(const char* str) {
 /** Convert a GoogBase_MaxRole enum value to a string. */
 const char* GoogBase_MaxRole_value_to_str(GoogBase_MaxRole value) {
   switch (value) {
-    case 0:
-      return "MAX_ROLE_UNKNOWN";
     case 1:
-      return "MAX_ROLE_NONE";
+      return "none";
     case 2:
-      return "MAX_ROLE_VIEWER";
+      return "viewer";
     case 3:
-      return "MAX_ROLE_USER";
+      return "user";
     default:
-      return "GoogBase_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogBase_MaxRole enum string to a value. */
 GoogBase_MaxRole GoogBase_MaxRole_str_to_value(const char* str) {
-  if (strcmp("MAX_ROLE_UNKNOWN", str) == 0) {
-    return GoogBase_MAX_ROLE_UNKNOWN;
-  }
-  if (strcmp("MAX_ROLE_NONE", str) == 0) {
+  if (strcmp("none", str) == 0) {
     return GoogBase_MAX_ROLE_NONE;
   }
-  if (strcmp("MAX_ROLE_VIEWER", str) == 0) {
+  if (strcmp("viewer", str) == 0) {
     return GoogBase_MAX_ROLE_VIEWER;
   }
-  if (strcmp("MAX_ROLE_USER", str) == 0) {
+  if (strcmp("user", str) == 0) {
     return GoogBase_MAX_ROLE_USER;
   }
   return (GoogBase_MaxRole)0;

@@ -27,21 +27,16 @@ struct GoogColorXY_ {
 /** Convert a GoogColorXY_Errors enum value to a string. */
 const char* GoogColorXY_Errors_value_to_str(GoogColorXY_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     case 1:
-      return "ERROR_COLOR_OUT_OF_RANGE";
+      return "colorOutOfRange";
     default:
-      return "GoogColorXY_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogColorXY_Errors enum string to a value. */
 GoogColorXY_Errors GoogColorXY_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogColorXY_ERROR_UNKNOWN;
-  }
-  if (strcmp("ERROR_COLOR_OUT_OF_RANGE", str) == 0) {
+  if (strcmp("colorOutOfRange", str) == 0) {
     return GoogColorXY_ERROR_COLOR_OUT_OF_RANGE;
   }
   return (GoogColorXY_Errors)0;

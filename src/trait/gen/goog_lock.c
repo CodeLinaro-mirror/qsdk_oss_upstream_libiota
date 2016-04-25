@@ -27,31 +27,26 @@ struct GoogLock_ {
 /** Convert a GoogLock_LockedState enum value to a string. */
 const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value) {
   switch (value) {
-    case 0:
-      return "LOCKED_STATE_UNKNOWN";
     case 1:
-      return "LOCKED_STATE_LOCKED";
+      return "locked";
     case 2:
-      return "LOCKED_STATE_UNLOCKED";
+      return "unlocked";
     case 3:
-      return "LOCKED_STATE_PARTIALLY_LOCKED";
+      return "partiallyLocked";
     default:
-      return "GoogLock_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogLock_LockedState enum string to a value. */
 GoogLock_LockedState GoogLock_LockedState_str_to_value(const char* str) {
-  if (strcmp("LOCKED_STATE_UNKNOWN", str) == 0) {
-    return GoogLock_LOCKED_STATE_UNKNOWN;
-  }
-  if (strcmp("LOCKED_STATE_LOCKED", str) == 0) {
+  if (strcmp("locked", str) == 0) {
     return GoogLock_LOCKED_STATE_LOCKED;
   }
-  if (strcmp("LOCKED_STATE_UNLOCKED", str) == 0) {
+  if (strcmp("unlocked", str) == 0) {
     return GoogLock_LOCKED_STATE_UNLOCKED;
   }
-  if (strcmp("LOCKED_STATE_PARTIALLY_LOCKED", str) == 0) {
+  if (strcmp("partiallyLocked", str) == 0) {
     return GoogLock_LOCKED_STATE_PARTIALLY_LOCKED;
   }
   return (GoogLock_LockedState)0;
@@ -60,26 +55,21 @@ GoogLock_LockedState GoogLock_LockedState_str_to_value(const char* str) {
 /** Convert a GoogLock_Errors enum value to a string. */
 const char* GoogLock_Errors_value_to_str(GoogLock_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     case 1:
-      return "ERROR_JAMMED";
+      return "jammed";
     case 2:
-      return "ERROR_LOCKING_NOT_SUPPORTED";
+      return "lockingNotSupported";
     default:
-      return "GoogLock_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogLock_Errors enum string to a value. */
 GoogLock_Errors GoogLock_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogLock_ERROR_UNKNOWN;
-  }
-  if (strcmp("ERROR_JAMMED", str) == 0) {
+  if (strcmp("jammed", str) == 0) {
     return GoogLock_ERROR_JAMMED;
   }
-  if (strcmp("ERROR_LOCKING_NOT_SUPPORTED", str) == 0) {
+  if (strcmp("lockingNotSupported", str) == 0) {
     return GoogLock_ERROR_LOCKING_NOT_SUPPORTED;
   }
   return (GoogLock_Errors)0;

@@ -27,44 +27,34 @@ struct GoogOnOff_ {
 /** Convert a GoogOnOff_Errors enum value to a string. */
 const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     default:
-      return "GoogOnOff_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogOnOff_Errors enum string to a value. */
 GoogOnOff_Errors GoogOnOff_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogOnOff_ERROR_UNKNOWN;
-  }
   return (GoogOnOff_Errors)0;
 }
 
 /** Convert a GoogOnOff_OnOffState enum value to a string. */
 const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value) {
   switch (value) {
-    case 0:
-      return "ON_OFF_STATE_UNKNOWN";
     case 1:
-      return "ON_OFF_STATE_ON";
+      return "on";
     case 2:
-      return "ON_OFF_STATE_OFF";
+      return "off";
     default:
-      return "GoogOnOff_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogOnOff_OnOffState enum string to a value. */
 GoogOnOff_OnOffState GoogOnOff_OnOffState_str_to_value(const char* str) {
-  if (strcmp("ON_OFF_STATE_UNKNOWN", str) == 0) {
-    return GoogOnOff_ON_OFF_STATE_UNKNOWN;
-  }
-  if (strcmp("ON_OFF_STATE_ON", str) == 0) {
+  if (strcmp("on", str) == 0) {
     return GoogOnOff_ON_OFF_STATE_ON;
   }
-  if (strcmp("ON_OFF_STATE_OFF", str) == 0) {
+  if (strcmp("off", str) == 0) {
     return GoogOnOff_ON_OFF_STATE_OFF;
   }
   return (GoogOnOff_OnOffState)0;

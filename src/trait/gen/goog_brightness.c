@@ -27,18 +27,13 @@ struct GoogBrightness_ {
 /** Convert a GoogBrightness_Errors enum value to a string. */
 const char* GoogBrightness_Errors_value_to_str(GoogBrightness_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     default:
-      return "GoogBrightness_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogBrightness_Errors enum string to a value. */
 GoogBrightness_Errors GoogBrightness_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogBrightness_ERROR_UNKNOWN;
-  }
   return (GoogBrightness_Errors)0;
 }
 

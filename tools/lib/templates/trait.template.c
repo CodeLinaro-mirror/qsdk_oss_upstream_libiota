@@ -104,11 +104,13 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
     {{ trait_type(enum) }} value) {
   switch (value) {
 %% for value in enum['values']
+%%   if value.number > 0
     case {{ value.number }}:
-      return {{ quote(value.name) }};
+      return {{ quote(value.json_name) }};
+%%   endif
 %% endfor
     default:
-      return {{ quote(trait_type("UNKNOWN_VALUE")) }};
+      return {{ quote(enum['values'][0].json_name) }};
   }
 }
 
@@ -116,9 +118,11 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
 {{ trait_type(enum) }} {{ trait_type(enum, 'str_to_value') }}(
     const char* str) {
 %% for value in enum['values']
-    if (strcmp({{ quote(value.name) }}, str) == 0) {
+%%   if value.number > 0
+    if (strcmp({{ quote(value.json_name) }}, str) == 0) {
       return {{ trait_type(value.name) }};
     }
+%%   endif
 %% endfor
 
   return ({{ trait_type(enum) }})0;

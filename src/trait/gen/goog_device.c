@@ -27,18 +27,13 @@ struct GoogDevice_ {
 /** Convert a GoogDevice_Errors enum value to a string. */
 const char* GoogDevice_Errors_value_to_str(GoogDevice_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     default:
-      return "GoogDevice_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogDevice_Errors enum string to a value. */
 GoogDevice_Errors GoogDevice_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogDevice_ERROR_UNKNOWN;
-  }
   return (GoogDevice_Errors)0;
 }
 

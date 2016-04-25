@@ -27,54 +27,44 @@ struct GoogPrivet_ {
 /** Convert a GoogPrivet_Errors enum value to a string. */
 const char* GoogPrivet_Errors_value_to_str(GoogPrivet_Errors value) {
   switch (value) {
-    case 0:
-      return "ERROR_UNKNOWN";
     default:
-      return "GoogPrivet_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogPrivet_Errors enum string to a value. */
 GoogPrivet_Errors GoogPrivet_Errors_str_to_value(const char* str) {
-  if (strcmp("ERROR_UNKNOWN", str) == 0) {
-    return GoogPrivet_ERROR_UNKNOWN;
-  }
   return (GoogPrivet_Errors)0;
 }
 
 /** Convert a GoogPrivet_MaxRole enum value to a string. */
 const char* GoogPrivet_MaxRole_value_to_str(GoogPrivet_MaxRole value) {
   switch (value) {
-    case 0:
-      return "MAX_ROLE_UNKNOWN";
     case 1:
-      return "MAX_ROLE_NONE";
+      return "none";
     case 2:
-      return "MAX_ROLE_VIEWER";
+      return "viewer";
     case 3:
-      return "MAX_ROLE_USER";
+      return "user";
     case 4:
-      return "MAX_ROLE_MANAGER";
+      return "manager";
     default:
-      return "GoogPrivet_UNKNOWN_VALUE";
+      return "unknown";
   }
 }
 
 /** Convert a GoogPrivet_MaxRole enum string to a value. */
 GoogPrivet_MaxRole GoogPrivet_MaxRole_str_to_value(const char* str) {
-  if (strcmp("MAX_ROLE_UNKNOWN", str) == 0) {
-    return GoogPrivet_MAX_ROLE_UNKNOWN;
-  }
-  if (strcmp("MAX_ROLE_NONE", str) == 0) {
+  if (strcmp("none", str) == 0) {
     return GoogPrivet_MAX_ROLE_NONE;
   }
-  if (strcmp("MAX_ROLE_VIEWER", str) == 0) {
+  if (strcmp("viewer", str) == 0) {
     return GoogPrivet_MAX_ROLE_VIEWER;
   }
-  if (strcmp("MAX_ROLE_USER", str) == 0) {
+  if (strcmp("user", str) == 0) {
     return GoogPrivet_MAX_ROLE_USER;
   }
-  if (strcmp("MAX_ROLE_MANAGER", str) == 0) {
+  if (strcmp("manager", str) == 0) {
     return GoogPrivet_MAX_ROLE_MANAGER;
   }
   return (GoogPrivet_MaxRole)0;
