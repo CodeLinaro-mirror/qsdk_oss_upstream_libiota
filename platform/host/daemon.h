@@ -13,6 +13,9 @@ extern "C" {
 
 #include "iota/device.h"
 #include "iota/settings.h"
+#include "iota/provider/storage.h"
+#include "iota/provider/time.h"
+#include "iota/provider/httpc.h"
 #include "iota/trait/trait.h"
 #include "platform/common/weave.h"
 
@@ -29,6 +32,23 @@ typedef struct IotaDaemon_ IotaDaemon;
 IotaDaemon* iota_daemon_create(IotaTrait** traits,
                                size_t trait_count,
                                const char* name);
+
+typedef struct {
+  IotaTimeProvider* time;
+  IotaStorageProvider* storage;
+  IotaHttpClientProvider* httpc;
+} IotaDaemonProviders;
+
+/**
+ * Mallocs and initializes the daemon like iota_daemon_create, but uses the
+ * providers argument instead of creating the standard set of host-providers.
+ *
+ * Providers specified via this interface are not automatically destroyed.
+ */
+IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
+                                              size_t trait_count,
+                                              const char* name,
+                                              IotaDaemonProviders providers);
 
 /**
  * Returns the daemon device.

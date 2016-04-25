@@ -15,17 +15,51 @@
 struct IotaDaemon_ {
   IotaDevice* device;
   IotaSettings settings;
-  IotaTimeProvider* time;
-  IotaStorageProvider* storage;
-  IotaHttpClientProvider* httpc;
   IotaWeaveCloud cloud;
+  IotaDaemonProviders providers;
+  bool provider_ownership;
 };
 
 IotaDaemon* iota_daemon_create(IotaTrait** traits,
                                size_t trait_count,
                                const char* name) {
+  IotaDaemonProviders providers = {};
+
+  const char* home = getenv("HOME");
+
+  if (strlen(home) == 0 || strlen(name) == 0) {
+    fprintf(stderr, "homedir missing or name empty\n");
+    exit(-1);
+  }
+
+  char storage_root[512] = {};
+  snprintf(storage_root, sizeof(storage_root), "%s/.iota/%s", home, name);
+
+  providers.storage = posix_iota_storage_provider_create(storage_root);
+  if (providers.storage == NULL) {
+    fprintf(stderr,
+            "Failed to initialize storage.  Attempting to use directory %s\n",
+            storage_root);
+    fprintf(stderr, "Try mkdir -p %s -m 0700\n", storage_root);
+    exit(-1);
+  }
+
+  providers.time = posix_iota_time_provider_create();
+  providers.httpc = curl_iota_httpc_create();
+
+  IotaDaemon* daemon =
+      iota_daemon_create_with_providers(traits, trait_count, name, providers);
+  daemon->provider_ownership = true;
+  return daemon;
+}
+
+IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
+                                              size_t trait_count,
+                                              const char* name,
+                                              IotaDaemonProviders providers) {
   IotaDaemon* daemon = (IotaDaemon*)malloc(sizeof(IotaDaemon));
-  *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count)};
+  *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count),
+                         .providers = providers};
 
   // TODO(jmccullough): Read settings from somewhere.
   // Keys owners:
@@ -38,32 +72,9 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
       "com";
   daemon->settings.oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
 
-#if 0
-  const char* home = getenv("HOME");
-
-  if (strlen(home) == 0 || strlen(name) == 0) {
-    fprintf(stderr, "homedir missing or name empty\n");
-    exit(-1);
-  }
-
-  char storage_root[512] = {};
-  snprintf(storage_root, sizeof(storage_root), "%s/.iota/%s", home, name);
-
-  daemon->storage = posix_iota_storage_provider_create(storage_root);
-  if (daemon->storage == NULL) {
-    fprintf(stderr,
-            "Failed to initialize storage.  Attempting to use directory %s\n",
-            storage_root);
-    fprintf(stderr, "Try mkdir -p %s -m 0700\n", storage_root);
-    exit(-1);
-  }
-#endif
-
-  daemon->time = posix_iota_time_provider_create();
-
-  daemon->httpc = curl_iota_httpc_create();
-  daemon->cloud = iota_weave_cloud(&daemon->settings, daemon->device,
-                                   daemon->httpc, daemon->time);
+  daemon->cloud =
+      iota_weave_cloud(&daemon->settings, daemon->device,
+                       daemon->providers.httpc, daemon->providers.time);
 
   return daemon;
 }
@@ -90,6 +101,24 @@ void iota_daemon_register(IotaDaemon* daemon,
                             complete_callback, user_data);
 }
 
+static void provider_destroy_(IotaDaemonProviders* providers) {
+  if (providers->httpc != NULL) {
+    providers->httpc->destroy(providers->httpc);
+  }
+
+  // TODO(borathakur): Consider adding a destroy pointer to the time and storage
+  // provider to simplify the ownership story.
+  if (providers->time != NULL) {
+    posix_iota_time_provider_destroy(providers->time);
+  }
+
+  if (providers->storage != NULL) {
+    posix_iota_storage_provider_destroy(providers->storage);
+  }
+
+  *providers = (IotaDaemonProviders){};
+}
+
 void iota_daemon_destroy(IotaDaemon* daemon) {
   if (daemon == NULL) {
     return;
@@ -97,19 +126,8 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
 
   iota_device_destroy(daemon->device);
 
-  if (daemon->httpc != NULL) {
-    daemon->httpc->destroy(daemon->httpc);
-    daemon->httpc = NULL;
-  }
-
-  if (daemon->time != NULL) {
-    posix_iota_time_provider_destroy(daemon->time);
-    daemon->time = NULL;
-  }
-
-  if (daemon->storage != NULL) {
-    posix_iota_storage_provider_destroy(daemon->storage);
-    daemon->storage = NULL;
+  if (daemon->provider_ownership) {
+    provider_destroy_(&daemon->providers);
   }
 
   free(daemon);

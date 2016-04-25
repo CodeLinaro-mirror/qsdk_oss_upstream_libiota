@@ -12,6 +12,7 @@
 #include "platform/common/weave.h"
 #include "platform/host/daemon.h"
 #include "test/test_httpc.h"
+#include "test/test_storage.h"
 #include "test/test_time.h"
 
 namespace iota {
@@ -41,6 +42,8 @@ class TestDaemon {
 
   TestTimeProvider& time() { return time_; }
 
+  TestStorageProvider& storage() { return storage_; }
+
   void RunUntilInactive();
 
   bool RunOnce();
@@ -55,6 +58,7 @@ class TestDaemon {
 
   TestHttpcProvider httpc_;
   TestTimeProvider time_;
+  TestStorageProvider storage_;
 };
 
 }  // namespace testing
