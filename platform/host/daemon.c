@@ -121,6 +121,7 @@ bool iota_daemon_run_once(IotaDaemon* daemon) {
                        daemon->providers.storage);
     more_work = true;
   }
+  more_work |= iota_weave_cloud_run_once(&daemon->cloud);
   return more_work;
 }
 

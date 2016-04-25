@@ -31,8 +31,23 @@ typedef enum {
   kIotaWeaveCloudStateRegistrationComplete = 5,
 } IotaWeaveCloudState;
 
+typedef enum {
+  kIotaWeaveCloudOAuthStateUnknown = 0,
+  kIotaWeaveCloudOAuthStateExpired = 1,
+  kIotaWeaveCloudOAuthStatePending = 2,
+  kIotaWeaveCloudOAuthStateReady = 3,
+} IotaWeaveCloudOAuthState;
+
+typedef enum {
+  kIotaWeaveCloudCommandQueueFetchStateUnknown = 0,
+  kIotaWeaveCloudCommandQueueFetchStatePending = 1,
+  kIotaWeaveCloudCommandQueueFetchStateComplete = 2,
+} IotaWeaveCloudCommandQueueFetchState;
+
 struct IotaWeaveCloud_ {
   IotaWeaveCloudState state;
+  IotaWeaveCloudOAuthState oauth_state;
+  IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
   IotaSettings* settings;
   IotaDevice* device;
   IotaHttpClientProvider* httpc;
@@ -47,6 +62,17 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaHttpClientProvider* httpc,
                                 IotaTimeProvider* time);
+
+/**
+ * Executes the weave cloud state machine.
+ *
+ * If the device is not registered, no actions are taken.
+ *
+ * If OAuth is expired, the OAuth token is refreshed.
+ *
+ * If the command queue has not been fetched, it is retrieved from the server.
+ */
+bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud);
 
 /**
  * Initiates registration.  The non-null callback will be invoked on success or
@@ -80,6 +106,13 @@ bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud);
  * kIotaStatusSuccess if the request was initiated.
  */
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud);
+
+/**
+ * Initiates an asynchronous query of the device's command queue.
+ *
+ * Returns kIotaStatusSuccess if the request was initiated.
+ */
+IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud);
 
 /**
  * Populates the url_buffer and payload buffer for a registration ticket based

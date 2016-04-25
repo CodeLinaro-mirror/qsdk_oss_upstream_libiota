@@ -23,6 +23,9 @@ class TestDaemon {
   static constexpr char kApiKey[] = "TEST_API_KEY";
   static constexpr char kClientId[] = "TEST_CLIENT_ID";
   static constexpr char kClientSecret[] = "TEST_CLIENT_SECRET";
+  static constexpr const char kTestDeviceId[] = "TEST_DEVICE_ID";
+  static constexpr const char kTestOAuthRefreshToken[] = "TEST_REFRESH_TOKEN";
+  static constexpr const char kTestOAuthAccessToken[] = "TEST_ACCESS_TOKEN";
 
   TestDaemon();
   ~TestDaemon();

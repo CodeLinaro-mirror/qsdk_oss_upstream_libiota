@@ -257,7 +257,7 @@ TEST(WeaveTest, RegistrationFlow) {
   TestHttpcJsonResponse finalize_response(
       R"'({
       "kind": "weave#registrationTicket",
-      "deviceId": "el robot",
+      "deviceId": "elrobot",
       "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
       "robotAccountEmail": "robot@robotemail.com",
       "robotAccountAuthorizationCode": "open the pod bay doors hal"
@@ -279,6 +279,16 @@ TEST(WeaveTest, RegistrationFlow) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, oauth_url, _))
       .WillOnce(Return(&token_response));
 
+  // Once the device is registered, it will fetch its command queue.
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(
+          kIotaHttpMethodGet,
+          "https://www.googleapis.com/weave/v1/commands/queue?deviceId=elrobot",
+          _))
+      .WillOnce(Return(&empty_command_queue));
+
   iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
@@ -290,7 +300,7 @@ TEST(WeaveTest, RegistrationFlow) {
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(daemon.cloud()));
 
-  EXPECT_EQ(std::string("el robot"), daemon.settings()->device_id);
+  EXPECT_EQ(std::string("elrobot"), daemon.settings()->device_id);
   EXPECT_EQ(std::string("daisy daisy"), daemon.settings()->oauth2_access_token);
   EXPECT_EQ(daemon.time().now() + 3523,
             daemon.settings()->oauth2_expiration_time);
@@ -336,8 +346,16 @@ TEST(WeaveTest, OAuth2Refresh) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, oauth_url, _))
       .WillOnce(Return(&token_response));
 
-  iota_weave_cloud_refresh_oauth(daemon.cloud());
+  // Once the oauth is refreshed, the device will fetch its command queue.
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet,
+                          "https://www.googleapis.com/weave/v1/commands/"
+                          "queue?deviceId=TEST_DEVICE_ID",
+                          _))
+      .WillOnce(Return(&empty_command_queue));
 
+  // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
   EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
 

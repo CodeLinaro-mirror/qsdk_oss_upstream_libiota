@@ -4,7 +4,6 @@
 
 DEPTH := ../../..
 
-$(info ARG)
 include $(DEPTH)/build/common.mk
 include $(DEPTH)/platform/host/common.mk
 

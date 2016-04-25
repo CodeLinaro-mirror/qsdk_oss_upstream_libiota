@@ -40,6 +40,10 @@ static const char kAccessTokenName[] = "access_token";
 static const char kRefreshTokenName[] = "refresh_token";
 static const char kExpiresDeltaName[] = "expires_in";
 
+static const char kWeaveServiceUrl[] = "https://www.googleapis.com/weave/v1";
+static const char kCommandsPiece[] = "commands";
+static const char kQueuePiece[] = "queue";
+
 static bool has_oauth2_settings_(const IotaSettings* settings) {
   if (settings->oauth2_api_key == NULL) {
     IOTA_LOG_ERROR("Missing oauth2 api key\n");
@@ -191,10 +195,7 @@ bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      {.tag = "id",
-       .type = kIotaFieldTypeByteArray,
-       .is_required = true,
-       .field_pointer.buffer_value = registration_ticket},
+      iota_field_byte_array("id", registration_ticket, kIotaFieldRequired),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -366,11 +367,55 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
   if (strlen(settings->oauth2_refresh_token) > 0) {
     state = kIotaWeaveCloudStateRegistrationComplete;
   }
-  return (IotaWeaveCloud){.state = state,
-                          .settings = settings,
-                          .device = device,
-                          .httpc = httpc,
-                          .time = time};
+  IotaWeaveCloud cloud = (IotaWeaveCloud){.state = state,
+                                          .settings = settings,
+                                          .device = device,
+                                          .httpc = httpc,
+                                          .time = time};
+  if (iota_weave_cloud_is_access_expired(&cloud)) {
+    cloud.oauth_state = kIotaWeaveCloudOAuthStateExpired;
+  } else {
+    // Verify registered.
+    cloud.oauth_state = kIotaWeaveCloudOAuthStateReady;
+  }
+  return cloud;
+}
+
+bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
+  // TODO(jmccullough): local interactions first.
+  // Cloud interactions.
+
+  // If OAuth is not ready or expired, it is unconfigured and there is nothing
+  // to do.
+  if (!iota_weave_cloud_is_registered(cloud) ||
+      cloud->oauth_state == kIotaWeaveCloudOAuthStateUnknown) {
+    return false;
+  }
+
+  // Expire OAuth2
+  if (cloud->oauth_state == kIotaWeaveCloudOAuthStateReady) {
+    if (iota_weave_cloud_is_access_expired(cloud)) {
+      IOTA_LOG_INFO("OAuth Token Expired\n");
+      cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
+    }
+  }
+
+  if (cloud->oauth_state == kIotaWeaveCloudOAuthStateExpired) {
+    // OAuth refresh blocks additional work.
+    iota_weave_cloud_refresh_oauth(cloud);
+    return true;
+  }
+
+  if (cloud->oauth_state != kIotaWeaveCloudOAuthStateReady) {
+    return false;
+  }
+
+  if (cloud->cmdq_fetch_state == kIotaWeaveCloudCommandQueueFetchStateUnknown) {
+    iota_weave_cloud_get_command_queue(cloud);
+    return false;
+  }
+
+  return false;
 }
 
 static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
@@ -497,7 +542,9 @@ static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
         register_failure_(cloud, access_status);
       }
 
+      IOTA_LOG_INFO("Registration Complete\n");
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
+      cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
       return;
@@ -580,6 +627,8 @@ static void iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
   if (!iota_status_is_success(access_status)) {
     // XXX Error pathway.
   }
+
+  cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
 }
 
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
@@ -597,9 +646,102 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
   cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
                                    "application/x-www-form-urlencoded");
 
-  IOTA_LOG_INFO("Sending Registration Request\n");
+  cloud->oauth_state = kIotaWeaveCloudOAuthStatePending;
+  IOTA_LOG_INFO("Sending OAuth Refresh Request\n");
   cloud->httpc->send_request(cloud->httpc, request,
                              iota_weave_cloud_oauth_refresh_, cloud);
+
+  return kIotaStatusSuccess;
+}
+
+static void iota_weave_cloud_get_command_queue_callback_(
+    IotaHttpClientResponse* response,
+    IotaHttpClientError* error,
+    void* user_data) {
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
+
+  IOTA_LOG_INFO("command queue: %s\n", response->data);
+}
+
+static IotaStatus send_get_with_oauth_(
+    IotaWeaveCloud* cloud,
+    const char** url_parts,
+    size_t url_parts_len,
+    IotaHttpFormValue* get_params,
+    size_t get_param_count,
+    IotaHttpClientResponseCallback callback) {
+  char url_bytes[512] = {};
+
+  // Leave space for the trailing \0
+  IotaBuffer url_buf =
+      iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
+  for (size_t i = 0; i < url_parts_len; ++i) {
+    if ((i > 0) && !iota_buffer_append_byte(&url_buf, '/')) {
+      IOTA_LOG_ERROR("URL too long: %s\n", url_bytes);
+      return kIotaStatusHttpUrlTooLong;
+    }
+    if (!iota_buffer_append(&url_buf, (const uint8_t*)url_parts[i],
+                            strlen(url_parts[i]))) {
+      IOTA_LOG_ERROR("URL too long: %s\n", url_bytes);
+      return kIotaStatusHttpUrlTooLong;
+    }
+  }
+
+  if (get_params != NULL && get_param_count > 0) {
+    if (!iota_buffer_append_byte(&url_buf, '?')) {
+      IOTA_LOG_ERROR("URL too long: %s\n", url_bytes);
+      return kIotaStatusHttpUrlTooLong;
+    }
+    if (!iota_http_form_encode(get_params, get_param_count, &url_buf)) {
+      IOTA_LOG_ERROR("URL too long: %s\n", url_bytes);
+      return kIotaStatusHttpUrlTooLong;
+    }
+  }
+
+  IotaHttpClientRequest* request = cloud->httpc->create_request(
+      cloud->httpc, kIotaHttpMethodGet, url_bytes, NULL);
+
+  uint8_t auth_bytes[512] = {};
+  IotaBuffer auth_header = iota_buffer(auth_bytes, 0, sizeof(auth_bytes));
+
+  if (!iota_buffer_append(&auth_header, (const uint8_t*)"Bearer ", 7) ||
+      !iota_buffer_append(&auth_header,
+                          (const uint8_t*)cloud->settings->oauth2_access_token,
+                          strlen(cloud->settings->oauth2_access_token))) {
+    return kIotaStatusOAuthInsufficientSpace;
+  }
+
+  IotaStatus auth_header_status = cloud->httpc->add_request_header(
+      cloud->httpc, request, "Authorization", (const char*)auth_bytes);
+
+  if (!iota_status_is_success(auth_header_status)) {
+    return auth_header_status;
+  }
+
+  IOTA_LOG_INFO("Sending Get Request %s\n", url_bytes);
+  cloud->httpc->send_request(cloud->httpc, request, callback, cloud);
+  return kIotaStatusSuccess;
+}
+
+IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
+  const char* url_parts[] = {kWeaveServiceUrl, kCommandsPiece, kQueuePiece};
+
+  IotaHttpFormValue values[] = {
+      iota_http_form_value("deviceId", cloud->settings->device_id),
+  };
+
+  IotaStatus send_status = send_get_with_oauth_(
+      cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), values,
+      iota_http_form_value_count(sizeof(values)),
+      iota_weave_cloud_get_command_queue_callback_);
+
+  if (!iota_status_is_success(send_status)) {
+    // TODO(jmccullough): kick into error state.
+    return send_status;
+  }
+
+  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
 
   return kIotaStatusSuccess;
 }

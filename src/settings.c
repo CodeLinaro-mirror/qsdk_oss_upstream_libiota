@@ -141,7 +141,6 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
     values[value_count++] = iota_json_object_pair(
         kDeviceIdName, iota_json_string(settings->device_id));
   }
-
   if (strlen(settings->oauth2_refresh_token)) {
     values[value_count++] = iota_json_object_pair(
         kRefreshTokenName, iota_json_string(settings->oauth2_refresh_token));

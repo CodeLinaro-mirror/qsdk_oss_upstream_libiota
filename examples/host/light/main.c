@@ -17,8 +17,11 @@
 static void registration_complete_(IotaWeaveCloud* cloud,
                                    IotaStatus status,
                                    void* data) {
-  IOTA_LOG_INFO("Registration Complete.  Status=%d\n", status);
-  exit((iota_status_is_success(status) ? 0 : -1));
+  if (!iota_status_is_success(status)) {
+    IOTA_LOG_INFO("Registration Failed, Status=%d.\n", status);
+    exit(-1);
+  }
+  IOTA_LOG_INFO("Registration Succeeded.\n");
 }
 
 int main(int argc, char** argv) {

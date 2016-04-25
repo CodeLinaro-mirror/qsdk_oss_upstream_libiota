@@ -10,6 +10,9 @@ namespace testing {
 constexpr const char TestDaemon::kApiKey[];
 constexpr const char TestDaemon::kClientId[];
 constexpr const char TestDaemon::kClientSecret[];
+constexpr const char TestDaemon::kTestDeviceId[];
+constexpr const char TestDaemon::kTestOAuthRefreshToken[];
+constexpr const char TestDaemon::kTestOAuthAccessToken[];
 
 TestDaemon::TestDaemon() {
   Reset();
@@ -73,6 +76,9 @@ bool TestDaemon::RunOnce() {
 
 void TestDaemon::FakeRegister(time_t access_expiration_time) {
   cloud()->state = kIotaWeaveCloudStateRegistrationComplete;
+  strcpy(settings()->device_id, kTestDeviceId);
+  strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
+  strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);
   settings()->oauth2_expiration_time = access_expiration_time;
 }
 

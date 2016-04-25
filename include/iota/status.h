@@ -24,6 +24,7 @@ typedef enum {
   kIotaStatusHttpClientHeaderTooLong = 200,
   kIotaStatusHttpClientHeaderListAppendFailed = 201,
   kIotaStatusHttpClientAddHeaderSetFailed = 202,
+  kIotaStatusHttpUrlTooLong = 203,
 
   // Storage Provider Status Codes.
   kIotaStatusStorageError = 110,
@@ -52,9 +53,7 @@ typedef enum {
   kIotaStatusJsonParserValueTooLong = 1208,
 
   // Oauth2 Status Codes.
-  kIotaStatusSettingsRefreshTokenTooLong = 2000,
-  kIotaStatusSettingsAccessTokenTooLong = 2001,
-
+  kIotaStatusOAuthInsufficientSpace = 2000,
 } IotaStatus;
 
 static inline bool iota_status_is_success(IotaStatus status) {
