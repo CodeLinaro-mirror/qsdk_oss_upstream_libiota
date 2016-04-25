@@ -1,0 +1,14 @@
+# Copyright 2016 The Weave Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+define cross-setup-clang-3.6
+.PHONY: $(1)
+ifneq (,$$(findstring $(1),$<$(MAKECMDGOALS)))
+ARCH ?= host-clang
+CC := clang-3.6
+CXX := clang++-3.6
+endif
+endef
+
+$(eval $(call cross-setup-clang-3.6,cross-clang))

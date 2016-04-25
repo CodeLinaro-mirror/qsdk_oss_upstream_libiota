@@ -32,7 +32,7 @@ $(TEST_RUNNER_BIN): \
   $(LIBGMOCK) \
   $(LIBGTEST) \
   | $(TEST_OUT_DIR)
-	$(CXX) -o $@ $^ $(TEST_LIBS)
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(TEST_LIBS)
 
 -include $(TEST_OBJECTS:.o=.d)
 

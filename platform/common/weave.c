@@ -16,7 +16,6 @@ static const char kKeyParam[] = "?key=";
 
 static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
-static const char kDeviceKindName[] = "deviceKind";
 
 static const char kOAuthClientIdFormName[] = "client_id";
 static const char kOAuthRefreshTokenFormName[] = "refresh_token";

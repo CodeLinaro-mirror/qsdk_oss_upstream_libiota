@@ -2,11 +2,14 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-ARCH := host
+ARCH ?= host
+
+include $(DEPTH)/build/cross.mk
 
 IOTA_ROOT := $(abspath $(DEPTH))
 OUT_DIR := $(IOTA_ROOT)/out
 ARCH_OUT_DIR := $(OUT_DIR)/$(ARCH)
+
 
 COMMON_FLAGS += -Wall
 COMMON_FLAGS += -Werror
@@ -23,6 +26,9 @@ CFLAGS += $(EXTRA_CFLAGS)
 CXXFLAGS += $(COMMON_FLAGS)
 CXXFLAGS += -std=c++11
 CXXFLAGS += $(EXTRA_CFLAGS)
+CXXFLAGS += $(EXTRA_CXXFLAGS)
+
+LDFLAGS += $(EXTRA_LDFLAGS)
 
 export IOTA_ROOT
 
