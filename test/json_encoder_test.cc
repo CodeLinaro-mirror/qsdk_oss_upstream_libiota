@@ -114,89 +114,32 @@ TEST(JsonEncoder, NumberTest) {
                                 &number_value.double_value, "%lf");
 }
 
-void test_escape_string_(const char* input, std::string& expected) {
+static std::string escape_string_(const std::string& input) {
+  IotaJsonValue str_value =
+      iota_json_string_with_length(input.c_str(), input.size());
   TestBuffer result;
-  IotaJsonValue str_value = iota_json_string(input);
-  ASSERT_TRUE(iota_json_encode_value(&str_value, &result.buf()));
-  EXPECT_EQ(expected, result.ToString());
+  if (!iota_json_encode_value(&str_value, &result.buf())) {
+    return "ENCODING FAILED";
+  }
+  return result.ToString();
 }
 
 TEST(JsonEncoder, EscapeStringValue) {
-  char modified_input[20];
-  {
-    const char* input = R"'(1"2345)'";
-    std::string expected = R"'("1\"2345")'";
-    test_escape_string_(input, expected);
-  }
-  {
-    const char* input = R"'(1\2345)'";
-    std::string expected = R"'("1\\2345")'";
-    test_escape_string_(input, expected);
-  }
-  {
-    const char* input = R"'(1x2345)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[1] = '\b';
-    std::string expected = R"'("1\b2345")'";
-    ;
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(1\23x45)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[4] = '\f';
-    std::string expected = R"'("1\\23\f45")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(1\23x45)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[4] = '\n';
-    std::string expected = R"'("1\\23\n45")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(1\2345x)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[6] = '\r';
-    std::string expected = R"'("1\\2345\r")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(1\2x345)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[3] = '\t';
-    std::string expected = R"'("1\\2\t345")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(01234\5)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[2] = 0x02;  // Non printable character.
-    std::string expected = R"'("01\u000234\\5")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(01234\5)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[2] = 0x1F;  // Non printable character.
-    std::string expected = R"'("01\u001F34\\5")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(01234\5)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[3] = 0x97;  // Non printable character.
-    std::string expected = R"'("012\u00974\\5")'";
-    test_escape_string_(modified_input, expected);
-  }
-  {
-    const char* input = R"'(01234\5)'";
-    strncpy(modified_input, input, sizeof(input));
-    modified_input[3] = 0x80;  // Non printable character.
-    std::string expected = R"'("012\u00804\\5")'";
-    test_escape_string_(modified_input, expected);
-  }
+  EXPECT_EQ(R"'("1\"2345")'", escape_string_(R"'(1"2345)'"));
+  EXPECT_EQ(R"'("1\\2345")'", escape_string_(R"'(1\2345)'"));
+  EXPECT_EQ(R"'("1\b2345")'", escape_string_("1\b2345"));
+  EXPECT_EQ(R"'("1\\23\f45")'", escape_string_("1\\23\f45"));
+  EXPECT_EQ(R"'("1\\23\n45")'", escape_string_("1\\23\n45"));
+  EXPECT_EQ(R"'("1\\2345\r")'", escape_string_("1\\2345\r"));
+  EXPECT_EQ(R"'("1\\2\t345")'", escape_string_("1\\2\t345"));
+  EXPECT_EQ(R"'("01\u000234\\5")'", escape_string_("01\x02"
+                                                   "34\\5"));
+  EXPECT_EQ(R"'("01\u001F34\\5")'", escape_string_("01\x1F"
+                                                   "34\\5"));
+  EXPECT_EQ(R"'("012\u00974\\5")'", escape_string_("012\x97"
+                                                   "4\\5"));
+  EXPECT_EQ(R"'("012\u00804\\5")'", escape_string_("012\x80"
+                                                   "4\\5"));
 }
 
 TEST(JsonEncoder, StringValue) {
