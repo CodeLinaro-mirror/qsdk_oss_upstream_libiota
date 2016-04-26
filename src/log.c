@@ -22,21 +22,11 @@ void call_vprintf_(const char* format, ...) {
   va_end(ap);
 }
 
-#ifndef IOTA_LOG_LEVEL
-#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_INFO
-#endif // IOTA_LOG_LEVEL
-
-static int s_iota_log_level = IOTA_LOG_LEVEL;
-
 void iota_log_append_(const char* source_path,
                       int line,
                       int level,
                       const char* format,
                       ...) {
-  if (level > s_iota_log_level) {
-    return;
-  }
-
   const char* basename = strrchr(source_path, '/');
   if (basename != NULL) {
     basename = basename + sizeof(char);
@@ -72,10 +62,6 @@ void iota_log_append_(const char* source_path,
   va_start(ap, format);
   vprintf(format, ap);
   va_end(ap);
-}
-
-void iota_set_log_level(int level) {
-  s_iota_log_level = level;
 }
 
 void iota_log_simple_(const char* format, ...) {
