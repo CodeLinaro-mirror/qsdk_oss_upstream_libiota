@@ -72,9 +72,9 @@ int iota_const_buffer_strcmp(const IotaConstBuffer* const_buffer,
  * Copies the contents of the const_buffer into dst if there is enough space.
  * If there is insufficient space, returns kIotaStatusBufferTooSmall.
  */
-IotaStatus iota_const_buffer_copy(char* dst,
-                                  size_t dst_len,
-                                  const IotaConstBuffer* const_buffer);
+IotaStatus iota_const_buffer_copy(const IotaConstBuffer* const_buffer,
+                                  char* dst,
+                                  size_t dst_len);
 
 #ifdef __cplusplus
 }

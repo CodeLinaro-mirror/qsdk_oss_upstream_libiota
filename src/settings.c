@@ -31,8 +31,8 @@ IotaStatus iota_settings_clear_registration(IotaSettings* settings) {
 
 IotaStatus iota_settings_set_device_id(IotaSettings* settings,
                                        const IotaConstBuffer* device_id) {
-  IotaStatus status = iota_const_buffer_copy(
-      settings->device_id, sizeof(settings->device_id), device_id);
+  IotaStatus status = iota_const_buffer_copy(device_id, settings->device_id,
+                                             sizeof(settings->device_id));
   if (iota_status_is_success(status)) {
     ++settings->version;
   }
@@ -43,8 +43,8 @@ IotaStatus iota_settings_set_oauth2_refresh_token(
     IotaSettings* settings,
     const IotaConstBuffer* token) {
   IotaStatus status =
-      iota_const_buffer_copy(settings->oauth2_refresh_token,
-                             sizeof(settings->oauth2_refresh_token), token);
+      iota_const_buffer_copy(token, settings->oauth2_refresh_token,
+                             sizeof(settings->oauth2_refresh_token));
   if (iota_status_is_success(status)) {
     ++settings->version;
   }
@@ -55,8 +55,8 @@ IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
                                                  const IotaConstBuffer* token,
                                                  time_t expiration_time) {
   IotaStatus status =
-      iota_const_buffer_copy(settings->oauth2_access_token,
-                             sizeof(settings->oauth2_access_token), token);
+      iota_const_buffer_copy(token, settings->oauth2_access_token,
+                             sizeof(settings->oauth2_access_token));
   if (iota_status_is_success(status)) {
     settings->oauth2_expiration_time = expiration_time;
     ++settings->version;
@@ -96,25 +96,25 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
 
   if (!iota_const_buffer_is_null(&device_id)) {
     IotaStatus set_status = iota_const_buffer_copy(
-        settings->device_id, sizeof(settings->device_id), &device_id);
+        &device_id, settings->device_id, sizeof(settings->device_id));
     if (!iota_status_is_success(set_status)) {
       return set_status;
     }
   }
 
   if (!iota_const_buffer_is_null(&access_token)) {
-    IotaStatus set_status = iota_const_buffer_copy(
-        settings->oauth2_access_token, sizeof(settings->oauth2_access_token),
-        &access_token);
+    IotaStatus set_status =
+        iota_const_buffer_copy(&access_token, settings->oauth2_access_token,
+                               sizeof(settings->oauth2_access_token));
     if (!iota_status_is_success(set_status)) {
       return set_status;
     }
   }
 
   if (!iota_const_buffer_is_null(&refresh_token)) {
-    IotaStatus set_status = iota_const_buffer_copy(
-        settings->oauth2_refresh_token, sizeof(settings->oauth2_refresh_token),
-        &refresh_token);
+    IotaStatus set_status =
+        iota_const_buffer_copy(&refresh_token, settings->oauth2_refresh_token,
+                               sizeof(settings->oauth2_refresh_token));
     if (!iota_status_is_success(set_status)) {
       return set_status;
     }

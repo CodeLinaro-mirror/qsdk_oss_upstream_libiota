@@ -62,12 +62,13 @@ int iota_const_buffer_strcmp(const IotaConstBuffer* const_buffer,
   return strncmp((const char*)const_buffer->bytes, str, str_len);
 }
 
-IotaStatus iota_const_buffer_copy(char* dst,
-                                  size_t dst_len,
-                                  const IotaConstBuffer* const_buffer) {
+IotaStatus iota_const_buffer_copy(const IotaConstBuffer* const_buffer,
+                                  char* dst,
+                                  size_t dst_len) {
   if (const_buffer->length + 1 > dst_len) {
     return kIotaStatusBufferTooSmall;
   }
   strncpy(dst, (const char*)const_buffer->bytes, const_buffer->length);
+  dst[const_buffer->length] = '\0';
   return kIotaStatusSuccess;
 }

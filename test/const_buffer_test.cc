@@ -88,3 +88,20 @@ TEST(ConstBufferTest, StrCmpNull) {
   EXPECT_EQ(0, iota_const_buffer_strcmp(&null_buf, ""));
   EXPECT_NE(0, iota_const_buffer_strcmp(&null_buf, "hi"));
 }
+
+TEST(ConstBufferTest, Copy) {
+  char dest[8];
+  memset(dest, 'a', sizeof(dest));
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_const_buffer_copy(&TestBuffer("hello").const_buf(), dest,
+                                   sizeof(dest)));
+  EXPECT_STREQ(dest, "hello");
+
+  memset(dest, 0, sizeof(dest));
+  EXPECT_EQ(
+      kIotaStatusBufferTooSmall,
+      iota_const_buffer_copy(&TestBuffer("hellotheremyfriend").const_buf(),
+                             dest, sizeof(dest)));
+  EXPECT_STREQ(dest, "");
+}
