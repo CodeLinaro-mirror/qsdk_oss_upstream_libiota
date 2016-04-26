@@ -20,7 +20,7 @@ static IotaHttpClientRequest* create_request_(
     const char* data) {
   const TestHttpcProvider::ProviderHeader* header =
       reinterpret_cast<const TestHttpcProvider::ProviderHeader*>(provider);
-  return header->self->CreateRequest(method, url, data);
+  return header->self->CreateRequest(method, url, data == nullptr ? "" : data);
 }
 
 static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
@@ -86,6 +86,8 @@ void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
   std::lock_guard<std::mutex> l(requests_mutex_);
   TestHttpcResponse* response =
       GetResponse(request->method(), request->url(), request->data());
+  ASSERT_FALSE(response == nullptr) << "Response not found for "
+                                    << request->ToString();
   active_requests_.emplace(new TestHttpcActiveRequest(
       std::move(request), callback, user_data, response));
 }
@@ -131,6 +133,35 @@ TestHttpcRequest::TestHttpcRequest(IotaHttpMethod method,
 
 TestHttpcRequest::~TestHttpcRequest() {
   // Declared here so that the IotaHttpClientRequest definition is in scope.
+}
+
+std::string TestHttpcRequest::ToString() const {
+  std::string result("Request(method=");
+  switch (method_) {
+    case kIotaHttpMethodGet:
+      result.append("get");
+      break;
+    case kIotaHttpMethodPut:
+      result.append("put");
+      break;
+    case kIotaHttpMethodPatch:
+      result.append("patch");
+      break;
+    case kIotaHttpMethodPost:
+      result.append("post");
+      break;
+    default:
+      result.append("unknown");
+      break;
+  }
+
+  result.append(", url=");
+  result.append(url_);
+
+  // TODO(jmccullough): Add Headers.
+  result.append(")");
+
+  return result;
 }
 
 }  // namespace testing

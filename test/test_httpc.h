@@ -37,6 +37,8 @@ class TestHttpcRequest {
   const std::string& url() const { return url_; }
   const std::string& data() const { return data_; }
 
+  std::string ToString() const;
+
  private:
   std::unique_ptr<IotaHttpClientRequest> req_;
 
