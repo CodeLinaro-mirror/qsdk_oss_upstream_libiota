@@ -115,7 +115,9 @@ IotaStatus GoogColorXY_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogColorXY_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {};
+  IotaField config_params_table[] = {
+
+  };
 
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
@@ -208,7 +210,9 @@ bool GoogColorXY_State_json_encode_callback_(
 IotaStatus GoogColorXY_State_jsmn_decode_(const IotaJsonContext* json_context,
                                           size_t parent_token,
                                           GoogColorXY_State* obj) {
-  IotaField config_params_table[] = {};
+  IotaField config_params_table[] = {
+
+  };
 
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),

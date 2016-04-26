@@ -97,7 +97,9 @@ bool GoogBase_Network_json_encode_callback_(
 IotaStatus GoogBase_Network_jsmn_decode_(const IotaJsonContext* json_context,
                                          size_t parent_token,
                                          GoogBase_Network* obj) {
-  IotaField config_params_table[] = {};
+  IotaField config_params_table[] = {
+      iota_field_string("name", obj->name, true, sizeof(obj->name)),
+  };
 
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
@@ -140,7 +142,12 @@ IotaStatus GoogBase_UpdateDeviceInfo_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogBase_UpdateDeviceInfo_Params* obj) {
-  IotaField config_params_table[] = {};
+  IotaField config_params_table[] = {
+      iota_field_string("location", obj->location, true, sizeof(obj->location)),
+      iota_field_string("name", obj->name, true, sizeof(obj->name)),
+      iota_field_string("description", obj->description, true,
+                        sizeof(obj->description)),
+  };
 
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
@@ -280,9 +287,13 @@ IotaStatus GoogBase_UpdateBaseConfiguration_Params_jsmn_decode_(
     size_t parent_token,
     GoogBase_UpdateBaseConfiguration_Params* obj) {
   IotaField config_params_table[] = {
+      iota_field_boolean("local_pairing_enabled", &obj->local_pairing_enabled,
+                         true),
       iota_field_enum("local_anonymous_access_max_role",
                       (int*)(&obj->local_anonymous_access_max_role), true,
                       (EnumParserCallback)GoogBase_MaxRole_str_to_value),
+      iota_field_boolean("local_discovery_enabled",
+                         &obj->local_discovery_enabled, true),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -442,9 +453,18 @@ IotaStatus GoogBase_State_jsmn_decode_(const IotaJsonContext* json_context,
                                        size_t parent_token,
                                        GoogBase_State* obj) {
   IotaField config_params_table[] = {
+      iota_field_boolean("local_pairing_enabled", &obj->local_pairing_enabled,
+                         true),
+
+      iota_field_boolean("local_discovery_enabled",
+                         &obj->local_discovery_enabled, true),
+      iota_field_string("connection_status", obj->connection_status, true,
+                        sizeof(obj->connection_status)),
       iota_field_enum("local_anonymous_access_max_role",
                       (int*)(&obj->local_anonymous_access_max_role), true,
                       (EnumParserCallback)GoogBase_MaxRole_str_to_value),
+      iota_field_string("firmware_version", obj->firmware_version, true,
+                        sizeof(obj->firmware_version)),
   };
 
   return iota_scan_json(json_context, config_params_table,

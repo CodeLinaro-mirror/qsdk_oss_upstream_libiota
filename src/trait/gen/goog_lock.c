@@ -185,6 +185,8 @@ IotaStatus GoogLock_State_jsmn_decode_(const IotaJsonContext* json_context,
   IotaField config_params_table[] = {
       iota_field_enum("locked_state", (int*)(&obj->locked_state), true,
                       (EnumParserCallback)GoogLock_LockedState_str_to_value),
+      iota_field_boolean("is_locking_supported", &obj->is_locking_supported,
+                         true),
   };
 
   return iota_scan_json(json_context, config_params_table,

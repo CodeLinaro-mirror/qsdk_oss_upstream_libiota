@@ -119,6 +119,20 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.buffer_value) =
                 iota_const_buffer_slice(cmd_ctx->json, token->start, token_len);
             break;
+          case kIotaFieldTypeString:
+            status = iota_json_copy(cmd_ctx->json, token,
+                                    field_table[j].field_pointer.string_value,
+                                    field_table[j].max_length);
+            if (!iota_status_is_success(status)) {
+              printf("Failed to copy string (status = %d): ", status);
+              print_token_((const char*)cmd_ctx->json->bytes, token);
+              return status;
+            }
+            break;
+          case kIotaFieldTypeBoolean:
+            *(field_table[j].field_pointer.boolean_value) =
+                iota_json_strcmp(cmd_ctx->json, &(cmd_ctx->tokens[i]), "true");
+            break;
           case kIotaFieldTypeEnum: {
             if (!iota_status_is_success(status =
                                             check_type(JSMN_STRING, token->type,
@@ -132,7 +146,8 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
 
             // Enum values start at 1.  0 is UNKNOWN.
             if (value <= 0) {
-              printf("Unexpected value(%d) for %s: ", value, field_table[j].tag);
+              printf("Unexpected value(%d) for %s: ", value,
+                     field_table[j].tag);
               print_token_((const char*)cmd_ctx->json->bytes, token);
               return kIotaStatusJsonUnexpectedValue;
             }
@@ -191,6 +206,26 @@ IotaField iota_field_byte_array(const char* tag,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 
+IotaField iota_field_string(const char* tag,
+                            char* destination,
+                            IotaFieldRequiredType is_required,
+                            size_t max_length) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeString,
+                     .field_pointer.string_value = destination,
+                     .max_length = max_length,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_boolean(const char* tag,
+                             bool* output_ptr,
+                             IotaFieldRequiredType is_required) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeBoolean,
+                     .field_pointer.boolean_value = output_ptr,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
 IotaField iota_field_float(const char* tag,
                            float* output_ptr,
                            IotaFieldRequiredType is_required,
@@ -237,9 +272,9 @@ IotaField iota_field_index(const char* tag, int* output_ptr) {
 }
 
 IotaField iota_field_enum(const char* tag,
-                                      int* output_ptr,
-                                      IotaFieldRequiredType is_required,
-                                      EnumParserCallback enum_parser_callback) {
+                          int* output_ptr,
+                          IotaFieldRequiredType is_required,
+                          EnumParserCallback enum_parser_callback) {
   return (IotaField){.tag = tag,
                      .type = kIotaFieldTypeEnum,
                      .field_pointer.integer_value = output_ptr,

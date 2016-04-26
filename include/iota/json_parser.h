@@ -24,6 +24,8 @@ typedef enum {
   kIotaFieldTypeInteger64,
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
+  kIotaFieldTypeString,
+  kIotaFieldTypeBoolean,
   kIotaFieldTypeIndex,
   kIotaFieldTypeEnum,
 } IotaFieldType;
@@ -38,6 +40,8 @@ typedef union {
   int32_t* integer_value;
   int64_t* integer64_value;
   float* float_value;
+  char* string_value;
+  bool* boolean_value;
   IotaConstBuffer* buffer_value;
 } IotaFieldPointer;
 
@@ -64,6 +68,8 @@ typedef struct {
 
   const EnumParserCallback enum_parser_callback;
 
+  size_t max_length;
+
   IotaFieldPointer field_pointer;
 } IotaField;
 
@@ -78,6 +84,11 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
 static inline size_t iota_field_count(size_t size) {
   return size / sizeof(IotaField);
 }
+
+IotaField iota_field_string(const char* tag,
+                            char* destination,
+                            IotaFieldRequiredType is_required,
+                            size_t max_length);
 
 IotaField iota_field_byte_array(const char* tag,
                                 IotaConstBuffer* buffer,
@@ -100,6 +111,10 @@ IotaField iota_field_integer64(const char* tag,
                                IotaFieldRequiredType is_required,
                                int64_t min,
                                int64_t max);
+
+IotaField iota_field_boolean(const char* tag,
+                             bool* output_ptr,
+                             IotaFieldRequiredType is_required);
 
 IotaField iota_field_enum(const char* tag,
                           int* output_ptr,

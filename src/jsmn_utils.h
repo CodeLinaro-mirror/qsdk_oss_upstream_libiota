@@ -7,10 +7,16 @@ extern "C" {
 
 #include "third_party/jsmn/jsmn.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 
 bool iota_json_strcmp(const IotaConstBuffer* json,
                       const jsmntok_t* tok,
                       const char* str);
+
+IotaStatus iota_json_copy(const IotaConstBuffer* json,
+                          const jsmntok_t* token,
+                          char* dst,
+                          size_t dst_len);
 
 void print_token_(const char* json, const jsmntok_t* token);
 

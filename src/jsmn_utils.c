@@ -1,4 +1,6 @@
 #include "src/jsmn_utils.h"
+
+#include "iota/status.h"
 #include "third_party/jsmn/jsmn.h"
 
 #include <ctype.h>
@@ -16,6 +18,15 @@ bool iota_json_strcmp(const IotaConstBuffer* json,
 
   IotaConstBuffer slice = iota_const_buffer_slice(json, token->start, length);
   return iota_const_buffer_strcmp(&slice, str) == 0;
+}
+
+IotaStatus iota_json_copy(const IotaConstBuffer* json,
+                          const jsmntok_t* token,
+                          char* dst,
+                          size_t dst_len) {
+  IotaConstBuffer sub =
+      iota_const_buffer_slice(json, token->start, token->end - token->start);
+  return iota_const_buffer_copy(&sub, dst, dst_len);
 }
 
 void print_token_(const char* json, const jsmntok_t* token) {

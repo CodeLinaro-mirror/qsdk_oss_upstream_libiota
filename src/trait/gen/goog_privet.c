@@ -112,6 +112,8 @@ IotaStatus GoogPrivet_SetConfig_Params_jsmn_decode_(
       iota_field_enum("max_role_for_anonymous_access",
                       (int*)(&obj->max_role_for_anonymous_access), true,
                       (EnumParserCallback)GoogPrivet_MaxRole_str_to_value),
+      iota_field_boolean("is_local_access_enabled",
+                         &obj->is_local_access_enabled, true),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -196,6 +198,10 @@ IotaStatus GoogPrivet_State_jsmn_decode_(const IotaJsonContext* json_context,
       iota_field_enum("max_role_for_anonymous_access",
                       (int*)(&obj->max_role_for_anonymous_access), true,
                       (EnumParserCallback)GoogPrivet_MaxRole_str_to_value),
+      iota_field_boolean("is_local_access_enabled",
+                         &obj->is_local_access_enabled, true),
+      iota_field_string("api_version", obj->api_version, true,
+                        sizeof(obj->api_version)),
   };
 
   return iota_scan_json(json_context, config_params_table,

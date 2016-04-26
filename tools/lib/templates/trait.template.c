@@ -98,8 +98,24 @@ IotaStatus {{ struct_name}}_jsmn_decode_(
           "{{ field.name }}", (int*)(&obj->{{ field.name }}), true,
             (EnumParserCallback){{ (field.c_type + '_str_to_value') }}),
 %%    elif field.c_type == 'float'
-      iota_field_float(
-      "{{ field.name }}", &obj->{{ field.name }}, true, 0, 1),
+        iota_field_float(
+          "{{ field.name }}", &obj->{{ field.name }}, true, 0, 1),
+%%    elif field.c_type == 'char'
+        iota_field_string(
+        "{{ field.name }}", obj->{{ field.name }}, true, sizeof(obj->{{ field.name }})),
+%%    elif field.c_type == 'int32_t'
+        iota_field_integer(
+          "{{ field.name }}", &obj->{{ field.name }}, true, INT32_MIN, INT32_MAX),
+%%    elif field.c_type == 'int64_t'
+        iota_field_integer64(
+          "{{ field.name }}", &obj->{{ field.name }}, true, INT64_MIN, INT64_MAX),
+%% elif field.c_type == 'bool'
+        iota_field_boolean(
+          "{{ field.name }}", &obj->{{ field.name }}, true),
+%%     else
+## TODO(dkhawk): Handle remaining types
+##      {{ error('Unknown c_type: ' + field.c_type) }}
+## #error "Unhandled c_type: " {{ field.c_type }}
 %%    endif
 %%  endfor
   };

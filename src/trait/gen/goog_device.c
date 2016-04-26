@@ -77,7 +77,12 @@ IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogDevice_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {};
+  IotaField config_params_table[] = {
+      iota_field_string("location", obj->location, true, sizeof(obj->location)),
+      iota_field_string("name", obj->name, true, sizeof(obj->name)),
+      iota_field_string("description", obj->description, true,
+                        sizeof(obj->description)),
+  };
 
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
@@ -172,7 +177,18 @@ bool GoogDevice_State_json_encode_callback_(
 IotaStatus GoogDevice_State_jsmn_decode_(const IotaJsonContext* json_context,
                                          size_t parent_token,
                                          GoogDevice_State* obj) {
-  IotaField config_params_table[] = {};
+  IotaField config_params_table[] = {
+      iota_field_string("name", obj->name, true, sizeof(obj->name)),
+      iota_field_string("serial_number", obj->serial_number, true,
+                        sizeof(obj->serial_number)),
+      iota_field_string("hardware_id", obj->hardware_id, true,
+                        sizeof(obj->hardware_id)),
+      iota_field_string("location", obj->location, true, sizeof(obj->location)),
+      iota_field_string("firmware_version", obj->firmware_version, true,
+                        sizeof(obj->firmware_version)),
+      iota_field_string("description", obj->description, true,
+                        sizeof(obj->description)),
+  };
 
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
