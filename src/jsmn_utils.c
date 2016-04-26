@@ -1,6 +1,7 @@
 #include "src/jsmn_utils.h"
 
 #include "iota/status.h"
+#include "log.h"
 #include "third_party/jsmn/jsmn.h"
 
 #include <ctype.h>
@@ -29,13 +30,6 @@ IotaStatus iota_json_copy(const IotaConstBuffer* json,
   return iota_const_buffer_copy(&sub, dst, dst_len);
 }
 
-void print_token_(const char* json, const jsmntok_t* token) {
-  printf("Token [[");
-  print_token_value_(json, token);
-  printf("]] (type = %d) (parent = %d) (size = %d)\n", token->type,
-         token->parent, token->size);
-}
-
 void print_token_value_(const char* json_bytes, const jsmntok_t* token) {
   for (int j = token->start; j < token->end; ++j) {
     char c = json_bytes[j];
@@ -45,4 +39,23 @@ void print_token_value_(const char* json_bytes, const jsmntok_t* token) {
       printf("\\x%02x", c);
     }
   }
+}
+
+const char* token_to_string(char* buffer,
+                            size_t buffer_size,
+                            const char* json_bytes,
+                            const jsmntok_t* token) {
+  size_t i = 0;
+  for (int j = token->start; (j < token->end) && (i < (buffer_size - 1)); ++j) {
+    char c = json_bytes[j];
+    if (isprint(c)) {
+      buffer[i] = c;
+      ++i;
+    } else {
+      i += snprintf(buffer + i, buffer_size - i, "\\x%02x", c);
+    }
+  }
+
+  buffer[i] = '\0';
+  return buffer;
 }
