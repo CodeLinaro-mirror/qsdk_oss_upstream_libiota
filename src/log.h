@@ -54,6 +54,9 @@ void iota_log_append_(const char* source_path,
                       const char* format,
                       ...) IOTA_PRINTFLIKE(4, 5);
 
+/** Sets the current level of logging. */
+void iota_set_log_level(int level);
+
 /** Log raw format without any prefixes. */
 void iota_log_simple_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);
 
