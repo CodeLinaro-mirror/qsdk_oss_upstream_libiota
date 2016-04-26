@@ -33,6 +33,8 @@ typedef struct {
   uint32_t persisted_version;
 } IotaSettings;
 
+bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings);
+
 IotaStatus iota_settings_clear_registration(IotaSettings* settings);
 
 IotaStatus iota_settings_set_device_id(IotaSettings* settings,

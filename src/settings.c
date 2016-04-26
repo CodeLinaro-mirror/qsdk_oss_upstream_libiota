@@ -18,6 +18,22 @@ static const char kRefreshTokenName[] = "oauth2_refresh_token";
 static const char kAccessTokenName[] = "oauth2_access_token";
 static const char kExpirationName[] = "oauth2_expiration_time";
 
+bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings) {
+  if (settings->oauth2_api_key == NULL) {
+    IOTA_LOG_ERROR("Missing oauth2 api key\n");
+    return false;
+  }
+  if (settings->oauth2_client_id == NULL) {
+    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+    return false;
+  }
+  if (settings->oauth2_client_secret == NULL) {
+    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+    return false;
+  }
+  return true;
+}
+
 IotaStatus iota_settings_clear_registration(IotaSettings* settings) {
   memset(settings->device_id, 0, sizeof(settings->device_id));
   memset(settings->oauth2_refresh_token, 0,

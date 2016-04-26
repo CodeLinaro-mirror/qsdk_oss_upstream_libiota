@@ -9,6 +9,8 @@
 #include "iota/const_buffer.h"
 #include "iota/provider/storage.h"
 #include "platform/common/weave.h"
+#include "platform/common/weave_register.h"
+#include "platform/common/weave_oauth.h"
 #include "platform/common/weave_dispatch.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
