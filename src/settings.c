@@ -4,124 +4,126 @@
 
 #include "iota/settings.h"
 
+#include <assert.h>
+#include <limits.h>
 #include <string.h>
 
+#include "iota/json_parser.h"
 #include "src/jsmn_utils.h"
 #include "src/json_encoder.h"
 #include "src/log.h"
 
+static const char kDeviceIdName[] = "device_id";
 static const char kRefreshTokenName[] = "oauth2_refresh_token";
 static const char kAccessTokenName[] = "oauth2_access_token";
 static const char kExpirationName[] = "oauth2_expiration_time";
 
+IotaStatus iota_settings_clear_registration(IotaSettings* settings) {
+  memset(settings->device_id, 0, sizeof(settings->device_id));
+  memset(settings->oauth2_refresh_token, 0,
+         sizeof(settings->oauth2_refresh_token));
+  memset(settings->oauth2_access_token, 0,
+         sizeof(settings->oauth2_access_token));
+  settings->oauth2_expiration_time = 0;
+  ++settings->version;
+  return kIotaStatusSuccess;
+}
+
+IotaStatus iota_settings_set_device_id(IotaSettings* settings,
+                                       const IotaConstBuffer* device_id) {
+  IotaStatus status = iota_const_buffer_copy(
+      settings->device_id, sizeof(settings->device_id), device_id);
+  if (iota_status_is_success(status)) {
+    ++settings->version;
+  }
+  return status;
+}
+
 IotaStatus iota_settings_set_oauth2_refresh_token(
     IotaSettings* settings,
     const IotaConstBuffer* token) {
-  const uint8_t* bytes;
-  size_t byte_length;
-
-  iota_const_buffer_get_bytes(token, &bytes, &byte_length);
-
-  if (byte_length + 1 >= sizeof(settings->oauth2_refresh_token)) {
-    return kIotaStatusSettingsRefreshTokenTooLong;
+  IotaStatus status =
+      iota_const_buffer_copy(settings->oauth2_refresh_token,
+                             sizeof(settings->oauth2_refresh_token), token);
+  if (iota_status_is_success(status)) {
+    ++settings->version;
   }
-
-  strncpy(settings->oauth2_refresh_token, (const char*)bytes, byte_length);
-
-  ++settings->version;
-
-  return kIotaStatusSuccess;
+  return status;
 }
 
 IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
                                                  const IotaConstBuffer* token,
                                                  time_t expiration_time) {
-  const uint8_t* bytes;
-  size_t byte_length;
-
-  iota_const_buffer_get_bytes(token, &bytes, &byte_length);
-
-  if (byte_length + 1 >= sizeof(settings->oauth2_access_token)) {
-    return kIotaStatusSettingsAccessTokenTooLong;
+  IotaStatus status =
+      iota_const_buffer_copy(settings->oauth2_access_token,
+                             sizeof(settings->oauth2_access_token), token);
+  if (iota_status_is_success(status)) {
+    settings->oauth2_expiration_time = expiration_time;
+    ++settings->version;
   }
-
-  strncpy(settings->oauth2_access_token, (const char*)bytes, byte_length);
-  settings->oauth2_expiration_time = expiration_time;
-
-  ++settings->version;
-
-  return kIotaStatusSuccess;
+  return status;
 }
 
 IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
                                IotaSettings* settings) {
-  // TODO(jmccullough): Move parsing to common json code.
-  static const int kMaxTokens = 256;
-  jsmntok_t tokens[kMaxTokens];
-  jsmn_parser parser;
-
-  jsmn_init(&parser);
-
-  const uint8_t* json;
-  size_t json_len;
-
-  iota_const_buffer_get_bytes(json_settings, &json, &json_len);
-
-  int count =
-      jsmn_parse(&parser, (const char*)json, json_len, tokens, kMaxTokens);
-  if (count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse json\n");
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, json_settings);
+  if (!iota_status_is_success(tokenize_status)) {
     return false;
   }
 
-  if (tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
+  IotaConstBuffer device_id = iota_const_buffer(NULL, 0);
+  IotaConstBuffer access_token = iota_const_buffer(NULL, 0);
+  IotaConstBuffer refresh_token = iota_const_buffer(NULL, 0);
+  int64_t expiration_time = -1;
+
+  IotaField fields[] = {
+      iota_field_byte_array(kDeviceIdName, &device_id, kIotaFieldOptional),
+      iota_field_byte_array(kAccessTokenName, &access_token,
+                            kIotaFieldOptional),
+      iota_field_byte_array(kRefreshTokenName, &refresh_token,
+                            kIotaFieldOptional),
+      iota_field_integer64(kExpirationName, &expiration_time,
+                           kIotaFieldOptional, 0, LONG_MAX),
+  };
+
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
+
+  if (!iota_status_is_success(scan_status)) {
+    return scan_status;
   }
 
-  int refresh_token_index = -1;
-  int access_token_index = -1;
-  int expiration_token_index = -1;
-  for (int i = 0; i < count; ++i) {
-    // Only compare top-level tokens.
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(json_settings, &tokens[i], kRefreshTokenName))) {
-      refresh_token_index = i;
-    }
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(json_settings, &tokens[i], kAccessTokenName))) {
-      access_token_index = i;
-    }
-    if ((tokens[i].parent == 0) &&
-        (iota_json_strcmp(json_settings, &tokens[i], kExpirationName))) {
-      expiration_token_index = i;
-    }
-
-    if ((refresh_token_index > 0) &&
-        (tokens[i].parent == refresh_token_index) &&
-        (tokens[i].type == JSMN_STRING)) {
-      size_t len = tokens[i].end - tokens[i].start;
-      if (len > sizeof(settings->oauth2_refresh_token)) {
-        return kIotaStatusJsonParserValueTooLong;
-      }
-      strncpy(settings->oauth2_refresh_token,
-              (const char*)json + tokens[i].start, len);
-    }
-    if ((access_token_index > 0) && (tokens[i].parent == access_token_index) &&
-        (tokens[i].type == JSMN_STRING)) {
-      size_t len = tokens[i].end - tokens[i].start;
-      if (len > sizeof(settings->oauth2_access_token)) {
-        return kIotaStatusJsonParserValueTooLong;
-      }
-      strncpy(settings->oauth2_access_token,
-              (const char*)json + tokens[i].start, len);
-    }
-    if ((expiration_token_index > 0) &&
-        (tokens[i].parent == expiration_token_index) &&
-        (tokens[i].type == JSMN_PRIMITIVE)) {
-      settings->oauth2_expiration_time =
-          strtoll((const char*)json + tokens[i].start, NULL, 10);
+  if (!iota_const_buffer_is_null(&device_id)) {
+    IotaStatus set_status = iota_const_buffer_copy(
+        settings->device_id, sizeof(settings->device_id), &device_id);
+    if (!iota_status_is_success(set_status)) {
+      return set_status;
     }
   }
+
+  if (!iota_const_buffer_is_null(&access_token)) {
+    IotaStatus set_status = iota_const_buffer_copy(
+        settings->oauth2_access_token, sizeof(settings->oauth2_access_token),
+        &access_token);
+    if (!iota_status_is_success(set_status)) {
+      return set_status;
+    }
+  }
+
+  if (!iota_const_buffer_is_null(&refresh_token)) {
+    IotaStatus set_status = iota_const_buffer_copy(
+        settings->oauth2_refresh_token, sizeof(settings->oauth2_refresh_token),
+        &refresh_token);
+    if (!iota_status_is_success(set_status)) {
+      return set_status;
+    }
+  }
+
+  if (expiration_time > 0) {
+    settings->oauth2_expiration_time = expiration_time;
+  }
+
   return kIotaStatusSuccess;
 }
 
@@ -132,8 +134,13 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
     *serialized_version = settings->version;
   }
 
-  IotaJsonObjectPair values[3] = {};
+  IotaJsonObjectPair values[4] = {};
   size_t value_count = 0;
+
+  if (strlen(settings->device_id)) {
+    values[value_count++] = iota_json_object_pair(
+        kDeviceIdName, iota_json_string(settings->device_id));
+  }
 
   if (strlen(settings->oauth2_refresh_token)) {
     values[value_count++] = iota_json_object_pair(
@@ -145,6 +152,8 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
     values[value_count++] = iota_json_object_pair(
         kExpirationName, iota_json_int64(settings->oauth2_expiration_time));
   }
+
+  assert(value_count <= sizeof(values) / sizeof(values[0]));
 
   IotaJsonObject obj = iota_json_object(values, value_count);
 

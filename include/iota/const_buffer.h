@@ -10,6 +10,7 @@ extern "C" {
 #endif
 
 #include "iota/buffer.h"
+#include "iota/status.h"
 
 typedef struct {
   const uint8_t* bytes;
@@ -66,6 +67,14 @@ void iota_const_buffer_get_bytes(const IotaConstBuffer* const_buffer,
  */
 int iota_const_buffer_strcmp(const IotaConstBuffer* const_buffer,
                              const char* str);
+
+/**
+ * Copies the contents of the const_buffer into dst if there is enough space.
+ * If there is insufficient space, returns kIotaStatusBufferTooSmall.
+ */
+IotaStatus iota_const_buffer_copy(char* dst,
+                                  size_t dst_len,
+                                  const IotaConstBuffer* const_buffer);
 
 #ifdef __cplusplus
 }

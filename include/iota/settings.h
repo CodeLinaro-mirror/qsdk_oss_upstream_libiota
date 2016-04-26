@@ -24,6 +24,7 @@ typedef struct {
   const char* oauth2_client_id;
   const char* oauth2_client_secret;
 
+  char device_id[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_access_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   time_t oauth2_expiration_time;
@@ -31,6 +32,11 @@ typedef struct {
   uint32_t version;
   uint32_t persisted_version;
 } IotaSettings;
+
+IotaStatus iota_settings_clear_registration(IotaSettings* settings);
+
+IotaStatus iota_settings_set_device_id(IotaSettings* settings,
+                                       const IotaConstBuffer* device_id);
 
 IotaStatus iota_settings_set_oauth2_refresh_token(IotaSettings* settings,
                                                   const IotaConstBuffer* token);

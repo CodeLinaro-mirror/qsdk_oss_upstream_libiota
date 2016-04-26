@@ -231,7 +231,8 @@ bool iota_weave_build_finalize_registration(
 }
 
 bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
-                                     IotaConstBuffer* auth_code) {
+                                     IotaConstBuffer* auth_code,
+                                     IotaConstBuffer* device_id) {
   if (auth_code == NULL) {
     return false;
   }
@@ -247,6 +248,7 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
   IotaField fields[] = {
       iota_field_byte_array("robotAccountAuthorizationCode", auth_code,
                             kIotaFieldRequired),
+      iota_field_byte_array("deviceId", device_id, kIotaFieldRequired),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -381,7 +383,10 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   cloud->registration_callback = NULL;
   cloud->registration_data = NULL;
 
+  // Actual failure.
   if (!iota_status_is_success(status)) {
+    // Flush the registration settings.
+    iota_settings_clear_registration(cloud->settings);
     cloud->state = kIotaWeaveCloudStateRegistrationFailed;
   }
 }
@@ -431,8 +436,17 @@ static void iota_weave_cloud_advance_(IotaHttpClientResponse* response,
 
     case kIotaWeaveCloudStateRegistrationFinalizing: {
       IotaConstBuffer auth_code;
-      if (!iota_weave_get_finalize_results(&result_bytes, &auth_code)) {
+      IotaConstBuffer device_id;
+      if (!iota_weave_get_finalize_results(&result_bytes, &auth_code,
+                                           &device_id)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
+        return;
+      }
+
+      IotaStatus settings_status =
+          iota_settings_set_device_id(cloud->settings, &device_id);
+      if (!iota_status_is_success(settings_status)) {
+        register_failure_(cloud, settings_status);
         return;
       }
 

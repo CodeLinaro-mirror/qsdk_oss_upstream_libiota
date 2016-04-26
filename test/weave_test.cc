@@ -107,6 +107,7 @@ TEST(WeaveTest, FinalizeRegistrationURL) {
 TEST(WeaveTest, AuthorizationToken) {
   std::string finalize_result = R"'({
     "kind": "weave#registrationTicket",
+    "deviceId": "plotticus",
     "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
     "robotAccountEmail": "robot@robotemail.com",
     "robotAccountAuthorizationCode": "open the pod bay doors hal"
@@ -115,10 +116,12 @@ TEST(WeaveTest, AuthorizationToken) {
   TestBuffer result_buffer(finalize_result);
 
   IotaConstBuffer auth_code;
-  ASSERT_TRUE(
-      iota_weave_get_finalize_results(&result_buffer.const_buf(), &auth_code));
+  IotaConstBuffer device_id;
+  ASSERT_TRUE(iota_weave_get_finalize_results(&result_buffer.const_buf(),
+                                              &auth_code, &device_id));
 
   EXPECT_EQ("open the pod bay doors hal", ToString(auth_code));
+  EXPECT_EQ("plotticus", ToString(device_id));
 }
 
 TEST(WeaveTest, InvalidAuthorizationToken) {
@@ -133,8 +136,9 @@ TEST(WeaveTest, InvalidAuthorizationToken) {
   TestBuffer result_buffer(nested_finalize_result);
 
   IotaConstBuffer auth_code;
-  ASSERT_FALSE(
-      iota_weave_get_finalize_results(&result_buffer.const_buf(), &auth_code));
+  IotaConstBuffer device_id;
+  ASSERT_FALSE(iota_weave_get_finalize_results(&result_buffer.const_buf(),
+                                               &auth_code, &device_id));
 }
 
 TEST(WeaveTest, InitialOAuthRequest) {
@@ -254,6 +258,7 @@ TEST(WeaveTest, RegistrationFlow) {
   TestHttpcJsonResponse finalize_response(
       R"'({
       "kind": "weave#registrationTicket",
+      "deviceId": "el robot",
       "deviceDraft": {"deviceKind": "vendor", "foo": [1,2,3]},
       "robotAccountEmail": "robot@robotemail.com",
       "robotAccountAuthorizationCode": "open the pod bay doors hal"
@@ -285,6 +290,7 @@ TEST(WeaveTest, RegistrationFlow) {
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(cloud));
 
+  EXPECT_EQ(std::string("el robot"), daemon.settings()->device_id);
   EXPECT_EQ(std::string("daisy daisy"), daemon.settings()->oauth2_access_token);
   EXPECT_EQ(daemon.time().now() + 3523,
             daemon.settings()->oauth2_expiration_time);

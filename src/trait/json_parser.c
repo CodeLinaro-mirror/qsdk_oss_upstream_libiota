@@ -92,6 +92,22 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
+          case kIotaFieldTypeInteger64: {
+            if (!iota_status_is_success(
+                    status = check_type(JSMN_PRIMITIVE, token->type,
+                                        field_table[j].tag))) {
+              return status;
+            }
+            int64_t value = strtoll(
+                (const char*)cmd_ctx->json->bytes + token->start, NULL, 10);
+            if (value < field_table[j].minimum.integer64_value ||
+                value > field_table[j].maximum.integer64_value) {
+              printf("Range violation for %s: %d\n", field_table[j].tag, value);
+              return kIotaStatusJsonParserRangeViolation;
+            }
+            *(field_table[j].field_pointer.integer64_value) = value;
+            break;
+          }
           case kIotaFieldTypeFloat: {
             if (!iota_status_is_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
@@ -208,6 +224,19 @@ IotaField iota_field_integer(const char* tag,
                      .field_pointer.integer_value = output_ptr,
                      .minimum.integer_value = min,
                      .maximum.integer_value = max,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_integer64(const char* tag,
+                               int64_t* output_ptr,
+                               IotaFieldRequiredType is_required,
+                               int64_t min,
+                               int64_t max) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeInteger64,
+                     .field_pointer.integer64_value = output_ptr,
+                     .minimum.integer64_value = min,
+                     .maximum.integer64_value = max,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 

@@ -119,10 +119,11 @@ bool iota_weave_build_finalize_registration(
 /**
  * Extracts the authorization code from the result_json string.
  *
- * If successful, the auth_code references the result_json data.
+ * If successful, the auth_code and device_id references the result_json data.
  */
 bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
-                                     IotaConstBuffer* auth_code);
+                                     IotaConstBuffer* auth_code,
+                                     IotaConstBuffer* device_id);
 
 /**
  * Constructs the body of the initial oauth token request.

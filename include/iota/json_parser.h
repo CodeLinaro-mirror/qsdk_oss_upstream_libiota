@@ -23,10 +23,10 @@ typedef struct {
   int value;
 } EnumConversion;
 
-// TODO(jmccullough): Remove INTEGER/FLOAT/etc.
 typedef enum {
   kIotaFieldTypeUnknown = 0,
   kIotaFieldTypeInteger,
+  kIotaFieldTypeInteger64,
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
   kIotaFieldTypeIndex,
@@ -40,7 +40,8 @@ typedef enum {
 
 typedef union {
   void* unknown_value;
-  int* integer_value;
+  int32_t* integer_value;
+  int64_t* integer64_value;
   float* float_value;
   IotaConstBuffer* buffer_value;
 } IotaFieldPointer;
@@ -52,11 +53,13 @@ typedef struct {
 
   union {
     int integer_value;
+    int64_t integer64_value;
     float float_value;
   } minimum;
 
   union {
     int integer_value;
+    int64_t integer64_value;
     float float_value;
   } maximum;
 
@@ -95,6 +98,12 @@ IotaField iota_field_integer(const char* tag,
                              IotaFieldRequiredType is_required,
                              int min,
                              int max);
+
+IotaField iota_field_integer64(const char* tag,
+                               int64_t* output_ptr,
+                               IotaFieldRequiredType is_required,
+                               int64_t min,
+                               int64_t max);
 
 IotaField iota_field_enum(const char* tag,
                           int* output_ptr,

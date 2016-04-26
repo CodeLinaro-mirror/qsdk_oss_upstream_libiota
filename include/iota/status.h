@@ -14,6 +14,7 @@ extern "C" {
 typedef enum {
   kIotaStatusUnknown = -1,
   kIotaStatusSuccess = 0,
+  kIotaStatusBufferTooSmall = 1,
 
   // Command Parsing Status Codes.
   kIotaStatusCommandParseFailure = 100,
