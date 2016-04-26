@@ -407,6 +407,45 @@ TEST(WeaveTest, CommandQueuePolling) {
   EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
 }
 
+TEST(WeaveTest, CommandQueueDispatch) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse empty_command_queue(R"'({
+    "commands": [
+      {
+      "kind": "weave#command",
+      "id": "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "deviceId": "TEST_DEVICE_ID",
+      "creatorEmail": "fakeItUntilYouMakeIt",
+      "component": "switch",
+      "name": "onOff.setConfig",
+      "parameters": {
+        "state": "on"
+      },
+      "state": "queued",
+      "creationTimeMs": "1461703157481",
+      "expirationTimeMs": "1461703457481",
+      "expirationTimeoutMs": "300000"
+      }
+    ]
+  })'");
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet,
+                          "https://www.googleapis.com/weave/v1/commands/"
+                          "queue?deviceId=TEST_DEVICE_ID",
+                          _))
+      .WillOnce(Return(&empty_command_queue));
+
+  daemon.RunUntilInactive();
+  // TODO(jmccullough): FIXME
+  daemon.RunUntilInactive();
+
+  // TODO(jmccullough): Get result somehow once rest of dispatch in place.
+}
+
 TEST(WeaveTest, DispatchPresent) {
   TestDaemon daemon;
   TestBuffer command(R"'({
