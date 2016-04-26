@@ -364,6 +364,47 @@ TEST(WeaveTest, OAuth2Refresh) {
             daemon.settings()->oauth2_expiration_time);
 }
 
+TEST(WeaveTest, CommandQueuePolling) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 999999);
+
+  // Expect initial command queue fetch.
+  EXPECT_TRUE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet,
+                          "https://www.googleapis.com/weave/v1/commands/"
+                          "queue?deviceId=TEST_DEVICE_ID",
+                          _))
+      .WillOnce(Return(&empty_command_queue));
+
+  daemon.RunUntilInactive();
+
+  // Initial fetch complete.
+  EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+
+  // Advancing by one should not trigger a new poll.
+  daemon.time().AdvanceTime(1);
+  EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+  daemon.RunUntilInactive();
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet,
+                          "https://www.googleapis.com/weave/v1/commands/"
+                          "queue?deviceId=TEST_DEVICE_ID",
+                          _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // Advancing by the polling interval should trigger another poll.
+  daemon.time().AdvanceTime(kIotaWeaveCloudCommandQueuePollingIntervalSeconds);
+
+  EXPECT_TRUE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+  daemon.RunUntilInactive();
+  EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+}
+
 TEST(WeaveTest, DispatchPresent) {
   TestDaemon daemon;
   TestBuffer command(R"'({

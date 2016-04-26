@@ -2,9 +2,10 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-ARCH ?= host
 
 include $(DEPTH)/build/cross.mk
+
+ARCH ?= host
 
 IOTA_ROOT := $(abspath $(DEPTH))
 OUT_DIR := $(IOTA_ROOT)/out

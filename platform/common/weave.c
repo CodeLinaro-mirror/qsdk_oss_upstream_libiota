@@ -410,7 +410,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
-  if (cloud->cmdq_fetch_state == kIotaWeaveCloudCommandQueueFetchStateUnknown) {
+  if (iota_weave_cloud_should_poll_command_queue(cloud)) {
     iota_weave_cloud_get_command_queue(cloud);
     return false;
   }
@@ -605,6 +605,19 @@ bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud) {
           cloud->time->get(cloud->time));
 }
 
+bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
+  if (cloud->cmdq_fetch_state == kIotaWeaveCloudCommandQueueFetchStateUnknown) {
+    return true;
+  }
+  if (cloud->cmdq_fetch_state ==
+      kIotaWeaveCloudCommandQueueFetchStateComplete) {
+    if (cloud->cmdq_next_poll != 0) {
+      return cloud->time->get_ticks(cloud->time) >= cloud->cmdq_next_poll;
+    }
+  }
+  return false;
+}
+
 static void iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
                                             IotaHttpClientError* error,
                                             void* user_data) {
@@ -659,9 +672,12 @@ static void iota_weave_cloud_get_command_queue_callback_(
     IotaHttpClientError* error,
     void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
 
-  IOTA_LOG_INFO("command queue: %s\n", response->data);
+  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
+  cloud->cmdq_next_poll = cloud->time->get_ticks(cloud->time) +
+                          kIotaWeaveCloudCommandQueuePollingIntervalSeconds;
+
+  // TODO(jmccullough): Handle errors.
 }
 
 static IotaStatus send_get_with_oauth_(
@@ -725,11 +741,17 @@ static IotaStatus send_get_with_oauth_(
 }
 
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
+  IOTA_LOG_INFO("Fetching Command Queue\n");
   const char* url_parts[] = {kWeaveServiceUrl, kCommandsPiece, kQueuePiece};
 
   IotaHttpFormValue values[] = {
       iota_http_form_value("deviceId", cloud->settings->device_id),
   };
+
+  // TODO(jmccullough): Should be predicated on actually sending the request.
+  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
+  // The next polling time is set on query completion.
+  cloud->cmdq_next_poll = 0;
 
   IotaStatus send_status = send_get_with_oauth_(
       cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), values,
@@ -740,8 +762,6 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
     // TODO(jmccullough): kick into error state.
     return send_status;
   }
-
-  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
 
   return kIotaStatusSuccess;
 }
