@@ -98,6 +98,10 @@ IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon) {
   return &daemon->settings;
 }
 
+IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon) {
+  return &daemon->cloud;
+}
+
 void iota_daemon_run(IotaDaemon* daemon) {
   while (true) {
     if (!iota_daemon_run_once(daemon)) {

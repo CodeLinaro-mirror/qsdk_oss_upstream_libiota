@@ -61,6 +61,11 @@ IotaDevice* iota_daemon_get_device(IotaDaemon* daemon);
 IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
 
 /**
+ * Returns the IotaWeaveCloud instance of the daemon.
+ */
+IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon);
+
+/**
  * Runs the daemon and blocks until the daemon is shutdown.
  */
 void iota_daemon_run(IotaDaemon* daemon);

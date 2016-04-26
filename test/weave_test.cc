@@ -233,9 +233,8 @@ static void registration_callback_(IotaWeaveCloud* cloud,
 TEST(WeaveTest, RegistrationFlow) {
   TestDaemon daemon;
 
-  IotaWeaveCloud* cloud = daemon.cloud();
-
-  EXPECT_EQ(kIotaWeaveCloudStateUnknown, iota_weave_cloud_get_state(cloud));
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
 
   RegistrationCallbackData callback_data;
 
@@ -280,7 +279,8 @@ TEST(WeaveTest, RegistrationFlow) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, oauth_url, _))
       .WillOnce(Return(&token_response));
 
-  iota_weave_cloud_register(cloud, kRegistrationTicket, &registration_callback_,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
   daemon.RunUntilInactive();
@@ -288,7 +288,7 @@ TEST(WeaveTest, RegistrationFlow) {
   EXPECT_EQ(kIotaStatusSuccess, callback_data.registration_status);
 
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
-            iota_weave_cloud_get_state(cloud));
+            iota_weave_cloud_get_state(daemon.cloud()));
 
   EXPECT_EQ(std::string("el robot"), daemon.settings()->device_id);
   EXPECT_EQ(std::string("daisy daisy"), daemon.settings()->oauth2_access_token);
@@ -302,12 +302,13 @@ TEST(WeaveTest, RegistrationFlow) {
   // Verify registration status is preserved.
   daemon.Reset();
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
-            iota_weave_cloud_get_state(cloud));
+            iota_weave_cloud_get_state(daemon.cloud()));
 
   // Wiping storage and restarting should wipe registration.
   daemon.storage().Clear();
   daemon.Reset();
-  EXPECT_EQ(kIotaWeaveCloudStateUnknown, iota_weave_cloud_get_state(cloud));
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
 }
 
 TEST(WeaveTest, OAuth2Refresh) {

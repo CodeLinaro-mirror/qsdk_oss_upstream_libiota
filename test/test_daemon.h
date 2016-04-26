@@ -59,7 +59,6 @@ class TestDaemon {
   IotaOnOffTrait* onoff_;
 
   IotaDaemon* daemon_;
-  IotaWeaveCloud cloud_;
 
   TestHttpcProvider httpc_;
   TestTimeProvider time_;

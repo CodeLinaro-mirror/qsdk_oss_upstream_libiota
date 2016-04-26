@@ -39,13 +39,10 @@ void TestDaemon::Reset() {
   device_settings->oauth2_api_key = kApiKey;
   device_settings->oauth2_client_id = kClientId;
   device_settings->oauth2_client_secret = kClientSecret;
-
-  cloud_ = iota_weave_cloud(settings(), device(), httpc_.provider(),
-                            time_.provider());
 }
 
 IotaWeaveCloud* TestDaemon::cloud() {
-  return &cloud_;
+  return iota_daemon_get_weave_cloud(daemon_);
 }
 
 IotaDaemon* TestDaemon::daemon() {
