@@ -54,6 +54,10 @@ static void destroy_(const IotaHttpClientProvider* provider) {
 }
 
 bool TestHttpcActiveRequest::Run() {
+  if (response_ != nullptr && !response_->is_active() &&
+      !response_->is_complete()) {
+    return true;
+  }
   IotaHttpClientResponse response = {};
   IotaHttpClientError error = {};
 
@@ -67,11 +71,16 @@ bool TestHttpcActiveRequest::Run() {
     response.status_code = response_->status();
   }
 
-  if (callback_) {
+  if (request_ != nullptr && request_->stream_callback() != nullptr) {
+    size_t len = request_->stream_callback()(&response, &error, user_data_);
+    response_->ConsumeData(len);
+  }
+  if (callback_ != nullptr &&
+      (response_ == nullptr || response_->is_complete())) {
     callback_(&response, &error, user_data_);
   }
 
-  return false;
+  return (response_ != nullptr && !response_->is_complete());
 }
 
 TestHttpcProvider::TestHttpcProvider() {
@@ -99,17 +108,8 @@ void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
       GetResponse(request->method(), request->url(), request->data());
   ASSERT_FALSE(response == nullptr) << "Response not found for "
                                     << request->ToString();
-  active_requests_.emplace(
-      new TestHttpcActiveRequest(callback, user_data, response));
-}
-
-void TestHttpcProvider::ReactivateRequest(
-    IotaHttpClientResponseCallback callback,
-    TestHttpcResponse* response,
-    void* user_data) {
-  std::lock_guard<std::mutex> l(requests_mutex_);
-  active_requests_.emplace(
-      new TestHttpcActiveRequest(callback, user_data, response));
+  active_requests_.emplace(new TestHttpcActiveRequest(
+      std::move(request), callback, user_data, response));
 }
 
 bool TestHttpcProvider::RunOnce() {
@@ -132,8 +132,6 @@ bool TestHttpcProvider::RunOnce() {
     }
     if (r->Run()) {
       next.emplace(std::move(r));
-    } else {
-      // TODO(jmccullough): Collect from the requests_ vector.
     }
   }
 
@@ -190,12 +188,15 @@ IotaStatus TestHttpcRequest::SetStreamCallback(
   return kIotaStatusSuccess;
 }
 
-void TestHttpcStreamingTextHtmlResponse::AddChunk(
-    std::string chunk,
-    IotaHttpClientResponseCallback callback,
-    void* user_data) {
-  data_ = chunk;
-  provider_->ReactivateRequest(callback, this, user_data);
+void StreamingTestHttpcResponse::AddChunk(const std::string& chunk) {
+  assert(!complete_);
+  data_.append(chunk);
+  active_ = true;
+}
+
+void StreamingTestHttpcResponse::ConsumeData(size_t len) {
+  data_ = data_.erase(0, len);
+  active_ = false;
 }
 
 }  // namespace testing

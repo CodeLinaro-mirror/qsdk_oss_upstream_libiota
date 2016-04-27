@@ -471,12 +471,12 @@ TEST(WeaveTest, StreamingResponse) {
   const std::string chunk3("10\n[[2,[{}]]]");
   const std::string chunk4("10\n[[3,[{}]]]");
 
-  IotaHttpClientRequest* req = daemon.httpc().provider()->create_request(
-      daemon.httpc().provider(), kIotaHttpMethodGet, url, "" /* data */);
+  IotaHttpClientRequest* req =
+      daemon.httpc().CreateRequest(kIotaHttpMethodGet, url, "" /* data */);
   daemon.httpc().provider()->set_stream_response_callback(
       daemon.httpc().provider(), req, &handle_stream_request);
 
-  TestHttpcStreamingTextHtmlResponse streaming_response(&daemon.httpc());
+  TestHttpcStreamingTextHtmlResponse streaming_response;
 
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodGet, url, _))
       .WillOnce(Return(&streaming_response));
@@ -488,16 +488,16 @@ TEST(WeaveTest, StreamingResponse) {
                                           nullptr /* response callback */,
                                           &response_info);
 
-  streaming_response.AddChunk(chunk1, &handle_stream_request, &response_info);
+  streaming_response.AddChunk(chunk1);
   daemon.RunUntilInactive();
 
-  streaming_response.AddChunk(chunk2, &handle_stream_request, &response_info);
+  streaming_response.AddChunk(chunk2);
   daemon.RunUntilInactive();
 
-  streaming_response.AddChunk(chunk3, &handle_stream_request, &response_info);
+  streaming_response.AddChunk(chunk3);
   daemon.RunUntilInactive();
 
-  streaming_response.AddChunk(chunk4, &handle_stream_request, &response_info);
+  streaming_response.AddChunk(chunk4);
   daemon.RunUntilInactive();
 
   EXPECT_EQ(4, response_info.callback_count);

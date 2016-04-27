@@ -60,39 +60,126 @@ class TestHttpcResponse {
   virtual const std::string& data() = 0;
 
   virtual uint32_t status() = 0;
+
+  /** Returns whether this request should be processed in an iteration. */
+  virtual bool is_active() = 0;
+
+  /**
+   * Returns whether this request is complete and should be collected after an
+   * iteration.
+   */
+  virtual bool is_complete() = 0;
+
+  /** Applied to streaming responses. */
+  virtual void ConsumeData(size_t len) = 0;
+
+  virtual void Close() = 0;
 };
 
-/** A json content response object. */
-class TestHttpcJsonResponse : public TestHttpcResponse {
+class StaticTestHttpcResponse : public TestHttpcResponse {
  public:
-  TestHttpcJsonResponse(std::string data) : data_(std::move(data)) {}
+  StaticTestHttpcResponse(std::string content_type, std::string data)
+      : content_type_(std::move(content_type)), data_(std::move(data)) {}
 
-  const std::string& content_type() override {
-    static std::string content_type("application/json; charset=UTF-8");
-    return content_type;
-  }
+  const std::string& content_type() override { return content_type_; }
 
   const std::string& data() override { return data_; }
 
-  uint32_t status() override { return 200; }
+  uint32_t status() override { return status_; }
 
- private:
+  bool is_active() override { return true; }
+
+  bool is_complete() override { return true; }
+
+  void ConsumeData(size_t len) override { assert(false); }
+
+  void Close() override {}
+
+ protected:
+  std::string content_type_;
   std::string data_;
+
+  uint16_t status_ = 200;
+};
+
+/**
+ * A streaming response is a handle for a single http response that can be
+ * activated with individual pieces of data.  When the response is closed, the
+ * final callback will be issued with any remaining data.
+ */
+class StreamingTestHttpcResponse : public TestHttpcResponse {
+ public:
+  StreamingTestHttpcResponse(std::string content_type)
+      : content_type_(std::move(content_type)) {}
+
+  const std::string& content_type() override { return content_type_; }
+
+  const std::string& data() override { return data_; }
+
+  uint32_t status() override { return status_; }
+
+  bool is_active() override { return active_; }
+
+  bool is_complete() override { return complete_; }
+
+  /**
+   * Sends a chunk of data to the client, activating the request.
+   *
+   * If the client did not consume the entire previous chunk, the new chunk is
+   * apended.
+   */
+  void AddChunk(const std::string& chunk);
+
+  /**
+   * Removes len bytes from the front of data.
+   */
+  void ConsumeData(size_t len) override;
+
+  void Close() override { complete_ = true; }
+
+ protected:
+  std::string content_type_;
+  std::string data_;
+
+  uint16_t status_ = 200;
+
+  // Remain in the queue until data is added or the connection is closed.
+  bool active_ = false;
+  bool complete_ = false;
+};
+
+/** Returns a fixed JSON payload in an HttpcResponse. */
+class TestHttpcJsonResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcJsonResponse(std::string data)
+      : StaticTestHttpcResponse("application/json; charset=UTF-8",
+                                std::move(data)) {}
+};
+
+/** A text/html content streaming response object. */
+class TestHttpcStreamingTextHtmlResponse : public StreamingTestHttpcResponse {
+ public:
+  TestHttpcStreamingTextHtmlResponse()
+      : StreamingTestHttpcResponse("text/html") {}
+
+  using StreamingTestHttpcResponse::AddChunk;
 };
 
 /** Holds the state for the response to a given request. */
 class TestHttpcActiveRequest {
  public:
-  TestHttpcActiveRequest(IotaHttpClientResponseCallback c,
+  TestHttpcActiveRequest(std::unique_ptr<TestHttpcRequest> r,
+                         IotaHttpClientResponseCallback c,
                          void* ud,
                          TestHttpcResponse* resp)
-      : callback_(c), user_data_(ud), response_(resp) {}
+      : request_(std::move(r)), callback_(c), user_data_(ud), response_(resp) {}
 
   // Returns true if more work remains or false if more data is left in the
   // stream.
   bool Run();
 
  private:
+  std::unique_ptr<TestHttpcRequest> request_;
   IotaHttpClientResponseCallback callback_;
   void* user_data_;
   TestHttpcResponse* response_;
@@ -165,31 +252,6 @@ class TestHttpcProvider {
   std::mutex requests_mutex_;
   std::vector<std::unique_ptr<TestHttpcRequest>> requests_;
   std::queue<std::unique_ptr<TestHttpcActiveRequest>> active_requests_;
-};
-
-/** A text/html content streaming response object. */
-class TestHttpcStreamingTextHtmlResponse : public TestHttpcResponse {
- public:
-  TestHttpcStreamingTextHtmlResponse(TestHttpcProvider* provider)
-      : provider_(provider), streaming_(true) {}
-
-  const std::string& content_type() override {
-    static std::string content_type("text/html");
-    return content_type;
-  }
-
-  const std::string& data() override { return data_; }
-
-  uint32_t status() override { return 200; }
-
-  void AddChunk(std::string chunk,
-                IotaHttpClientResponseCallback callback,
-                void* user_data);
-
- private:
-  std::string data_;
-  TestHttpcProvider* provider_;
-  bool streaming_;
 };
 
 }  // namespace testing
