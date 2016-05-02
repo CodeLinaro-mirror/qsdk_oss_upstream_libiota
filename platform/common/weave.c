@@ -9,6 +9,7 @@
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "platform/common/weave_dispatch.h"
+#include "platform/common/weave_encoding.h"
 #include "platform/common/weave_http.h"
 #include "platform/common/weave_oauth.h"
 #include "platform/common/weave_register.h"
@@ -227,5 +228,15 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
     return send_status;
   }
 
+  return kIotaStatusSuccess;
+}
+
+IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
+                                                     IotaBuffer* buffer) {
+  IotaJsonValue state_object =
+      iota_weave_cloud_device_full_state_value_(cloud->device);
+  if (!iota_json_encode_value(&state_object, buffer)) {
+    return kIotaStatusBufferTooSmall;
+  }
   return kIotaStatusSuccess;
 }

@@ -126,6 +126,12 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud);
  */
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud);
 
+/**
+ * Encodes the full device state to the provided buffer.
+ */
+IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
+                                                     IotaBuffer* buffer);
+
 #ifdef __cplusplus
 }
 #endif

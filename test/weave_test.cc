@@ -542,3 +542,21 @@ TEST(WeaveTest, DispatchCommandNameMissing) {
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &result.buf()));
 }
+
+TEST(WeaveTest, FullStateEncodingTest) {
+  TestDaemon daemon;
+
+  TestBuffer result;
+  EXPECT_EQ(kIotaStatusSuccess, iota_weave_cloud_encode_full_device_state(
+                                    daemon.cloud(), &result.buf()));
+
+  std::string expected_state = R"'({
+    "components":{
+      "switch":{
+        "traits":["onOff"],
+        "state":{"onOff":{"state":"on"}}
+      }
+    }
+  })'";
+  EXPECT_EQ(CompactJson(expected_state), result.ToString());
+}

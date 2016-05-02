@@ -1,5 +1,5 @@
 // Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
+
 // found in the LICENSE file.
 
 #include "platform/common/weave_register.h"
@@ -8,6 +8,7 @@
 #include "iota/json_parser.h"
 #include "iota/settings.h"
 #include "platform/common/weave_oauth.h"
+#include "platform/common/weave_encoding.h"
 #include "src/log.h"
 
 static const char kRegistrationTicketsUrl[] =
@@ -17,97 +18,6 @@ static const char kKeyParam[] = "?key=";
 
 static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
-
-static const char kComponents[] = "components";
-static const char kState[] = "state";
-static const char kTraits[] = "traits";
-
-static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
-                                         const void* data) {
-  const IotaDevice* device = (const IotaDevice*)data;
-  size_t trait_count = iota_device_get_trait_count(device);
-
-  for (size_t i = 0; i < trait_count; ++i) {
-    // TODO(jmccullough): skip repeat trait definitions.
-    const IotaTrait* trait = iota_device_get_trait_const(device, i);
-
-    // TODO(rginda): Trait definition?
-    IotaJsonObjectPair trait_pair = iota_json_object_pair(
-        iota_trait_get_type_name(trait), iota_trait_get_schema(trait));
-    if (!iota_json_object_callback_append(context, &trait_pair)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-static bool device_draft_component_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  const IotaDevice* device = (const IotaDevice*)data;
-  size_t trait_count = iota_device_get_trait_count(device);
-
-  for (size_t i = 0; i < trait_count; ++i) {
-    const IotaTrait* trait = iota_device_get_trait_const(device, i);
-    IotaJsonValue trait_names[] = {
-        iota_json_string(iota_trait_get_type_name(trait))};
-
-    IotaJsonObjectPair state_data[] = {
-        iota_json_object_pair(iota_trait_get_type_name(trait),
-                              iota_json_object_callback(iota_trait_encode_state,
-                                                        (const void*)trait)),
-    };
-
-    IotaJsonObjectPair component_data[] = {
-        iota_json_object_pair(
-            kTraits, iota_json_array(trait_names, iota_json_array_count(
-                                                      sizeof(trait_names)))),
-        iota_json_object_pair(
-            kState,
-            iota_json_object_value(iota_json_object(
-                state_data, iota_json_object_pair_count(sizeof(state_data))))),
-    };
-
-    IotaJsonObjectPair component_pair = iota_json_object_pair(
-        iota_trait_get_name(trait),
-        iota_json_object_value(iota_json_object(
-            component_data,
-            iota_json_object_pair_count(sizeof(component_data)))));
-
-    if (!iota_json_object_callback_append(context, &component_pair)) {
-      return false;
-    }
-  }
-  return true;
-}
-
-static bool device_draft_callback_(IotaJsonObjectCallbackContext* context,
-                                   const void* data) {
-  IotaJsonObjectPair traits = iota_json_object_pair(
-      kTraits, iota_json_object_callback(device_draft_trait_callback_, data));
-  IotaJsonObjectPair components = iota_json_object_pair(
-      kComponents,
-      iota_json_object_callback(device_draft_component_callback_, data));
-
-  // TODO(mcolagrosso): real channel behavior.
-  IotaJsonObjectPair channel_data[] = {
-      iota_json_object_pair("supportedType", iota_json_string("pull")),
-  };
-
-  IotaJsonObjectPair channel = iota_json_object_pair(
-      "channel",
-      iota_json_object_value(iota_json_object(
-          channel_data, iota_json_object_pair_count(sizeof(channel_data)))));
-
-  // TODO(jmccullough): this should come from somewhere.
-  IotaJsonObjectPair modelManifestId =
-      iota_json_object_pair("modelManifestId", iota_json_string("AAAAA"));
-
-  return iota_json_object_callback_append(context, &traits) &&
-         iota_json_object_callback_append(context, &components) &&
-         iota_json_object_callback_append(context, &modelManifestId) &&
-         iota_json_object_callback_append(context, &channel);
-}
 
 bool iota_weave_build_registration_ticket(const IotaSettings* settings,
                                           const IotaDevice* device,
@@ -132,8 +42,7 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
       iota_json_object_pair(kOauthClientId,
                             iota_json_string(settings->oauth2_client_id)),
       iota_json_object_pair(kDeviceDraft,
-                            iota_json_object_callback(device_draft_callback_,
-                                                      (const void*)device)),
+                            iota_weave_cloud_device_draft_value_(device)),
   };
 
   IotaJsonObject registration_object =
