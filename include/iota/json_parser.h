@@ -124,7 +124,9 @@ IotaField iota_field_enum(const char* tag,
 /**
  * Saves the index for the given tag to the output_ptr.
  */
-IotaField iota_field_index(const char* tag, int* output_ptr);
+IotaField iota_field_index(const char* tag,
+                           int* output_ptr,
+                           IotaFieldRequiredType is_required);
 
 #ifdef __cplusplus
 }

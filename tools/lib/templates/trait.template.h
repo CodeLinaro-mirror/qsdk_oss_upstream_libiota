@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -84,11 +85,11 @@ typedef enum {
 {{ define_struct(trait_type(command, 'Results'), command.results) }}
 
 /** Callback for the {{ command.name }} command. */
-typedef {{ trait_type('Errors') }}
-    (*{{ trait_type(command, 'Handler') }})(
+typedef IotaStatus (*{{ trait_type(command, 'Handler') }})(
         {{ trait_type() }}* self,
         {{ trait_type(command, 'Params') }}* params,
-        {{ trait_type(command, 'Results') }}* result);
+        {{ trait_type(command, 'Results') }}* result,
+        {{ trait_type('Errors') }}* errors);
 
 %% endfor
 ## END COMMANDS
@@ -102,6 +103,14 @@ typedef struct {
 
 /** Allocate and initialize a new {{ trait_type() }} trait. */
 {{ trait_type() }}* {{ trait_type('create') }}(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void {{ trait_type('set_callbacks') }}(
+    {{ trait_type() }}* self,
+    const {{ trait_type('Handlers') }}* handlers);
 
 /** Teardown and deallocate a {{ trait_type() }} trait. */
 void {{ trait_type('destroy') }}({{ trait_type() }}* self);

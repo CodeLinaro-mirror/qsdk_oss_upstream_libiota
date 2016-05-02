@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -57,15 +58,23 @@ typedef struct {
 } GoogPrivet_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef GoogPrivet_Errors (*GoogPrivet_SetConfig_Handler)(
+typedef IotaStatus (*GoogPrivet_SetConfig_Handler)(
     GoogPrivet* self,
     GoogPrivet_SetConfig_Params* params,
-    GoogPrivet_SetConfig_Results* result);
+    GoogPrivet_SetConfig_Results* result,
+    GoogPrivet_Errors* errors);
 
 typedef struct { GoogPrivet_SetConfig_Handler set_config; } GoogPrivet_Handlers;
 
 /** Allocate and initialize a new GoogPrivet trait. */
 GoogPrivet* GoogPrivet_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogPrivet_set_callbacks(GoogPrivet* self,
+                              const GoogPrivet_Handlers* handlers);
 
 /** Teardown and deallocate a GoogPrivet trait. */
 void GoogPrivet_destroy(GoogPrivet* self);

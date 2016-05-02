@@ -176,7 +176,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
 
   // TODO(jmccullough): Array support.
   IotaField fields[] = {
-      iota_field_index("commands", &commands_index),
+      iota_field_index("commands", &commands_index, kIotaFieldRequired),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,

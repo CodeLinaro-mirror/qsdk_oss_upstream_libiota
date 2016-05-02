@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -51,15 +52,22 @@ typedef struct {
 } GoogLock_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef GoogLock_Errors (*GoogLock_SetConfig_Handler)(
+typedef IotaStatus (*GoogLock_SetConfig_Handler)(
     GoogLock* self,
     GoogLock_SetConfig_Params* params,
-    GoogLock_SetConfig_Results* result);
+    GoogLock_SetConfig_Results* result,
+    GoogLock_Errors* errors);
 
 typedef struct { GoogLock_SetConfig_Handler set_config; } GoogLock_Handlers;
 
 /** Allocate and initialize a new GoogLock trait. */
 GoogLock* GoogLock_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogLock_set_callbacks(GoogLock* self, const GoogLock_Handlers* handlers);
 
 /** Teardown and deallocate a GoogLock trait. */
 void GoogLock_destroy(GoogLock* self);

@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -77,15 +78,23 @@ typedef struct {
 } GoogDevice_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef GoogDevice_Errors (*GoogDevice_SetConfig_Handler)(
+typedef IotaStatus (*GoogDevice_SetConfig_Handler)(
     GoogDevice* self,
     GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result);
+    GoogDevice_SetConfig_Results* result,
+    GoogDevice_Errors* errors);
 
 typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
 
 /** Allocate and initialize a new GoogDevice trait. */
 GoogDevice* GoogDevice_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogDevice_set_callbacks(GoogDevice* self,
+                              const GoogDevice_Handlers* handlers);
 
 /** Teardown and deallocate a GoogDevice trait. */
 void GoogDevice_destroy(GoogDevice* self);

@@ -93,10 +93,11 @@ TEST(IotaJsonCommandTest, ParseCommandOnOff) {
 
   IotaField command_table[] = {
       iota_field_byte_array("component", &iota_command.component_,
-                            kIotaFieldOptional),
+                            kIotaFieldRequired),
       iota_field_byte_array("name", &iota_command.trait_command_,
-                            kIotaFieldOptional),
-      iota_field_index("parameters", &iota_command.parameters_index),
+                            kIotaFieldRequired),
+      iota_field_index("parameters", &iota_command.parameters_index,
+                       kIotaFieldRequired),
   };
   const size_t command_table_size =
       sizeof(command_table) / sizeof(command_table[0]);
@@ -131,10 +132,11 @@ TEST(IotaJsonCommandTest, ParseCommandBrightness) {
 
   IotaField command_table[] = {
       iota_field_byte_array("component", &iota_command.component_,
-                            kIotaFieldOptional),
+                            kIotaFieldRequired),
       iota_field_byte_array("name", &iota_command.trait_command_,
-                            kIotaFieldOptional),
-      iota_field_index("parameters", &iota_command.parameters_index),
+                            kIotaFieldRequired),
+      iota_field_index("parameters", &iota_command.parameters_index,
+                       kIotaFieldRequired),
   };
   const size_t command_table_size =
       sizeof(command_table) / sizeof(command_table[0]);

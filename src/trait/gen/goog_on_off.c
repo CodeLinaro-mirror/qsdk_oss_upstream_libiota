@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -126,15 +127,25 @@ void GoogOnOff_SetConfig_dispatch_(GoogOnOff* self,
                                    IotaTraitCommandContext* command,
                                    IotaBuffer* result_buffer) {
   GoogOnOff_SetConfig_Params params = {};
-  // TODO(rginda) Parse params.
   GoogOnOff_SetConfig_Results results = {};
+  GoogOnOff_Errors errors;
   if (self->handlers.set_config) {
-    self->handlers.set_config(self, &params, &results);
+    GoogOnOff_SetConfig_Params_jsmn_decode_((const IotaJsonContext*)command,
+                                            command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 
 /** Iota JSON Encoder callback for GoogOnOff_State. */
@@ -210,6 +221,16 @@ GoogOnOff* GoogOnOff_create(const char* name) {
 /** GoogOnOff specific destroy method. */
 void GoogOnOff_destroy(GoogOnOff* self) {
   free(self);
+}
+
+/** GoogOnOff specific callback setter. */
+void GoogOnOff_set_callbacks(GoogOnOff* self,
+                             const GoogOnOff_Handlers* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = (GoogOnOff_Handlers){};
+  }
 }
 
 /** GoogOnOff specific dispatch method. */

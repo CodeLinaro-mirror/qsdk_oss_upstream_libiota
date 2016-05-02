@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -101,15 +102,25 @@ void GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
                                         IotaTraitCommandContext* command,
                                         IotaBuffer* result_buffer) {
   GoogBrightness_SetConfig_Params params = {};
-  // TODO(rginda) Parse params.
   GoogBrightness_SetConfig_Results results = {};
+  GoogBrightness_Errors errors;
   if (self->handlers.set_config) {
-    self->handlers.set_config(self, &params, &results);
+    GoogBrightness_SetConfig_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 
 /** Iota JSON Encoder callback for GoogBrightness_State. */
@@ -184,6 +195,16 @@ GoogBrightness* GoogBrightness_create(const char* name) {
 /** GoogBrightness specific destroy method. */
 void GoogBrightness_destroy(GoogBrightness* self) {
   free(self);
+}
+
+/** GoogBrightness specific callback setter. */
+void GoogBrightness_set_callbacks(GoogBrightness* self,
+                                  const GoogBrightness_Handlers* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = (GoogBrightness_Handlers){};
+  }
 }
 
 /** GoogBrightness specific dispatch method. */

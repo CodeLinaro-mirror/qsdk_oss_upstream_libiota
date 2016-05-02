@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -209,16 +210,26 @@ void {{ trait_type(command, 'dispatch_') }}(
     IotaTraitCommandContext *command,
     IotaBuffer* result_buffer) {
   {{ trait_type(command, 'Params') }} params = {};
-  // TODO(rginda) Parse params.
   {{ trait_type(command, 'Results') }} results = {};
+  {{ trait_type('Errors') }} errors;
   if (self->handlers.{{ command.underscore_name }}) {
-    self->handlers.{{ command.underscore_name }}(self, &params, &results);
+      {{ trait_type(command, 'Params', 'jsmn', 'decode_') }}(
+          (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.{{ command.underscore_name }}(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s",
                   {{ quote(command.underscore_name) }});
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 %% endfor
 ## END COMMANDS
@@ -279,6 +290,16 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
 /** {{ trait_type() }} specific destroy method. */
 void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
   free(self);
+}
+
+/** {{ trait_type() }} specific callback setter. */
+void {{ trait_type('set_callbacks') }}({{ trait_type() }}* self,
+                             const {{ trait_type('Handlers') }}* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = ({{ trait_type('Handlers') }}){};
+  }
 }
 
 /** {{ trait_type() }} specific dispatch method. */

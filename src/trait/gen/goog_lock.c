@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -141,15 +142,25 @@ void GoogLock_SetConfig_dispatch_(GoogLock* self,
                                   IotaTraitCommandContext* command,
                                   IotaBuffer* result_buffer) {
   GoogLock_SetConfig_Params params = {};
-  // TODO(rginda) Parse params.
   GoogLock_SetConfig_Results results = {};
+  GoogLock_Errors errors;
   if (self->handlers.set_config) {
-    self->handlers.set_config(self, &params, &results);
+    GoogLock_SetConfig_Params_jsmn_decode_((const IotaJsonContext*)command,
+                                           command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 
 /** Iota JSON Encoder callback for GoogLock_State. */
@@ -234,6 +245,15 @@ GoogLock* GoogLock_create(const char* name) {
 /** GoogLock specific destroy method. */
 void GoogLock_destroy(GoogLock* self) {
   free(self);
+}
+
+/** GoogLock specific callback setter. */
+void GoogLock_set_callbacks(GoogLock* self, const GoogLock_Handlers* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = (GoogLock_Handlers){};
+  }
 }
 
 /** GoogLock specific dispatch method. */

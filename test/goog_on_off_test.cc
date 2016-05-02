@@ -5,6 +5,8 @@
 #include "iota/trait/gen/goog_on_off.h"
 
 #include "iota/json_parser.h"
+#include "iota/trait/trait.h"
+#include "src/trait/command_context.h"
 
 #include "goog_on_off_test_helper.h"
 #include "gtest/gtest.h"
@@ -23,8 +25,8 @@ IotaStatus get_on_off_config(const char* json_str,
 
   int parent_token = 0;
 
-  return GoogOnOff_SetConfig_Params_jsmn_decode_(
-      &json_ctx, parent_token, params);
+  return GoogOnOff_SetConfig_Params_jsmn_decode_(&json_ctx, parent_token,
+                                                 params);
 }
 
 TEST(GoogOnOffTest, ParseState_ON) {
@@ -57,4 +59,67 @@ TEST(GoogOnOffTest, ParseState_WrongType) {
   GoogOnOff_SetConfig_Params config;
   ASSERT_EQ(kIotaStatusJsonUnexpectedType,
             get_on_off_config(R"'({ "state": 1 })'", &config));
+}
+
+extern "C" {
+
+const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value);
+
+IotaStatus set_config_handler(GoogOnOff* on_off_trait,
+                              GoogOnOff_SetConfig_Params* params,
+                              GoogOnOff_SetConfig_Results* result,
+                              GoogOnOff_Errors* error) {
+  result->_empty = params->state + 42;
+
+  return kIotaStatusSuccess;
+}
+}
+
+IotaStatus dispatch_on_off_config(const char* json_str, IotaBuffer* result) {
+  GoogOnOff* on_off_trait = GoogOnOff_create("switch");
+  GoogOnOff_Handlers handlers = {.set_config = set_config_handler};
+
+  GoogOnOff_set_callbacks(on_off_trait, &handlers);
+
+  IotaConstBuffer json_buf =
+      iota_const_buffer((const uint8_t*)json_str, strlen(json_str));
+
+  const char command_name[] = "onOff.setConfig";
+
+  struct IotaTraitCommandContext_ command_context;
+  IotaStatus status =
+      iota_tokenize_json((IotaJsonContext*)&command_context, &json_buf);
+
+  if (!iota_status_is_success(status)) {
+    return status;
+  }
+
+  // Set the command_name and parameter_index which would normally be
+  // pulled from the input.
+  command_context.parameter_index = 0;
+  iota_const_buffer_init(&(command_context.command_name),
+                         (const uint8_t*)command_name, strlen(command_name));
+
+  return iota_trait_dispatch_command((IotaTrait*)on_off_trait, &command_context,
+                                     result);
+}
+
+TEST(GoogOnOffTest, Dispatch_On) {
+  const char json_str[] = R"'({ "state": "on" })'";
+  uint8_t bytes[64];
+  IotaBuffer result = iota_buffer(bytes, 0, sizeof(bytes));
+
+  dispatch_on_off_config(json_str, &result);
+
+  EXPECT_EQ(42 + GoogOnOff_ON_OFF_STATE_ON, result.bytes[0]);
+}
+
+TEST(GoogOnOffTest, Dispatch_Off) {
+  const char json_str[] = R"'({ "state": "off" })'";
+  uint8_t bytes[64];
+  IotaBuffer result = iota_buffer(bytes, 0, sizeof(bytes));
+
+  dispatch_on_off_config(json_str, &result);
+
+  EXPECT_EQ(42 + GoogOnOff_ON_OFF_STATE_OFF, result.bytes[0]);
 }

@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -180,15 +181,25 @@ void GoogBase_UpdateDeviceInfo_dispatch_(GoogBase* self,
                                          IotaTraitCommandContext* command,
                                          IotaBuffer* result_buffer) {
   GoogBase_UpdateDeviceInfo_Params params = {};
-  // TODO(rginda) Parse params.
   GoogBase_UpdateDeviceInfo_Results results = {};
+  GoogBase_Errors errors;
   if (self->handlers.update_device_info) {
-    self->handlers.update_device_info(self, &params, &results);
+    GoogBase_UpdateDeviceInfo_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.update_device_info(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "update_device_info");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 /** Iota JSON Encoder callback for GoogBase_Identify_Params. */
 bool GoogBase_Identify_Params_json_encode_callback_(
@@ -237,15 +248,25 @@ void GoogBase_Identify_dispatch_(GoogBase* self,
                                  IotaTraitCommandContext* command,
                                  IotaBuffer* result_buffer) {
   GoogBase_Identify_Params params = {};
-  // TODO(rginda) Parse params.
   GoogBase_Identify_Results results = {};
+  GoogBase_Errors errors;
   if (self->handlers.identify) {
-    self->handlers.identify(self, &params, &results);
+    GoogBase_Identify_Params_jsmn_decode_((const IotaJsonContext*)command,
+                                          command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.identify(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "identify");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 /** Iota JSON Encoder callback for GoogBase_UpdateBaseConfiguration_Params. */
 bool GoogBase_UpdateBaseConfiguration_Params_json_encode_callback_(
@@ -329,15 +350,25 @@ void GoogBase_UpdateBaseConfiguration_dispatch_(
     IotaTraitCommandContext* command,
     IotaBuffer* result_buffer) {
   GoogBase_UpdateBaseConfiguration_Params params = {};
-  // TODO(rginda) Parse params.
   GoogBase_UpdateBaseConfiguration_Results results = {};
+  GoogBase_Errors errors;
   if (self->handlers.update_base_configuration) {
-    self->handlers.update_base_configuration(self, &params, &results);
+    GoogBase_UpdateBaseConfiguration_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status = self->handlers.update_base_configuration(
+        self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "update_base_configuration");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 /** Iota JSON Encoder callback for GoogBase_Reboot_Params. */
 bool GoogBase_Reboot_Params_json_encode_callback_(
@@ -386,15 +417,24 @@ void GoogBase_Reboot_dispatch_(GoogBase* self,
                                IotaTraitCommandContext* command,
                                IotaBuffer* result_buffer) {
   GoogBase_Reboot_Params params = {};
-  // TODO(rginda) Parse params.
   GoogBase_Reboot_Results results = {};
+  GoogBase_Errors errors;
   if (self->handlers.reboot) {
-    self->handlers.reboot(self, &params, &results);
+    GoogBase_Reboot_Params_jsmn_decode_((const IotaJsonContext*)command,
+                                        command->parameter_index, &params);
+    IotaStatus status = self->handlers.reboot(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "reboot");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 
 /** Iota JSON Encoder callback for GoogBase_State. */
@@ -512,6 +552,15 @@ GoogBase* GoogBase_create(const char* name) {
 /** GoogBase specific destroy method. */
 void GoogBase_destroy(GoogBase* self) {
   free(self);
+}
+
+/** GoogBase specific callback setter. */
+void GoogBase_set_callbacks(GoogBase* self, const GoogBase_Handlers* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = (GoogBase_Handlers){};
+  }
 }
 
 /** GoogBase specific dispatch method. */

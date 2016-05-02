@@ -280,10 +280,13 @@ IotaField iota_field_integer64(const char* tag,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 
-IotaField iota_field_index(const char* tag, int* output_ptr) {
+IotaField iota_field_index(const char* tag,
+                           int* output_ptr,
+                           IotaFieldRequiredType is_required) {
   return (IotaField){.tag = tag,
                      .type = kIotaFieldTypeIndex,
-                     .field_pointer.integer_value = output_ptr};
+                     .field_pointer.integer_value = output_ptr,
+                     .is_required = (is_required == kIotaFieldRequired)};
 }
 
 IotaField iota_field_enum(const char* tag,

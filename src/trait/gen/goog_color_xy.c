@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -150,15 +151,25 @@ void GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
                                      IotaTraitCommandContext* command,
                                      IotaBuffer* result_buffer) {
   GoogColorXY_SetConfig_Params params = {};
-  // TODO(rginda) Parse params.
   GoogColorXY_SetConfig_Results results = {};
+  GoogColorXY_Errors errors;
   if (self->handlers.set_config) {
-    self->handlers.set_config(self, &params, &results);
+    GoogColorXY_SetConfig_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 
 /** Iota JSON Encoder callback for GoogColorXY_State. */
@@ -259,6 +270,16 @@ GoogColorXY* GoogColorXY_create(const char* name) {
 /** GoogColorXY specific destroy method. */
 void GoogColorXY_destroy(GoogColorXY* self) {
   free(self);
+}
+
+/** GoogColorXY specific callback setter. */
+void GoogColorXY_set_callbacks(GoogColorXY* self,
+                               const GoogColorXY_Handlers* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = (GoogColorXY_Handlers){};
+  }
 }
 
 /** GoogColorXY specific dispatch method. */

@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/status.h"
 
 #include <assert.h>
 #include <stdbool.h>
@@ -147,15 +148,25 @@ void GoogPrivet_SetConfig_dispatch_(GoogPrivet* self,
                                     IotaTraitCommandContext* command,
                                     IotaBuffer* result_buffer) {
   GoogPrivet_SetConfig_Params params = {};
-  // TODO(rginda) Parse params.
   GoogPrivet_SetConfig_Results results = {};
+  GoogPrivet_Errors errors;
   if (self->handlers.set_config) {
-    self->handlers.set_config(self, &params, &results);
+    GoogPrivet_SetConfig_Params_jsmn_decode_((const IotaJsonContext*)command,
+                                             command->parameter_index, &params);
+    IotaStatus status =
+        self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      // TODO(dkhawk) Return the status
+      return;
+    }
   } else {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return;
   }
 
   // TODO(rginda) Encode result.
+  // HACK(dkhawk) Just to verify the result.
+  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
 }
 
 /** Iota JSON Encoder callback for GoogPrivet_State. */
@@ -249,6 +260,16 @@ GoogPrivet* GoogPrivet_create(const char* name) {
 /** GoogPrivet specific destroy method. */
 void GoogPrivet_destroy(GoogPrivet* self) {
   free(self);
+}
+
+/** GoogPrivet specific callback setter. */
+void GoogPrivet_set_callbacks(GoogPrivet* self,
+                              const GoogPrivet_Handlers* handlers) {
+  if (handlers) {
+    self->handlers = *handlers;
+  } else {
+    self->handlers = (GoogPrivet_Handlers){};
+  }
 }
 
 /** GoogPrivet specific dispatch method. */

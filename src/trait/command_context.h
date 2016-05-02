@@ -23,6 +23,7 @@ struct IotaTraitCommandContext_ {
   IotaConstBuffer component_name;
   IotaConstBuffer command_name;
   IotaConstBuffer command_id;
+  size_t parameter_index;
 };
 
 IotaStatus iota_trait_command_context_parse_json(

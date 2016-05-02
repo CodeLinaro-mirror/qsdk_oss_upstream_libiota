@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -39,10 +40,11 @@ typedef struct {
 } GoogBrightness_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef GoogBrightness_Errors (*GoogBrightness_SetConfig_Handler)(
+typedef IotaStatus (*GoogBrightness_SetConfig_Handler)(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result);
+    GoogBrightness_SetConfig_Results* result,
+    GoogBrightness_Errors* errors);
 
 typedef struct {
   GoogBrightness_SetConfig_Handler set_config;
@@ -50,6 +52,13 @@ typedef struct {
 
 /** Allocate and initialize a new GoogBrightness trait. */
 GoogBrightness* GoogBrightness_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogBrightness_set_callbacks(GoogBrightness* self,
+                                  const GoogBrightness_Handlers* handlers);
 
 /** Teardown and deallocate a GoogBrightness trait. */
 void GoogBrightness_destroy(GoogBrightness* self);

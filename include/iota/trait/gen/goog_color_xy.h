@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -53,10 +54,11 @@ typedef struct {
 } GoogColorXY_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef GoogColorXY_Errors (*GoogColorXY_SetConfig_Handler)(
+typedef IotaStatus (*GoogColorXY_SetConfig_Handler)(
     GoogColorXY* self,
     GoogColorXY_SetConfig_Params* params,
-    GoogColorXY_SetConfig_Results* result);
+    GoogColorXY_SetConfig_Results* result,
+    GoogColorXY_Errors* errors);
 
 typedef struct {
   GoogColorXY_SetConfig_Handler set_config;
@@ -64,6 +66,13 @@ typedef struct {
 
 /** Allocate and initialize a new GoogColorXY trait. */
 GoogColorXY* GoogColorXY_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogColorXY_set_callbacks(GoogColorXY* self,
+                               const GoogColorXY_Handlers* handlers);
 
 /** Teardown and deallocate a GoogColorXY trait. */
 void GoogColorXY_destroy(GoogColorXY* self);

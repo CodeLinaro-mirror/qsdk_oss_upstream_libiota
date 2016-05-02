@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -45,15 +46,23 @@ typedef struct {
 } GoogOnOff_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef GoogOnOff_Errors (*GoogOnOff_SetConfig_Handler)(
+typedef IotaStatus (*GoogOnOff_SetConfig_Handler)(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result);
+    GoogOnOff_SetConfig_Results* result,
+    GoogOnOff_Errors* errors);
 
 typedef struct { GoogOnOff_SetConfig_Handler set_config; } GoogOnOff_Handlers;
 
 /** Allocate and initialize a new GoogOnOff trait. */
 GoogOnOff* GoogOnOff_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogOnOff_set_callbacks(GoogOnOff* self,
+                             const GoogOnOff_Handlers* handlers);
 
 /** Teardown and deallocate a GoogOnOff trait. */
 void GoogOnOff_destroy(GoogOnOff* self);

@@ -14,6 +14,7 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/status.h"
 #include "src/trait/trait.h"
 
 #ifdef __cplusplus
@@ -79,10 +80,11 @@ typedef struct {
 } GoogBase_UpdateDeviceInfo_Results;
 
 /** Callback for the UpdateDeviceInfo command. */
-typedef GoogBase_Errors (*GoogBase_UpdateDeviceInfo_Handler)(
+typedef IotaStatus (*GoogBase_UpdateDeviceInfo_Handler)(
     GoogBase* self,
     GoogBase_UpdateDeviceInfo_Params* params,
-    GoogBase_UpdateDeviceInfo_Results* result);
+    GoogBase_UpdateDeviceInfo_Results* result,
+    GoogBase_Errors* errors);
 
 /** Parameters struct for the Identify command. */
 typedef struct {
@@ -95,10 +97,11 @@ typedef struct {
 } GoogBase_Identify_Results;
 
 /** Callback for the Identify command. */
-typedef GoogBase_Errors (*GoogBase_Identify_Handler)(
+typedef IotaStatus (*GoogBase_Identify_Handler)(
     GoogBase* self,
     GoogBase_Identify_Params* params,
-    GoogBase_Identify_Results* result);
+    GoogBase_Identify_Results* result,
+    GoogBase_Errors* errors);
 
 /** Parameters struct for the UpdateBaseConfiguration command. */
 typedef struct {
@@ -113,10 +116,11 @@ typedef struct {
 } GoogBase_UpdateBaseConfiguration_Results;
 
 /** Callback for the UpdateBaseConfiguration command. */
-typedef GoogBase_Errors (*GoogBase_UpdateBaseConfiguration_Handler)(
+typedef IotaStatus (*GoogBase_UpdateBaseConfiguration_Handler)(
     GoogBase* self,
     GoogBase_UpdateBaseConfiguration_Params* params,
-    GoogBase_UpdateBaseConfiguration_Results* result);
+    GoogBase_UpdateBaseConfiguration_Results* result,
+    GoogBase_Errors* errors);
 
 /** Parameters struct for the Reboot command. */
 typedef struct {
@@ -129,10 +133,10 @@ typedef struct {
 } GoogBase_Reboot_Results;
 
 /** Callback for the Reboot command. */
-typedef GoogBase_Errors (*GoogBase_Reboot_Handler)(
-    GoogBase* self,
-    GoogBase_Reboot_Params* params,
-    GoogBase_Reboot_Results* result);
+typedef IotaStatus (*GoogBase_Reboot_Handler)(GoogBase* self,
+                                              GoogBase_Reboot_Params* params,
+                                              GoogBase_Reboot_Results* result,
+                                              GoogBase_Errors* errors);
 
 typedef struct {
   GoogBase_UpdateDeviceInfo_Handler update_device_info;
@@ -143,6 +147,12 @@ typedef struct {
 
 /** Allocate and initialize a new GoogBase trait. */
 GoogBase* GoogBase_create(const char* name);
+
+/**
+ * Copies the callback handlers to this trait.  The handlers
+ * parameter need not persist.
+ */
+void GoogBase_set_callbacks(GoogBase* self, const GoogBase_Handlers* handlers);
 
 /** Teardown and deallocate a GoogBase trait. */
 void GoogBase_destroy(GoogBase* self);
