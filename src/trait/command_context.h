@@ -8,6 +8,7 @@
 #include "iota/trait/command_context.h"
 
 #include "iota/const_buffer.h"
+#include "iota/json_parser.h"
 #include "iota/status.h"
 #include "third_party/jsmn/jsmn.h"
 
@@ -18,11 +19,10 @@ extern "C" {
 #define MAX_COMMAND_TOKENS 256
 
 struct IotaTraitCommandContext_ {
-  const IotaConstBuffer* json;
-  jsmntok_t tokens[MAX_COMMAND_TOKENS];
-  int token_count;
+  IotaJsonContext json_context;
   IotaConstBuffer component_name;
   IotaConstBuffer command_name;
+  IotaConstBuffer command_id;
 };
 
 IotaStatus iota_trait_command_context_parse_json(
