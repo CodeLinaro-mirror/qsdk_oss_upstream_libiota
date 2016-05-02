@@ -30,6 +30,22 @@ using ::testing::_;
 static const char kRegistrationTicket[] =
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
+static const char kDefaultStateUpdate[] = R"'({
+    "components":{
+      "switch":{
+        "traits":["onOff"],
+        "state":{"onOff":{"state":"on"}}
+      }
+    }
+  })'";
+
+static const char kDefaultCommandQueueUrl[] =
+    "https://www.googleapis.com/weave/v1/commands/"
+    "queue?deviceId=TEST_DEVICE_ID";
+
+static const char kDefaultDeviceStateUrl[] =
+    "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID";
+
 TEST(WeaveTest, RegistrationData) {
   TestDaemon daemon;
 
@@ -353,11 +369,15 @@ TEST(WeaveTest, OAuth2Refresh) {
   // Once the oauth is refreshed, the device will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          "https://www.googleapis.com/weave/v1/commands/"
-                          "queue?deviceId=TEST_DEVICE_ID",
-                          _))
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&empty_command_queue));
+
+  // And it will update the device state.
+  TestHttpcJsonResponse server_state(CompactJson(kDefaultStateUpdate));
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
+                          CompactJson(kDefaultStateUpdate)))
+      .WillOnce(Return(&server_state));
 
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
@@ -378,11 +398,13 @@ TEST(WeaveTest, CommandQueuePolling) {
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          "https://www.googleapis.com/weave/v1/commands/"
-                          "queue?deviceId=TEST_DEVICE_ID",
-                          _))
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(kDefaultStateUpdate);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
 
   daemon.RunUntilInactive();
 
@@ -395,10 +417,7 @@ TEST(WeaveTest, CommandQueuePolling) {
   daemon.RunUntilInactive();
 
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          "https://www.googleapis.com/weave/v1/commands/"
-                          "queue?deviceId=TEST_DEVICE_ID",
-                          _))
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&empty_command_queue));
 
   // Advancing by the polling interval should trigger another poll.
@@ -414,7 +433,7 @@ TEST(WeaveTest, CommandQueueDispatch) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeRegister(daemon.time().now() + 999999);
 
-  TestHttpcJsonResponse empty_command_queue(R"'({
+  TestHttpcJsonResponse non_empty_command_queue(R"'({
     "commands": [
       {
       "kind": "weave#command",
@@ -435,14 +454,14 @@ TEST(WeaveTest, CommandQueueDispatch) {
   })'");
 
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          "https://www.googleapis.com/weave/v1/commands/"
-                          "queue?deviceId=TEST_DEVICE_ID",
-                          _))
-      .WillOnce(Return(&empty_command_queue));
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
 
-  daemon.RunUntilInactive();
-  // TODO(jmccullough): FIXME
+  TestHttpcJsonResponse server_state(kDefaultStateUpdate);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
   daemon.RunUntilInactive();
 
   // TODO(jmccullough): Get result somehow once rest of dispatch in place.
@@ -553,13 +572,30 @@ TEST(WeaveTest, FullStateEncodingTest) {
   EXPECT_EQ(kIotaStatusSuccess, iota_weave_cloud_encode_full_device_state(
                                     daemon.cloud(), &result.buf()));
 
-  std::string expected_state = R"'({
-    "components":{
-      "switch":{
-        "traits":["onOff"],
-        "state":{"onOff":{"state":"on"}}
-      }
-    }
-  })'";
-  EXPECT_EQ(CompactJson(expected_state), result.ToString());
+  EXPECT_EQ(CompactJson(kDefaultStateUpdate), result.ToString());
+}
+
+TEST(WeaveTest, StateUpdateTest) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 999999);
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(kDefaultStateUpdate);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // TODO(jmccullough): Add test for state change update once
+  // trait->device->cloud state change notification is in place.
 }

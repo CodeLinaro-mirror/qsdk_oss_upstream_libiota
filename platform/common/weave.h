@@ -47,11 +47,18 @@ typedef enum {
   kIotaWeaveCloudCommandQueueFetchStateComplete = 2,
 } IotaWeaveCloudCommandQueueFetchState;
 
+typedef enum {
+  kIotaWeaveCloudDeviceStateUnknown = 0,
+  kIotaWeaveCloudDeviceStatePending = 1,
+  kIotaWeaveCloudDeviceStateComplete = 2,
+} IotaWeaveCloudDeviceState;
+
 struct IotaWeaveCloud_ {
   IotaWeaveCloudState state;
   IotaWeaveCloudOAuthState oauth_state;
   IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
   time_t cmdq_next_poll;
+  IotaWeaveCloudDeviceState device_state;
 
   IotaSettings* settings;
   IotaDevice* device;
@@ -114,6 +121,12 @@ bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud);
 bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud);
 
 /**
+ * Returns true if the device state should be updated based on whether it is up
+ * to date for this boot or the device state has changed.
+ */
+bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud);
+
+/**
  * Initiates an asynchronous refresh of the oauth access token.  Returns
  * kIotaStatusSuccess if the request was initiated.
  */
@@ -131,6 +144,11 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud);
  */
 IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
                                                      IotaBuffer* buffer);
+
+/**
+ * Initiates a state update.
+ */
+IotaStatus iota_weave_cloud_update_full_device_state(IotaWeaveCloud* cloud);
 
 #ifdef __cplusplus
 }

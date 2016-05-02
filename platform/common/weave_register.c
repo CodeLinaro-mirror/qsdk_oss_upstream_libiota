@@ -257,6 +257,8 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       IOTA_LOG_INFO("Registration Complete\n");
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
+      // Initial update baked into the registration process.
+      cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
       return response->data_size;

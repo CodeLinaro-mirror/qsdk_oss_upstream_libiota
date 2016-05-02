@@ -22,6 +22,13 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     size_t get_param_count,
     IotaHttpClientResponseCallback callback);
 
+IotaStatus iota_weave_cloud_send_patch_with_oauth_(
+    IotaWeaveCloud* cloud,
+    const char** url_parts,
+    size_t url_parts_len,
+    IotaBuffer* data_buffer,
+    IotaHttpClientResponseCallback callback);
+
 #ifdef __cplusplus
 }
 #endif

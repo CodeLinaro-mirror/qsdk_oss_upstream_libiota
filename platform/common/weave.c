@@ -20,6 +20,7 @@
 
 static const char kWeaveServiceUrl[] = "https://www.googleapis.com/weave/v1";
 static const char kCommandsPiece[] = "commands";
+static const char kDevicesPiece[] = "devices";
 static const char kQueuePiece[] = "queue";
 
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
@@ -75,7 +76,12 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
 
   if (iota_weave_cloud_should_poll_command_queue(cloud)) {
     iota_weave_cloud_get_command_queue(cloud);
-    return false;
+    return true;
+  }
+
+  if (iota_weave_cloud_should_update_device_state(cloud)) {
+    iota_weave_cloud_update_full_device_state(cloud);
+    return true;
   }
 
   return false;
@@ -98,6 +104,10 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
     }
   }
   return false;
+}
+
+bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud) {
+  return cloud->device_state == kIotaWeaveCloudDeviceStateUnknown;
 }
 
 static size_t iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
@@ -238,5 +248,47 @@ IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
   if (!iota_json_encode_value(&state_object, buffer)) {
     return kIotaStatusBufferTooSmall;
   }
+  return kIotaStatusSuccess;
+}
+
+static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
+                                           IotaHttpClientError* error,
+                                           void* user_data) {
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  // TODO(jmccullough): Handle errors.
+  cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
+
+  // TODO(jmccullough): Handle incremental updates, stop printing the full
+  // result.
+  IOTA_LOG_INFO("device_state response: %s\n", response->data);
+
+  return response->data_size;
+}
+
+IotaStatus iota_weave_cloud_update_full_device_state(IotaWeaveCloud* cloud) {
+  IOTA_LOG_INFO("Updating Device State\n");
+
+  const char* url_parts[] = {kWeaveServiceUrl, kDevicesPiece,
+                             cloud->settings->device_id};
+
+  char data_bytes[4096] = {0};
+  IotaBuffer data_buf =
+      iota_buffer((uint8_t*)data_bytes, 0, sizeof(data_bytes) - 1);
+  IotaStatus encode_status =
+      iota_weave_cloud_encode_full_device_state(cloud, &data_buf);
+  if (!iota_status_is_success(encode_status)) {
+    // TODO(jmccullough): kick into error state.
+    return encode_status;
+  }
+
+  IotaStatus send_status = iota_weave_cloud_send_patch_with_oauth_(
+      cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), &data_buf,
+      patch_device_state_callback_);
+
+  if (!iota_status_is_success(send_status)) {
+    // TODO(jmccullough): kick into error state.
+    return send_status;
+  }
+
   return kIotaStatusSuccess;
 }
