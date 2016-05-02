@@ -19,6 +19,7 @@ typedef enum {
   // Command Parsing Status Codes.
   kIotaStatusCommandParseFailure = 100,
   kIotaStatusCommandComponentNotFound = 101,
+  kIotaStatusCommandIdTooLong = 102,
 
   // HTTP Client Status Codes.
   kIotaStatusHttpClientHeaderTooLong = 200,

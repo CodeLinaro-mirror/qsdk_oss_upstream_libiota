@@ -20,9 +20,9 @@ extern "C" {
 
 struct IotaTraitCommandContext_ {
   IotaJsonContext json_context;
+  IotaConstBuffer command_id;
   IotaConstBuffer component_name;
   IotaConstBuffer command_name;
-  IotaConstBuffer command_id;
   size_t parameter_index;
 };
 

@@ -6,6 +6,9 @@
 
 #include "src/log.h"
 
+#define URL_BUFFER_LEN 512
+#define AUTH_BUFFER_LEN 512
+
 static const char kAuthorizationHeader[] = "Authorization";
 static const char kContentTypeHeader[] = "Content-Type";
 static const char kJsonContentType[] = "application/json; charset=UTF-8";
@@ -42,8 +45,8 @@ static IotaStatus build_url_(const char** url_parts,
 
 IotaStatus add_bearer_token_(IotaWeaveCloud* cloud,
                              IotaHttpClientRequest* request) {
-  uint8_t auth_bytes[512] = {};
-  IotaBuffer auth_header = iota_buffer(auth_bytes, 0, sizeof(auth_bytes));
+  uint8_t auth_bytes[AUTH_BUFFER_LEN] = {};
+  IotaBuffer auth_header = iota_buffer(auth_bytes, 0, sizeof(auth_bytes) - 1);
 
   if (!iota_buffer_append(&auth_header, (const uint8_t*)"Bearer ", 7) ||
       !iota_buffer_append(&auth_header,
@@ -69,7 +72,7 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     IotaHttpFormValue* get_params,
     size_t get_param_count,
     IotaHttpClientResponseCallback callback) {
-  char url_bytes[512] = {};
+  char url_bytes[URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
   IotaBuffer url_buf =
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
@@ -99,7 +102,7 @@ IotaStatus iota_weave_cloud_send_patch_with_oauth_(
     size_t url_parts_len,
     IotaBuffer* data,
     IotaHttpClientResponseCallback callback) {
-  char url_bytes[512] = {};
+  char url_bytes[URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
   IotaBuffer url_buf =
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);

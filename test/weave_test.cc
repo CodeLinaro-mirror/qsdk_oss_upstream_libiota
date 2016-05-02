@@ -433,6 +433,10 @@ TEST(WeaveTest, CommandQueueDispatch) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeRegister(daemon.time().now() + 999999);
 
+  std::string command_url =
+      "https://www.googleapis.com/weave/v1/commands/"
+      "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826";
+
   TestHttpcJsonResponse non_empty_command_queue(R"'({
     "commands": [
       {
@@ -461,6 +465,10 @@ TEST(WeaveTest, CommandQueueDispatch) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
+
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, command_url, _))
+      .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
 
@@ -531,10 +539,12 @@ TEST(WeaveTest, DispatchPresent) {
     "id": "McOven"
     })'");
 
-  TestBuffer result;
+  IotaWeaveCommand command_result;
+  iota_weave_command_init(&command_result);
+
   EXPECT_EQ(kIotaStatusSuccess,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &result.buf()));
+                                &command_result));
 }
 
 TEST(WeaveTest, DispatchComponentNotPresent) {
@@ -546,10 +556,12 @@ TEST(WeaveTest, DispatchComponentNotPresent) {
     "id": "McOven"
     })'");
 
-  TestBuffer result;
+  IotaWeaveCommand command_result;
+  iota_weave_command_init(&command_result);
+
   EXPECT_EQ(kIotaStatusCommandComponentNotFound,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &result.buf()));
+                                &command_result));
 }
 
 TEST(WeaveTest, DispatchCommandNameMissing) {
@@ -559,10 +571,12 @@ TEST(WeaveTest, DispatchCommandNameMissing) {
     "id": "McOven"
     })'");
 
-  TestBuffer result;
+  IotaWeaveCommand command_result;
+  iota_weave_command_init(&command_result);
+
   EXPECT_EQ(kIotaStatusCommandParseFailure,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &result.buf()));
+                                &command_result));
 }
 
 TEST(WeaveTest, FullStateEncodingTest) {

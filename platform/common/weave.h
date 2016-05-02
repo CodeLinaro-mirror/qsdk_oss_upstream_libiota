@@ -16,6 +16,7 @@ extern "C" {
 #include "iota/status.h"
 #include "iota/provider/httpc.h"
 #include "iota/provider/time.h"
+#include "platform/common/weave_command.h"
 
 // TODO(jmccullough): Make this a setting/config/something.
 static const int kIotaWeaveCloudCommandQueuePollingIntervalSeconds = 7;
@@ -65,6 +66,8 @@ struct IotaWeaveCloud_ {
   IotaHttpClientProvider* httpc;
   IotaTimeProvider* time;
 
+  IotaWeaveCommandQueue* command_queue;
+
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;
 };
@@ -74,6 +77,9 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaHttpClientProvider* httpc,
                                 IotaTimeProvider* time);
+
+/** Destroys any allocated objects in the instance. */
+void iota_weave_cloud_destroy(IotaWeaveCloud* cloud);
 
 /**
  * Executes the weave cloud state machine.
@@ -103,6 +109,9 @@ static inline IotaWeaveCloudState iota_weave_cloud_get_state(
   return cloud->state;
 }
 
+/**
+ * Returns true if the device thinks it is registered in the cloud.
+ */
 static inline bool iota_weave_cloud_is_registered(IotaWeaveCloud* cloud) {
   return cloud->state == kIotaWeaveCloudStateRegistrationComplete;
 }
@@ -131,6 +140,12 @@ bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud);
  * kIotaStatusSuccess if the request was initiated.
  */
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud);
+
+/**
+ * Initiates a patch of the command queue status.  Returns
+ * kIotaStatusSuccess if the request was initiated.
+ */
+IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud);
 
 /**
  * Initiates an asynchronous query of the device's command queue.

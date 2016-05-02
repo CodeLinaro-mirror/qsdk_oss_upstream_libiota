@@ -10,10 +10,10 @@
 
 static IotaStatus get_names_(IotaTraitCommandContext* ctx) {
   IotaField fields[] = {
+      iota_field_byte_array("id", &ctx->command_id, kIotaFieldRequired),
       iota_field_byte_array("component", &ctx->component_name,
                             kIotaFieldRequired),
       iota_field_byte_array("name", &ctx->command_name, kIotaFieldRequired),
-      iota_field_byte_array("id", &ctx->command_id, kIotaFieldRequired),
   };
 
   return iota_scan_json(&ctx->json_context, fields,

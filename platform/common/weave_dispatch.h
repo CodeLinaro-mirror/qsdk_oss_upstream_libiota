@@ -9,6 +9,7 @@
 #include "iota/const_buffer.h"
 #include "iota/device.h"
 #include "iota/status.h"
+#include "platform/common/weave_command.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -16,7 +17,7 @@ extern "C" {
 
 IotaStatus iota_weave_dispatch(IotaDevice* device,
                                const IotaConstBuffer* command_json,
-                               IotaBuffer* result_buffer);
+                               IotaWeaveCommand* command);
 
 #ifdef __cplusplus
 }

@@ -156,6 +156,7 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
     return;
   }
 
+  iota_weave_cloud_destroy(&daemon->cloud);
   iota_device_destroy(daemon->device);
 
   if (daemon->provider_ownership) {
