@@ -11,6 +11,7 @@ extern "C" {
 
 #include <stdarg.h>
 #include "iota/config.h"
+#include "src/macro.h"
 
 #ifdef __GNUC__
 #define IOTA_PRINTFLIKE(n_, m_) __attribute__((format(printf, n_, m_)))
@@ -18,10 +19,12 @@ extern "C" {
 #define IOTA_PRINTFLIKE(n_, m_)
 #endif
 
-#define IOTA_LOG(file_, line_, level_, format_, ...)                         \
-  ((level_ <= IOTA_LOG_LEVEL) ? iota_log_append_((file_), (line_), (level_), \
-                                                 (format_), ##__VA_ARGS__)   \
-                              : 0)
+#define IOTA_LOG(file_, line_, level_, format_, ...)                        \
+  IOTA_MACRO_BEGIN                                                          \
+  if (level_ <= IOTA_LOG_LEVEL) {                                           \
+    iota_log_append_((file_), (line_), (level_), (format_), ##__VA_ARGS__); \
+  }                                                                         \
+  IOTA_MACRO_END
 
 #define IOTA_LOG_LEVEL_NONE 0
 #define IOTA_LOG_LEVEL_ERROR 1
