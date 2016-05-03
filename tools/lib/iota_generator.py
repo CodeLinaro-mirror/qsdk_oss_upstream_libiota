@@ -63,21 +63,9 @@ class SchemaVisitor:
     }
 
     for value in enum.desc.value:
-      json_name = value.name
-
-      if enum.name == 'Errors':
-        m = re.match(r'ERROR_(.*)', value.name)
-        if m:
-          json_name = name_utils.underscore_to_camel(m.group(1).lower())
-      else:
-        pfx = name_utils.class_to_underscore(enum.name).upper()
-        m = re.match(pfx + '_(.*)', value.name)
-        if m:
-          json_name = name_utils.underscore_to_camel(m.group(1).lower())
-
       rv['values'].append({
           'name': value.name,
-          'json_name': json_name,
+          'json_name': name_utils.enum_value_to_json(enum.name, value.name),
           'type_name': self.prefix(value.name),
           'number': value.number
       })

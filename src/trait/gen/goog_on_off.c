@@ -243,6 +243,6 @@ const char kGoogOnOff_JsonSchema[] =
     "{\"command_id\": 0, \"parameters\": {\"state\": {\"$ref\": "
     "\"#/definitions/OnOffState\"}}}}, \"state\": {\"state\": {\"$ref\": "
     "\"#/definitions/OnOffState\", \"isRequired\": true}}, \"definitions\": "
-    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"ERROR_UNKNOWN\"]}, "
-    "\"OnOffState\": {\"type\": \"string\", \"enum\": "
-    "[\"ON_OFF_STATE_UNKNOWN\", \"ON_OFF_STATE_ON\", \"ON_OFF_STATE_OFF\"]}}}";
+    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"unknown\"]}, "
+    "\"OnOffState\": {\"type\": \"string\", \"enum\": [\"unknown\", \"on\", "
+    "\"off\"]}}}";

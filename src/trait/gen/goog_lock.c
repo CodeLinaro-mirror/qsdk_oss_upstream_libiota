@@ -268,7 +268,6 @@ const char kGoogLock_JsonSchema[] =
     "{\"$ref\": \"#/definitions/LockedState\", \"isRequired\": true}, "
     "\"isLockingSupported\": {\"type\": \"boolean\", \"isRequired\": true}}, "
     "\"definitions\": {\"LockedState\": {\"type\": \"string\", \"enum\": "
-    "[\"LOCKED_STATE_UNKNOWN\", \"LOCKED_STATE_LOCKED\", "
-    "\"LOCKED_STATE_UNLOCKED\", \"LOCKED_STATE_PARTIALLY_LOCKED\"]}, "
-    "\"Errors\": {\"type\": \"string\", \"enum\": [\"ERROR_UNKNOWN\", "
-    "\"ERROR_JAMMED\", \"ERROR_LOCKING_NOT_SUPPORTED\"]}}}";
+    "[\"unknown\", \"locked\", \"unlocked\", \"partiallyLocked\"]}, "
+    "\"Errors\": {\"type\": \"string\", \"enum\": [\"unknown\", \"jammed\", "
+    "\"lockingNotSupported\"]}}}";

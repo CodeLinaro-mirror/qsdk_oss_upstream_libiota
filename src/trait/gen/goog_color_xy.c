@@ -298,7 +298,7 @@ const char kGoogColorXY_JsonSchema[] =
     "\"#/definitions/ColorCoordinate\", \"isRequired\": true}, "
     "\"colorCapBlue\": {\"$ref\": \"#/definitions/ColorCoordinate\", "
     "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
-    "\"string\", \"enum\": [\"ERROR_UNKNOWN\", \"ERROR_COLOR_OUT_OF_RANGE\"]}, "
+    "\"string\", \"enum\": [\"unknown\", \"colorOutOfRange\"]}, "
     "\"ColorCoordinate\": {\"type\": \"object\", \"additionalProperties\": "
     "false, \"properties\": {\"colorY\": {\"type\": \"number\", "
     "\"isRequired\": true}, \"colorX\": {\"type\": \"number\", \"isRequired\": "

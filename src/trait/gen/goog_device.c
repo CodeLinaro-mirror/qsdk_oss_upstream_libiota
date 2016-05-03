@@ -273,4 +273,4 @@ const char kGoogDevice_JsonSchema[] =
     "\"isRequired\": true}, \"location\": {\"type\": \"string\"}, "
     "\"firmwareVersion\": {\"type\": \"string\", \"isRequired\": true}, "
     "\"name\": {\"type\": \"string\", \"isRequired\": true}}, \"definitions\": "
-    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"ERROR_UNKNOWN\"]}}}";
+    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"unknown\"]}}}";

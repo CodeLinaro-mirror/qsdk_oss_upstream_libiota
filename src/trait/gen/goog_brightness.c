@@ -219,4 +219,4 @@ const char kGoogBrightness_JsonSchema[] =
     "{\"command_id\": 0, \"parameters\": {\"brightness\": {\"type\": "
     "\"number\"}}}}, \"state\": {\"brightness\": {\"type\": \"number\", "
     "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
-    "\"string\", \"enum\": [\"ERROR_UNKNOWN\"]}}}";
+    "\"string\", \"enum\": [\"unknown\"]}}}";

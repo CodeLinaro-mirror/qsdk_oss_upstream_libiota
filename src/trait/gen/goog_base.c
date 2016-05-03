@@ -596,8 +596,7 @@ const char kGoogBase_JsonSchema[] =
     "\"localAnonymousAccessMaxRole\": {\"$ref\": \"#/definitions/MaxRole\", "
     "\"isRequired\": true}, \"firmwareVersion\": {\"type\": \"string\", "
     "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
-    "\"string\", \"enum\": [\"ERROR_UNKNOWN\", \"ERROR_NOT_ENOUGH_BATTERY\"]}, "
-    "\"MaxRole\": {\"type\": \"string\", \"enum\": [\"MAX_ROLE_UNKNOWN\", "
-    "\"MAX_ROLE_NONE\", \"MAX_ROLE_VIEWER\", \"MAX_ROLE_USER\"]}, \"Network\": "
-    "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
-    "{\"name\": {\"type\": \"string\"}}}}}";
+    "\"string\", \"enum\": [\"unknown\", \"notEnoughBattery\"]}, \"MaxRole\": "
+    "{\"type\": \"string\", \"enum\": [\"unknown\", \"none\", \"viewer\", "
+    "\"user\"]}, \"Network\": {\"type\": \"object\", \"additionalProperties\": "
+    "false, \"properties\": {\"name\": {\"type\": \"string\"}}}}}";
