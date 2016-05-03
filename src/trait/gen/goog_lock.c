@@ -154,7 +154,7 @@ void GoogLock_SetConfig_dispatch_(GoogLock* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return;
   }
 
@@ -220,7 +220,8 @@ static void GoogLock_dispatch_(IotaTrait* self,
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogLock_encode_state_(const IotaTrait* self,
                                    IotaJsonObjectCallbackContext* context) {
-  return GoogLock_State_json_encode_callback_(context, (void*)self);
+  GoogLock* trait = (GoogLock*)self;
+  return GoogLock_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogLock trait. */
@@ -250,6 +251,12 @@ void GoogLock_destroy(GoogLock* self) {
 /** GoogLock specific callback setter. */
 void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogLock_set_state(GoogLock* self, GoogLock_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogLock specific dispatch method. */

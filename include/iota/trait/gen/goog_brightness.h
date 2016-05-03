@@ -67,8 +67,8 @@ void GoogBrightness_dispatch(GoogBrightness* self,
                              IotaTraitCommandContext* command_context,
                              IotaBuffer* result);
 
-/** Encode the current state of this GoogBrightness trait. */
-bool GoogBrightness_encode_state(GoogBrightness* self, IotaBuffer* result);
+/** Set the current state of this GoogBrightness trait. */
+void GoogBrightness_set_state(GoogBrightness* self, GoogBrightness_State state);
 
 /** JSON Schema descriptor for the GoogBrightness trait. */
 extern const char kGoogBrightness_JsonSchema[];

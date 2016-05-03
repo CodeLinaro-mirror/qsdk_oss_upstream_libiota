@@ -4,12 +4,24 @@
 
 #include "iota/trait/gen/goog_on_off.h"
 
+#include <memory>
+
 #include "iota/json_parser.h"
 #include "iota/trait/trait.h"
 #include "src/trait/command_context.h"
 
 #include "goog_on_off_test_helper.h"
 #include "gtest/gtest.h"
+
+struct GoogOnOffDeleter {
+  void operator()(GoogOnOff* trait) { GoogOnOff_destroy(trait); }
+};
+
+using CustomOnOffPtr = std::unique_ptr<GoogOnOff, GoogOnOffDeleter>;
+
+CustomOnOffPtr MakeOnOff(const std::string& name) {
+  return CustomOnOffPtr(GoogOnOff_create(name.c_str()));
+}
 
 IotaStatus get_on_off_config(const char* json_str,
                              GoogOnOff_SetConfig_Params* params) {
@@ -76,7 +88,8 @@ IotaStatus set_config_handler(GoogOnOff* on_off_trait,
 }
 
 IotaStatus dispatch_on_off_config(const char* json_str, IotaBuffer* result) {
-  GoogOnOff* on_off_trait = GoogOnOff_create("switch");
+  CustomOnOffPtr unique_on_off_trait = MakeOnOff("switch");
+  GoogOnOff* on_off_trait = unique_on_off_trait.get();
   GoogOnOff_set_callbacks(
       on_off_trait, (GoogOnOff_Handlers){.set_config = set_config_handler});
 
@@ -102,8 +115,6 @@ IotaStatus dispatch_on_off_config(const char* json_str, IotaBuffer* result) {
   IotaStatus dispatch_status = iota_trait_dispatch_command(
       (IotaTrait*)on_off_trait, &command_context, result);
 
-  GoogOnOff_destroy(on_off_trait);
-
   return dispatch_status;
 }
 
@@ -125,4 +136,17 @@ TEST(GoogOnOffTest, Dispatch_Off) {
   dispatch_on_off_config(json_str, &result);
 
   EXPECT_EQ(42 + GoogOnOff_ON_OFF_STATE_OFF, result.bytes[0]);
+}
+
+TEST(GoogOnOffTest, SetStateVersion) {
+  CustomOnOffPtr on_off = MakeOnOff("switch");
+
+  IotaTrait* trait = reinterpret_cast<IotaTrait*>(on_off.get());
+  IotaStateVersion version = iota_trait_get_state_version(trait);
+
+  GoogOnOff_set_state(on_off.get(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+
+  // Verify the version changes with the state change.
+  EXPECT_NE(version, iota_trait_get_state_version(trait));
 }

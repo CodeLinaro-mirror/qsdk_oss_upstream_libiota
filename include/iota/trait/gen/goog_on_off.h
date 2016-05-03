@@ -70,8 +70,8 @@ void GoogOnOff_dispatch(GoogOnOff* self,
                         IotaTraitCommandContext* command_context,
                         IotaBuffer* result);
 
-/** Encode the current state of this GoogOnOff trait. */
-bool GoogOnOff_encode_state(GoogOnOff* self, IotaBuffer* result);
+/** Set the current state of this GoogOnOff trait. */
+void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state);
 
 /** JSON Schema descriptor for the GoogOnOff trait. */
 extern const char kGoogOnOff_JsonSchema[];

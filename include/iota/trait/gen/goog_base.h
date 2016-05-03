@@ -161,8 +161,8 @@ void GoogBase_dispatch(GoogBase* self,
                        IotaTraitCommandContext* command_context,
                        IotaBuffer* result);
 
-/** Encode the current state of this GoogBase trait. */
-bool GoogBase_encode_state(GoogBase* self, IotaBuffer* result);
+/** Set the current state of this GoogBase trait. */
+void GoogBase_set_state(GoogBase* self, GoogBase_State state);
 
 /** JSON Schema descriptor for the GoogBase trait. */
 extern const char kGoogBase_JsonSchema[];

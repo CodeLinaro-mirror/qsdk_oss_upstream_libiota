@@ -29,7 +29,10 @@ void TestDaemon::Reset() {
     iota_daemon_destroy(daemon_);
   }
 
-  onoff_ = iota_onoff_trait_create("switch");
+  onoff_ = GoogOnOff_create("switch");
+
+  GoogOnOff_set_state(onoff_,
+                      (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
   IotaTrait* traits[] = {(IotaTrait*)onoff_};
 

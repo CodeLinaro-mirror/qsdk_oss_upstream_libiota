@@ -139,7 +139,7 @@ void GoogOnOff_SetConfig_dispatch_(GoogOnOff* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return;
   }
 
@@ -196,7 +196,8 @@ static void GoogOnOff_dispatch_(IotaTrait* self,
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogOnOff_encode_state_(const IotaTrait* self,
                                     IotaJsonObjectCallbackContext* context) {
-  return GoogOnOff_State_json_encode_callback_(context, (void*)self);
+  GoogOnOff* trait = (GoogOnOff*)self;
+  return GoogOnOff_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogOnOff trait. */
@@ -226,6 +227,12 @@ void GoogOnOff_destroy(GoogOnOff* self) {
 /** GoogOnOff specific callback setter. */
 void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogOnOff specific dispatch method. */

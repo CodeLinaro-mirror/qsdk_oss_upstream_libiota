@@ -8,18 +8,14 @@
 
 #include "gtest/gtest.h"
 
-#ifdef __cplusplus
 extern "C" {
-#endif
 
 IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogBrightness_SetConfig_Params* obj);
 
-#ifdef __cplusplus
-}
-#endif
+}  // extern "C"
 
 IotaStatus get_brightness_config(const char* json_str,
                                  GoogBrightness_SetConfig_Params* params) {

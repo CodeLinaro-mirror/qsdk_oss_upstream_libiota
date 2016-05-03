@@ -193,7 +193,7 @@ void GoogBase_UpdateDeviceInfo_dispatch_(GoogBase* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "update_device_info");
+    IOTA_LOG_WARN("No handler for command: %s\n", "update_device_info");
     return;
   }
 
@@ -260,7 +260,7 @@ void GoogBase_Identify_dispatch_(GoogBase* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "identify");
+    IOTA_LOG_WARN("No handler for command: %s\n", "identify");
     return;
   }
 
@@ -362,7 +362,7 @@ void GoogBase_UpdateBaseConfiguration_dispatch_(
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "update_base_configuration");
+    IOTA_LOG_WARN("No handler for command: %s\n", "update_base_configuration");
     return;
   }
 
@@ -428,7 +428,7 @@ void GoogBase_Reboot_dispatch_(GoogBase* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "reboot");
+    IOTA_LOG_WARN("No handler for command: %s\n", "reboot");
     return;
   }
 
@@ -527,7 +527,8 @@ static void GoogBase_dispatch_(IotaTrait* self,
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogBase_encode_state_(const IotaTrait* self,
                                    IotaJsonObjectCallbackContext* context) {
-  return GoogBase_State_json_encode_callback_(context, (void*)self);
+  GoogBase* trait = (GoogBase*)self;
+  return GoogBase_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogBase trait. */
@@ -557,6 +558,12 @@ void GoogBase_destroy(GoogBase* self) {
 /** GoogBase specific callback setter. */
 void GoogBase_set_callbacks(GoogBase* self, GoogBase_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogBase_set_state(GoogBase* self, GoogBase_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogBase specific dispatch method. */

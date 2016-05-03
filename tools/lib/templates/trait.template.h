@@ -120,10 +120,10 @@ void {{ trait_type('dispatch') }}(
   IotaTraitCommandContext* command_context,
   IotaBuffer* result);
 
-/** Encode the current state of this {{ trait_type() }} trait. */
-bool {{ trait_type('encode_state') }}(
-    {{ trait_type() }} * self,
-    IotaBuffer* result);
+/** Set the current state of this {{ trait_type() }} trait. */
+void {{ trait_type('set_state') }}(
+    {{ trait_type() }}* self,
+    {{ trait_type('State') }} state);
 
 /** JSON Schema descriptor for the {{ trait_type() }} trait. */
 extern const char {{ trait_const('JsonSchema') }}[];

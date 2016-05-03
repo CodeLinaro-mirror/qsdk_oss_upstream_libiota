@@ -160,7 +160,7 @@ void GoogPrivet_SetConfig_dispatch_(GoogPrivet* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return;
   }
 
@@ -235,7 +235,9 @@ static void GoogPrivet_dispatch_(IotaTrait* self,
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogPrivet_encode_state_(const IotaTrait* self,
                                      IotaJsonObjectCallbackContext* context) {
-  return GoogPrivet_State_json_encode_callback_(context, (void*)self);
+  GoogPrivet* trait = (GoogPrivet*)self;
+  return GoogPrivet_State_json_encode_callback_(context,
+                                                (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogPrivet trait. */
@@ -265,6 +267,12 @@ void GoogPrivet_destroy(GoogPrivet* self) {
 /** GoogPrivet specific callback setter. */
 void GoogPrivet_set_callbacks(GoogPrivet* self, GoogPrivet_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogPrivet_set_state(GoogPrivet* self, GoogPrivet_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogPrivet specific dispatch method. */

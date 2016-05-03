@@ -76,8 +76,8 @@ void GoogLock_dispatch(GoogLock* self,
                        IotaTraitCommandContext* command_context,
                        IotaBuffer* result);
 
-/** Encode the current state of this GoogLock trait. */
-bool GoogLock_encode_state(GoogLock* self, IotaBuffer* result);
+/** Set the current state of this GoogLock trait. */
+void GoogLock_set_state(GoogLock* self, GoogLock_State state);
 
 /** JSON Schema descriptor for the GoogLock trait. */
 extern const char kGoogLock_JsonSchema[];

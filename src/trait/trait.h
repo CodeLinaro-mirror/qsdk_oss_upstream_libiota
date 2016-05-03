@@ -14,6 +14,7 @@ extern "C" {
 #include <stdlib.h>
 
 #include "iota/buffer.h"
+#include "iota/device.h"
 #include "iota/trait/command_context.h"
 
 typedef void (*IotaTraitDispatch)(IotaTrait* trait,
@@ -34,6 +35,10 @@ struct IotaTrait_ {
   const char* name;
   const char* type_name;
   IotaJsonValue schema;
+  // Back-pointer for state change notifications.
+  IotaDevice* parent_device;
+  // Used to track whether the state value of this trait has changed.
+  IotaStateVersion state_version;
 };
 
 static inline IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
@@ -43,6 +48,13 @@ static inline IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
   return (IotaTrait){
       .vtable = vtable, .name = name, .type_name = type_name, .schema = schema};
 }
+
+static inline void iota_trait_set_parent_device(IotaTrait* trait,
+                                                IotaDevice* device) {
+  trait->parent_device = device;
+}
+
+void iota_trait_notify_state_change(struct IotaTrait_* trait);
 
 #ifdef __cplusplus
 }

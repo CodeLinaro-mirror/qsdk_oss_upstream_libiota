@@ -102,8 +102,8 @@ void GoogDevice_dispatch(GoogDevice* self,
                          IotaTraitCommandContext* command_context,
                          IotaBuffer* result);
 
-/** Encode the current state of this GoogDevice trait. */
-bool GoogDevice_encode_state(GoogDevice* self, IotaBuffer* result);
+/** Set the current state of this GoogDevice trait. */
+void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state);
 
 /** JSON Schema descriptor for the GoogDevice trait. */
 extern const char kGoogDevice_JsonSchema[];

@@ -18,6 +18,8 @@ extern "C" {
 
 typedef struct IotaTrait_ IotaTrait;
 
+typedef uint16_t IotaStateVersion;
+
 /**
  * Returns the number of trait pointers in a traits array.
  *
@@ -38,6 +40,14 @@ const char* iota_trait_get_type_name(const IotaTrait* trait);
 
 /** Gets the schema of the trait. */
 IotaJsonValue iota_trait_get_schema(const IotaTrait* trait);
+
+/**
+ * Returns the version number representing the current trait state.
+ *
+ * The version number is a monotonic id that can be used to detect changes in
+ * the state that need to be propagated elsewhere.
+ */
+IotaStateVersion iota_trait_get_state_version(const IotaTrait* trait);
 
 /**
  * Encodes the state into the provided object callback. Suitable for an

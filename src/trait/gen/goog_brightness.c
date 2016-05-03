@@ -114,7 +114,7 @@ void GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return;
   }
 
@@ -171,7 +171,9 @@ static void GoogBrightness_dispatch_(IotaTrait* self,
 static bool GoogBrightness_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
-  return GoogBrightness_State_json_encode_callback_(context, (void*)self);
+  GoogBrightness* trait = (GoogBrightness*)self;
+  return GoogBrightness_State_json_encode_callback_(context,
+                                                    (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogBrightness trait. */
@@ -202,6 +204,13 @@ void GoogBrightness_destroy(GoogBrightness* self) {
 void GoogBrightness_set_callbacks(GoogBrightness* self,
                                   GoogBrightness_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogBrightness_set_state(GoogBrightness* self,
+                              GoogBrightness_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogBrightness specific dispatch method. */

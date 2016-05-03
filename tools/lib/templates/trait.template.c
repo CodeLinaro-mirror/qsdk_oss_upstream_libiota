@@ -222,7 +222,7 @@ void {{ trait_type(command, 'dispatch_') }}(
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s",
+    IOTA_LOG_WARN("No handler for command: %s\n",
                   {{ quote(command.underscore_name) }});
     return;
   }
@@ -260,8 +260,9 @@ static void {{ trait_type('dispatch_') }}(
 static bool {{ trait_type('encode_state_') }}(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
+  {{ trait_type() }}* trait = ({{ trait_type() }}*)self;
   return {{ trait_type('State', 'json_encode_callback_') }}(
-      context, (void*)self);
+      context, (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the {{ trait_type() }} trait. */
@@ -296,6 +297,14 @@ void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
 void {{ trait_type('set_callbacks') }}({{ trait_type() }}* self,
     {{ trait_type('Handlers') }} handlers) {
   self->handlers = handlers;
+}
+
+void {{ trait_type('set_state') }}(
+    {{ trait_type() }}* self,
+    {{ trait_type('State') }} state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** {{ trait_type() }} specific dispatch method. */

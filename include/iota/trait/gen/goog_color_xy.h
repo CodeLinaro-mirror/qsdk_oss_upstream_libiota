@@ -81,8 +81,8 @@ void GoogColorXY_dispatch(GoogColorXY* self,
                           IotaTraitCommandContext* command_context,
                           IotaBuffer* result);
 
-/** Encode the current state of this GoogColorXY trait. */
-bool GoogColorXY_encode_state(GoogColorXY* self, IotaBuffer* result);
+/** Set the current state of this GoogColorXY trait. */
+void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state);
 
 /** JSON Schema descriptor for the GoogColorXY trait. */
 extern const char kGoogColorXY_JsonSchema[];

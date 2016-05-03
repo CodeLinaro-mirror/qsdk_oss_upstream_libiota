@@ -163,7 +163,7 @@ void GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return;
   }
 
@@ -245,7 +245,9 @@ static void GoogColorXY_dispatch_(IotaTrait* self,
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogColorXY_encode_state_(const IotaTrait* self,
                                       IotaJsonObjectCallbackContext* context) {
-  return GoogColorXY_State_json_encode_callback_(context, (void*)self);
+  GoogColorXY* trait = (GoogColorXY*)self;
+  return GoogColorXY_State_json_encode_callback_(context,
+                                                 (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogColorXY trait. */
@@ -276,6 +278,12 @@ void GoogColorXY_destroy(GoogColorXY* self) {
 void GoogColorXY_set_callbacks(GoogColorXY* self,
                                GoogColorXY_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogColorXY specific dispatch method. */

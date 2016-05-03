@@ -69,22 +69,32 @@ TEST(WeaveTest, RegistrationData) {
         "deviceDraft":{
           "traits":{
             "onOff":{
+              "vendor_id": 1,
+              "trait_id": 5,
               "commands":{
                 "setConfig":{
-                  "minimalRole":"user",
+                  "command_id": 0,
                   "parameters":{
                     "state":{
-                      "type":"string",
-                      "enum":["on","off"]
+                      "$ref": "#/definitions/OnOffState"
                     }
                   }
                 }
               },
               "state":{
                 "state":{
-                  "type":"string",
-                  "enum":["on","off"],
+                  "$ref": "#/definitions/OnOffState",
                   "isRequired":true
+                }
+              },
+              "definitions": {
+                "Errors": {
+                  "type": "string",
+                  "enum": ["unknown"]
+                },
+                "OnOffState": {
+                  "type": "string",
+                  "enum": ["unknown", "on", "off"]
                 }
               }
             }
@@ -101,7 +111,7 @@ TEST(WeaveTest, RegistrationData) {
           }
         }
       })'";
-  EXPECT_EQ(CompactJson(expected), ToString(payload_buf));
+  EXPECT_EQ(CompactJson(expected), CompactJson(ToString(payload_buf)));
 }
 
 TEST(WeaveTest, FinalizeRegistrationURL) {

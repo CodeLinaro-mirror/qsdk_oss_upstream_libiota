@@ -13,7 +13,10 @@ IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count) {
       .traits = (IotaTrait**)malloc(trait_count * sizeof(IotaTrait*)),
       .trait_count = trait_count,
   };
-  memcpy(device->traits, traits, trait_count * sizeof(IotaTrait*));
+  for (size_t i = 0; i < trait_count; ++i) {
+    device->traits[i] = traits[i];
+    iota_trait_set_parent_device(device->traits[i], device);
+  }
   return device;
 }
 
@@ -44,4 +47,8 @@ IotaTrait* iota_device_get_trait(IotaDevice* device, size_t i) {
 
 size_t iota_device_get_trait_count(const IotaDevice* device) {
   return device->trait_count;
+}
+
+IotaStateVersion iota_device_get_state_version(const IotaDevice* device) {
+  return device->state_version;
 }

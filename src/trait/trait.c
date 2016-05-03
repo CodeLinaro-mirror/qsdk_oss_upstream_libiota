@@ -4,6 +4,17 @@
 
 #include "src/trait/trait.h"
 
+#include "src/device.h"
+
+void iota_trait_notify_state_change(struct IotaTrait_* trait) {
+  if (trait->parent_device != NULL) {
+    trait->state_version =
+        iota_device_notify_state_change_(trait->parent_device);
+  } else {
+    ++trait->state_version;
+  }
+}
+
 const char* iota_trait_get_name(const IotaTrait* trait) {
   return trait->name;
 }
@@ -14,6 +25,10 @@ const char* iota_trait_get_type_name(const IotaTrait* trait) {
 
 IotaJsonValue iota_trait_get_schema(const IotaTrait* trait) {
   return trait->schema;
+}
+
+IotaStateVersion iota_trait_get_state_version(const IotaTrait* trait) {
+  return trait->state_version;
 }
 
 bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,

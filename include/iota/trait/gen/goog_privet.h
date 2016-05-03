@@ -82,8 +82,8 @@ void GoogPrivet_dispatch(GoogPrivet* self,
                          IotaTraitCommandContext* command_context,
                          IotaBuffer* result);
 
-/** Encode the current state of this GoogPrivet trait. */
-bool GoogPrivet_encode_state(GoogPrivet* self, IotaBuffer* result);
+/** Set the current state of this GoogPrivet trait. */
+void GoogPrivet_set_state(GoogPrivet* self, GoogPrivet_State state);
 
 /** JSON Schema descriptor for the GoogPrivet trait. */
 extern const char kGoogPrivet_JsonSchema[];

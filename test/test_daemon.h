@@ -8,7 +8,7 @@
 #include <memory>
 
 #include "iota/device.h"
-#include "iota/trait/onoff.h"
+#include "iota/trait/gen/goog_on_off.h"
 #include "platform/common/weave.h"
 #include "platform/host/daemon.h"
 #include "test/test_httpc.h"
@@ -43,6 +43,8 @@ class TestDaemon {
 
   IotaSettings* settings();
 
+  GoogOnOff* on_off() { return onoff_; }
+
   // Does not take ownership.  Must remain live for duration of TestDaemon.
   void set_refresh_token(const char* refresh_token);
 
@@ -59,7 +61,7 @@ class TestDaemon {
   void FakeRegister(time_t access_expiration_time);
 
  private:
-  IotaOnOffTrait* onoff_ = nullptr;
+  GoogOnOff* onoff_ = nullptr;
 
   IotaDaemon* daemon_ = nullptr;
 

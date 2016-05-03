@@ -42,6 +42,14 @@ IotaTrait* iota_device_get_trait(IotaDevice* device, size_t i);
 /** Returns the count of top-level traits. */
 size_t iota_device_get_trait_count(const IotaDevice* device);
 
+/**
+ * Returns the version number representing the current device trait state.
+ *
+ * The version number is a monotonic id that can be used to detect changes in
+ * the state that need to be propagated elsewhere.
+ */
+IotaStateVersion iota_device_get_state_version(const IotaDevice* device);
+
 #ifdef __cplusplus
 }
 #endif

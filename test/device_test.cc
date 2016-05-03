@@ -4,8 +4,23 @@
 
 #include "gtest/gtest.h"
 #include "iota/device.h"
+#include "test/test_daemon.h"
+
+using iota::testing::TestDaemon;
 
 TEST(DeviceTest, Constructor) {
   IotaDevice* device = iota_device_create(NULL, 0);
   iota_device_destroy(device);
+}
+
+TEST(DeviceTest, StateVersion) {
+  TestDaemon daemon;
+
+  IotaStateVersion version = iota_device_get_state_version(daemon.device());
+
+  GoogOnOff_set_state(daemon.on_off(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+
+  // Verify that the version number changes with the state change.
+  EXPECT_NE(version, iota_device_get_state_version(daemon.device()));
 }

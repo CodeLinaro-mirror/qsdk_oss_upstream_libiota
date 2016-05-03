@@ -128,7 +128,7 @@ void GoogDevice_SetConfig_dispatch_(GoogDevice* self,
       return;
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return;
   }
 
@@ -221,7 +221,9 @@ static void GoogDevice_dispatch_(IotaTrait* self,
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogDevice_encode_state_(const IotaTrait* self,
                                      IotaJsonObjectCallbackContext* context) {
-  return GoogDevice_State_json_encode_callback_(context, (void*)self);
+  GoogDevice* trait = (GoogDevice*)self;
+  return GoogDevice_State_json_encode_callback_(context,
+                                                (void*)(&trait->state));
 }
 
 /** IotaTrait vtable for the GoogDevice trait. */
@@ -251,6 +253,12 @@ void GoogDevice_destroy(GoogDevice* self) {
 /** GoogDevice specific callback setter. */
 void GoogDevice_set_callbacks(GoogDevice* self, GoogDevice_Handlers handlers) {
   self->handlers = handlers;
+}
+
+void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
 }
 
 /** GoogDevice specific dispatch method. */
