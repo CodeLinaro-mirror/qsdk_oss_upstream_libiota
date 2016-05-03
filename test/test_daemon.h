@@ -59,9 +59,9 @@ class TestDaemon {
   void FakeRegister(time_t access_expiration_time);
 
  private:
-  IotaOnOffTrait* onoff_;
+  IotaOnOffTrait* onoff_ = nullptr;
 
-  IotaDaemon* daemon_;
+  IotaDaemon* daemon_ = nullptr;
 
   TestHttpcProvider httpc_;
   TestTimeProvider time_;

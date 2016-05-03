@@ -25,6 +25,10 @@ TestDaemon::~TestDaemon() {
 }
 
 void TestDaemon::Reset() {
+  if (daemon_ != nullptr) {
+    iota_daemon_destroy(daemon_);
+  }
+
   onoff_ = iota_onoff_trait_create("switch");
 
   IotaTrait* traits[] = {(IotaTrait*)onoff_};

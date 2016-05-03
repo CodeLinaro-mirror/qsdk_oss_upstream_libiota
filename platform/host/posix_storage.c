@@ -189,6 +189,7 @@ IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
 
   if (mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO) == -1 && errno != EEXIST) {
     IOTA_LOG_ERROR("Directory %s create failed.\n", dir_name);
+    free(dir_name);
     return NULL;
   }
 

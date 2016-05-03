@@ -2,36 +2,56 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <memory>
+
 #include "platform/host/posix_storage.h"
 #include "gtest/gtest.h"
 
 static const char* kTestDirName = {"./iota_store"};
 
+class Wrapper {
+ public:
+  Wrapper(const std::string& basedir) {
+    provider_ = posix_iota_storage_provider_create(basedir.c_str());
+  }
+
+  ~Wrapper() {
+    if (provider_ != nullptr) {
+      posix_iota_storage_provider_destroy(provider_);
+    }
+  }
+
+  IotaStorageProvider* provider() { return provider_; }
+
+ private:
+  IotaStorageProvider* provider_ = nullptr;
+};
+
 class PosixStorageTest : public ::testing::Test {
  protected:
-  virtual void SetUp() {
-    storage_provider = posix_iota_storage_provider_create(kTestDirName);
-    ASSERT_TRUE(storage_provider != NULL);
-  }
-  virtual void TearDown() {
-    remove_test_dir();
-    posix_iota_storage_provider_destroy(storage_provider);
-  }
-
+  std::unique_ptr<Wrapper> wrapper_;
   IotaStorageProvider* storage_provider;
 
+  void SetUp() override {
+    wrapper_.reset(new Wrapper(kTestDirName));
+    storage_provider = wrapper_->provider();
+    ASSERT_TRUE(storage_provider != nullptr);
+  }
+
+  void TearDown() override { remove_test_dir(); }
+
   void remove_test_dir() {
-    storage_provider->clear(storage_provider);
-    if (rmdir(kTestDirName) == -1)
+    wrapper_->provider()->clear(storage_provider);
+    if (rmdir(kTestDirName) == -1) {
       printf("Error removing directory %s", kTestDirName);
+    }
   }
 };
 
 TEST_F(PosixStorageTest, CreateFailure) {
   // Recursive directory creation fails on posix.
-  IotaStorageProvider* error_storage_provider =
-      posix_iota_storage_provider_create("./xyz/abc");
-  EXPECT_EQ(NULL, error_storage_provider);
+  Wrapper wrapper("./xyz/abc");
+  EXPECT_EQ(nullptr, wrapper.provider());
 }
 
 void test_put_get(IotaStorageFileName file_name,
@@ -69,11 +89,11 @@ TEST_F(PosixStorageTest, GetError) {
   EXPECT_EQ(
       kIotaStatusStorageError,
       storage_provider->get(storage_provider, kIotaStorageFileNameSettings,
-                            NULL, 0, &out_result_len));
+                            nullptr, 0, &out_result_len));
   EXPECT_EQ(
       kIotaStatusStorageUnsupportedType,
       storage_provider->get(storage_provider, kIotaStorageFileNameVendorStart,
-                            NULL, 0, &out_result_len));
+                            nullptr, 0, &out_result_len));
 }
 
 TEST_F(PosixStorageTest, Clear) {
