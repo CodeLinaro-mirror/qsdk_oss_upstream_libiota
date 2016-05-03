@@ -5,6 +5,8 @@
 #include <string.h>
 
 #include "iota/buffer.h"
+
+#include "iota/const_buffer.h"
 #include "src/log.h"
 #include "src/iota_assert.h"
 
@@ -58,6 +60,14 @@ bool iota_buffer_append_byte(IotaBuffer* buffer, uint8_t byte) {
   }
   buffer->bytes[buffer->length++] = byte;
   return true;
+}
+
+bool iota_buffer_append_const_buffer(IotaBuffer* buffer,
+                                     const struct IotaConstBuffer_* src) {
+  const uint8_t* bytes;
+  size_t bytes_len;
+  iota_const_buffer_get_bytes(src, &bytes, &bytes_len);
+  return iota_buffer_append(buffer, bytes, bytes_len);
 }
 
 size_t iota_buffer_get_capacity(const IotaBuffer* buffer) {

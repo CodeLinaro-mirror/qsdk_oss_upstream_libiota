@@ -4,6 +4,9 @@
 
 #include "gtest/gtest.h"
 #include "iota/buffer.h"
+#include "test/buffer_util.h"
+
+using ::iota::testing::TestBuffer;
 
 TEST(BufferTest, NullBuffer) {
   {
@@ -120,4 +123,12 @@ TEST(BufferTest, Append) {
   for (size_t i = 0; i < sizeof(underlying_buf); ++i) {
     ASSERT_EQ('a', underlying_buf[i]);
   }
+}
+
+TEST(BufferTest, AppendConstBuffer) {
+  TestBuffer src("hello");
+  TestBuffer result;
+
+  EXPECT_TRUE(iota_buffer_append_const_buffer(&result.buf(), &src.const_buf()));
+  EXPECT_EQ(src.ToString(), result.ToString());
 }

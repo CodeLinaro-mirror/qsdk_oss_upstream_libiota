@@ -12,7 +12,7 @@ extern "C" {
 #include "iota/buffer.h"
 #include "iota/status.h"
 
-typedef struct {
+typedef struct IotaConstBuffer_ {
   const uint8_t* bytes;
   size_t length;
 } IotaConstBuffer;

@@ -9,14 +9,15 @@ namespace testing {
 
 TestBuffer::TestBuffer() : TestBuffer(512) {}
 
+TestBuffer::TestBuffer(const std::string& s)
+    : data_(s.begin(), s.end()),
+      buf_(iota_buffer(data_.data(), data_.size(), data_.size())),
+      const_buf_(iota_const_buffer(data_.data(), data_.size())) {}
+
 TestBuffer::TestBuffer(size_t n)
     : data_(n, 0),
       buf_(iota_buffer(data_.data(), 0, n)),
       const_buf_(iota_const_buffer(data_.data(), n)) {}
-
-TestBuffer::TestBuffer(const std::string& s)
-    : data_(s.begin(), s.end()),
-      const_buf_(iota_const_buffer(data_.data(), s.size())) {}
 
 IotaBuffer& TestBuffer::buf() {
   return buf_;
@@ -40,15 +41,11 @@ void TestBuffer::reset() {
 
 std::string ToString(const IotaBuffer& buf) {
   uint8_t* bytes;
-  size_t length;
-  size_t capacity;
+  size_t length = 0;
+  size_t capacity = 0;
 
   iota_buffer_get_bytes(&buf, &bytes, &length, &capacity);
   return std::string(reinterpret_cast<const char*>(bytes), length);
-}
-
-std::string ToString(const TestBuffer& buf) {
-  return ToString(buf.buf());
 }
 
 std::string ToString(const IotaConstBuffer& buf) {

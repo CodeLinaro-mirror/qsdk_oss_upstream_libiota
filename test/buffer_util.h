@@ -24,11 +24,11 @@ class TestBuffer {
   /** Creates a buffer with a 512byte backing array. */
   TestBuffer();
 
-  /** Creates a buffer with a n-byte backing array. */
-  TestBuffer(size_t n);
-
   /** Copies the data to the internal array. */
-  TestBuffer(const std::string& s);
+  explicit TestBuffer(const std::string& s);
+
+  /** Creates a buffer with a n-byte backing array. */
+  explicit TestBuffer(size_t n);
 
   /** Returns a reference to a IotaBuffer referencing the backing data. */
   IotaBuffer& buf();

@@ -13,6 +13,9 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 
+// Pre-declaration for append_const_buffer.
+struct IotaConstBuffer_;
+
 typedef struct {
   uint8_t* bytes;
   size_t length;
@@ -58,6 +61,14 @@ bool iota_buffer_append(IotaBuffer* buffer,
  * Return `false` if the buffer is not large enough.
  */
 bool iota_buffer_append_byte(IotaBuffer* buffer, uint8_t byte);
+
+/**
+ * Appends contents of the const buffer and advances the current position.
+ *
+ * Returns `false` if the buffer is not large enough.
+ */
+bool iota_buffer_append_const_buffer(IotaBuffer* buffer,
+                                     const struct IotaConstBuffer_* src);
 
 /**
  * Returns the backing storage of this buffer.
