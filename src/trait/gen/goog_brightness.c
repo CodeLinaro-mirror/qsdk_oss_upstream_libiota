@@ -167,9 +167,10 @@ static void GoogBrightness_dispatch_(IotaTrait* self,
   GoogBrightness_dispatch((GoogBrightness*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogBrightness_get_state_(const IotaTrait* self,
-                                      IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogBrightness_encode_state_(
+    const IotaTrait* self,
+    IotaJsonObjectCallbackContext* context) {
   return GoogBrightness_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -177,7 +178,7 @@ static bool GoogBrightness_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogBrightness_vtable = {
     .destroy = GoogBrightness_destroy_,
     .dispatch = GoogBrightness_dispatch_,
-    .get_state = GoogBrightness_get_state_,
+    .encode_state = GoogBrightness_encode_state_,
 };
 
 /** GoogBrightness specific create method. */
@@ -199,12 +200,8 @@ void GoogBrightness_destroy(GoogBrightness* self) {
 
 /** GoogBrightness specific callback setter. */
 void GoogBrightness_set_callbacks(GoogBrightness* self,
-                                  const GoogBrightness_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogBrightness_Handlers){};
-  }
+                                  GoogBrightness_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogBrightness specific dispatch method. */

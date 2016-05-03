@@ -193,9 +193,9 @@ static void GoogOnOff_dispatch_(IotaTrait* self,
   GoogOnOff_dispatch((GoogOnOff*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogOnOff_get_state_(const IotaTrait* self,
-                                 IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogOnOff_encode_state_(const IotaTrait* self,
+                                    IotaJsonObjectCallbackContext* context) {
   return GoogOnOff_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -203,7 +203,7 @@ static bool GoogOnOff_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogOnOff_vtable = {
     .destroy = GoogOnOff_destroy_,
     .dispatch = GoogOnOff_dispatch_,
-    .get_state = GoogOnOff_get_state_,
+    .encode_state = GoogOnOff_encode_state_,
 };
 
 /** GoogOnOff specific create method. */
@@ -224,13 +224,8 @@ void GoogOnOff_destroy(GoogOnOff* self) {
 }
 
 /** GoogOnOff specific callback setter. */
-void GoogOnOff_set_callbacks(GoogOnOff* self,
-                             const GoogOnOff_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogOnOff_Handlers){};
-  }
+void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogOnOff specific dispatch method. */

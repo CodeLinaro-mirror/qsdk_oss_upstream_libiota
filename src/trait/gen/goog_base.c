@@ -524,9 +524,9 @@ static void GoogBase_dispatch_(IotaTrait* self,
   GoogBase_dispatch((GoogBase*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogBase_get_state_(const IotaTrait* self,
-                                IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogBase_encode_state_(const IotaTrait* self,
+                                   IotaJsonObjectCallbackContext* context) {
   return GoogBase_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -534,7 +534,7 @@ static bool GoogBase_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogBase_vtable = {
     .destroy = GoogBase_destroy_,
     .dispatch = GoogBase_dispatch_,
-    .get_state = GoogBase_get_state_,
+    .encode_state = GoogBase_encode_state_,
 };
 
 /** GoogBase specific create method. */
@@ -555,12 +555,8 @@ void GoogBase_destroy(GoogBase* self) {
 }
 
 /** GoogBase specific callback setter. */
-void GoogBase_set_callbacks(GoogBase* self, const GoogBase_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogBase_Handlers){};
-  }
+void GoogBase_set_callbacks(GoogBase* self, GoogBase_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogBase specific dispatch method. */

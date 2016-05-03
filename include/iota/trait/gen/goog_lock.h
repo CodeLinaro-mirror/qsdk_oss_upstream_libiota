@@ -64,10 +64,9 @@ typedef struct { GoogLock_SetConfig_Handler set_config; } GoogLock_Handlers;
 GoogLock* GoogLock_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
-void GoogLock_set_callbacks(GoogLock* self, const GoogLock_Handlers* handlers);
+void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers);
 
 /** Teardown and deallocate a GoogLock trait. */
 void GoogLock_destroy(GoogLock* self);
@@ -78,7 +77,7 @@ void GoogLock_dispatch(GoogLock* self,
                        IotaBuffer* result);
 
 /** Encode the current state of this GoogLock trait. */
-void GoogLock_get_state(GoogLock* self, IotaBuffer* result);
+bool GoogLock_encode_state(GoogLock* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogLock trait. */
 extern const char kGoogLock_JsonSchema[];

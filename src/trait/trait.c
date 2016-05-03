@@ -19,7 +19,7 @@ IotaJsonValue iota_trait_get_schema(const IotaTrait* trait) {
 bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
                              const void* trait) {
   const IotaTrait* trait_ptr = (const IotaTrait*)trait;
-  return trait_ptr->vtable->get_state(trait_ptr, context);
+  return trait_ptr->vtable->encode_state(trait_ptr, context);
 }
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,

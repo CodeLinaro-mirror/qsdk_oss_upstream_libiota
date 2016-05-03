@@ -68,11 +68,10 @@ typedef struct {
 GoogColorXY* GoogColorXY_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
 void GoogColorXY_set_callbacks(GoogColorXY* self,
-                               const GoogColorXY_Handlers* handlers);
+                               GoogColorXY_Handlers handlers);
 
 /** Teardown and deallocate a GoogColorXY trait. */
 void GoogColorXY_destroy(GoogColorXY* self);
@@ -83,7 +82,7 @@ void GoogColorXY_dispatch(GoogColorXY* self,
                           IotaBuffer* result);
 
 /** Encode the current state of this GoogColorXY trait. */
-void GoogColorXY_get_state(GoogColorXY* self, IotaBuffer* result);
+bool GoogColorXY_encode_state(GoogColorXY* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogColorXY trait. */
 extern const char kGoogColorXY_JsonSchema[];

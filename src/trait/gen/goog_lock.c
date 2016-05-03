@@ -217,9 +217,9 @@ static void GoogLock_dispatch_(IotaTrait* self,
   GoogLock_dispatch((GoogLock*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogLock_get_state_(const IotaTrait* self,
-                                IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogLock_encode_state_(const IotaTrait* self,
+                                   IotaJsonObjectCallbackContext* context) {
   return GoogLock_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -227,7 +227,7 @@ static bool GoogLock_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogLock_vtable = {
     .destroy = GoogLock_destroy_,
     .dispatch = GoogLock_dispatch_,
-    .get_state = GoogLock_get_state_,
+    .encode_state = GoogLock_encode_state_,
 };
 
 /** GoogLock specific create method. */
@@ -248,12 +248,8 @@ void GoogLock_destroy(GoogLock* self) {
 }
 
 /** GoogLock specific callback setter. */
-void GoogLock_set_callbacks(GoogLock* self, const GoogLock_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogLock_Handlers){};
-  }
+void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogLock specific dispatch method. */

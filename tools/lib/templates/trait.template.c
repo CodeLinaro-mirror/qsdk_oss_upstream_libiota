@@ -256,8 +256,8 @@ static void {{ trait_type('dispatch_') }}(
   {{ trait_type('dispatch') }}(({{trait_type()}}*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool {{ trait_type('get_state_') }}(
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool {{ trait_type('encode_state_') }}(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   return {{ trait_type('State', 'json_encode_callback_') }}(
@@ -266,9 +266,9 @@ static bool {{ trait_type('get_state_') }}(
 
 /** IotaTrait vtable for the {{ trait_type() }} trait. */
 static const IotaTraitVtable {{ trait_const('vtable') }} = {
-  .destroy = {{ trait_type('destroy_') }},
-  .dispatch = {{ trait_type('dispatch_') }},
-  .get_state = {{ trait_type('get_state_') }},
+    .destroy = {{ trait_type('destroy_') }},
+    .dispatch = {{ trait_type('dispatch_') }},
+    .encode_state = {{ trait_type('encode_state_') }},
 };
 
 /** {{ trait_type() }} specific create method. */
@@ -294,12 +294,8 @@ void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
 
 /** {{ trait_type() }} specific callback setter. */
 void {{ trait_type('set_callbacks') }}({{ trait_type() }}* self,
-                             const {{ trait_type('Handlers') }}* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = ({{ trait_type('Handlers') }}){};
-  }
+    {{ trait_type('Handlers') }} handlers) {
+  self->handlers = handlers;
 }
 
 /** {{ trait_type() }} specific dispatch method. */

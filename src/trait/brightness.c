@@ -22,14 +22,15 @@ static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
                       IotaBuffer* result) {}
 
-static bool get_state_(const IotaTrait* trait,
-                       IotaJsonObjectCallbackContext* context) {
+static bool encode_state_(const IotaTrait* trait,
+                          IotaJsonObjectCallbackContext* context) {
   // TODO(jmccullough): numerical encoding.
   return true;
 }
 
-static const IotaTraitVtable brightness_vtable = {.dispatch = &dispatch_,
-                                                  .get_state = &get_state_};
+static const IotaTraitVtable brightness_vtable = {
+    .dispatch = &dispatch_,
+    .encode_state = &encode_state_};
 
 IotaBrightnessTrait* iota_brightness_trait_create(const char* name) {
   IotaBrightnessTrait* brightness =

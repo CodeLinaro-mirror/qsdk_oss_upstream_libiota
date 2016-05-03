@@ -149,10 +149,9 @@ typedef struct {
 GoogBase* GoogBase_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
-void GoogBase_set_callbacks(GoogBase* self, const GoogBase_Handlers* handlers);
+void GoogBase_set_callbacks(GoogBase* self, GoogBase_Handlers handlers);
 
 /** Teardown and deallocate a GoogBase trait. */
 void GoogBase_destroy(GoogBase* self);
@@ -163,7 +162,7 @@ void GoogBase_dispatch(GoogBase* self,
                        IotaBuffer* result);
 
 /** Encode the current state of this GoogBase trait. */
-void GoogBase_get_state(GoogBase* self, IotaBuffer* result);
+bool GoogBase_encode_state(GoogBase* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogBase trait. */
 extern const char kGoogBase_JsonSchema[];

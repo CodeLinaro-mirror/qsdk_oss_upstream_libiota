@@ -77,9 +77,8 @@ IotaStatus set_config_handler(GoogOnOff* on_off_trait,
 
 IotaStatus dispatch_on_off_config(const char* json_str, IotaBuffer* result) {
   GoogOnOff* on_off_trait = GoogOnOff_create("switch");
-  GoogOnOff_Handlers handlers = {.set_config = set_config_handler};
-
-  GoogOnOff_set_callbacks(on_off_trait, &handlers);
+  GoogOnOff_set_callbacks(
+      on_off_trait, (GoogOnOff_Handlers){.set_config = set_config_handler});
 
   IotaConstBuffer json_buf =
       iota_const_buffer((const uint8_t*)json_str, strlen(json_str));

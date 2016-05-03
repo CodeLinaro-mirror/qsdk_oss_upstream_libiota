@@ -242,9 +242,9 @@ static void GoogColorXY_dispatch_(IotaTrait* self,
   GoogColorXY_dispatch((GoogColorXY*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogColorXY_get_state_(const IotaTrait* self,
-                                   IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogColorXY_encode_state_(const IotaTrait* self,
+                                      IotaJsonObjectCallbackContext* context) {
   return GoogColorXY_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -252,7 +252,7 @@ static bool GoogColorXY_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogColorXY_vtable = {
     .destroy = GoogColorXY_destroy_,
     .dispatch = GoogColorXY_dispatch_,
-    .get_state = GoogColorXY_get_state_,
+    .encode_state = GoogColorXY_encode_state_,
 };
 
 /** GoogColorXY specific create method. */
@@ -274,12 +274,8 @@ void GoogColorXY_destroy(GoogColorXY* self) {
 
 /** GoogColorXY specific callback setter. */
 void GoogColorXY_set_callbacks(GoogColorXY* self,
-                               const GoogColorXY_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogColorXY_Handlers){};
-  }
+                               GoogColorXY_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogColorXY specific dispatch method. */

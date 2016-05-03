@@ -232,9 +232,9 @@ static void GoogPrivet_dispatch_(IotaTrait* self,
   GoogPrivet_dispatch((GoogPrivet*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogPrivet_get_state_(const IotaTrait* self,
-                                  IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogPrivet_encode_state_(const IotaTrait* self,
+                                     IotaJsonObjectCallbackContext* context) {
   return GoogPrivet_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -242,7 +242,7 @@ static bool GoogPrivet_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogPrivet_vtable = {
     .destroy = GoogPrivet_destroy_,
     .dispatch = GoogPrivet_dispatch_,
-    .get_state = GoogPrivet_get_state_,
+    .encode_state = GoogPrivet_encode_state_,
 };
 
 /** GoogPrivet specific create method. */
@@ -263,13 +263,8 @@ void GoogPrivet_destroy(GoogPrivet* self) {
 }
 
 /** GoogPrivet specific callback setter. */
-void GoogPrivet_set_callbacks(GoogPrivet* self,
-                              const GoogPrivet_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogPrivet_Handlers){};
-  }
+void GoogPrivet_set_callbacks(GoogPrivet* self, GoogPrivet_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogPrivet specific dispatch method. */

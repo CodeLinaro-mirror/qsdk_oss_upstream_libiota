@@ -90,11 +90,9 @@ typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
 GoogDevice* GoogDevice_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
-void GoogDevice_set_callbacks(GoogDevice* self,
-                              const GoogDevice_Handlers* handlers);
+void GoogDevice_set_callbacks(GoogDevice* self, GoogDevice_Handlers handlers);
 
 /** Teardown and deallocate a GoogDevice trait. */
 void GoogDevice_destroy(GoogDevice* self);
@@ -105,7 +103,7 @@ void GoogDevice_dispatch(GoogDevice* self,
                          IotaBuffer* result);
 
 /** Encode the current state of this GoogDevice trait. */
-void GoogDevice_get_state(GoogDevice* self, IotaBuffer* result);
+bool GoogDevice_encode_state(GoogDevice* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogDevice trait. */
 extern const char kGoogDevice_JsonSchema[];

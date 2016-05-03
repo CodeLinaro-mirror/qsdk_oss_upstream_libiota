@@ -19,13 +19,13 @@ extern "C" {
 typedef void (*IotaTraitDispatch)(IotaTrait* trait,
                                   IotaTraitCommandContext* command,
                                   IotaBuffer* result);
-typedef bool (*IotaTraitGetState)(const IotaTrait* trait,
-                                  IotaJsonObjectCallbackContext* context);
+typedef bool (*IotaTraitEncodeState)(const IotaTrait* trait,
+                                     IotaJsonObjectCallbackContext* context);
 typedef void (*IotaTraitDestroy)(IotaTrait* trait);
 
 typedef struct IotaTraitVtable {
   IotaTraitDispatch dispatch;
-  IotaTraitGetState get_state;
+  IotaTraitEncodeState encode_state;
   IotaTraitDestroy destroy;
 } IotaTraitVtable;
 

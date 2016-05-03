@@ -218,9 +218,9 @@ static void GoogDevice_dispatch_(IotaTrait* self,
   GoogDevice_dispatch((GoogDevice*)self, command, result);
 }
 
-/** Generic get_state callback for the IotaTrait vtable. */
-static bool GoogDevice_get_state_(const IotaTrait* self,
-                                  IotaJsonObjectCallbackContext* context) {
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogDevice_encode_state_(const IotaTrait* self,
+                                     IotaJsonObjectCallbackContext* context) {
   return GoogDevice_State_json_encode_callback_(context, (void*)self);
 }
 
@@ -228,7 +228,7 @@ static bool GoogDevice_get_state_(const IotaTrait* self,
 static const IotaTraitVtable kGoogDevice_vtable = {
     .destroy = GoogDevice_destroy_,
     .dispatch = GoogDevice_dispatch_,
-    .get_state = GoogDevice_get_state_,
+    .encode_state = GoogDevice_encode_state_,
 };
 
 /** GoogDevice specific create method. */
@@ -249,13 +249,8 @@ void GoogDevice_destroy(GoogDevice* self) {
 }
 
 /** GoogDevice specific callback setter. */
-void GoogDevice_set_callbacks(GoogDevice* self,
-                              const GoogDevice_Handlers* handlers) {
-  if (handlers) {
-    self->handlers = *handlers;
-  } else {
-    self->handlers = (GoogDevice_Handlers){};
-  }
+void GoogDevice_set_callbacks(GoogDevice* self, GoogDevice_Handlers handlers) {
+  self->handlers = handlers;
 }
 
 /** GoogDevice specific dispatch method. */

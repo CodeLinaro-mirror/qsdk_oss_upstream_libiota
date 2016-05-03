@@ -70,11 +70,9 @@ typedef struct { GoogPrivet_SetConfig_Handler set_config; } GoogPrivet_Handlers;
 GoogPrivet* GoogPrivet_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
-void GoogPrivet_set_callbacks(GoogPrivet* self,
-                              const GoogPrivet_Handlers* handlers);
+void GoogPrivet_set_callbacks(GoogPrivet* self, GoogPrivet_Handlers handlers);
 
 /** Teardown and deallocate a GoogPrivet trait. */
 void GoogPrivet_destroy(GoogPrivet* self);
@@ -85,7 +83,7 @@ void GoogPrivet_dispatch(GoogPrivet* self,
                          IotaBuffer* result);
 
 /** Encode the current state of this GoogPrivet trait. */
-void GoogPrivet_get_state(GoogPrivet* self, IotaBuffer* result);
+bool GoogPrivet_encode_state(GoogPrivet* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogPrivet trait. */
 extern const char kGoogPrivet_JsonSchema[];

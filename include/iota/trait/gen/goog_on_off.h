@@ -58,11 +58,9 @@ typedef struct { GoogOnOff_SetConfig_Handler set_config; } GoogOnOff_Handlers;
 GoogOnOff* GoogOnOff_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
-void GoogOnOff_set_callbacks(GoogOnOff* self,
-                             const GoogOnOff_Handlers* handlers);
+void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers);
 
 /** Teardown and deallocate a GoogOnOff trait. */
 void GoogOnOff_destroy(GoogOnOff* self);
@@ -73,7 +71,7 @@ void GoogOnOff_dispatch(GoogOnOff* self,
                         IotaBuffer* result);
 
 /** Encode the current state of this GoogOnOff trait. */
-void GoogOnOff_get_state(GoogOnOff* self, IotaBuffer* result);
+bool GoogOnOff_encode_state(GoogOnOff* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogOnOff trait. */
 extern const char kGoogOnOff_JsonSchema[];

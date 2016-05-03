@@ -31,15 +31,15 @@ static void dispatch_(IotaTrait* trait,
   // Result hold the command result
 }
 
-static bool get_state_(const IotaTrait* trait,
-                       IotaJsonObjectCallbackContext* context) {
+static bool encode_state_(const IotaTrait* trait,
+                          IotaJsonObjectCallbackContext* context) {
   IotaJsonObjectPair state =
       iota_json_object_pair("state", iota_json_string("on"));
   return iota_json_object_callback_append(context, &state);
 }
 
 static const IotaTraitVtable onoff_vtable = {.dispatch = &dispatch_,
-                                             .get_state = &get_state_};
+                                             .encode_state = &encode_state_};
 
 IotaOnOffTrait* iota_onoff_trait_create(const char* name) {
   IotaOnOffTrait* onoff = (IotaOnOffTrait*)malloc(sizeof(IotaOnOffTrait));

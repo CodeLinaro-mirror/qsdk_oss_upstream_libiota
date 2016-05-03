@@ -54,11 +54,10 @@ typedef struct {
 GoogBrightness* GoogBrightness_create(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
 void GoogBrightness_set_callbacks(GoogBrightness* self,
-                                  const GoogBrightness_Handlers* handlers);
+                                  GoogBrightness_Handlers handlers);
 
 /** Teardown and deallocate a GoogBrightness trait. */
 void GoogBrightness_destroy(GoogBrightness* self);
@@ -69,7 +68,7 @@ void GoogBrightness_dispatch(GoogBrightness* self,
                              IotaBuffer* result);
 
 /** Encode the current state of this GoogBrightness trait. */
-void GoogBrightness_get_state(GoogBrightness* self, IotaBuffer* result);
+bool GoogBrightness_encode_state(GoogBrightness* self, IotaBuffer* result);
 
 /** JSON Schema descriptor for the GoogBrightness trait. */
 extern const char kGoogBrightness_JsonSchema[];

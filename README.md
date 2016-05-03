@@ -4,7 +4,6 @@ Dependencies:
 
 Test Dependencies:
 
--   libgtest-dev
 -   libgoogle-perftools-dev
 
 Code Generation Dependencies:

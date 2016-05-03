@@ -26,8 +26,8 @@ static void dispatch_(IotaTrait* trait,
                       IotaTraitCommandContext* command,
                       IotaBuffer* result) {}
 
-static bool get_state_(const IotaTrait* trait,
-                       IotaJsonObjectCallbackContext* context) {
+static bool encode_state_(const IotaTrait* trait,
+                          IotaJsonObjectCallbackContext* context) {
   IotaJsonObjectPair name =
       iota_json_object_pair("name", iota_json_string("HAL"));
   IotaJsonObjectPair description =
@@ -46,7 +46,7 @@ static bool get_state_(const IotaTrait* trait,
 }
 
 static const IotaTraitVtable device_vtable = {.dispatch = &dispatch_,
-                                              .get_state = &get_state_};
+                                              .encode_state = &encode_state_};
 
 IotaDeviceTrait* iota_device_trait_create(const char* name) {
   IotaDeviceTrait* device = (IotaDeviceTrait*)malloc(sizeof(IotaDeviceTrait));

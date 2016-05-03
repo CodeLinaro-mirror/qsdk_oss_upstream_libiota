@@ -105,12 +105,11 @@ typedef struct {
 {{ trait_type() }}* {{ trait_type('create') }}(const char* name);
 
 /**
- * Copies the callback handlers to this trait.  The handlers
- * parameter need not persist.
+ * Copies the callback handlers to this trait.
  */
 void {{ trait_type('set_callbacks') }}(
-    {{ trait_type() }}* self,
-    const {{ trait_type('Handlers') }}* handlers);
+    {{trait_type()}} * self,
+    {{ trait_type('Handlers') }} handlers);
 
 /** Teardown and deallocate a {{ trait_type() }} trait. */
 void {{ trait_type('destroy') }}({{ trait_type() }}* self);
@@ -122,8 +121,8 @@ void {{ trait_type('dispatch') }}(
   IotaBuffer* result);
 
 /** Encode the current state of this {{ trait_type() }} trait. */
-void {{ trait_type('get_state') }}(
-    {{ trait_type() }}* self,
+bool {{ trait_type('encode_state') }}(
+    {{ trait_type() }} * self,
     IotaBuffer* result);
 
 /** JSON Schema descriptor for the {{ trait_type() }} trait. */
