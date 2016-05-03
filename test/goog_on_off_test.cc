@@ -100,8 +100,12 @@ IotaStatus dispatch_on_off_config(const char* json_str, IotaBuffer* result) {
   iota_const_buffer_init(&(command_context.command_name),
                          (const uint8_t*)command_name, strlen(command_name));
 
-  return iota_trait_dispatch_command((IotaTrait*)on_off_trait, &command_context,
-                                     result);
+  IotaStatus dispatch_status = iota_trait_dispatch_command(
+      (IotaTrait*)on_off_trait, &command_context, result);
+
+  GoogOnOff_destroy(on_off_trait);
+
+  return dispatch_status;
 }
 
 TEST(GoogOnOffTest, Dispatch_On) {
