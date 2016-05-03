@@ -3,9 +3,12 @@
 // found in the LICENSE file.
 
 #include "src/json_encoder.h"
-#include "src/iota_assert.h"
 
+#include <stdarg.h>
 #include <stdio.h>
+
+#include "src/iota_assert.h"
+#include "src/log.h"
 
 // Maximum 24 digit json numbers are supported.
 static const int kMaxJsonNumberSize = 24;
@@ -119,66 +122,22 @@ static bool boolean_to_buf_(bool b, IotaBuffer* buffer) {
                             strlen(json_bool_value));
 }
 
-static bool uint16_to_buf_(uint16_t value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%hu", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
+static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...)
+    IOTA_PRINTFLIKE(2, 3);
 
-static bool int16_to_buf_(int16_t value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%hd", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
+static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...) {
+  va_list ap;
 
-static bool uint32_to_buf_(uint32_t value, IotaBuffer* buffer) {
   char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%u", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
+  va_start(ap, format);
+  int rv = vsnprintf(json_value, kMaxJsonNumberSize, format, ap);
+  va_end(ap);
 
-static bool int32_to_buf_(int32_t value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%d", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
+  if (rv <= 0) {
+    IOTA_ASSERT(false, "snprintf failed");
+    return false;
+  }
 
-static bool uint64_to_buf_(uint64_t value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%lu", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
-
-static bool int64_to_buf_(int64_t value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%ld", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
-
-static bool float_to_buf_(float value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%f", value) >= 0,
-              "snprintf failed");
-  return iota_buffer_append(buffer, (const uint8_t*)json_value,
-                            strlen(json_value));
-}
-
-static bool double_to_buf_(double value, IotaBuffer* buffer) {
-  char json_value[kMaxJsonNumberSize];
-  IOTA_ASSERT(snprintf(json_value, kMaxJsonNumberSize, "%lf", value) >= 0,
-              "snprintf failed");
   return iota_buffer_append(buffer, (const uint8_t*)json_value,
                             strlen(json_value));
 }
@@ -228,9 +187,13 @@ bool escape_json_string(const char* str, size_t len, IotaBuffer* buffer) {
     // Check for non printable characters.
     if (current_char <= 0x1F || current_char >= 0x80) {
       char encoded_char[7];  // Space for \uxxxx'\0'.
-      IOTA_ASSERT(snprintf(encoded_char, sizeof(encoded_char), kU16EscapeFormat,
-                           current_char) >= 0,
-                  "snprintf failed");
+      int rv = snprintf(encoded_char, sizeof(encoded_char), kU16EscapeFormat,
+                        current_char);
+      if (rv <= 0) {
+        IOTA_ASSERT(false, "snprintf failed");
+        return false;
+      }
+
       if (!iota_buffer_append(buffer, (const uint8_t*)encoded_char,
                               strlen(encoded_char))) {
         return false;
@@ -304,28 +267,28 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
       return boolean_to_buf_(value->boolean, buffer);
     }
     case kIotaJsonTypeUint16: {
-      return uint16_to_buf_(value->uint16, buffer);
+      return value_to_buf_(buffer, "%hu", value->uint16);
     }
     case kIotaJsonTypeInt16: {
-      return int16_to_buf_(value->int16, buffer);
+      return value_to_buf_(buffer, "%hd", value->int16);
     }
     case kIotaJsonTypeUint32: {
-      return uint32_to_buf_(value->uint32, buffer);
+      return value_to_buf_(buffer, "%u", value->uint32);
     }
     case kIotaJsonTypeInt32: {
-      return int32_to_buf_(value->int32, buffer);
+      return value_to_buf_(buffer, "%d", value->int32);
     }
     case kIotaJsonTypeUint64: {
-      return uint64_to_buf_(value->uint64, buffer);
+      return value_to_buf_(buffer, "%lu", value->uint64);
     }
     case kIotaJsonTypeInt64: {
-      return int64_to_buf_(value->int64, buffer);
+      return value_to_buf_(buffer, "%ld", value->int64);
     }
     case kIotaJsonTypeFloat: {
-      return float_to_buf_(value->float_value, buffer);
+      return value_to_buf_(buffer, "%f", value->float_value);
     }
     case kIotaJsonTypeDouble: {
-      return double_to_buf_(value->double_value, buffer);
+      return value_to_buf_(buffer, "%lf", value->double_value);
     }
     case kIotaJsonTypeString: {
       return string_to_buf_(value->string, value->count, buffer);

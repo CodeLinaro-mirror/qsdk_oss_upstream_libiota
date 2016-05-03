@@ -58,6 +58,7 @@ TEST(BufferTest, InitAndReset) {
   }
 }
 
+#ifndef NDEBUG
 TEST(BufferTest, CtorAssertions) {
   uint8_t bytes[10];
   IotaBuffer buffer = {};
@@ -67,6 +68,7 @@ TEST(BufferTest, CtorAssertions) {
       iota_buffer_init(&buffer, &bytes[0], sizeof(bytes) + 1, sizeof(bytes)),
       "");
 }
+#endif
 
 TEST(BufferTest, SetLength) {
   uint8_t underlying_buf[100];
@@ -82,7 +84,9 @@ TEST(BufferTest, SetLength) {
   iota_buffer_set_length(&buffer, sizeof(underlying_buf));
   EXPECT_EQ(sizeof(underlying_buf), iota_buffer_get_length(&buffer));
 
+#ifndef NDEBUG
   EXPECT_DEATH(iota_buffer_set_length(&buffer, sizeof(underlying_buf) + 1), "");
+#endif
 }
 
 TEST(BufferTest, Append) {

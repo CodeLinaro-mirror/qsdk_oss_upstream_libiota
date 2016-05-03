@@ -49,10 +49,12 @@ TEST(ConstBufferTest, Slice) {
   EXPECT_EQ("", ToString(iota_const_buffer_slice(&base.const_buf(), 6, 1)));
 }
 
+#ifndef NDEBUG
 TEST(ConstBufferTest, CtorAssertions) {
   IotaConstBuffer const_buffer = {};
   EXPECT_DEATH(iota_const_buffer_init(&const_buffer, NULL, 1), "");
 }
+#endif
 
 TEST(ConstBufferTest, NullBuffer) {
   {

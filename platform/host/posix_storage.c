@@ -64,12 +64,16 @@ char* create_filename(IotaStorageProvider* provider,
   // Allocate storage space for directory+filename and create a string
   // with full path
   char* full_filename = (char*)malloc(file_path_length + 1 /* for '\0' */);
-  IOTA_ASSERT((full_filename) != 0, "Allocation failure");
-  IOTA_ASSERT(snprintf(full_filename, file_path_length + 1, "%s%s",
-                       posix_provider->dir_name, filename) > 0,
-              "snprintf failed");
-  IOTA_LOG_DEBUG("Storage filename used: %s\n", full_filename);
+  IOTA_ASSERT(full_filename != NULL, "Allocation failure");
+  int rv = snprintf(full_filename, file_path_length + 1, "%s%s",
+                    posix_provider->dir_name, filename);
+  if (rv <= 0) {
+    IOTA_ASSERT(false, "snprintf failed");
+    free(full_filename);
+    return NULL;
+  }
 
+  IOTA_LOG_DEBUG("Storage filename used: %s\n", full_filename);
   return full_filename;
 }
 
@@ -139,12 +143,17 @@ IotaStatus posix_iota_storage_get_(IotaStorageProvider* provider,
   // and set result_len to the size of the file to indicate to the
   // caller how much space is required in the buffer.
   if (file_error == 0 && feof(fp) == 0) {
-    IOTA_ASSERT(fseek(fp, 0L, SEEK_END) == 0, "fseek failed");
-    *result_len = ftell(fp);
-    if (*result_len != -1) {
-      return_result = kIotaStatusStorageBufferTooSmall;
-    } else {
+    int rv = fseek(fp, 0L, SEEK_END);
+    if (rv != 0) {
+      IOTA_ASSERT(false, "fseek failed");
       return_result = kIotaStatusStorageError;
+    } else {
+      *result_len = ftell(fp);
+      if (*result_len != -1) {
+        return_result = kIotaStatusStorageBufferTooSmall;
+      } else {
+        return_result = kIotaStatusStorageError;
+      }
     }
   }
 
@@ -183,7 +192,7 @@ IotaStatus posix_iota_storage_clear_(IotaStorageProvider* provider) {
 
 IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
   char* dir_name = (char*)malloc(strlen(root_dir) + 2 /* '\0' and '/' */);
-  IOTA_ASSERT(dir_name != 0, "Allocation Failure");
+  IOTA_ASSERT(dir_name != NULL, "Allocation Failure");
   strcpy(dir_name, root_dir);
   strcat(dir_name, "/");  // In linux '//' is same as '/'.
 
@@ -195,7 +204,7 @@ IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
 
   PosixStorageProvider* provider =
       (PosixStorageProvider*)malloc(sizeof(PosixStorageProvider));
-  IOTA_ASSERT(provider != 0, "Allocation failure");
+  IOTA_ASSERT(provider != NULL, "Allocation failure");
 
   *provider = (PosixStorageProvider){
       .iota_provider =
