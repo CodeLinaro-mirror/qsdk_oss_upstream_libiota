@@ -5,9 +5,9 @@
 #include <string.h>
 #include <unistd.h>
 
-#include "iota/trait/brightness.h"
-#include "iota/trait/onoff.h"
-#include "iota/trait/device.h"
+#include "iota/trait/gen/goog_brightness.h"
+#include "iota/trait/gen/goog_on_off.h"
+#include "iota/trait/gen/goog_device.h"
 #include "platform/host/daemon.h"
 #include "src/log.h"
 
@@ -22,6 +22,17 @@ static void registration_complete_(IotaWeaveCloud* cloud,
     exit(-1);
   }
   IOTA_LOG_INFO("Registration Succeeded.\n");
+}
+
+static IotaStatus onoff_setconfig_(GoogOnOff* self,
+                                   GoogOnOff_SetConfig_Params* params,
+                                   GoogOnOff_SetConfig_Results* result,
+                                   GoogOnOff_Errors* errors) {
+  IOTA_LOG_INFO(" _\n");
+  IOTA_LOG_INFO("(%c)\n",
+                (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
+  IOTA_LOG_INFO(" =\n");
+  return kIotaStatusSuccess;
 }
 
 int main(int argc, char** argv) {
@@ -39,10 +50,23 @@ int main(int argc, char** argv) {
     }
   }
 
-  IotaDeviceTrait* device = iota_device_trait_create("device");
-  IotaOnOffTrait* onoff = iota_onoff_trait_create("switch");
+  GoogDevice* device = GoogDevice_create("device");
+  GoogDevice_set_state(device,
+                       (GoogDevice_State){.name = "HAL",
+                                          .description = "HAL 9000",
+                                          .hardware_id = "HAL 9000 v1.0",
+                                          .serial_number = "1",
+                                          .firmware_version = "v0.9beta"});
+
+  GoogOnOff* onoff = GoogOnOff_create("switch");
+
+  GoogOnOff_set_callbacks(
+      onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+  GoogOnOff_set_state(onoff,
+                      (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
+
 #if USE_BRIGHTNESS
-  IotaBrightnessTrait* bright = iota_brightness_trait_create("dimmer");
+  GoogBrightness* bright = GoogBrightness_create("dimmer");
 #endif
 
   IotaTrait* traits[] = {

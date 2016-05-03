@@ -79,10 +79,9 @@ TEST(IotaJsonCommandTest, ParseTrait) {
             iota_parse_trait_command_name_(&TestBuffer("").const_buf(), &trait,
                                            &command));
 
-  EXPECT_EQ(
-      kIotaStatusJsonParserInvalidCommand,
-      iota_parse_trait_command_name_(
-          &TestBuffer("no dot for you!").const_buf(), &trait, &command));
+  EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
+            iota_parse_trait_command_name_(
+                &TestBuffer("no dot for you!").const_buf(), &trait, &command));
 
   EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
             iota_parse_trait_command_name_(

@@ -269,12 +269,9 @@ void GoogLock_dispatch(GoogLock* self,
 }
 
 const char kGoogLock_JsonSchema[] =
-    "{\"vendor_id\": 1, \"trait_id\": 4, \"commands\": {\"setConfig\": "
-    "{\"command_id\": 0, \"parameters\": {\"lockedState\": {\"$ref\": "
-    "\"#/definitions/LockedState\"}}}}, \"state\": {\"lockedState\": "
-    "{\"$ref\": \"#/definitions/LockedState\", \"isRequired\": true}, "
-    "\"isLockingSupported\": {\"type\": \"boolean\", \"isRequired\": true}}, "
-    "\"definitions\": {\"LockedState\": {\"type\": \"string\", \"enum\": "
-    "[\"unknown\", \"locked\", \"unlocked\", \"partiallyLocked\"]}, "
-    "\"Errors\": {\"type\": \"string\", \"enum\": [\"unknown\", \"jammed\", "
-    "\"lockingNotSupported\"]}}}";
+    "{\"commands\": {\"setConfig\": {\"parameters\": {\"lockedState\": "
+    "{\"type\": \"string\", \"enum\": [\"locked\", \"unlocked\", "
+    "\"partiallyLocked\"]}}}}, \"state\": {\"lockedState\": {\"type\": "
+    "\"string\", \"enum\": [\"locked\", \"unlocked\", \"partiallyLocked\"], "
+    "\"isRequired\": true}, \"isLockingSupported\": {\"type\": \"boolean\", "
+    "\"isRequired\": true}}}";

@@ -286,13 +286,11 @@ void GoogPrivet_dispatch(GoogPrivet* self,
 }
 
 const char kGoogPrivet_JsonSchema[] =
-    "{\"vendor_id\": 1, \"trait_id\": 3, \"commands\": {\"setConfig\": "
-    "{\"command_id\": 0, \"minimalRole\": \"manager\", \"parameters\": "
-    "{\"maxRoleForAnonymousAccess\": {\"$ref\": \"#/definitions/MaxRole\"}, "
+    "{\"commands\": {\"setConfig\": {\"minimalRole\": \"manager\", "
+    "\"parameters\": {\"maxRoleForAnonymousAccess\": {\"type\": \"string\", "
+    "\"enum\": [\"none\", \"viewer\", \"user\", \"manager\"]}, "
     "\"isLocalAccessEnabled\": {\"type\": \"boolean\"}}}}, \"state\": "
-    "{\"maxRoleForAnonymousAccess\": {\"$ref\": \"#/definitions/MaxRole\", "
-    "\"isRequired\": true}, \"isLocalAccessEnabled\": {\"type\": \"boolean\", "
-    "\"isRequired\": true}, \"apiVersion\": {\"type\": \"string\", "
-    "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
-    "\"string\", \"enum\": [\"unknown\"]}, \"MaxRole\": {\"type\": \"string\", "
-    "\"enum\": [\"unknown\", \"none\", \"viewer\", \"user\", \"manager\"]}}}";
+    "{\"maxRoleForAnonymousAccess\": {\"type\": \"string\", \"enum\": "
+    "[\"none\", \"viewer\", \"user\", \"manager\"], \"isRequired\": true}, "
+    "\"isLocalAccessEnabled\": {\"type\": \"boolean\", \"isRequired\": true}, "
+    "\"apiVersion\": {\"type\": \"string\", \"isRequired\": true}}}";

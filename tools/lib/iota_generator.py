@@ -95,7 +95,7 @@ class SchemaVisitor:
         'underscore_name': underscore_name,
         'macro_name': macro_name,
         'proto_filename': trait.file_desc.name,
-        'json_schema': json.dumps(trait.as_dict(filtered=True))
+        'json_schema': json.dumps(trait.as_dict(compat=True))
     }
 
     rv.update(children)

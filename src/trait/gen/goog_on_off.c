@@ -246,10 +246,7 @@ void GoogOnOff_dispatch(GoogOnOff* self,
 }
 
 const char kGoogOnOff_JsonSchema[] =
-    "{\"vendor_id\": 1, \"trait_id\": 5, \"commands\": {\"setConfig\": "
-    "{\"command_id\": 0, \"parameters\": {\"state\": {\"$ref\": "
-    "\"#/definitions/OnOffState\"}}}}, \"state\": {\"state\": {\"$ref\": "
-    "\"#/definitions/OnOffState\", \"isRequired\": true}}, \"definitions\": "
-    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"unknown\"]}, "
-    "\"OnOffState\": {\"type\": \"string\", \"enum\": [\"unknown\", \"on\", "
-    "\"off\"]}}}";
+    "{\"commands\": {\"setConfig\": {\"parameters\": {\"state\": {\"type\": "
+    "\"string\", \"enum\": [\"on\", \"off\"]}}}}, \"state\": {\"state\": "
+    "{\"type\": \"string\", \"enum\": [\"on\", \"off\"], \"isRequired\": "
+    "true}}}";

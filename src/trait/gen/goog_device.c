@@ -272,13 +272,11 @@ void GoogDevice_dispatch(GoogDevice* self,
 }
 
 const char kGoogDevice_JsonSchema[] =
-    "{\"vendor_id\": 1, \"trait_id\": 2, \"commands\": {\"setConfig\": "
-    "{\"command_id\": 0, \"parameters\": {\"description\": {\"type\": "
-    "\"string\"}, \"location\": {\"type\": \"string\"}, \"name\": {\"type\": "
-    "\"string\"}}}}, \"state\": {\"description\": {\"type\": \"string\", "
-    "\"isRequired\": true}, \"serialNumber\": {\"type\": \"string\", "
-    "\"isRequired\": true}, \"hardwareId\": {\"type\": \"string\", "
+    "{\"commands\": {\"setConfig\": {\"parameters\": {\"description\": "
+    "{\"type\": \"string\"}, \"location\": {\"type\": \"string\"}, \"name\": "
+    "{\"type\": \"string\"}}}}, \"state\": {\"description\": {\"type\": "
+    "\"string\", \"isRequired\": true}, \"serialNumber\": {\"type\": "
+    "\"string\", \"isRequired\": true}, \"hardwareId\": {\"type\": \"string\", "
     "\"isRequired\": true}, \"location\": {\"type\": \"string\"}, "
     "\"firmwareVersion\": {\"type\": \"string\", \"isRequired\": true}, "
-    "\"name\": {\"type\": \"string\", \"isRequired\": true}}, \"definitions\": "
-    "{\"Errors\": {\"type\": \"string\", \"enum\": [\"unknown\"]}}}";
+    "\"name\": {\"type\": \"string\", \"isRequired\": true}}}";

@@ -198,10 +198,6 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
   // TODO(jmccullough): Handle incremental updates, stop printing the full
   // result.
   IOTA_LOG_INFO("command_state response: %s\n", response->data);
-  IOTA_LOG_INFO(
-      "command state: %d %p %d\n", cloud->command_queue->active_command.state,
-      cloud,
-      iota_weave_command_queue_has_results_pending(cloud->command_queue));
 
   return response->data_size;
 }

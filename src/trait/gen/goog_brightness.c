@@ -224,8 +224,6 @@ void GoogBrightness_dispatch(GoogBrightness* self,
 }
 
 const char kGoogBrightness_JsonSchema[] =
-    "{\"vendor_id\": 1, \"trait_id\": 6, \"commands\": {\"setConfig\": "
-    "{\"command_id\": 0, \"parameters\": {\"brightness\": {\"type\": "
-    "\"number\"}}}}, \"state\": {\"brightness\": {\"type\": \"number\", "
-    "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
-    "\"string\", \"enum\": [\"unknown\"]}}}";
+    "{\"commands\": {\"setConfig\": {\"parameters\": {\"brightness\": "
+    "{\"type\": \"number\"}}}}, \"state\": {\"brightness\": {\"type\": "
+    "\"number\", \"isRequired\": true}}}";

@@ -297,17 +297,21 @@ void GoogColorXY_dispatch(GoogColorXY* self,
 }
 
 const char kGoogColorXY_JsonSchema[] =
-    "{\"vendor_id\": 1, \"trait_id\": 7, \"commands\": {\"setConfig\": "
-    "{\"command_id\": 0, \"parameters\": {\"colorSetting\": {\"$ref\": "
-    "\"#/definitions/ColorCoordinate\"}}}}, \"state\": {\"colorCapGreen\": "
-    "{\"$ref\": \"#/definitions/ColorCoordinate\", \"isRequired\": true}, "
-    "\"colorSetting\": {\"$ref\": \"#/definitions/ColorCoordinate\", "
-    "\"isRequired\": true}, \"colorCapRed\": {\"$ref\": "
-    "\"#/definitions/ColorCoordinate\", \"isRequired\": true}, "
-    "\"colorCapBlue\": {\"$ref\": \"#/definitions/ColorCoordinate\", "
-    "\"isRequired\": true}}, \"definitions\": {\"Errors\": {\"type\": "
-    "\"string\", \"enum\": [\"unknown\", \"colorOutOfRange\"]}, "
-    "\"ColorCoordinate\": {\"type\": \"object\", \"additionalProperties\": "
+    "{\"commands\": {\"setConfig\": {\"parameters\": {\"colorSetting\": "
+    "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
+    "{\"colorY\": {\"type\": \"number\", \"isRequired\": true}, \"colorX\": "
+    "{\"type\": \"number\", \"isRequired\": true}}}}}}, \"state\": "
+    "{\"colorCapGreen\": {\"type\": \"object\", \"additionalProperties\": "
     "false, \"properties\": {\"colorY\": {\"type\": \"number\", "
     "\"isRequired\": true}, \"colorX\": {\"type\": \"number\", \"isRequired\": "
-    "true}}}}}";
+    "true}}, \"isRequired\": true}, \"colorSetting\": {\"type\": \"object\", "
+    "\"additionalProperties\": false, \"properties\": {\"colorY\": {\"type\": "
+    "\"number\", \"isRequired\": true}, \"colorX\": {\"type\": \"number\", "
+    "\"isRequired\": true}}, \"isRequired\": true}, \"colorCapRed\": "
+    "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
+    "{\"colorY\": {\"type\": \"number\", \"isRequired\": true}, \"colorX\": "
+    "{\"type\": \"number\", \"isRequired\": true}}, \"isRequired\": true}, "
+    "\"colorCapBlue\": {\"type\": \"object\", \"additionalProperties\": false, "
+    "\"properties\": {\"colorY\": {\"type\": \"number\", \"isRequired\": "
+    "true}, \"colorX\": {\"type\": \"number\", \"isRequired\": true}}, "
+    "\"isRequired\": true}}}";
