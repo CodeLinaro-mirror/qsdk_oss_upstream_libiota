@@ -308,9 +308,9 @@ TEST(WeaveTest, RegistrationFlow) {
           _))
       .WillOnce(Return(&empty_command_queue));
 
-  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
-                            &registration_callback_,
-                            reinterpret_cast<void*>(&callback_data));
+  iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+                       &registration_callback_,
+                       reinterpret_cast<void*>(&callback_data));
 
   daemon.RunUntilInactive();
 
