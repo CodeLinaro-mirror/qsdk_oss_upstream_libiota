@@ -9,6 +9,7 @@
 
 #include "iota/device.h"
 #include "iota/trait/gen/goog_on_off.h"
+#include "iota/trait/gen/goog_brightness.h"
 #include "iota/cloud/weave.h"
 #include "platform/host/daemon.h"
 #include "test/test_httpc.h"
@@ -26,6 +27,17 @@ class TestDaemon {
   static constexpr const char kTestDeviceId[] = "TEST_DEVICE_ID";
   static constexpr const char kTestOAuthRefreshToken[] = "TEST_REFRESH_TOKEN";
   static constexpr const char kTestOAuthAccessToken[] = "TEST_ACCESS_TOKEN";
+
+  /**
+   * Returns a hard-coded full state update string corresponding to the default
+   * state of the traits in the TestDaemon.
+   */
+  static std::string FullStateUpdate();
+  /**
+   * Returns a hard-coded state update string corresponding to the specified
+   * state.
+   */
+  static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
 
   TestDaemon();
   ~TestDaemon();
@@ -45,6 +57,8 @@ class TestDaemon {
 
   GoogOnOff* on_off() { return onoff_; }
 
+  GoogBrightness* brightness() { return brightness_; }
+
   // Does not take ownership.  Must remain live for duration of TestDaemon.
   void set_refresh_token(const char* refresh_token);
 
@@ -62,6 +76,7 @@ class TestDaemon {
 
  private:
   GoogOnOff* onoff_ = nullptr;
+  GoogBrightness* brightness_ = nullptr;
 
   IotaDaemon* daemon_ = nullptr;
 

@@ -38,11 +38,13 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
     return false;
   }
 
+  IotaWeaveEncoderContext state_context = {.device = device};
+
   IotaJsonObjectPair values[] = {
       iota_json_object_pair(kOauthClientId,
                             iota_json_string(settings->oauth2_client_id)),
-      iota_json_object_pair(kDeviceDraft,
-                            iota_weave_cloud_device_draft_value_(device)),
+      iota_json_object_pair(
+          kDeviceDraft, iota_weave_cloud_device_draft_value_(&state_context)),
   };
 
   IotaJsonObject registration_object =

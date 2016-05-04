@@ -12,13 +12,12 @@ extern "C" {
 #include <stdlib.h>
 
 #include "iota/buffer.h"
+#include "iota/state_version.h"
 #include "iota/status.h"
 #include "iota/trait/command_context.h"
 #include "src/json_encoder.h"
 
 typedef struct IotaTrait_ IotaTrait;
-
-typedef uint16_t IotaStateVersion;
 
 /**
  * Returns the number of trait pointers in a traits array.

@@ -11,12 +11,24 @@ extern "C" {
 
 #include "iota/cloud/weave.h"
 
+/**
+ * Helper struct to carry state to all encoding schemes.
+ *
+ * Must live past the encode call on the returned IotaJsonValue.
+ */
+typedef struct {
+  const IotaDevice* device;
+  IotaStateVersion since;
+  bool partial;
+} IotaWeaveEncoderContext;
+
 /** Returns an IotaJsonValue to callback-encode the device draft data. */
-IotaJsonValue iota_weave_cloud_device_draft_value_(const IotaDevice* device);
+IotaJsonValue iota_weave_cloud_device_draft_value_(
+    const IotaWeaveEncoderContext* context);
 
 /** Returns an IotaJsonValue to callback-encode the full device state. */
-IotaJsonValue iota_weave_cloud_device_full_state_value_(
-    const IotaDevice* device);
+IotaJsonValue iota_weave_cloud_device_state_value_(
+    const IotaWeaveEncoderContext* context);
 
 #ifdef __cplusplus
 }

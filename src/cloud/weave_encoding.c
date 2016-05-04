@@ -16,7 +16,9 @@ static const char kChannelName[] = "channel";
 
 static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
                                          const void* data) {
-  const IotaDevice* device = (const IotaDevice*)data;
+  const IotaWeaveEncoderContext* state_context =
+      (const IotaWeaveEncoderContext*)data;
+  const IotaDevice* device = state_context->device;
   size_t trait_count = iota_device_get_trait_count(device);
 
   for (size_t i = 0; i < trait_count; ++i) {
@@ -35,11 +37,20 @@ static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
 
 static bool component_callback_(IotaJsonObjectCallbackContext* context,
                                 const void* data) {
-  const IotaDevice* device = (const IotaDevice*)data;
+  const IotaWeaveEncoderContext* state_context =
+      (const IotaWeaveEncoderContext*)data;
+  const IotaDevice* device = state_context->device;
+
   size_t trait_count = iota_device_get_trait_count(device);
 
   for (size_t i = 0; i < trait_count; ++i) {
     const IotaTrait* trait = iota_device_get_trait_const(device, i);
+    if (state_context->partial &&
+        is_iota_state_version_before_equal(iota_trait_get_state_version(trait),
+                                           state_context->since)) {
+      continue;
+    }
+
     IotaJsonValue trait_names[] = {
         iota_json_string(iota_trait_get_type_name(trait))};
 
@@ -110,11 +121,14 @@ static bool device_state_callback_(IotaJsonObjectCallbackContext* context,
   return iota_json_object_callback_append(context, &components);
 }
 
-IotaJsonValue iota_weave_cloud_device_draft_value_(const IotaDevice* device) {
-  return iota_json_object_callback(device_draft_callback_, (const void*)device);
+IotaJsonValue iota_weave_cloud_device_draft_value_(
+    const IotaWeaveEncoderContext* context) {
+  return iota_json_object_callback(device_draft_callback_,
+                                   (const void*)context);
 }
 
-IotaJsonValue iota_weave_cloud_device_full_state_value_(
-    const IotaDevice* device) {
-  return iota_json_object_callback(device_state_callback_, (const void*)device);
+IotaJsonValue iota_weave_cloud_device_state_value_(
+    const IotaWeaveEncoderContext* context) {
+  return iota_json_object_callback(device_state_callback_,
+                                   (const void*)context);
 }

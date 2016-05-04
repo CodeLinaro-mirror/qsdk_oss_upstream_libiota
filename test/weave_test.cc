@@ -30,15 +30,6 @@ using ::testing::_;
 static const char kRegistrationTicket[] =
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-static const char kDefaultStateUpdate[] = R"'({
-    "components":{
-      "switch":{
-        "traits":["onOff"],
-        "state":{"onOff":{"state":"on"}}
-      }
-    }
-  })'";
-
 static const char kDefaultCommandQueueUrl[] =
     "https://www.googleapis.com/weave/v1/commands/"
     "queue?deviceId=TEST_DEVICE_ID";
@@ -83,12 +74,33 @@ TEST(WeaveTest, RegistrationData) {
                   "isRequired": true
                 }
               }
+            },
+            "brightness":{
+              "commands":{
+                "setConfig":{
+                  "parameters":{
+                    "brightness":{
+                      "type":"number"
+                    }
+                  }
+                }
+              },
+              "state":{
+                "brightness":{
+                  "type":"number",
+                  "isRequired":true
+                }
+              }
             }
           },
           "components":{
             "switch":{
               "traits":["onOff"],
               "state":{"onOff":{"state":"on"}}
+            },
+            "dimmer":{
+              "traits":["brightness"],
+              "state":{"brightness":{"brightness":0.000000}}
             }
           },
           "modelManifestId": "AAAAA",
@@ -365,10 +377,10 @@ TEST(WeaveTest, OAuth2Refresh) {
       .WillOnce(Return(&empty_command_queue));
 
   // And it will update the device state.
-  TestHttpcJsonResponse server_state(CompactJson(kDefaultStateUpdate));
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                          CompactJson(kDefaultStateUpdate)))
+                          TestDaemon::FullStateUpdate()))
       .WillOnce(Return(&server_state));
 
   // Expect the weave cloud will refresh itself.
@@ -393,7 +405,7 @@ TEST(WeaveTest, CommandQueuePolling) {
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(kDefaultStateUpdate);
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
@@ -453,7 +465,7 @@ TEST(WeaveTest, CommandQueueDispatch) {
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&non_empty_command_queue));
 
-  TestHttpcJsonResponse server_state(kDefaultStateUpdate);
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
@@ -581,7 +593,7 @@ TEST(WeaveTest, FullStateEncodingTest) {
   EXPECT_EQ(kIotaStatusSuccess, iota_weave_cloud_encode_full_device_state(
                                     daemon.cloud(), &result.buf()));
 
-  EXPECT_EQ(CompactJson(kDefaultStateUpdate), result.ToString());
+  EXPECT_EQ(TestDaemon::FullStateUpdate(), result.ToString());
 }
 
 TEST(WeaveTest, StateUpdateTest) {
@@ -596,11 +608,11 @@ TEST(WeaveTest, StateUpdateTest) {
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(kDefaultStateUpdate);
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
-      .Times(2)
-      .WillRepeatedly(Return(&server_state));
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
+                          TestDaemon::FullStateUpdate()))
+      .WillOnce(Return(&server_state));
 
   daemon.RunUntilInactive();
 
@@ -608,6 +620,14 @@ TEST(WeaveTest, StateUpdateTest) {
 
   GoogOnOff_set_state(daemon.on_off(),
                       (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+
+  // Verify that the only the on off state is propagated.
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
+                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_OFF)))
+      .Times(1)
+      .WillRepeatedly(Return(&server_state));
 
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 

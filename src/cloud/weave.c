@@ -93,7 +93,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   }
 
   if (iota_weave_cloud_should_update_device_state(cloud)) {
-    iota_weave_cloud_update_full_device_state(cloud);
+    iota_weave_cloud_update_device_state(cloud);
     return true;
   }
 
@@ -134,10 +134,17 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
 }
 
 bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud) {
-  return cloud->device_state == kIotaWeaveCloudDeviceStateUnknown ||
-         (cloud->device_state == kIotaWeaveCloudDeviceStateComplete &&
-          cloud->synced_state_version !=
-              iota_device_get_state_version(cloud->device));
+  switch (cloud->device_state) {
+    case kIotaWeaveCloudStateUnknown:
+      // Initial full sync.
+      return true;
+    case kIotaWeaveCloudDeviceStateFullSyncComplete:
+    case kIotaWeaveCloudDeviceStateComplete:
+      return cloud->synced_state_version !=
+             iota_device_get_state_version(cloud->device);
+    default:
+      return false;
+  }
 }
 
 static size_t iota_weave_cloud_oauth_refresh_(IotaHttpClientResponse* response,
@@ -343,8 +350,24 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
 
 IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
                                                      IotaBuffer* buffer) {
+  IotaWeaveEncoderContext state_context = {.device = cloud->device};
   IotaJsonValue state_object =
-      iota_weave_cloud_device_full_state_value_(cloud->device);
+      iota_weave_cloud_device_state_value_(&state_context);
+  if (!iota_json_encode_value(&state_object, buffer)) {
+    return kIotaStatusBufferTooSmall;
+  }
+  return kIotaStatusSuccess;
+}
+
+IotaStatus iota_weave_cloud_encode_partial_device_state(
+    IotaWeaveCloud* cloud,
+    IotaStateVersion since_version,
+    IotaBuffer* buffer) {
+  IotaWeaveEncoderContext state_context = {
+      .device = cloud->device, .since = since_version, .partial = true};
+
+  IotaJsonValue state_object =
+      iota_weave_cloud_device_state_value_(&state_context);
   if (!iota_json_encode_value(&state_object, buffer)) {
     return kIotaStatusBufferTooSmall;
   }
@@ -356,7 +379,11 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   // TODO(jmccullough): Handle errors.
-  cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
+  if (cloud->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
+    cloud->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;
+  } else {
+    cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
+  }
   cloud->synced_state_version = cloud->pending_state_version;
 
   // TODO(jmccullough): Handle incremental updates, stop printing the full
@@ -366,24 +393,38 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
   return response->data_size;
 }
 
-IotaStatus iota_weave_cloud_update_full_device_state(IotaWeaveCloud* cloud) {
+IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Updating Device State\n");
 
   const char* url_parts[] = {kWeaveServiceUrl, kDevicesPiece,
                              cloud->settings->device_id};
 
-  char data_bytes[COMMAND_BUFFER_LEN] = {0};
+  char data_bytes[STATE_BUFFER_LEN] = {0};
   IotaBuffer data_buf =
       iota_buffer((uint8_t*)data_bytes, 0, sizeof(data_bytes) - 1);
-  IotaStatus encode_status =
-      iota_weave_cloud_encode_full_device_state(cloud, &data_buf);
-  if (!iota_status_is_success(encode_status)) {
-    // TODO(jmccullough): kick into error state.
-    return encode_status;
-  }
 
-  cloud->device_state = kIotaWeaveCloudDeviceStatePending;
+  // Record the pending version first.  If any changes race with the encoding,
+  // we will still be correct.
   cloud->pending_state_version = iota_device_get_state_version(cloud->device);
+
+  // Initiate full sync from unknown state
+  if (cloud->device_state == kIotaWeaveCloudDeviceStateUnknown) {
+    IotaStatus encode_status =
+        iota_weave_cloud_encode_full_device_state(cloud, &data_buf);
+    if (!iota_status_is_success(encode_status)) {
+      // TODO(jmccullough): kick into error state.
+      return encode_status;
+    }
+    cloud->device_state = kIotaWeaveCloudDeviceStateFullSyncPending;
+  } else {
+    IotaStatus encode_status = iota_weave_cloud_encode_partial_device_state(
+        cloud, cloud->synced_state_version, &data_buf);
+    if (!iota_status_is_success(encode_status)) {
+      // TODO(jmccullough): kick into error state.
+      return encode_status;
+    }
+    cloud->device_state = kIotaWeaveCloudDeviceStatePending;
+  }
 
   IotaStatus send_status = iota_weave_cloud_send_patch_with_oauth_(
       cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), &data_buf,

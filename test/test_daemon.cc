@@ -4,6 +4,9 @@
 
 #include "test/test_daemon.h"
 
+#include "test/json_util.h"
+#include "test/string_util.h"
+
 namespace iota {
 namespace testing {
 
@@ -13,6 +16,34 @@ constexpr const char TestDaemon::kClientSecret[];
 constexpr const char TestDaemon::kTestDeviceId[];
 constexpr const char TestDaemon::kTestOAuthRefreshToken[];
 constexpr const char TestDaemon::kTestOAuthAccessToken[];
+
+std::string TestDaemon::FullStateUpdate() {
+  return CompactJson(R"'({
+    "components":{
+      "switch":{
+        "traits":["onOff"],
+        "state":{"onOff":{"state":"on"}}
+      },
+      "dimmer":{
+        "traits":["brightness"],
+        "state":{"brightness":{"brightness":0.000000}}
+      }
+    }
+  })'");
+}
+
+std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
+  return CompactJson(
+      StringPrintf(R"'({
+        "components":{
+          "switch":{
+            "traits":["onOff"],
+            "state":{"onOff":{"state":"%s"}}
+          }
+        }
+      })'",
+                   (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
+}
 
 TestDaemon::TestDaemon() {
   Reset();
@@ -34,7 +65,11 @@ void TestDaemon::Reset() {
   GoogOnOff_set_state(onoff_,
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
-  IotaTrait* traits[] = {(IotaTrait*)onoff_};
+  brightness_ = GoogBrightness_create("dimmer");
+
+  IotaTrait* traits[] = {
+      (IotaTrait*)onoff_, (IotaTrait*)brightness_,
+  };
 
   IotaDaemonProviders providers = {};
   providers.time = time_.provider();

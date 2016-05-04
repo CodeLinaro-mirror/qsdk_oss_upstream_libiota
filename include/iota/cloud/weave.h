@@ -26,6 +26,8 @@ typedef struct IotaWeaveCloud_ IotaWeaveCloud;
 typedef void (*IotaWeaveCloudRegistrationComplete)(IotaWeaveCloud* cloud,
                                                    IotaStatus status,
                                                    void* data);
+
+// TODO(jmccullough): Encapsulate the individual state machines.
 typedef enum {
   kIotaWeaveCloudStateUnknown = 0,
   kIotaWeaveCloudStateRegistrationFailed = 1,
@@ -50,8 +52,10 @@ typedef enum {
 
 typedef enum {
   kIotaWeaveCloudDeviceStateUnknown = 0,
-  kIotaWeaveCloudDeviceStatePending = 1,
-  kIotaWeaveCloudDeviceStateComplete = 2,
+  kIotaWeaveCloudDeviceStateFullSyncPending = 1,
+  kIotaWeaveCloudDeviceStateFullSyncComplete = 2,
+  kIotaWeaveCloudDeviceStatePending = 3,
+  kIotaWeaveCloudDeviceStateComplete = 4,
 } IotaWeaveCloudDeviceState;
 
 struct IotaWeaveCloud_ {
@@ -165,9 +169,17 @@ IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
                                                      IotaBuffer* buffer);
 
 /**
+ * Encodes state for all trait changes that came after since_version.
+ */
+IotaStatus iota_weave_cloud_encode_partial_device_state(
+    IotaWeaveCloud* cloud,
+    IotaStateVersion since_version,
+    IotaBuffer* buffer);
+
+/**
  * Initiates a state update.
  */
-IotaStatus iota_weave_cloud_update_full_device_state(IotaWeaveCloud* cloud);
+IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud);
 
 #ifdef __cplusplus
 }
