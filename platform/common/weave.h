@@ -57,9 +57,13 @@ typedef enum {
 struct IotaWeaveCloud_ {
   IotaWeaveCloudState state;
   IotaWeaveCloudOAuthState oauth_state;
+
   IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
   time_t cmdq_next_poll;
+
   IotaWeaveCloudDeviceState device_state;
+  IotaStateVersion pending_state_version;
+  IotaStateVersion synced_state_version;
 
   IotaSettings* settings;
   IotaDevice* device;

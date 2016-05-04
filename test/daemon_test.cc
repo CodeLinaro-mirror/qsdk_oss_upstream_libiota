@@ -18,7 +18,7 @@ TEST(DaemonTest, Constructor) {
   providers.httpc = httpc.provider();
   providers.storage = storage.provider();
 
-  IotaDaemon* daemon = iota_daemon_create_with_providers(NULL, 0, "test",
-                                                         providers);
+  IotaDaemon* daemon =
+      iota_daemon_create_with_providers(NULL, 0, "test", providers);
   iota_daemon_destroy(daemon);
 }

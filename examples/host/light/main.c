@@ -32,6 +32,7 @@ static IotaStatus onoff_setconfig_(GoogOnOff* self,
   IOTA_LOG_INFO("(%c)\n",
                 (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   IOTA_LOG_INFO(" =\n");
+  GoogOnOff_set_state(self, (GoogOnOff_State){.state = params->state});
   return kIotaStatusSuccess;
 }
 

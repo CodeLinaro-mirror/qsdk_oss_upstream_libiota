@@ -606,12 +606,19 @@ TEST(WeaveTest, StateUpdateTest) {
   TestHttpcJsonResponse server_state(kDefaultStateUpdate);
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+      .Times(2)
+      .WillRepeatedly(Return(&server_state));
 
   daemon.RunUntilInactive();
 
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
-  // TODO(jmccullough): Add test for state change update once
-  // trait->device->cloud state change notification is in place.
+  GoogOnOff_set_state(daemon.on_off(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }

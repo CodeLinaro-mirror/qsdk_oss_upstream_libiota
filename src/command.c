@@ -45,4 +45,3 @@ IotaStatus iota_set_trait_and_command(IotaJsonCommand_* iota_command) {
                                         &iota_command->trait_,
                                         &iota_command->command_);
 }
-
