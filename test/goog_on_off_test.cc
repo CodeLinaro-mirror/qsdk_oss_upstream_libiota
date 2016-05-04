@@ -10,8 +10,16 @@
 #include "iota/trait/trait.h"
 #include "src/trait/command_context.h"
 
-#include "goog_on_off_test_helper.h"
 #include "gtest/gtest.h"
+
+extern "C" {
+
+IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogOnOff_SetConfig_Params* obj);
+
+} // extern "C"
 
 struct GoogOnOffDeleter {
   void operator()(GoogOnOff* trait) { GoogOnOff_destroy(trait); }

@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 
 #include "iota/json_parser.h"
-#include "src/jsmn_utils.h"
 #include "src/trait/command_context.h"
 
 #include "src/log.h"

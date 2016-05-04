@@ -15,7 +15,7 @@ IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogBrightness_SetConfig_Params* obj);
 
-}  // extern "C"
+} // extern "C"
 
 IotaStatus get_brightness_config(const char* json_str,
                                  GoogBrightness_SetConfig_Params* params) {
