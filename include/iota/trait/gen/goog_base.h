@@ -157,9 +157,9 @@ void GoogBase_set_callbacks(GoogBase* self, GoogBase_Handlers handlers);
 void GoogBase_destroy(GoogBase* self);
 
 /** Dispatch a command targeted at this GoogBase trait. */
-void GoogBase_dispatch(GoogBase* self,
-                       IotaTraitCommandContext* command_context,
-                       IotaBuffer* result);
+IotaStatus GoogBase_dispatch(GoogBase* self,
+                             IotaTraitCommandContext* command_context,
+                             IotaBuffer* result);
 
 /** Set the current state of this GoogBase trait. */
 void GoogBase_set_state(GoogBase* self, GoogBase_State state);

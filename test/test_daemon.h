@@ -39,13 +39,14 @@ class TestDaemon {
    */
   static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
 
-  TestDaemon();
+  TestDaemon(bool add_handlers = false);
+
   ~TestDaemon();
 
   /**
    * Resets the daemon instance and forces re-initialization from saved values.
    */
-  void Reset();
+  void Reset(bool add_handlers = false);
 
   IotaWeaveCloud* cloud();
 

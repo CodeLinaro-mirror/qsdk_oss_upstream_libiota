@@ -138,29 +138,30 @@ IotaStatus GoogLock_SetConfig_Results_jsmn_decode_(
 }
 
 /** GoogLock specific dispatch method. */
-void GoogLock_SetConfig_dispatch_(GoogLock* self,
-                                  IotaTraitCommandContext* command,
-                                  IotaBuffer* result_buffer) {
+IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
+                                        IotaTraitCommandContext* command,
+                                        IotaBuffer* result_buffer) {
   GoogLock_SetConfig_Params params = {};
   GoogLock_SetConfig_Results results = {};
   GoogLock_Errors errors;
   if (self->handlers.set_config) {
-    GoogLock_SetConfig_Params_jsmn_decode_((const IotaJsonContext*)command,
-                                           command->parameter_index, &params);
-    IotaStatus status =
-        self->handlers.set_config(self, &params, &results, &errors);
+    IotaStatus status = GoogLock_SetConfig_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
-      // TODO(dkhawk) Return the status
-      return;
+      return status;
+    }
+
+    status = self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      return status;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
-    return;
+    return kIotaStatusTraitNoHandlerForCommand;
   }
 
   // TODO(rginda) Encode result.
-  // HACK(dkhawk) Just to verify the result.
-  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
+  return kIotaStatusSuccess;
 }
 
 /** Iota JSON Encoder callback for GoogLock_State. */
@@ -211,10 +212,10 @@ static void GoogLock_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static void GoogLock_dispatch_(IotaTrait* self,
-                               IotaTraitCommandContext* command,
-                               IotaBuffer* result) {
-  GoogLock_dispatch((GoogLock*)self, command, result);
+static IotaStatus GoogLock_dispatch_(IotaTrait* self,
+                                     IotaTraitCommandContext* command,
+                                     IotaBuffer* result) {
+  return GoogLock_dispatch((GoogLock*)self, command, result);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -260,12 +261,13 @@ void GoogLock_set_state(GoogLock* self, GoogLock_State state) {
 }
 
 /** GoogLock specific dispatch method. */
-void GoogLock_dispatch(GoogLock* self,
-                       IotaTraitCommandContext* command,
-                       IotaBuffer* result) {
+IotaStatus GoogLock_dispatch(GoogLock* self,
+                             IotaTraitCommandContext* command,
+                             IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->command_name, "lock.setConfig") == 0) {
-    GoogLock_SetConfig_dispatch_(self, command, result);
+    return GoogLock_SetConfig_dispatch_(self, command, result);
   }
+  return kIotaStatusTraitCommandNotFound;
 }
 
 const char kGoogLock_JsonSchema[] =

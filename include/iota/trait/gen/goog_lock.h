@@ -72,9 +72,9 @@ void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers);
 void GoogLock_destroy(GoogLock* self);
 
 /** Dispatch a command targeted at this GoogLock trait. */
-void GoogLock_dispatch(GoogLock* self,
-                       IotaTraitCommandContext* command_context,
-                       IotaBuffer* result);
+IotaStatus GoogLock_dispatch(GoogLock* self,
+                             IotaTraitCommandContext* command_context,
+                             IotaBuffer* result);
 
 /** Set the current state of this GoogLock trait. */
 void GoogLock_set_state(GoogLock* self, GoogLock_State state);

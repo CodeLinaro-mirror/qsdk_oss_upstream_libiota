@@ -77,9 +77,9 @@ void GoogColorXY_set_callbacks(GoogColorXY* self,
 void GoogColorXY_destroy(GoogColorXY* self);
 
 /** Dispatch a command targeted at this GoogColorXY trait. */
-void GoogColorXY_dispatch(GoogColorXY* self,
-                          IotaTraitCommandContext* command_context,
-                          IotaBuffer* result);
+IotaStatus GoogColorXY_dispatch(GoogColorXY* self,
+                                IotaTraitCommandContext* command_context,
+                                IotaBuffer* result);
 
 /** Set the current state of this GoogColorXY trait. */
 void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state);

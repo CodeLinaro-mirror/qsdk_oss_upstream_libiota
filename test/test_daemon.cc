@@ -7,6 +7,16 @@
 #include "test/json_util.h"
 #include "test/string_util.h"
 
+extern "C" {
+
+static IotaStatus set_config_handler(GoogOnOff* on_off_trait,
+                                     GoogOnOff_SetConfig_Params* params,
+                                     GoogOnOff_SetConfig_Results* result,
+                                     GoogOnOff_Errors* error) {
+  return kIotaStatusSuccess;
+}
+}
+
 namespace iota {
 namespace testing {
 
@@ -45,8 +55,8 @@ std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
                    (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
 }
 
-TestDaemon::TestDaemon() {
-  Reset();
+TestDaemon::TestDaemon(bool add_handlers) {
+  Reset(add_handlers);
 }
 
 TestDaemon::~TestDaemon() {
@@ -55,7 +65,7 @@ TestDaemon::~TestDaemon() {
   }
 }
 
-void TestDaemon::Reset() {
+void TestDaemon::Reset(bool add_handlers) {
   if (daemon_ != nullptr) {
     iota_daemon_destroy(daemon_);
   }
@@ -66,6 +76,11 @@ void TestDaemon::Reset() {
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
   brightness_ = GoogBrightness_create("dimmer");
+
+  if (add_handlers) {
+    GoogOnOff_set_callbacks(
+        onoff_, (GoogOnOff_Handlers){.set_config = set_config_handler});
+  }
 
   IotaTrait* traits[] = {
       (IotaTrait*)onoff_, (IotaTrait*)brightness_,

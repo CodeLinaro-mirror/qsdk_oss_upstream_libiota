@@ -63,9 +63,9 @@ void GoogBrightness_set_callbacks(GoogBrightness* self,
 void GoogBrightness_destroy(GoogBrightness* self);
 
 /** Dispatch a command targeted at this GoogBrightness trait. */
-void GoogBrightness_dispatch(GoogBrightness* self,
-                             IotaTraitCommandContext* command_context,
-                             IotaBuffer* result);
+IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
+                                   IotaTraitCommandContext* command_context,
+                                   IotaBuffer* result);
 
 /** Set the current state of this GoogBrightness trait. */
 void GoogBrightness_set_state(GoogBrightness* self, GoogBrightness_State state);

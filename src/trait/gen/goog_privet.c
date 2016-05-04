@@ -144,29 +144,30 @@ IotaStatus GoogPrivet_SetConfig_Results_jsmn_decode_(
 }
 
 /** GoogPrivet specific dispatch method. */
-void GoogPrivet_SetConfig_dispatch_(GoogPrivet* self,
-                                    IotaTraitCommandContext* command,
-                                    IotaBuffer* result_buffer) {
+IotaStatus GoogPrivet_SetConfig_dispatch_(GoogPrivet* self,
+                                          IotaTraitCommandContext* command,
+                                          IotaBuffer* result_buffer) {
   GoogPrivet_SetConfig_Params params = {};
   GoogPrivet_SetConfig_Results results = {};
   GoogPrivet_Errors errors;
   if (self->handlers.set_config) {
-    GoogPrivet_SetConfig_Params_jsmn_decode_((const IotaJsonContext*)command,
-                                             command->parameter_index, &params);
-    IotaStatus status =
-        self->handlers.set_config(self, &params, &results, &errors);
+    IotaStatus status = GoogPrivet_SetConfig_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
-      // TODO(dkhawk) Return the status
-      return;
+      return status;
+    }
+
+    status = self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      return status;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
-    return;
+    return kIotaStatusTraitNoHandlerForCommand;
   }
 
   // TODO(rginda) Encode result.
-  // HACK(dkhawk) Just to verify the result.
-  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
+  return kIotaStatusSuccess;
 }
 
 /** Iota JSON Encoder callback for GoogPrivet_State. */
@@ -226,10 +227,10 @@ static void GoogPrivet_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static void GoogPrivet_dispatch_(IotaTrait* self,
-                                 IotaTraitCommandContext* command,
-                                 IotaBuffer* result) {
-  GoogPrivet_dispatch((GoogPrivet*)self, command, result);
+static IotaStatus GoogPrivet_dispatch_(IotaTrait* self,
+                                       IotaTraitCommandContext* command,
+                                       IotaBuffer* result) {
+  return GoogPrivet_dispatch((GoogPrivet*)self, command, result);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -276,13 +277,14 @@ void GoogPrivet_set_state(GoogPrivet* self, GoogPrivet_State state) {
 }
 
 /** GoogPrivet specific dispatch method. */
-void GoogPrivet_dispatch(GoogPrivet* self,
-                         IotaTraitCommandContext* command,
-                         IotaBuffer* result) {
+IotaStatus GoogPrivet_dispatch(GoogPrivet* self,
+                               IotaTraitCommandContext* command,
+                               IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->command_name, "privet.setConfig") ==
       0) {
-    GoogPrivet_SetConfig_dispatch_(self, command, result);
+    return GoogPrivet_SetConfig_dispatch_(self, command, result);
   }
+  return kIotaStatusTraitCommandNotFound;
 }
 
 const char kGoogPrivet_JsonSchema[] =

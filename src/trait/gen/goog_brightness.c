@@ -98,29 +98,30 @@ IotaStatus GoogBrightness_SetConfig_Results_jsmn_decode_(
 }
 
 /** GoogBrightness specific dispatch method. */
-void GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
-                                        IotaTraitCommandContext* command,
-                                        IotaBuffer* result_buffer) {
+IotaStatus GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
+                                              IotaTraitCommandContext* command,
+                                              IotaBuffer* result_buffer) {
   GoogBrightness_SetConfig_Params params = {};
   GoogBrightness_SetConfig_Results results = {};
   GoogBrightness_Errors errors;
   if (self->handlers.set_config) {
-    GoogBrightness_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogBrightness_SetConfig_Params_jsmn_decode_(
         (const IotaJsonContext*)command, command->parameter_index, &params);
-    IotaStatus status =
-        self->handlers.set_config(self, &params, &results, &errors);
     if (!iota_status_is_success(status)) {
-      // TODO(dkhawk) Return the status
-      return;
+      return status;
+    }
+
+    status = self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      return status;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
-    return;
+    return kIotaStatusTraitNoHandlerForCommand;
   }
 
   // TODO(rginda) Encode result.
-  // HACK(dkhawk) Just to verify the result.
-  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
+  return kIotaStatusSuccess;
 }
 
 /** Iota JSON Encoder callback for GoogBrightness_State. */
@@ -161,10 +162,10 @@ static void GoogBrightness_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static void GoogBrightness_dispatch_(IotaTrait* self,
-                                     IotaTraitCommandContext* command,
-                                     IotaBuffer* result) {
-  GoogBrightness_dispatch((GoogBrightness*)self, command, result);
+static IotaStatus GoogBrightness_dispatch_(IotaTrait* self,
+                                           IotaTraitCommandContext* command,
+                                           IotaBuffer* result) {
+  return GoogBrightness_dispatch((GoogBrightness*)self, command, result);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -214,13 +215,14 @@ void GoogBrightness_set_state(GoogBrightness* self,
 }
 
 /** GoogBrightness specific dispatch method. */
-void GoogBrightness_dispatch(GoogBrightness* self,
-                             IotaTraitCommandContext* command,
-                             IotaBuffer* result) {
+IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
+                                   IotaTraitCommandContext* command,
+                                   IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->command_name,
                                "brightness.setConfig") == 0) {
-    GoogBrightness_SetConfig_dispatch_(self, command, result);
+    return GoogBrightness_SetConfig_dispatch_(self, command, result);
   }
+  return kIotaStatusTraitCommandNotFound;
 }
 
 const char kGoogBrightness_JsonSchema[] =

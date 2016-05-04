@@ -115,7 +115,7 @@ void {{ trait_type('set_callbacks') }}(
 void {{ trait_type('destroy') }}({{ trait_type() }}* self);
 
 /** Dispatch a command targeted at this {{ trait_type() }} trait. */
-void {{ trait_type('dispatch') }}(
+IotaStatus {{ trait_type('dispatch') }}(
   {{ trait_type() }}* self,
   IotaTraitCommandContext* command_context,
   IotaBuffer* result);

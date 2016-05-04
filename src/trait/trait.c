@@ -40,7 +40,5 @@ bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command,
                                        IotaBuffer* result_buffer) {
-  // TODO(jmccullough): error propagation.
-  trait->vtable->dispatch(trait, command, result_buffer);
-  return kIotaStatusSuccess;
+  return trait->vtable->dispatch(trait, command, result_buffer);
 }

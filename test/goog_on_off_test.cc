@@ -19,7 +19,7 @@ IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogOnOff_SetConfig_Params* obj);
 
-} // extern "C"
+}  // extern "C"
 
 struct GoogOnOffDeleter {
   void operator()(GoogOnOff* trait) { GoogOnOff_destroy(trait); }
@@ -83,19 +83,20 @@ TEST(GoogOnOffTest, ParseState_WrongType) {
 
 extern "C" {
 
-const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value);
+static int test_switch_state;
 
-IotaStatus set_config_handler(GoogOnOff* on_off_trait,
-                              GoogOnOff_SetConfig_Params* params,
-                              GoogOnOff_SetConfig_Results* result,
-                              GoogOnOff_Errors* error) {
-  result->_empty = params->state + 42;
-
+static IotaStatus set_config_handler(GoogOnOff* on_off_trait,
+                                     GoogOnOff_SetConfig_Params* params,
+                                     GoogOnOff_SetConfig_Results* result,
+                                     GoogOnOff_Errors* error) {
+  test_switch_state = params->state;
   return kIotaStatusSuccess;
 }
-}
+
+}  // extern "C"
 
 IotaStatus dispatch_on_off_config(const char* json_str, IotaBuffer* result) {
+  test_switch_state = -1;
   CustomOnOffPtr unique_on_off_trait = MakeOnOff("switch");
   GoogOnOff* on_off_trait = unique_on_off_trait.get();
   GoogOnOff_set_callbacks(
@@ -133,7 +134,7 @@ TEST(GoogOnOffTest, Dispatch_On) {
 
   dispatch_on_off_config(json_str, &result);
 
-  EXPECT_EQ(42 + GoogOnOff_ON_OFF_STATE_ON, result.bytes[0]);
+  EXPECT_EQ(GoogOnOff_ON_OFF_STATE_ON, test_switch_state);
 }
 
 TEST(GoogOnOffTest, Dispatch_Off) {
@@ -143,7 +144,7 @@ TEST(GoogOnOffTest, Dispatch_Off) {
 
   dispatch_on_off_config(json_str, &result);
 
-  EXPECT_EQ(42 + GoogOnOff_ON_OFF_STATE_OFF, result.bytes[0]);
+  EXPECT_EQ(GoogOnOff_ON_OFF_STATE_OFF, test_switch_state);
 }
 
 TEST(GoogOnOffTest, SetStateVersion) {

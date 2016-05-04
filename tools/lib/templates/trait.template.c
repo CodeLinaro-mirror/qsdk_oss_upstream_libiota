@@ -205,7 +205,7 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
 {{ decode_struct(trait_type(command, 'Results'), command.results) }}
 
 /** {{ trait_type() }} specific dispatch method. */
-void {{ trait_type(command, 'dispatch_') }}(
+IotaStatus {{ trait_type(command, 'dispatch_') }}(
     {{ trait_type() }}* self,
     IotaTraitCommandContext *command,
     IotaBuffer* result_buffer) {
@@ -213,23 +213,25 @@ void {{ trait_type(command, 'dispatch_') }}(
   {{ trait_type(command, 'Results') }} results = {};
   {{ trait_type('Errors') }} errors;
   if (self->handlers.{{ command.underscore_name }}) {
-      {{ trait_type(command, 'Params', 'jsmn', 'decode_') }}(
+    IotaStatus status = {{ trait_type(command, 'Params', 'jsmn', 'decode_') }}(
           (const IotaJsonContext*)command, command->parameter_index, &params);
-    IotaStatus status =
+    if (!iota_status_is_success(status)) {
+      return status;
+    }
+
+    status =
         self->handlers.{{ command.underscore_name }}(self, &params, &results, &errors);
     if (!iota_status_is_success(status)) {
-      // TODO(dkhawk) Return the status
-      return;
+      return status;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n",
                   {{ quote(command.underscore_name) }});
-    return;
+    return kIotaStatusTraitNoHandlerForCommand;
   }
 
   // TODO(rginda) Encode result.
-  // HACK(dkhawk) Just to verify the result.
-  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
+  return kIotaStatusSuccess;
 }
 %% endfor
 ## END COMMANDS
@@ -249,11 +251,11 @@ static void {{ trait_type('destroy_') }}(
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static void {{ trait_type('dispatch_') }}(
+static IotaStatus {{ trait_type('dispatch_') }}(
     IotaTrait* self,
     IotaTraitCommandContext* command,
     IotaBuffer* result) {
-  {{ trait_type('dispatch') }}(({{trait_type()}}*)self, command, result);
+  return {{ trait_type('dispatch') }}(({{trait_type()}}*)self, command, result);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -308,7 +310,7 @@ void {{ trait_type('set_state') }}(
 }
 
 /** {{ trait_type() }} specific dispatch method. */
-void {{ trait_type('dispatch') }}(
+IotaStatus {{ trait_type('dispatch') }}(
     {{ trait_type() }}* self,
     IotaTraitCommandContext *command,
     IotaBuffer* result) {
@@ -316,10 +318,11 @@ void {{ trait_type('dispatch') }}(
   if (iota_const_buffer_strcmp(
       &command->command_name,
       {{ quote(trait.camel_name + '.' + command.camel_name) }}) == 0) {
-    {{ trait_type(command, 'dispatch_') }}(
+    return {{ trait_type(command, 'dispatch_') }}(
         self, command, result);
   }
 %% endfor
+  return kIotaStatusTraitCommandNotFound;
 }
 
 const char {{ trait_const('JsonSchema') }}[] =

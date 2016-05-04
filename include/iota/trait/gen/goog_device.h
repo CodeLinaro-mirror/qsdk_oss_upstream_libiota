@@ -98,9 +98,9 @@ void GoogDevice_set_callbacks(GoogDevice* self, GoogDevice_Handlers handlers);
 void GoogDevice_destroy(GoogDevice* self);
 
 /** Dispatch a command targeted at this GoogDevice trait. */
-void GoogDevice_dispatch(GoogDevice* self,
-                         IotaTraitCommandContext* command_context,
-                         IotaBuffer* result);
+IotaStatus GoogDevice_dispatch(GoogDevice* self,
+                               IotaTraitCommandContext* command_context,
+                               IotaBuffer* result);
 
 /** Set the current state of this GoogDevice trait. */
 void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state);

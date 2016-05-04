@@ -685,7 +685,7 @@ TEST(WeaveTest, StreamingResponse) {
 }
 
 TEST(WeaveTest, DispatchPresent) {
-  TestDaemon daemon;
+  TestDaemon daemon(true);
   TestBuffer command(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
@@ -697,6 +697,40 @@ TEST(WeaveTest, DispatchPresent) {
   iota_weave_command_init(&command_result);
 
   EXPECT_EQ(kIotaStatusSuccess,
+            iota_weave_dispatch(daemon.device(), &command.const_buf(),
+                                &command_result));
+}
+
+TEST(WeaveTest, DispatchNoHandler) {
+  TestDaemon daemon;
+  TestBuffer command(R"'({
+    "component": "switch",
+    "name": "onOff.setConfig",
+    "parameters": {"state": "on"},
+    "id": "McOven"
+    })'");
+
+  IotaWeaveCommand command_result;
+  iota_weave_command_init(&command_result);
+
+  EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand,
+            iota_weave_dispatch(daemon.device(), &command.const_buf(),
+                                &command_result));
+}
+
+TEST(WeaveTest, DispatchInvalidParameters) {
+  TestDaemon daemon(true);
+  TestBuffer command(R"'({
+    "component": "switch",
+    "name": "onOff.setConfig",
+    "parameters": {"state": "helicopter"},
+    "id": "McOven"
+    })'");
+
+  IotaWeaveCommand command_result;
+  iota_weave_command_init(&command_result);
+
+  EXPECT_EQ(kIotaStatusJsonUnexpectedValue,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &command_result));
 }

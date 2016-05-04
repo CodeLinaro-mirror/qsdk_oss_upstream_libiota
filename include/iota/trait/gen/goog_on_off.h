@@ -66,9 +66,9 @@ void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers);
 void GoogOnOff_destroy(GoogOnOff* self);
 
 /** Dispatch a command targeted at this GoogOnOff trait. */
-void GoogOnOff_dispatch(GoogOnOff* self,
-                        IotaTraitCommandContext* command_context,
-                        IotaBuffer* result);
+IotaStatus GoogOnOff_dispatch(GoogOnOff* self,
+                              IotaTraitCommandContext* command_context,
+                              IotaBuffer* result);
 
 /** Set the current state of this GoogOnOff trait. */
 void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state);

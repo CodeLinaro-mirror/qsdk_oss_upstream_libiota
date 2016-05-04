@@ -112,29 +112,30 @@ IotaStatus GoogDevice_SetConfig_Results_jsmn_decode_(
 }
 
 /** GoogDevice specific dispatch method. */
-void GoogDevice_SetConfig_dispatch_(GoogDevice* self,
-                                    IotaTraitCommandContext* command,
-                                    IotaBuffer* result_buffer) {
+IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
+                                          IotaTraitCommandContext* command,
+                                          IotaBuffer* result_buffer) {
   GoogDevice_SetConfig_Params params = {};
   GoogDevice_SetConfig_Results results = {};
   GoogDevice_Errors errors;
   if (self->handlers.set_config) {
-    GoogDevice_SetConfig_Params_jsmn_decode_((const IotaJsonContext*)command,
-                                             command->parameter_index, &params);
-    IotaStatus status =
-        self->handlers.set_config(self, &params, &results, &errors);
+    IotaStatus status = GoogDevice_SetConfig_Params_jsmn_decode_(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
-      // TODO(dkhawk) Return the status
-      return;
+      return status;
+    }
+
+    status = self->handlers.set_config(self, &params, &results, &errors);
+    if (!iota_status_is_success(status)) {
+      return status;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
-    return;
+    return kIotaStatusTraitNoHandlerForCommand;
   }
 
   // TODO(rginda) Encode result.
-  // HACK(dkhawk) Just to verify the result.
-  iota_buffer_append(result_buffer, (const uint8_t*)&results._empty, 1);
+  return kIotaStatusSuccess;
 }
 
 /** Iota JSON Encoder callback for GoogDevice_State. */
@@ -212,10 +213,10 @@ static void GoogDevice_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static void GoogDevice_dispatch_(IotaTrait* self,
-                                 IotaTraitCommandContext* command,
-                                 IotaBuffer* result) {
-  GoogDevice_dispatch((GoogDevice*)self, command, result);
+static IotaStatus GoogDevice_dispatch_(IotaTrait* self,
+                                       IotaTraitCommandContext* command,
+                                       IotaBuffer* result) {
+  return GoogDevice_dispatch((GoogDevice*)self, command, result);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -262,13 +263,14 @@ void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state) {
 }
 
 /** GoogDevice specific dispatch method. */
-void GoogDevice_dispatch(GoogDevice* self,
-                         IotaTraitCommandContext* command,
-                         IotaBuffer* result) {
+IotaStatus GoogDevice_dispatch(GoogDevice* self,
+                               IotaTraitCommandContext* command,
+                               IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->command_name, "device.setConfig") ==
       0) {
-    GoogDevice_SetConfig_dispatch_(self, command, result);
+    return GoogDevice_SetConfig_dispatch_(self, command, result);
   }
+  return kIotaStatusTraitCommandNotFound;
 }
 
 const char kGoogDevice_JsonSchema[] =

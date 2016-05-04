@@ -78,9 +78,9 @@ void GoogPrivet_set_callbacks(GoogPrivet* self, GoogPrivet_Handlers handlers);
 void GoogPrivet_destroy(GoogPrivet* self);
 
 /** Dispatch a command targeted at this GoogPrivet trait. */
-void GoogPrivet_dispatch(GoogPrivet* self,
-                         IotaTraitCommandContext* command_context,
-                         IotaBuffer* result);
+IotaStatus GoogPrivet_dispatch(GoogPrivet* self,
+                               IotaTraitCommandContext* command_context,
+                               IotaBuffer* result);
 
 /** Set the current state of this GoogPrivet trait. */
 void GoogPrivet_set_state(GoogPrivet* self, GoogPrivet_State state);

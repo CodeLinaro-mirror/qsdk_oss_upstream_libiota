@@ -54,6 +54,10 @@ typedef enum {
   kIotaStatusJsonSerializationFailed = 1207,
   kIotaStatusJsonParserValueTooLong = 1208,
 
+  // Trait Interaction Codes.
+  kIotaStatusTraitCommandNotFound = 1300,
+  kIotaStatusTraitNoHandlerForCommand = 1301,
+
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,
 } IotaStatus;
