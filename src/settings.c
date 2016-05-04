@@ -4,11 +4,11 @@
 
 #include "iota/settings.h"
 
-#include <assert.h>
 #include <limits.h>
 #include <string.h>
 
 #include "iota/json_parser.h"
+#include "src/iota_assert.h"
 #include "src/jsmn_utils.h"
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -17,6 +17,7 @@ static const char kDeviceIdName[] = "device_id";
 static const char kRefreshTokenName[] = "oauth2_refresh_token";
 static const char kAccessTokenName[] = "oauth2_access_token";
 static const char kExpirationName[] = "oauth2_expiration_time";
+static const char kGcmRegistrationId[] = "gcm_registration_id";
 
 bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings) {
   if (settings->oauth2_api_key == NULL) {
@@ -41,6 +42,8 @@ IotaStatus iota_settings_clear_registration(IotaSettings* settings) {
   memset(settings->oauth2_access_token, 0,
          sizeof(settings->oauth2_access_token));
   settings->oauth2_expiration_time = 0;
+  memset(settings->gcm_registration_id, 0,
+         sizeof(settings->gcm_registration_id));
   ++settings->version;
   return kIotaStatusSuccess;
 }
@@ -80,6 +83,16 @@ IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
   return status;
 }
 
+IotaStatus iota_settings_set_gcm_registration_id(IotaSettings* settings,
+                                                 const IotaConstBuffer* id) {
+  IotaStatus status = iota_const_buffer_copy(
+      id, settings->gcm_registration_id, sizeof(settings->gcm_registration_id));
+  if (iota_status_is_success(status)) {
+    ++settings->version;
+  }
+  return status;
+}
+
 IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
                                IotaSettings* settings) {
   IotaJsonContext json_context;
@@ -92,6 +105,7 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
   IotaConstBuffer access_token = iota_const_buffer(NULL, 0);
   IotaConstBuffer refresh_token = iota_const_buffer(NULL, 0);
   int64_t expiration_time = -1;
+  IotaConstBuffer gcm_registration_id = iota_const_buffer(NULL, 0);
 
   IotaField fields[] = {
       iota_field_byte_array(kDeviceIdName, &device_id, kIotaFieldOptional),
@@ -101,6 +115,8 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
                             kIotaFieldOptional),
       iota_field_integer64(kExpirationName, &expiration_time,
                            kIotaFieldOptional, 0, LONG_MAX),
+      iota_field_byte_array(kGcmRegistrationId, &gcm_registration_id,
+                            kIotaFieldOptional),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -140,6 +156,15 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
     settings->oauth2_expiration_time = expiration_time;
   }
 
+  if (!iota_const_buffer_is_null(&gcm_registration_id)) {
+    IotaStatus set_status = iota_const_buffer_copy(
+        &gcm_registration_id, settings->gcm_registration_id,
+        sizeof(settings->gcm_registration_id));
+    if (!iota_status_is_success(set_status)) {
+      return set_status;
+    }
+  }
+
   return kIotaStatusSuccess;
 }
 
@@ -150,7 +175,7 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
     *serialized_version = settings->version;
   }
 
-  IotaJsonObjectPair values[4] = {};
+  IotaJsonObjectPair values[5] = {};
   size_t value_count = 0;
 
   if (strlen(settings->device_id)) {
@@ -167,8 +192,13 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
     values[value_count++] = iota_json_object_pair(
         kExpirationName, iota_json_int64(settings->oauth2_expiration_time));
   }
+  if (strlen(settings->gcm_registration_id)) {
+    values[value_count++] = iota_json_object_pair(
+        kGcmRegistrationId, iota_json_string(settings->gcm_registration_id));
+  }
 
-  assert(value_count <= sizeof(values) / sizeof(values[0]));
+  IOTA_ASSERT(value_count <= sizeof(values) / sizeof(values[0]),
+              "Too many settings values assigned.\n");
 
   IotaJsonObject obj = iota_json_object(values, value_count);
 

@@ -339,7 +339,18 @@ TEST(WeaveTest, RegistrationFlow) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
 
-  // Once the device is registered, it will fetch its command queue.
+  // Once the device is OAuth registered, it will register with GCM.
+  TestHttpcJsonResponse gcm_registration_id_response(
+      R"'({
+      "token": "my push token"
+  })'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  "https://fcm.googleapis.com/staging/fcm/connect/subscribe",
+                  _)).WillOnce(Return(&gcm_registration_id_response));
+
+  // Once the device is GCM registered, it will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(
       daemon.httpc(),
@@ -366,6 +377,8 @@ TEST(WeaveTest, RegistrationFlow) {
             daemon.settings()->oauth2_expiration_time);
   EXPECT_EQ(std::string("i can't do that dave"),
             daemon.settings()->oauth2_refresh_token);
+  EXPECT_EQ(std::string("my push token"),
+            daemon.settings()->gcm_registration_id);
 
   EXPECT_NE("", daemon.storage().Get(kIotaStorageFileNameSettings));
 
@@ -383,6 +396,7 @@ TEST(WeaveTest, RegistrationFlow) {
 
 TEST(WeaveTest, OAuth2Refresh) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
 
   time_t expiration_time = daemon.time().now() - 1000;
 
@@ -390,7 +404,7 @@ TEST(WeaveTest, OAuth2Refresh) {
   EXPECT_FALSE(iota_weave_cloud_is_registered(daemon.cloud()));
   EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
 
-  daemon.FakeRegister(expiration_time);
+  daemon.FakeOAuthRegister(expiration_time);
   EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
   EXPECT_TRUE(iota_weave_cloud_is_access_expired(daemon.cloud()));
 
@@ -424,8 +438,10 @@ TEST(WeaveTest, OAuth2Refresh) {
 
 TEST(WeaveTest, OAuth2EarlyExpirationStateUpdate) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -488,8 +504,10 @@ TEST(WeaveTest, OAuth2EarlyExpirationStateUpdate) {
 
 TEST(WeaveTest, OAuth2EarlyExpirationCommandQueue) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -525,8 +543,10 @@ TEST(WeaveTest, OAuth2EarlyExpirationCommandQueue) {
 
 TEST(WeaveTest, OAuth2EarlyExpirationCommandResults) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -567,8 +587,10 @@ TEST(WeaveTest, OAuth2EarlyExpirationCommandResults) {
 
 TEST(WeaveTest, CommandQueuePolling) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Expect initial command queue fetch.
   EXPECT_TRUE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
@@ -607,8 +629,10 @@ TEST(WeaveTest, CommandQueuePolling) {
 
 TEST(WeaveTest, CommandQueueDispatch) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
 
@@ -789,8 +813,10 @@ TEST(WeaveTest, FullStateEncodingTest) {
 
 TEST(WeaveTest, StateUpdateTest) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
@@ -829,8 +855,10 @@ TEST(WeaveTest, StateUpdateTest) {
 
 TEST(WeaveTest, BackoffOAuth) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() - 1000);
+  daemon.FakeOAuthRegister(daemon.time().now() - 1000);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -869,8 +897,10 @@ TEST(WeaveTest, BackoffOAuth) {
 
 TEST(WeaveTest, BackoffStateUpdate) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 1000);
+  daemon.FakeOAuthRegister(daemon.time().now() + 1000);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -904,8 +934,10 @@ TEST(WeaveTest, BackoffStateUpdate) {
 
 TEST(WeaveTest, BackoffCommandQueue) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 1000);
+  daemon.FakeOAuthRegister(daemon.time().now() + 1000);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -940,8 +972,10 @@ TEST(WeaveTest, BackoffCommandQueue) {
 
 TEST(WeaveTest, BackoffCommandResults) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 999999);
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Verify calls happen in specified order.
   InSequence seq;
@@ -980,8 +1014,10 @@ TEST(WeaveTest, BackoffCommandResults) {
 
 TEST(WeaveTest, StateFailureToFullUpdate) {
   TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
   // Start a daemon with a long-lived oauth token.
-  daemon.FakeRegister(daemon.time().now() + 1000);
+  daemon.FakeOAuthRegister(daemon.time().now() + 1000);
 
   // Verify calls happen in specified order.
   InSequence seq;

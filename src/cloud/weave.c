@@ -8,6 +8,7 @@
 
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
+#include "src/cloud/gcm.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_encoding.h"
 #include "src/cloud/weave_http.h"
@@ -47,18 +48,22 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaHttpClientProvider* httpc,
                                 IotaTimeProvider* time) {
-  IotaWeaveCloudState state = kIotaWeaveCloudStateUnknown;
-  if (strlen(settings->oauth2_refresh_token) > 0) {
-    state = kIotaWeaveCloudStateRegistrationComplete;
-  }
   IotaWeaveCloud cloud = (IotaWeaveCloud){
-      .state = state,
       .settings = settings,
       .device = device,
       .httpc = httpc,
       .time = time,
       .command_queue = iota_weave_local_command_queue_create(),
   };
+
+  if (strlen(settings->oauth2_refresh_token) > 0) {
+    cloud.state = kIotaWeaveCloudStateRegistrationComplete;
+  }
+
+  if (strlen(settings->gcm_registration_id) > 0) {
+    iota_gcm_state_disconnected(&cloud.gcm_fsm);
+  }
+
   if (iota_weave_cloud_is_access_expired(&cloud)) {
     cloud.oauth_state = kIotaWeaveCloudOAuthStateExpired;
   } else {
@@ -129,6 +134,30 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
         iota_http_backoff_state_next_retry(&cloud->device_state_backoff);
     if (next_device_state <= now_ticks) {
       iota_weave_cloud_update_device_state(cloud);
+      return true;
+    }
+  }
+
+  if (iota_gcm_state_should_register(&cloud->gcm_fsm)) {
+    const time_t next_gcm_request =
+        iota_http_backoff_state_next_retry(&cloud->gcm_backoff);
+    if (next_gcm_request <= now_ticks) {
+      iota_gcm_register(cloud);
+      return true;
+    }
+  }
+
+  // TODO(mcolagrosso): This if statement will get pending commands from GCM,
+  // and so will the if statement below that polls the command queue. Sort out
+  // how to not run the command twice by, e.g., (1) storing recent command IDs,
+  // or (2) always fetching commands from the command queue. Option (1) runs the
+  // command sooner (before another server roundtrip). Option (2) is avoids some
+  // possible inconsistency.
+  if (iota_gcm_state_should_connect(&cloud->gcm_fsm, cloud->time)) {
+    const time_t next_gcm_request =
+        iota_http_backoff_state_next_retry(&cloud->gcm_backoff);
+    if (next_gcm_request <= now_ticks) {
+      iota_gcm_connect(cloud);
       return true;
     }
   }

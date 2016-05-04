@@ -4,6 +4,7 @@
 
 #include "test/test_daemon.h"
 
+#include "src/cloud/gcm_state_machine.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
 
@@ -26,6 +27,7 @@ constexpr const char TestDaemon::kClientSecret[];
 constexpr const char TestDaemon::kTestDeviceId[];
 constexpr const char TestDaemon::kTestOAuthRefreshToken[];
 constexpr const char TestDaemon::kTestOAuthAccessToken[];
+constexpr const char TestDaemon::kTestGcmRegistrationId[];
 
 std::string TestDaemon::FullStateUpdate() {
   return CompactJson(R"'({
@@ -131,12 +133,17 @@ bool TestDaemon::RunOnce() {
   return httpc_.RunOnce() || iota_daemon_run_once(daemon_);
 }
 
-void TestDaemon::FakeRegister(time_t access_expiration_time) {
+void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   cloud()->state = kIotaWeaveCloudStateRegistrationComplete;
   strcpy(settings()->device_id, kTestDeviceId);
   strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
   strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);
   settings()->oauth2_expiration_time = access_expiration_time;
+}
+
+void TestDaemon::FakeGcmRegister() {
+  iota_gcm_state_disconnected(&cloud()->gcm_fsm);
+  strcpy(settings()->gcm_registration_id, kTestGcmRegistrationId);
 }
 
 }  // namespace testing

@@ -1,0 +1,26 @@
+
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef LIBIOTA_INCLUDE_IOTA_CLOUD_GCM_STATE_MACHINE_H_
+#define LIBIOTA_INCLUDE_IOTA_CLOUD_GCM_STATE_MACHINE_H_
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum {
+  kIotaGcmUnknown = 0,
+  kIotaGcmRegistrationPending = 1,
+  kIotaGcmDisconnected = 2,
+  kIotaGcmConnected = 3,
+} IotaGcmState;
+
+typedef struct { IotaGcmState state; } IotaGcmStateMachine;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_CLOUD_GCM_STATE_MACHINE_H_

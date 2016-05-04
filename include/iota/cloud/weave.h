@@ -16,6 +16,7 @@ extern "C" {
 #include "iota/settings.h"
 #include "iota/state_version.h"
 #include "iota/status.h"
+#include "iota/cloud/gcm_state_machine.h"
 #include "iota/cloud/weave_command.h"
 #include "iota/cloud/weave_state_machine.h"
 #include "iota/provider/httpc.h"
@@ -33,6 +34,7 @@ struct IotaWeaveCloud_ {
 
   IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;
+  IotaGcmStateMachine gcm_fsm;
 
   IotaSettings* settings;
   IotaDevice* device;
@@ -45,6 +47,7 @@ struct IotaWeaveCloud_ {
   IotaHttpBackoffState weave_backoff;
   // Track device state separately from the rest of weave.
   IotaHttpBackoffState device_state_backoff;
+  IotaHttpBackoffState gcm_backoff;
 
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;

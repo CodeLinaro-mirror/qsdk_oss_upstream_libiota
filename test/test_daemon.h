@@ -27,6 +27,8 @@ class TestDaemon {
   static constexpr const char kTestDeviceId[] = "TEST_DEVICE_ID";
   static constexpr const char kTestOAuthRefreshToken[] = "TEST_REFRESH_TOKEN";
   static constexpr const char kTestOAuthAccessToken[] = "TEST_ACCESS_TOKEN";
+  static constexpr const char kTestGcmRegistrationId[] =
+      "TEST_GCM_REGISTRATION_ID";
 
   /**
    * Returns a hard-coded full state update string corresponding to the default
@@ -73,7 +75,9 @@ class TestDaemon {
 
   bool RunOnce();
 
-  void FakeRegister(time_t access_expiration_time);
+  void FakeOAuthRegister(time_t access_expiration_time);
+
+  void FakeGcmRegister();
 
  private:
   GoogOnOff* onoff_ = nullptr;
