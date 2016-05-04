@@ -2,13 +2,13 @@
 
 // found in the LICENSE file.
 
-#include "platform/common/weave_register.h"
+#include "src/cloud/weave_register.h"
 
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "iota/settings.h"
-#include "platform/common/weave_oauth.h"
-#include "platform/common/weave_encoding.h"
+#include "src/cloud/weave_oauth.h"
+#include "src/cloud/weave_encoding.h"
 #include "src/log.h"
 
 static const char kRegistrationTicketsUrl[] =

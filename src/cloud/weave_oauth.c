@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "platform/common/weave_oauth.h"
+#include "src/cloud/weave_oauth.h"
 
 #include <limits.h>
 

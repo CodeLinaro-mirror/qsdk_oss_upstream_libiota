@@ -2,17 +2,17 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "platform/common/weave.h"
+#include "iota/cloud/weave.h"
 
 #include <limits.h>
 
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
-#include "platform/common/weave_dispatch.h"
-#include "platform/common/weave_encoding.h"
-#include "platform/common/weave_http.h"
-#include "platform/common/weave_oauth.h"
-#include "platform/common/weave_register.h"
+#include "src/cloud/weave_dispatch.h"
+#include "src/cloud/weave_encoding.h"
+#include "src/cloud/weave_http.h"
+#include "src/cloud/weave_oauth.h"
+#include "src/cloud/weave_register.h"
 #include "src/jsmn_utils.h"
 #include "src/json_encoder.h"
 #include "src/log.h"

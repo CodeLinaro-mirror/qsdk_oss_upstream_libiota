@@ -13,11 +13,11 @@ extern "C" {
 
 #include "iota/device.h"
 #include "iota/settings.h"
+#include "iota/cloud/weave.h"
 #include "iota/provider/storage.h"
 #include "iota/provider/time.h"
 #include "iota/provider/httpc.h"
 #include "iota/trait/trait.h"
-#include "platform/common/weave.h"
 
 typedef struct IotaDaemon_ IotaDaemon;
 

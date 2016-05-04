@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef LIBIOTA_PLATFORM_COMMON_WEAVE_H_
-#define LIBIOTA_PLATFORM_COMMON_WEAVE_H_
+#ifndef LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_H_
+#define LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,9 +14,9 @@ extern "C" {
 #include "iota/device.h"
 #include "iota/settings.h"
 #include "iota/status.h"
+#include "iota/cloud/weave_command.h"
 #include "iota/provider/httpc.h"
 #include "iota/provider/time.h"
-#include "platform/common/weave_command.h"
 
 // TODO(jmccullough): Make this a setting/config/something.
 static const int kIotaWeaveCloudCommandQueuePollingIntervalSeconds = 7;
@@ -173,4 +173,4 @@ IotaStatus iota_weave_cloud_update_full_device_state(IotaWeaveCloud* cloud);
 }
 #endif
 
-#endif  // LIBIOTA_PLATFORM_COMMON_WEAVE_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_H_

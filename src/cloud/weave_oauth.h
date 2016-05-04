@@ -2,14 +2,14 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef LIBIOTA_PLATFORM_COMMON_WEAVE_OAUTH_H_
-#define LIBIOTA_PLATFORM_COMMON_WEAVE_OAUTH_H_
+#ifndef LIBIOTA_SRC_CLOUD_WEAVE_OAUTH_H_
+#define LIBIOTA_SRC_CLOUD_WEAVE_OAUTH_H_
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include "platform/common/weave.h"
+#include "iota/cloud/weave.h"
 
 /**
  * Constructs the body of the initial oauth token request.
@@ -48,4 +48,4 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
 }
 #endif
 
-#endif  // LIBIOTA_PLATFORM_COMMON_WEAVE_OAUTH_H_
+#endif  // LIBIOTA_SRC_CLOUD_WEAVE_OAUTH_H_

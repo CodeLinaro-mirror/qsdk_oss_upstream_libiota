@@ -2,15 +2,15 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef LIBIOTA_PLATFORM_COMMON_WEAVE_HTTP_H_
-#define LIBIOTA_PLATFORM_COMMON_WEAVE_HTTP_H_
+#ifndef LIBIOTA_SRC_CLOUD_WEAVE_HTTP_H_
+#define LIBIOTA_SRC_CLOUD_WEAVE_HTTP_H_
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 #include "iota/http_util.h"
-#include "platform/common/weave.h"
+#include "iota/cloud/weave.h"
 
 /** Helper functions for preparing http requests. */
 
@@ -33,4 +33,4 @@ IotaStatus iota_weave_cloud_send_patch_with_oauth_(
 }
 #endif
 
-#endif  // LIBIOTA_PLATFORM_COMMON_WEAVE_HTTP_H_
+#endif  // LIBIOTA_SRC_CLOUD_WEAVE_HTTP_H_

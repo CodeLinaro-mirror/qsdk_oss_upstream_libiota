@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "platform/common/weave_command.h"
+#include "iota/cloud/weave_command.h"
 
 #include <stdlib.h>
 

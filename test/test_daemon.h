@@ -9,7 +9,7 @@
 
 #include "iota/device.h"
 #include "iota/trait/gen/goog_on_off.h"
-#include "platform/common/weave.h"
+#include "iota/cloud/weave.h"
 #include "platform/host/daemon.h"
 #include "test/test_httpc.h"
 #include "test/test_storage.h"

@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef LIBIOTA_PLATFORM_COMMON_WEAVE_COMMAND_H_
-#define LIBIOTA_PLATFORM_COMMON_WEAVE_COMMAND_H_
+#ifndef LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_COMMAND_H_
+#define LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_COMMAND_H_
 
 #ifdef __cplusplus
 extern "C" {
@@ -65,4 +65,4 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
 }
 #endif
 
-#endif  // LIBIOTA_PLATFORM_COMMON_WEAVE_COMMAND_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_COMMAND_H_
