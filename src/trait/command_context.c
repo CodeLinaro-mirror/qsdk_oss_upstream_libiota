@@ -14,6 +14,7 @@ static IotaStatus get_names_(IotaTraitCommandContext* ctx) {
       iota_field_byte_array("component", &ctx->component_name,
                             kIotaFieldRequired),
       iota_field_byte_array("name", &ctx->command_name, kIotaFieldRequired),
+      iota_field_index("parameters", &ctx->parameter_index, kIotaFieldRequired),
   };
 
   return iota_scan_json(&ctx->json_context, fields,

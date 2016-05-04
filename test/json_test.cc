@@ -14,8 +14,9 @@
 #include "test/buffer_util.h"
 
 using ::iota::testing::ToString;
+using ::iota::testing::TestBuffer;
 
-const char* kOnOffJsonCommandString =
+static const char* kOnOffJsonCommandString =
     R"'(
 {
   "kind": "weave#command",
@@ -28,14 +29,14 @@ const char* kOnOffJsonCommandString =
   "parameters": {
     "state": "on"
   },
-  "state": "done",
+  "state": "queued",
   "creationTimeMs": "1460571993849",
   "expirationTimeMs": "1460572293849",
   "expirationTimeoutMs": "300000"
 }
 )'";
 
-const char* kBrightnessJsonCommandString =
+static const char* kBrightnessJsonCommandString =
     R"'(
 {
   "kind": "weave#command",
@@ -56,36 +57,36 @@ const char* kBrightnessJsonCommandString =
 )'";
 
 TEST(IotaJsonCommandTest, ParseTrait) {
-  IotaConstBuffer trait_command;
   IotaConstBuffer trait;
   IotaConstBuffer command;
 
-  iota_const_buffer_init(&trait_command, (const uint8_t*)"a.b", 3);
-
+  TestBuffer valid_command_name("a.b");
   ASSERT_EQ(kIotaStatusSuccess,
-            iota_parse_trait_command_name_(&trait_command, &trait, &command));
-  EXPECT_STREQ("a", ToString(trait).c_str());
-  EXPECT_STREQ("b", ToString(command).c_str());
+            iota_parse_trait_command_name_(&valid_command_name.const_buf(),
+                                           &trait, &command));
+  EXPECT_EQ("a", ToString(trait));
+  EXPECT_EQ("b", ToString(command));
 
-  iota_const_buffer_init(&trait_command, (const uint8_t*)".ab", 3);
   EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
-            iota_parse_trait_command_name_(&trait_command, &trait, &command));
+            iota_parse_trait_command_name_(&TestBuffer(".ab").const_buf(),
+                                           &trait, &command));
 
-  iota_const_buffer_init(&trait_command, (const uint8_t*)"ba.", 3);
   EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
-            iota_parse_trait_command_name_(&trait_command, &trait, &command));
+            iota_parse_trait_command_name_(&TestBuffer("ba.").const_buf(),
+                                           &trait, &command));
 
-  iota_const_buffer_init(&trait_command, (const uint8_t*)"", 0);
   EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
-            iota_parse_trait_command_name_(&trait_command, &trait, &command));
+            iota_parse_trait_command_name_(&TestBuffer("").const_buf(), &trait,
+                                           &command));
 
-  iota_const_buffer_init(&trait_command, (const uint8_t*)"no dot for you!", 15);
-  EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
-            iota_parse_trait_command_name_(&trait_command, &trait, &command));
+  EXPECT_EQ(
+      kIotaStatusJsonParserInvalidCommand,
+      iota_parse_trait_command_name_(
+          &TestBuffer("no dot for you!").const_buf(), &trait, &command));
 
-  iota_const_buffer_init(&trait_command, (const uint8_t*)"too.many.dots", 13);
   EXPECT_EQ(kIotaStatusJsonParserInvalidCommand,
-            iota_parse_trait_command_name_(&trait_command, &trait, &command));
+            iota_parse_trait_command_name_(
+                &TestBuffer("too.many.dots").const_buf(), &trait, &command));
 }
 
 TEST(IotaJsonCommandTest, ParseCommandOnOff) {

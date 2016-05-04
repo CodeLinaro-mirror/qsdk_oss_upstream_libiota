@@ -546,6 +546,7 @@ TEST(WeaveTest, DispatchPresent) {
   TestBuffer command(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
+    "parameters": {"state": "on"},
     "id": "McOven"
     })'");
 
@@ -563,6 +564,7 @@ TEST(WeaveTest, DispatchComponentNotPresent) {
   TestBuffer command(R"'({
     "component": "not_a_present_component",
     "name": "trait.name",
+    "parameters": {"state": "on"},
     "id": "McOven"
     })'");
 
@@ -578,6 +580,7 @@ TEST(WeaveTest, DispatchCommandNameMissing) {
   TestDaemon daemon;
   TestBuffer command(R"'({
     "component": "switch",
+    "parameters": {"state": "on"},
     "id": "McOven"
     })'");
 
