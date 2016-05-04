@@ -3,6 +3,15 @@
 # found in the LICENSE file.
 
 define cross-setup-clang-3.6
+.PHONY: $(1)-asan
+ifneq (,$$(findstring $(1)-asan,$<$(MAKECMDGOALS)))
+ARCH ?= host-clang-asan
+EXTRA_CFLAGS += -fsanitize=address
+EXTRA_CFLAGS += -fno-omit-frame-pointer
+EXTRA_LDFLAGS += -fsanitize=address
+# Heapcheck interacts poorly with asan.
+HEAPCHECK := 
+endif
 .PHONY: $(1)
 ifneq (,$$(findstring $(1),$<$(MAKECMDGOALS)))
 ARCH ?= host-clang

@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+HEAPCHECK ?= normal
 
 include $(DEPTH)/build/cross.mk
 
@@ -10,7 +11,6 @@ ARCH ?= host
 IOTA_ROOT := $(abspath $(DEPTH))
 OUT_DIR := $(IOTA_ROOT)/out
 ARCH_OUT_DIR := $(OUT_DIR)/$(ARCH)
-
 
 COMMON_FLAGS += -Wall
 COMMON_FLAGS += -Werror
