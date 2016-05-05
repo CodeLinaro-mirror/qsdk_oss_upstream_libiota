@@ -26,6 +26,18 @@ static const char kCommandsPiece[] = "commands";
 static const char kDevicesPiece[] = "devices";
 static const char kQueuePiece[] = "queue";
 
+static bool is_http_auth_failure_(const IotaHttpClientResponse* response) {
+  return response->status_code == 401;
+}
+
+static void initiate_oauth_refresh_(IotaWeaveCloud* cloud) {
+  cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
+}
+
+static void initiate_command_queue_fetch_(IotaWeaveCloud* cloud) {
+  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateUnknown;
+}
+
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaHttpClientProvider* httpc,
@@ -73,7 +85,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   if (cloud->oauth_state == kIotaWeaveCloudOAuthStateReady) {
     if (iota_weave_cloud_is_access_expired(cloud)) {
       IOTA_LOG_INFO("OAuth Token Expired\n");
-      cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
+      initiate_oauth_refresh_(cloud);
     }
   }
 
@@ -202,6 +214,15 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
                                             IotaHttpClientError* error,
                                             void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (is_http_auth_failure_(response)) {
+    initiate_oauth_refresh_(cloud);
+
+    // Force a re-sync after the oauth refresh.
+    cloud->command_queue->active_command.state = kIotaWeaveCommandStateExecuted;
+
+    return response->data_size;
+  }
   // TODO(jmccullough): Handle errors.
   cloud->command_queue->active_command.state = kIotaWeaveCommandStateComplete;
 
@@ -257,6 +278,13 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
                                           IotaHttpClientError* error,
                                           void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (is_http_auth_failure_(response)) {
+    initiate_oauth_refresh_(cloud);
+    initiate_command_queue_fetch_(cloud);
+
+    return response->data_size;
+  }
 
   cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
   cloud->cmdq_next_poll = cloud->time->get_ticks(cloud->time) +
@@ -378,6 +406,22 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
                                            IotaHttpClientError* error,
                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (is_http_auth_failure_(response)) {
+    initiate_oauth_refresh_(cloud);
+
+    // Reset sync state to base if in the initial full sync, or to prior
+    // version.
+    if (cloud->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
+      cloud->device_state = kIotaWeaveCloudDeviceStateUnknown;
+    } else {
+      cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
+      cloud->pending_state_version = cloud->synced_state_version;
+    }
+
+    return response->data_size;
+  }
+
   // TODO(jmccullough): Handle errors.
   if (cloud->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
     cloud->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;

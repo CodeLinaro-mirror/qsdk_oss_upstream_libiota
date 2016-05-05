@@ -156,6 +156,14 @@ class TestHttpcJsonResponse : public StaticTestHttpcResponse {
                                 std::move(data)) {}
 };
 
+/** Returns a fixed 401 error response. */
+class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcAuthFailureResponse() : StaticTestHttpcResponse("text/html", "") {
+    status_ = 401;
+  }
+};
+
 /** A text/html content streaming response object. */
 class TestHttpcStreamingTextHtmlResponse : public StreamingTestHttpcResponse {
  public:
