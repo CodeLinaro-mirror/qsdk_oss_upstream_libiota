@@ -9,7 +9,7 @@ Test Dependencies:
 Code Generation Dependencies:
 
 -   python-jinja2
--   weave-schema repository from https://team.git.corp.google.com/weave-eng/schema
+-   weave-schema repository from https://weave.googlesource.com/weave/schema
 
 Build the core library:
 
