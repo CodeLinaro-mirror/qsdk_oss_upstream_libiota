@@ -52,7 +52,7 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
       .device = device,
       .httpc = httpc,
       .time = time,
-      .command_queue = iota_weave_command_queue_create(),
+      .command_queue = iota_weave_local_command_queue_create(),
   };
   if (iota_weave_cloud_is_access_expired(&cloud)) {
     cloud.oauth_state = kIotaWeaveCloudOAuthStateExpired;
@@ -65,7 +65,7 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
 
 void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
   if (cloud->command_queue != NULL) {
-    iota_weave_command_queue_destroy(cloud->command_queue);
+    iota_weave_local_command_queue_destroy(cloud->command_queue);
     cloud->command_queue = NULL;
   }
 }
@@ -99,7 +99,8 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
-  if (iota_weave_command_queue_has_results_to_send(cloud->command_queue)) {
+  if (iota_weave_local_command_queue_has_results_to_send(
+          cloud->command_queue)) {
     iota_weave_cloud_dispatch_command_results(cloud);
     return true;
   }
@@ -132,7 +133,8 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
     // Do not fetch the command queue if a command result is pending sync.
     // We may want to consider tracking recent command ids in the event of
     // eventual consistency.
-    if (iota_weave_command_queue_has_results_pending(cloud->command_queue)) {
+    if (iota_weave_local_command_queue_has_results_pending(
+            cloud->command_queue)) {
       return false;
     }
     if (cloud->command_queue->pending_commands) {

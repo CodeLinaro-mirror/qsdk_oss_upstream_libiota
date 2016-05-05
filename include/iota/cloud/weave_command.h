@@ -33,22 +33,24 @@ typedef struct {
   // True if there are more commands following the active command and we want to
   // rush the next command queue fetch.
   bool pending_commands;
-} IotaWeaveCommandQueue;
+} IotaWeaveLocalCommandQueue;
 
 /** Allocates and initializes a command queue. */
-IotaWeaveCommandQueue* iota_weave_command_queue_create();
+IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create();
 
 /** Destroys the command queue. */
-void iota_weave_command_queue_destroy(IotaWeaveCommandQueue* q);
+void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q);
 
 /** Returns true if a command has completed but not synced with the cloud. */
-bool iota_weave_command_queue_has_results_to_send(IotaWeaveCommandQueue* q);
+bool iota_weave_local_command_queue_has_results_to_send(
+    IotaWeaveLocalCommandQueue* q);
 
 /**
  * Returns true if a command has completed and has not finished syncing with
  * the cloud.
  */
-bool iota_weave_command_queue_has_results_pending(IotaWeaveCommandQueue* q);
+bool iota_weave_local_command_queue_has_results_pending(
+    IotaWeaveLocalCommandQueue* q);
 
 /**
  * Initializes an individual command.

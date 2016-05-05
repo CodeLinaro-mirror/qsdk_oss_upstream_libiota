@@ -74,7 +74,7 @@ struct IotaWeaveCloud_ {
   IotaHttpClientProvider* httpc;
   IotaTimeProvider* time;
 
-  IotaWeaveCommandQueue* command_queue;
+  IotaWeaveLocalCommandQueue* command_queue;
 
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;

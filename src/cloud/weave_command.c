@@ -6,23 +6,25 @@
 
 #include <stdlib.h>
 
-IotaWeaveCommandQueue* iota_weave_command_queue_create() {
-  IotaWeaveCommandQueue* q =
-      (IotaWeaveCommandQueue*)malloc(sizeof(IotaWeaveCommandQueue));
-  *q = (IotaWeaveCommandQueue){};
+IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create() {
+  IotaWeaveLocalCommandQueue* q =
+      (IotaWeaveLocalCommandQueue*)malloc(sizeof(IotaWeaveLocalCommandQueue));
+  *q = (IotaWeaveLocalCommandQueue){};
   iota_weave_command_init(&q->active_command);
   return q;
 }
 
-void iota_weave_command_queue_destroy(IotaWeaveCommandQueue* q) {
+void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q) {
   free(q);
 }
 
-bool iota_weave_command_queue_has_results_to_send(IotaWeaveCommandQueue* q) {
+bool iota_weave_local_command_queue_has_results_to_send(
+    IotaWeaveLocalCommandQueue* q) {
   return q->active_command.state == kIotaWeaveCommandStateExecuted;
 }
 
-bool iota_weave_command_queue_has_results_pending(IotaWeaveCommandQueue* q) {
+bool iota_weave_local_command_queue_has_results_pending(
+    IotaWeaveLocalCommandQueue* q) {
   return q->active_command.state == kIotaWeaveCommandStateExecuted ||
          q->active_command.state == kIotaWeaveCommandStatePending;
 }
