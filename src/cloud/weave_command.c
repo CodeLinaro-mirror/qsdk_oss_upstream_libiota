@@ -42,6 +42,7 @@ void iota_weave_command_init(IotaWeaveCommand* cmd) {
 IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
                                     const IotaConstBuffer* id_buf) {
   cmd->state = kIotaWeaveCommandStateExecuted;
+  cmd->status = kIotaStatusUnknown;
   iota_buffer_reset(&cmd->id_buf);
   iota_buffer_reset(&cmd->result_buf);
 

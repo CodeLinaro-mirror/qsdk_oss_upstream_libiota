@@ -699,6 +699,7 @@ TEST(WeaveTest, DispatchPresent) {
   EXPECT_EQ(kIotaStatusSuccess,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &command_result));
+  EXPECT_EQ(kIotaStatusSuccess, command_result.status);
 }
 
 TEST(WeaveTest, DispatchNoHandler) {
@@ -716,6 +717,7 @@ TEST(WeaveTest, DispatchNoHandler) {
   EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &command_result));
+  EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand, command_result.status);
 }
 
 TEST(WeaveTest, DispatchInvalidParameters) {
@@ -733,6 +735,7 @@ TEST(WeaveTest, DispatchInvalidParameters) {
   EXPECT_EQ(kIotaStatusJsonUnexpectedValue,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &command_result));
+  EXPECT_EQ(kIotaStatusJsonUnexpectedValue, command_result.status);
 }
 
 TEST(WeaveTest, DispatchComponentNotPresent) {
@@ -751,6 +754,7 @@ TEST(WeaveTest, DispatchComponentNotPresent) {
   EXPECT_EQ(kIotaStatusCommandComponentNotFound,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &command_result));
+  EXPECT_EQ(kIotaStatusCommandComponentNotFound, command_result.status);
 }
 
 TEST(WeaveTest, DispatchCommandNameMissing) {
@@ -767,6 +771,7 @@ TEST(WeaveTest, DispatchCommandNameMissing) {
   EXPECT_EQ(kIotaStatusCommandParseFailure,
             iota_weave_dispatch(daemon.device(), &command.const_buf(),
                                 &command_result));
+  EXPECT_EQ(kIotaStatusCommandParseFailure, command_result.status);
 }
 
 TEST(WeaveTest, FullStateEncodingTest) {

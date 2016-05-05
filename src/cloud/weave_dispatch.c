@@ -9,9 +9,10 @@
 #include "src/log.h"
 #include "src/trait/command_context.h"
 
-IotaStatus iota_weave_dispatch(IotaDevice* device,
-                               const IotaConstBuffer* command_json,
-                               IotaWeaveCommand* command) {
+static IotaStatus iota_weave_dispatch_internal_(
+    IotaDevice* device,
+    const IotaConstBuffer* command_json,
+    IotaWeaveCommand* command) {
   IotaTraitCommandContext cmd_ctx;
   IotaStatus parse_status =
       iota_trait_command_context_parse_json(&cmd_ctx, command_json);
@@ -36,4 +37,11 @@ IotaStatus iota_weave_dispatch(IotaDevice* device,
   }
 
   return kIotaStatusCommandComponentNotFound;
+}
+
+IotaStatus iota_weave_dispatch(IotaDevice* device,
+                               const IotaConstBuffer* command_json,
+                               IotaWeaveCommand* command) {
+  return command->status =
+             iota_weave_dispatch_internal_(device, command_json, command);
 }

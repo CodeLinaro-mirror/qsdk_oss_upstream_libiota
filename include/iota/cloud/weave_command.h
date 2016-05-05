@@ -26,6 +26,7 @@ typedef struct {
   IotaBuffer id_buf;
   IotaBuffer result_buf;
   IotaWeaveCommandState state;
+  IotaStatus status;
 } IotaWeaveCommand;
 
 typedef struct {
