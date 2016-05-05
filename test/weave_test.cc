@@ -49,20 +49,17 @@ static const char kDefaultDeviceStateUrl[] =
 TEST(WeaveTest, RegistrationData) {
   TestDaemon daemon;
 
-  uint8_t url_bytes[256];
-  IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
-
-  uint8_t payload_bytes[4096];
-  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
+  TestBuffer url;
+  TestBuffer payload(4096);
 
   ASSERT_TRUE(iota_weave_build_registration_ticket(
-      daemon.settings(), daemon.device(), kRegistrationTicket, &url_buf,
-      &payload_buf));
+      daemon.settings(), daemon.device(), kRegistrationTicket, &url.buf(),
+      &payload.buf()));
 
   EXPECT_EQ(
       std::string("https://www.googleapis.com/weave/v1/registrationTickets/") +
           kRegistrationTicket + "?key=" + daemon.kApiKey,
-      ToString(url_buf));
+      url.ToString());
 
   std::string expected = R"'({
         "oauthClientId":"TEST_CLIENT_ID",
@@ -100,27 +97,23 @@ TEST(WeaveTest, RegistrationData) {
           }
         }
       })'";
-  EXPECT_EQ(CompactJson(expected), CompactJson(ToString(payload_buf)));
+  EXPECT_EQ(CompactJson(expected), CompactJson(payload.ToString()));
 }
 
 TEST(WeaveTest, FinalizeRegistrationURL) {
   TestDaemon daemon;
 
-  uint8_t finalize_url_bytes[256];
-  IotaBuffer finalize_url_buf =
-      iota_buffer(finalize_url_bytes, 0, sizeof(finalize_url_bytes));
-
-  IotaConstBuffer registration_ticket = iota_const_buffer(
-      (const uint8_t*)kRegistrationTicket, strlen(kRegistrationTicket));
+  TestBuffer finalize_url;
+  TestBuffer registration_ticket(kRegistrationTicket);
 
   ASSERT_TRUE(iota_weave_build_finalize_registration(
-      daemon.settings(), daemon.device(), &registration_ticket,
-      &finalize_url_buf, NULL));
+      daemon.settings(), daemon.device(), &registration_ticket.const_buf(),
+      &finalize_url.buf(), NULL));
 
   EXPECT_EQ(
       std::string("https://www.googleapis.com/weave/v1/registrationTickets/") +
           kRegistrationTicket + "/finalize?key=" + daemon.kApiKey,
-      ToString(finalize_url_buf));
+      finalize_url.ToString());
 }
 
 TEST(WeaveTest, AuthorizationToken) {

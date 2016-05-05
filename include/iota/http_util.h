@@ -20,23 +20,49 @@ typedef struct {
   size_t value_len;
 } IotaHttpFormValue;
 
+/**
+ * Returns the count of values in an IotaHttpFormValue stack array based on the
+ * size.
+ */
 static inline size_t iota_http_form_value_count(size_t size) {
   return size / sizeof(IotaHttpFormValue);
 }
 
+/**
+ * Returns an RVO constructed IotaHttpFormValue.
+ */
 static inline IotaHttpFormValue iota_http_form_value(const char* name,
                                                      const char* value) {
   return (IotaHttpFormValue){
       .name = name, .value = value, .value_len = strlen(value)};
 }
 
+/**
+ * Returns an RVO constructed IotaHttpFormValue that references the
+ * content of const_buffer.
+ */
 IotaHttpFormValue iota_http_form_buffer_value(
     const char* name,
     const IotaConstBuffer* const_buffer);
 
+/**
+ * Encodes the form parameters as x-www-form encoding into result.
+ */
 bool iota_http_form_encode(IotaHttpFormValue form[],
                            size_t form_count,
                            IotaBuffer* result);
+
+/**
+ * Encodes the parameters into url_buf.
+ *
+ * Joins the url parts with '/' separators and appends the url params as get
+ * parameters.
+ */
+IotaStatus iota_http_build_url(const char** url_parts,
+                               size_t url_parts_len,
+                               IotaHttpFormValue* url_params,
+                               size_t url_param_count,
+                               IotaBuffer* url_buf);
 
 #ifdef __cplusplus
 }

@@ -13,36 +13,6 @@ static const char kAuthorizationHeader[] = "Authorization";
 static const char kContentTypeHeader[] = "Content-Type";
 static const char kJsonContentType[] = "application/json; charset=UTF-8";
 
-static IotaStatus build_url_(const char** url_parts,
-                             size_t url_parts_len,
-                             IotaHttpFormValue* url_params,
-                             size_t url_param_count,
-                             IotaBuffer* url_buf) {
-  for (size_t i = 0; i < url_parts_len; ++i) {
-    if ((i > 0) && !iota_buffer_append_byte(url_buf, '/')) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
-      return kIotaStatusHttpUrlTooLong;
-    }
-    if (!iota_buffer_append(url_buf, (const uint8_t*)url_parts[i],
-                            strlen(url_parts[i]))) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
-      return kIotaStatusHttpUrlTooLong;
-    }
-  }
-
-  if (url_params != NULL && url_param_count > 0) {
-    if (!iota_buffer_append_byte(url_buf, '?')) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
-      return kIotaStatusHttpUrlTooLong;
-    }
-    if (!iota_http_form_encode(url_params, url_param_count, url_buf)) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
-      return kIotaStatusHttpUrlTooLong;
-    }
-  }
-  return kIotaStatusSuccess;
-}
-
 IotaStatus add_bearer_token_(IotaWeaveCloud* cloud,
                              IotaHttpClientRequest* request) {
   uint8_t auth_bytes[AUTH_BUFFER_LEN] = {};
@@ -76,8 +46,8 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
   // Leave space for the trailing \0
   IotaBuffer url_buf =
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
-  IotaStatus url_status = build_url_(url_parts, url_parts_len, get_params,
-                                     get_param_count, &url_buf);
+  IotaStatus url_status = iota_http_build_url(
+      url_parts, url_parts_len, get_params, get_param_count, &url_buf);
   if (!iota_status_is_success(url_status)) {
     return url_status;
   }
@@ -107,7 +77,7 @@ IotaStatus iota_weave_cloud_send_patch_with_oauth_(
   IotaBuffer url_buf =
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
   IotaStatus url_status =
-      build_url_(url_parts, url_parts_len, NULL, 0, &url_buf);
+      iota_http_build_url(url_parts, url_parts_len, NULL, 0, &url_buf);
   if (!iota_status_is_success(url_status)) {
     return url_status;
   }

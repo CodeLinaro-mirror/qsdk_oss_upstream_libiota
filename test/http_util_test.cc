@@ -8,33 +8,80 @@
 #include "iota/http_util.h"
 #include "test/buffer_util.h"
 
-using ::iota::testing::ToString;
+using ::iota::testing::TestBuffer;
 
-TEST(HttpUtil, FormEncodingSingle) {
+TEST(HttpUtilTest, FormEncodingSingle) {
   IotaHttpFormValue values[] = {
       iota_http_form_value("name1", "value1"),
   };
 
-  uint8_t form_bytes[128];
-  IotaBuffer form_buf = iota_buffer(form_bytes, 0, sizeof(form_bytes));
+  TestBuffer form;
 
   ASSERT_TRUE(iota_http_form_encode(
-      values, iota_http_form_value_count(sizeof(values)), &form_buf));
+      values, iota_http_form_value_count(sizeof(values)), &form.buf()));
 
-  EXPECT_EQ(R"'(name1=value1)'", ToString(form_buf));
+  EXPECT_EQ(R"'(name1=value1)'", form.ToString());
 }
 
-TEST(HttpUtil, FormEncodingMultiple) {
+TEST(HttpUtilTest, FormEncodingMultiple) {
   IotaHttpFormValue values[] = {
       iota_http_form_value("name1", "value1"),
       iota_http_form_value("name2", "value2"),
   };
 
-  uint8_t form_bytes[128];
-  IotaBuffer form_buf = iota_buffer(form_bytes, 0, sizeof(form_bytes));
+  TestBuffer form;
 
   ASSERT_TRUE(iota_http_form_encode(
-      values, iota_http_form_value_count(sizeof(values)), &form_buf));
+      values, iota_http_form_value_count(sizeof(values)), &form.buf()));
 
-  EXPECT_EQ(R"'(name1=value1&name2=value2)'", ToString(form_buf));
+  EXPECT_EQ(R"'(name1=value1&name2=value2)'", form.ToString());
+}
+
+TEST(HttpUtilTest, BuildShortUrlNoParams) {
+  const char* url_parts[] = {
+      "https://www.google.com", "foo",
+  };
+
+  TestBuffer url;
+
+  EXPECT_EQ(
+      kIotaStatusSuccess,
+      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
+                          NULL, 0, &url.buf()));
+
+  EXPECT_EQ("https://www.google.com/foo", url.ToString());
+}
+
+TEST(HttpUtilTest, BuildUrlNoParams) {
+  const char* url_parts[] = {
+      "https://www.google.com/foo", "bar", "baz",
+  };
+
+  TestBuffer url;
+
+  EXPECT_EQ(
+      kIotaStatusSuccess,
+      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
+                          NULL, 0, &url.buf()));
+
+  EXPECT_EQ("https://www.google.com/foo/bar/baz", url.ToString());
+}
+
+TEST(HttpUtilTest, BuildUrlWithParams) {
+  IotaHttpFormValue get_params[] = {
+      iota_http_form_value("q", "hithere"),
+  };
+
+  const char* url_parts[] = {
+      "https://www.google.com/foo",
+  };
+
+  TestBuffer url;
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_http_build_url(
+                url_parts, sizeof(url_parts) / sizeof(url_parts[0]), get_params,
+                iota_http_form_value_count(sizeof(get_params)), &url.buf()));
+
+  EXPECT_EQ("https://www.google.com/foo?q=hithere", url.ToString());
 }
