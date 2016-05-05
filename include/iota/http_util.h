@@ -13,6 +13,7 @@ extern "C" {
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "iota/provider/time.h"
 
 typedef struct {
   const char* name;
@@ -63,6 +64,33 @@ IotaStatus iota_http_build_url(const char** url_parts,
                                IotaHttpFormValue* url_params,
                                size_t url_param_count,
                                IotaBuffer* url_buf);
+
+/**
+ * State tracking for retrying operations against a service entry point.
+ */
+typedef struct {
+  int failure_count;
+  time_t next_retry_ticks;
+} IotaHttpBackoffState;
+
+/**
+ * Records a success and resets the retry state.
+ */
+void iota_http_backoff_state_set_success(IotaHttpBackoffState* state);
+
+/**
+ * Records a failure and sets the next_retry_ticks value.
+ */
+void iota_http_backoff_state_add_failure(IotaHttpBackoffState* state,
+                                         IotaTimeProvider* time_provider);
+
+/**
+ * Returns the next retry time, or zero, if no delay is needed.
+ */
+static inline time_t iota_http_backoff_state_next_retry(
+    IotaHttpBackoffState* state) {
+  return state->next_retry_ticks;
+}
 
 #ifdef __cplusplus
 }

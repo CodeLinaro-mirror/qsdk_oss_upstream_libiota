@@ -68,3 +68,22 @@ IotaStatus iota_http_build_url(const char** url_parts,
   }
   return kIotaStatusSuccess;
 }
+
+void iota_http_backoff_state_set_success(IotaHttpBackoffState* state) {
+  *state = (IotaHttpBackoffState){};
+}
+
+void iota_http_backoff_state_add_failure(IotaHttpBackoffState* state,
+                                         IotaTimeProvider* time_provider) {
+  uint32_t exponent = ++state->failure_count - 1;
+
+  // Max of 32 seconds.
+  if (exponent > 5) {
+    exponent = 5;
+  }
+
+  // TODO(jmccullough): Randomization.
+  uint32_t delta = 1 << exponent;
+
+  state->next_retry_ticks = time_provider->get_ticks(time_provider) + delta;
+}

@@ -23,6 +23,7 @@ using ::iota::testing::TestHttpcAuthFailureResponse;
 using ::iota::testing::TestHttpcJsonResponse;
 using ::iota::testing::TestHttpcRequest;
 using ::iota::testing::TestHttpcStreamingTextHtmlResponse;
+using ::iota::testing::TestHttpcTransportErrorResponse;
 using ::testing::InSequence;
 using ::testing::Return;
 using ::testing::StartsWith;
@@ -822,4 +823,155 @@ TEST(WeaveTest, StateUpdateTest) {
   daemon.RunUntilInactive();
 
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+}
+
+TEST(WeaveTest, BackoffOAuth) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() - 1000);
+
+  // Verify calls happen in specified order.
+  InSequence seq;
+
+  // Fail the OAuth refresh attempt
+  TestHttpcTransportErrorResponse transport_error;
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&transport_error))
+      .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+  // Verify backoff because there should be no new queries until time advances.
+  daemon.RunUntilInactive();
+
+  // Success response for OAuth.
+  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&token_response))
+      .RetiresOnSaturation();
+
+  // Initial state update.
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  // Initial command queue.
+  TestHttpcJsonResponse empty_command_queue("{}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  daemon.time().AdvanceTime(1);
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, BackoffStateUpdate) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 1000);
+
+  // Verify calls happen in specified order.
+  InSequence seq;
+
+  TestHttpcTransportErrorResponse transport_error;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&transport_error))
+      .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+  // Verify backoff because there should be no new queries until time advances.
+  daemon.RunUntilInactive();
+
+  // Initial state update.
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  // Empty command queue.
+  TestHttpcJsonResponse empty_command_queue("{}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue))
+      .RetiresOnSaturation();
+
+  daemon.time().AdvanceTime(1);
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, BackoffCommandQueue) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 1000);
+
+  // Verify calls happen in specified order.
+  InSequence seq;
+
+  // Initial state update.
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  // Fail the first command queue query.
+  TestHttpcTransportErrorResponse transport_error;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&transport_error))
+      .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+  // Verify backoff because there should be no new queries until time advances.
+  daemon.RunUntilInactive();
+
+  // Initial command queue.
+  TestHttpcJsonResponse empty_command_queue("{}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue))
+      .RetiresOnSaturation();
+
+  daemon.time().AdvanceTime(1);
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, BackoffCommandResults) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 999999);
+
+  // Verify calls happen in specified order.
+  InSequence seq;
+
+  // Initial state update.
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  // Initial command queue with command.
+  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  // Failure to update command state.
+  TestHttpcTransportErrorResponse transport_error;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+      .WillOnce(Return(&transport_error))
+      .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+  // Verify backoff because there should be no new queries until time advances.
+  daemon.RunUntilInactive();
+
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+      .WillOnce(Return(&patch_result));
+
+  daemon.time().AdvanceTime(1);
+  daemon.RunUntilInactive();
 }

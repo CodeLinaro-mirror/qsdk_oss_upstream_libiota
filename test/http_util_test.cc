@@ -7,8 +7,10 @@
 #include "gtest/gtest.h"
 #include "iota/http_util.h"
 #include "test/buffer_util.h"
+#include "test/test_time.h"
 
 using ::iota::testing::TestBuffer;
+using ::iota::testing::TestTimeProvider;
 
 TEST(HttpUtilTest, FormEncodingSingle) {
   IotaHttpFormValue values[] = {
@@ -84,4 +86,36 @@ TEST(HttpUtilTest, BuildUrlWithParams) {
                 iota_http_form_value_count(sizeof(get_params)), &url.buf()));
 
   EXPECT_EQ("https://www.google.com/foo?q=hithere", url.ToString());
+}
+
+TEST(HttpUtilTest, HttpBackoffState) {
+  TestTimeProvider time;
+  IotaHttpBackoffState backoff = {};
+
+  EXPECT_EQ(0, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 1, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 2, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 4, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 8, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 16, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 32, iota_http_backoff_state_next_retry(&backoff));
+
+  // Saturation.
+  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  EXPECT_EQ(time.ticks() + 32, iota_http_backoff_state_next_retry(&backoff));
+
+  iota_http_backoff_state_set_success(&backoff);
+  EXPECT_EQ(0, iota_http_backoff_state_next_retry(&backoff));
 }

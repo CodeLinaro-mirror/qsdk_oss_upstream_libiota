@@ -12,6 +12,7 @@ extern "C" {
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/device.h"
+#include "iota/http_util.h"
 #include "iota/settings.h"
 #include "iota/status.h"
 #include "iota/cloud/weave_command.h"
@@ -75,6 +76,9 @@ struct IotaWeaveCloud_ {
   IotaTimeProvider* time;
 
   IotaWeaveLocalCommandQueue* command_queue;
+
+  IotaHttpBackoffState oauth_backoff;
+  IotaHttpBackoffState weave_backoff;
 
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;

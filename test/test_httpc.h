@@ -168,6 +168,14 @@ class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
   }
 };
 
+/** Returns a fixed 500 error response. */
+class TestHttpcTransportErrorResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcTransportErrorResponse() : StaticTestHttpcResponse("text/html", "") {
+    status_ = 500;
+  }
+};
+
 /** A text/html content streaming response object. */
 class TestHttpcStreamingTextHtmlResponse : public StreamingTestHttpcResponse {
  public:
