@@ -80,7 +80,7 @@ class TestDaemon {
 
   IotaDaemon* daemon_ = nullptr;
 
-  TestHttpcProvider httpc_;
+  ::testing::NiceMock<TestHttpcProvider> httpc_;
   TestTimeProvider time_;
   TestStorageProvider storage_;
 };

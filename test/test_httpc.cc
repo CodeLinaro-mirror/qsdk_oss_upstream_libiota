@@ -10,16 +10,19 @@ struct IotaHttpClientRequest_ {
 };
 }
 
+using ::testing::AnyNumber;
+using ::testing::Invoke;
+using ::testing::_;
+
 namespace iota {
 namespace testing {
 
-static IotaHttpClientRequest* create_request_(
-    const IotaHttpClientProvider* provider,
-    IotaHttpMethod method,
-    const char* url,
-    const char* data) {
-  const TestHttpcProvider::ProviderHeader* header =
-      reinterpret_cast<const TestHttpcProvider::ProviderHeader*>(provider);
+static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
+                                              IotaHttpMethod method,
+                                              const char* url,
+                                              const char* data) {
+  TestHttpcProvider::ProviderHeader* header =
+      reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
   return header->self->CreateRequest(method, url, data == nullptr ? "" : data);
 }
 
@@ -27,8 +30,7 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
                                       IotaHttpClientRequest* request,
                                       const char* name,
                                       const char* value) {
-  request->self->AddHeader(name, value);
-  return kIotaStatusSuccess;
+  return request->self->AddHeader(name, value);
 }
 
 static IotaStatus set_stream_response_callback_(
@@ -47,6 +49,11 @@ static void send_request_(IotaHttpClientProvider* provider,
       reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
   header->self->SendRequest(std::unique_ptr<TestHttpcRequest>(request->self),
                             response_callback, user_data);
+}
+
+static void release_request_(IotaHttpClientProvider* provider,
+                             IotaHttpClientRequest* request) {
+  delete request->self;
 }
 
 static void destroy_(const IotaHttpClientProvider* provider) {
@@ -89,15 +96,36 @@ TestHttpcProvider::TestHttpcProvider() {
   provider_.httpc.add_request_header = &add_request_header_;
   provider_.httpc.set_stream_response_callback = &set_stream_response_callback_,
   provider_.httpc.send_request = &send_request_;
+  provider_.httpc.release_request = &release_request_;
   provider_.httpc.destroy = &destroy_;
+
+  // We use EXPECT_CALL for the default behavior because it the C-trampoline
+  // won't know it is a nice mock.
+  ON_CALL(*this, CreateHttpcRequest(_, _, _))
+      .WillByDefault(
+          Invoke(this, &TestHttpcProvider::CreateDefaultHttpcRequest));
 }
 
 IotaHttpClientRequest* TestHttpcProvider::CreateRequest(
     IotaHttpMethod method,
     const std::string& url,
-    const std::string& data) const {
-  TestHttpcRequest* req = new TestHttpcRequest(method, url, data);
+    const std::string& data) {
+  TestHttpcRequest* req = CreateHttpcRequest(method, url, data);
+  if (req == nullptr) {
+    return nullptr;
+  }
   return req->request();
+}
+
+TestHttpcRequest* TestHttpcProvider::CreateDefaultHttpcRequest(
+    IotaHttpMethod method,
+    const std::string& url,
+    const std::string& data) {
+  TestHttpcRequest* request =
+      new ::testing::NiceMock<TestHttpcRequest>(method, url, data);
+  // Set the outer_self to capture the NiceMock for deletion.
+  request->request()->self = request;
+  return request;
 }
 
 void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
@@ -147,6 +175,8 @@ TestHttpcRequest::TestHttpcRequest(IotaHttpMethod method,
       data_(std::move(data)),
       stream_callback_(nullptr) {
   req_->self = this;
+  ON_CALL(*this, AddHeader(_, _))
+      .WillByDefault(Invoke(this, &TestHttpcRequest::AddHeaderInternal));
 }
 
 TestHttpcRequest::~TestHttpcRequest() {

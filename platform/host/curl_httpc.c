@@ -80,11 +80,10 @@ static size_t write_response_data_(void* contents,
   return realsize;
 }
 
-static IotaHttpClientRequest* create_request_(
-    const IotaHttpClientProvider* provider,
-    IotaHttpMethod method,
-    const char* url,
-    const char* data) {
+static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
+                                              IotaHttpMethod method,
+                                              const char* url,
+                                              const char* data) {
   IotaHttpClientRequest* request =
       (IotaHttpClientRequest*)malloc(sizeof(IotaHttpClientRequest));
   IotaHttpClientResponse* response =
@@ -168,6 +167,15 @@ static IotaStatus set_stream_response_callback_(
   return kIotaStatusSuccess;
 }
 
+static void release_request_(IotaHttpClientProvider* provider,
+                             IotaHttpClientRequest* request) {
+  curl_easy_cleanup(request->curl);
+  if (request->slist) {
+    curl_slist_free_all(request->slist);
+  }
+  free(request);
+}
+
 static void send_request_(IotaHttpClientProvider* provider,
                           IotaHttpClientRequest* request,
                           IotaHttpClientResponseCallback response_callback,
@@ -186,11 +194,7 @@ static void send_request_(IotaHttpClientProvider* provider,
   if (response_callback != NULL) {
     response_callback(request->response, request->error, request->user_data);
   }
-  curl_easy_cleanup(request->curl);
-  if (request->slist) {
-    curl_slist_free_all(request->slist);
-  }
-  free(request);
+  release_request_(provider, request);
 }
 
 static void destroy_(const IotaHttpClientProvider* iota_provider) {
@@ -209,6 +213,7 @@ IotaHttpClientProvider* curl_iota_httpc_create() {
               .add_request_header = &add_request_header_,
               .set_stream_response_callback = &set_stream_response_callback_,
               .send_request = &send_request_,
+              .release_request = &release_request_,
               .destroy = &destroy_,
           },
   };

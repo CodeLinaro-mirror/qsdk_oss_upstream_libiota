@@ -25,14 +25,8 @@ IotaStatus add_bearer_token_(IotaWeaveCloud* cloud,
     return kIotaStatusOAuthInsufficientSpace;
   }
 
-  IotaStatus auth_header_status = cloud->httpc->add_request_header(
+  return cloud->httpc->add_request_header(
       cloud->httpc, request, kAuthorizationHeader, (const char*)auth_bytes);
-
-  if (!iota_status_is_success(auth_header_status)) {
-    return auth_header_status;
-  }
-
-  return kIotaStatusSuccess;
 }
 
 IotaStatus iota_weave_cloud_send_get_with_oauth_(
@@ -54,10 +48,13 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
 
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, kIotaHttpMethodGet, url_bytes, NULL);
+  if (request == NULL) {
+    return kIotaStatusHttpRequestFailure;
+  }
 
   IotaStatus bearer_status = add_bearer_token_(cloud, request);
   if (!iota_status_is_success(bearer_status)) {
-    // TODO(jmccullough): destroy request on pre-send failure.
+    cloud->httpc->release_request(cloud->httpc, request);
     return bearer_status;
   }
 
@@ -90,14 +87,19 @@ IotaStatus iota_weave_cloud_send_patch_with_oauth_(
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, kIotaHttpMethodPatch, url_bytes, (const char*)bytes);
 
+  if (request == NULL) {
+    return kIotaStatusHttpRequestFailure;
+  }
+
   IotaStatus bearer_status = add_bearer_token_(cloud, request);
   if (!iota_status_is_success(bearer_status)) {
-    // TODO(jmccullough): destroy request on pre-send failure.
+    cloud->httpc->release_request(cloud->httpc, request);
     return bearer_status;
   }
   IotaStatus type_status = cloud->httpc->add_request_header(
       cloud->httpc, request, kContentTypeHeader, kJsonContentType);
   if (!iota_status_is_success(type_status)) {
+    cloud->httpc->release_request(cloud->httpc, request);
     return type_status;
   }
 

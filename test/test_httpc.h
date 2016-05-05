@@ -26,10 +26,10 @@ class TestHttpcRequest {
  public:
   TestHttpcRequest(IotaHttpMethod method, std::string url, std::string data);
 
-  ~TestHttpcRequest();
+  virtual ~TestHttpcRequest();
 
   // TODO(jmccullough): Fix.
-  void AddHeader(std::string name, std::string value) {}
+  MOCK_METHOD2(AddHeader, IotaStatus(std::string name, std::string value));
 
   IotaStatus SetStreamCallback(IotaHttpClientResponseCallback c);
 
@@ -44,6 +44,10 @@ class TestHttpcRequest {
   IotaHttpClientResponseCallback stream_callback() { return stream_callback_; }
 
  private:
+  IotaStatus AddHeaderInternal(std::string name, std::string value) {
+    return kIotaStatusSuccess;
+  }
+
   std::unique_ptr<IotaHttpClientRequest> req_;
 
   IotaHttpMethod method_;
@@ -220,7 +224,16 @@ class TestHttpcProvider {
    */
   IotaHttpClientRequest* CreateRequest(IotaHttpMethod method,
                                        const std::string& url,
-                                       const std::string& data) const;
+                                       const std::string& data);
+
+  TestHttpcRequest* CreateDefaultHttpcRequest(IotaHttpMethod method,
+                                              const std::string& url,
+                                              const std::string& data);
+
+  MOCK_METHOD3(CreateHttpcRequest,
+               TestHttpcRequest*(IotaHttpMethod method,
+                                 const std::string& url,
+                                 const std::string& data));
 
   /**
    * Invoked indirectly by send_request.

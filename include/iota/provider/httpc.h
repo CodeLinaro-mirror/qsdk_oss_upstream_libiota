@@ -40,10 +40,18 @@ typedef enum {
  * IotaHttpClientRequest.
  */
 typedef IotaHttpClientRequest* (*IotaHttpClientCreateRequest)(
-    const IotaHttpClientProvider* provider,
+    IotaHttpClientProvider* provider,
     IotaHttpMethod method,
     const char* url,
     const char* data);
+
+/**
+ * Returns ownership of an IotaHttpClientRequest to the provider in the event
+ * that send_request is not invoked.  send_request transfers pointer ownership
+ * to the provider.
+ */
+typedef void (*IotaHttpClientReleaseRequest)(IotaHttpClientProvider* provider,
+                                             IotaHttpClientRequest* request);
 
 /**
  * A struct for provider implemenations to populate and return in the response
@@ -155,6 +163,7 @@ struct IotaHttpClientProvider_ {
   IotaHttpClientAddRequestHeader add_request_header;
   IotaHttpClientSetStreamResponseCallback set_stream_response_callback;
   IotaHttpClientSendRequest send_request;
+  IotaHttpClientReleaseRequest release_request;
   IotaHttpClientDestroy destroy;
 };
 

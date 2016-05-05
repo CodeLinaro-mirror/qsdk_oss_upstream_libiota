@@ -21,17 +21,18 @@ typedef enum {
   kIotaStatusCommandComponentNotFound = 101,
   kIotaStatusCommandIdTooLong = 102,
 
-  // HTTP Client Status Codes.
-  kIotaStatusHttpClientHeaderTooLong = 200,
-  kIotaStatusHttpClientHeaderListAppendFailed = 201,
-  kIotaStatusHttpClientAddHeaderSetFailed = 202,
-  kIotaStatusHttpUrlTooLong = 203,
-
   // Storage Provider Status Codes.
   kIotaStatusStorageError = 110,
   kIotaStatusStorageBufferTooSmall = 111,
   kIotaStatusStorageUnsupportedType = 112,
   kIotaStatusStorageNotFound = 113,
+
+  // HTTP Client Status Codes.
+  kIotaStatusHttpClientHeaderTooLong = 300,
+  kIotaStatusHttpClientHeaderListAppendFailed = 301,
+  kIotaStatusHttpClientAddHeaderSetFailed = 302,
+  kIotaStatusHttpUrlTooLong = 303,
+  kIotaStatusHttpRequestFailure = 304,
 
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
