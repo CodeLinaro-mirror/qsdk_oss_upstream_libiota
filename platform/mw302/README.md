@@ -59,18 +59,18 @@ the Makefile should show as follows:
 
 ## Compilation
 
-### Compile the SDK and all the samples
+### Compile the SDK
 
 ```
   cd "$MARVELL_SDK_ROOT"
   make
 ```
 
-### Compile one example
+### Compile iota samples
 
 ```
   cd "$MARVELL_SDK_ROOT"
-  make APP=sdk/libiota/platform/mw302/examples/light
+  make APP=sdk/libiota/examples/mw302/iota_samples.mk
 ```
 
 **Note** that the binaries are created in `bin/mw300_defconfig/mw300_rd/`

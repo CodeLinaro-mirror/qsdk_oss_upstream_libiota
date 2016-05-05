@@ -2,4 +2,6 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-subdir-y += light
+exec-y += iota_sanity
+iota_sanity-cflags-y := -I$(d)/. --specs=nosys.specs
+iota_sanity-objs-y := main.c time_test.c

@@ -4,4 +4,4 @@
 
 exec-y += iota_light
 iota_light-cflags-y := -I$(d)/. --specs=nosys.specs
-iota_light-objs-y := src/main.c
+iota_light-objs-y := main.c
