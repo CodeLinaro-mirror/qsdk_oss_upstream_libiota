@@ -79,8 +79,7 @@ bool iota_weave_build_finalize_registration(
     const IotaSettings* settings,
     const IotaDevice* device,
     const IotaConstBuffer* registration_ticket,
-    IotaBuffer* url_buffer,
-    IotaBuffer* payload_buffer) {
+    IotaBuffer* url_buffer) {
   if (url_buffer == NULL || iota_buffer_is_null(url_buffer)) {
     return false;
   }
@@ -173,8 +172,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       }
 
       if (!iota_weave_build_finalize_registration(
-              cloud->settings, cloud->device, &registration_ticket, &url_buf,
-              &payload_buf)) {
+              cloud->settings, cloud->device, &registration_ticket, &url_buf)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         return response->data_size;
       }

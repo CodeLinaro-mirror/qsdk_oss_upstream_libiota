@@ -37,14 +37,11 @@ bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
  *
  * Requires the oauth2 parameters to be populated in settings.
  */
-// TODO(jmccullough): Remove payload_buffer if standardizing the signature
-// doesn't help.
 bool iota_weave_build_finalize_registration(
     const IotaSettings* settings,
     const IotaDevice* device,
     const IotaConstBuffer* registration_ticket,
-    IotaBuffer* url_buffer,
-    IotaBuffer* payload_buffer);
+    IotaBuffer* url_buffer);
 
 /**
  * Extracts the authorization code from the result_json string.

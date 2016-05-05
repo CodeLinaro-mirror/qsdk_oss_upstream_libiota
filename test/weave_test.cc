@@ -108,7 +108,7 @@ TEST(WeaveTest, FinalizeRegistrationURL) {
 
   ASSERT_TRUE(iota_weave_build_finalize_registration(
       daemon.settings(), daemon.device(), &registration_ticket.const_buf(),
-      &finalize_url.buf(), NULL));
+      &finalize_url.buf()));
 
   EXPECT_EQ(
       std::string("https://www.googleapis.com/weave/v1/registrationTickets/") +
