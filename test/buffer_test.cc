@@ -79,7 +79,7 @@ TEST(BufferTest, SetLength) {
   iota_buffer_init(&buffer, underlying_buf, 0, sizeof(underlying_buf));
 
   iota_buffer_set_length(&buffer, 0);
-  EXPECT_EQ(0, iota_buffer_get_length(&buffer));
+  EXPECT_EQ(0u, iota_buffer_get_length(&buffer));
 
   iota_buffer_set_length(&buffer, sizeof(underlying_buf) / 2);
   EXPECT_EQ(sizeof(underlying_buf) / 2, iota_buffer_get_length(&buffer));

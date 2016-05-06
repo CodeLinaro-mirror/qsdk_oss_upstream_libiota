@@ -707,7 +707,7 @@ TEST(WeaveTest, StreamingResponse) {
   streaming_response.AddChunk(chunk4);
   daemon.RunUntilInactive();
 
-  EXPECT_EQ(4, response_info.callback_count);
+  EXPECT_EQ(4u, response_info.callback_count);
   EXPECT_EQ(chunk1 + chunk2 + chunk3 + chunk4, response_info.full_request_data);
 }
 
