@@ -22,6 +22,8 @@ struct IotaHttpClientRequest_ {
   struct curl_slist* slist;
   IotaHttpClientResponse* response;
   IotaHttpClientError* error;
+  // A copy of the post-data.
+  char* post_data;
   void* user_data;
   IotaHttpClientResponseCallback response_callback;
   IotaHttpClientResponseCallback stream_response_callback;
@@ -102,6 +104,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
       .slist = NULL,
       .response = response,
       .error = error,
+      .post_data = (data != NULL ? strdup(data) : NULL),
       .user_data = NULL,
       .stream_response_callback = NULL,
   };
@@ -124,7 +127,8 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   curl_easy_setopt(request->curl_handle, CURLOPT_URL, url);
 
   if ((data && strlen(data)) || method == kIotaHttpMethodPost) {
-    curl_easy_setopt(request->curl_handle, CURLOPT_POSTFIELDS, data);
+    curl_easy_setopt(request->curl_handle, CURLOPT_POSTFIELDS,
+                     request->post_data);
   }
 
   curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
@@ -179,8 +183,11 @@ static IotaStatus set_stream_response_callback_(
 static void release_request_(IotaHttpClientProvider* provider,
                              IotaHttpClientRequest* request) {
   curl_easy_cleanup(request->curl_handle);
-  if (request->slist) {
+  if (request->slist != NULL) {
     curl_slist_free_all(request->slist);
+  }
+  if (request->post_data != NULL) {
+    free(request->post_data);
   }
   free(request);
 }
