@@ -18,7 +18,7 @@ def get_schema_root():
     return path
 
   for candidate in SCHEMA_ROOT_SEARCH:
-    path = os.path.join(IOTA_ROOT, candidate, 'bin/compile_schema.sh')
+    path = os.path.join(IOTA_ROOT, candidate, 'tools/gwvc')
     if os.path.isfile(path) and os.access(path, os.X_OK):
       return os.path.realpath(os.path.join(IOTA_ROOT, candidate))
 
@@ -42,20 +42,23 @@ def disable_writes(filenames):
   return subprocess.call(
       ['chmod', '-w'] + filenames)
 
-def compile_schema(schema_root):
+def update_schema(schema_root):
   return subprocess.call(
-      os.path.join(schema_root, 'bin/compile_schema.sh')) == 0
+      [os.path.join(schema_root, 'tools/gwvc'), 'update']) == 0
 
 def clang_format(files):
   return subprocess.call(['clang-format', '--style=file', '-i', '--'] +
                          files) == 0
 
 def generate_code(schema_root):
-  import google_weave.schema as weave_schema
+  import gwv.compiler as compiler
+  import gwv.schema as schema
   from iota_generator import IotaGenerator
 
-  traits = weave_schema.Traits()
-  traits.add_file(os.path.join(schema_root, 'out/pb/goog_traits.pb'))
+  traits = schema.Traits()
+  filenames = compiler.glob_r(os.path.join(schema_root, 'gen/pb/'), '*.pb')
+  for filename in filenames:
+    traits.add_file(filename)
 
   generated_files = []
 
@@ -67,7 +70,7 @@ def generate_code(schema_root):
         IOTA_ROOT, 'include/iota/trait/gen/', basename + '.h')
 
     generator = IotaGenerator(trait)
-    print 'INFO: Trait header: %s' % header_file
+    print 'INFO: Trait header: %s' % header_file[len(IOTA_ROOT) + 1:]
     generated_files.append(header_file)
     mkdir_p(os.path.dirname(header_file))
     enable_write(header_file)
@@ -77,7 +80,7 @@ def generate_code(schema_root):
 
     source_file = os.path.join(
         IOTA_ROOT, 'src/trait/gen/', basename + '.c')
-    print 'INFO: Trait source: %s' % source_file
+    print 'INFO: Trait source: %s' % source_file[len(IOTA_ROOT) + 1:]
     generated_files.append(source_file)
     mkdir_p(os.path.dirname(source_file))
     enable_write(source_file)
@@ -91,13 +94,12 @@ def generate_code(schema_root):
 def main():
   schema_root = get_schema_root()
 
-  if not compile_schema(schema_root):
+  if not update_schema(schema_root):
     print "Error compiling schema."
     return
 
   sys.path.append(os.path.join(IOTA_ROOT, 'tools/lib'))
-  sys.path.append(os.path.join(schema_root, 'lib/python'))
-  sys.path.append(os.path.join(schema_root, 'out/python'))
+  sys.path.append(os.path.join(schema_root, 'tools/lib'))
 
   files = generate_code(schema_root)
 

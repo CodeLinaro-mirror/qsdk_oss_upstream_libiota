@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/on_off.proto
+// SOURCE: gwv/traits/goog/on_off.proto
 
 #include "iota/trait/gen/goog_on_off.h"
 

@@ -4,7 +4,7 @@
 # found in the LICENSE file.
 
 import datetime
-import google_weave.name_utils as name_utils
+import gwv.name_utils as name_utils
 import json
 import os
 import re
@@ -95,7 +95,7 @@ class SchemaVisitor:
         'underscore_name': underscore_name,
         'macro_name': macro_name,
         'proto_filename': trait.file_desc.name,
-        'json_schema': json.dumps(trait.as_dict(compat=True))
+        'json_schema': json.dumps(trait.as_json_schema(compat=True))
     }
 
     rv.update(children)

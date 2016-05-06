@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/device.proto
+// SOURCE: gwv/traits/goog/device.proto
 
 #ifndef GOOG_DEVICE_H_
 #define GOOG_DEVICE_H_

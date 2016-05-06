@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/color_xy.proto
+// SOURCE: gwv/traits/goog/color_xy.proto
 
 #ifndef GOOG_COLOR_XY_H_
 #define GOOG_COLOR_XY_H_

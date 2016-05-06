@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/color_xy.proto
+// SOURCE: gwv/traits/goog/color_xy.proto
 
 #include "iota/trait/gen/goog_color_xy.h"
 
@@ -311,11 +311,11 @@ const char kGoogColorXY_JsonSchema[] =
     "true}}, \"isRequired\": true}, \"colorSetting\": {\"type\": \"object\", "
     "\"additionalProperties\": false, \"properties\": {\"colorY\": {\"type\": "
     "\"number\", \"isRequired\": true}, \"colorX\": {\"type\": \"number\", "
-    "\"isRequired\": true}}, \"isRequired\": true}, \"colorCapRed\": "
+    "\"isRequired\": true}}, \"isRequired\": true}, \"colorCapBlue\": "
     "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
     "{\"colorY\": {\"type\": \"number\", \"isRequired\": true}, \"colorX\": "
     "{\"type\": \"number\", \"isRequired\": true}}, \"isRequired\": true}, "
-    "\"colorCapBlue\": {\"type\": \"object\", \"additionalProperties\": false, "
+    "\"colorCapRed\": {\"type\": \"object\", \"additionalProperties\": false, "
     "\"properties\": {\"colorY\": {\"type\": \"number\", \"isRequired\": "
     "true}, \"colorX\": {\"type\": \"number\", \"isRequired\": true}}, "
     "\"isRequired\": true}}}";

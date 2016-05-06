@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/on_off.proto
+// SOURCE: gwv/traits/goog/on_off.proto
 
 #ifndef GOOG_ON_OFF_H_
 #define GOOG_ON_OFF_H_

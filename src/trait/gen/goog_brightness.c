@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/brightness.proto
+// SOURCE: gwv/traits/goog/brightness.proto
 
 #include "iota/trait/gen/goog_brightness.h"
 

@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/lock.proto
+// SOURCE: gwv/traits/goog/lock.proto
 
 #include "iota/trait/gen/goog_lock.h"
 

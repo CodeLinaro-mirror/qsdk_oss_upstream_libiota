@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/device.proto
+// SOURCE: gwv/traits/goog/device.proto
 
 #include "iota/trait/gen/goog_device.h"
 
@@ -276,11 +276,11 @@ IotaStatus GoogDevice_dispatch(GoogDevice* self,
 }
 
 const char kGoogDevice_JsonSchema[] =
-    "{\"commands\": {\"setConfig\": {\"parameters\": {\"description\": "
-    "{\"type\": \"string\"}, \"location\": {\"type\": \"string\"}, \"name\": "
-    "{\"type\": \"string\"}}}}, \"state\": {\"description\": {\"type\": "
-    "\"string\", \"isRequired\": true}, \"serialNumber\": {\"type\": "
-    "\"string\", \"isRequired\": true}, \"hardwareId\": {\"type\": \"string\", "
+    "{\"commands\": {\"setConfig\": {\"parameters\": {\"location\": {\"type\": "
+    "\"string\"}, \"name\": {\"type\": \"string\"}, \"description\": "
+    "{\"type\": \"string\"}}}}, \"state\": {\"name\": {\"type\": \"string\", "
+    "\"isRequired\": true}, \"serialNumber\": {\"type\": \"string\", "
+    "\"isRequired\": true}, \"hardwareId\": {\"type\": \"string\", "
     "\"isRequired\": true}, \"location\": {\"type\": \"string\"}, "
     "\"firmwareVersion\": {\"type\": \"string\", \"isRequired\": true}, "
-    "\"name\": {\"type\": \"string\", \"isRequired\": true}}}";
+    "\"description\": {\"type\": \"string\", \"isRequired\": true}}}";

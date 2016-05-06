@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/vendor/goog/traits/lock.proto
+// SOURCE: gwv/traits/goog/lock.proto
 
 #ifndef GOOG_LOCK_H_
 #define GOOG_LOCK_H_
