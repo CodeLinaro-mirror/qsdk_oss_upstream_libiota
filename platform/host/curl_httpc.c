@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include <curl/curl.h>
 
 #include "iota/status.h"
@@ -257,7 +258,11 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
   int numfds = 0;
 
   // TODO(jmccullough): What to do with wait failures?
-  curl_multi_wait(curl_provider->curl, NULL, 0, 1000, &numfds);
+  curl_multi_wait(curl_provider->curl, NULL, 0, timeout_ms, &numfds);
+
+  if (numfds == 0) {
+    usleep(timeout_ms * 1000);
+  }
 
   int running_handles = 0;
   curl_multi_perform(curl_provider->curl, &running_handles);
