@@ -85,7 +85,7 @@ typedef enum {
 {{ define_struct(trait_type(command, 'Results'), command.results) }}
 
 /** Callback for the {{ command.name }} command. */
-typedef IotaStatus (*{{ trait_type(command, 'Handler') }})(
+typedef IotaTraitCallbackStatus (*{{ trait_type(command, 'Handler') }})(
         {{ trait_type() }}* self,
         {{ trait_type(command, 'Params') }}* params,
         {{ trait_type(command, 'Results') }}* result,

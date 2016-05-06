@@ -54,7 +54,7 @@ typedef struct {
 } GoogColorXY_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef IotaStatus (*GoogColorXY_SetConfig_Handler)(
+typedef IotaTraitCallbackStatus (*GoogColorXY_SetConfig_Handler)(
     GoogColorXY* self,
     GoogColorXY_SetConfig_Params* params,
     GoogColorXY_SetConfig_Results* result,

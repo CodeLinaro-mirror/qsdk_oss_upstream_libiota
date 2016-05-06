@@ -278,16 +278,24 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   IotaBuffer data_buf =
       iota_buffer((uint8_t*)data_bytes, 0, sizeof(data_bytes) - 1);
 
-  // TODO(jmccullough): Real state.
-  IotaJsonObjectPair object_bits[] = {
-      iota_json_object_pair(
-          "id", iota_json_string_with_length(command->id_bytes,
-                                             command->id_buf.length)),
-      iota_json_object_pair("state", iota_json_string("done")),
-  };
+  IotaJsonObjectPair object_bits[3];
+  int pairs = 0;
+  object_bits[pairs++] = iota_json_object_pair(
+      "id",
+      iota_json_string_with_length(command->id_bytes, command->id_buf.length));
 
-  IotaJsonObject command_object = iota_json_object(
-      object_bits, iota_json_object_pair_count(sizeof(object_bits)));
+  object_bits[pairs++] = iota_json_object_pair(
+      "state", iota_json_string(
+                   iota_status_is_success(command->status) ? "done" : "error"));
+
+  if (command->result_buf.length > 0) {
+    object_bits[pairs++] = iota_json_object_pair(
+        iota_status_is_success(command->status) ? "results" : "error",
+        iota_json_raw_with_length(command->result_bytes,
+                                  command->result_buf.length));
+  }
+
+  IotaJsonObject command_object = iota_json_object(object_bits, pairs);
   if (!iota_json_encode_object(&command_object, &data_buf)) {
     // TODO(jmccullough): kick into error state.
     return kIotaStatusBufferTooSmall;

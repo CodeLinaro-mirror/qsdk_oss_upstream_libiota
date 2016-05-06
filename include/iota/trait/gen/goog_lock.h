@@ -52,7 +52,7 @@ typedef struct {
 } GoogLock_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef IotaStatus (*GoogLock_SetConfig_Handler)(
+typedef IotaTraitCallbackStatus (*GoogLock_SetConfig_Handler)(
     GoogLock* self,
     GoogLock_SetConfig_Params* params,
     GoogLock_SetConfig_Results* result,

@@ -40,7 +40,7 @@ typedef struct {
 } GoogBrightness_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef IotaStatus (*GoogBrightness_SetConfig_Handler)(
+typedef IotaTraitCallbackStatus (*GoogBrightness_SetConfig_Handler)(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
     GoogBrightness_SetConfig_Results* result,

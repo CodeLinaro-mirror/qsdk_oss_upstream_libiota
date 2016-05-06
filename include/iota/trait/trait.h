@@ -20,6 +20,15 @@ extern "C" {
 typedef struct IotaTrait_ IotaTrait;
 
 /**
+ * The possible return values for command callback.
+ */
+typedef enum {
+  kIotaTraitCallbackStatusUnknown = -1,
+  kIotaTraitCallbackStatusSuccess = 0,
+  kIotaTraitCallbackStatusFailure = 1,
+} IotaTraitCallbackStatus;
+
+/**
  * Returns the number of trait pointers in a traits array.
  *
  * IotaTrait* traits[] = {(IotaTrait*)foo, (IotaTrait*)bar};

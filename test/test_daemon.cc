@@ -8,18 +8,19 @@
 #include "test/json_util.h"
 #include "test/string_util.h"
 
-static IotaStatus on_off_set_config_handler(GoogOnOff* on_off_trait,
-                                            GoogOnOff_SetConfig_Params* params,
-                                            GoogOnOff_SetConfig_Results* result,
-                                            GoogOnOff_Errors* error,
-                                            void* user_data) {
+using ::testing::_;
+
+static IotaTraitCallbackStatus on_off_set_config_handler(
+    GoogOnOff* on_off_trait,
+    GoogOnOff_SetConfig_Params* params,
+    GoogOnOff_SetConfig_Results* result,
+    GoogOnOff_Errors* error,
+    void* user_data) {
   iota::testing::TestDaemon* daemon =
       static_cast<iota::testing::TestDaemon*>(user_data);
-  if (daemon == nullptr || daemon->on_off_handler() == nullptr) {
-    return kIotaStatusTraitNoHandlerForCommand;
-  }
-  return daemon->on_off_handler()->SetConfig(on_off_trait, params, result,
-                                             error);
+
+  return daemon->on_off_handler().SetConfig(on_off_trait, params, result,
+                                            error);
 }
 
 namespace iota {
@@ -61,9 +62,10 @@ std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
                    (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
 }
 
-TestDaemon::TestDaemon()
-    : onoff_handler_(new ::testing::NiceMock<OnOffHandler>) {
+TestDaemon::TestDaemon() {
   Reset();
+  ON_CALL(on_off_handler(), SetConfig(_, _, _, _))
+      .WillByDefault(::testing::Return(kIotaTraitCallbackStatusSuccess));
 }
 
 TestDaemon::~TestDaemon() {

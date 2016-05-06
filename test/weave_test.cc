@@ -348,7 +348,8 @@ TEST(WeaveTest, RegistrationFlow) {
       daemon.httpc(),
       GetResponse(kIotaHttpMethodPost,
                   "https://fcm.googleapis.com/staging/fcm/connect/subscribe",
-                  _)).WillOnce(Return(&gcm_registration_id_response));
+                  _))
+      .WillOnce(Return(&gcm_registration_id_response));
 
   // Once the device is GCM registered, it will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -649,13 +650,56 @@ TEST(WeaveTest, CommandQueueDispatch) {
       .WillOnce(Return(&server_state));
 
   TestHttpcJsonResponse patch_result("");
+
+  std::string expected = CompactJson(R"'({
+      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "state" : "done"
+    })'");
+
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
+}
 
-  // TODO(jmccullough): Get result somehow once rest of dispatch in place.
+TEST(WeaveTest, CommandQueueDispatchFail) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestHttpcJsonResponse patch_result("");
+
+  std::string expected = CompactJson(R"'({
+      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "state" : "error",
+      "error" : {
+        "code" : "unknown"
+      }
+    })'");
+
+  // Mock a callback failure
+  EXPECT_CALL(daemon.on_off_handler(), SetConfig(_, _, _, _))
+      .WillOnce(Return(kIotaTraitCallbackStatusFailure));
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
+      .WillOnce(Return(&patch_result));
+
+  daemon.RunUntilInactive();
 }
 
 typedef struct {

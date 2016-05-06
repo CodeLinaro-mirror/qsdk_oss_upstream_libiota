@@ -57,6 +57,8 @@ typedef enum {
   // Trait Interaction Codes.
   kIotaStatusTraitCommandNotFound = 1300,
   kIotaStatusTraitNoHandlerForCommand = 1301,
+  kIotaStatusTraitCallbackFailure = 1302,
+  kIotaStatusTraitErrorEncodingFailure = 1303,
 
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,

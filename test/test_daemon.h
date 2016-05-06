@@ -21,12 +21,13 @@ namespace testing {
 
 class OnOffHandler {
  public:
-  virtual IotaStatus SetConfig(GoogOnOff* on_off_trait,
-                               GoogOnOff_SetConfig_Params* params,
-                               GoogOnOff_SetConfig_Results* result,
-                               GoogOnOff_Errors* error) {
-    return kIotaStatusSuccess;
-  }
+  virtual ~OnOffHandler() {}
+
+  MOCK_METHOD4(SetConfig,
+               IotaTraitCallbackStatus(GoogOnOff* on_off_trait,
+                                       GoogOnOff_SetConfig_Params* params,
+                                       GoogOnOff_SetConfig_Results* result,
+                                       GoogOnOff_Errors* error));
 };
 
 class TestDaemon {
@@ -73,9 +74,7 @@ class TestDaemon {
   GoogBrightness* brightness() { return brightness_; }
 
   // A mockable callback handler for the onoff trait.
-  ::testing::NiceMock<OnOffHandler>* on_off_handler() {
-    return onoff_handler_.get();
-  }
+  OnOffHandler& on_off_handler() { return onoff_handler_; }
 
   // Removes the callbacks from the onoff trait.
   void ClearOnOffCallbacks();
@@ -103,7 +102,7 @@ class TestDaemon {
 
   IotaDaemon* daemon_ = nullptr;
 
-  std::unique_ptr<::testing::NiceMock<OnOffHandler>> onoff_handler_;
+  ::testing::NiceMock<OnOffHandler> onoff_handler_;
 
   ::testing::NiceMock<TestHttpcProvider> httpc_;
   TestTimeProvider time_;

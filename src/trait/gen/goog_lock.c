@@ -143,7 +143,7 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
                                         IotaBuffer* result_buffer) {
   GoogLock_SetConfig_Params params = {};
   GoogLock_SetConfig_Results results = {};
-  GoogLock_Errors errors;
+  GoogLock_Errors error;
   if (self->handlers.set_config) {
     IotaStatus status = GoogLock_SetConfig_Params_jsmn_decode_(
         (const IotaJsonContext*)command, command->parameter_index, &params);
@@ -152,10 +152,22 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
     }
 
     status =
-        self->handlers.set_config(self, &params, &results, &errors,
+        self->handlers.set_config(self, &params, &results, &error,
                                   iota_trait_get_user_data((IotaTrait*)self));
+
     if (!iota_status_is_success(status)) {
-      return status;
+      IotaJsonObjectPair values[] = {
+          iota_json_object_pair(
+              "code", iota_json_string(GoogLock_Errors_value_to_str(error))),
+      };
+
+      IotaJsonObject object =
+          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
+
+      if (!iota_json_encode_object(&object, result_buffer)) {
+        return kIotaStatusTraitErrorEncodingFailure;
+      }
+      return kIotaStatusTraitCallbackFailure;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");

@@ -46,7 +46,7 @@ typedef struct {
 } GoogOnOff_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef IotaStatus (*GoogOnOff_SetConfig_Handler)(
+typedef IotaTraitCallbackStatus (*GoogOnOff_SetConfig_Handler)(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
     GoogOnOff_SetConfig_Results* result,

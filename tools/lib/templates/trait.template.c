@@ -211,7 +211,7 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
     IotaBuffer* result_buffer) {
   {{ trait_type(command, 'Params') }} params = {};
   {{ trait_type(command, 'Results') }} results = {};
-  {{ trait_type('Errors') }} errors;
+  {{ trait_type('Errors') }} error;
   if (self->handlers.{{ command.underscore_name }}) {
     IotaStatus status = {{trait_type(command, 'Params', 'jsmn', 'decode_')}}(
         (const IotaJsonContext*)command, command->parameter_index, &params);
@@ -223,10 +223,22 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
         self,
         &params,
         &results,
-        &errors,
+        &error,
         iota_trait_get_user_data((IotaTrait*)self));
+
     if (!iota_status_is_success(status)) {
-      return status;
+      IotaJsonObjectPair values[] = {
+        iota_json_object_pair(
+            "code", iota_json_string({{ trait_type('Errors', 'value_to_str') }}(error))),
+      };
+
+      IotaJsonObject object =
+          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
+
+      if (!iota_json_encode_object(&object, result_buffer)) {
+        return kIotaStatusTraitErrorEncodingFailure;
+      }
+      return kIotaStatusTraitCallbackFailure;
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n",
