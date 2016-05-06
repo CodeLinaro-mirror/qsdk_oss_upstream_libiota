@@ -105,7 +105,7 @@ IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon) {
 void iota_daemon_run(IotaDaemon* daemon) {
   while (true) {
     if (!iota_daemon_run_once(daemon)) {
-      sleep(1);
+      curl_iota_httpc_execute(daemon->providers.httpc, 1000 /* ms */);
     }
   }
 }

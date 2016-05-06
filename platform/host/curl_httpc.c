@@ -4,6 +4,7 @@
 
 #include "platform/host/curl_httpc.h"
 
+#include <assert.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,14 +12,18 @@
 
 #include "iota/status.h"
 
-typedef struct { IotaHttpClientProvider iota_provider; } CurlHttpClientProvider;
+typedef struct {
+  IotaHttpClientProvider iota_provider;
+  CURLM* curl;
+} CurlHttpClientProvider;
 
 struct IotaHttpClientRequest_ {
-  CURL* curl;
+  CURL* curl_handle;
   struct curl_slist* slist;
   IotaHttpClientResponse* response;
   IotaHttpClientError* error;
   void* user_data;
+  IotaHttpClientResponseCallback response_callback;
   IotaHttpClientResponseCallback stream_response_callback;
 };
 
@@ -93,7 +98,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
       (IotaHttpClientError*)malloc(sizeof(IotaHttpClientError));
   *error = (IotaHttpClientError){};
   *request = (IotaHttpClientRequest){
-      .curl = curl_easy_init(),
+      .curl_handle = curl_easy_init(),
       .slist = NULL,
       .response = response,
       .error = error,
@@ -103,30 +108,34 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
 
   switch (method) {
     case kIotaHttpMethodGet:
-      curl_easy_setopt(request->curl, CURLOPT_HTTPGET, 1L);
+      curl_easy_setopt(request->curl_handle, CURLOPT_HTTPGET, 1L);
       break;
     case kIotaHttpMethodPost:
-      curl_easy_setopt(request->curl, CURLOPT_HTTPPOST, 1L);
+      curl_easy_setopt(request->curl_handle, CURLOPT_HTTPPOST, 1L);
       break;
     case kIotaHttpMethodPut:
-      curl_easy_setopt(request->curl, CURLOPT_CUSTOMREQUEST, "PUT");
+      curl_easy_setopt(request->curl_handle, CURLOPT_CUSTOMREQUEST, "PUT");
       break;
     case kIotaHttpMethodPatch:
-      curl_easy_setopt(request->curl, CURLOPT_CUSTOMREQUEST, "PATCH");
+      curl_easy_setopt(request->curl_handle, CURLOPT_CUSTOMREQUEST, "PATCH");
       break;
   }
 
-  curl_easy_setopt(request->curl, CURLOPT_URL, url);
+  curl_easy_setopt(request->curl_handle, CURLOPT_URL, url);
 
   if ((data && strlen(data)) || method == kIotaHttpMethodPost) {
-    curl_easy_setopt(request->curl, CURLOPT_POSTFIELDS, data);
+    curl_easy_setopt(request->curl_handle, CURLOPT_POSTFIELDS, data);
   }
 
-  curl_easy_setopt(request->curl, CURLOPT_WRITEFUNCTION, &write_response_data_);
-  curl_easy_setopt(request->curl, CURLOPT_WRITEDATA, request);
+  curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
+                   &write_response_data_);
+  curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
 
-  curl_easy_setopt(request->curl, CURLOPT_HEADERFUNCTION, &write_header_data_);
-  curl_easy_setopt(request->curl, CURLOPT_HEADERDATA, request->response);
+  curl_easy_setopt(request->curl_handle, CURLOPT_HEADERFUNCTION,
+                   &write_header_data_);
+  curl_easy_setopt(request->curl_handle, CURLOPT_HEADERDATA, request->response);
+
+  curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
 
   return request;
 }
@@ -150,8 +159,8 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
     return kIotaStatusHttpClientHeaderListAppendFailed;
   }
 
-  CURLcode res =
-      curl_easy_setopt(request->curl, CURLOPT_HTTPHEADER, request->slist);
+  CURLcode res = curl_easy_setopt(request->curl_handle, CURLOPT_HTTPHEADER,
+                                  request->slist);
   if (res != CURLE_OK) {
     return kIotaStatusHttpClientAddHeaderSetFailed;
   }
@@ -169,44 +178,56 @@ static IotaStatus set_stream_response_callback_(
 
 static void release_request_(IotaHttpClientProvider* provider,
                              IotaHttpClientRequest* request) {
-  curl_easy_cleanup(request->curl);
+  curl_easy_cleanup(request->curl_handle);
   if (request->slist) {
     curl_slist_free_all(request->slist);
   }
   free(request);
 }
 
-static void send_request_(IotaHttpClientProvider* provider,
-                          IotaHttpClientRequest* request,
-                          IotaHttpClientResponseCallback response_callback,
-                          void* user_data) {
-  request->user_data = user_data;
-
-  CURLcode res = curl_easy_perform(request->curl);
-
-  if (res != CURLE_OK) {
-    // TODO(mcolagrosso): Handle errors and populate error struct.
-    fprintf(stderr, "curl error: %s", curl_easy_strerror(res));
-  }
-
-  curl_easy_getinfo(request->curl, CURLINFO_RESPONSE_CODE,
+static void complete_request_(IotaHttpClientProvider* provider,
+                              IotaHttpClientRequest* request) {
+  curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
                     &request->response->status_code);
-  if (response_callback != NULL) {
-    response_callback(request->response, request->error, request->user_data);
+  if (request->response_callback != NULL) {
+    request->response_callback(request->response, request->error,
+                               request->user_data);
   }
   release_request_(provider, request);
 }
 
+static void send_request_(IotaHttpClientProvider* provider,
+                          IotaHttpClientRequest* request,
+                          IotaHttpClientResponseCallback response_callback,
+                          void* user_data) {
+  CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
+
+  request->user_data = user_data;
+  request->response_callback = response_callback;
+
+  CURLMcode res =
+      curl_multi_add_handle(curl_provider->curl, request->curl_handle);
+  if (res != CURLM_OK) {
+    // TODO(mcolagrosso): Handle errors and populate error struct.
+    fprintf(stderr, "curl error: %s", curl_easy_strerror(res));
+    release_request_(provider, request);
+  }
+}
+
 static void destroy_(const IotaHttpClientProvider* iota_provider) {
   CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
+  curl_multi_cleanup(provider->curl);
   free(provider);
 }
 
 IotaHttpClientProvider* curl_iota_httpc_create() {
+  curl_global_init(CURL_GLOBAL_ALL);
+
   CurlHttpClientProvider* provider =
       (CurlHttpClientProvider*)malloc(sizeof(CurlHttpClientProvider));
 
   *provider = (CurlHttpClientProvider){
+      .curl = curl_multi_init(),
       .iota_provider =
           (IotaHttpClientProvider){
               .create_request = &create_request_,
@@ -218,7 +239,34 @@ IotaHttpClientProvider* curl_iota_httpc_create() {
           },
   };
 
-  curl_global_init(CURL_GLOBAL_ALL);
+  assert(provider->curl != NULL);
 
   return (IotaHttpClientProvider*)provider;
+}
+
+void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
+  CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
+
+  int numfds = 0;
+
+  // TODO(jmccullough): What to do with wait failures?
+  curl_multi_wait(curl_provider->curl, NULL, 0, 1000, &numfds);
+
+  int running_handles = 0;
+  curl_multi_perform(curl_provider->curl, &running_handles);
+
+  // Complete transfers.
+  struct CURLMsg* m = NULL;
+  do {
+    int msgq = 0;
+    m = curl_multi_info_read(curl_provider->curl, &msgq);
+    if (m && (m->msg == CURLMSG_DONE)) {
+      CURL* e = m->easy_handle;
+      IotaHttpClientRequest* request;
+      // TODO(jmccullough): what to do in case of failures?
+      curl_easy_getinfo(e, CURLINFO_PRIVATE, (char**)&request);
+      curl_multi_remove_handle(curl_provider->curl, e);
+      complete_request_(provider, request);
+    }
+  } while (m != NULL);
 }
