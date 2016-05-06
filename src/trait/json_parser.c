@@ -68,7 +68,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
     }
   }
 
-  for (size_t i = 1; i < cmd_ctx->token_count; ++i) {
+  for (int i = 1; i < cmd_ctx->token_count; ++i) {
     const jsmntok_t* token = &cmd_ctx->tokens[i];
     size_t token_len = token->end - token->start;
     for (int j = 0; j < table_size; ++j) {
