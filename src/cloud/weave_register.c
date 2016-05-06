@@ -9,6 +9,7 @@
 #include "iota/settings.h"
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_encoding.h"
+#include "src/cloud/weave_state_machine.h"
 #include "src/log.h"
 
 static const char kRegistrationTicketsUrl[] =
@@ -259,7 +260,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Initial update baked into the registration process.
-      cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
+      iota_weave_cloud_device_state_complete(&cloud->device_fsm);
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
       return response->data_size;

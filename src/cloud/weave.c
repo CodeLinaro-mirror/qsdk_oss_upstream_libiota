@@ -13,6 +13,7 @@
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_register.h"
+#include "src/cloud/weave_state_machine.h"
 #include "src/jsmn_utils.h"
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -40,10 +41,6 @@ static bool is_http_success_(const IotaHttpClientResponse* response) {
 
 static void initiate_oauth_refresh_(IotaWeaveCloud* cloud) {
   cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
-}
-
-static void initiate_command_queue_fetch_(IotaWeaveCloud* cloud) {
-  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateUnknown;
 }
 
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
@@ -89,9 +86,10 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
-  time_t now_ticks = cloud->time->get_ticks(cloud->time);
+  const time_t now_ticks = cloud->time->get_ticks(cloud->time);
 
-  time_t next_oauth = iota_http_backoff_state_next_retry(&cloud->oauth_backoff);
+  const time_t next_oauth =
+      iota_http_backoff_state_next_retry(&cloud->oauth_backoff);
   if (next_oauth > now_ticks) {
     return false;
   }
@@ -114,7 +112,8 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
-  time_t next_weave = iota_http_backoff_state_next_retry(&cloud->weave_backoff);
+  const time_t next_weave =
+      iota_http_backoff_state_next_retry(&cloud->weave_backoff);
   if (next_weave > now_ticks) {
     return false;
   }
@@ -126,8 +125,12 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   }
 
   if (iota_weave_cloud_should_update_device_state(cloud)) {
-    iota_weave_cloud_update_device_state(cloud);
-    return true;
+    const time_t next_device_state =
+        iota_http_backoff_state_next_retry(&cloud->device_state_backoff);
+    if (next_device_state <= now_ticks) {
+      iota_weave_cloud_update_device_state(cloud);
+      return true;
+    }
   }
 
   if (iota_weave_cloud_should_poll_command_queue(cloud)) {
@@ -142,43 +145,6 @@ bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud) {
   return iota_weave_cloud_is_registered(cloud) &&
          (cloud->settings->oauth2_expiration_time <=
           cloud->time->get(cloud->time));
-}
-
-bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
-  if (cloud->cmdq_fetch_state == kIotaWeaveCloudCommandQueueFetchStateUnknown) {
-    return true;
-  }
-  if (cloud->cmdq_fetch_state ==
-      kIotaWeaveCloudCommandQueueFetchStateComplete) {
-    // Do not fetch the command queue if a command result is pending sync.
-    // We may want to consider tracking recent command ids in the event of
-    // eventual consistency.
-    if (iota_weave_local_command_queue_has_results_pending(
-            cloud->command_queue)) {
-      return false;
-    }
-    if (cloud->command_queue->pending_commands) {
-      return true;
-    }
-    if (cloud->cmdq_next_poll != 0) {
-      return cloud->time->get_ticks(cloud->time) >= cloud->cmdq_next_poll;
-    }
-  }
-  return false;
-}
-
-bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud) {
-  switch (cloud->device_state) {
-    case kIotaWeaveCloudStateUnknown:
-      // Initial full sync.
-      return true;
-    case kIotaWeaveCloudDeviceStateFullSyncComplete:
-    case kIotaWeaveCloudDeviceStateComplete:
-      return cloud->synced_state_version !=
-             iota_device_get_state_version(cloud->device);
-    default:
-      return false;
-  }
 }
 
 static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
@@ -323,32 +289,28 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
                                           void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  time_t next_poll = cloud->time->get_ticks(cloud->time) +
-                     kIotaWeaveCloudCommandQueuePollingIntervalSeconds;
-
   if (is_http_success_(response)) {
     iota_http_backoff_state_set_success(&cloud->weave_backoff);
   } else {
     if (is_http_auth_failure_(response)) {
       initiate_oauth_refresh_(cloud);
-      initiate_command_queue_fetch_(cloud);
+      iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
     } else if (is_http_transport_failure_(response)) {
       iota_http_backoff_state_add_failure(&cloud->weave_backoff, cloud->time);
-      initiate_command_queue_fetch_(cloud);
+      iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
     } else {
       // Try again later after a fatal error.
       IOTA_LOG_ERROR(
           "Error fetching command queue.  status_code=%d, response=%s\n",
           response->status_code, response->data);
-      cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
-      cloud->cmdq_next_poll = next_poll;
+      iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm,
+                                                    cloud->time);
       return response->data_size;
     }
     return response->data_size;
   }
 
-  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
-  cloud->cmdq_next_poll = next_poll;
+  iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm, cloud->time);
 
   IOTA_LOG_INFO("command_queue: %s\n", response->data);
   IotaConstBuffer data_buf =
@@ -420,9 +382,7 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
   };
 
   // TODO(jmccullough): Should be predicated on actually sending the request.
-  cloud->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
-  // The next polling time is set on query completion.
-  cloud->cmdq_next_poll = 0;
+  iota_weave_cloud_command_queue_state_start_pending(&cloud->cmdq_fsm);
 
   IotaStatus send_status = iota_weave_cloud_send_get_with_oauth_(
       cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), values,
@@ -468,48 +428,31 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   if (is_http_success_(response)) {
-    iota_http_backoff_state_set_success(&cloud->weave_backoff);
+    iota_http_backoff_state_set_success(&cloud->device_state_backoff);
   } else {
     if (is_http_auth_failure_(response)) {
       initiate_oauth_refresh_(cloud);
     } else if (is_http_transport_failure_(response)) {
-      iota_http_backoff_state_add_failure(&cloud->weave_backoff, cloud->time);
+      iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
+                                          cloud->time);
     } else {
-      // TODO(jmccullough): What do do on fatal errors?
       IOTA_LOG_ERROR("Device state fatal error, status_code=%d\n",
                      response->status_code);
-      // Pretend it worked.
-      // TODO(jmccullough): stick this in a function.
-      if (cloud->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
-        cloud->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;
-      } else {
-        cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
-      }
-      cloud->synced_state_version = cloud->pending_state_version;
+      // Try again with a full sync next time.
+      iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
+      // Record as a failure to back-off.
+      iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
+                                          cloud->time);
       return response->data_size;
     }
 
-    // Reset sync state to base if in the initial full sync, or to prior
-    // version.
-    if (cloud->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
-      cloud->device_state = kIotaWeaveCloudDeviceStateUnknown;
-    } else {
-      cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
-      cloud->pending_state_version = cloud->synced_state_version;
-    }
-
+    // Return to the prior state to ensure a re-sync following oauth/backoff.
+    iota_weave_cloud_device_state_fail(&cloud->device_fsm);
     return response->data_size;
   }
 
-  if (cloud->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
-    cloud->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;
-  } else {
-    cloud->device_state = kIotaWeaveCloudDeviceStateComplete;
-  }
-  cloud->synced_state_version = cloud->pending_state_version;
-
   IOTA_LOG_DEBUG("device_state response: %s\n", response->data);
-
+  iota_weave_cloud_device_state_complete(&cloud->device_fsm);
   return response->data_size;
 }
 
@@ -525,25 +468,30 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
 
   // Record the pending version first.  If any changes race with the encoding,
   // we will still be correct.
-  cloud->pending_state_version = iota_device_get_state_version(cloud->device);
+  IotaStateVersion pending_version =
+      iota_device_get_state_version(cloud->device);
 
   // Initiate full sync from unknown state
-  if (cloud->device_state == kIotaWeaveCloudDeviceStateUnknown) {
+  if (is_iota_weave_cloud_device_state_full_sync_required(&cloud->device_fsm)) {
     IotaStatus encode_status =
         iota_weave_cloud_encode_full_device_state(cloud, &data_buf);
     if (!iota_status_is_success(encode_status)) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
     }
-    cloud->device_state = kIotaWeaveCloudDeviceStateFullSyncPending;
+    iota_weave_cloud_device_state_full_sync_pending(&cloud->device_fsm,
+                                                    pending_version);
   } else {
     IotaStatus encode_status = iota_weave_cloud_encode_partial_device_state(
-        cloud, cloud->synced_state_version, &data_buf);
+        cloud,
+        iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
+        &data_buf);
     if (!iota_status_is_success(encode_status)) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
     }
-    cloud->device_state = kIotaWeaveCloudDeviceStatePending;
+    iota_weave_cloud_device_state_partial_sync_pending(&cloud->device_fsm,
+                                                       pending_version);
   }
 
   IotaStatus send_status = iota_weave_cloud_send_patch_with_oauth_(

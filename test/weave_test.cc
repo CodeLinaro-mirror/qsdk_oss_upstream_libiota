@@ -11,6 +11,7 @@
 #include "src/cloud/weave_register.h"
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_dispatch.h"
+#include "src/cloud/weave_state_machine.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
 #include "test/test_daemon.h"
@@ -20,6 +21,7 @@ using ::iota::testing::TestBuffer;
 using ::iota::testing::TestDaemon;
 using ::iota::testing::ToString;
 using ::iota::testing::TestHttpcAuthFailureResponse;
+using ::iota::testing::TestHttpcFatalResponse;
 using ::iota::testing::TestHttpcJsonResponse;
 using ::iota::testing::TestHttpcRequest;
 using ::iota::testing::TestHttpcStreamingTextHtmlResponse;
@@ -879,6 +881,13 @@ TEST(WeaveTest, BackoffStateUpdate) {
       .WillOnce(Return(&transport_error))
       .RetiresOnSaturation();
 
+  // Empty command queue.  Will be fetched even if the state backs off.
+  TestHttpcJsonResponse empty_command_queue("{}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue))
+      .RetiresOnSaturation();
+
   daemon.RunUntilInactive();
   // Verify backoff because there should be no new queries until time advances.
   daemon.RunUntilInactive();
@@ -888,13 +897,6 @@ TEST(WeaveTest, BackoffStateUpdate) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
-
-  // Empty command queue.
-  TestHttpcJsonResponse empty_command_queue("{}");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&empty_command_queue))
-      .RetiresOnSaturation();
 
   daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();
@@ -971,6 +973,60 @@ TEST(WeaveTest, BackoffCommandResults) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
       .WillOnce(Return(&patch_result));
+
+  daemon.time().AdvanceTime(1);
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, StateFailureToFullUpdate) {
+  TestDaemon daemon;
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeRegister(daemon.time().now() + 1000);
+
+  // Verify calls happen in specified order.
+  InSequence seq;
+
+  // Initial state update.
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state))
+      .RetiresOnSaturation();
+
+  // Empty command queue.
+  TestHttpcJsonResponse empty_command_queue("{}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // Run through the initial state updates.
+  daemon.RunUntilInactive();
+
+  // Trigger an on state update by toggling back to the default state so we can
+  // re-use the default full state update string.
+  GoogOnOff_set_state(daemon.on_off(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+  GoogOnOff_set_state(daemon.on_off(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_ON});
+
+  // Return a fatal response to the state update.
+  TestHttpcFatalResponse fatal_response;
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
+                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_ON)))
+      .WillOnce(Return(&fatal_response))
+      .RetiresOnSaturation();
+
+  // Run the state update.
+  daemon.RunUntilInactive();
+  // Verify backoff because there should be no new queries until time advances.
+  daemon.RunUntilInactive();
+
+  // After the backoff, return a valid state response.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
 
   daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();

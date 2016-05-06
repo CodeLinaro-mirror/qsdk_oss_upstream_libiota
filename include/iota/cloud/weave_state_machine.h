@@ -1,0 +1,62 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_STATE_MACHINE_H_
+#define LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_STATE_MACHINE_H_
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// TODO(jmccullough): Make this a setting/config/something.
+static const int kIotaWeaveCloudCommandQueuePollingIntervalSeconds = 7;
+
+// TODO(jmccullough): Encapsulate the individual state machines.
+typedef enum {
+  kIotaWeaveCloudStateUnknown = 0,
+  kIotaWeaveCloudStateRegistrationFailed = 1,
+  kIotaWeaveCloudStateRegistrationStarted = 2,
+  kIotaWeaveCloudStateRegistrationFinalizing = 3,
+  kIotaWeaveCloudStateRegistrationOAuth = 4,
+  kIotaWeaveCloudStateRegistrationComplete = 5,
+} IotaWeaveCloudState;
+
+typedef enum {
+  kIotaWeaveCloudOAuthStateUnknown = 0,
+  kIotaWeaveCloudOAuthStateExpired = 1,
+  kIotaWeaveCloudOAuthStatePending = 2,
+  kIotaWeaveCloudOAuthStateReady = 3,
+} IotaWeaveCloudOAuthState;
+
+typedef enum {
+  kIotaWeaveCloudCommandQueueFetchStateUnknown = 0,
+  kIotaWeaveCloudCommandQueueFetchStatePending = 1,
+  kIotaWeaveCloudCommandQueueFetchStateComplete = 2,
+} IotaWeaveCloudCommandQueueFetchState;
+
+typedef enum {
+  kIotaWeaveCloudDeviceStateUnknown = 0,
+  kIotaWeaveCloudDeviceStateFullSyncPending = 1,
+  kIotaWeaveCloudDeviceStateFullSyncComplete = 2,
+  kIotaWeaveCloudDeviceStatePending = 3,
+  kIotaWeaveCloudDeviceStateComplete = 4,
+} IotaWeaveCloudDeviceState;
+
+typedef struct {
+  IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
+  time_t cmdq_next_poll;
+} IotaWeaveCloudCommandQueueStateMachine;
+
+// TODO(jmccullough): Rate-limit.
+typedef struct {
+  IotaWeaveCloudDeviceState device_state;
+  IotaStateVersion pending_state_version;
+  IotaStateVersion synced_state_version;
+} IotaWeaveCloudDeviceStateMachine;
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_STATE_MACHINE_H_

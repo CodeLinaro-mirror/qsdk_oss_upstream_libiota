@@ -160,6 +160,14 @@ class TestHttpcJsonResponse : public StaticTestHttpcResponse {
                                 std::move(data)) {}
 };
 
+/** Returns a fixed 400 error response. */
+class TestHttpcFatalResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcFatalResponse() : StaticTestHttpcResponse("text/html", "") {
+    status_ = 400;
+  }
+};
+
 /** Returns a fixed 401 error response. */
 class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
  public:

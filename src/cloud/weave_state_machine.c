@@ -1,0 +1,106 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "src/cloud/weave_state_machine.h"
+
+bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
+  if (cloud->cmdq_fsm.cmdq_fetch_state ==
+      kIotaWeaveCloudCommandQueueFetchStateUnknown) {
+    return true;
+  }
+  if (cloud->cmdq_fsm.cmdq_fetch_state ==
+      kIotaWeaveCloudCommandQueueFetchStateComplete) {
+    // Do not fetch the command queue if a command result is pending sync.
+    // We may want to consider tracking recent command ids in the event of
+    // eventual consistency.
+    if (iota_weave_local_command_queue_has_results_pending(
+            cloud->command_queue)) {
+      return false;
+    }
+    if (cloud->command_queue->pending_commands) {
+      return true;
+    }
+    if (cloud->cmdq_fsm.cmdq_next_poll != 0) {
+      return cloud->time->get_ticks(cloud->time) >=
+             cloud->cmdq_fsm.cmdq_next_poll;
+    }
+  }
+  return false;
+}
+
+void iota_weave_cloud_command_queue_state_request_fetch(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm) {
+  cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateUnknown;
+  cmdq_fsm->cmdq_next_poll = 0;
+}
+
+void iota_weave_cloud_command_queue_state_start_pending(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm) {
+  cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
+  // The next polling time is set on query completion.
+  cmdq_fsm->cmdq_next_poll = 0;
+}
+
+void iota_weave_cloud_command_queue_state_complete(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
+    IotaTimeProvider* time_provider) {
+  cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
+  cmdq_fsm->cmdq_next_poll = time_provider->get_ticks(time_provider) +
+                             kIotaWeaveCloudCommandQueuePollingIntervalSeconds;
+}
+
+bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud) {
+  switch (cloud->device_fsm.device_state) {
+    case kIotaWeaveCloudStateUnknown:
+      // Initial full sync.
+      return true;
+    case kIotaWeaveCloudDeviceStateFullSyncComplete:
+    case kIotaWeaveCloudDeviceStateComplete:
+      return cloud->device_fsm.synced_state_version !=
+             iota_device_get_state_version(cloud->device);
+    default:
+      return false;
+  }
+}
+
+void iota_weave_cloud_device_state_request_full_sync(
+    IotaWeaveCloudDeviceStateMachine* device_fsm) {
+  device_fsm->device_state = kIotaWeaveCloudDeviceStateUnknown;
+  device_fsm->synced_state_version = 0;
+  device_fsm->pending_state_version = 0;
+}
+
+void iota_weave_cloud_device_state_full_sync_pending(
+    IotaWeaveCloudDeviceStateMachine* device_fsm,
+    IotaStateVersion pending) {
+  device_fsm->device_state = kIotaWeaveCloudDeviceStateFullSyncPending;
+  device_fsm->pending_state_version = pending;
+}
+
+void iota_weave_cloud_device_state_partial_sync_pending(
+    IotaWeaveCloudDeviceStateMachine* device_fsm,
+    IotaStateVersion pending) {
+  device_fsm->device_state = kIotaWeaveCloudDeviceStatePending;
+  device_fsm->pending_state_version = pending;
+}
+
+void iota_weave_cloud_device_state_complete(
+    IotaWeaveCloudDeviceStateMachine* device_fsm) {
+  if (device_fsm->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
+    device_fsm->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;
+  } else {
+    device_fsm->device_state = kIotaWeaveCloudDeviceStateComplete;
+  }
+  device_fsm->synced_state_version = device_fsm->pending_state_version;
+}
+
+void iota_weave_cloud_device_state_fail(
+    IotaWeaveCloudDeviceStateMachine* device_fsm) {
+  if (device_fsm->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
+    device_fsm->device_state = kIotaWeaveCloudDeviceStateUnknown;
+  } else {
+    device_fsm->device_state = kIotaWeaveCloudDeviceStateComplete;
+  }
+  device_fsm->pending_state_version = device_fsm->synced_state_version;
+}
