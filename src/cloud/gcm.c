@@ -5,18 +5,23 @@
 #include "src/cloud/gcm.h"
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
+#include "iota/const_buffer.h"
 #include "iota/json_parser.h"
+#include "iota/http_util.h"
 #include "iota/provider/httpc.h"
 #include "iota/settings.h"
 #include "src/cloud/gcm_state_machine.h"
 #include "src/log.h"
 
+#define GCM_URL_BUFFER_LEN 512
+
 // TODO(mcolagrosso): STOPSHIP change URLs to prod versions when ready.
-static const char kGcmRegisterUrl[] =
-    "https://fcm.googleapis.com/staging/fcm/connect/subscribe";
-static const char kGcmConnectUrl[] =
-    "https://fcm.googleapis.com/staging/fcm/connect/bind";
+static const char kGcmRootUrl[] = "https://fcm.googleapis.com";
+static const char kGcmRegisterPath[] = "staging/fcm/connect/subscribe";
+static const char kGcmConnectPath[] = "staging/fcm/connect/bind";
 
 // TODO(mcolagrosso): Make GCM registration the Weave server's responsibility so
 // this can be removed.
@@ -82,27 +87,139 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
   }
 
   iota_http_backoff_state_set_success(&cloud->gcm_backoff);
-  iota_gcm_state_disconnected(&cloud->gcm_fsm);
+  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
   IOTA_LOG_INFO("Registering with GCM succeeded\n");
   return response->data_size;
 }
 
 IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Registering with GCM\n");
+
+  char url_bytes[GCM_URL_BUFFER_LEN] = {};
+  // Leave space for the trailing \0
+  IotaBuffer url_buf =
+      iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
+
+  const char* url_parts[] = {kGcmRootUrl, kGcmRegisterPath};
+
+  IotaStatus url_status =
+      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
+                          NULL /* url_params */, 0, &url_buf);
+  if (!iota_status_is_success(url_status)) {
+    return url_status;
+  }
+
   char payload_bytes[256];
   snprintf(payload_bytes, 256, "authorizedEntity=%s", kAuthorizedEntity);
 
   IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodPost, kGcmRegisterUrl, payload_bytes);
+      cloud->httpc, kIotaHttpMethodPost, url_bytes, payload_bytes);
+
+  iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
   cloud->httpc->send_request(cloud->httpc, request, iota_gcm_handle_register_,
                              cloud);
 
-  iota_gcm_state_registration_pending(&cloud->gcm_fsm);
   return kIotaStatusSuccess;
 }
 
-// TODO(mcolagrosso): Implement.
+static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
+                                              IotaHttpClientError* error,
+                                              void* user_data) {
+  // GCM messages are of the form <integer length><newline><payload body>.
+  char* gcm_payload_length_token = strtok((char*)response->data, "\n");
+  if (gcm_payload_length_token == NULL) {
+    IOTA_LOG_ERROR("GCM connect: Failed to parse response data length: %s\n",
+                   response->data);
+    return response->data_size;
+  }
+
+  int gcm_payload_length = atoi(gcm_payload_length_token);
+  if (gcm_payload_length <= 0) {
+    IOTA_LOG_ERROR(
+        "GCM connect: Failed to parse response data length: %d from token: "
+        "%s\n",
+        gcm_payload_length, gcm_payload_length_token);
+    return response->data_size;
+  }
+
+  char gcm_payload_bytes[2048] = {};
+  if (gcm_payload_length >= sizeof(gcm_payload_bytes)) {
+    IOTA_LOG_ERROR(
+        "GCM connect: Message payload size %d too big for buffer size %d.\n",
+        gcm_payload_length, (int)sizeof(gcm_payload_bytes));
+    return response->data_size;
+  }
+
+  char* gcm_payload_body_token = strtok(NULL, "");
+  if (gcm_payload_body_token == NULL) {
+    IOTA_LOG_ERROR("GCM connect: Expected %d-byte payload but got NULL.\n",
+                   gcm_payload_length);
+    return response->data_size;
+  }
+
+  if (strnlen(gcm_payload_body_token, sizeof(gcm_payload_bytes)) ==
+      sizeof(gcm_payload_bytes)) {
+    IOTA_LOG_ERROR(
+        "GCM connect: Actual message payload size is too big. Size is at least "
+        "%d. Expected only %d.\n",
+        (int)sizeof(gcm_payload_bytes), gcm_payload_length);
+    return response->data_size;
+  }
+
+  strncpy(gcm_payload_bytes, gcm_payload_body_token, gcm_payload_length);
+  gcm_payload_bytes[gcm_payload_length] = '\0';
+
+  IotaConstBuffer gcm_payload_const_buffer = {};
+  iota_const_buffer_init(&gcm_payload_const_buffer,
+                         (const uint8_t*)gcm_payload_bytes, gcm_payload_length);
+
+  IOTA_LOG_DEBUG("GCM connect: Received %d-byte payload: %s\n",
+                 (int)gcm_payload_const_buffer.length,
+                 gcm_payload_const_buffer.bytes);
+  // TODO(mcolagrosso): Handle GCM payload.
+
+  return response->data_size;
+}
+
+static size_t iota_gcm_handle_connect_complete_(
+    IotaHttpClientResponse* response,
+    IotaHttpClientError* error,
+    void* user_data) {
+  IOTA_LOG_DEBUG("GCM connect: Reponse completed with status code: %d\n",
+                 response->status_code);
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  return response->data_size;
+}
+
 IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
-  iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
+  IOTA_LOG_INFO("Connecting to GCM\n");
+
+  IotaHttpFormValue registration_value = iota_http_form_value(
+      kGcmRegistrationIdName, cloud->settings->gcm_registration_id);
+
+  char url_bytes[GCM_URL_BUFFER_LEN] = {};
+  // Leave space for the trailing \0
+  IotaBuffer url_buf =
+      iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
+
+  const char* url_parts[] = {kGcmRootUrl, kGcmConnectPath};
+
+  IotaStatus url_status =
+      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
+                          &registration_value, 1, &url_buf);
+  if (!iota_status_is_success(url_status)) {
+    return url_status;
+  }
+
+  IOTA_LOG_INFO("Sending GCM connect request to url: %s\n", url_bytes);
+  IotaHttpClientRequest* request = cloud->httpc->create_request(
+      cloud->httpc, kIotaHttpMethodGet, url_bytes, NULL /* payload */);
+  cloud->httpc->set_stream_response_callback(cloud->httpc, request,
+                                             iota_gcm_handle_connect_stream_);
+  cloud->httpc->send_request(cloud->httpc, request,
+                             iota_gcm_handle_connect_complete_, cloud);
+
+  iota_gcm_state_set_connection_pending(&cloud->gcm_fsm);
   return kIotaStatusSuccess;
 }

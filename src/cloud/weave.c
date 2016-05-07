@@ -9,6 +9,7 @@
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
+#include "src/cloud/gcm_state_machine.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_encoding.h"
 #include "src/cloud/weave_http.h"
@@ -49,7 +50,7 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
   }
 
   if (strlen(settings->gcm_registration_id) > 0) {
-    iota_gcm_state_disconnected(&cloud.gcm_fsm);
+    iota_gcm_state_set_disconnected(&cloud.gcm_fsm);
   }
 
   if (iota_weave_cloud_is_access_expired(&cloud)) {
@@ -483,7 +484,7 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
   }
 
   IOTA_LOG_DEBUG("device_state response: %s\n", response->data);
-  iota_weave_cloud_device_state_complete(&cloud->device_fsm);
+  iota_weave_cloud_device_state_set_complete(&cloud->device_fsm);
   return response->data_size;
 }
 
@@ -510,8 +511,8 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
     }
-    iota_weave_cloud_device_state_full_sync_pending(&cloud->device_fsm,
-                                                    pending_version);
+    iota_weave_cloud_device_state_set_full_sync_pending(&cloud->device_fsm,
+                                                        pending_version);
   } else {
     IotaStatus encode_status = iota_weave_cloud_encode_partial_device_state(
         cloud,
@@ -521,8 +522,8 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
     }
-    iota_weave_cloud_device_state_partial_sync_pending(&cloud->device_fsm,
-                                                       pending_version);
+    iota_weave_cloud_device_state_set_partial_sync_pending(&cloud->device_fsm,
+                                                           pending_version);
   }
 
   IotaStatus send_status = iota_weave_cloud_send_patch_with_oauth_(

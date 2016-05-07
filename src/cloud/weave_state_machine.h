@@ -75,21 +75,21 @@ void iota_weave_cloud_device_state_request_full_sync(
 /**
  * Sets the state machine to a pending full sync.
  */
-void iota_weave_cloud_device_state_full_sync_pending(
+void iota_weave_cloud_device_state_set_full_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
     IotaStateVersion pending);
 
 /**
  * Sets the state machine to a pending partial sync.
  */
-void iota_weave_cloud_device_state_partial_sync_pending(
+void iota_weave_cloud_device_state_set_partial_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
     IotaStateVersion pending);
 
 /**
  * Sets the state machine as complete at the pending version.
  */
-void iota_weave_cloud_device_state_complete(
+void iota_weave_cloud_device_state_set_complete(
     IotaWeaveCloudDeviceStateMachine* device_fsm);
 
 /**
@@ -97,27 +97,6 @@ void iota_weave_cloud_device_state_complete(
  */
 void iota_weave_cloud_device_state_fail(
     IotaWeaveCloudDeviceStateMachine* device_fsm);
-
-/**
- * Returns true if the device is not registered with GCM and should request a
- * new GCM registration ID.
- */
-static inline bool iota_gcm_state_should_register(
-    IotaGcmStateMachine* gcm_fsm) {
-  return gcm_fsm->state == kIotaGcmUnknown;
-}
-
-/**
- * Returns true if the device is registered with GCM and should connect to
- * establish the notification channel.
- */
-bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
-                                   IotaTimeProvider* time_provider);
-
-/**
- * Sets the state machine to disconnected and computes the next connection time.
- */
-void iota_gcm_state_disconnected(IotaGcmStateMachine* gcm_fsm);
 
 #ifdef __cplusplus
 }

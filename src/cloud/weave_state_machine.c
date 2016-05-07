@@ -73,21 +73,21 @@ void iota_weave_cloud_device_state_request_full_sync(
   device_fsm->pending_state_version = 0;
 }
 
-void iota_weave_cloud_device_state_full_sync_pending(
+void iota_weave_cloud_device_state_set_full_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
     IotaStateVersion pending) {
   device_fsm->device_state = kIotaWeaveCloudDeviceStateFullSyncPending;
   device_fsm->pending_state_version = pending;
 }
 
-void iota_weave_cloud_device_state_partial_sync_pending(
+void iota_weave_cloud_device_state_set_partial_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
     IotaStateVersion pending) {
   device_fsm->device_state = kIotaWeaveCloudDeviceStatePending;
   device_fsm->pending_state_version = pending;
 }
 
-void iota_weave_cloud_device_state_complete(
+void iota_weave_cloud_device_state_set_complete(
     IotaWeaveCloudDeviceStateMachine* device_fsm) {
   if (device_fsm->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
     device_fsm->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;

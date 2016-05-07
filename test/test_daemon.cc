@@ -150,8 +150,8 @@ void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   settings()->oauth2_expiration_time = access_expiration_time;
 }
 
-void TestDaemon::FakeGcmRegister() {
-  iota_gcm_state_disconnected(&cloud()->gcm_fsm);
+void TestDaemon::FakeGcmConnect() {
+  iota_gcm_state_set_connected(&cloud()->gcm_fsm);
   strcpy(settings()->gcm_registration_id, kTestGcmRegistrationId);
 }
 

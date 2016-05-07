@@ -342,7 +342,7 @@ TEST(WeaveTest, RegistrationFlow) {
   // Once the device is OAuth registered, it will register with GCM.
   TestHttpcJsonResponse gcm_registration_id_response(
       R"'({
-      "token": "my push token"
+      "token": "my_push_token"
   })'");
   EXPECT_CALL(
       daemon.httpc(),
@@ -350,6 +350,15 @@ TEST(WeaveTest, RegistrationFlow) {
                   "https://fcm.googleapis.com/staging/fcm/connect/subscribe",
                   _))
       .WillOnce(Return(&gcm_registration_id_response));
+
+  // Once the device is GCM registered, it will connect to GCM
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(R"'(10\n[[5,[{}]]])'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet,
+                          "https://fcm.googleapis.com/staging/fcm/connect/"
+                          "bind?token=my_push_token",
+                          _)).WillOnce(Return(&gcm_connect_response));
 
   // Once the device is GCM registered, it will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -378,7 +387,7 @@ TEST(WeaveTest, RegistrationFlow) {
             daemon.settings()->oauth2_expiration_time);
   EXPECT_EQ(std::string("i can't do that dave"),
             daemon.settings()->oauth2_refresh_token);
-  EXPECT_EQ(std::string("my push token"),
+  EXPECT_EQ(std::string("my_push_token"),
             daemon.settings()->gcm_registration_id);
 
   EXPECT_NE("", daemon.storage().Get(kIotaStorageFileNameSettings));
@@ -397,7 +406,7 @@ TEST(WeaveTest, RegistrationFlow) {
 
 TEST(WeaveTest, OAuth2Refresh) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   time_t expiration_time = daemon.time().now() - 1000;
 
@@ -439,7 +448,7 @@ TEST(WeaveTest, OAuth2Refresh) {
 
 TEST(WeaveTest, OAuth2EarlyExpirationStateUpdate) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -505,7 +514,7 @@ TEST(WeaveTest, OAuth2EarlyExpirationStateUpdate) {
 
 TEST(WeaveTest, OAuth2EarlyExpirationCommandQueue) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -544,7 +553,7 @@ TEST(WeaveTest, OAuth2EarlyExpirationCommandQueue) {
 
 TEST(WeaveTest, OAuth2EarlyExpirationCommandResults) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -588,7 +597,7 @@ TEST(WeaveTest, OAuth2EarlyExpirationCommandResults) {
 
 TEST(WeaveTest, CommandQueuePolling) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -633,7 +642,7 @@ TEST(WeaveTest, CommandQueuePolling) {
 
 TEST(WeaveTest, CommandQueueDispatch) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -862,7 +871,7 @@ TEST(WeaveTest, FullStateEncodingTest) {
 
 TEST(WeaveTest, StateUpdateTest) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -904,7 +913,7 @@ TEST(WeaveTest, StateUpdateTest) {
 
 TEST(WeaveTest, BackoffOAuth) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() - 1000);
@@ -946,7 +955,7 @@ TEST(WeaveTest, BackoffOAuth) {
 
 TEST(WeaveTest, BackoffStateUpdate) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 1000);
@@ -983,7 +992,7 @@ TEST(WeaveTest, BackoffStateUpdate) {
 
 TEST(WeaveTest, BackoffCommandQueue) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 1000);
@@ -1021,7 +1030,7 @@ TEST(WeaveTest, BackoffCommandQueue) {
 
 TEST(WeaveTest, BackoffCommandResults) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -1063,7 +1072,7 @@ TEST(WeaveTest, BackoffCommandResults) {
 
 TEST(WeaveTest, StateFailureToFullUpdate) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 1000);

@@ -14,7 +14,8 @@ typedef enum {
   kIotaGcmUnknown = 0,
   kIotaGcmRegistrationPending = 1,
   kIotaGcmDisconnected = 2,
-  kIotaGcmConnected = 3,
+  kIotaGcmConnectionPending = 3,
+  kIotaGcmConnected = 4,
 } IotaGcmState;
 
 typedef struct { IotaGcmState state; } IotaGcmStateMachine;

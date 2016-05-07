@@ -94,7 +94,7 @@ class TestDaemon {
 
   void FakeOAuthRegister(time_t access_expiration_time);
 
-  void FakeGcmRegister();
+  void FakeGcmConnect();
 
  private:
   GoogOnOff* onoff_ = nullptr;

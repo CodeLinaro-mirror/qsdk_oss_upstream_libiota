@@ -9,10 +9,18 @@ bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
   return gcm_fsm->state == kIotaGcmDisconnected;
 }
 
-void iota_gcm_state_registration_pending(IotaGcmStateMachine* gcm_fsm) {
+void iota_gcm_state_set_registration_pending(IotaGcmStateMachine* gcm_fsm) {
   gcm_fsm->state = kIotaGcmRegistrationPending;
 }
 
-void iota_gcm_state_disconnected(IotaGcmStateMachine* gcm_fsm) {
+void iota_gcm_state_set_disconnected(IotaGcmStateMachine* gcm_fsm) {
   gcm_fsm->state = kIotaGcmDisconnected;
+}
+
+void iota_gcm_state_set_connection_pending(IotaGcmStateMachine* gcm_fsm) {
+  gcm_fsm->state = kIotaGcmConnectionPending;
+}
+
+void iota_gcm_state_set_connected(IotaGcmStateMachine* gcm_fsm) {
+  gcm_fsm->state = kIotaGcmConnected;
 }
