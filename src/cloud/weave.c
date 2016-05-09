@@ -126,6 +126,12 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     }
   }
 
+  // Bootup command queue query.
+  if (iota_weave_cloud_should_get_initial_command_queue(cloud)) {
+    iota_weave_cloud_get_command_queue(cloud);
+    return true;
+  }
+
   if (iota_gcm_state_should_register(&cloud->gcm_fsm)) {
     const time_t next_gcm_request =
         iota_http_backoff_state_next_retry(&cloud->gcm_backoff);

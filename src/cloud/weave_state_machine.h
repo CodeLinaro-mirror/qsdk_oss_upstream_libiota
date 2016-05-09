@@ -13,6 +13,11 @@ extern "C" {
 #endif
 
 /**
+ * Returns true if the device has not made the device boot command queue query.
+ */
+bool iota_weave_cloud_should_get_initial_command_queue(IotaWeaveCloud* cloud);
+
+/**
  * Returns true if the device should poll the command queue based on the polling
  * interval and other configuration.  Predicated on the device being registered
  * and oauth being up to date.

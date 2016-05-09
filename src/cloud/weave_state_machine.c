@@ -4,11 +4,13 @@
 
 #include "src/cloud/weave_state_machine.h"
 
+bool iota_weave_cloud_should_get_initial_command_queue(IotaWeaveCloud* cloud) {
+  return cloud->cmdq_fsm.cmdq_fetch_state ==
+         kIotaWeaveCloudCommandQueueFetchStateUnknown;
+  return true;
+}
+
 bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
-  if (cloud->cmdq_fsm.cmdq_fetch_state ==
-      kIotaWeaveCloudCommandQueueFetchStateUnknown) {
-    return true;
-  }
   if (cloud->cmdq_fsm.cmdq_fetch_state ==
       kIotaWeaveCloudCommandQueueFetchStateComplete) {
     // Do not fetch the command queue if a command result is pending sync.
