@@ -593,7 +593,10 @@ TEST(WeaveTest, CommandQueuePolling) {
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Expect initial command queue fetch.
-  EXPECT_TRUE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+  EXPECT_TRUE(
+      iota_weave_cloud_should_get_initial_command_queue(daemon.cloud()));
+  // But not necessarily a poll query.
+  EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
