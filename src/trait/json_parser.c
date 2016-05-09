@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <inttypes.h>
 
 /**
  * Size of the buffer used to log tokens in case of errors.
@@ -101,8 +102,8 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                 (const char*)cmd_ctx->json->bytes + token->start, NULL, 10);
             if (value < field_table[j].minimum.integer64_value ||
                 value > field_table[j].maximum.integer64_value) {
-              IOTA_LOG_WARN("Range violation for %s: %ld\n", field_table[j].tag,
-                            value);
+              IOTA_LOG_WARN("Range violation for %s: %" PRId64 "\n",
+                            field_table[j].tag, value);
               return kIotaStatusJsonParserRangeViolation;
             }
             *(field_table[j].field_pointer.integer64_value) = value;
@@ -259,7 +260,7 @@ IotaField iota_field_float(const char* tag,
 }
 
 IotaField iota_field_integer(const char* tag,
-                             int* output_ptr,
+                             int32_t* output_ptr,
                              IotaFieldRequiredType is_required,
                              int min,
                              int max) {
@@ -289,7 +290,7 @@ IotaField iota_field_index(const char* tag,
                            IotaFieldRequiredType is_required) {
   return (IotaField){.tag = tag,
                      .type = kIotaFieldTypeIndex,
-                     .field_pointer.integer_value = output_ptr,
+                     .field_pointer.integer_value = (int32_t*)output_ptr,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 
@@ -299,7 +300,7 @@ IotaField iota_field_enum(const char* tag,
                           EnumParserCallback enum_parser_callback) {
   return (IotaField){.tag = tag,
                      .type = kIotaFieldTypeEnum,
-                     .field_pointer.integer_value = output_ptr,
+                     .field_pointer.integer_value = (int32_t*)output_ptr,
                      .is_required = (is_required == kIotaFieldRequired),
                      .enum_parser_callback = enum_parser_callback};
 }

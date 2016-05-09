@@ -105,7 +105,7 @@ IotaField iota_field_float(const char* tag,
                            float max);
 
 IotaField iota_field_integer(const char* tag,
-                             int* output_ptr,
+                             int32_t* output_ptr,
                              IotaFieldRequiredType is_required,
                              int min,
                              int max);

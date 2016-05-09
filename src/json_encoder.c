@@ -6,6 +6,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <inttypes.h>
 
 #include "src/iota_assert.h"
 #include "src/log.h"
@@ -267,22 +268,22 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
       return boolean_to_buf_(value->boolean, buffer);
     }
     case kIotaJsonTypeUint16: {
-      return value_to_buf_(buffer, "%hu", value->uint16);
+      return value_to_buf_(buffer, "%" PRIu16, value->uint16);
     }
     case kIotaJsonTypeInt16: {
-      return value_to_buf_(buffer, "%hd", value->int16);
+      return value_to_buf_(buffer, "%" PRId16, value->int16);
     }
     case kIotaJsonTypeUint32: {
-      return value_to_buf_(buffer, "%u", value->uint32);
+      return value_to_buf_(buffer, "%" PRIu32, value->uint32);
     }
     case kIotaJsonTypeInt32: {
-      return value_to_buf_(buffer, "%d", value->int32);
+      return value_to_buf_(buffer, "%" PRId32, value->int32);
     }
     case kIotaJsonTypeUint64: {
-      return value_to_buf_(buffer, "%lu", value->uint64);
+      return value_to_buf_(buffer, "%" PRIu64, value->uint64);
     }
     case kIotaJsonTypeInt64: {
-      return value_to_buf_(buffer, "%ld", value->int64);
+      return value_to_buf_(buffer, "%" PRId64, value->int64);
     }
     case kIotaJsonTypeFloat: {
       return value_to_buf_(buffer, "%f", value->float_value);

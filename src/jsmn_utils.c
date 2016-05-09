@@ -37,7 +37,7 @@ IotaStatus iota_json_copy(const IotaConstBuffer* json,
 void print_token_value_(const char* json_bytes, const jsmntok_t* token) {
   for (int j = token->start; j < token->end; ++j) {
     char c = json_bytes[j];
-    if (isprint(c)) {
+    if (isprint((int)c)) {
       putchar(c);
     } else {
       printf("\\x%02x", c);
@@ -52,7 +52,7 @@ const char* token_to_string(char* buffer,
   size_t i = 0;
   for (int j = token->start; (j < token->end) && (i < (buffer_size - 1)); ++j) {
     char c = json_bytes[j];
-    if (isprint(c)) {
+    if (isprint((int)c)) {
       buffer[i] = c;
       ++i;
     } else {
