@@ -160,7 +160,9 @@ IotaStatus GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
       return status;
     }
 
-    status = self->handlers.set_config(self, &params, &results, &errors);
+    status =
+        self->handlers.set_config(self, &params, &results, &errors,
+                                  iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -259,13 +261,13 @@ static const IotaTraitVtable kGoogColorXY_vtable = {
 };
 
 /** GoogColorXY specific create method. */
-GoogColorXY* GoogColorXY_create(const char* name) {
+GoogColorXY* GoogColorXY_create(const char* name, void* user_data) {
   GoogColorXY* self = (GoogColorXY*)malloc(sizeof(GoogColorXY));
   assert(self != NULL);
 
-  *self = (GoogColorXY){
-      .base = iota_trait_create(&kGoogColorXY_vtable, name, "colorXY",
-                                iota_json_raw(kGoogColorXY_JsonSchema))};
+  *self = (GoogColorXY){.base = iota_trait_create(
+                            &kGoogColorXY_vtable, name, "colorXY",
+                            iota_json_raw(kGoogColorXY_JsonSchema), user_data)};
 
   return self;
 }

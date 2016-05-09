@@ -8,14 +8,18 @@
 #include "test/json_util.h"
 #include "test/string_util.h"
 
-extern "C" {
-
-static IotaStatus set_config_handler(GoogOnOff* on_off_trait,
-                                     GoogOnOff_SetConfig_Params* params,
-                                     GoogOnOff_SetConfig_Results* result,
-                                     GoogOnOff_Errors* error) {
-  return kIotaStatusSuccess;
-}
+static IotaStatus on_off_set_config_handler(GoogOnOff* on_off_trait,
+                                            GoogOnOff_SetConfig_Params* params,
+                                            GoogOnOff_SetConfig_Results* result,
+                                            GoogOnOff_Errors* error,
+                                            void* user_data) {
+  iota::testing::TestDaemon* daemon =
+      static_cast<iota::testing::TestDaemon*>(user_data);
+  if (daemon == nullptr || daemon->on_off_handler() == nullptr) {
+    return kIotaStatusTraitNoHandlerForCommand;
+  }
+  return daemon->on_off_handler()->SetConfig(on_off_trait, params, result,
+                                             error);
 }
 
 namespace iota {
@@ -57,8 +61,9 @@ std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
                    (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
 }
 
-TestDaemon::TestDaemon(bool add_handlers) {
-  Reset(add_handlers);
+TestDaemon::TestDaemon()
+    : onoff_handler_(new ::testing::NiceMock<OnOffHandler>) {
+  Reset();
 }
 
 TestDaemon::~TestDaemon() {
@@ -67,22 +72,20 @@ TestDaemon::~TestDaemon() {
   }
 }
 
-void TestDaemon::Reset(bool add_handlers) {
+void TestDaemon::Reset() {
   if (daemon_ != nullptr) {
     iota_daemon_destroy(daemon_);
   }
 
-  onoff_ = GoogOnOff_create("switch");
+  onoff_ = GoogOnOff_create("switch", this);
 
   GoogOnOff_set_state(onoff_,
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
-  brightness_ = GoogBrightness_create("dimmer");
+  brightness_ = GoogBrightness_create("dimmer", this);
 
-  if (add_handlers) {
-    GoogOnOff_set_callbacks(
-        onoff_, (GoogOnOff_Handlers){.set_config = set_config_handler});
-  }
+  GoogOnOff_set_callbacks(
+      onoff_, (GoogOnOff_Handlers){.set_config = on_off_set_config_handler});
 
   IotaTrait* traits[] = {
       (IotaTrait*)onoff_, (IotaTrait*)brightness_,
@@ -101,6 +104,10 @@ void TestDaemon::Reset(bool add_handlers) {
   device_settings->oauth2_api_key = kApiKey;
   device_settings->oauth2_client_id = kClientId;
   device_settings->oauth2_client_secret = kClientSecret;
+}
+
+void TestDaemon::ClearOnOffCallbacks() {
+  GoogOnOff_set_callbacks(onoff_, (GoogOnOff_Handlers){0});
 }
 
 IotaWeaveCloud* TestDaemon::cloud() {

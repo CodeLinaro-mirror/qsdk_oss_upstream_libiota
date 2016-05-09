@@ -56,12 +56,13 @@ typedef IotaStatus (*GoogLock_SetConfig_Handler)(
     GoogLock* self,
     GoogLock_SetConfig_Params* params,
     GoogLock_SetConfig_Results* result,
-    GoogLock_Errors* errors);
+    GoogLock_Errors* errors,
+    void* user_data);
 
 typedef struct { GoogLock_SetConfig_Handler set_config; } GoogLock_Handlers;
 
 /** Allocate and initialize a new GoogLock trait. */
-GoogLock* GoogLock_create(const char* name);
+GoogLock* GoogLock_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

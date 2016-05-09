@@ -58,14 +58,15 @@ typedef IotaStatus (*GoogColorXY_SetConfig_Handler)(
     GoogColorXY* self,
     GoogColorXY_SetConfig_Params* params,
     GoogColorXY_SetConfig_Results* result,
-    GoogColorXY_Errors* errors);
+    GoogColorXY_Errors* errors,
+    void* user_data);
 
 typedef struct {
   GoogColorXY_SetConfig_Handler set_config;
 } GoogColorXY_Handlers;
 
 /** Allocate and initialize a new GoogColorXY trait. */
-GoogColorXY* GoogColorXY_create(const char* name);
+GoogColorXY* GoogColorXY_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

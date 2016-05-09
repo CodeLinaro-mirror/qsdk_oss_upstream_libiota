@@ -82,12 +82,13 @@ typedef IotaStatus (*GoogDevice_SetConfig_Handler)(
     GoogDevice* self,
     GoogDevice_SetConfig_Params* params,
     GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors);
+    GoogDevice_Errors* errors,
+    void* user_data);
 
 typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
 
 /** Allocate and initialize a new GoogDevice trait. */
-GoogDevice* GoogDevice_create(const char* name);
+GoogDevice* GoogDevice_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

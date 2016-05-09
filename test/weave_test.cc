@@ -712,7 +712,7 @@ TEST(WeaveTest, StreamingResponse) {
 }
 
 TEST(WeaveTest, DispatchPresent) {
-  TestDaemon daemon(true);
+  TestDaemon daemon;
   TestBuffer command(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
@@ -731,6 +731,8 @@ TEST(WeaveTest, DispatchPresent) {
 
 TEST(WeaveTest, DispatchNoHandler) {
   TestDaemon daemon;
+  daemon.ClearOnOffCallbacks();
+
   TestBuffer command(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
@@ -748,7 +750,7 @@ TEST(WeaveTest, DispatchNoHandler) {
 }
 
 TEST(WeaveTest, DispatchInvalidParameters) {
-  TestDaemon daemon(true);
+  TestDaemon daemon;
   TestBuffer command(R"'({
     "component": "switch",
     "name": "onOff.setConfig",

@@ -125,7 +125,9 @@ IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
       return status;
     }
 
-    status = self->handlers.set_config(self, &params, &results, &errors);
+    status =
+        self->handlers.set_config(self, &params, &results, &errors,
+                                  iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -235,13 +237,13 @@ static const IotaTraitVtable kGoogDevice_vtable = {
 };
 
 /** GoogDevice specific create method. */
-GoogDevice* GoogDevice_create(const char* name) {
+GoogDevice* GoogDevice_create(const char* name, void* user_data) {
   GoogDevice* self = (GoogDevice*)malloc(sizeof(GoogDevice));
   assert(self != NULL);
 
-  *self = (GoogDevice){
-      .base = iota_trait_create(&kGoogDevice_vtable, name, "device",
-                                iota_json_raw(kGoogDevice_JsonSchema))};
+  *self = (GoogDevice){.base = iota_trait_create(
+                           &kGoogDevice_vtable, name, "device",
+                           iota_json_raw(kGoogDevice_JsonSchema), user_data)};
 
   return self;
 }

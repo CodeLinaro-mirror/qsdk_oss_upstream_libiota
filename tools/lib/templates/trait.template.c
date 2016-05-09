@@ -213,14 +213,18 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
   {{ trait_type(command, 'Results') }} results = {};
   {{ trait_type('Errors') }} errors;
   if (self->handlers.{{ command.underscore_name }}) {
-    IotaStatus status = {{ trait_type(command, 'Params', 'jsmn', 'decode_') }}(
-          (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status = {{trait_type(command, 'Params', 'jsmn', 'decode_')}}(
+        (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
       return status;
     }
 
-    status =
-        self->handlers.{{ command.underscore_name }}(self, &params, &results, &errors);
+    status = self->handlers.{{ command.underscore_name }}(
+        self,
+        &params,
+        &results,
+        &errors,
+        iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -276,7 +280,8 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
 
 /** {{ trait_type() }} specific create method. */
 {{ trait_type() }}* {{ trait_type('create') }}(
-    const char* name) {
+    const char* name,
+    void* user_data) {
   {{ trait_type() }}* self = ({{ trait_type() }}*)malloc(
       sizeof({{ trait_type() }}));
   assert(self != NULL);
@@ -284,7 +289,8 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
   *self = ({{ trait_type() }}){
     .base = iota_trait_create(&{{ trait_const('vtable') }}, name,
                               {{ quote(trait.camel_name) }},
-                              iota_json_raw({{ trait_const('JsonSchema') }}))
+                              iota_json_raw({{ trait_const('JsonSchema') }}),
+                              user_data)
   };
 
   return self;

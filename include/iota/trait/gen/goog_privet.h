@@ -62,12 +62,13 @@ typedef IotaStatus (*GoogPrivet_SetConfig_Handler)(
     GoogPrivet* self,
     GoogPrivet_SetConfig_Params* params,
     GoogPrivet_SetConfig_Results* result,
-    GoogPrivet_Errors* errors);
+    GoogPrivet_Errors* errors,
+    void* user_data);
 
 typedef struct { GoogPrivet_SetConfig_Handler set_config; } GoogPrivet_Handlers;
 
 /** Allocate and initialize a new GoogPrivet trait. */
-GoogPrivet* GoogPrivet_create(const char* name);
+GoogPrivet* GoogPrivet_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

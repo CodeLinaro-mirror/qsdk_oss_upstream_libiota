@@ -136,7 +136,9 @@ IotaStatus GoogOnOff_SetConfig_dispatch_(GoogOnOff* self,
       return status;
     }
 
-    status = self->handlers.set_config(self, &params, &results, &errors);
+    status =
+        self->handlers.set_config(self, &params, &results, &errors,
+                                  iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -209,13 +211,13 @@ static const IotaTraitVtable kGoogOnOff_vtable = {
 };
 
 /** GoogOnOff specific create method. */
-GoogOnOff* GoogOnOff_create(const char* name) {
+GoogOnOff* GoogOnOff_create(const char* name, void* user_data) {
   GoogOnOff* self = (GoogOnOff*)malloc(sizeof(GoogOnOff));
   assert(self != NULL);
 
-  *self = (GoogOnOff){
-      .base = iota_trait_create(&kGoogOnOff_vtable, name, "onOff",
-                                iota_json_raw(kGoogOnOff_JsonSchema))};
+  *self = (GoogOnOff){.base = iota_trait_create(
+                          &kGoogOnOff_vtable, name, "onOff",
+                          iota_json_raw(kGoogOnOff_JsonSchema), user_data)};
 
   return self;
 }

@@ -84,7 +84,8 @@ typedef IotaStatus (*GoogBase_UpdateDeviceInfo_Handler)(
     GoogBase* self,
     GoogBase_UpdateDeviceInfo_Params* params,
     GoogBase_UpdateDeviceInfo_Results* result,
-    GoogBase_Errors* errors);
+    GoogBase_Errors* errors,
+    void* user_data);
 
 /** Parameters struct for the Identify command. */
 typedef struct {
@@ -101,7 +102,8 @@ typedef IotaStatus (*GoogBase_Identify_Handler)(
     GoogBase* self,
     GoogBase_Identify_Params* params,
     GoogBase_Identify_Results* result,
-    GoogBase_Errors* errors);
+    GoogBase_Errors* errors,
+    void* user_data);
 
 /** Parameters struct for the UpdateBaseConfiguration command. */
 typedef struct {
@@ -120,7 +122,8 @@ typedef IotaStatus (*GoogBase_UpdateBaseConfiguration_Handler)(
     GoogBase* self,
     GoogBase_UpdateBaseConfiguration_Params* params,
     GoogBase_UpdateBaseConfiguration_Results* result,
-    GoogBase_Errors* errors);
+    GoogBase_Errors* errors,
+    void* user_data);
 
 /** Parameters struct for the Reboot command. */
 typedef struct {
@@ -136,7 +139,8 @@ typedef struct {
 typedef IotaStatus (*GoogBase_Reboot_Handler)(GoogBase* self,
                                               GoogBase_Reboot_Params* params,
                                               GoogBase_Reboot_Results* result,
-                                              GoogBase_Errors* errors);
+                                              GoogBase_Errors* errors,
+                                              void* user_data);
 
 typedef struct {
   GoogBase_UpdateDeviceInfo_Handler update_device_info;
@@ -146,7 +150,7 @@ typedef struct {
 } GoogBase_Handlers;
 
 /** Allocate and initialize a new GoogBase trait. */
-GoogBase* GoogBase_create(const char* name);
+GoogBase* GoogBase_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

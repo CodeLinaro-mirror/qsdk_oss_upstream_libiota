@@ -14,6 +14,7 @@
 
 extern "C" {
 
+// Declaration into the goog_on_off.c implementation.
 IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
@@ -28,7 +29,7 @@ struct GoogOnOffDeleter {
 using CustomOnOffPtr = std::unique_ptr<GoogOnOff, GoogOnOffDeleter>;
 
 CustomOnOffPtr MakeOnOff(const std::string& name) {
-  return CustomOnOffPtr(GoogOnOff_create(name.c_str()));
+  return CustomOnOffPtr(GoogOnOff_create(name.c_str(), nullptr));
 }
 
 IotaStatus get_on_off_config(const char* json_str,
@@ -88,7 +89,8 @@ static int test_switch_state;
 static IotaStatus set_config_handler(GoogOnOff* on_off_trait,
                                      GoogOnOff_SetConfig_Params* params,
                                      GoogOnOff_SetConfig_Results* result,
-                                     GoogOnOff_Errors* error) {
+                                     GoogOnOff_Errors* error,
+                                     void* user_data) {
   test_switch_state = params->state;
   return kIotaStatusSuccess;
 }

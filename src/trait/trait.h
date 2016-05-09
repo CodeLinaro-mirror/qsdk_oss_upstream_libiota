@@ -40,19 +40,23 @@ struct IotaTrait_ {
   IotaDevice* parent_device;
   // Used to track whether the state value of this trait has changed.
   IotaStateVersion state_version;
+  // User data pointer, passed to all callbacks.
+  void* user_data;
 };
 
-static inline IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
-                                          const char* name,
-                                          const char* type_name,
-                                          IotaJsonValue schema) {
-  return (IotaTrait){
-      .vtable = vtable, .name = name, .type_name = type_name, .schema = schema};
-}
+IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
+                            const char* name,
+                            const char* type_name,
+                            IotaJsonValue schema,
+                            void* user_data);
 
 static inline void iota_trait_set_parent_device(IotaTrait* trait,
                                                 IotaDevice* device) {
   trait->parent_device = device;
+}
+
+static inline void* iota_trait_get_user_data(IotaTrait* trait) {
+  return trait->user_data;
 }
 
 void iota_trait_notify_state_change(struct IotaTrait_* trait);

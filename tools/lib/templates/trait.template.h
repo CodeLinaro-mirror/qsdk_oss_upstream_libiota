@@ -89,7 +89,8 @@ typedef IotaStatus (*{{ trait_type(command, 'Handler') }})(
         {{ trait_type() }}* self,
         {{ trait_type(command, 'Params') }}* params,
         {{ trait_type(command, 'Results') }}* result,
-        {{ trait_type('Errors') }}* errors);
+        {{ trait_type('Errors') }}* errors,
+        void* user_data);
 
 %% endfor
 ## END COMMANDS
@@ -102,7 +103,8 @@ typedef struct {
 } {{ trait_type('Handlers') }};
 
 /** Allocate and initialize a new {{ trait_type() }} trait. */
-{{ trait_type() }}* {{ trait_type('create') }}(const char* name);
+{{ trait_type() }}* {{ trait_type('create') }}(const char* name,
+                                               void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

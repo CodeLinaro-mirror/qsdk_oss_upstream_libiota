@@ -6,6 +6,20 @@
 
 #include "src/device.h"
 
+IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
+                            const char* name,
+                            const char* type_name,
+                            IotaJsonValue schema,
+                            void* user_data) {
+  return (IotaTrait){
+      .vtable = vtable,
+      .name = name,
+      .type_name = type_name,
+      .schema = schema,
+      .user_data = user_data,
+  };
+}
+
 void iota_trait_notify_state_change(struct IotaTrait_* trait) {
   if (trait->parent_device != NULL) {
     trait->state_version =

@@ -19,6 +19,16 @@
 namespace iota {
 namespace testing {
 
+class OnOffHandler {
+ public:
+  virtual IotaStatus SetConfig(GoogOnOff* on_off_trait,
+                               GoogOnOff_SetConfig_Params* params,
+                               GoogOnOff_SetConfig_Results* result,
+                               GoogOnOff_Errors* error) {
+    return kIotaStatusSuccess;
+  }
+};
+
 class TestDaemon {
  public:
   static constexpr char kApiKey[] = "TEST_API_KEY";
@@ -41,14 +51,14 @@ class TestDaemon {
    */
   static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
 
-  TestDaemon(bool add_handlers = false);
+  TestDaemon();
 
   ~TestDaemon();
 
   /**
    * Resets the daemon instance and forces re-initialization from saved values.
    */
-  void Reset(bool add_handlers = false);
+  void Reset();
 
   IotaWeaveCloud* cloud();
 
@@ -61,6 +71,14 @@ class TestDaemon {
   GoogOnOff* on_off() { return onoff_; }
 
   GoogBrightness* brightness() { return brightness_; }
+
+  // A mockable callback handler for the onoff trait.
+  ::testing::NiceMock<OnOffHandler>* on_off_handler() {
+    return onoff_handler_.get();
+  }
+
+  // Removes the callbacks from the onoff trait.
+  void ClearOnOffCallbacks();
 
   // Does not take ownership.  Must remain live for duration of TestDaemon.
   void set_refresh_token(const char* refresh_token);
@@ -84,6 +102,8 @@ class TestDaemon {
   GoogBrightness* brightness_ = nullptr;
 
   IotaDaemon* daemon_ = nullptr;
+
+  std::unique_ptr<::testing::NiceMock<OnOffHandler>> onoff_handler_;
 
   ::testing::NiceMock<TestHttpcProvider> httpc_;
   TestTimeProvider time_;

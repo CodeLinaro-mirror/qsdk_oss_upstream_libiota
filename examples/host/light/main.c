@@ -27,7 +27,8 @@ static void registration_complete_(IotaWeaveCloud* cloud,
 static IotaStatus onoff_setconfig_(GoogOnOff* self,
                                    GoogOnOff_SetConfig_Params* params,
                                    GoogOnOff_SetConfig_Results* result,
-                                   GoogOnOff_Errors* errors) {
+                                   GoogOnOff_Errors* errors,
+                                   void* user_data) {
   IOTA_LOG_INFO(" _\n");
   IOTA_LOG_INFO("(%c)\n",
                 (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
@@ -51,7 +52,7 @@ int main(int argc, char** argv) {
     }
   }
 
-  GoogDevice* device = GoogDevice_create("device");
+  GoogDevice* device = GoogDevice_create("device", NULL);
   GoogDevice_set_state(device,
                        (GoogDevice_State){.name = "HAL",
                                           .description = "HAL 9000",
@@ -59,7 +60,7 @@ int main(int argc, char** argv) {
                                           .serial_number = "1",
                                           .firmware_version = "v0.9beta"});
 
-  GoogOnOff* onoff = GoogOnOff_create("switch");
+  GoogOnOff* onoff = GoogOnOff_create("switch", NULL);
 
   GoogOnOff_set_callbacks(
       onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});

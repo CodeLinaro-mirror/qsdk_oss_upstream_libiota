@@ -190,8 +190,9 @@ IotaStatus GoogBase_UpdateDeviceInfo_dispatch_(GoogBase* self,
       return status;
     }
 
-    status =
-        self->handlers.update_device_info(self, &params, &results, &errors);
+    status = self->handlers.update_device_info(
+        self, &params, &results, &errors,
+        iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -259,7 +260,9 @@ IotaStatus GoogBase_Identify_dispatch_(GoogBase* self,
       return status;
     }
 
-    status = self->handlers.identify(self, &params, &results, &errors);
+    status =
+        self->handlers.identify(self, &params, &results, &errors,
+                                iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -362,8 +365,9 @@ IotaStatus GoogBase_UpdateBaseConfiguration_dispatch_(
       return status;
     }
 
-    status = self->handlers.update_base_configuration(self, &params, &results,
-                                                      &errors);
+    status = self->handlers.update_base_configuration(
+        self, &params, &results, &errors,
+        iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -431,7 +435,8 @@ IotaStatus GoogBase_Reboot_dispatch_(GoogBase* self,
       return status;
     }
 
-    status = self->handlers.reboot(self, &params, &results, &errors);
+    status = self->handlers.reboot(self, &params, &results, &errors,
+                                   iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -546,13 +551,13 @@ static const IotaTraitVtable kGoogBase_vtable = {
 };
 
 /** GoogBase specific create method. */
-GoogBase* GoogBase_create(const char* name) {
+GoogBase* GoogBase_create(const char* name, void* user_data) {
   GoogBase* self = (GoogBase*)malloc(sizeof(GoogBase));
   assert(self != NULL);
 
-  *self = (GoogBase){
-      .base = iota_trait_create(&kGoogBase_vtable, name, "base",
-                                iota_json_raw(kGoogBase_JsonSchema))};
+  *self = (GoogBase){.base = iota_trait_create(
+                         &kGoogBase_vtable, name, "base",
+                         iota_json_raw(kGoogBase_JsonSchema), user_data)};
 
   return self;
 }

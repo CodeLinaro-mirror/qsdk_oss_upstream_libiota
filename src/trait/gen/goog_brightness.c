@@ -111,7 +111,9 @@ IotaStatus GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
       return status;
     }
 
-    status = self->handlers.set_config(self, &params, &results, &errors);
+    status =
+        self->handlers.set_config(self, &params, &results, &errors,
+                                  iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -185,13 +187,14 @@ static const IotaTraitVtable kGoogBrightness_vtable = {
 };
 
 /** GoogBrightness specific create method. */
-GoogBrightness* GoogBrightness_create(const char* name) {
+GoogBrightness* GoogBrightness_create(const char* name, void* user_data) {
   GoogBrightness* self = (GoogBrightness*)malloc(sizeof(GoogBrightness));
   assert(self != NULL);
 
   *self = (GoogBrightness){
       .base = iota_trait_create(&kGoogBrightness_vtable, name, "brightness",
-                                iota_json_raw(kGoogBrightness_JsonSchema))};
+                                iota_json_raw(kGoogBrightness_JsonSchema),
+                                user_data)};
 
   return self;
 }

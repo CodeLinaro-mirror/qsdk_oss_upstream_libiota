@@ -44,14 +44,15 @@ typedef IotaStatus (*GoogBrightness_SetConfig_Handler)(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
     GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors);
+    GoogBrightness_Errors* errors,
+    void* user_data);
 
 typedef struct {
   GoogBrightness_SetConfig_Handler set_config;
 } GoogBrightness_Handlers;
 
 /** Allocate and initialize a new GoogBrightness trait. */
-GoogBrightness* GoogBrightness_create(const char* name);
+GoogBrightness* GoogBrightness_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.

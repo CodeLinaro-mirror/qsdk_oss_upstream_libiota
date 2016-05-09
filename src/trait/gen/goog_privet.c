@@ -157,7 +157,9 @@ IotaStatus GoogPrivet_SetConfig_dispatch_(GoogPrivet* self,
       return status;
     }
 
-    status = self->handlers.set_config(self, &params, &results, &errors);
+    status =
+        self->handlers.set_config(self, &params, &results, &errors,
+                                  iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -249,13 +251,13 @@ static const IotaTraitVtable kGoogPrivet_vtable = {
 };
 
 /** GoogPrivet specific create method. */
-GoogPrivet* GoogPrivet_create(const char* name) {
+GoogPrivet* GoogPrivet_create(const char* name, void* user_data) {
   GoogPrivet* self = (GoogPrivet*)malloc(sizeof(GoogPrivet));
   assert(self != NULL);
 
-  *self = (GoogPrivet){
-      .base = iota_trait_create(&kGoogPrivet_vtable, name, "privet",
-                                iota_json_raw(kGoogPrivet_JsonSchema))};
+  *self = (GoogPrivet){.base = iota_trait_create(
+                           &kGoogPrivet_vtable, name, "privet",
+                           iota_json_raw(kGoogPrivet_JsonSchema), user_data)};
 
   return self;
 }

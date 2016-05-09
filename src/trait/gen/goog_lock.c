@@ -151,7 +151,9 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
       return status;
     }
 
-    status = self->handlers.set_config(self, &params, &results, &errors);
+    status =
+        self->handlers.set_config(self, &params, &results, &errors,
+                                  iota_trait_get_user_data((IotaTrait*)self));
     if (!iota_status_is_success(status)) {
       return status;
     }
@@ -233,13 +235,13 @@ static const IotaTraitVtable kGoogLock_vtable = {
 };
 
 /** GoogLock specific create method. */
-GoogLock* GoogLock_create(const char* name) {
+GoogLock* GoogLock_create(const char* name, void* user_data) {
   GoogLock* self = (GoogLock*)malloc(sizeof(GoogLock));
   assert(self != NULL);
 
-  *self = (GoogLock){
-      .base = iota_trait_create(&kGoogLock_vtable, name, "lock",
-                                iota_json_raw(kGoogLock_JsonSchema))};
+  *self = (GoogLock){.base = iota_trait_create(
+                         &kGoogLock_vtable, name, "lock",
+                         iota_json_raw(kGoogLock_JsonSchema), user_data)};
 
   return self;
 }
