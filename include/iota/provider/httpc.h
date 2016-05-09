@@ -67,6 +67,33 @@ typedef struct {
 } IotaHttpClientResponse;
 
 /**
+ * Returns whether the given IotaHttpClientResponse was successful, i.e., free
+ * of errors.
+ */
+static inline bool is_iota_http_success(
+    const IotaHttpClientResponse* response) {
+  return response->status_code >= 100 && response->status_code < 400;
+}
+
+/**
+ * Returns whether the given IotaHttpClientResponse contained an unauthorized
+ * reponse code.
+ */
+static inline bool is_iota_http_auth_failure(
+    const IotaHttpClientResponse* response) {
+  return response->status_code == 401;
+}
+
+/**
+ * Returns whether the given IotaHttpClientResponse contained an error code
+ * indicating a server-size transport failure.
+ */
+static inline bool is_iota_is_transport_failure(
+    const IotaHttpClientResponse* response) {
+  return response->status_code >= 500 && response->status_code < 600;
+}
+
+/**
  * A struct for provider implemenations to populate and return in the response
  * callback, IotaHttpClientResponseCallback, when there is an error in making
  * the request.

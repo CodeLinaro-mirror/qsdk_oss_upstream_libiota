@@ -56,6 +56,14 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
                                         IotaHttpClientError* error,
                                         void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (!is_iota_http_success(response)) {
+    IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s\n",
+                   response->status_code, response->data);
+    iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
+    return response->data_size;
+  }
+
   IotaConstBuffer result_bytes =
       iota_const_buffer(response->data, response->data_size);
 
