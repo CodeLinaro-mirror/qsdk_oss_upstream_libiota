@@ -63,11 +63,12 @@ static void registration_complete_(IotaWeaveCloud* cloud,
   IOTA_LOG_INFO("Registration Succeeded.\n");
 }
 
-static IotaStatus onoff_setconfig_(GoogOnOff* self,
-                                   GoogOnOff_SetConfig_Params* params,
-                                   GoogOnOff_SetConfig_Results* result,
-                                   GoogOnOff_Errors* errors,
-                                   void* user_data) {
+static IotaTraitCallbackStatus onoff_setconfig_(
+    GoogOnOff* self,
+    GoogOnOff_SetConfig_Params* params,
+    GoogOnOff_SetConfig_Results* result,
+    GoogOnOff_Errors* errors,
+    void* user_data) {
   IOTA_LOG_INFO(" _\n");
   IOTA_LOG_INFO("(%c)\n",
                 (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
