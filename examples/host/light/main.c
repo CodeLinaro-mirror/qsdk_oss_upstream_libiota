@@ -74,7 +74,7 @@ static IotaTraitCallbackStatus onoff_setconfig_(
                 (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   IOTA_LOG_INFO(" =\n");
   GoogOnOff_set_state(self, (GoogOnOff_State){.state = params->state});
-  return kIotaStatusSuccess;
+  return kIotaTraitCallbackStatusSuccess;
 }
 
 int main(int argc, char** argv) {

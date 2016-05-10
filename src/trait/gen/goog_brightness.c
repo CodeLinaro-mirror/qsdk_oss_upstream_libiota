@@ -104,18 +104,18 @@ IotaStatus GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
   GoogBrightness_SetConfig_Params params = {};
   GoogBrightness_SetConfig_Results results = {};
   GoogBrightness_Errors error;
-  if (self->handlers.set_config) {
+  if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogBrightness_SetConfig_Params_jsmn_decode_(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
       return status;
     }
 
-    status =
+    IotaTraitCallbackStatus callback_status =
         self->handlers.set_config(self, &params, &results, &error,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
-    if (!iota_status_is_success(status)) {
+    if (callback_status != kIotaTraitCallbackStatusSuccess) {
       IotaJsonObjectPair values[] = {
           iota_json_object_pair(
               "code",
@@ -129,13 +129,14 @@ IotaStatus GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
         return kIotaStatusTraitErrorEncodingFailure;
       }
       return kIotaStatusTraitCallbackFailure;
+    } else {
+      // TODO(rginda) Encode result.
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  // TODO(rginda) Encode result.
   return kIotaStatusSuccess;
 }
 

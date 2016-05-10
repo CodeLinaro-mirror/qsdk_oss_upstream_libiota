@@ -65,7 +65,7 @@ static void send_request_(IotaHttpClientProvider* provider,
                           IotaHttpClientResponseCallback response_callback,
                           void* user_data) {}
 
-static void destroy_(const IotaHttpClientProvider* iota_provider) {
+static void destroy_(IotaHttpClientProvider* iota_provider) {
   MwHttpClientProvider* provider = (MwHttpClientProvider*)iota_provider;
   free(provider);
 }

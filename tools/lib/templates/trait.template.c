@@ -212,21 +212,21 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
   {{ trait_type(command, 'Params') }} params = {};
   {{ trait_type(command, 'Results') }} results = {};
   {{ trait_type('Errors') }} error;
-  if (self->handlers.{{ command.underscore_name }}) {
+  if (self->handlers.{{ command.underscore_name }} != NULL) {
     IotaStatus status = {{trait_type(command, 'Params', 'jsmn', 'decode_')}}(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
       return status;
     }
 
-    status = self->handlers.{{ command.underscore_name }}(
+    IotaTraitCallbackStatus callback_status = self->handlers.{{ command.underscore_name }}(
         self,
         &params,
         &results,
         &error,
         iota_trait_get_user_data((IotaTrait*)self));
 
-    if (!iota_status_is_success(status)) {
+    if (callback_status != kIotaTraitCallbackStatusSuccess) {
       IotaJsonObjectPair values[] = {
         iota_json_object_pair(
             "code", iota_json_string({{ trait_type('Errors', 'value_to_str') }}(error))),
@@ -239,6 +239,8 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
         return kIotaStatusTraitErrorEncodingFailure;
       }
       return kIotaStatusTraitCallbackFailure;
+    } else {
+      // TODO(rginda) Encode result.
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n",
@@ -246,7 +248,6 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
     return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  // TODO(rginda) Encode result.
   return kIotaStatusSuccess;
 }
 %% endfor

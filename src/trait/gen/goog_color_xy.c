@@ -153,18 +153,18 @@ IotaStatus GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
   GoogColorXY_SetConfig_Params params = {};
   GoogColorXY_SetConfig_Results results = {};
   GoogColorXY_Errors error;
-  if (self->handlers.set_config) {
+  if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogColorXY_SetConfig_Params_jsmn_decode_(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!iota_status_is_success(status)) {
       return status;
     }
 
-    status =
+    IotaTraitCallbackStatus callback_status =
         self->handlers.set_config(self, &params, &results, &error,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
-    if (!iota_status_is_success(status)) {
+    if (callback_status != kIotaTraitCallbackStatusSuccess) {
       IotaJsonObjectPair values[] = {
           iota_json_object_pair(
               "code", iota_json_string(GoogColorXY_Errors_value_to_str(error))),
@@ -177,13 +177,14 @@ IotaStatus GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
         return kIotaStatusTraitErrorEncodingFailure;
       }
       return kIotaStatusTraitCallbackFailure;
+    } else {
+      // TODO(rginda) Encode result.
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  // TODO(rginda) Encode result.
   return kIotaStatusSuccess;
 }
 
