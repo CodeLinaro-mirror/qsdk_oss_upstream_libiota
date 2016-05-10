@@ -227,8 +227,11 @@ static void complete_request_(IotaHttpClientProvider* iota_provider,
                               IotaHttpClientRequest* request) {
   CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
 
+  long curl_response_status_code;
   curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
-                    &request->response->status_code);
+                    &curl_response_status_code);
+  request->response->status_code = curl_response_status_code;
+
   if (request->response_callback != NULL) {
     request->response_callback(request->response, request->error,
                                request->user_data);
