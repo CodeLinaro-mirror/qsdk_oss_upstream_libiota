@@ -46,7 +46,7 @@ typedef struct IotaStorageProvider_ IotaStorageProvider;
  */
 typedef IotaStatus (*IotaStoragePut)(IotaStorageProvider* provider,
                                      IotaStorageFileName name,
-                                     uint8_t buf[],
+                                     const uint8_t buf[],
                                      size_t buf_len);
 /**
  * Reads the named blob into the provided buffer and stores the

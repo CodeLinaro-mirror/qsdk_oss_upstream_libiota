@@ -163,7 +163,7 @@ IotaStatus posix_iota_storage_get_(IotaStorageProvider* provider,
 
 IotaStatus posix_iota_storage_put_(IotaStorageProvider* provider,
                                    IotaStorageFileName name,
-                                   uint8_t buf[],
+                                   const uint8_t buf[],
                                    size_t buf_len) {
   IotaStatus return_result = kIotaStatusSuccess;
   FILE* fp = open_file(provider, name, "wb", &return_result);

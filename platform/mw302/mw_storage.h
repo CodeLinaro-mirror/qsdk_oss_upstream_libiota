@@ -10,11 +10,18 @@ extern "C" {
 #endif
 
 #include "iota/provider/storage.h"
+#include <psm-v2.h>
 
-/** Creates an instance of mw storage provider.  */
-IotaStorageProvider* mw_iota_storage_provider_create(const char* root_dir);
+/**
+ *  Creates an instance of mw storage provider. The input
+ *  psm_handle should be an initialized persistent storgage
+ *  handle.
+ */
+IotaStorageProvider* mw_iota_storage_provider_create(psm_hnd_t psm_handle);
 
-/** Destroys the result of mw_iota_storage_provider_create(). */
+/**
+ *  Destroys the result of mw_iota_storage_provider_create().
+ */
 void mw_iota_storage_provider_destroy(IotaStorageProvider* storage_provider);
 
 #ifdef __cplusplus

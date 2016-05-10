@@ -11,7 +11,7 @@ namespace testing {
 
 static IotaStatus put_(IotaStorageProvider* provider,
                        IotaStorageFileName name,
-                       uint8_t buf[],
+                       const uint8_t buf[],
                        size_t len) {
   TestStorageProvider::ProviderHeader* header =
       reinterpret_cast<TestStorageProvider::ProviderHeader*>(provider);

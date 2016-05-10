@@ -2,14 +2,17 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include <wmstdio.h>
-#include <wm_os.h>
-#include <wmlog.h>
+#include <app_framework.h>
 #include <cli.h>
-#include <wmtime.h>
+#include <psm.h>
+#include <wm_os.h>
 #include <wmerrno.h>
+#include <wmlog.h>
+#include <wmstdio.h>
+#include <wmtime.h>
 
 extern bool time_test(void);
+extern bool storage_test(void);
 
 static const char* logger = "libiota_test";
 
@@ -42,6 +45,18 @@ int init_(void) {
     return rv;
   }
 
+  rv = app_psm_init();
+  if (rv != WM_SUCCESS) {
+    wmlog_e(logger, "psm init failed");
+    return rv;
+  }
+
+  // Allows user to check data in psm/ftfs partition.
+  rv = psm_cli_init();
+  if (rv != WM_SUCCESS) {
+    wmlog_e(logger, "Error: psm_cli_init failed");
+  }
+
   return WM_SUCCESS;
 }
 
@@ -55,6 +70,7 @@ int main(void) {
   }
 
   MW_IOTA_TEST(time_test);
+  MW_IOTA_TEST(storage_test);
 
   while (1) {
     /* Sleep  15 seconds */
