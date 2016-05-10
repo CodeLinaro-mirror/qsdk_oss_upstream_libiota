@@ -123,7 +123,7 @@ static IotaHttpClientRequest* create_request_(
       curl_easy_setopt(request->curl_handle, CURLOPT_HTTPGET, 1L);
       break;
     case kIotaHttpMethodPost:
-      curl_easy_setopt(request->curl_handle, CURLOPT_HTTPPOST, 1L);
+      curl_easy_setopt(request->curl_handle, CURLOPT_POST, 1L);
       break;
     case kIotaHttpMethodPut:
       curl_easy_setopt(request->curl_handle, CURLOPT_CUSTOMREQUEST, "PUT");
