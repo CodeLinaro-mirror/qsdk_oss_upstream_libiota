@@ -17,6 +17,10 @@
 #include "iota/status.h"
 #include "src/trait/trait.h"
 
+%% for subtrait in trait.subtraits
+#include "{{ trait_header(subtrait.trait) }}"
+%% endfor
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -96,11 +100,28 @@ typedef IotaTraitCallbackStatus (*{{ trait_type(command, 'Handler') }})(
 ## END COMMANDS
 
 ## START OF TRAIT CORE
+/** Command handlers for the {{ trait_type() }} trait. */
 typedef struct {
-%% for command in trait.commands
+%% if trait.commands
+%%   for command in trait.commands
   {{ trait_type(command, 'Handler') }} {{ command.underscore_name }};
-%% endfor
+%%   endfor
+%% else
+  char _empty;
+%% endif
 } {{ trait_type('Handlers') }};
+
+/** Nested traits for the {{ trait_type() }} trait. */
+typedef struct {
+%% if trait.subtraits
+%%   for subtrait in trait.subtraits
+  {{ trait_type(subtrait) }}* {{ subtrait.name }};
+%%   endfor
+%% else
+  char _empty;
+%% endif
+} {{ trait_type('Subtraits') }};
+
 
 /** Allocate and initialize a new {{ trait_type() }} trait. */
 {{ trait_type() }}* {{ trait_type('create') }}(const char* name,
@@ -110,7 +131,7 @@ typedef struct {
  * Copies the callback handlers to this trait.
  */
 void {{ trait_type('set_callbacks') }}(
-    {{trait_type()}} * self,
+    {{ trait_type() }}* self,
     {{ trait_type('Handlers') }} handlers);
 
 /** Teardown and deallocate a {{ trait_type() }} trait. */

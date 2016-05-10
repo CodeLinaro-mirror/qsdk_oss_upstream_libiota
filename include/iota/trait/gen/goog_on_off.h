@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/on_off.proto
+// SOURCE: gwv/goog/component/on_off.proto
 
 #ifndef GOOG_ON_OFF_H_
 #define GOOG_ON_OFF_H_
@@ -53,7 +53,11 @@ typedef IotaTraitCallbackStatus (*GoogOnOff_SetConfig_Handler)(
     GoogOnOff_Errors* errors,
     void* user_data);
 
+/** Command handlers for the GoogOnOff trait. */
 typedef struct { GoogOnOff_SetConfig_Handler set_config; } GoogOnOff_Handlers;
+
+/** Nested traits for the GoogOnOff trait. */
+typedef struct { char _empty; } GoogOnOff_Subtraits;
 
 /** Allocate and initialize a new GoogOnOff trait. */
 GoogOnOff* GoogOnOff_create(const char* name, void* user_data);

@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/brightness.proto
+// SOURCE: gwv/goog/component/brightness.proto
 
 #include "iota/trait/gen/goog_brightness.h"
 
@@ -26,6 +26,7 @@ struct GoogBrightness_ {
   IotaTrait base;
   GoogBrightness_State state;
   GoogBrightness_Handlers handlers;
+  GoogBrightness_Subtraits subtraits;
 };
 
 /** Convert a GoogBrightness_Errors enum value to a string. */
@@ -93,7 +94,7 @@ IotaStatus GoogBrightness_SetConfig_Results_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogBrightness_SetConfig_Results* obj) {
-  // No fields
+  // No fields.
   return kIotaStatusSuccess;
 }
 
@@ -193,10 +194,17 @@ static bool GoogBrightness_encode_state_(
                                                     (void*)(&trait->state));
 }
 
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* GoogBrightness_get_subtrait_(const IotaTrait* self,
+                                               size_t index) {
+  return NULL;
+}
+
 /** IotaTrait vtable for the GoogBrightness trait. */
 static const IotaTraitVtable kGoogBrightness_vtable = {
     .destroy = GoogBrightness_destroy_,
     .dispatch = GoogBrightness_dispatch_,
+    .get_subtrait = GoogBrightness_get_subtrait_,
     .encode_state = GoogBrightness_encode_state_,
 };
 
@@ -235,6 +243,11 @@ void GoogBrightness_set_state(GoogBrightness* self,
 IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
                                    IotaTraitCommandContext* command,
                                    IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
+      0) {
+    return kIotaStatusTraitComponentNotFound;
+  }
+
   if (iota_const_buffer_strcmp(&command->command_name,
                                "brightness.setConfig") == 0) {
     return GoogBrightness_SetConfig_dispatch_(self, command, result);

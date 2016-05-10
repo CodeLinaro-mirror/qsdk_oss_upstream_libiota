@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/lock.proto
+// SOURCE: gwv/goog/component/lock.proto
 
 #include "iota/trait/gen/goog_lock.h"
 
@@ -26,6 +26,7 @@ struct GoogLock_ {
   IotaTrait base;
   GoogLock_State state;
   GoogLock_Handlers handlers;
+  GoogLock_Subtraits subtraits;
 };
 
 /** Convert a GoogLock_LockedState enum value to a string. */
@@ -133,7 +134,7 @@ IotaStatus GoogLock_SetConfig_Results_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogLock_SetConfig_Results* obj) {
-  // No fields
+  // No fields.
   return kIotaStatusSuccess;
 }
 
@@ -240,10 +241,16 @@ static bool GoogLock_encode_state_(const IotaTrait* self,
   return GoogLock_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* GoogLock_get_subtrait_(const IotaTrait* self, size_t index) {
+  return NULL;
+}
+
 /** IotaTrait vtable for the GoogLock trait. */
 static const IotaTraitVtable kGoogLock_vtable = {
     .destroy = GoogLock_destroy_,
     .dispatch = GoogLock_dispatch_,
+    .get_subtrait = GoogLock_get_subtrait_,
     .encode_state = GoogLock_encode_state_,
 };
 
@@ -279,6 +286,11 @@ void GoogLock_set_state(GoogLock* self, GoogLock_State state) {
 IotaStatus GoogLock_dispatch(GoogLock* self,
                              IotaTraitCommandContext* command,
                              IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
+      0) {
+    return kIotaStatusTraitComponentNotFound;
+  }
+
   if (iota_const_buffer_strcmp(&command->command_name, "lock.setConfig") == 0) {
     return GoogLock_SetConfig_dispatch_(self, command, result);
   }

@@ -23,11 +23,14 @@ typedef IotaStatus (*IotaTraitDispatch)(IotaTrait* trait,
                                         IotaBuffer* result);
 typedef bool (*IotaTraitEncodeState)(const IotaTrait* trait,
                                      IotaJsonObjectCallbackContext* context);
+typedef IotaTrait* (*IotaTraitGetSubtrait)(const IotaTrait* trait,
+                                           size_t index);
 typedef void (*IotaTraitDestroy)(IotaTrait* trait);
 
 typedef struct IotaTraitVtable {
   IotaTraitDispatch dispatch;
   IotaTraitEncodeState encode_state;
+  IotaTraitGetSubtrait get_subtrait;
   IotaTraitDestroy destroy;
 } IotaTraitVtable;
 

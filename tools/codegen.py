@@ -55,10 +55,8 @@ def generate_code(schema_root):
   import gwv.schema as schema
   from iota_generator import IotaGenerator
 
-  traits = schema.Traits()
   filenames = compiler.glob_r(os.path.join(schema_root, 'gen/pb/'), '*.pb')
-  for filename in filenames:
-    traits.add_file(filename)
+  traits = compiler.validate_schema(filenames)
 
   generated_files = []
 
@@ -69,7 +67,7 @@ def generate_code(schema_root):
     header_file = os.path.join(
         IOTA_ROOT, 'include/iota/trait/gen/', basename + '.h')
 
-    generator = IotaGenerator(trait)
+    generator = IotaGenerator(trait, 'iota/trait/gen/')
     print 'INFO: Trait header: %s' % header_file[len(IOTA_ROOT) + 1:]
     generated_files.append(header_file)
     mkdir_p(os.path.dirname(header_file))
@@ -85,8 +83,7 @@ def generate_code(schema_root):
     mkdir_p(os.path.dirname(source_file))
     enable_write(source_file)
     file = open(source_file, 'wb')
-    file.write(generator.dot_c(
-        'iota/trait/gen/' + os.path.basename(header_file)))
+    file.write(generator.dot_c())
     file.close()
 
   return generated_files

@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/brightness.proto
+// SOURCE: gwv/goog/component/brightness.proto
 
 #ifndef GOOG_BRIGHTNESS_H_
 #define GOOG_BRIGHTNESS_H_
@@ -47,9 +47,13 @@ typedef IotaTraitCallbackStatus (*GoogBrightness_SetConfig_Handler)(
     GoogBrightness_Errors* errors,
     void* user_data);
 
+/** Command handlers for the GoogBrightness trait. */
 typedef struct {
   GoogBrightness_SetConfig_Handler set_config;
 } GoogBrightness_Handlers;
+
+/** Nested traits for the GoogBrightness trait. */
+typedef struct { char _empty; } GoogBrightness_Subtraits;
 
 /** Allocate and initialize a new GoogBrightness trait. */
 GoogBrightness* GoogBrightness_create(const char* name, void* user_data);

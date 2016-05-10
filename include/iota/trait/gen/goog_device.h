@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/device.proto
+// SOURCE: gwv/goog/component/device.proto
 
 #ifndef GOOG_DEVICE_H_
 #define GOOG_DEVICE_H_
@@ -85,7 +85,11 @@ typedef IotaTraitCallbackStatus (*GoogDevice_SetConfig_Handler)(
     GoogDevice_Errors* errors,
     void* user_data);
 
+/** Command handlers for the GoogDevice trait. */
 typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
+
+/** Nested traits for the GoogDevice trait. */
+typedef struct { char _empty; } GoogDevice_Subtraits;
 
 /** Allocate and initialize a new GoogDevice trait. */
 GoogDevice* GoogDevice_create(const char* name, void* user_data);

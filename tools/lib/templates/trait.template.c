@@ -5,7 +5,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{trait.proto_filename}}
 
-#include "{{trait_header_file}}"
+#include "{{ trait_header() }}"
 
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
@@ -88,7 +88,7 @@ IotaStatus {{ struct_name}}_jsmn_decode_(
     {{struct_name}}* obj) {
 
 %% if not fields
-  // No fields
+  // No fields.
   return kIotaStatusSuccess;
 %% else
 
@@ -134,6 +134,7 @@ struct {{ trait_type() }}_ {
   IotaTrait base;
   {{ trait_type('State') }} state;
   {{ trait_type('Handlers') }} handlers;
+  {{ trait_type('Subtraits') }} subtraits;
 };
 
 ## START ENUMS
@@ -284,10 +285,30 @@ static bool {{ trait_type('encode_state_') }}(
       context, (void*)(&trait->state));
 }
 
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* {{ trait_type('get_subtrait_') }}(
+    const IotaTrait* self,
+    size_t index) {
+%% if trait.subtraits
+  {{ trait_type() }}* trait = ({{ trait_type() }}*)self;
+  switch (index) {
+%%   for subtrait in trait.subtraits
+    case {{ subtrait.index }}:
+      return (IotaTrait*)trait->subtraits.{{ subtrait.name }};
+%%   endfor
+    default:
+      return NULL;
+  }
+%% else
+  return NULL;
+%% endif
+}
+
 /** IotaTrait vtable for the {{ trait_type() }} trait. */
 static const IotaTraitVtable {{ trait_const('vtable') }} = {
     .destroy = {{ trait_type('destroy_') }},
     .dispatch = {{ trait_type('dispatch_') }},
+    .get_subtrait = {{ trait_type('get_subtrait_') }},
     .encode_state = {{ trait_type('encode_state_') }},
 };
 
@@ -298,6 +319,11 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
   {{ trait_type() }}* self = ({{ trait_type() }}*)malloc(
       sizeof({{ trait_type() }}));
   assert(self != NULL);
+
+%% for subtrait in trait.subtraits
+  self->subtraits.{{ subtrait.name }} = {{ trait_type(subtrait, 'create') }}(
+    {{ quote(subtrait.name) }}, user_data);
+%% endfor
 
   *self = ({{ trait_type() }}){
     .base = iota_trait_create(&{{ trait_const('vtable') }}, name,
@@ -311,6 +337,10 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
 
 /** {{ trait_type() }} specific destroy method. */
 void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
+%% for subtrait in trait.subtraits
+  {{ trait_type(subtrait, 'destroy') }}(self->subtraits.{{ subtrait.name }});
+%% endfor
+
   free(self);
 }
 
@@ -333,6 +363,18 @@ IotaStatus {{ trait_type('dispatch') }}(
     {{ trait_type() }}* self,
     IotaTraitCommandContext *command,
     IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name,
+                               self->base.name) != 0) {
+%% for subtrait in trait.subtraits
+    if (iota_const_buffer_strcmp(&command->component_name,
+                                 {{ quote(subtrait.name) }}) == 0) {
+      return {{ trait_type(subtrait, 'dispatch') }}(
+        self->subtraits.{{ subtrait.name }}, command, result);
+    }
+%% endfor
+    return kIotaStatusTraitComponentNotFound;
+  }
+
 %% for command in trait.commands
   if (iota_const_buffer_strcmp(
       &command->command_name,

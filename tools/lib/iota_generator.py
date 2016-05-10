@@ -81,24 +81,42 @@ class SchemaVisitor:
     return rv
 
   def visit_trait(self, trait, children):
-    type_name = self.trait_type_name
-
     basename = os.path.basename(trait.file_desc.name)
     underscore_name = (trait.vendor_mnemonic + '_' +
                        re.sub(r'.proto$', '', basename))
     macro_name = underscore_name.upper()
 
+    index = 0
+    subtraits = []
+    for subtrait in trait.subtraits:
+      subtraits.append({
+          'index': index,
+          'name': subtrait['name'],
+          'number': subtrait['number'],
+          'trait': subtrait['trait'],
+          # The type_name is copied to the subtrait dict to allow
+          # trait_type(subtrait) as a shortcut for trait_type(subtrait.trait)
+          # in templates.
+          'type_name': name_utils.camel_to_class(
+              subtrait['trait'].vendor_mnemonic + subtrait['trait'].local_name)
+      })
+
+      index += 1
+
     rv = {
         'name': trait.local_name,
-        'type_name': type_name,
+        'type_name': name_utils.camel_to_class(
+            trait.vendor_mnemonic + trait.local_name),
         'camel_name': name_utils.class_to_camel(trait.local_name),
         'underscore_name': underscore_name,
         'macro_name': macro_name,
         'proto_filename': trait.file_desc.name,
-        'json_schema': json.dumps(trait.as_json_schema(compat=True))
+        'json_schema': json.dumps(trait.as_json_schema(compat=True)),
+        'subtraits': subtraits
     }
 
     rv.update(children)
+
     return rv
 
   def visit_command(self, command, children):
@@ -112,7 +130,7 @@ class SchemaVisitor:
     return rv
 
 class IotaGenerator:
-  def __init__(self, trait):
+  def __init__(self, trait, trait_header_path):
     self.trait = trait
 
     utcnow = datetime.datetime.utcnow()
@@ -123,7 +141,8 @@ class IotaGenerator:
     self.data = {
         'year': str(utcnow.year),
         'date': str(utcnow),
-        'trait': trait.visit(SchemaVisitor(self.trait_type_name))
+        'trait': trait.visit(SchemaVisitor(self.trait_type_name)),
+        'trait_header_path': trait_header_path
     }
 
     self.jinja_env = Environment(
@@ -132,13 +151,24 @@ class IotaGenerator:
         line_statement_prefix='%%',
         line_comment_prefix='##')
     self.jinja_env.globals['error'] = lambda msg: self.error(msg)
-    self.jinja_env.globals['trait_type'] = lambda *args: self.trait_type(*args)
+    self.jinja_env.globals['trait_type'] = lambda *a: self.trait_type(*a)
+    self.jinja_env.globals['trait_header'] = lambda *a: self.trait_header(*a)
     self.jinja_env.globals['trait_const'] = (
         lambda *args: self.trait_const(*args))
     self.jinja_env.globals['quote'] = lambda s: json.dumps(s)
 
   def error(self, msg):
     raise Exception(msg)
+
+  def trait_header(self, *args):
+    if len(args):
+      trait = args[0]
+    else:
+      trait = self.trait
+
+    return os.path.join(
+        self.data['trait_header_path'],
+        trait.vendor_mnemonic + '_' + trait.underscore_name + '.h')
 
   def trait_type(self, *args):
     if len(args) == 0:
@@ -159,7 +189,7 @@ class IotaGenerator:
     dot_h = self.jinja_env.get_template('trait.template.h')
     return dot_h.render(self.data)
 
-  def dot_c(self, trait_header_file):
-    self.data['trait_header_file'] = trait_header_file
+  def dot_c(self):
     dot_c = self.jinja_env.get_template('trait.template.c')
-    return dot_c.render(self.data)
+    rv = dot_c.render(self.data)
+    return rv

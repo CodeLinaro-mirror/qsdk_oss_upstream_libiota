@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/device.proto
+// SOURCE: gwv/goog/component/device.proto
 
 #include "iota/trait/gen/goog_device.h"
 
@@ -26,6 +26,7 @@ struct GoogDevice_ {
   IotaTrait base;
   GoogDevice_State state;
   GoogDevice_Handlers handlers;
+  GoogDevice_Subtraits subtraits;
 };
 
 /** Convert a GoogDevice_Errors enum value to a string. */
@@ -107,7 +108,7 @@ IotaStatus GoogDevice_SetConfig_Results_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogDevice_SetConfig_Results* obj) {
-  // No fields
+  // No fields.
   return kIotaStatusSuccess;
 }
 
@@ -242,10 +243,17 @@ static bool GoogDevice_encode_state_(const IotaTrait* self,
                                                 (void*)(&trait->state));
 }
 
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* GoogDevice_get_subtrait_(const IotaTrait* self,
+                                           size_t index) {
+  return NULL;
+}
+
 /** IotaTrait vtable for the GoogDevice trait. */
 static const IotaTraitVtable kGoogDevice_vtable = {
     .destroy = GoogDevice_destroy_,
     .dispatch = GoogDevice_dispatch_,
+    .get_subtrait = GoogDevice_get_subtrait_,
     .encode_state = GoogDevice_encode_state_,
 };
 
@@ -281,6 +289,11 @@ void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state) {
 IotaStatus GoogDevice_dispatch(GoogDevice* self,
                                IotaTraitCommandContext* command,
                                IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
+      0) {
+    return kIotaStatusTraitComponentNotFound;
+  }
+
   if (iota_const_buffer_strcmp(&command->command_name, "device.setConfig") ==
       0) {
     return GoogDevice_SetConfig_dispatch_(self, command, result);

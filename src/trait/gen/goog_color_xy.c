@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/color_xy.proto
+// SOURCE: gwv/goog/component/color_xy.proto
 
 #include "iota/trait/gen/goog_color_xy.h"
 
@@ -26,6 +26,7 @@ struct GoogColorXY_ {
   IotaTrait base;
   GoogColorXY_State state;
   GoogColorXY_Handlers handlers;
+  GoogColorXY_Subtraits subtraits;
 };
 
 /** Convert a GoogColorXY_Errors enum value to a string. */
@@ -142,7 +143,7 @@ IotaStatus GoogColorXY_SetConfig_Results_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogColorXY_SetConfig_Results* obj) {
-  // No fields
+  // No fields.
   return kIotaStatusSuccess;
 }
 
@@ -197,17 +198,17 @@ bool GoogColorXY_State_json_encode_callback_(
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair(
-      "colorCapGreen", iota_json_object_callback(
-                           GoogColorXY_ColorCoordinate_json_encode_callback_,
-                           &obj->color_cap_green));
+      "colorCapRed", iota_json_object_callback(
+                         GoogColorXY_ColorCoordinate_json_encode_callback_,
+                         &obj->color_cap_red));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
 
   pair = iota_json_object_pair(
-      "colorSetting", iota_json_object_callback(
-                          GoogColorXY_ColorCoordinate_json_encode_callback_,
-                          &obj->color_setting));
+      "colorCapGreen", iota_json_object_callback(
+                           GoogColorXY_ColorCoordinate_json_encode_callback_,
+                           &obj->color_cap_green));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -221,9 +222,9 @@ bool GoogColorXY_State_json_encode_callback_(
   }
 
   pair = iota_json_object_pair(
-      "colorCapRed", iota_json_object_callback(
-                         GoogColorXY_ColorCoordinate_json_encode_callback_,
-                         &obj->color_cap_red));
+      "colorSetting", iota_json_object_callback(
+                          GoogColorXY_ColorCoordinate_json_encode_callback_,
+                          &obj->color_setting));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -266,10 +267,17 @@ static bool GoogColorXY_encode_state_(const IotaTrait* self,
                                                  (void*)(&trait->state));
 }
 
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* GoogColorXY_get_subtrait_(const IotaTrait* self,
+                                            size_t index) {
+  return NULL;
+}
+
 /** IotaTrait vtable for the GoogColorXY trait. */
 static const IotaTraitVtable kGoogColorXY_vtable = {
     .destroy = GoogColorXY_destroy_,
     .dispatch = GoogColorXY_dispatch_,
+    .get_subtrait = GoogColorXY_get_subtrait_,
     .encode_state = GoogColorXY_encode_state_,
 };
 
@@ -306,6 +314,11 @@ void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state) {
 IotaStatus GoogColorXY_dispatch(GoogColorXY* self,
                                 IotaTraitCommandContext* command,
                                 IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
+      0) {
+    return kIotaStatusTraitComponentNotFound;
+  }
+
   if (iota_const_buffer_strcmp(&command->command_name, "colorXY.setConfig") ==
       0) {
     return GoogColorXY_SetConfig_dispatch_(self, command, result);
@@ -318,17 +331,17 @@ const char kGoogColorXY_JsonSchema[] =
     "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
     "{\"colorY\": {\"type\": \"number\", \"isRequired\": true}, \"colorX\": "
     "{\"type\": \"number\", \"isRequired\": true}}}}}}, \"state\": "
-    "{\"colorCapGreen\": {\"type\": \"object\", \"additionalProperties\": "
-    "false, \"properties\": {\"colorY\": {\"type\": \"number\", "
-    "\"isRequired\": true}, \"colorX\": {\"type\": \"number\", \"isRequired\": "
-    "true}}, \"isRequired\": true}, \"colorSetting\": {\"type\": \"object\", "
+    "{\"colorCapRed\": {\"type\": \"object\", \"additionalProperties\": false, "
+    "\"properties\": {\"colorY\": {\"type\": \"number\", \"isRequired\": "
+    "true}, \"colorX\": {\"type\": \"number\", \"isRequired\": true}}, "
+    "\"isRequired\": true}, \"colorCapGreen\": {\"type\": \"object\", "
     "\"additionalProperties\": false, \"properties\": {\"colorY\": {\"type\": "
     "\"number\", \"isRequired\": true}, \"colorX\": {\"type\": \"number\", "
     "\"isRequired\": true}}, \"isRequired\": true}, \"colorCapBlue\": "
     "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
     "{\"colorY\": {\"type\": \"number\", \"isRequired\": true}, \"colorX\": "
     "{\"type\": \"number\", \"isRequired\": true}}, \"isRequired\": true}, "
-    "\"colorCapRed\": {\"type\": \"object\", \"additionalProperties\": false, "
+    "\"colorSetting\": {\"type\": \"object\", \"additionalProperties\": false, "
     "\"properties\": {\"colorY\": {\"type\": \"number\", \"isRequired\": "
     "true}, \"colorX\": {\"type\": \"number\", \"isRequired\": true}}, "
     "\"isRequired\": true}}}";

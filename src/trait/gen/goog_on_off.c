@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/on_off.proto
+// SOURCE: gwv/goog/component/on_off.proto
 
 #include "iota/trait/gen/goog_on_off.h"
 
@@ -26,6 +26,7 @@ struct GoogOnOff_ {
   IotaTrait base;
   GoogOnOff_State state;
   GoogOnOff_Handlers handlers;
+  GoogOnOff_Subtraits subtraits;
 };
 
 /** Convert a GoogOnOff_Errors enum value to a string. */
@@ -118,7 +119,7 @@ IotaStatus GoogOnOff_SetConfig_Results_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogOnOff_SetConfig_Results* obj) {
-  // No fields
+  // No fields.
   return kIotaStatusSuccess;
 }
 
@@ -216,10 +217,16 @@ static bool GoogOnOff_encode_state_(const IotaTrait* self,
   return GoogOnOff_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* GoogOnOff_get_subtrait_(const IotaTrait* self, size_t index) {
+  return NULL;
+}
+
 /** IotaTrait vtable for the GoogOnOff trait. */
 static const IotaTraitVtable kGoogOnOff_vtable = {
     .destroy = GoogOnOff_destroy_,
     .dispatch = GoogOnOff_dispatch_,
+    .get_subtrait = GoogOnOff_get_subtrait_,
     .encode_state = GoogOnOff_encode_state_,
 };
 
@@ -255,6 +262,11 @@ void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state) {
 IotaStatus GoogOnOff_dispatch(GoogOnOff* self,
                               IotaTraitCommandContext* command,
                               IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
+      0) {
+    return kIotaStatusTraitComponentNotFound;
+  }
+
   if (iota_const_buffer_strcmp(&command->command_name, "onOff.setConfig") ==
       0) {
     return GoogOnOff_SetConfig_dispatch_(self, command, result);

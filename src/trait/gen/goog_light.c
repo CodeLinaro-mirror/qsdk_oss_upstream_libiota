@@ -1,0 +1,142 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/device/light.proto
+
+#include "iota/trait/gen/goog_light.h"
+
+#include "iota/const_buffer.h"
+#include "iota/json_parser.h"
+#include "iota/status.h"
+
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include "src/json_encoder.h"
+#include "src/log.h"
+#include "src/trait/command_context.h"
+#include "third_party/jsmn/jsmn.h"
+
+/** Root struct for the GoogLight trait. */
+struct GoogLight_ {
+  IotaTrait base;
+  GoogLight_State state;
+  GoogLight_Handlers handlers;
+  GoogLight_Subtraits subtraits;
+};
+
+/** Iota JSON Encoder callback for GoogLight_State. */
+bool GoogLight_State_json_encode_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+
+  return true;
+}
+
+/**
+ * Decode a GoogLight_State object from a tokenized JSON buffer.
+ */
+IotaStatus GoogLight_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                        size_t parent_token,
+                                        GoogLight_State* obj) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+/** Generic destroy callback for the IotaTrait vtable. */
+static void GoogLight_destroy_(IotaTrait* self) {
+  GoogLight_destroy((GoogLight*)self);
+}
+
+/** Generic dispatch callback for the IotaTrait vtable. */
+static IotaStatus GoogLight_dispatch_(IotaTrait* self,
+                                      IotaTraitCommandContext* command,
+                                      IotaBuffer* result) {
+  return GoogLight_dispatch((GoogLight*)self, command, result);
+}
+
+/** Generic encode_state callback for the IotaTrait vtable. */
+static bool GoogLight_encode_state_(const IotaTrait* self,
+                                    IotaJsonObjectCallbackContext* context) {
+  GoogLight* trait = (GoogLight*)self;
+  return GoogLight_State_json_encode_callback_(context, (void*)(&trait->state));
+}
+
+/** Generic get_subtrait callback for the IotaTrait vtable. */
+static IotaTrait* GoogLight_get_subtrait_(const IotaTrait* self, size_t index) {
+  GoogLight* trait = (GoogLight*)self;
+  switch (index) {
+    case 0:
+      return (IotaTrait*)trait->subtraits.device;
+    case 1:
+      return (IotaTrait*)trait->subtraits.power_switch;
+    default:
+      return NULL;
+  }
+}
+
+/** IotaTrait vtable for the GoogLight trait. */
+static const IotaTraitVtable kGoogLight_vtable = {
+    .destroy = GoogLight_destroy_,
+    .dispatch = GoogLight_dispatch_,
+    .get_subtrait = GoogLight_get_subtrait_,
+    .encode_state = GoogLight_encode_state_,
+};
+
+/** GoogLight specific create method. */
+GoogLight* GoogLight_create(const char* name, void* user_data) {
+  GoogLight* self = (GoogLight*)malloc(sizeof(GoogLight));
+  assert(self != NULL);
+
+  self->subtraits.device = GoogDevice_create("device", user_data);
+  self->subtraits.power_switch = GoogOnOff_create("power_switch", user_data);
+  *self = (GoogLight){.base = iota_trait_create(
+                          &kGoogLight_vtable, name, "light",
+                          iota_json_raw(kGoogLight_JsonSchema), user_data)};
+
+  return self;
+}
+
+/** GoogLight specific destroy method. */
+void GoogLight_destroy(GoogLight* self) {
+  GoogDevice_destroy(self->subtraits.device);
+  GoogOnOff_destroy(self->subtraits.power_switch);
+  free(self);
+}
+
+/** GoogLight specific callback setter. */
+void GoogLight_set_callbacks(GoogLight* self, GoogLight_Handlers handlers) {
+  self->handlers = handlers;
+}
+
+void GoogLight_set_state(GoogLight* self, GoogLight_State state) {
+  // TODO: Add change detection
+  self->state = state;
+  iota_trait_notify_state_change(&self->base);
+}
+
+/** GoogLight specific dispatch method. */
+IotaStatus GoogLight_dispatch(GoogLight* self,
+                              IotaTraitCommandContext* command,
+                              IotaBuffer* result) {
+  if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
+      0) {
+    if (iota_const_buffer_strcmp(&command->component_name, "device") == 0) {
+      return GoogDevice_dispatch(self->subtraits.device, command, result);
+    }
+    if (iota_const_buffer_strcmp(&command->component_name, "power_switch") ==
+        0) {
+      return GoogOnOff_dispatch(self->subtraits.power_switch, command, result);
+    }
+    return kIotaStatusTraitComponentNotFound;
+  }
+
+  return kIotaStatusTraitCommandNotFound;
+}
+
+const char kGoogLight_JsonSchema[] = "{}";

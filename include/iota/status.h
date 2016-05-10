@@ -59,6 +59,7 @@ typedef enum {
   kIotaStatusTraitNoHandlerForCommand = 1301,
   kIotaStatusTraitCallbackFailure = 1302,
   kIotaStatusTraitErrorEncodingFailure = 1303,
+  kIotaStatusTraitComponentNotFound = 1304,
 
   // GCM Codes.
   kIotaStatusGcmRegistrationRequestCreationFailed = 1400,

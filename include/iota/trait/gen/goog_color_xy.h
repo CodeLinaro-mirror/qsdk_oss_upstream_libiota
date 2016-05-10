@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/traits/goog/color_xy.proto
+// SOURCE: gwv/goog/component/color_xy.proto
 
 #ifndef GOOG_COLOR_XY_H_
 #define GOOG_COLOR_XY_H_
@@ -37,10 +37,10 @@ typedef struct {
 
 /** State data for the GoogColorXY trait. */
 typedef struct {
-  GoogColorXY_ColorCoordinate color_cap_green;
-  GoogColorXY_ColorCoordinate color_setting;
-  GoogColorXY_ColorCoordinate color_cap_blue;
   GoogColorXY_ColorCoordinate color_cap_red;
+  GoogColorXY_ColorCoordinate color_cap_green;
+  GoogColorXY_ColorCoordinate color_cap_blue;
+  GoogColorXY_ColorCoordinate color_setting;
 } GoogColorXY_State;
 
 /** Parameters struct for the SetConfig command. */
@@ -61,9 +61,13 @@ typedef IotaTraitCallbackStatus (*GoogColorXY_SetConfig_Handler)(
     GoogColorXY_Errors* errors,
     void* user_data);
 
+/** Command handlers for the GoogColorXY trait. */
 typedef struct {
   GoogColorXY_SetConfig_Handler set_config;
 } GoogColorXY_Handlers;
+
+/** Nested traits for the GoogColorXY trait. */
+typedef struct { char _empty; } GoogColorXY_Subtraits;
 
 /** Allocate and initialize a new GoogColorXY trait. */
 GoogColorXY* GoogColorXY_create(const char* name, void* user_data);
