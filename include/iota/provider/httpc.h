@@ -12,6 +12,7 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 
+#include "iota/buffer.h"
 #include "iota/status.h"
 
 #define IOTA_HTTP_MAX_HEADER_LENGTH 16384
@@ -61,10 +62,20 @@ typedef struct {
   uint8_t headers[IOTA_HTTP_MAX_HEADER_LENGTH];
   size_t headers_size;
   uint8_t data[IOTA_HTTP_MAX_DATA_LENGTH];
-  size_t data_size;
+  IotaBuffer data_buf;
   uint16_t status_code;
   // TODO(mcolagrosso): Add a field for response content type.
 } IotaHttpClientResponse;
+
+/**
+ * Mallocs and initializes a standard IotaHttpClientResponse.
+ */
+IotaHttpClientResponse* iota_httpc_response_create();
+
+/**
+ * Destroys an IotaHttpClientResponse.
+ */
+void iota_httpc_response_destroy(IotaHttpClientResponse* response);
 
 /**
  * Returns whether the given IotaHttpClientResponse was successful, i.e., free
@@ -126,10 +137,11 @@ typedef IotaStatus (*IotaHttpClientAddRequestHeader)(
  * type with IotaHttpClientSendRequest below.
  *
  * The return value is the number of bytes of the response data that the client
- * processed. Normally, clients should return response->data_size. In advanced
- * usage, if this callback is a stream callback, the client should return the
- * number of bytes that it actually processed. The provider implementation will
- * remove those bytes from the response data.
+ * processed. Normally, clients should return
+ * iota_buffer_get_length(&response->&data_buf). In advanced usage, if this
+ * callback is a stream callback, the client should return the number of bytes
+ * that it actually processed. The provider implementation will remove those
+ * bytes from the response data.
  */
 typedef size_t (*IotaHttpClientResponseCallback)(
     IotaHttpClientResponse* response,

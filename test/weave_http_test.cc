@@ -24,7 +24,7 @@ static size_t unreachable_callback_(IotaHttpClientResponse* response,
                                     IotaHttpClientError* error,
                                     void* user_data) {
   assert(false);
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 TEST(WeaveHttpTest, GetFailEarlyUrl) {

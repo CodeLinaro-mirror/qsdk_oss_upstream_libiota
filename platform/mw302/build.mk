@@ -17,7 +17,8 @@ libiota-platform-cflags-y += -std=c99
 LIBIOTA_SRC_DIRS := src \
                     src/trait \
                     src/trait/gen \
-                    src/cloud
+                    src/cloud \
+                    src/provider
 
 # Only relative path of files names work for linking while
 # wildcard call works only for absolute path. So extract files

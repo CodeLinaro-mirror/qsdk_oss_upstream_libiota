@@ -66,16 +66,16 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
     IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s\n",
                    response->status_code, response->data);
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
-  IotaConstBuffer result_bytes =
-      iota_const_buffer(response->data, response->data_size);
+  IotaConstBuffer result_bytes = iota_const_buffer(
+      response->data, iota_buffer_get_length(&response->data_buf));
 
   IotaConstBuffer gcm_registration_id;
   if (!iota_gcm_get_gcm_registration_id_(&result_bytes, &gcm_registration_id)) {
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   IotaStatus settings_status = iota_settings_set_gcm_registration_id(
@@ -83,13 +83,13 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
 
   if (!iota_status_is_success(settings_status)) {
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   iota_http_backoff_state_set_success(&cloud->gcm_backoff);
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
   IOTA_LOG_INFO("Registering with GCM succeeded\n");
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
@@ -130,7 +130,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   if (gcm_payload_length_token == NULL) {
     IOTA_LOG_ERROR("GCM connect: Failed to parse response data length: %s\n",
                    response->data);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   int gcm_payload_length = atoi(gcm_payload_length_token);
@@ -139,7 +139,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
         "GCM connect: Failed to parse response data length: %d from token: "
         "%s\n",
         gcm_payload_length, gcm_payload_length_token);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   char gcm_payload_bytes[2048] = {};
@@ -147,14 +147,14 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
     IOTA_LOG_ERROR(
         "GCM connect: Message payload size %d too big for buffer size %d.\n",
         gcm_payload_length, (int)sizeof(gcm_payload_bytes));
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   char* gcm_payload_body_token = strtok(NULL, "");
   if (gcm_payload_body_token == NULL) {
     IOTA_LOG_ERROR("GCM connect: Expected %d-byte payload but got NULL.\n",
                    gcm_payload_length);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   if (strnlen(gcm_payload_body_token, sizeof(gcm_payload_bytes)) ==
@@ -163,7 +163,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
         "GCM connect: Actual message payload size is too big. Size is at least "
         "%d. Expected only %d.\n",
         (int)sizeof(gcm_payload_bytes), gcm_payload_length);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   strncpy(gcm_payload_bytes, gcm_payload_body_token, gcm_payload_length);
@@ -178,7 +178,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
                  gcm_payload_const_buffer.bytes);
   // TODO(mcolagrosso): Handle GCM payload.
 
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 static size_t iota_gcm_handle_connect_complete_(
@@ -189,7 +189,7 @@ static size_t iota_gcm_handle_connect_complete_(
                  response->status_code);
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {

@@ -79,6 +79,13 @@ void iota_buffer_get_bytes(const IotaBuffer* buffer,
                            size_t* capacity);
 
 /**
+ * Returns the pointer and remaining capacity in the buffer.
+ */
+void iota_buffer_get_remaining_bytes(const IotaBuffer* buffer,
+                                     uint8_t** bytes,
+                                     size_t* remaining);
+
+/**
  * Returns the max capacity of the buffer.
  */
 size_t iota_buffer_get_capacity(const IotaBuffer* buffer);
@@ -95,6 +102,11 @@ size_t iota_buffer_get_length(const IotaBuffer* buffer);
  * the iota_buffer interface.
  */
 void iota_buffer_set_length(IotaBuffer* buffer, size_t length);
+
+/**
+ * Removes consumed_length bytes from the front of the buffer.
+ */
+void iota_buffer_consume(IotaBuffer* buffer, size_t consumed_length);
 
 #ifdef __cplusplus
 }

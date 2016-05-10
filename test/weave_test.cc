@@ -723,7 +723,7 @@ static size_t handle_stream_request(IotaHttpClientResponse* response,
   response_info->callback_count++;
   std::string* full_request_data = &response_info->full_request_data;
   full_request_data->append((const char*)response->data);
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 TEST(WeaveTest, StreamingResponse) {

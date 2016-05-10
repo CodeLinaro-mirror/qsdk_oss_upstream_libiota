@@ -132,3 +132,29 @@ TEST(BufferTest, AppendConstBuffer) {
   EXPECT_TRUE(iota_buffer_append_const_buffer(&result.buf(), &src.const_buf()));
   EXPECT_EQ(src.ToString(), result.ToString());
 }
+
+TEST(BufferTest, Remaining) {
+  TestBuffer result(12);
+
+  uint8_t* bytes;
+  size_t remaining;
+
+  iota_buffer_get_remaining_bytes(&result.buf(), &bytes, &remaining);
+  EXPECT_EQ(12, remaining);
+
+  iota_buffer_append_byte(&result.buf(), 'a');
+  iota_buffer_get_remaining_bytes(&result.buf(), &bytes, &remaining);
+  EXPECT_EQ(11, remaining);
+}
+
+TEST(BufferTest, Consume) {
+  TestBuffer result("hello");
+
+  iota_buffer_consume(&result.buf(), 4);
+
+  EXPECT_EQ("o", result.ToString());
+
+  // An oversized consume will silently empty the buffer.
+  iota_buffer_consume(&result.buf(), 100);
+  EXPECT_EQ("", result.ToString());
+}

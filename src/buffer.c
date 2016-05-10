@@ -99,6 +99,24 @@ void iota_buffer_get_bytes(const IotaBuffer* buffer,
   *capacity = buffer->capacity;
 }
 
+void iota_buffer_get_remaining_bytes(const IotaBuffer* buffer,
+                                     uint8_t** bytes,
+                                     size_t* remaining) {
+  *bytes = buffer->bytes + buffer->length;
+  *remaining = buffer->capacity - buffer->length;
+}
+
+void iota_buffer_consume(IotaBuffer* buffer, size_t consumed_length) {
+  if (consumed_length > buffer->length) {
+    consumed_length = buffer->length;
+  }
+  size_t leftover = buffer->length - consumed_length;
+  memmove(buffer->bytes, buffer->bytes + consumed_length, leftover);
+  buffer->length = leftover;
+  // Zero the consumed section.
+  memset(buffer->bytes + buffer->length, 0, consumed_length);
+}
+
 // TODO(rginda): Wrap in debug defines or move to log.h
 void iota_buffer_dump_for_debug_(IotaBuffer* buffer, char* name) {
   char ascii[17];

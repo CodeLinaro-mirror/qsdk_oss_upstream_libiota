@@ -175,15 +175,15 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
                                       IotaHttpClientError* error,
                                       void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  IotaConstBuffer result_bytes =
-      iota_const_buffer(response->data, response->data_size);
+  IotaConstBuffer result_bytes = iota_const_buffer(
+      response->data, iota_buffer_get_length(&response->data_buf));
 
   if (is_iota_http_success(response)) {
     iota_http_backoff_state_set_success(&cloud->oauth_backoff);
   } else {
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff, cloud->time);
     initiate_oauth_refresh_(cloud);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   IotaConstBuffer access_token;
@@ -191,7 +191,7 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
   if (!iota_weave_get_refresh_oauth_results(&result_bytes, &access_token,
                                             &expires_in)) {
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff, cloud->time);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   time_t now = cloud->time->get(cloud->time);
@@ -203,11 +203,11 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
     // token.
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff, cloud->time);
     initiate_oauth_refresh_(cloud);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
@@ -254,17 +254,17 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
           response->status_code, response->data);
       cloud->command_queue->active_command.state =
           kIotaWeaveCommandStateComplete;
-      return response->data_size;
+      return iota_buffer_get_length(&response->data_buf);
     }
     // Force a re-sync after oauth or http transport retry.
     cloud->command_queue->active_command.state = kIotaWeaveCommandStateExecuted;
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
   cloud->command_queue->active_command.state = kIotaWeaveCommandStateComplete;
 
   IOTA_LOG_DEBUG("command_state response: %s\n", response->data);
 
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
@@ -337,16 +337,16 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
           response->status_code, response->data);
       iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm,
                                                     cloud->time);
-      return response->data_size;
+      return iota_buffer_get_length(&response->data_buf);
     }
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm, cloud->time);
 
   IOTA_LOG_INFO("command_queue: %s\n", response->data);
-  IotaConstBuffer data_buf =
-      iota_const_buffer(response->data, response->data_size);
+  IotaConstBuffer data_buf = iota_const_buffer(
+      response->data, iota_buffer_get_length(&response->data_buf));
 
   // TODO(jmccullough): Handle errors.
 
@@ -355,7 +355,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, &data_buf);
   if (!iota_status_is_success(tokenize_status)) {
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   // TODO(jmccullough): Array support.
@@ -368,7 +368,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
 
   if (!iota_status_is_success(scan_status) || commands_index < 0) {
     IOTA_LOG_INFO("No commands found in queue\n");
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   // TODO(jmccullough): Filter out non-queued commands (e.g. error).
@@ -402,7 +402,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
     cloud->command_queue->pending_commands = has_multiple_commands;
   }
 
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
@@ -475,17 +475,17 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
       // Record as a failure to back-off.
       iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                           cloud->time);
-      return response->data_size;
+      return iota_buffer_get_length(&response->data_buf);
     }
 
     // Return to the prior state to ensure a re-sync following oauth/backoff.
     iota_weave_cloud_device_state_fail(&cloud->device_fsm);
-    return response->data_size;
+    return iota_buffer_get_length(&response->data_buf);
   }
 
   IOTA_LOG_DEBUG("device_state response: %s\n", response->data);
   iota_weave_cloud_device_state_set_complete(&cloud->device_fsm);
-  return response->data_size;
+  return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {

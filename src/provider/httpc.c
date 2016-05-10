@@ -1,0 +1,26 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "iota/provider/httpc.h"
+
+#include <stdlib.h>
+
+/* Defines common provider functionality. */
+
+IotaHttpClientResponse* iota_httpc_response_create() {
+  IotaHttpClientResponse* response =
+      (IotaHttpClientResponse*)malloc(sizeof(IotaHttpClientResponse));
+
+  *response = (IotaHttpClientResponse){};
+
+  // Space for a trailing \0.
+  response->data_buf =
+      iota_buffer(response->data, 0, sizeof(response->data) - 1);
+
+  return response;
+}
+
+void iota_httpc_response_destroy(IotaHttpClientResponse* response) {
+  free(response);
+}

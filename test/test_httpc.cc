@@ -65,26 +65,28 @@ bool TestHttpcActiveRequest::Run() {
       !response_->is_complete()) {
     return true;
   }
-  IotaHttpClientResponse response = {};
+  std::unique_ptr<IotaHttpClientResponse,
+                  decltype(iota_httpc_response_destroy)*>
+      response(iota_httpc_response_create(), iota_httpc_response_destroy);
   IotaHttpClientError error = {};
 
   if (response_ != nullptr) {
     // XXX Headers.
     const std::string& rdata = response_->data();
-    assert(rdata.size() < IOTA_HTTP_MAX_DATA_LENGTH);
-    memcpy(response.data, rdata.data(), rdata.size());
-    response.data_size = rdata.size();
-
-    response.status_code = response_->status();
+    iota_buffer_append(&response->data_buf,
+                       reinterpret_cast<const uint8_t*>(rdata.c_str()),
+                       rdata.size());
+    response->status_code = response_->status();
   }
 
   if (request_ != nullptr && request_->stream_callback() != nullptr) {
-    size_t len = request_->stream_callback()(&response, &error, user_data_);
+    size_t len =
+        request_->stream_callback()(response.get(), &error, user_data_);
     response_->ConsumeData(len);
   }
   if (callback_ != nullptr &&
       (response_ == nullptr || response_->is_complete())) {
-    callback_(&response, &error, user_data_);
+    callback_(response.get(), &error, user_data_);
   }
 
   return (response_ != nullptr && !response_->is_complete());

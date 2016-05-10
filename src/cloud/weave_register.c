@@ -155,8 +155,8 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
                                     void* user_data) {
   // TODO(jmccullough): STOPSHIP error handling/content checking.
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  IotaConstBuffer result_bytes =
-      iota_const_buffer(response->data, response->data_size);
+  IotaConstBuffer result_bytes = iota_const_buffer(
+      response->data, iota_buffer_get_length(&response->data_buf));
 
   uint8_t url_bytes[256] = {};
   IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
@@ -171,13 +171,13 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
                                                &registration_ticket)) {
         IOTA_LOG_WARN("Registration Ticket Failed: %s\n", response->data);
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        return response->data_size;
+        return iota_buffer_get_length(&response->data_buf);
       }
 
       if (!iota_weave_build_finalize_registration(
               cloud->settings, cloud->device, &registration_ticket, &url_buf)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        return response->data_size;
+        return iota_buffer_get_length(&response->data_buf);
       }
 
       cloud->state = kIotaWeaveCloudStateRegistrationFinalizing;
@@ -190,7 +190,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
                                  cloud);
 
-      return response->data_size;
+      return iota_buffer_get_length(&response->data_buf);
     }
 
     case kIotaWeaveCloudStateRegistrationFinalizing: {
@@ -199,20 +199,20 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       if (!iota_weave_get_finalize_results(&result_bytes, &auth_code,
                                            &device_id)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
-        return response->data_size;
+        return iota_buffer_get_length(&response->data_buf);
       }
 
       IotaStatus settings_status =
           iota_settings_set_device_id(cloud->settings, &device_id);
       if (!iota_status_is_success(settings_status)) {
         register_failure_(cloud, settings_status);
-        return response->data_size;
+        return iota_buffer_get_length(&response->data_buf);
       }
 
       if (!iota_weave_build_initial_oauth_request(cloud->settings, &auth_code,
                                                   &payload_buf)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
-        return response->data_size;
+        return iota_buffer_get_length(&response->data_buf);
       }
 
       cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
@@ -229,7 +229,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
                                  cloud);
 
-      return response->data_size;
+      return iota_buffer_get_length(&response->data_buf);
     }
 
     case kIotaWeaveCloudStateRegistrationOAuth: {
@@ -240,7 +240,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       if (!iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
                                                 &expires_in, &refresh_token)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedOAuth);
-        return response->data_size;
+        return iota_buffer_get_length(&response->data_buf);
       }
 
       IotaStatus refresh_status = iota_settings_set_oauth2_refresh_token(
@@ -263,9 +263,9 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       iota_weave_cloud_device_state_set_complete(&cloud->device_fsm);
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
-      return response->data_size;
+      return iota_buffer_get_length(&response->data_buf);
     }
-    default: { return response->data_size; }
+    default: { return iota_buffer_get_length(&response->data_buf); }
   }
 }
 

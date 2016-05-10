@@ -58,10 +58,6 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
                                               const char* data) {
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
 
-  IotaHttpClientResponse* response =
-      (IotaHttpClientResponse*)malloc(sizeof(IotaHttpClientResponse));
-  *response = (IotaHttpClientResponse){};
-
   IotaHttpClientError* error =
       (IotaHttpClientError*)malloc(sizeof(IotaHttpClientError));
   *error = (IotaHttpClientError){};
@@ -69,7 +65,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   IotaHttpClientRequest* request =
       (IotaHttpClientRequest*)malloc(sizeof(IotaHttpClientRequest));
   *request = (IotaHttpClientRequest){
-      .response = response,
+      .response = iota_httpc_response_create(),
       .error = error,
       .url = strdup(url),
       .post_data = (data == NULL ? NULL : strdup(data)),
@@ -154,14 +150,17 @@ static void read_from_request_(IotaHttpClientRequest* request) {
   }
 
   IotaHttpClientResponse* response = request->response;
-  int remaining = response->data_size - sizeof(response->data);
 
-  if (remaining <= 0) {
+  char* buf;
+  size_t remaining_buf;
+  iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf,
+                                  &remaining_buf);
+
+  if (remaining_buf <= 0) {
     // TODO(jmccullough): pants.
   }
 
-  int ret = http_read_content(request->handle,
-                              response->data + response->data_size, remaining);
+  int ret = http_read_content(request->handle, buf, remaining_buf);
 
   if (ret < 0) {
     request->is_error = true;
@@ -173,14 +172,12 @@ static void read_from_request_(IotaHttpClientRequest* request) {
   }
 
   if (ret > 0) {
-    // TODO(jmccullough): Factor this logic out.
-    request->response->data_size += ret;
+    iota_buffer_set_length(&response->data_buf,
+                           iota_buffer_get_length(&response->data_buf) + ret);
     if (request->stream_response_callback != NULL) {
-      int consumed = request->stream_response_callback(response, request->error,
-                                                       request->user_data);
-      memmove(response->data, response->data + consumed,
-              response->data_size - consumed);
-      response->data_size -= consumed;
+      size_t consumed = request->stream_response_callback(
+          response, request->error, request->user_data);
+      iota_buffer_consume(&response->data_buf, consumed);
     }
   }
 }
@@ -188,10 +185,11 @@ static void read_from_request_(IotaHttpClientRequest* request) {
 static void release_request_(IotaHttpClientProvider* provider,
                              IotaHttpClientRequest* request) {
   http_close_session(&request->handle);
+
   free(request->url);
   free(request->post_data);
-  free(request->response);
   free(request->error);
+  iota_httpc_response_destroy(request->response);
   remove_request_from_list_((MwHttpClientProvider*)provider, request);
   free(request);
 }
@@ -214,7 +212,7 @@ static void destroy_(IotaHttpClientProvider* provider) {
     req = req->next;
     release_request_(provider, cur);
   }
-  free(provider);
+  free(mw_httpc);
 }
 
 IotaHttpClientProvider* mw_iota_httpc_create() {

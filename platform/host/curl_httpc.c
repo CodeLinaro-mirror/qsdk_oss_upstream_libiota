@@ -68,37 +68,39 @@ static size_t write_response_data_(void* contents,
   IotaHttpClientRequest* request = (IotaHttpClientRequest*)userp;
   IotaHttpClientResponse* response = request->response;
 
+  char* buf;
+  size_t remaining_buf;
+  iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf,
+                                  &remaining_buf);
+
   size_t realsize = size * nmemb;
-  if (realsize > IOTA_HTTP_MAX_DATA_LENGTH - response->data_size) {
+  if (realsize > remaining_buf) {
     fprintf(stderr,
             "Response data size %d is larger than remaining buffer space %d\n",
-            realsize > IOTA_HTTP_MAX_DATA_LENGTH - response->data_size);
+            realsize, remaining_buf);
     return 0;  // Returning this will cause a CURLE_WRITE_ERROR.
   }
 
   // TODO(mcolagrosso): Grow receive buffer in a sane fashion.
-  memcpy(&(response->data[response->data_size]), contents, realsize);
-  response->data_size += realsize;
-  response->data[response->data_size] = 0;
+  if (!iota_buffer_append(&response->data_buf, contents, realsize)) {
+    return 0;  // Cause a CURLE_WRITE_ERROR.
+  }
 
   if (request->stream_response_callback != NULL) {
     size_t bytes_processed = request->stream_response_callback(
         response, request->error, request->user_data);
     if (bytes_processed > 0) {
-      if (bytes_processed > response->data_size) {
+      if (bytes_processed > iota_buffer_get_length(&response->data_buf)) {
         fprintf(stderr,
                 "bytes_processed too large. bytes_processed > "
-                "response->data_size: %d > %d\n",
-                bytes_processed > response->data_size);
+                "data_size: %d > %d\n",
+                bytes_processed, iota_buffer_get_length(&response->data_buf));
         return realsize;
       }
 
       // Remove the bytes already processed by the the callback and left-shift
       // the remaining.
-      memmove(response->data, &response->data[bytes_processed],
-              response->data_size - bytes_processed);
-      response->data_size -= bytes_processed;
-      response->data[response->data_size] = 0;
+      iota_buffer_consume(&response->data_buf, bytes_processed);
     }
   }
 
@@ -112,18 +114,16 @@ static IotaHttpClientRequest* create_request_(
     const char* data) {
   CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
 
-  IotaHttpClientRequest* request =
-      (IotaHttpClientRequest*)malloc(sizeof(IotaHttpClientRequest));
-  IotaHttpClientResponse* response =
-      (IotaHttpClientResponse*)malloc(sizeof(IotaHttpClientResponse));
-  *response = (IotaHttpClientResponse){};
   IotaHttpClientError* error =
       (IotaHttpClientError*)malloc(sizeof(IotaHttpClientError));
   *error = (IotaHttpClientError){};
+
+  IotaHttpClientRequest* request =
+      (IotaHttpClientRequest*)malloc(sizeof(IotaHttpClientRequest));
   *request = (IotaHttpClientRequest){
       .curl_handle = curl_easy_init(),
       .slist = NULL,
-      .response = response,
+      .response = iota_httpc_response_create(),
       .error = error,
       .post_data = (data != NULL ? strdup(data) : NULL),
       .user_data = NULL,
@@ -213,10 +213,10 @@ static void release_request_(IotaHttpClientProvider* iota_provider,
     curl_slist_free_all(request->slist);
     request->slist = NULL;
   }
-  free(request->response);
   free(request->error);
   free(request->post_data);
 
+  iota_httpc_response_destroy(request->response);
   // Update the request linked list.
   remove_request_from_list_(provider, request);
   free(request);
