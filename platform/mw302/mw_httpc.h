@@ -9,4 +9,6 @@
 
 IotaHttpClientProvider* mw_iota_httpc_create();
 
+void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms);
+
 #endif  // LIBIOTA_PLATFORM_MW_HTTPC_H_

@@ -12,16 +12,17 @@ global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL)
 
 libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
+libiota-platform-cflags-y += -std=c99
 
 LIBIOTA_SRC_DIRS := src \
                     src/trait \
                     src/trait/gen \
                     src/cloud
 
-#Only relative path of files names work for linking while
-#wildcard call works only for absolute path.So extract files
-#names using wildcard / absolute path and then prefix the relative
-#dir path for each file.
+# Only relative path of files names work for linking while
+# wildcard call works only for absolute path. So extract files
+# names using wildcard / absolute path and then prefix the relative
+# dir path for each file.
 LIBIOTA_SRC_FILES = $(foreach dir, $(LIBIOTA_SRC_DIRS), \
                       $(foreach file, $(notdir $(wildcard $(LIBIOTA_ROOT_DIR_ABS)/sdk/libiota/$(dir)/*.c)),\
                         $(LIBIOTA_ROOT_DIR_REL)/$(dir)/$(file)))

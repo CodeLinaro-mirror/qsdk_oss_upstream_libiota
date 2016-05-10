@@ -32,6 +32,21 @@ struct IotaHttpClientRequest_ {
   IotaHttpClientRequest* next;
 };
 
+static void remove_request_from_list_(CurlHttpClientProvider* provider,
+                                      IotaHttpClientRequest* request) {
+  if (provider->first_request == request) {
+    provider->first_request = request->next;
+  } else {
+    for (IotaHttpClientRequest* r = provider->first_request; r != NULL;
+         r = r->next) {
+      if (r->next == request) {
+        r->next = request->next;
+        break;
+      }
+    }
+  }
+}
+
 static size_t write_header_data_(char* contents,
                                  size_t size,
                                  size_t nmemb,
@@ -81,7 +96,7 @@ static size_t write_response_data_(void* contents,
       // Remove the bytes already processed by the the callback and left-shift
       // the remaining.
       memmove(response->data, &response->data[bytes_processed],
-              bytes_processed);
+              response->data_size - bytes_processed);
       response->data_size -= bytes_processed;
       response->data[response->data_size] = 0;
     }
@@ -196,38 +211,21 @@ static void release_request_(IotaHttpClientProvider* iota_provider,
   curl_easy_cleanup(request->curl_handle);
   if (request->slist != NULL) {
     curl_slist_free_all(request->slist);
+    request->slist = NULL;
   }
-  if (request->response != NULL) {
-    free(request->response);
-  }
-  if (request->error != NULL) {
-    free(request->error);
-  }
-  if (request->post_data != NULL) {
-    free(request->post_data);
-  }
+  free(request->response);
+  free(request->error);
+  free(request->post_data);
 
   // Update the request linked list.
-  if (provider->first_request == request) {
-    provider->first_request = request->next;
-  } else {
-    for (IotaHttpClientRequest* r = provider->first_request; r != NULL;
-         r = r->next) {
-      if (r->next == request) {
-        r->next = request->next;
-        break;
-      }
-    }
-  }
-
+  remove_request_from_list_(provider, request);
   free(request);
 }
 
 static void complete_request_(IotaHttpClientProvider* iota_provider,
                               IotaHttpClientRequest* request) {
-  CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
-
   long curl_response_status_code;
+
   curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
                     &curl_response_status_code);
   request->response->status_code = curl_response_status_code;
@@ -235,18 +233,6 @@ static void complete_request_(IotaHttpClientProvider* iota_provider,
   if (request->response_callback != NULL) {
     request->response_callback(request->response, request->error,
                                request->user_data);
-  }
-  // Cleanup the linked list.
-  if (provider->first_request == request) {
-    provider->first_request = request->next;
-  } else {
-    for (IotaHttpClientRequest* r = provider->first_request; r != NULL;
-         r = r->next) {
-      if (r->next == request) {
-        r->next = request->next;
-        break;
-      }
-    }
   }
   release_request_(iota_provider, request);
 }

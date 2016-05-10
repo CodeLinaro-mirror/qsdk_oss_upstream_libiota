@@ -7,7 +7,7 @@
 // link sanity
 
 #include "src/log.h"
-#include "iota/buffer.h"
+#include "platform/mw302/daemon.h"
 
 #include <wmstdio.h>
 #include <wm_os.h>
@@ -19,10 +19,11 @@ int main(void) {
 
   wmprintf("Iota Light: application started\r\n");
 
-  uint8_t bytes[10];
-  IotaBuffer buf = iota_buffer(bytes, 0, 10);
+  IotaDaemon* daemon = iota_daemon_create(NULL, 0, "SAL");
 
   IOTA_LOG_INFO("LOG INFO Starting light example.\n");
+
+  iota_daemon_run_in_background(daemon);
 
   while (1) {
     count++;

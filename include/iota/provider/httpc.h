@@ -62,7 +62,7 @@ typedef struct {
   size_t headers_size;
   uint8_t data[IOTA_HTTP_MAX_DATA_LENGTH];
   size_t data_size;
-  uint32_t status_code;
+  uint16_t status_code;
   // TODO(mcolagrosso): Add a field for response content type.
 } IotaHttpClientResponse;
 
