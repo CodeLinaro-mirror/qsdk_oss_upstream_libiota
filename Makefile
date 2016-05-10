@@ -15,7 +15,7 @@ include $(DEPTH)/test/common.mk
 all: $(LIBIOTA_STATIC_LIB) $(TEST_RUNNER_BIN)
 
 clean:
-	rm -rf $(DEPTH)/out
+	rm -rf $(OUT_DIR)
 
 test: $(TEST_RUNNER_BIN)
 	HEAPCHECK=$(HEAPCHECK) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
