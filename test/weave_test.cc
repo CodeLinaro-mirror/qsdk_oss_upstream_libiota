@@ -674,7 +674,7 @@ TEST(WeaveTest, CommandQueueDispatch) {
 
 TEST(WeaveTest, CommandQueueDispatchFail) {
   TestDaemon daemon;
-  daemon.FakeGcmRegister();
+  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
