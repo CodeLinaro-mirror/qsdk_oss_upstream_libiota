@@ -56,7 +56,7 @@ static void release_request_(IotaHttpClientProvider* provider,
   delete request->self;
 }
 
-static void destroy_(const IotaHttpClientProvider* provider) {
+static void destroy_(IotaHttpClientProvider* provider) {
   // No-op.
 }
 

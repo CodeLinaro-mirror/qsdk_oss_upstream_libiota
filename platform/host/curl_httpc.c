@@ -223,15 +223,29 @@ static void release_request_(IotaHttpClientProvider* iota_provider,
   free(request);
 }
 
-static void complete_request_(IotaHttpClientProvider* provider,
+static void complete_request_(IotaHttpClientProvider* iota_provider,
                               IotaHttpClientRequest* request) {
+  CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
+
   curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
                     &request->response->status_code);
   if (request->response_callback != NULL) {
     request->response_callback(request->response, request->error,
                                request->user_data);
   }
-  release_request_(provider, request);
+  // Cleanup the linked list.
+  if (provider->first_request == request) {
+    provider->first_request = request->next;
+  } else {
+    for (IotaHttpClientRequest* r = provider->first_request; r != NULL;
+         r = r->next) {
+      if (r->next == request) {
+        r->next = request->next;
+        break;
+      }
+    }
+  }
+  release_request_(iota_provider, request);
 }
 
 static void send_request_(IotaHttpClientProvider* provider,
@@ -260,7 +274,6 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
   while (req != NULL) {
     IotaHttpClientRequest* cur = req;
     req = req->next;
-
     curl_multi_remove_handle(provider->curl, cur->curl_handle);
     release_request_(iota_provider, cur);
   }
