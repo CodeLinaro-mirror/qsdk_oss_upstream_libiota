@@ -19,6 +19,8 @@ clean:
 
 test: $(TEST_RUNNER_BIN)
 	HEAPCHECK=$(HEAPCHECK) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
+# Common alias in the open source build world.
+check: test
 
 # Clang-Format changes in the code.
 # https://llvm.org/svn/llvm-project/cfe/trunk/tools/clang-format/git-clang-format
@@ -30,5 +32,5 @@ clang-format-all:
 	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
-.PHONY: all clean test
+.PHONY: all check clean test
 .DEFAULT_GOAL := all
