@@ -351,9 +351,9 @@ TEST(WeaveTest, RegistrationFlow) {
                   _))
       .WillOnce(Return(&gcm_registration_id_response));
 
-  // Once the device is GCM registered, it will connect to GCM
+  // Once the device is GCM registered, it will connect to GCM.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
-  gcm_connect_response.AddChunk(R"'(10\n[[5,[{}]]])'");
+  gcm_connect_response.AddChunk("10\n[[5,[{}]]]");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodGet,
                           "https://fcm.googleapis.com/staging/fcm/connect/"
@@ -593,6 +593,56 @@ TEST(WeaveTest, OAuth2EarlyExpirationCommandResults) {
   daemon.RunUntilInactive();
   EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
             daemon.settings()->oauth2_access_token);
+}
+
+TEST(WeaveTest, GcmConnectionDraining) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  // Connect to GCM with the GCM registration ID from settings.
+  char gcm_connect_url_bytes[1024] = {};
+  snprintf(gcm_connect_url_bytes, sizeof(gcm_connect_url_bytes),
+           "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s",
+           TestDaemon::kTestGcmRegistrationId);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, gcm_connect_url_bytes, _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  // The device performs a no-op on subsequent empty responses.
+  gcm_connect_response.AddChunk("10\n[[1,[{}]]]");
+  daemon.RunUntilInactive();
+
+  // Add a CONNECTION_DRAINING message from GCM.
+  gcm_connect_response.AddChunk(
+      "71\n[[6,[{\"message_type\":\"control\",\"control_type\":\"CONNECTION_"
+      "DRAINING\"}]]]");
+
+  // The device will reconnect to GCM when it gets the CONNECTION_DRAINING
+  // message.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, gcm_connect_url_bytes, _))
+      .WillOnce(Return(&gcm_connect_response));
+  daemon.RunUntilInactive();
 }
 
 TEST(WeaveTest, CommandQueuePolling) {

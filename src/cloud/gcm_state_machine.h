@@ -49,6 +49,12 @@ void iota_gcm_state_set_connection_pending(IotaGcmStateMachine* gcm_fsm);
  */
 void iota_gcm_state_set_connected(IotaGcmStateMachine* gcm_fsm);
 
+/**
+ * Sets the state machine to denote that the connection is draining, and the
+ * device will soon reconnect to GCM.
+ */
+void iota_gcm_state_set_connection_draining(IotaGcmStateMachine* gcm_fsm);
+
 #ifdef __cplusplus
 }
 #endif
