@@ -183,7 +183,7 @@ typedef void (*IotaHttpClientSendRequest)(
 /**
  * Cleans up anything that was created with the IotaHttpClientProvider.
  */
-typedef void (*IotaHttpClientDestroy)(const IotaHttpClientProvider* provider);
+typedef void (*IotaHttpClientDestroy)(IotaHttpClientProvider* provider);
 
 struct IotaHttpClientProvider_ {
   IotaHttpClientCreateRequest create_request;

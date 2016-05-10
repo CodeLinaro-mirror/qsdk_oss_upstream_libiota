@@ -4,6 +4,8 @@
 
 #include <string.h>
 #include <unistd.h>
+#include <signal.h>
+#include <stdio.h>
 
 #include "iota/trait/gen/goog_brightness.h"
 #include "iota/trait/gen/goog_on_off.h"
@@ -11,8 +13,45 @@
 #include "platform/host/daemon.h"
 #include "src/log.h"
 
-// Brightess disabled until the state can be encoded.
+// Brightess disabled until we sort out device definition updates
 #define USE_BRIGHTNESS 0
+
+IotaDaemon* iota_daemon;
+
+// Signal handler to gracefully shut down the daemon.
+void signal_handler(int sig) {
+  fprintf(stderr, "Shutting down daemon\n");
+  iota_daemon_shutdown(iota_daemon);
+
+  // Reset the handler to default for this signal so that future attempts
+  // kill the program.
+  struct sigaction action;
+  action.sa_handler = SIG_DFL;
+  if (sigemptyset(&action.sa_mask) != 0) {
+    perror("sigemptyset failed: ");
+    exit(1);
+  }
+  action.sa_flags = 0;
+  if (sigaction(sig, &action, NULL) != 0) {
+    perror("sigaction failed in handler: ");
+    exit(1);
+  }
+}
+
+void register_signal_handler() {
+  struct sigaction action;
+  action.sa_handler = signal_handler;
+  if (sigemptyset(&action.sa_mask) != 0) {
+    perror("sigemptyset failed: ");
+    exit(1);
+  }
+  action.sa_flags = 0;
+
+  if (sigaction(SIGINT, &action, NULL) != 0) {
+    perror("Setting signal failed\n");
+    exit(1);
+  }
+}
 
 static void registration_complete_(IotaWeaveCloud* cloud,
                                    IotaStatus status,
@@ -79,17 +118,19 @@ int main(int argc, char** argv) {
 #endif
   };
 
-  IotaDaemon* daemon =
+  iota_daemon =
       iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
 
+  register_signal_handler();
+
   if (registration_ticket != NULL) {
-    iota_daemon_register(daemon, registration_ticket, registration_complete_,
-                         NULL);
+    iota_daemon_register(iota_daemon, registration_ticket,
+                         registration_complete_, NULL);
   }
 
-  iota_daemon_run(daemon);
+  iota_daemon_run(iota_daemon);
 
-  iota_daemon_destroy(daemon);
+  iota_daemon_destroy(iota_daemon);
 
   if (registration_ticket != NULL) {
     free(registration_ticket);

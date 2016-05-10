@@ -18,6 +18,7 @@ struct IotaDaemon_ {
   IotaWeaveCloud cloud;
   IotaDaemonProviders providers;
   bool provider_ownership;
+  volatile bool active;
 };
 
 IotaDaemon* iota_daemon_create(IotaTrait** traits,
@@ -103,11 +104,16 @@ IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon) {
 }
 
 void iota_daemon_run(IotaDaemon* daemon) {
-  while (true) {
+  daemon->active = true;
+  while (daemon->active) {
     if (!iota_daemon_run_once(daemon)) {
       curl_iota_httpc_execute(daemon->providers.httpc, 1000 /* ms */);
     }
   }
+}
+
+void iota_daemon_shutdown(IotaDaemon* daemon) {
+  daemon->active = false;
 }
 
 bool iota_daemon_run_once(IotaDaemon* daemon) {

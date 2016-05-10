@@ -70,6 +70,9 @@ IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon);
  */
 void iota_daemon_run(IotaDaemon* daemon);
 
+/** Terminates the run loop. */
+void iota_daemon_shutdown(IotaDaemon* daemon);
+
 /**
  * Executes any work that the daemon is aware of.
  */
@@ -82,7 +85,6 @@ void iota_daemon_register(IotaDaemon* daemon,
                           const char* registration_ticket,
                           IotaWeaveCloudRegistrationComplete complete_callback,
                           void* user_data);
-
 /**
  * Destroys the daemon and associated traits.
  */
