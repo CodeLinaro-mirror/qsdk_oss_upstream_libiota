@@ -14,7 +14,7 @@
 ## Environment Setup
 
 In the following sections, the `MARVELL_SDK_ROOT` refers to installed marvell
-sdk root directory.
+root directory the parent of the 'sdk' directory, e.g., ~/Downloads/weavesdk_bundle-1.0.10.
 
 ### Add ARM GCC to PATH
 
@@ -34,15 +34,14 @@ sdk root directory.
 ### Create a symbolic link of libiota within the marvell SDK
 
 ```
-  cd "$MARVELL_SDK_ROOT/sdk"
-  ln -sf <path to libiota>
+  ln -sf <path to libiota> "$MARVELL_SDK_ROOT/sdk"
 ```
 
 ### Add libiota code path to the make file
 
-Add the `sdk/libiota/platform/mw302` subdirectory to the Makefile in
-$MARVELL_SDK_ROOT. Add it to the section titled `SDK Modules`. The change in
-the Makefile should show as follows:
+Add the `sdk/libiota/platform/mw302` subdirectory to the `subdir-y` variable
+in `$MARVELL_SDK_ROOT/Makefile`.  The change in the Makefile should show as
+follows:
 
 ```
   git diff "$MARVELL_SDK_ROOT/Makefile"
