@@ -60,6 +60,9 @@ typedef enum {
   kIotaStatusTraitCallbackFailure = 1302,
   kIotaStatusTraitErrorEncodingFailure = 1303,
 
+  // GCM Codes.
+  kIotaStatusGcmRegistrationRequestCreationFailed = 1400,
+
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,
 } IotaStatus;

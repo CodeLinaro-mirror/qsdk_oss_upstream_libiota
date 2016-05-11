@@ -28,6 +28,9 @@ static const char kGcmConnectPath[] = "staging/fcm/connect/bind";
 // The entity that is allowed to send notifications to the device.
 static const char kAuthorizedEntity[] = "800881107873";
 
+// The GCM field name for authorized entities in the register request.
+static const char kGcmAuthorizedEntityName[] = "authorizedEntity";
+
 // The JSON field in the GCM registration response.
 static const char kGcmRegistrationIdName[] = "token";
 
@@ -109,11 +112,24 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
     return url_status;
   }
 
-  char payload_bytes[256];
-  snprintf(payload_bytes, 256, "authorizedEntity=%s", kAuthorizedEntity);
+  IotaHttpFormValue values[] = {
+      iota_http_form_value(kGcmAuthorizedEntityName, kAuthorizedEntity),
+  };
+
+  uint8_t payload_bytes[256] = {};
+  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
+
+  if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
+                             &payload_buf)) {
+    IOTA_LOG_ERROR(
+        "GCM register: Failed to encode registration request for authorized "
+        "entity: %s\n",
+        kAuthorizedEntity);
+    return kIotaStatusGcmRegistrationRequestCreationFailed;
+  }
 
   IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodPost, url_bytes, payload_bytes);
+      cloud->httpc, kIotaHttpMethodPost, url_bytes, (const char*)payload_bytes);
 
   iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
   cloud->httpc->send_request(cloud->httpc, request, iota_gcm_handle_register_,
