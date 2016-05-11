@@ -33,7 +33,7 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
   *daemon = (IotaDaemon){
       .device = iota_device_create(traits, trait_count),
       .time = iota_mw_time_provider_create(),
-      .storage = iota_mw_storage_provider_create(app_psm_hnd),
+      .storage = mw_iota_storage_provider_create("FIXME: app_psm_hnd"),
       .httpc = mw_iota_httpc_create(),
   };
 
