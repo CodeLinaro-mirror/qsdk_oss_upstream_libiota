@@ -14,9 +14,11 @@
 #include "src/cloud/weave_state_machine.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
+#include "test/string_util.h"
 #include "test/test_daemon.h"
 
 using ::iota::testing::CompactJson;
+using ::iota::testing::StringPrintf;
 using ::iota::testing::TestBuffer;
 using ::iota::testing::TestDaemon;
 using ::iota::testing::ToString;
@@ -343,7 +345,7 @@ TEST(WeaveTest, RegistrationFlow) {
   TestHttpcJsonResponse gcm_registration_id_response(
       R"'({
       "token": "my_push_token"
-  })'");
+    })'");
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodPost,
@@ -603,17 +605,16 @@ TEST(WeaveTest, GcmConnectionDraining) {
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   // Connect to GCM with the GCM registration ID from settings.
-  char gcm_connect_url_bytes[1024] = {};
-  snprintf(gcm_connect_url_bytes, sizeof(gcm_connect_url_bytes),
-           "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s",
-           TestDaemon::kTestGcmRegistrationId);
+  std::string gcm_connect_url = StringPrintf(
+      "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s",
+      TestDaemon::kTestGcmRegistrationId);
 
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
 
   // GCM has an initial response ready for the device.
   gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, gcm_connect_url_bytes, _))
+              GetResponse(kIotaHttpMethodGet, gcm_connect_url, _))
       .WillOnce(Return(&gcm_connect_response));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -640,8 +641,68 @@ TEST(WeaveTest, GcmConnectionDraining) {
   // The device will reconnect to GCM when it gets the CONNECTION_DRAINING
   // message.
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, gcm_connect_url_bytes, _))
+              GetResponse(kIotaHttpMethodGet, gcm_connect_url, _))
       .WillOnce(Return(&gcm_connect_response));
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, GcmWeaveNotificationToAck) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  // Connect to GCM with the GCM registration ID from settings.
+  std::string gcm_connect_url = StringPrintf(
+      "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s",
+      TestDaemon::kTestGcmRegistrationId);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, gcm_connect_url.c_str(), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullStateUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  // Add a Weave notification message from GCM.
+  std::string gcm_message_json_payload = CompactJson(R"'({
+      "category": "js",
+      "collapse_key": "do_not_collapse",
+      "data": [
+          {
+              "key": "11",
+              "value": "22"
+          }
+      ],
+      "from": "119990177333",
+      "message_id": "0:1462829773509639%00000d49f9fd7ecd",
+      "sent": 1462829773506,
+      "time_to_live": 299
+    })'");
+  // The chunk format is the length, a newline, then the JSON payload.
+  gcm_connect_response.AddChunk(std::string("201\n") +
+                                gcm_message_json_payload);
+
+  // The device will ack the GCM message.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          "https://fcm.googleapis.com/staging/fcm/connect/ack",
+                          // TODO(mcolagrosso): Add post body to the check.
+                          _)).WillOnce(Return(&gcm_connect_response));
   daemon.RunUntilInactive();
 }
 
