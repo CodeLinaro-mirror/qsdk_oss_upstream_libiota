@@ -2,19 +2,65 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include <app_framework.h>
+#include <cli.h>
+#include <psm.h>
+#include <wm_os.h>
+#include <wmstdio.h>
+
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_on_off.h"
 #include "platform/mw302/daemon.h"
 #include "src/log.h"
 
-#include <app_framework.h>
-#include <psm.h>
-#include <wmstdio.h>
-#include <wm_os.h>
-
 static const char kLightLogger[] = "iota_light";
 
 static IotaDaemon* iota_daemon = NULL;
+
+static os_semaphore_t wlan_sem;
+
+int common_event_handler(int event, void* data) {
+  switch (event) {
+    case AF_EVT_WLAN_INIT_DONE: {
+      int provisioned = (int)data;
+      if (provisioned) {
+        app_sta_start();
+      } else {
+        os_semaphore_put(&wlan_sem);
+      }
+      // Initialize cli.
+      psm_cli_init();
+      wlan_cli_init();
+      break;
+    }
+    case AF_EVT_NORMAL_CONNECTING: {
+      // Effect of app_sta_start.
+      os_semaphore_put(&wlan_sem);
+      break;
+    }
+  }
+  return 0;
+}
+
+/** Initializes the app_framework. */
+int framework_init() {
+  int rv;
+  rv = os_semaphore_create(&wlan_sem, "ws");
+  if (rv < 0) {
+    return rv;
+  }
+  // Consume initial put.
+  os_semaphore_get(&wlan_sem, OS_WAIT_FOREVER);
+
+  rv = app_framework_start(common_event_handler);
+  if (rv < 0) {
+    return rv;
+  }
+
+  /** Blocks for wifi initialization. */
+  rv = os_semaphore_get(&wlan_sem, os_msec_to_ticks(5000));
+  return rv;
+}
 
 static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff* self,
@@ -56,19 +102,16 @@ IotaDaemon* build_daemon_() {
 int main(void) {
   wmstdio_init(UART0_ID, 0);
 
-  int rv = app_psm_init();
-  if (rv < 0) {
-    wmlog_e(kLightLogger, "app_psm_init failed: %d\r\n", rv);
-    return rv;
-  }
+  cli_init();
+  framework_init();
 
-  rv = wmtime_init();
+  wmprintf("Iota Light: application started\r\n");
+
+  int rv = wmtime_init();
   if (rv < 0) {
     wmlog_e(kLightLogger, "wmtime_init failed: %d\r\n", rv);
     return rv;
   }
-
-  wmprintf("Iota Light: application started\r\n");
 
   iota_daemon = build_daemon_();
   iota_daemon_run_in_background(iota_daemon);
