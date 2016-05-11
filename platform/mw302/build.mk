@@ -5,7 +5,6 @@
 libs-y += libiota libiota-platform libiota-thirdparty-jsmn
 
 LIBIOTA_ROOT_DIR_REL := ../..
-LIBIOTA_ROOT_DIR_ABS := $(realpath .)
 
 global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL)/include \
@@ -22,17 +21,14 @@ LIBIOTA_SRC_DIRS := src \
                     src/cloud \
                     src/provider
 
-# Only relative path of files names work for linking while
-# wildcard call works only for absolute path. So extract files
-# names using wildcard / absolute path and then prefix the relative
-# dir path for each file.
+# Only relative path of files names work for linking while wildcard call works
+# only for relative path from root dir.
 LIBIOTA_SRC_FILES = $(foreach dir, $(LIBIOTA_SRC_DIRS), \
-                      $(foreach file, $(notdir $(wildcard $(LIBIOTA_ROOT_DIR_ABS)/sdk/libiota/$(dir)/*.c)),\
+                      $(foreach file, $(notdir $(wildcard sdk/libiota/$(dir)/*.c)),\
                         $(LIBIOTA_ROOT_DIR_REL)/$(dir)/$(file)))
 libiota-objs-y := $(LIBIOTA_SRC_FILES)
 
-LIBIOTA_PLATFORM_SRC_FILES := $(notdir $(wildcard \
-                                       $(LIBIOTA_ROOT_DIR_ABS)/sdk/libiota/platform/mw302/*.c))
+LIBIOTA_PLATFORM_SRC_FILES := $(notdir $(wildcard $(d)/*.c))
 libiota-platform-objs-y := $(LIBIOTA_PLATFORM_SRC_FILES)
 
 LIBIOTA_THIRDPARTY_JSMN_SRC := $(LIBIOTA_ROOT_DIR_REL)/third_party/jsmn

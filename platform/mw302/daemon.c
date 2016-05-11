@@ -173,7 +173,7 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
   IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){
       .device = iota_device_create(traits, trait_count),
-      .time = iota_mw_time_provider_create(),
+      .time = mw_iota_time_provider_create(),
       .storage = mw_iota_storage_provider_create(app_psm_hnd),
       .httpc = mw_iota_httpc_create(),
   };

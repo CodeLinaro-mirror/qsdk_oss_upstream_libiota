@@ -16,19 +16,19 @@ static const char* logger = "libiota";
 
 typedef struct { IotaTimeProvider iota_provider; } MwTimeProvider;
 
-time_t iota_mw_time_get_(IotaTimeProvider* provider) {
+time_t mw_iota_time_get_(IotaTimeProvider* provider) {
   return wmtime_time_get_posix();
 }
 
-time_t iota_mw_time_get_ticks_(IotaTimeProvider* provider) {
+time_t mw_iota_time_get_ticks_(IotaTimeProvider* provider) {
   return os_total_ticks_get() / configTICK_RATE_HZ;
 }
 
-uint32_t iota_mw_time_get_accuracy_bound_(IotaTimeProvider* provider) {
+uint32_t mw_iota_time_get_accuracy_bound_(IotaTimeProvider* provider) {
   return (1e6) / configTICK_RATE_HZ;
 }
 
-IotaTimeProvider* iota_mw_time_provider_create() {
+IotaTimeProvider* mw_iota_time_provider_create() {
   MwTimeProvider* provider =
       (MwTimeProvider*)IOTA_ALLOC(sizeof(MwTimeProvider));
 
@@ -40,15 +40,15 @@ IotaTimeProvider* iota_mw_time_provider_create() {
   *provider = (MwTimeProvider){
       .iota_provider =
           (IotaTimeProvider){
-              .get = &iota_mw_time_get_,
-              .get_ticks = &iota_mw_time_get_ticks_,
-              .get_accuracy_bound = &iota_mw_time_get_accuracy_bound_,
+              .get = &mw_iota_time_get_,
+              .get_ticks = &mw_iota_time_get_ticks_,
+              .get_accuracy_bound = &mw_iota_time_get_accuracy_bound_,
           },
   };
 
   return (IotaTimeProvider*)provider;
 }
 
-void iota_mw_time_provider_destroy(IotaTimeProvider* time_provider) {
+void mw_iota_time_provider_destroy(IotaTimeProvider* time_provider) {
   IOTA_FREE(time_provider);
 }

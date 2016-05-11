@@ -13,7 +13,7 @@ static const char* logger = "libiota_time_test";
 
 bool time_test(void) {
   // Test Create
-  IotaTimeProvider* provider = iota_mw_time_provider_create();
+  IotaTimeProvider* provider = mw_iota_time_provider_create();
   if (provider == NULL) {
     wmlog_e(logger, "Failed to allocate time provider\r\n");
     return false;
@@ -37,6 +37,6 @@ bool time_test(void) {
         time1, bound);
 
   // Test destroy
-  iota_mw_time_provider_destroy(provider);
+  mw_iota_time_provider_destroy(provider);
   return true;
 }

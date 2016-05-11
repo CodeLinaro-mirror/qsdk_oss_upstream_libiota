@@ -12,10 +12,10 @@ extern "C" {
 #include "iota/provider/time.h"
 
 /** Creates a mw time provider. */
-IotaTimeProvider* iota_mw_time_provider_create();
+IotaTimeProvider* mw_iota_time_provider_create();
 
 /** Destroys the result of mw_iota_time_provider_create(). */
-void iota_mw_time_provider_destroy(IotaTimeProvider* time_provider);
+void mw_iota_time_provider_destroy(IotaTimeProvider* time_provider);
 
 #ifdef __cplusplus
 }
