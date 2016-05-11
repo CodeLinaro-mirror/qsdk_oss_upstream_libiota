@@ -7,6 +7,7 @@
 
 #include "iota/trait/gen/goog_brightness.h"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -210,7 +211,7 @@ static const IotaTraitVtable kGoogBrightness_vtable = {
 
 /** GoogBrightness specific create method. */
 GoogBrightness* GoogBrightness_create(const char* name, void* user_data) {
-  GoogBrightness* self = (GoogBrightness*)malloc(sizeof(GoogBrightness));
+  GoogBrightness* self = (GoogBrightness*)IOTA_ALLOC(sizeof(GoogBrightness));
   assert(self != NULL);
 
   *self = (GoogBrightness){
@@ -223,7 +224,7 @@ GoogBrightness* GoogBrightness_create(const char* name, void* user_data) {
 
 /** GoogBrightness specific destroy method. */
 void GoogBrightness_destroy(GoogBrightness* self) {
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** GoogBrightness specific callback setter. */

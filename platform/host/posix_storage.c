@@ -6,12 +6,12 @@
 
 #include <errno.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "iota/alloc.h"
 #include "src/iota_assert.h"
 #include "src/log.h"
 
@@ -63,13 +63,13 @@ char* create_filename(IotaStorageProvider* provider,
 
   // Allocate storage space for directory+filename and create a string
   // with full path
-  char* full_filename = (char*)malloc(file_path_length + 1 /* for '\0' */);
+  char* full_filename = (char*)IOTA_ALLOC(file_path_length + 1 /* for '\0' */);
   IOTA_ASSERT(full_filename != NULL, "Allocation failure");
   int rv = snprintf(full_filename, file_path_length + 1, "%s%s",
                     posix_provider->dir_name, filename);
   if (rv <= 0) {
     IOTA_ASSERT(false, "snprintf failed");
-    free(full_filename);
+    IOTA_FREE(full_filename);
     return NULL;
   }
 
@@ -100,7 +100,7 @@ FILE* open_file(IotaStorageProvider* provider,
     *status = kIotaStatusStorageError;
   }
 
-  free(full_filename);
+  IOTA_FREE(full_filename);
   return fp;
 }
 
@@ -113,7 +113,7 @@ bool unlink_file(IotaStorageProvider* provider, IotaStorageFileName name) {
       status = kIotaStatusStorageError;
     }
   }
-  free(full_filename);
+  IOTA_FREE(full_filename);
 
   return (status == kIotaStatusSuccess) ? true : false;
 }
@@ -191,19 +191,19 @@ IotaStatus posix_iota_storage_clear_(IotaStorageProvider* provider) {
 }
 
 IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
-  char* dir_name = (char*)malloc(strlen(root_dir) + 2 /* '\0' and '/' */);
+  char* dir_name = (char*)IOTA_ALLOC(strlen(root_dir) + 2 /* '\0' and '/' */);
   IOTA_ASSERT(dir_name != NULL, "Allocation Failure");
   strcpy(dir_name, root_dir);
   strcat(dir_name, "/");  // In linux '//' is same as '/'.
 
   if (mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO) == -1 && errno != EEXIST) {
     IOTA_LOG_ERROR("Directory %s create failed.\n", dir_name);
-    free(dir_name);
+    IOTA_FREE(dir_name);
     return NULL;
   }
 
   PosixStorageProvider* provider =
-      (PosixStorageProvider*)malloc(sizeof(PosixStorageProvider));
+      (PosixStorageProvider*)IOTA_ALLOC(sizeof(PosixStorageProvider));
   IOTA_ASSERT(provider != NULL, "Allocation failure");
 
   *provider = (PosixStorageProvider){
@@ -219,6 +219,6 @@ IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
 
 void posix_iota_storage_provider_destroy(
     IotaStorageProvider* storage_provider) {
-  free(((PosixStorageProvider*)storage_provider)->dir_name);
-  free(storage_provider);
+  IOTA_FREE(((PosixStorageProvider*)storage_provider)->dir_name);
+  IOTA_FREE(storage_provider);
 }

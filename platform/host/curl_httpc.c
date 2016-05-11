@@ -6,11 +6,11 @@
 
 #include <assert.h>
 #include <stddef.h>
-#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include <curl/curl.h>
 
+#include "iota/alloc.h"
 #include "iota/status.h"
 
 typedef struct {
@@ -115,11 +115,11 @@ static IotaHttpClientRequest* create_request_(
   CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
 
   IotaHttpClientError* error =
-      (IotaHttpClientError*)malloc(sizeof(IotaHttpClientError));
+      (IotaHttpClientError*)IOTA_ALLOC(sizeof(IotaHttpClientError));
   *error = (IotaHttpClientError){};
 
   IotaHttpClientRequest* request =
-      (IotaHttpClientRequest*)malloc(sizeof(IotaHttpClientRequest));
+      (IotaHttpClientRequest*)IOTA_ALLOC(sizeof(IotaHttpClientRequest));
   *request = (IotaHttpClientRequest){
       .curl_handle = curl_easy_init(),
       .slist = NULL,
@@ -213,13 +213,13 @@ static void release_request_(IotaHttpClientProvider* iota_provider,
     curl_slist_free_all(request->slist);
     request->slist = NULL;
   }
-  free(request->error);
-  free(request->post_data);
+  IOTA_FREE(request->error);
+  IOTA_FREE(request->post_data);
 
   iota_httpc_response_destroy(request->response);
   // Update the request linked list.
   remove_request_from_list_(provider, request);
-  free(request);
+  IOTA_FREE(request);
 }
 
 static void complete_request_(IotaHttpClientProvider* iota_provider,
@@ -268,14 +268,14 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
   }
 
   curl_multi_cleanup(provider->curl);
-  free(provider);
+  IOTA_FREE(provider);
 }
 
 IotaHttpClientProvider* curl_iota_httpc_create() {
   curl_global_init(CURL_GLOBAL_ALL);
 
   CurlHttpClientProvider* provider =
-      (CurlHttpClientProvider*)malloc(sizeof(CurlHttpClientProvider));
+      (CurlHttpClientProvider*)IOTA_ALLOC(sizeof(CurlHttpClientProvider));
 
   *provider = (CurlHttpClientProvider){
       .curl = curl_multi_init(),

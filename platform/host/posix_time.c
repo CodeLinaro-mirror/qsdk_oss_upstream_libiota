@@ -6,11 +6,11 @@
 
 #include <errno.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include <sys/sysinfo.h>
 
+#include "iota/alloc.h"
 #include "src/iota_assert.h"
 
 typedef struct { IotaTimeProvider iota_provider; } PosixTimeProvider;
@@ -34,7 +34,7 @@ uint32_t iota_posix_time_get_accuracy_bound_(IotaTimeProvider* provider) {
 
 IotaTimeProvider* posix_iota_time_provider_create() {
   PosixTimeProvider* provider =
-      (PosixTimeProvider*)malloc(sizeof(PosixTimeProvider));
+      (PosixTimeProvider*)IOTA_ALLOC(sizeof(PosixTimeProvider));
   IOTA_ASSERT(provider != 0, "Allocation failure");
 
   *provider = (PosixTimeProvider){
@@ -50,5 +50,5 @@ IotaTimeProvider* posix_iota_time_provider_create() {
 }
 
 void posix_iota_time_provider_destroy(IotaTimeProvider* time_provider) {
-  free(time_provider);
+  IOTA_FREE(time_provider);
 }

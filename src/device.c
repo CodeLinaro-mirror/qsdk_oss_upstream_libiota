@@ -7,10 +7,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "iota/alloc.h"
+
 IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count) {
-  IotaDevice* device = (IotaDevice*)malloc(sizeof(IotaDevice));
+  IotaDevice* device = (IotaDevice*)IOTA_ALLOC(sizeof(IotaDevice));
   *device = (IotaDevice){
-      .traits = (IotaTrait**)malloc(trait_count * sizeof(IotaTrait*)),
+      .traits = (IotaTrait**)IOTA_ALLOC(trait_count * sizeof(IotaTrait*)),
       .trait_count = trait_count,
   };
   for (size_t i = 0; i < trait_count; ++i) {
@@ -26,14 +28,14 @@ void iota_device_destroy(IotaDevice* device) {
       if (device->traits[i]->vtable->destroy != NULL) {
         device->traits[i]->vtable->destroy(device->traits[i]);
       } else {
-        free(device->traits[i]);
+        IOTA_FREE(device->traits[i]);
       }
     }
-    free(device->traits);
+    IOTA_FREE(device->traits);
     device->traits = NULL;
     device->trait_count = 0;
   }
-  free(device);
+  IOTA_FREE(device);
 }
 
 const IotaTrait* iota_device_get_trait_const(const IotaDevice* device,

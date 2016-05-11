@@ -9,6 +9,8 @@
 #include <wmlog.h>
 #include <stdlib.h>
 
+#include "iota/alloc.h"
+
 // TODO(borthakur): Move this to logger provider
 static const char* logger = "libiota";
 
@@ -27,7 +29,8 @@ uint32_t iota_mw_time_get_accuracy_bound_(IotaTimeProvider* provider) {
 }
 
 IotaTimeProvider* iota_mw_time_provider_create() {
-  MwTimeProvider* provider = (MwTimeProvider*)malloc(sizeof(MwTimeProvider));
+  MwTimeProvider* provider =
+      (MwTimeProvider*)IOTA_ALLOC(sizeof(MwTimeProvider));
 
   if (provider == NULL) {
     wmlog_e(logger, "Provider allocation Failure");
@@ -47,5 +50,5 @@ IotaTimeProvider* iota_mw_time_provider_create() {
 }
 
 void iota_mw_time_provider_destroy(IotaTimeProvider* time_provider) {
-  free(time_provider);
+  IOTA_FREE(time_provider);
 }

@@ -7,6 +7,7 @@
 
 #include "iota/trait/gen/goog_lock.h"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -256,7 +257,7 @@ static const IotaTraitVtable kGoogLock_vtable = {
 
 /** GoogLock specific create method. */
 GoogLock* GoogLock_create(const char* name, void* user_data) {
-  GoogLock* self = (GoogLock*)malloc(sizeof(GoogLock));
+  GoogLock* self = (GoogLock*)IOTA_ALLOC(sizeof(GoogLock));
   assert(self != NULL);
 
   *self = (GoogLock){.base = iota_trait_create(
@@ -268,7 +269,7 @@ GoogLock* GoogLock_create(const char* name, void* user_data) {
 
 /** GoogLock specific destroy method. */
 void GoogLock_destroy(GoogLock* self) {
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** GoogLock specific callback setter. */

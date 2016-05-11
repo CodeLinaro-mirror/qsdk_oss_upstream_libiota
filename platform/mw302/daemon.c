@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <wm_os.h>
 
+#include "iota/alloc.h"
 #include "platform/mw302/mw_httpc.h"
 
 static os_thread_stack_define(daemon_event_thread_stack, 2560);
@@ -25,7 +26,7 @@ struct IotaDaemon_ {
 IotaDaemon* iota_daemon_create(IotaTrait** traits,
                                size_t trait_count,
                                const char* name) {
-  IotaDaemon* daemon = (IotaDaemon*)malloc(sizeof(IotaDaemon));
+  IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){
       .device = iota_device_create(traits, trait_count),
   };

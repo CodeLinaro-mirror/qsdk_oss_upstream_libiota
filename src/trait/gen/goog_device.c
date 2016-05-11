@@ -7,6 +7,7 @@
 
 #include "iota/trait/gen/goog_device.h"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -259,7 +260,7 @@ static const IotaTraitVtable kGoogDevice_vtable = {
 
 /** GoogDevice specific create method. */
 GoogDevice* GoogDevice_create(const char* name, void* user_data) {
-  GoogDevice* self = (GoogDevice*)malloc(sizeof(GoogDevice));
+  GoogDevice* self = (GoogDevice*)IOTA_ALLOC(sizeof(GoogDevice));
   assert(self != NULL);
 
   *self = (GoogDevice){.base = iota_trait_create(
@@ -271,7 +272,7 @@ GoogDevice* GoogDevice_create(const char* name, void* user_data) {
 
 /** GoogDevice specific destroy method. */
 void GoogDevice_destroy(GoogDevice* self) {
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** GoogDevice specific callback setter. */

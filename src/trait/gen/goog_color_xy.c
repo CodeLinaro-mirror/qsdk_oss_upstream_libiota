@@ -7,6 +7,7 @@
 
 #include "iota/trait/gen/goog_color_xy.h"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -283,7 +284,7 @@ static const IotaTraitVtable kGoogColorXY_vtable = {
 
 /** GoogColorXY specific create method. */
 GoogColorXY* GoogColorXY_create(const char* name, void* user_data) {
-  GoogColorXY* self = (GoogColorXY*)malloc(sizeof(GoogColorXY));
+  GoogColorXY* self = (GoogColorXY*)IOTA_ALLOC(sizeof(GoogColorXY));
   assert(self != NULL);
 
   *self = (GoogColorXY){.base = iota_trait_create(
@@ -295,7 +296,7 @@ GoogColorXY* GoogColorXY_create(const char* name, void* user_data) {
 
 /** GoogColorXY specific destroy method. */
 void GoogColorXY_destroy(GoogColorXY* self) {
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** GoogColorXY specific callback setter. */

@@ -4,18 +4,18 @@
 
 #include "iota/cloud/weave_command.h"
 
-#include <stdlib.h>
+#include "iota/alloc.h"
 
 IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create() {
-  IotaWeaveLocalCommandQueue* q =
-      (IotaWeaveLocalCommandQueue*)malloc(sizeof(IotaWeaveLocalCommandQueue));
+  IotaWeaveLocalCommandQueue* q = (IotaWeaveLocalCommandQueue*)IOTA_ALLOC(
+      sizeof(IotaWeaveLocalCommandQueue));
   *q = (IotaWeaveLocalCommandQueue){};
   iota_weave_command_init(&q->active_command);
   return q;
 }
 
 void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q) {
-  free(q);
+  IOTA_FREE(q);
 }
 
 bool iota_weave_local_command_queue_has_results_to_send(

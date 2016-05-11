@@ -7,6 +7,7 @@
 
 #include "{{ trait_header() }}"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -316,7 +317,7 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
 {{ trait_type() }}* {{ trait_type('create') }}(
     const char* name,
     void* user_data) {
-  {{ trait_type() }}* self = ({{ trait_type() }}*)malloc(
+  {{ trait_type() }}* self = ({{ trait_type() }}*)IOTA_ALLOC(
       sizeof({{ trait_type() }}));
   assert(self != NULL);
 
@@ -341,7 +342,7 @@ void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
   {{ trait_type(subtrait, 'destroy') }}(self->subtraits.{{ subtrait.name }});
 %% endfor
 
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** {{ trait_type() }} specific callback setter. */

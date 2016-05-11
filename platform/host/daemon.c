@@ -5,9 +5,9 @@
 #include "platform/host/daemon.h"
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <unistd.h>
 
+#include "iota/alloc.h"
 #include "platform/host/curl_httpc.h"
 #include "platform/host/posix_storage.h"
 #include "platform/host/posix_time.h"
@@ -58,7 +58,7 @@ IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
                                               size_t trait_count,
                                               const char* name,
                                               IotaDaemonProviders providers) {
-  IotaDaemon* daemon = (IotaDaemon*)malloc(sizeof(IotaDaemon));
+  IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count),
                          .providers = providers};
 
@@ -169,5 +169,5 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
     provider_destroy_(&daemon->providers);
   }
 
-  free(daemon);
+  IOTA_FREE(daemon);
 }

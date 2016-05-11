@@ -6,6 +6,7 @@
 
 #include "platform/mw302/mw_storage.h"
 
+#include "iota/alloc.h"
 #include "src/iota_assert.h"
 #include "src/log.h"
 
@@ -41,7 +42,7 @@ IotaStatus mw_iota_storage_clear_(IotaStorageProvider* provider) {
 
 IotaStorageProvider* mw_iota_storage_provider_create(const char* root_dir) {
   MwStorageProvider* provider =
-      (MwStorageProvider*)malloc(sizeof(MwStorageProvider));
+      (MwStorageProvider*)IOTA_ALLOC(sizeof(MwStorageProvider));
 
   if ((provider == NULL)) {
     return NULL;
@@ -58,5 +59,5 @@ IotaStorageProvider* mw_iota_storage_provider_create(const char* root_dir) {
 }
 
 void mw_iota_storage_provider_destroy(IotaStorageProvider* storage_provider) {
-  free(storage_provider);
+  IOTA_FREE(storage_provider);
 }

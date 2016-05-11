@@ -5,12 +5,12 @@
 #include "platform/mw302/mw_httpc.h"
 
 #include <assert.h>
-#include <stdlib.h>
 #include <string.h>
 #include <wm_os.h>
 
 #include <httpc.h>
 
+#include "iota/alloc.h"
 #include "iota/status.h"
 
 typedef struct {
@@ -37,6 +37,9 @@ struct IotaHttpClientRequest_ {
   IotaHttpClientRequest* next;
 };
 
+static void release_request_(IotaHttpClientProvider* provider,
+                             IotaHttpClientRequest* request);
+
 static void remove_request_from_list_(MwHttpClientProvider* provider,
                                       IotaHttpClientRequest* request) {
   if (provider->first_request == request) {
@@ -59,11 +62,11 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
 
   IotaHttpClientError* error =
-      (IotaHttpClientError*)malloc(sizeof(IotaHttpClientError));
+      (IotaHttpClientError*)IOTA_ALLOC(sizeof(IotaHttpClientError));
   *error = (IotaHttpClientError){};
 
   IotaHttpClientRequest* request =
-      (IotaHttpClientRequest*)malloc(sizeof(IotaHttpClientRequest));
+      (IotaHttpClientRequest*)IOTA_ALLOC(sizeof(IotaHttpClientRequest));
   *request = (IotaHttpClientRequest){
       .response = iota_httpc_response_create(),
       .error = error,
@@ -74,14 +77,13 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
       .next = mw_httpc->first_request,
   };
 
-  mw_httpc->first_request = request;
-
   // TODO(jmccullough): Cache sessions?
   // TODO(jmccullough): stopship -- certs.
   // TODO(jmccullough): Move to send?
   int ret = http_open_session(&request->handle, url, NULL);
   if (ret < 0) {
-    assert(false);
+    release_request_(provider, request);
+    return NULL;
   }
 
   switch (method) {
@@ -111,9 +113,11 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   // TODO(jmccullough): use custom json flag here?
   ret = http_prepare_req(request->handle, &request->req, 0);
   if (ret < 0) {
-    assert(false);
+    release_request_(provider, request);
+    return NULL;
   }
 
+  mw_httpc->first_request = request;
   return request;
 }
 
@@ -182,16 +186,16 @@ static void read_from_request_(IotaHttpClientRequest* request) {
   }
 }
 
-static void release_request_(IotaHttpClientProvider* provider,
-                             IotaHttpClientRequest* request) {
+void release_request_(IotaHttpClientProvider* provider,
+                      IotaHttpClientRequest* request) {
   http_close_session(&request->handle);
 
-  free(request->url);
-  free(request->post_data);
-  free(request->error);
+  IOTA_FREE(request->url);
+  IOTA_FREE(request->post_data);
+  IOTA_FREE(request->error);
   iota_httpc_response_destroy(request->response);
   remove_request_from_list_((MwHttpClientProvider*)provider, request);
-  free(request);
+  IOTA_FREE(request);
 }
 
 static void send_request_(IotaHttpClientProvider* provider,
@@ -212,12 +216,12 @@ static void destroy_(IotaHttpClientProvider* provider) {
     req = req->next;
     release_request_(provider, cur);
   }
-  free(mw_httpc);
+  IOTA_FREE(mw_httpc);
 }
 
 IotaHttpClientProvider* mw_iota_httpc_create() {
   MwHttpClientProvider* provider =
-      (MwHttpClientProvider*)malloc(sizeof(MwHttpClientProvider));
+      (MwHttpClientProvider*)IOTA_ALLOC(sizeof(MwHttpClientProvider));
 
   *provider = (MwHttpClientProvider){
       .iota_provider =
@@ -251,6 +255,9 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   for (IotaHttpClientRequest* req = mw_httpc->first_request; req != NULL;
        req = req->next) {
     int s = http_get_sockfd_from_handle(req->handle);
+    if (s < 0) {
+      continue;
+    }
     FD_SET(s, &read_fds);
     if (max_fd < s) {
       max_fd = s;
@@ -266,33 +273,22 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     return;
   }
 
-  IotaHttpClientRequest* prev = NULL;
-  for (IotaHttpClientRequest* req = mw_httpc->first_request; req != NULL;) {
+  // Keep a pointer to the next element so that we can easily remove elements.
+  IotaHttpClientRequest* next = mw_httpc->first_request;
+  while (next != NULL) {
+    IotaHttpClientRequest* req = next;
+    next = next->next;
+
     int s = http_get_sockfd_from_handle(req->handle);
     // Data available, or the request has failed for some reason.
-    if (FD_ISSET(s, &read_fds) || is_request_complete_(req)) {
-      // XXX Do read and stuff.
+    if (s >= 0 && FD_ISSET(s, &read_fds)) {
       read_from_request_(req);
-
-      if (is_request_complete_(req)) {
-        // Update the linked list and outer pointers.
-        if (prev != NULL) {
-          prev->next = req->next;
-        } else {
-          mw_httpc->first_request = req->next;
-        }
-
-        if (req->final_callback != NULL) {
-          req->final_callback(req->response, req->error, req->user_data);
-        }
-
-        IotaHttpClientRequest* cur = req;
-        req = req->next;
-        release_request_(provider, cur);
-        continue;
-      }
     }
-    prev = req;
-    req = req->next;
+    if (is_request_complete_(req)) {
+      if (req->final_callback != NULL) {
+        req->final_callback(req->response, req->error, req->user_data);
+      }
+      release_request_(provider, req);
+    }
   }
 }

@@ -4,13 +4,13 @@
 
 #include "iota/provider/httpc.h"
 
-#include <stdlib.h>
+#include "iota/alloc.h"
 
 /* Defines common provider functionality. */
 
 IotaHttpClientResponse* iota_httpc_response_create() {
   IotaHttpClientResponse* response =
-      (IotaHttpClientResponse*)malloc(sizeof(IotaHttpClientResponse));
+      (IotaHttpClientResponse*)IOTA_ALLOC(sizeof(IotaHttpClientResponse));
 
   *response = (IotaHttpClientResponse){};
 
@@ -22,5 +22,5 @@ IotaHttpClientResponse* iota_httpc_response_create() {
 }
 
 void iota_httpc_response_destroy(IotaHttpClientResponse* response) {
-  free(response);
+  IOTA_FREE(response);
 }

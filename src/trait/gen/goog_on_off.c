@@ -7,6 +7,7 @@
 
 #include "iota/trait/gen/goog_on_off.h"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -232,7 +233,7 @@ static const IotaTraitVtable kGoogOnOff_vtable = {
 
 /** GoogOnOff specific create method. */
 GoogOnOff* GoogOnOff_create(const char* name, void* user_data) {
-  GoogOnOff* self = (GoogOnOff*)malloc(sizeof(GoogOnOff));
+  GoogOnOff* self = (GoogOnOff*)IOTA_ALLOC(sizeof(GoogOnOff));
   assert(self != NULL);
 
   *self = (GoogOnOff){.base = iota_trait_create(
@@ -244,7 +245,7 @@ GoogOnOff* GoogOnOff_create(const char* name, void* user_data) {
 
 /** GoogOnOff specific destroy method. */
 void GoogOnOff_destroy(GoogOnOff* self) {
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** GoogOnOff specific callback setter. */

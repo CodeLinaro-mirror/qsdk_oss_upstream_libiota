@@ -7,6 +7,7 @@
 
 #include "iota/trait/gen/goog_light.h"
 
+#include "iota/alloc.h"
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
@@ -90,7 +91,7 @@ static const IotaTraitVtable kGoogLight_vtable = {
 
 /** GoogLight specific create method. */
 GoogLight* GoogLight_create(const char* name, void* user_data) {
-  GoogLight* self = (GoogLight*)malloc(sizeof(GoogLight));
+  GoogLight* self = (GoogLight*)IOTA_ALLOC(sizeof(GoogLight));
   assert(self != NULL);
 
   self->subtraits.device = GoogDevice_create("device", user_data);
@@ -106,7 +107,7 @@ GoogLight* GoogLight_create(const char* name, void* user_data) {
 void GoogLight_destroy(GoogLight* self) {
   GoogDevice_destroy(self->subtraits.device);
   GoogOnOff_destroy(self->subtraits.power_switch);
-  free(self);
+  IOTA_FREE(self);
 }
 
 /** GoogLight specific callback setter. */
