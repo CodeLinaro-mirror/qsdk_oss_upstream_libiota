@@ -290,10 +290,11 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   cloud->registration_data = callback_data;
 
   uint8_t url_bytes[256] = {0};
-  IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));
+  IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes) - 1);
 
   uint8_t payload_bytes[2048] = {0};
-  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
+  IotaBuffer payload_buf =
+      iota_buffer(payload_bytes, 0, sizeof(payload_bytes) - 1);
 
   if (!iota_weave_build_registration_ticket(cloud->settings, cloud->device,
                                             registration_token, &url_buf,
@@ -307,6 +308,12 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, kIotaHttpMethodPatch, (const char*)url_bytes,
       (const char*)payload_bytes);
+
+  if (request == NULL) {
+    IOTA_LOG_ERROR("Failed to create registration request\n");
+    register_failure_(cloud, kIotaStatusRegistrationFailedInit);
+    return;
+  }
 
   cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
                                    "application/json; charset=UTF-8");

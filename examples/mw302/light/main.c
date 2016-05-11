@@ -96,33 +96,56 @@ IotaDaemon* build_daemon_() {
       (IotaTrait*)device, (IotaTrait*)onoff,
   };
 
-  return iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
+  iota_daemon =
+      iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
+  return iota_daemon;
+}
+
+void register_(int argc, char** argv) {
+  if (iota_daemon == NULL) {
+    wmprintf("Daemon not initialized\n");
+    return;
+  }
+
+  if (argc != 2) {
+    wmprintf("Expected registration token\n");
+    return;
+  }
+
+  wmprintf("Registering with ticket %s\r\n", argv[1]);
+  IotaStatus status = iota_daemon_register(iota_daemon, argv[1]);
+  wmprintf("Registration status=%d\r\n", status);
 }
 
 int main(void) {
-  wmstdio_init(UART0_ID, 0);
+  int rv = wmstdio_init(UART0_ID, 0);
+  if (rv < 0) {
+    wmlog_e(kLightLogger, "wmstdio_init failed: %d\r\n", rv);
+    return rv;
+  }
 
   cli_init();
   framework_init();
 
   wmprintf("Iota Light: application started\r\n");
 
-  int rv = wmtime_init();
+  rv = wmtime_init();
   if (rv < 0) {
     wmlog_e(kLightLogger, "wmtime_init failed: %d\r\n", rv);
     return rv;
   }
 
-  iota_daemon = build_daemon_();
-  iota_daemon_run_in_background(iota_daemon);
+  struct cli_command commands[] = {
+      {.name = "iota-register", .function = register_},
+  };
 
-  int count = 0;
+  cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
+
+  iota_daemon_create_and_run(build_daemon_);
+
   while (1) {
-    count++;
-    wmprintf("Iota Light: iteration %d\r\n", count);
-
-    /* Sleep  5 seconds */
-    os_thread_sleep(os_msec_to_ticks(5000));
+    /* Sleep 10 seconds */
+    os_thread_sleep(os_msec_to_ticks(10000));
   }
   return 0;
 }

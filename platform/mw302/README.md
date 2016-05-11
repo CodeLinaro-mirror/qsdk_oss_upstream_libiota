@@ -121,3 +121,13 @@ Change the settings as follows
   | F – Hardware Flow Control : No
   | G – Software Flow Control : No
 ```
+
+### Debugging
+
+```
+arm-none-eabi-gdb --command=sdk/tools/OpenOCD/gdbinit
+> debug
+> file bin/mw300_defconfig/mw300_rd/iota_light.axf
+> break ...
+> continue
+```

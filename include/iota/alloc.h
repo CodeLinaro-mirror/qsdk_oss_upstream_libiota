@@ -11,7 +11,7 @@ extern "C" {
 
 /** Defines macros to get correct custom allocators across platforms. */
 
-#ifdef FREERTOS
+#ifdef __FREERTOS
 #include <wm_os.h>
 #define IOTA_ALLOC(size) os_mem_alloc(size)
 #define IOTA_FREE(size) os_mem_free(size)

@@ -3,5 +3,5 @@
 # found in the LICENSE file.
 
 exec-y += iota_light
-iota_light-cflags-y := -I$(d)/. --specs=nosys.specs
+iota_light-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
 iota_light-objs-y := main.c

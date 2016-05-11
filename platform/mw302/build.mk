@@ -9,7 +9,8 @@ LIBIOTA_ROOT_DIR_ABS := $(realpath .)
 
 global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL)/include \
-                   -I $(d)/$(LIBIOTA_ROOT_DIR_REL)
+                   -I $(d)/$(LIBIOTA_ROOT_DIR_REL) \
+                   -D__FREERTOS
 
 libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
 libiota-platform-cflags-y += -std=c99
@@ -35,5 +36,3 @@ libiota-platform-objs-y := $(LIBIOTA_PLATFORM_SRC_FILES)
 
 LIBIOTA_THIRDPARTY_JSMN_SRC := $(LIBIOTA_ROOT_DIR_REL)/third_party/jsmn
 libiota-thirdparty-jsmn-objs-y := $(LIBIOTA_THIRDPARTY_JSMN_SRC)/jsmn.c
-
-subdir-y += ../../examples/mw302/iota_samples.mk

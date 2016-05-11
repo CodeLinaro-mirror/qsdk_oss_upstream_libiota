@@ -13,8 +13,25 @@
 #include "platform/mw302/mw_time.h"
 #include "platform/mw302/mw_storage.h"
 
-static os_thread_stack_define(daemon_event_thread_stack, 8192);
-static os_thread_t daemon_event_thread;
+/**
+ * The DaemonEvent structure is used to pass requests from other threads into
+ * the daemon event processing thread.
+ */
+typedef enum {
+  kDaemonEventTypeUnknown = 0,
+  kDaemonEventTypeRegister = 1,
+} DaemonEventType;
+
+typedef struct {
+  DaemonEventType type;
+  union {
+    struct {
+      const char* ticket;
+      IotaWeaveCloudRegistrationComplete callback;
+      void* user_data;
+    } registration;
+  };
+} DaemonEvent;
 
 struct IotaDaemon_ {
   IotaDevice* device;
@@ -26,27 +43,70 @@ struct IotaDaemon_ {
   IotaHttpClientProvider* httpc;
 };
 
-IotaDaemon* iota_daemon_create(IotaTrait** traits,
-                               size_t trait_count,
-                               const char* name) {
-  IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
-  *daemon = (IotaDaemon){
-      .device = iota_device_create(traits, trait_count),
-      .time = iota_mw_time_provider_create(),
-      .storage = mw_iota_storage_provider_create("FIXME: app_psm_hnd"),
-      .httpc = mw_iota_httpc_create(),
-  };
+/**
+ * Arguments used when creating the daemon.
+ *
+ * The semaphore remains alive until signaled on creation completion.
+ */
+typedef struct {
+  IotaDaemonBuilderCallback builder;
+  os_semaphore_t sem;
+} CreateArgs_;
 
-  daemon->cloud = iota_weave_cloud(&daemon->settings, daemon->device,
-                                   daemon->httpc, daemon->time);
+/**
+ * A parameter used to block for registration completion over the DaemonEvent.
+ *
+ * The iota_daemon_register call creates the semaphore and cleans up on
+ * completion.
+ */
+typedef struct {
+  os_semaphore_t sem;
+  IotaStatus status;
+} RegistrationResult_;
 
-  return daemon;
+static const char kApiKey[] = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ";
+static const char kClientId[] =
+    "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com";
+static const char kClientSecret[] = "LS_iPYo_WIOE0m2VnLdduhnx";
+
+static os_thread_stack_define(daemon_event_thread_stack_, 16384);
+static os_thread_t daemon_event_thread_;
+
+static os_queue_pool_define(daemon_queue_pool_, 2 * sizeof(DaemonEvent));
+static os_queue_t daemon_queue_;
+
+static void process_queue_(IotaDaemon* daemon) {
+  DaemonEvent event;
+  int rv = os_queue_recv(&daemon_queue_, &event, OS_NO_WAIT);
+  if (rv != WM_SUCCESS) {
+    return;
+  }
+
+  switch (event.type) {
+    case kDaemonEventTypeRegister:
+      wmprintf("processing registration\r\n");
+      iota_weave_cloud_register(&daemon->cloud, event.registration.ticket,
+                                event.registration.callback,
+                                event.registration.user_data);
+      break;
+    default:
+      wmprintf("unknown event type %d\r\n", event.type);
+      break;
+  }
 }
 
 static void daemon_event_main_(os_thread_arg_t arg) {
-  IotaDaemon* daemon = (IotaDaemon*)arg;
+  CreateArgs_* create_args = (CreateArgs_*)arg;
+
+  IotaDaemon* daemon = create_args->builder();
+
+  // All done.
+  os_semaphore_put(&create_args->sem);
 
   while (1) {
+    // Process any events.
+    process_queue_(daemon);
+
     // Run active work from the cloud.
     while (iota_weave_cloud_run_once(&daemon->cloud)) {
     }
@@ -66,20 +126,90 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   }
 }
 
-void iota_daemon_run_in_background(IotaDaemon* daemon) {
-  int ret =
-      os_thread_create(&daemon_event_thread, "iota_daemon", daemon_event_main_,
-                       (void*)daemon, &daemon_event_thread_stack, OS_PRIO_3);
-
-  if (ret) {
+void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
+  int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
+                           &daemon_queue_pool_);
+  if (rv) {
     assert(false);
   }
+
+  CreateArgs_ create_args = {.builder = builder};
+  os_semaphore_create(&create_args.sem, "iota_daemon_create");
+  // Consume initial put.
+  os_semaphore_get(&create_args.sem, OS_WAIT_FOREVER);
+
+  rv = os_thread_create(&daemon_event_thread_, "iota_daemon",
+                        daemon_event_main_, (void*)&create_args,
+                        &daemon_event_thread_stack_, OS_PRIO_3);
+
+  if (rv) {
+    assert(false);
+  }
+
+  // Block for creation.
+  os_semaphore_get(&create_args.sem, OS_WAIT_FOREVER);
+  // Done with the creation arguments.
+  os_semaphore_delete(&create_args.sem);
 }
 
-void iota_daemon_register(IotaDaemon* daemon,
-                          const char* registration_ticket,
-                          IotaWeaveCloudRegistrationComplete complete_callback,
-                          void* user_data) {
-  iota_weave_cloud_register(&daemon->cloud, registration_ticket,
-                            complete_callback, user_data);
+IotaDaemon* iota_daemon_create(IotaTrait** traits,
+                               size_t trait_count,
+                               const char* name) {
+  IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
+  *daemon = (IotaDaemon){
+      .device = iota_device_create(traits, trait_count),
+      .time = iota_mw_time_provider_create(),
+      .storage = mw_iota_storage_provider_create("FIXME: app_psm_hnd"),
+      .httpc = mw_iota_httpc_create(),
+  };
+
+  // TODO(jmccullough): Read settings from somewhere.
+  // Keys owners:
+  //   avakulenko@google.com
+  //   gene@chromium.org
+  //   vitalybuka@chromium.org
+  daemon->settings.oauth2_api_key = kApiKey;
+  daemon->settings.oauth2_client_id = kClientId;
+  daemon->settings.oauth2_client_secret = kClientSecret;
+
+  daemon->cloud = iota_weave_cloud(&daemon->settings, daemon->device,
+                                   daemon->httpc, daemon->time);
+
+  return daemon;
+}
+
+static void register_callback_(IotaWeaveCloud* cloud,
+                               IotaStatus status,
+                               void* data) {
+  RegistrationResult_* result = (RegistrationResult_*)data;
+
+  if (!iota_status_is_success(status)) {
+    wmprintf("Registration Failed, Status=%d.\r\n", status);
+  } else {
+    wmprintf("Registration Succeeded.\r\n");
+  }
+
+  result->status = status;
+  os_semaphore_put(&result->sem);
+}
+
+IotaStatus iota_daemon_register(IotaDaemon* daemon,
+                                const char* registration_ticket) {
+  RegistrationResult_ result = {};
+  os_semaphore_create(&result.sem, "iota_registration_sem");
+  // Consume initial put.
+  os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
+
+  DaemonEvent registration_event = {
+      .type = kDaemonEventTypeRegister,
+      .registration = {.ticket = registration_ticket,
+                       .callback = register_callback_,
+                       .user_data = (void*)&result}};
+
+  os_queue_send(&daemon_queue_, &registration_event, OS_WAIT_FOREVER);
+
+  wmprintf("Waiting for registration\r\n");
+  os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
+  os_semaphore_delete(&result.sem);
+  return result.status;
 }

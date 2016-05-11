@@ -18,6 +18,17 @@ extern "C" {
 
 typedef struct IotaDaemon_ IotaDaemon;
 
+typedef IotaDaemon* (*IotaDaemonBuilderCallback)(void);
+
+/**
+ * Starts a new thread with a healthy stack, invokes the builder, and runs the
+ * event loop.
+ *
+ * This function is guaranteed to block until the builder invocation is
+ * complete.
+ */
+void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder);
+
 /**
  * Mallocs and initalizes the daemon.
  *
@@ -29,18 +40,13 @@ typedef struct IotaDaemon_ IotaDaemon;
 IotaDaemon* iota_daemon_create(IotaTrait** traits,
                                size_t trait_count,
                                const char* name);
-/**
- * Runs the daemon in the background until the daemon is shutdown.
- */
-void iota_daemon_run_in_background(IotaDaemon* daemon);
 
 /**
- * Initiates device registration with the provided registration ticket.
+ * Initiates device registration with the provided registration ticket and
+ * blocks until completion.
  */
-void iota_daemon_register(IotaDaemon* daemon,
-                          const char* registration_ticket,
-                          IotaWeaveCloudRegistrationComplete complete_callback,
-                          void* user_data);
+IotaStatus iota_daemon_register(IotaDaemon* daemon,
+                                const char* registration_ticket);
 
 #ifdef __cplusplus
 }

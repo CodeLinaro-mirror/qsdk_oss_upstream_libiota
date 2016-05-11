@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <string.h>
 #include <wm_os.h>
+#include <wmstdio.h>
 
 #include <httpc.h>
 
@@ -80,7 +81,9 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   // TODO(jmccullough): Cache sessions?
   // TODO(jmccullough): stopship -- certs.
   // TODO(jmccullough): Move to send?
+  wmprintf("open_session\r\n");
   int ret = http_open_session(&request->handle, url, NULL);
+  wmprintf("open_session result=%d\r\n", ret);
   if (ret < 0) {
     release_request_(provider, request);
     return NULL;
@@ -100,7 +103,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
       request->req.type = HTTP_PATCH;
       break;
     default:
-      assert(false);
+      wmprintf("unknown method\r\n");
       return NULL;
   }
 
@@ -256,6 +259,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
        req = req->next) {
     int s = http_get_sockfd_from_handle(req->handle);
     if (s < 0) {
+      req->is_error = true;
       continue;
     }
     FD_SET(s, &read_fds);
@@ -265,10 +269,9 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   }
 
   struct timeval timeout = {.tv_usec = wait_ms * 1000};
-
   int rv = select(max_fd + 1, &read_fds, NULL, NULL, &timeout);
 
-  if (rv <= 0) {
+  if (rv < 0) {
     // TODO(jmccullough): Error behavior for < 0?
     return;
   }
