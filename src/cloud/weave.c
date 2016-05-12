@@ -211,8 +211,8 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
 }
 
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
-  uint8_t payload_bytes[2048];
-  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
+  uint8_t payload_bytes[2048] = {0};
+  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes) - 1);
 
   if (!iota_weave_build_refresh_oauth_request(cloud->settings, &payload_buf)) {
     return kIotaStatusOAuthRefreshFailed;
