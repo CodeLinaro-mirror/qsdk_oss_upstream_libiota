@@ -60,8 +60,8 @@ follows:
 
 ```
 cd "$MARVELL_SDK_ROOT"
-echo CONFIG_ENABLE_HTTPC_SECURE=y >> .config
-make oldconfig
+echo CONFIG_ENABLE_HTTPC_SECURE=y >> sdk/config/mw300_defconfig
+make mw300_defconfig
 ```
 
 ## Compilation
