@@ -4,6 +4,7 @@
 
 #include <app_framework.h>
 #include <cli.h>
+#include <led_indicator.h>
 #include <psm.h>
 #include <wm_os.h>
 #include <wmstdio.h>
@@ -81,6 +82,13 @@ static IotaTraitCallbackStatus onoff_setconfig_(
   wmlog(kLightLogger, "(%c)",
         (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   wmlog(kLightLogger, " =");
+
+  if (params->state == GoogOnOff_ON_OFF_STATE_ON) {
+    led_on(board_led_2());
+  } else {
+    led_off(board_led_2());
+  }
+
   GoogOnOff_set_state(self, (GoogOnOff_State){.state = params->state});
   return kIotaTraitCallbackStatusSuccess;
 }
