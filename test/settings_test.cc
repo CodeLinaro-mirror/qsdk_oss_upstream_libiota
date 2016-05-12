@@ -67,7 +67,7 @@ TEST(SettingsTest, Serialize) {
 
   EXPECT_EQ(CompactJson(value), result.ToString());
 
-  EXPECT_EQ(4, result_version);
+  EXPECT_EQ(4U, result_version);
 
   EXPECT_TRUE(iota_settings_has_changes(&settings));
   iota_settings_mark_persisted(&settings, result_version);

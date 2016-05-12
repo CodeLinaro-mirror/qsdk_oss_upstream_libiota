@@ -140,11 +140,11 @@ TEST(BufferTest, Remaining) {
   size_t remaining;
 
   iota_buffer_get_remaining_bytes(&result.buf(), &bytes, &remaining);
-  EXPECT_EQ(12, remaining);
+  EXPECT_EQ(12U, remaining);
 
   iota_buffer_append_byte(&result.buf(), 'a');
   iota_buffer_get_remaining_bytes(&result.buf(), &bytes, &remaining);
-  EXPECT_EQ(11, remaining);
+  EXPECT_EQ(11U, remaining);
 }
 
 TEST(BufferTest, Consume) {

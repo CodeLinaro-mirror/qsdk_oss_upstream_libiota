@@ -40,5 +40,5 @@ TEST(PosixTimeTest, GetTicks) {
 }
 
 TEST(PosixTimeTest, GetAccuracyBound) {
-  EXPECT_EQ(10000, ProviderWrapper().get_accuracy_bound());
+  EXPECT_EQ(10000U, ProviderWrapper().get_accuracy_bound());
 }

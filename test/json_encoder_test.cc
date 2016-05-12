@@ -58,21 +58,20 @@ class NumberTest {
                          IotaJsonValue* result,
                          T* expected_value,
                          const char* format_specifier) {
-    uint8_t bytes[64];
-    IotaBuffer buf = iota_buffer(bytes, 0, sizeof(bytes));
+    TestBuffer buf;
+
     IotaJsonValue number_value = iota_json_number_func(value);
 
     *result = number_value;  // Assigning to result populates expected value.
     EXPECT_EQ(value, *expected_value);
     EXPECT_EQ(type, number_value.type);
 
-    EXPECT_TRUE(iota_json_encode_value(&number_value, &buf));
+    EXPECT_TRUE(iota_json_encode_value(&number_value, &buf.buf()));
 
     char expected_value_str[64];
     snprintf(expected_value_str, sizeof(expected_value_str), format_specifier,
              value);
-    EXPECT_EQ(0, iota_const_buffer_strcmp((IotaConstBuffer*)&buf,
-                                          expected_value_str));
+    EXPECT_EQ(expected_value_str, buf.ToString());
   }
 };
 
@@ -96,12 +95,12 @@ TEST(JsonEncoder, NumberTest) {
                                &number_value, &number_value.int32, "%d");
 
   NumberTest<uint64_t> uint64_test;
-  uint64_test.test_json_encoder(17235, &iota_json_uint64, kIotaJsonTypeUint64,
-                                &number_value, &number_value.uint64, "%lu");
+  uint64_test.test_json_encoder(17235UL, &iota_json_uint64, kIotaJsonTypeUint64,
+                                &number_value, &number_value.uint64, "%llu");
 
   NumberTest<int64_t> int64_test;
-  int64_test.test_json_encoder(-1034532, &iota_json_int64, kIotaJsonTypeInt64,
-                               &number_value, &number_value.int64, "%ld");
+  int64_test.test_json_encoder(-1034532L, &iota_json_int64, kIotaJsonTypeInt64,
+                               &number_value, &number_value.int64, "%lld");
 
   NumberTest<float> float_test;
   float_test.test_json_encoder(17235.453242, &iota_json_float,
