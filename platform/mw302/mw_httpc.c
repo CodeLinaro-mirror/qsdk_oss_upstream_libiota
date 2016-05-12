@@ -85,39 +85,42 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   // TODO(jmccullough): Move to send?
   int ret = http_open_session(&request->handle, url, NULL);
   if (ret < 0) {
-    release_request_(provider, request);
-    return NULL;
+    wmlog_e(kLogger, "open_session failed rv=%d url=%s", ret, url);
+    request->response->status_code = 504;
+    request->is_error = true;
   }
 
-  switch (method) {
-    case kIotaHttpMethodGet:
-      request->req.type = HTTP_GET;
-      break;
-    case kIotaHttpMethodPut:
-      request->req.type = HTTP_PUT;
-      break;
-    case kIotaHttpMethodPost:
-      request->req.type = HTTP_POST;
-      break;
-    case kIotaHttpMethodPatch:
-      request->req.type = HTTP_PATCH;
-      break;
-    default:
-      wmlog(kLogger, "unknown method %d\r\n", method);
-      return NULL;
-  }
+  if (!request->is_error) {
+    switch (method) {
+      case kIotaHttpMethodGet:
+        request->req.type = HTTP_GET;
+        break;
+      case kIotaHttpMethodPut:
+        request->req.type = HTTP_PUT;
+        break;
+      case kIotaHttpMethodPost:
+        request->req.type = HTTP_POST;
+        break;
+      case kIotaHttpMethodPatch:
+        request->req.type = HTTP_PATCH;
+        break;
+      default:
+        wmlog_e(kLogger, "unknown method %d\r\n", method);
+        return NULL;
+    }
 
-  request->req.version = HTTP_VER_1_0;
-  request->req.resource = request->url;
-  request->req.content = request->post_data;
-  request->req.content_len =
-      (request->post_data != NULL ? strlen(request->post_data) : 0);
+    request->req.version = HTTP_VER_1_0;
+    request->req.resource = request->url;
+    request->req.content = request->post_data;
+    request->req.content_len =
+        (request->post_data != NULL ? strlen(request->post_data) : 0);
 
-  // TODO(jmccullough): use custom json flag here?
-  ret = http_prepare_req(request->handle, &request->req, 0);
-  if (ret < 0) {
-    release_request_(provider, request);
-    return NULL;
+    // TODO(jmccullough): use custom json flag here?
+    ret = http_prepare_req(request->handle, &request->req, 0);
+    if (ret < 0) {
+      request->response->status_code = 504;
+      request->is_error = true;
+    }
   }
 
   mw_httpc->first_request = request;

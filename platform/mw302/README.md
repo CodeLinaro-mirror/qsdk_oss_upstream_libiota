@@ -57,6 +57,14 @@ the Makefile should show as follows:
   +subdir-y += sdk/libiota/platform/mw302
 ```
 
+### Turn on http client encryption
+
+```
+cd "$MARVELL_SDK_ROOT"
+echo CONFIG_ENABLE_HTTPC_SECURE=y >> .config
+make oldconfig
+```
+
 ## Compilation
 
 ### Compile the SDK
@@ -126,6 +134,24 @@ Change the settings as follows
   | E - Bps/Par/Bits : 115200 8N1
   | F – Hardware Flow Control : No
   | G – Software Flow Control : No
+```
+
+### Registration and Connecting
+
+libiota does not manage provisioning.  For the demo applications, you must
+reconnect the device manually.  To connect, use the serial shell:
+
+```
+iota-connect $YOUR_SSID
+```
+
+To register the device, you must generate a registration ticket, using the
+mechanism in the [toplevel README](../../README.md).
+
+Then, in the shell, use:
+
+```
+iota-register $TICKET
 ```
 
 ### Debugging
