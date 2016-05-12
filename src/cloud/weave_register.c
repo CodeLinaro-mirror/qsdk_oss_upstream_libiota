@@ -185,6 +185,9 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       IotaHttpClientRequest* request = cloud->httpc->create_request(
           cloud->httpc, kIotaHttpMethodPost, (const char*)url_bytes,
           (const char*)payload_bytes);
+      if (request == NULL) {
+        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
+      }
 
       IOTA_LOG_INFO("Sending Registration Finalize Request\n");
       cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
@@ -221,6 +224,9 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
           cloud->httpc, kIotaHttpMethodPost,
           "https://accounts.google.com/o/oauth2/token",
           (const char*)payload_bytes);
+      if (request == NULL) {
+        register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
+      }
 
       cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
                                        "application/x-www-form-urlencoded");

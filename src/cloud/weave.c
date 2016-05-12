@@ -221,6 +221,9 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, kIotaHttpMethodPost,
       "https://accounts.google.com/o/oauth2/token", (const char*)payload_bytes);
+  if (request == NULL) {
+    return kIotaStatusOAuthRefreshFailed;
+  }
 
   cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
                                    "application/x-www-form-urlencoded");

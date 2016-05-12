@@ -143,6 +143,9 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
 
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, kIotaHttpMethodPost, url_bytes, (const char*)payload_bytes);
+  if (request == NULL) {
+    return kIotaStatusHttpRequestFailure;
+  }
 
   iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
   cloud->httpc->send_request(cloud->httpc, request, iota_gcm_handle_register_,
@@ -364,6 +367,9 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Sending GCM connect request to url: %s\n", url_bytes);
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, kIotaHttpMethodGet, url_bytes, NULL /* payload */);
+  if (request == NULL) {
+    return kIotaStatusHttpRequestFailure;
+  }
   cloud->httpc->set_stream_response_callback(cloud->httpc, request,
                                              iota_gcm_handle_connect_stream_);
 
