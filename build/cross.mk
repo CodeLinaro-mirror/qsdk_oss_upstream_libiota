@@ -9,6 +9,8 @@ ARCH ?= host-clang-asan
 EXTRA_CFLAGS += -fsanitize=address
 EXTRA_CFLAGS += -fno-omit-frame-pointer
 EXTRA_LDFLAGS += -fsanitize=address
+ASAN_SYMBOLIZER_PATH := $(shell which llvm-symbolizer-3.6)
+export ASAN_SYMBOLIZER_PATH
 # Heapcheck interacts poorly with asan.
 HEAPCHECK := 
 endif
