@@ -13,6 +13,8 @@
 #include "iota/alloc.h"
 #include "iota/status.h"
 
+#define IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH 1024
+
 typedef struct {
   IotaHttpClientProvider iota_provider;
   CURLM* curl;
@@ -52,12 +54,8 @@ static size_t write_header_data_(char* contents,
                                  size_t nmemb,
                                  void* userp) {
   size_t realsize = size * nmemb;
-  IotaHttpClientResponse* response = (IotaHttpClientResponse*)userp;
-
-  memcpy(&(response->headers[response->headers_size]), contents, realsize);
-  response->headers_size += realsize;
-  response->headers[response->headers_size] = 0;
-
+  // TODO(mcolagrosso): Parse what we need out of the header, e.g.,
+  // Content-Type.
   return realsize;
 }
 
@@ -172,12 +170,12 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
                                       IotaHttpClientRequest* request,
                                       const char* name,
                                       const char* value) {
-  if (strlen(name) + strlen(value) > IOTA_HTTP_MAX_HEADER_LENGTH) {
+  if (strlen(name) + strlen(value) > IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH) {
     return kIotaStatusHttpClientHeaderTooLong;
   }
 
-  char header_line[IOTA_HTTP_MAX_HEADER_LENGTH];
-  memset(header_line, 0, IOTA_HTTP_MAX_HEADER_LENGTH);
+  char header_line[IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH];
+  memset(header_line, 0, IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH);
   strncpy(header_line, name, sizeof(header_line));
   strncat(header_line, ": ", 2);
   strncat(header_line, value, sizeof(header_line) - strlen(header_line) - 1);

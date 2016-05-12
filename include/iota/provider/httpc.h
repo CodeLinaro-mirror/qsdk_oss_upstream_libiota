@@ -15,7 +15,6 @@ extern "C" {
 #include "iota/buffer.h"
 #include "iota/status.h"
 
-#define IOTA_HTTP_MAX_HEADER_LENGTH 1024
 #define IOTA_HTTP_MAX_DATA_LENGTH 8192
 
 typedef struct IotaHttpClientProvider_ IotaHttpClientProvider;
@@ -59,8 +58,6 @@ typedef void (*IotaHttpClientReleaseRequest)(IotaHttpClientProvider* provider,
  * callback, IotaHttpClientResponseCallback.
  */
 typedef struct {
-  uint8_t headers[IOTA_HTTP_MAX_HEADER_LENGTH];
-  size_t headers_size;
   uint8_t data[IOTA_HTTP_MAX_DATA_LENGTH];
   IotaBuffer data_buf;
   uint16_t status_code;
