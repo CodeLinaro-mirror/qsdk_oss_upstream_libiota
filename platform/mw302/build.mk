@@ -13,7 +13,8 @@ global-cflags-y += \
                    -D__FREERTOS
 
 libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
-libiota-platform-cflags-y += -std=c99
+libiota-platform-cflags-y += $(libiota-cflags-y)
+libiota-thirdparty-jsmn-cflags-y += $(libiota-cflags-y)
 
 LIBIOTA_SRC_DIRS := src \
                     src/trait \

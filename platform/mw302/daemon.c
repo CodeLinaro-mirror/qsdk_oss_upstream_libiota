@@ -64,6 +64,8 @@ typedef struct {
   IotaStatus status;
 } RegistrationResult_;
 
+static const char kLogger[] = "iota_daemon";
+
 static const char kApiKey[] = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ";
 static const char kClientId[] =
     "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com";
@@ -84,15 +86,24 @@ static void process_queue_(IotaDaemon* daemon) {
 
   switch (event.type) {
     case kDaemonEventTypeRegister:
-      wmprintf("processing registration\r\n");
       iota_weave_cloud_register(&daemon->cloud, event.registration.ticket,
                                 event.registration.callback,
                                 event.registration.user_data);
       break;
     default:
-      wmprintf("unknown event type %d\r\n", event.type);
+      wmlog_e(kLogger, "unknown event type %d", event.type);
       break;
   }
+}
+
+static void save_settings_(IotaDaemon* daemon) {
+  wmlog(kLogger, "Attempting to save settings");
+  // TODO(jmccullough): put the scratch buffer somewhere.
+  uint8_t scratch_bytes[4096];
+  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
+  IotaStatus status =
+      iota_settings_save(&daemon->settings, &scratch_buf, daemon->storage);
+  wmlog(kLogger, "Settings result: %d", status);
 }
 
 static void daemon_event_main_(os_thread_arg_t arg) {
@@ -102,6 +113,9 @@ static void daemon_event_main_(os_thread_arg_t arg) {
 
   // All done.
   os_semaphore_put(&create_args->sem);
+
+  wmlog(kLogger, "Running iota_daemon, registration=%d",
+        iota_weave_cloud_is_registered(&daemon->cloud));
 
   while (1) {
     // Process any events.
@@ -113,11 +127,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
 
     // Save changed settings.
     if (iota_settings_has_changes(&daemon->settings)) {
-      // TODO(jmccullough): put the scratch buffer somewhere.
-      uint8_t scratch_bytes[4096];
-      IotaBuffer scratch_buf =
-          iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-      iota_settings_save(&daemon->settings, &scratch_buf, daemon->storage);
+      save_settings_(daemon);
     }
 
     if (daemon->httpc) {
@@ -130,11 +140,16 @@ void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
   int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
                            &daemon_queue_pool_);
   if (rv) {
+    wmlog_e(kLogger, "queue creation failed: %d", rv);
     assert(false);
   }
 
   CreateArgs_ create_args = {.builder = builder};
-  os_semaphore_create(&create_args.sem, "iota_daemon_create");
+  rv = os_semaphore_create(&create_args.sem, "iota_daemon_create");
+  if (rv) {
+    wmlog_e(kLogger, "creation semaphore failed: %d", rv);
+    assert(false);
+  }
   // Consume initial put.
   os_semaphore_get(&create_args.sem, OS_WAIT_FOREVER);
 
@@ -159,7 +174,7 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
   *daemon = (IotaDaemon){
       .device = iota_device_create(traits, trait_count),
       .time = iota_mw_time_provider_create(),
-      .storage = mw_iota_storage_provider_create("FIXME: app_psm_hnd"),
+      .storage = mw_iota_storage_provider_create(app_psm_hnd),
       .httpc = mw_iota_httpc_create(),
   };
 
@@ -184,9 +199,9 @@ static void register_callback_(IotaWeaveCloud* cloud,
   RegistrationResult_* result = (RegistrationResult_*)data;
 
   if (!iota_status_is_success(status)) {
-    wmprintf("Registration Failed, Status=%d.\r\n", status);
+    wmlog(kLogger, "Registration Failed, Status=%d.", status);
   } else {
-    wmprintf("Registration Succeeded.\r\n");
+    wmlog(kLogger, "Registration Succeeded.");
   }
 
   result->status = status;
@@ -196,7 +211,11 @@ static void register_callback_(IotaWeaveCloud* cloud,
 IotaStatus iota_daemon_register(IotaDaemon* daemon,
                                 const char* registration_ticket) {
   RegistrationResult_ result = {};
-  os_semaphore_create(&result.sem, "iota_registration_sem");
+  int rv = os_semaphore_create(&result.sem, "iota_registration_sem");
+  if (rv) {
+    wmlog_e(kLogger, "registration semaphore creation failed: %d", rv);
+    return kIotaStatusRegistrationFailedInit;
+  }
   // Consume initial put.
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
 
@@ -208,7 +227,7 @@ IotaStatus iota_daemon_register(IotaDaemon* daemon,
 
   os_queue_send(&daemon_queue_, &registration_event, OS_WAIT_FOREVER);
 
-  wmprintf("Waiting for registration\r\n");
+  wmlog(kLogger, "Waiting for registration");
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
   os_semaphore_delete(&result.sem);
   return result.status;

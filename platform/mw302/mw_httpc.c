@@ -14,6 +14,8 @@
 #include "iota/alloc.h"
 #include "iota/status.h"
 
+static const char kLogger[] = "iota-httpc";
+
 typedef struct {
   IotaHttpClientProvider iota_provider;
   IotaHttpClientRequest* first_request;
@@ -81,9 +83,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   // TODO(jmccullough): Cache sessions?
   // TODO(jmccullough): stopship -- certs.
   // TODO(jmccullough): Move to send?
-  wmprintf("open_session\r\n");
   int ret = http_open_session(&request->handle, url, NULL);
-  wmprintf("open_session result=%d\r\n", ret);
   if (ret < 0) {
     release_request_(provider, request);
     return NULL;
@@ -103,7 +103,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
       request->req.type = HTTP_PATCH;
       break;
     default:
-      wmprintf("unknown method\r\n");
+      wmlog(kLogger, "unknown method %d\r\n", method);
       return NULL;
   }
 
@@ -174,10 +174,6 @@ static void read_from_request_(IotaHttpClientRequest* request) {
     return;
   }
 
-  if (ret == 0) {
-    request->is_complete = true;
-  }
-
   if (ret > 0) {
     iota_buffer_set_length(&response->data_buf,
                            iota_buffer_get_length(&response->data_buf) + ret);
@@ -187,11 +183,19 @@ static void read_from_request_(IotaHttpClientRequest* request) {
       iota_buffer_consume(&response->data_buf, consumed);
     }
   }
+
+  if (ret == 0 || (request->resp->content_length_field_present &&
+                   (request->resp->content_length ==
+                    iota_buffer_get_length(&response->data_buf)))) {
+    request->is_complete = true;
+  }
 }
 
 void release_request_(IotaHttpClientProvider* provider,
                       IotaHttpClientRequest* request) {
-  http_close_session(&request->handle);
+  if (request->handle) {
+    http_close_session(&request->handle);
+  }
 
   IOTA_FREE(request->url);
   IOTA_FREE(request->post_data);
@@ -205,6 +209,9 @@ static void send_request_(IotaHttpClientProvider* provider,
                           IotaHttpClientRequest* request,
                           IotaHttpClientResponseCallback response_callback,
                           void* user_data) {
+  request->final_callback = response_callback;
+  request->user_data = user_data;
+
   if (http_send_request(request->handle, &request->req) < 0) {
     request->is_error = true;
   }

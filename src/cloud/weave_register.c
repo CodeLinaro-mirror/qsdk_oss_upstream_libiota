@@ -155,8 +155,8 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
                                     void* user_data) {
   // TODO(jmccullough): STOPSHIP error handling/content checking.
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  IotaConstBuffer result_bytes = iota_const_buffer(
-      response->data, iota_buffer_get_length(&response->data_buf));
+  IotaConstBuffer result_bytes =
+      iota_const_buffer_from_buffer(&response->data_buf);
 
   uint8_t url_bytes[256] = {};
   IotaBuffer url_buf = iota_buffer(url_bytes, 0, sizeof(url_bytes));

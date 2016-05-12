@@ -93,7 +93,13 @@ directory.
   ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin
 ```
 
-After installation is complete, press the reset button
+After installation is complete, you can manually press the reset button.  To
+automatically reset the device after programming, use:
+
+```
+  ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin -r
+```
+
 
 **Note** that you have to connect the JTAG UART port (not the micro USB port) on
 the dev kit to the host machine.
