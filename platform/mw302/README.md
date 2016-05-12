@@ -89,7 +89,7 @@ directory.
 
 ```
   ./sdk/tools/OpenOCD/flashprog.py \
-    -l sdk/tools/OpenOCD/mw300/layout.txt \
+    -l sdk/libiota/examples/mw302/common/layout.txt \
     --boot2 bin/mw300_defconfig/mw300_rd/boot2.bin \
     --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
 ```
