@@ -41,6 +41,8 @@ struct IotaDaemon_ {
   IotaTimeProvider* time;
   IotaStorageProvider* storage;
   IotaHttpClientProvider* httpc;
+
+  volatile bool is_connected;
 };
 
 /**
@@ -97,13 +99,14 @@ static void process_queue_(IotaDaemon* daemon) {
 }
 
 static void save_settings_(IotaDaemon* daemon) {
-  wmlog(kLogger, "Attempting to save settings");
   // TODO(jmccullough): put the scratch buffer somewhere.
-  uint8_t scratch_bytes[4096];
+  uint8_t scratch_bytes[4096] = {};
   IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
   IotaStatus status =
       iota_settings_save(&daemon->settings, &scratch_buf, daemon->storage);
-  wmlog(kLogger, "Settings result: %d", status);
+  if (!iota_status_is_success(status)) {
+    wmlog_e(kLogger, "Error saving settings: %d", status);
+  }
 }
 
 static void daemon_event_main_(os_thread_arg_t arg) {
@@ -114,12 +117,20 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   // All done.
   os_semaphore_put(&create_args->sem);
 
-  wmlog(kLogger, "Running iota_daemon, registration=%d",
-        iota_weave_cloud_is_registered(&daemon->cloud));
+  wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
+        iota_weave_cloud_is_registered(&daemon->cloud), daemon->is_connected);
+  if (!daemon->is_connected) {
+    wmlog(kLogger, "Daemon not connected, try iota-connect");
+  }
 
   while (1) {
     // Process any events.
     process_queue_(daemon);
+
+    if (!daemon->is_connected) {
+      os_thread_sleep(os_msec_to_ticks(5000));
+      continue;
+    }
 
     // Run active work from the cloud.
     while (iota_weave_cloud_run_once(&daemon->cloud)) {
@@ -187,6 +198,17 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
   daemon->settings.oauth2_client_id = kClientId;
   daemon->settings.oauth2_client_secret = kClientSecret;
 
+  // TODO(jmccullough): put the scratch buffer somewhere.
+  uint8_t scratch_bytes[4096] = {};
+  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
+
+  IotaStatus load_status =
+      iota_settings_load(&daemon->settings, &scratch_buf, daemon->storage);
+  if (!iota_status_is_success(load_status) &&
+      load_status != kIotaStatusStorageNotFound) {
+    fprintf(stderr, "Failed to load settings: %d\n", load_status);
+  }
+
   daemon->cloud = iota_weave_cloud(&daemon->settings, daemon->device,
                                    daemon->httpc, daemon->time);
 
@@ -210,6 +232,11 @@ static void register_callback_(IotaWeaveCloud* cloud,
 
 IotaStatus iota_daemon_register(IotaDaemon* daemon,
                                 const char* registration_ticket) {
+  if (!daemon->is_connected) {
+    wmlog_e(kLogger, "refusing to register without wifi connection");
+    return kIotaStatusRegistrationFailedInit;
+  }
+
   RegistrationResult_ result = {};
   int rv = os_semaphore_create(&result.sem, "iota_registration_sem");
   if (rv) {
@@ -231,4 +258,11 @@ IotaStatus iota_daemon_register(IotaDaemon* daemon,
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
   os_semaphore_delete(&result.sem);
   return result.status;
+}
+
+void iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
+  if (is_connected) {
+    wmlog(kLogger, "Daemon connected");
+  }
+  daemon->is_connected = is_connected;
 }

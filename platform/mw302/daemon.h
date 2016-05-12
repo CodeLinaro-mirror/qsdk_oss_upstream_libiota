@@ -48,6 +48,11 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
 IotaStatus iota_daemon_register(IotaDaemon* daemon,
                                 const char* registration_ticket);
 
+/**
+ * Notify the daemon when connectivity changes.
+ */
+void iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+
 #ifdef __cplusplus
 }
 #endif

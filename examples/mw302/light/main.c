@@ -33,9 +33,18 @@ int common_event_handler(int event, void* data) {
       wlan_cli_init();
       break;
     }
-    case AF_EVT_NORMAL_CONNECTING: {
+    case AF_EVT_NORMAL_CONNECTED: {
       // Effect of app_sta_start.
       os_semaphore_put(&wlan_sem);
+      if (iota_daemon != NULL) {
+        iota_daemon_set_connected(iota_daemon, true);
+      }
+      break;
+    }
+    case AF_EVT_NORMAL_LINK_LOST: {
+      if (iota_daemon != NULL) {
+        iota_daemon_set_connected(iota_daemon, false);
+      }
       break;
     }
   }
@@ -68,10 +77,10 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  IOTA_LOG_INFO(" _\n");
-  IOTA_LOG_INFO("(%c)\n",
-                (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
-  IOTA_LOG_INFO(" =\n");
+  wmlog(kLightLogger, " _");
+  wmlog(kLightLogger, "(%c)",
+        (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
+  wmlog(kLightLogger, " =");
   GoogOnOff_set_state(self, (GoogOnOff_State){.state = params->state});
   return kIotaTraitCallbackStatusSuccess;
 }
@@ -103,40 +112,59 @@ IotaDaemon* build_daemon_() {
 
 void register_(int argc, char** argv) {
   if (iota_daemon == NULL) {
-    wmprintf("Daemon not initialized\n");
+    wmlog_e(kLightLogger, "Daemon not initialized");
     return;
   }
 
   if (argc != 2) {
-    wmprintf("Expected registration token\n");
+    wmlog_e(kLightLogger, "Expected registration token");
     return;
   }
 
-  wmprintf("Registering with ticket %s\r\n", argv[1]);
+  wmlog(kLightLogger, "Registering with ticket %s", argv[1]);
   IotaStatus status = iota_daemon_register(iota_daemon, argv[1]);
-  wmprintf("Registration status=%d\r\n", status);
+  wmlog(kLightLogger, "Registration success=%d status_code=%d",
+        iota_status_is_success(status), status);
+}
+
+void wifi_connect_(int argc, char** argv) {
+  if (argc < 2) {
+    wmlog_e(kLightLogger, "Expected ssid");
+    return;
+  }
+
+  // Try to connect to stored AP.
+  struct wlan_network wifi = {
+      .name = "target", .ip = {.ipv4.addr_type = ADDR_TYPE_DHCP},
+  };
+
+  strcpy(wifi.ssid, argv[1]);
+  // TODO(jmccullough): security.
+  wmlog(kLightLogger, "connecting to : %s", argv[1]);
+  app_sta_start_by_network(&wifi);
 }
 
 int main(void) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmstdio_init failed: %d\r\n", rv);
+    wmlog_e(kLightLogger, "wmstdio_init failed: %d", rv);
     return rv;
   }
 
   cli_init();
   framework_init();
 
-  wmprintf("Iota Light: application started\r\n");
+  wmlog(kLightLogger, "Iota Light: application started");
 
   rv = wmtime_init();
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmtime_init failed: %d\r\n", rv);
+    wmlog_e(kLightLogger, "wmtime_init failed: %d", rv);
     return rv;
   }
 
   struct cli_command commands[] = {
       {.name = "iota-register", .function = register_},
+      {.name = "iota-connect", .function = wifi_connect_},
   };
 
   cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
