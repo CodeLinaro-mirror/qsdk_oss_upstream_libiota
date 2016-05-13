@@ -239,8 +239,8 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
 
   // Scan for a GCM control message, which looks like:
   // {"message_type":"control","control_type":"CONNECTION_DRAINING"}
-  IotaConstBuffer control_type_buf;
-  IotaConstBuffer message_type_buf;
+  IotaConstBuffer control_type_buf = {};
+  IotaConstBuffer message_type_buf = {};
   IotaField control_fields[] = {
       iota_field_byte_array("message_type", &message_type_buf,
                             kIotaFieldOptional),
@@ -266,7 +266,7 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
   };
 
   scan_status = iota_scan_json(json_context, data_fields,
-                               iota_field_count(sizeof(control_fields)), 0);
+                               iota_field_count(sizeof(data_fields)), 0);
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s\n",
                    json_context->json->bytes);
