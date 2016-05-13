@@ -10,6 +10,7 @@
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
 #include "src/cloud/gcm_state_machine.h"
+#include "src/cloud/weave_command.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_encoding.h"
 #include "src/cloud/weave_http.h"

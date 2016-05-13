@@ -9,7 +9,7 @@
 #include "iota/const_buffer.h"
 #include "iota/device.h"
 #include "iota/status.h"
-#include "include/iota/cloud/weave_command.h"
+#include "src/cloud/weave_command.h"
 
 #ifdef __cplusplus
 extern "C" {

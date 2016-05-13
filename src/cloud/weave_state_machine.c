@@ -4,6 +4,8 @@
 
 #include "src/cloud/weave_state_machine.h"
 
+#include "src/cloud/weave_command.h"
+
 bool iota_weave_cloud_should_get_initial_command_queue(IotaWeaveCloud* cloud) {
   return cloud->cmdq_fsm.cmdq_fetch_state ==
          kIotaWeaveCloudCommandQueueFetchStateUnknown;

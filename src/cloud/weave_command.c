@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "iota/cloud/weave_command.h"
+#include "src/cloud/weave_command.h"
 
 #include "iota/alloc.h"
 

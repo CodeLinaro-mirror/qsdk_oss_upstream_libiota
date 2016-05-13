@@ -1,0 +1,49 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef LIBIOTA_SRC_CLOUD_WEAVE_COMMAND_H_
+#define LIBIOTA_SRC_CLOUD_WEAVE_COMMAND_H_
+
+#include "iota/cloud/weave_command.h"
+
+#include "iota/const_buffer.h"
+#include "iota/status.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** Allocates and initializes a command queue. */
+IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create();
+
+/** Destroys the command queue. */
+void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q);
+
+/** Returns true if a command has completed but not synced with the cloud. */
+bool iota_weave_local_command_queue_has_results_to_send(
+    IotaWeaveLocalCommandQueue* q);
+
+/**
+ * Returns true if a command has completed and has not finished syncing with
+ * the cloud.
+ */
+bool iota_weave_local_command_queue_has_results_pending(
+    IotaWeaveLocalCommandQueue* q);
+
+/**
+ * Initializes an individual command.
+ */
+void iota_weave_command_init(IotaWeaveCommand* cmd);
+
+/**
+ * Resets the command to have the id from id_buf and sets the state to executed.
+ */
+IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
+                                    const IotaConstBuffer* id_buf);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_SRC_CLOUD_WEAVE_COMMAND_H_
