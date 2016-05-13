@@ -219,7 +219,7 @@ TEST(WeaveTest, InitialOAuthRequest) {
                          "&redirect_uri=oob" +                                //
                          "&client_secret=" + TestDaemon::kClientSecret +      //
                          "&grant_type=authorization_code" + "&code=" +
-                         kAuthCode;
+                         "open+the+pod+bay+doors+hal";
   EXPECT_EQ(expected, result.ToString());
 }
 
@@ -256,7 +256,8 @@ TEST(WeaveTest, RefreshOAuthRequest) {
   ASSERT_TRUE(
       iota_weave_build_refresh_oauth_request(daemon.settings(), &data.buf()));
 
-  std::string expected = std::string("refresh_token=") + kRefreshToken +  //
+  std::string expected = std::string("refresh_token=") +                  //
+                         "hyperspace+sequence+initiated" +                //
                          "&client_id=" + TestDaemon::kClientId +          //
                          "&client_secret=" + TestDaemon::kClientSecret +  //
                          "&grant_type=refresh_token";

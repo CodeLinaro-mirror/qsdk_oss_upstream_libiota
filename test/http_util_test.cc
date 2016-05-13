@@ -39,6 +39,20 @@ TEST(HttpUtilTest, FormEncodingMultiple) {
   EXPECT_EQ(R"'(name1=value1&name2=value2)'", form.ToString());
 }
 
+TEST(HttpUtilTest, FormEncodingUrlEncodeValue) {
+  IotaHttpFormValue values[] = {
+      iota_http_form_value("message_id", "0:1463090840685105%00000d49f9fd7ecd"),
+  };
+
+  TestBuffer form;
+
+  ASSERT_TRUE(iota_http_form_encode(
+      values, iota_http_form_value_count(sizeof(values)), &form.buf()));
+
+  EXPECT_EQ(R"'(message_id=0%3A1463090840685105%2500000d49f9fd7ecd)'",
+            form.ToString());
+}
+
 TEST(HttpUtilTest, BuildShortUrlNoParams) {
   const char* url_parts[] = {
       "https://www.google.com", "foo",

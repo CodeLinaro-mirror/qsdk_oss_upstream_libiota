@@ -4,6 +4,7 @@
 
 #include "iota/http_util.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "src/log.h"
@@ -20,6 +21,52 @@ IotaHttpFormValue iota_http_form_buffer_value(
       .name = name, .value = (const char*)bytes, .value_len = len};
 }
 
+/**
+ * Returns whether the given character can be URL-encoded as a no-op.
+ */
+static bool is_url_encode_noop_(uint8_t c) {
+    // According to RFC3986 (http://www.faqs.org/rfcs/rfc3986.html),
+    // section 2.3. - Unreserved Characters
+  return ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ||
+          (c >= 'a' && c <= 'z') || c == '-' || c == '.' || c == '_' ||
+          c == '~');
+}
+
+/**
+ * Url-encodes the src_bytes into the provided buffer. The function returns
+ * whether the encoded src_bytes were all appended to the buffer, i.e., the
+ * buffer had enough capacity.
+ *
+ * This implementation encodes space, ' ', as a plus '+', for form data encoded
+ * as 'application/x-www-form-urlencoded'.
+ */
+static bool iota_url_encode_(IotaBuffer* buffer,
+                      const uint8_t* src_bytes,
+                      size_t src_length) {
+  for (size_t i = 0; i < src_length; ++i) {
+    uint8_t c = *src_bytes++;
+    if (is_url_encode_noop_(c)) {
+      if (!iota_buffer_append_byte(buffer, c)) {
+        return false;
+      }
+    } else if (c == ' ') {
+      // For historical reasons, some URLs have spaces encoded as '+',
+      // this also applies to form data encoded as
+      // 'application/x-www-form-urlencoded'
+      if (!iota_buffer_append_byte(buffer, '+')) {
+        return false;
+      }
+    } else {
+      uint8_t encoded_c[4];  // Extra byte for trailing NULL.
+      snprintf((char*)encoded_c, sizeof(encoded_c), "%%%02X", c);
+      if (!iota_buffer_append(buffer, encoded_c, sizeof(encoded_c) - 1)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 bool iota_http_form_encode(IotaHttpFormValue form[],
                            size_t form_count,
                            IotaBuffer* result) {
@@ -27,12 +74,11 @@ bool iota_http_form_encode(IotaHttpFormValue form[],
     if ((i > 0) && !iota_buffer_append_byte(result, '&')) {
       return false;
     }
-    // TODO(jmccullough): STOPSHIP uri escape the values.
-    if (!iota_buffer_append(result, (const uint8_t*)form[i].name,
-                            strlen(form[i].name)) ||
+    if (!iota_url_encode_(result, (const uint8_t*)form[i].name,
+                          strlen(form[i].name)) ||
         !iota_buffer_append_byte(result, '=') ||
-        !iota_buffer_append(result, (const uint8_t*)form[i].value,
-                            form[i].value_len)) {
+        !iota_url_encode_(result, (const uint8_t*)form[i].value,
+                          form[i].value_len)) {
       return false;
     }
   }
