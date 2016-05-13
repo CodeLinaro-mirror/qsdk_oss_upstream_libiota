@@ -26,6 +26,10 @@ IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
 
 }  // extern "C"
 
+namespace iota {
+namespace testing {
+namespace {
+
 struct GoogOnOffDeleter {
   void operator()(GoogOnOff* trait) { GoogOnOff_destroy(trait); }
 };
@@ -213,3 +217,7 @@ TEST_F(GoogOnOffTest, SetStateVersion) {
   // Verify the version changes with the state change.
   EXPECT_NE(version, iota_trait_get_state_version(trait));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

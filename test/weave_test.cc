@@ -16,66 +16,16 @@
 #include "test/json_util.h"
 #include "test/string_util.h"
 #include "test/test_daemon.h"
+#include "test/weave_util.h"
 
-using ::iota::testing::CompactJson;
-using ::iota::testing::StringPrintf;
-using ::iota::testing::TestBuffer;
-using ::iota::testing::TestDaemon;
-using ::iota::testing::ToString;
-using ::iota::testing::TestHttpcAuthFailureResponse;
-using ::iota::testing::TestHttpcFatalResponse;
-using ::iota::testing::TestHttpcJsonResponse;
-using ::iota::testing::TestHttpcRequest;
-using ::iota::testing::TestHttpcStreamingTextHtmlResponse;
-using ::iota::testing::TestHttpcTransportErrorResponse;
 using ::testing::InSequence;
 using ::testing::Return;
 using ::testing::StartsWith;
 using ::testing::_;
 
-static constexpr char kOAuthUrl[] =
-    "https://accounts.google.com/o/oauth2/token";
-
-static constexpr char kDefaultOAuthToken[] = R"'({
-    "access_token": "beep beep",
-    "expires_in": 1234,
-    "token_type": "Bearer",
-  })'";
-
-static constexpr char kDefaultCommandQueue[] = R"'({
-  "commands": [
-    {
-    "kind": "weave#command",
-    "id": "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
-    "deviceId": "TEST_DEVICE_ID",
-    "creatorEmail": "fakeItUntilYouMakeIt",
-    "component": "switch",
-    "name": "onOff.setConfig",
-    "parameters": {
-      "state": "on"
-    },
-    "state": "queued",
-    "creationTimeMs": "1461703157481",
-    "expirationTimeMs": "1461703457481",
-    "expirationTimeoutMs": "300000"
-    }
-  ]})'";
-
-static constexpr char kDefaultCommandUrl[] =
-    "https://www.googleapis.com/weave/v1/commands/"
-    "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826";
-
-static constexpr char kDefaultOAuthAccessToken[] = "beep beep";
-
-static constexpr char kRegistrationTicket[] =
-    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-
-static const char kDefaultCommandQueueUrl[] =
-    "https://www.googleapis.com/weave/v1/commands/"
-    "queue?deviceId=TEST_DEVICE_ID";
-
-static const char kDefaultDeviceStateUrl[] =
-    "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID";
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(WeaveTest, RegistrationData) {
   TestDaemon daemon;
@@ -219,84 +169,6 @@ TEST(WeaveTest, InvalidAuthorizationToken) {
                                                &auth_code, &device_id));
 }
 
-TEST(WeaveTest, InitialOAuthRequest) {
-  TestDaemon daemon;
-  const char kAuthCode[] = "open the pod bay doors hal";
-
-  TestBuffer auth(kAuthCode);
-  TestBuffer result;
-
-  ASSERT_TRUE(iota_weave_build_initial_oauth_request(
-      daemon.settings(), &auth.const_buf(), &result.buf()));
-
-  std::string expected = std::string("client_id=") + TestDaemon::kClientId +  //
-                         "&redirect_uri=oob" +                                //
-                         "&client_secret=" + TestDaemon::kClientSecret +      //
-                         "&grant_type=authorization_code" + "&code=" +
-                         "open+the+pod+bay+doors+hal";
-  EXPECT_EQ(expected, result.ToString());
-}
-
-TEST(WeaveTest, InitialOAuthResult) {
-  std::string result = R"'({
-    "access_token": "daisy daisy",
-    "expires_in": 3523,
-    "token_type": "Bearer",
-    "refresh_token": "i can't do that dave"
-  })'";
-
-  TestBuffer result_buf(result);
-
-  IotaConstBuffer access_token;
-  IotaConstBuffer refresh_token;
-  int32_t expires_in = -1;
-
-  ASSERT_TRUE(iota_weave_get_initial_oauth_results(
-      &result_buf.const_buf(), &access_token, &expires_in, &refresh_token));
-
-  EXPECT_EQ("daisy daisy", ToString(access_token));
-  EXPECT_EQ(3523, expires_in);
-  EXPECT_EQ("i can't do that dave", ToString(refresh_token));
-}
-
-TEST(WeaveTest, RefreshOAuthRequest) {
-  TestDaemon daemon;
-
-  static const char kRefreshToken[] = "hyperspace sequence initiated";
-  daemon.set_refresh_token(kRefreshToken);
-
-  TestBuffer data;
-
-  ASSERT_TRUE(
-      iota_weave_build_refresh_oauth_request(daemon.settings(), &data.buf()));
-
-  std::string expected = std::string("refresh_token=") +                  //
-                         "hyperspace+sequence+initiated" +                //
-                         "&client_id=" + TestDaemon::kClientId +          //
-                         "&client_secret=" + TestDaemon::kClientSecret +  //
-                         "&grant_type=refresh_token";
-  EXPECT_EQ(expected, data.ToString());
-}
-
-TEST(WeaveTest, RefreshOAuthResult) {
-  std::string result = R"'({
-    "access_token": "turtles all the way down",
-    "expires_in": 3521,
-  })'";
-
-  IotaConstBuffer result_buffer = iota_const_buffer(
-      reinterpret_cast<const uint8_t*>(result.c_str()), result.length());
-
-  IotaConstBuffer access_token;
-  int32_t expires_in = -1;
-
-  ASSERT_TRUE(iota_weave_get_refresh_oauth_results(&result_buffer,
-                                                   &access_token, &expires_in));
-
-  EXPECT_EQ("turtles all the way down", ToString(access_token));
-  EXPECT_EQ(3521, expires_in);
-}
-
 struct RegistrationCallbackData {
   IotaStatus registration_status = kIotaStatusUnknown;
 };
@@ -420,197 +292,6 @@ TEST(WeaveTest, RegistrationFlow) {
   daemon.Reset();
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
             iota_weave_cloud_get_state(daemon.cloud()));
-}
-
-TEST(WeaveTest, OAuth2Refresh) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  time_t expiration_time = daemon.time().now() - 1000;
-
-  // If we aren't registered, ignore OAuth.
-  EXPECT_FALSE(iota_weave_cloud_is_registered(daemon.cloud()));
-  EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
-
-  daemon.FakeOAuthRegister(expiration_time);
-  EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
-  EXPECT_TRUE(iota_weave_cloud_is_access_expired(daemon.cloud()));
-
-  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
-
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  // Once the oauth is refreshed, the device will fetch its command queue.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&empty_command_queue));
-
-  // And it will update the device state.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
-
-  // Expect the weave cloud will refresh itself.
-  daemon.RunUntilInactive();
-  EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
-
-  EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
-            daemon.settings()->oauth2_access_token);
-  EXPECT_EQ(daemon.time().now() + 1234,
-            daemon.settings()->oauth2_expiration_time);
-}
-
-TEST(WeaveTest, OAuth2EarlyExpirationStateUpdate) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  // Verify calls happen in specified order.
-  InSequence seq;
-
-  // Initial state update with failure.
-  TestHttpcAuthFailureResponse auth_failure;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&auth_failure))
-      .RetiresOnSaturation();
-
-  // OAuth refresh.
-  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  // Successful state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state))
-      .RetiresOnSaturation();
-
-  // Initial command queue query.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&empty_command_queue));
-
-  daemon.RunUntilInactive();
-  EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
-            daemon.settings()->oauth2_access_token);
-
-  // Trigger a state update, fail the initial update attempt.
-  GoogOnOff_set_state(daemon.on_off(),
-                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
-
-  // Verify that the only the on off state is propagated.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_OFF)))
-      .WillOnce(Return(&auth_failure))
-      .RetiresOnSaturation();
-
-  // OAuth Refresh.
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  // Successful state update.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_OFF)))
-      .WillOnce(Return(&server_state))
-      .RetiresOnSaturation();
-
-  daemon.RunUntilInactive();
-}
-
-TEST(WeaveTest, OAuth2EarlyExpirationCommandQueue) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  // Verify calls happen in specified order.
-  InSequence seq;
-
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
-
-  // Failing command queue fetch.
-  TestHttpcAuthFailureResponse auth_failure;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&auth_failure))
-      .RetiresOnSaturation();
-
-  // OAuth refresh.
-  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  // Successful command queue query.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&empty_command_queue));
-
-  daemon.RunUntilInactive();
-  EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
-            daemon.settings()->oauth2_access_token);
-}
-
-TEST(WeaveTest, OAuth2EarlyExpirationCommandResults) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  // Verify calls happen in specified order.
-  InSequence seq;
-
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
-
-  // Initial command queue with command.
-  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&non_empty_command_queue));
-
-  // Failure to update command state.
-  TestHttpcAuthFailureResponse auth_failure;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
-      .WillOnce(Return(&auth_failure))
-      .RetiresOnSaturation();
-
-  // OAuth refresh.
-  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
-      .WillOnce(Return(&patch_result));
-
-  daemon.RunUntilInactive();
-  EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
-            daemon.settings()->oauth2_access_token);
 }
 
 TEST(WeaveTest, GcmConnectionDraining) {
@@ -1253,3 +934,7 @@ TEST(WeaveTest, StateFailureToFullUpdate) {
   daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

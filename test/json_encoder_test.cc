@@ -8,8 +8,9 @@
 #include "src/json_encoder.h"
 #include "test/buffer_util.h"
 
-using ::iota::testing::ToString;
-using ::iota::testing::TestBuffer;
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(JsonEncoder, BooleanValue) {
   TestBuffer result;
@@ -323,3 +324,7 @@ TEST(JsonEncoder, RawValue) {
 
   EXPECT_EQ(kRawValue, result.ToString());
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

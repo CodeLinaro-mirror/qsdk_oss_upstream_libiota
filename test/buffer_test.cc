@@ -6,7 +6,9 @@
 #include "iota/buffer.h"
 #include "test/buffer_util.h"
 
-using ::iota::testing::TestBuffer;
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(BufferTest, NullBuffer) {
   {
@@ -158,3 +160,7 @@ TEST(BufferTest, Consume) {
   iota_buffer_consume(&result.buf(), 100);
   EXPECT_EQ("", result.ToString());
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

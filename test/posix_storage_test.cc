@@ -7,6 +7,10 @@
 #include "platform/host/posix_storage.h"
 #include "gtest/gtest.h"
 
+namespace iota {
+namespace testing {
+namespace {
+
 static const char* kTestDirName = {"./iota_store"};
 
 class Wrapper {
@@ -106,3 +110,7 @@ TEST_F(PosixStorageTest, Clear) {
 }
 // TODO(borthakur): Add more tests for error scenarios like put error and more
 // get errors.
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

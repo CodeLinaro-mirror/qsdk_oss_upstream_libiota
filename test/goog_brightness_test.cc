@@ -10,6 +10,7 @@
 
 extern "C" {
 
+// Declaration into the goog_brightess.c implementation.
 IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
@@ -31,6 +32,10 @@ IotaStatus get_brightness_config(const char* json_str,
 
   return GoogBrightness_SetConfig_Params_jsmn_decode_(&json_ctx, 0, params);
 }
+
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(GoogBrightnessTest, ParseBrightness_Zero) {
   GoogBrightness_SetConfig_Params config;
@@ -97,3 +102,7 @@ TEST(GoogBrightnessTest, ParseBrightness_Superposition) {
             get_brightness_config(
                 R"'({ "brightness": 0.0, "brightness": 1.0 })'", &config));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

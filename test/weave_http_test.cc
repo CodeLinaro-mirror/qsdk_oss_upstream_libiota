@@ -9,16 +9,14 @@
 #include "test/buffer_util.h"
 #include "test/test_daemon.h"
 
-using ::iota::testing::TestBuffer;
-using ::iota::testing::TestDaemon;
-using ::iota::testing::TestHttpcAuthFailureResponse;
-using ::iota::testing::TestHttpcJsonResponse;
-using ::iota::testing::TestHttpcRequest;
-using ::iota::testing::TestHttpcStreamingTextHtmlResponse;
 using ::testing::InSequence;
 using ::testing::Return;
 using ::testing::Invoke;
 using ::testing::_;
+
+namespace iota {
+namespace testing {
+namespace {
 
 static size_t unreachable_callback_(IotaHttpClientResponse* response,
                                     IotaHttpClientError* error,
@@ -184,3 +182,7 @@ TEST(WeaveHttpTest, PatchFailEarlyDataSize) {
                 sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
                 unreachable_callback_));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

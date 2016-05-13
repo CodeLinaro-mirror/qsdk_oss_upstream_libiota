@@ -8,8 +8,9 @@
 #include "gtest/gtest.h"
 #include "test/buffer_util.h"
 
-using ::iota::testing::ToString;
-using ::iota::testing::TestBuffer;
+namespace iota {
+namespace testing {
+namespace {
 
 static const char* kOnOffJsonCommandString =
     R"'(
@@ -46,3 +47,7 @@ TEST(IotaTraitCommandContextTest, ParseCommand) {
   EXPECT_EQ("onOff.setConfig", ToString(ctx.command_name));
   EXPECT_EQ(14, ctx.parameter_index);
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

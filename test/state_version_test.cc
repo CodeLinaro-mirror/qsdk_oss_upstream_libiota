@@ -7,6 +7,10 @@
 #include "iota/state_version.h"
 #include "gtest/gtest.h"
 
+namespace iota {
+namespace testing {
+namespace {
+
 TEST(StateVersionTest, RegularIncrement) {
   IotaStateVersion a = 0;
   IotaStateVersion b = 0;
@@ -43,3 +47,7 @@ TEST(StateVersionTest, OverflowIncrement) {
 
   EXPECT_FALSE(is_iota_state_version_before_equal(a, b));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

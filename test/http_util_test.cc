@@ -9,8 +9,9 @@
 #include "test/buffer_util.h"
 #include "test/test_time.h"
 
-using ::iota::testing::TestBuffer;
-using ::iota::testing::TestTimeProvider;
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(HttpUtilTest, FormEncodingSingle) {
   IotaHttpFormValue values[] = {
@@ -133,3 +134,7 @@ TEST(HttpUtilTest, HttpBackoffState) {
   iota_http_backoff_state_set_success(&backoff);
   EXPECT_EQ(0, iota_http_backoff_state_next_retry(&backoff));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

@@ -8,6 +8,10 @@
 #include "test/test_storage.h"
 #include "test/test_time.h"
 
+namespace iota {
+namespace testing {
+namespace {
+
 TEST(DaemonTest, Constructor) {
   iota::testing::TestHttpcProvider httpc;
   iota::testing::TestTimeProvider time;
@@ -22,3 +26,7 @@ TEST(DaemonTest, Constructor) {
       iota_daemon_create_with_providers(NULL, 0, "test", providers);
   iota_daemon_destroy(daemon);
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

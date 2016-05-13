@@ -7,8 +7,9 @@
 
 #include "test/buffer_util.h"
 
-using ::iota::testing::TestBuffer;
-using ::iota::testing::ToString;
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(ConstBufferTest, Init) {
   const uint8_t const_bytes[] = {0x01, 0x02, 0x03, 0x04};
@@ -107,3 +108,7 @@ TEST(ConstBufferTest, Copy) {
                              dest, sizeof(dest)));
   EXPECT_STREQ(dest, "");
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

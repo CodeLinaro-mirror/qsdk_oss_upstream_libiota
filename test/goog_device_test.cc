@@ -10,11 +10,13 @@
 
 extern "C" {
 
+// Declaration into the goog_device.c implementation.
 IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
     GoogDevice_SetConfig_Params* obj);
-}
+
+}  // extern "C"
 
 IotaStatus get_device_config(const char* json_str,
                              GoogDevice_SetConfig_Params* params) {
@@ -39,6 +41,10 @@ static void reset_params(GoogDevice_SetConfig_Params* params) {
   params->name[0] = '\0';
   params->description[0] = '\0';
 }
+
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(GoogDeviceTest, ParseDevice_ValidInput) {
   const char device_input[] =
@@ -110,3 +116,7 @@ TEST(GoogDeviceTest, ParseDevice_StringTooLong) {
 
   ASSERT_EQ(kIotaStatusBufferTooSmall, get_device_config(buffer, &params));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

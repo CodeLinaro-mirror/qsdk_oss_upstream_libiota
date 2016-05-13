@@ -5,6 +5,8 @@
 #include "gtest/gtest.h"
 #include "platform/host/posix_time.h"
 
+namespace iota {
+namespace testing {
 namespace {
 
 class ProviderWrapper {
@@ -23,8 +25,6 @@ class ProviderWrapper {
   IotaTimeProvider* time_provider_;
 };
 
-}  // namespace
-
 TEST(PosixTimeTest, Get) {
   ASSERT_LE(0, ProviderWrapper().get());
 }
@@ -42,3 +42,7 @@ TEST(PosixTimeTest, GetTicks) {
 TEST(PosixTimeTest, GetAccuracyBound) {
   EXPECT_EQ(10000U, ProviderWrapper().get_accuracy_bound());
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota

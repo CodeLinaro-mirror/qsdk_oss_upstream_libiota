@@ -7,8 +7,9 @@
 #include "test/buffer_util.h"
 #include "test/json_util.h"
 
-using iota::testing::CompactJson;
-using iota::testing::TestBuffer;
+namespace iota {
+namespace testing {
+namespace {
 
 TEST(SettingsTest, Parse) {
   IotaSettings settings = {};
@@ -73,3 +74,7 @@ TEST(SettingsTest, Serialize) {
   iota_settings_mark_persisted(&settings, result_version);
   EXPECT_FALSE(iota_settings_has_changes(&settings));
 }
+
+}  //  namespace
+}  //  namespace testing
+}  //  namespace iota
