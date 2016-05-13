@@ -2,5 +2,6 @@
 *~
 *.swp
 *.pyc
+*.core
 out/
 TAGS

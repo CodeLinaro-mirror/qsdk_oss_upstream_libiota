@@ -13,8 +13,10 @@ TEST_OBJECTS := $(addprefix $(TEST_OUT_DIR)/,$(notdir $(TEST_SOURCES:.cc=.o)))
 TEST_RUNNER_BIN := $(TEST_OUT_DIR)/gtest_runner
 
 TEST_LIBS += -pthread
+ifneq ($(HEAPCHECK),)
 # For heapcheck
 TEST_LIBS += -ltcmalloc
+endif
 
 TEST_INCLUDES := $(INCLUDE_PATHS)
 TEST_INCLUDES += -I$(LIBGMOCK_INCLUDE_DIR)

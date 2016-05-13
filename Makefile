@@ -18,7 +18,7 @@ clean:
 	rm -rf $(OUT_DIR)
 
 test: $(TEST_RUNNER_BIN)
-	HEAPCHECK=$(HEAPCHECK) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
+	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
 # Common alias in the open source build world.
 check: test
 
