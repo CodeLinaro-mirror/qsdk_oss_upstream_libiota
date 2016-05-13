@@ -93,62 +93,76 @@ TEST(WeaveTest, RegistrationData) {
       url.ToString());
 
   std::string expected = R"'({
-        "oauthClientId":"TEST_CLIENT_ID",
-        "deviceDraft":{
-          "traits":{
-            "onOff":{
-              "commands":{
-                "setConfig":{
-                  "parameters":{
-                    "state":{
-                      "type": "string",
-                      "enum": ["on", "off"]
-                    }
-                  }
-                }
-              },
-              "state":{
-                "state":{
+    "oauthClientId": "TEST_CLIENT_ID",
+    "deviceDraft": {
+      "traits": {
+        "onOff": {
+          "commands": {
+            "setConfig": {
+              "parameters": {
+                "state": {
                   "type": "string",
-                  "enum": ["on", "off"],
-                  "isRequired": true
-                }
-              }
-            },
-            "brightness":{
-              "commands":{
-                "setConfig":{
-                  "parameters":{
-                    "brightness":{
-                      "type":"number"
-                    }
-                  }
-                }
-              },
-              "state":{
-                "brightness":{
-                  "type":"number",
-                  "isRequired":true
+                  "enum": ["on",
+                  "off"]
                 }
               }
             }
           },
-          "components":{
-            "switch":{
-              "traits":["onOff"],
-              "state":{"onOff":{"state":"on"}}
-            },
-            "dimmer":{
-              "traits":["brightness"],
-              "state":{"brightness":{"brightness":0.000000}}
+          "state": {
+            "state": {
+              "type": "string",
+              "enum": ["on",
+              "off"],
+              "isRequired": true
+            }
+          }
+        },
+        "brightness": {
+          "commands": {
+            "setConfig": {
+              "parameters": {
+                "brightness": {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                }
+              }
             }
           },
-          "modelManifestId": "AAAAA",
-          "channel":{
-            "supportedType": "pull"
+          "state": {
+            "brightness": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "isRequired": true
+            }
           }
         }
-      })'";
+      },
+      "components": {
+        "switch": {
+          "traits": ["onOff"],
+          "state": {
+            "onOff": {
+              "state": "on"
+            }
+          }
+        },
+        "dimmer": {
+          "traits": ["brightness"],
+          "state": {
+            "brightness": {
+              "brightness": 0.000000
+            }
+          }
+        }
+      },
+      "modelManifestId": "AAAAA",
+      "channel": {
+        "supportedType": "pull"
+      }
+    }
+  })'";
   EXPECT_EQ(CompactJson(expected), CompactJson(payload.ToString()));
 }
 

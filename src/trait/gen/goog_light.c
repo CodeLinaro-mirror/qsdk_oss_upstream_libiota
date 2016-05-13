@@ -76,6 +76,8 @@ static IotaTrait* GoogLight_get_subtrait_(const IotaTrait* self, size_t index) {
       return (IotaTrait*)trait->subtraits.device;
     case 1:
       return (IotaTrait*)trait->subtraits.power_switch;
+    case 2:
+      return (IotaTrait*)trait->subtraits.dimmer;
     default:
       return NULL;
   }
@@ -96,6 +98,7 @@ GoogLight* GoogLight_create(const char* name, void* user_data) {
 
   self->subtraits.device = GoogDevice_create("device", user_data);
   self->subtraits.power_switch = GoogOnOff_create("power_switch", user_data);
+  self->subtraits.dimmer = GoogBrightness_create("dimmer", user_data);
   *self = (GoogLight){.base = iota_trait_create(
                           &kGoogLight_vtable, name, "light",
                           iota_json_raw(kGoogLight_JsonSchema), user_data)};
@@ -107,6 +110,7 @@ GoogLight* GoogLight_create(const char* name, void* user_data) {
 void GoogLight_destroy(GoogLight* self) {
   GoogDevice_destroy(self->subtraits.device);
   GoogOnOff_destroy(self->subtraits.power_switch);
+  GoogBrightness_destroy(self->subtraits.dimmer);
   IOTA_FREE(self);
 }
 
@@ -133,6 +137,9 @@ IotaStatus GoogLight_dispatch(GoogLight* self,
     if (iota_const_buffer_strcmp(&command->component_name, "power_switch") ==
         0) {
       return GoogOnOff_dispatch(self->subtraits.power_switch, command, result);
+    }
+    if (iota_const_buffer_strcmp(&command->component_name, "dimmer") == 0) {
+      return GoogBrightness_dispatch(self->subtraits.dimmer, command, result);
     }
     return kIotaStatusTraitComponentNotFound;
   }

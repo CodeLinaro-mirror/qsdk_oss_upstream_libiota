@@ -36,8 +36,8 @@ constexpr const char TestDaemon::kTestGcmRegistrationId[];
 
 std::string TestDaemon::FullDeviceUpdate() {
   return CompactJson(R"'({
-    "traits":{
-      "onOff":{
+    "traits": {
+      "onOff": {
         "commands": {
           "setConfig": {
             "parameters": {
@@ -49,30 +49,58 @@ std::string TestDaemon::FullDeviceUpdate() {
           }
         },
         "state": {
-          "state": {"type": "string", "enum": ["on", "off"], "isRequired": true}
+          "state": {
+            "type": "string",
+            "enum": ["on",
+            "off"],
+            "isRequired": true
+          }
         }
       },
-      "brightness":{
+      "brightness": {
         "commands": {
           "setConfig": {
-            "parameters": {"brightness": {"type": "number"}}
+            "parameters": {
+              "brightness": {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              }
+            }
           }
         },
-        "state": {"brightness": {"type": "number", "isRequired": true}}
+        "state": {
+          "brightness": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "isRequired": true
+          }
+        }
       }
     },
-    "components":{
-      "switch":{
-        "traits":["onOff"],
-        "state":{"onOff":{"state":"on"}}
+    "components": {
+      "switch": {
+        "traits": ["onOff"],
+        "state": {
+          "onOff": {
+            "state": "on"
+          }
+        }
       },
-      "dimmer":{
-        "traits":["brightness"],
-        "state":{"brightness":{"brightness":0.000000}}
+      "dimmer": {
+        "traits": ["brightness"],
+        "state": {
+          "brightness": {
+            "brightness": 0.000000
+          }
+        }
       }
     },
     "modelManifestId": "AAAAA",
-    "channel": { "supportedType":"pull"}
+    "channel": {
+      "supportedType": "pull"
+    }
   })'");
 }
 

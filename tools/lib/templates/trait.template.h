@@ -17,8 +17,8 @@
 #include "iota/status.h"
 #include "src/trait/trait.h"
 
-%% for subtrait in trait.subtraits
-#include "{{ trait_header(subtrait.trait) }}"
+%% for subtrait_type in trait.local_subtrait_types
+#include "{{ trait_header(subtrait_type) }}"
 %% endfor
 
 #ifdef __cplusplus

@@ -86,25 +86,27 @@ class SchemaVisitor:
                        re.sub(r'.proto$', '', basename))
     macro_name = underscore_name.upper()
 
-    index = 0
+    # Local subtrait types are the unique set of trait types directly parented
+    # by this trait.  Some day we may add transitive_subtrait_types.
+    local_subtrait_types = {}
     subtraits = []
-    for subtrait in trait.subtraits:
-      subtraits.append({
-          'index': index,
-          'name': subtrait['name'],
-          'number': subtrait['number'],
-          'trait': subtrait['trait'],
-          # The type_name is copied to the subtrait dict to allow
-          # trait_type(subtrait) as a shortcut for trait_type(subtrait.trait)
-          # in templates.
-          'type_name': name_utils.camel_to_class(
-              subtrait['trait'].vendor_mnemonic + subtrait['trait'].local_name)
-      })
+    index = 0
+    for subtrait in children['subtraits']:
+      local_subtrait_types[subtrait['trait'].vendor_trait_id] = (
+          subtrait['trait'].visit(self))
 
+      # The type_name is added to the subtrait dict to allow
+      # trait_type(subtrait) as a shortcut for trait_type(subtrait.trait)
+      # in templates.
+      subtrait['type_name'] = name_utils.camel_to_class(
+              subtrait['trait'].vendor_mnemonic + subtrait['trait'].local_name)
+      subtrait['camel_name'] = name_utils.underscore_to_camel(subtrait['name'])
+      subtrait['index'] = index
       index += 1
 
     rv = {
         'name': trait.local_name,
+        'vendor_mnemonic': trait.vendor_mnemonic,
         'type_name': name_utils.camel_to_class(
             trait.vendor_mnemonic + trait.local_name),
         'camel_name': name_utils.class_to_camel(trait.local_name),
@@ -112,7 +114,7 @@ class SchemaVisitor:
         'macro_name': macro_name,
         'proto_filename': trait.file_desc.name,
         'json_schema': json.dumps(trait.as_json_schema(compat=True)),
-        'subtraits': subtraits
+        'local_subtrait_types': local_subtrait_types.values(),
     }
 
     rv.update(children)
@@ -164,11 +166,10 @@ class IotaGenerator:
     if len(args):
       trait = args[0]
     else:
-      trait = self.trait
+      trait = self.data['trait']
 
     return os.path.join(
-        self.data['trait_header_path'],
-        trait.vendor_mnemonic + '_' + trait.underscore_name + '.h')
+        self.data['trait_header_path'], trait['underscore_name'] + '.h')
 
   def trait_type(self, *args):
     if len(args) == 0:

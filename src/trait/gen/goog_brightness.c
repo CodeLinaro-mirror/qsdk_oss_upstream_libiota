@@ -258,5 +258,6 @@ IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
 
 const char kGoogBrightness_JsonSchema[] =
     "{\"commands\": {\"setConfig\": {\"parameters\": {\"brightness\": "
-    "{\"type\": \"number\"}}}}, \"state\": {\"brightness\": {\"type\": "
-    "\"number\", \"isRequired\": true}}}";
+    "{\"type\": \"number\", \"maximum\": 1.0, \"minimum\": 0.0}}}}, \"state\": "
+    "{\"brightness\": {\"type\": \"number\", \"maximum\": 1.0, \"minimum\": "
+    "0.0, \"isRequired\": true}}}";
