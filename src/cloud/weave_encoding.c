@@ -12,6 +12,7 @@ static const char kNotificationSupportedType[] = "supportedType";
 static const char kNotificationTypePull[] = "pull";
 
 static const char kModelManifestIdName[] = "modelManifestId";
+static const char kUiDeviceKind[] = "uiDeviceKind";
 static const char kChannelName[] = "channel";
 
 static bool device_definition_trait_callback_(
@@ -93,7 +94,7 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
   IotaJsonObjectPair components = iota_json_object_pair(
       kComponentsName, iota_json_object_callback(component_callback_, data));
 
-  // TODO(mcolagrosso): real channel behavior.
+  // TODO(mcolagrosso): Real channel behavior.
   IotaJsonObjectPair channel_data[] = {
       iota_json_object_pair(kNotificationSupportedType,
                             iota_json_string(kNotificationTypePull)),
@@ -104,13 +105,18 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
       iota_json_object_value(iota_json_object(
           channel_data, iota_json_object_pair_count(sizeof(channel_data)))));
 
-  // TODO(jmccullough): this should come from somewhere.
-  IotaJsonObjectPair modelManifestId =
-      iota_json_object_pair(kModelManifestIdName, iota_json_string("AAAAA"));
+  // TODO(jmccullough): This should come from somewhere.
+  IotaJsonObjectPair model_manifest_id =
+      iota_json_object_pair(kModelManifestIdName, iota_json_string("AIAAA"));
+
+  // TODO(rginda): This should come from somewhere, too.
+  IotaJsonObjectPair ui_device_kind =
+      iota_json_object_pair(kUiDeviceKind, iota_json_string("light"));
 
   return iota_json_object_callback_append(context, &traits) &&
          iota_json_object_callback_append(context, &components) &&
-         iota_json_object_callback_append(context, &modelManifestId) &&
+         iota_json_object_callback_append(context, &model_manifest_id) &&
+         iota_json_object_callback_append(context, &ui_device_kind) &&
          iota_json_object_callback_append(context, &channel);
 }
 

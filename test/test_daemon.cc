@@ -97,7 +97,8 @@ std::string TestDaemon::FullDeviceUpdate() {
         }
       }
     },
-    "modelManifestId": "AAAAA",
+    "modelManifestId": "AIAAA",
+    "uiDeviceKind": "light",
     "channel": {
       "supportedType": "pull"
     }

@@ -107,7 +107,8 @@ TEST(WeaveTest, RegistrationData) {
           }
         }
       },
-      "modelManifestId": "AAAAA",
+      "modelManifestId": "AIAAA",
+      "uiDeviceKind": "light",
       "channel": {
         "supportedType": "pull"
       }
