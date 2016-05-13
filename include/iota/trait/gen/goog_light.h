@@ -17,9 +17,9 @@
 #include "iota/status.h"
 #include "src/trait/trait.h"
 
-#include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_on_off.h"
 #include "iota/trait/gen/goog_brightness.h"
+#include "iota/trait/gen/goog_color_xy.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -37,9 +37,9 @@ typedef struct { char _empty; } GoogLight_Handlers;
 
 /** Nested traits for the GoogLight trait. */
 typedef struct {
-  GoogDevice* device;
   GoogOnOff* power_switch;
   GoogBrightness* dimmer;
+  GoogColorXY* color;
 } GoogLight_Subtraits;
 
 /** Allocate and initialize a new GoogLight trait. */

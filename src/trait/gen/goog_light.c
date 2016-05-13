@@ -73,11 +73,11 @@ static IotaTrait* GoogLight_get_subtrait_(const IotaTrait* self, size_t index) {
   GoogLight* trait = (GoogLight*)self;
   switch (index) {
     case 0:
-      return (IotaTrait*)trait->subtraits.device;
-    case 1:
       return (IotaTrait*)trait->subtraits.power_switch;
-    case 2:
+    case 1:
       return (IotaTrait*)trait->subtraits.dimmer;
+    case 2:
+      return (IotaTrait*)trait->subtraits.color;
     default:
       return NULL;
   }
@@ -96,9 +96,9 @@ GoogLight* GoogLight_create(const char* name, void* user_data) {
   GoogLight* self = (GoogLight*)IOTA_ALLOC(sizeof(GoogLight));
   assert(self != NULL);
 
-  self->subtraits.device = GoogDevice_create("device", user_data);
   self->subtraits.power_switch = GoogOnOff_create("power_switch", user_data);
   self->subtraits.dimmer = GoogBrightness_create("dimmer", user_data);
+  self->subtraits.color = GoogColorXY_create("color", user_data);
   *self = (GoogLight){.base = iota_trait_create(
                           &kGoogLight_vtable, name, "light",
                           iota_json_raw(kGoogLight_JsonSchema), user_data)};
@@ -108,9 +108,9 @@ GoogLight* GoogLight_create(const char* name, void* user_data) {
 
 /** GoogLight specific destroy method. */
 void GoogLight_destroy(GoogLight* self) {
-  GoogDevice_destroy(self->subtraits.device);
   GoogOnOff_destroy(self->subtraits.power_switch);
   GoogBrightness_destroy(self->subtraits.dimmer);
+  GoogColorXY_destroy(self->subtraits.color);
   IOTA_FREE(self);
 }
 
@@ -131,15 +131,15 @@ IotaStatus GoogLight_dispatch(GoogLight* self,
                               IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
-    if (iota_const_buffer_strcmp(&command->component_name, "device") == 0) {
-      return GoogDevice_dispatch(self->subtraits.device, command, result);
-    }
     if (iota_const_buffer_strcmp(&command->component_name, "power_switch") ==
         0) {
       return GoogOnOff_dispatch(self->subtraits.power_switch, command, result);
     }
     if (iota_const_buffer_strcmp(&command->component_name, "dimmer") == 0) {
       return GoogBrightness_dispatch(self->subtraits.dimmer, command, result);
+    }
+    if (iota_const_buffer_strcmp(&command->component_name, "color") == 0) {
+      return GoogColorXY_dispatch(self->subtraits.color, command, result);
     }
     return kIotaStatusTraitComponentNotFound;
   }
