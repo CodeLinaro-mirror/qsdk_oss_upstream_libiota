@@ -14,8 +14,9 @@ static const char kNotificationTypePull[] = "pull";
 static const char kModelManifestIdName[] = "modelManifestId";
 static const char kChannelName[] = "channel";
 
-static bool device_draft_trait_callback_(IotaJsonObjectCallbackContext* context,
-                                         const void* data) {
+static bool device_definition_trait_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
   const IotaWeaveEncoderContext* state_context =
       (const IotaWeaveEncoderContext*)data;
   const IotaDevice* device = state_context->device;
@@ -84,11 +85,11 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
   return true;
 }
 
-static bool device_draft_callback_(IotaJsonObjectCallbackContext* context,
-                                   const void* data) {
+static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
+                                        const void* data) {
   IotaJsonObjectPair traits = iota_json_object_pair(
       kTraitsName,
-      iota_json_object_callback(device_draft_trait_callback_, data));
+      iota_json_object_callback(device_definition_trait_callback_, data));
   IotaJsonObjectPair components = iota_json_object_pair(
       kComponentsName, iota_json_object_callback(component_callback_, data));
 
@@ -121,9 +122,9 @@ static bool device_state_callback_(IotaJsonObjectCallbackContext* context,
   return iota_json_object_callback_append(context, &components);
 }
 
-IotaJsonValue iota_weave_cloud_device_draft_value_(
+IotaJsonValue iota_weave_cloud_device_definition_value_(
     const IotaWeaveEncoderContext* context) {
-  return iota_json_object_callback(device_draft_callback_,
+  return iota_json_object_callback(device_definition_callback_,
                                    (const void*)context);
 }
 

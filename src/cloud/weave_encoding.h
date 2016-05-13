@@ -22,8 +22,9 @@ typedef struct {
   bool partial;
 } IotaWeaveEncoderContext;
 
-/** Returns an IotaJsonValue to callback-encode the device draft data. */
-IotaJsonValue iota_weave_cloud_device_draft_value_(
+/** Returns an IotaJsonValue to callback-encode the full device definition data.
+ */
+IotaJsonValue iota_weave_cloud_device_definition_value_(
     const IotaWeaveEncoderContext* context);
 
 /** Returns an IotaJsonValue to callback-encode the full device state. */

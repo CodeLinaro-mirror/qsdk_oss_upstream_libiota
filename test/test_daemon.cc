@@ -34,8 +34,33 @@ constexpr const char TestDaemon::kTestOAuthRefreshToken[];
 constexpr const char TestDaemon::kTestOAuthAccessToken[];
 constexpr const char TestDaemon::kTestGcmRegistrationId[];
 
-std::string TestDaemon::FullStateUpdate() {
+std::string TestDaemon::FullDeviceUpdate() {
   return CompactJson(R"'({
+    "traits":{
+      "onOff":{
+        "commands": {
+          "setConfig": {
+            "parameters": {
+              "state": {
+                "type": "string",
+                "enum": ["on", "off"]
+              }
+            }
+          }
+        },
+        "state": {
+          "state": {"type": "string", "enum": ["on", "off"], "isRequired": true}
+        }
+      },
+      "brightness":{
+        "commands": {
+          "setConfig": {
+            "parameters": {"brightness": {"type": "number"}}
+          }
+        },
+        "state": {"brightness": {"type": "number", "isRequired": true}}
+      }
+    },
     "components":{
       "switch":{
         "traits":["onOff"],
@@ -45,7 +70,9 @@ std::string TestDaemon::FullStateUpdate() {
         "traits":["brightness"],
         "state":{"brightness":{"brightness":0.000000}}
       }
-    }
+    },
+    "modelManifestId": "AAAAA",
+    "channel": { "supportedType":"pull"}
   })'");
 }
 

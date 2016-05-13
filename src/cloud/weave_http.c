@@ -63,7 +63,8 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
   return kIotaStatusSuccess;
 }
 
-IotaStatus iota_weave_cloud_send_patch_with_oauth_(
+IotaStatus iota_weave_cloud_send_body_with_oauth_(
+    IotaHttpMethod method,
     IotaWeaveCloud* cloud,
     const char** url_parts,
     size_t url_parts_len,
@@ -85,7 +86,7 @@ IotaStatus iota_weave_cloud_send_patch_with_oauth_(
   iota_buffer_get_bytes(data, &bytes, &bytes_length, &bytes_capacity);
 
   IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodPatch, url_bytes, (const char*)bytes);
+      cloud->httpc, method, url_bytes, (const char*)bytes);
 
   if (request == NULL) {
     return kIotaStatusHttpRequestFailure;
@@ -103,7 +104,8 @@ IotaStatus iota_weave_cloud_send_patch_with_oauth_(
     return type_status;
   }
 
-  IOTA_LOG_INFO("Sending Patch Request %s\n", url_bytes);
+  IOTA_LOG_INFO("Sending %s Request %s\n", iota_http_method_name(method),
+                url_bytes);
   cloud->httpc->send_request(cloud->httpc, request, callback, cloud);
   return kIotaStatusSuccess;
 }

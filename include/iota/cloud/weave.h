@@ -123,10 +123,10 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud);
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud);
 
 /**
- * Encodes the full device state to the provided buffer.
+ * Encodes the full device definition to the provided buffer.
  */
-IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
-                                                     IotaBuffer* buffer);
+IotaStatus iota_weave_cloud_encode_full_device_definition(IotaWeaveCloud* cloud,
+                                                          IotaBuffer* buffer);
 
 /**
  * Encodes state for all trait changes that came after since_version.

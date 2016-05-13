@@ -2,7 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "test_httpc.h"
+#include "test/test_httpc.h"
+
+#include "test/json_util.h"
 
 extern "C" {
 struct IotaHttpClientRequest_ {
@@ -134,8 +136,8 @@ void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
                                     IotaHttpClientResponseCallback callback,
                                     void* user_data) {
   std::lock_guard<std::mutex> l(requests_mutex_);
-  TestHttpcResponse* response =
-      GetResponse(request->method(), request->url(), request->data());
+  TestHttpcResponse* response = GetResponse(request->method(), request->url(),
+                                            CompactJson(request->data()));
   ASSERT_FALSE(response == nullptr) << "Response not found for "
                                     << request->ToString();
   active_requests_.emplace(new TestHttpcActiveRequest(

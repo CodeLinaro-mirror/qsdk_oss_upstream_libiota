@@ -76,6 +76,8 @@ static size_t write_response_data_(void* contents,
     fprintf(stderr,
             "Response data size %d is larger than remaining buffer space %d\n",
             realsize, remaining_buf);
+    fprintf(stderr, "Current response: %s\n", response->data);
+    // TODO(jmccullough): Ensure we fail the request in a productive way.
     return 0;  // Returning this will cause a CURLE_WRITE_ERROR.
   }
 

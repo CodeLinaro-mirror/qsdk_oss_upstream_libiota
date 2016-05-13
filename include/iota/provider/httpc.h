@@ -33,6 +33,11 @@ typedef enum {
 } IotaHttpMethod;
 
 /**
+ * Returns a descriptive string of the method enum value.
+ */
+const char* iota_http_method_name(IotaHttpMethod method);
+
+/**
  * Mallocs and initializes an IotaHttpClientRequest. The returned pointer to the
  * IotaHttpClientRequest is owned by the caller.
  *

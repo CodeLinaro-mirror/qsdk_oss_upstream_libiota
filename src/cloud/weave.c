@@ -307,8 +307,9 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
 
   cloud->command_queue->active_command.state = kIotaWeaveCommandStatePending;
 
-  IotaStatus send_status = iota_weave_cloud_send_patch_with_oauth_(
-      cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), &data_buf,
+  IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
+      kIotaHttpMethodPatch, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), &data_buf,
       patch_command_state_callback_);
 
   if (!iota_status_is_success(send_status)) {
@@ -431,11 +432,11 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
   return kIotaStatusSuccess;
 }
 
-IotaStatus iota_weave_cloud_encode_full_device_state(IotaWeaveCloud* cloud,
-                                                     IotaBuffer* buffer) {
+IotaStatus iota_weave_cloud_encode_full_device_definition(IotaWeaveCloud* cloud,
+                                                          IotaBuffer* buffer) {
   IotaWeaveEncoderContext state_context = {.device = cloud->device};
   IotaJsonValue state_object =
-      iota_weave_cloud_device_state_value_(&state_context);
+      iota_weave_cloud_device_definition_value_(&state_context);
   if (!iota_json_encode_value(&state_object, buffer)) {
     return kIotaStatusBufferTooSmall;
   }
@@ -506,10 +507,13 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IotaStateVersion pending_version =
       iota_device_get_state_version(cloud->device);
 
+  bool full_sync =
+      is_iota_weave_cloud_device_state_full_sync_required(&cloud->device_fsm);
+
   // Initiate full sync from unknown state
-  if (is_iota_weave_cloud_device_state_full_sync_required(&cloud->device_fsm)) {
+  if (full_sync) {
     IotaStatus encode_status =
-        iota_weave_cloud_encode_full_device_state(cloud, &data_buf);
+        iota_weave_cloud_encode_full_device_definition(cloud, &data_buf);
     if (!iota_status_is_success(encode_status)) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
@@ -529,9 +533,11 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
                                                            pending_version);
   }
 
-  IotaStatus send_status = iota_weave_cloud_send_patch_with_oauth_(
-      cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), &data_buf,
-      patch_device_state_callback_);
+  IotaHttpMethod send_method =
+      (full_sync ? kIotaHttpMethodPut : kIotaHttpMethodPatch);
+  IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
+      send_method, cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
+      &data_buf, patch_device_state_callback_);
 
   if (!iota_status_is_success(send_status)) {
     // TODO(jmccullough): kick into error state.

@@ -102,10 +102,11 @@ TEST(WeaveHttpTest, PatchFailEarlyUrl) {
   };
 
   TestBuffer data;
-  EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_patch_with_oauth_(
-                                    daemon.cloud(), url_pieces,
-                                    sizeof(url_pieces) / sizeof(url_pieces[0]),
-                                    &data.buf(), unreachable_callback_));
+  EXPECT_NE(kIotaStatusSuccess,
+            iota_weave_cloud_send_body_with_oauth_(
+                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
+                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
+                unreachable_callback_));
 }
 
 TEST(WeaveHttpTest, PatchFailEarlyAuthToken) {
@@ -128,10 +129,11 @@ TEST(WeaveHttpTest, PatchFailEarlyAuthToken) {
       }));
 
   TestBuffer data;
-  EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_patch_with_oauth_(
-                                    daemon.cloud(), url_pieces,
-                                    sizeof(url_pieces) / sizeof(url_pieces[0]),
-                                    &data.buf(), unreachable_callback_));
+  EXPECT_NE(kIotaStatusSuccess,
+            iota_weave_cloud_send_body_with_oauth_(
+                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
+                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
+                unreachable_callback_));
 }
 
 TEST(WeaveHttpTest, PatchFailEarlyContentType) {
@@ -155,10 +157,11 @@ TEST(WeaveHttpTest, PatchFailEarlyContentType) {
       }));
 
   TestBuffer data;
-  EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_patch_with_oauth_(
-                                    daemon.cloud(), url_pieces,
-                                    sizeof(url_pieces) / sizeof(url_pieces[0]),
-                                    &data.buf(), unreachable_callback_));
+  EXPECT_NE(kIotaStatusSuccess,
+            iota_weave_cloud_send_body_with_oauth_(
+                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
+                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
+                unreachable_callback_));
 }
 
 TEST(WeaveHttpTest, PatchFailEarlyDataSize) {
@@ -175,8 +178,9 @@ TEST(WeaveHttpTest, PatchFailEarlyDataSize) {
                                  const std::string& data) { return nullptr; }));
 
   TestBuffer data;
-  EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_patch_with_oauth_(
-                                    daemon.cloud(), url_pieces,
-                                    sizeof(url_pieces) / sizeof(url_pieces[0]),
-                                    &data.buf(), unreachable_callback_));
+  EXPECT_NE(kIotaStatusSuccess,
+            iota_weave_cloud_send_body_with_oauth_(
+                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
+                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
+                unreachable_callback_));
 }

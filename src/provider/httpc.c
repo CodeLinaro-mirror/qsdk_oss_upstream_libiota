@@ -5,8 +5,25 @@
 #include "iota/provider/httpc.h"
 
 #include "iota/alloc.h"
+#include "src/iota_assert.h"
 
 /* Defines common provider functionality. */
+
+const char* iota_http_method_name(IotaHttpMethod method) {
+  switch (method) {
+    case kIotaHttpMethodGet:
+      return "GET";
+    case kIotaHttpMethodPost:
+      return "POST";
+    case kIotaHttpMethodPut:
+      return "PUT";
+    case kIotaHttpMethodPatch:
+      return "PATCH";
+    default:
+      IOTA_ASSERT(false, "Unknown http method");
+      return "UNKNOWN";
+  }
+}
 
 IotaHttpClientResponse* iota_httpc_response_create() {
   IotaHttpClientResponse* response =

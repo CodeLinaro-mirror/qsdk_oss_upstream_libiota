@@ -43,9 +43,9 @@ class TestDaemon {
 
   /**
    * Returns a hard-coded full state update string corresponding to the default
-   * state of the traits in the TestDaemon.
+   * device update for the traits in the TestDaemon.
    */
-  static std::string FullStateUpdate();
+  static std::string FullDeviceUpdate();
   /**
    * Returns a hard-coded state update string corresponding to the specified
    * state.

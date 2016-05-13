@@ -108,7 +108,7 @@ int main(int argc, char** argv) {
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
 #if USE_BRIGHTNESS
-  GoogBrightness* bright = GoogBrightness_create("dimmer");
+  GoogBrightness* bright = GoogBrightness_create("dimmer", NULL);
 #endif
 
   IotaTrait* traits[] = {

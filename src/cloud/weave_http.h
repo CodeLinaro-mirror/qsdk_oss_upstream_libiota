@@ -22,7 +22,8 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     size_t get_param_count,
     IotaHttpClientResponseCallback callback);
 
-IotaStatus iota_weave_cloud_send_patch_with_oauth_(
+IotaStatus iota_weave_cloud_send_body_with_oauth_(
+    IotaHttpMethod method,
     IotaWeaveCloud* cloud,
     const char** url_parts,
     size_t url_parts_len,
