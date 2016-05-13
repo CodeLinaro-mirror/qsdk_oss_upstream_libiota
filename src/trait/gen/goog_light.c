@@ -131,14 +131,20 @@ IotaStatus GoogLight_dispatch(GoogLight* self,
                               IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
-    if (iota_const_buffer_strcmp(&command->component_name, "power_switch") ==
+    if (iota_const_buffer_strcmp(
+            &command->component_name,
+            iota_trait_get_name((IotaTrait*)self->subtraits.power_switch)) ==
         0) {
       return GoogOnOff_dispatch(self->subtraits.power_switch, command, result);
     }
-    if (iota_const_buffer_strcmp(&command->component_name, "dimmer") == 0) {
+    if (iota_const_buffer_strcmp(
+            &command->component_name,
+            iota_trait_get_name((IotaTrait*)self->subtraits.dimmer)) == 0) {
       return GoogBrightness_dispatch(self->subtraits.dimmer, command, result);
     }
-    if (iota_const_buffer_strcmp(&command->component_name, "color") == 0) {
+    if (iota_const_buffer_strcmp(
+            &command->component_name,
+            iota_trait_get_name((IotaTrait*)self->subtraits.color)) == 0) {
       return GoogColorXY_dispatch(self->subtraits.color, command, result);
     }
     return kIotaStatusTraitComponentNotFound;

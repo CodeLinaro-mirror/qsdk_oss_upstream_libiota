@@ -367,8 +367,10 @@ IotaStatus {{ trait_type('dispatch') }}(
   if (iota_const_buffer_strcmp(&command->component_name,
                                self->base.name) != 0) {
 %% for subtrait in trait.subtraits
-    if (iota_const_buffer_strcmp(&command->component_name,
-                                 {{ quote(subtrait.name) }}) == 0) {
+    if (iota_const_buffer_strcmp(
+            &command->component_name,
+            iota_trait_get_name(
+                (IotaTrait*)self->subtraits.{{ subtrait.name }})) == 0) {
       return {{ trait_type(subtrait, 'dispatch') }}(
         self->subtraits.{{ subtrait.name }}, command, result);
     }
