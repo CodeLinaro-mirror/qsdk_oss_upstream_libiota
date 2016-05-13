@@ -7,10 +7,11 @@
 
 #include <memory>
 
-#include "iota/device.h"
-#include "iota/trait/gen/goog_on_off.h"
-#include "iota/trait/gen/goog_brightness.h"
 #include "iota/cloud/weave.h"
+#include "iota/cloud/weave_state_machine.h"
+#include "iota/device.h"
+#include "iota/trait/gen/goog_brightness.h"
+#include "iota/trait/gen/goog_on_off.h"
 #include "platform/host/daemon.h"
 #include "test/test_httpc.h"
 #include "test/test_storage.h"
@@ -59,6 +60,14 @@ class TestDaemon {
    */
   static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
 
+  /**
+   * Returns a hard-coded device channel update corresponding to the specified
+   * channel type.
+   */
+  static std::string DeviceChannelUpdate(
+      IotaWeaveCloudDeviceChannelType device_channel_type,
+      std::string gcm_registration_id);
+
   TestDaemon();
 
   ~TestDaemon();
@@ -104,6 +113,8 @@ class TestDaemon {
   void FakeGcmRegister();
 
   void FakeGcmConnect();
+
+  void FakeDisableGcm();
 
  private:
   GoogOnOff* onoff_ = nullptr;

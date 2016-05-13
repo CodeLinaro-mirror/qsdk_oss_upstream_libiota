@@ -117,6 +117,14 @@ void iota_weave_cloud_log_timing(const char* label,
                                  int64_t start_ms,
                                  IotaTimeProvider* time_provider);
 
+/**
+ * Sets the device channel to the specified type and notes the change on the
+ * device.
+ */
+void iota_weave_cloud_device_set_channel_type(
+    IotaWeaveCloud* cloud,
+    IotaWeaveCloudDeviceChannelType device_channel_type);
+
 #ifdef __cplusplus
 }
 #endif

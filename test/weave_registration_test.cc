@@ -115,9 +115,19 @@ TEST(WeaveTest, RegistrationFlow) {
               GetResponse(kIotaHttpMethodPost, kGcmSubscribeUrl, _))
       .WillOnce(Return(&gcm_registration_id_response));
 
-  // Once the device is GCM registered, it will connect to GCM.
+  // Once is registered with GCM, it will update the Weave server with
+  // its new device channel.
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPatch,
+                  "https://www.googleapis.com/weave/v1/devices/elrobot",
+                  TestDaemon::DeviceChannelUpdate(
+                      kIotaWeaveCloudDeviceChannelTypeGcm, "my_push_token")))
+      .WillOnce(Return(&finalize_response));
+
+  // Once the device is GCM registered, it will also connect to GCM.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
-  gcm_connect_response.AddChunk("10\n[[5,[{}]]]");
+  gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodGet,
                           "https://fcm.googleapis.com/staging/fcm/connect/"

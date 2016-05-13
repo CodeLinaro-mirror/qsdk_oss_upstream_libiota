@@ -208,7 +208,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
 // Verifies that commands continue to execute in the face of state errors.
 TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
   TestDaemon daemon;
-  daemon.FakeGcmConnect();
+  // TODO(mcolagrosso): Update (or add new) test to get commands via GCM.
+  // This test depends on the device fetching the command queue.
+  daemon.FakeDisableGcm();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);

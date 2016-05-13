@@ -28,6 +28,11 @@ namespace iota {
 namespace testing {
 namespace {
 
+std::string BuildGcmConnectUrl(const char* id) {
+  return StringPrintf(
+      "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s", id);
+}
+
 TEST(WeaveTest, GcmConnectionDraining) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
@@ -35,17 +40,14 @@ TEST(WeaveTest, GcmConnectionDraining) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  // Connect to GCM with the GCM registration ID from settings.
-  std::string gcm_connect_url = StringPrintf(
-      "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s",
-      TestDaemon::kTestGcmRegistrationId);
-
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
 
   // GCM has an initial response ready for the device.
   gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, gcm_connect_url, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
       .WillOnce(Return(&gcm_connect_response));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -71,8 +73,10 @@ TEST(WeaveTest, GcmConnectionDraining) {
 
   // The device will reconnect to GCM when it gets the CONNECTION_DRAINING
   // message.
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, gcm_connect_url, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
       .WillOnce(Return(&gcm_connect_response));
   daemon.RunUntilInactive();
 }
@@ -84,17 +88,14 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  // Connect to GCM with the GCM registration ID from settings.
-  std::string gcm_connect_url = StringPrintf(
-      "https://fcm.googleapis.com/staging/fcm/connect/bind?token=%s",
-      TestDaemon::kTestGcmRegistrationId);
-
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
 
   // GCM has an initial response ready for the device.
   gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, gcm_connect_url.c_str(), _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
       .WillOnce(Return(&gcm_connect_response));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -133,14 +134,24 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
               GetResponse(kIotaHttpMethodPost,
                           "https://fcm.googleapis.com/staging/fcm/connect/ack",
                           // TODO(mcolagrosso): Add post body to the check.
-                          _))
-      .WillOnce(Return(&gcm_connect_response));
+                          _)).WillOnce(Return(&gcm_connect_response));
+
+  // Get the command that we were notified about.
+  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+      .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 }
 
 TEST(WeaveTest, CommandQueuePolling) {
   TestDaemon daemon;
-  daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -160,6 +171,14 @@ TEST(WeaveTest, CommandQueuePolling) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
+
+  // Fail the GCM registration
+  TestHttpcTransportErrorResponse gcm_registration_error;
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  "https://fcm.googleapis.com/staging/fcm/connect/subscribe",
+                  _)).WillOnce(Return(&gcm_registration_error));
 
   daemon.RunUntilInactive();
 

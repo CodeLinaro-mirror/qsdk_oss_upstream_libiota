@@ -86,7 +86,6 @@ static inline bool iota_weave_cloud_is_registered(IotaWeaveCloud* cloud) {
   return cloud->state == kIotaWeaveCloudStateRegistrationComplete;
 }
 
-
 #ifdef __cplusplus
 }
 #endif

@@ -64,6 +64,10 @@ static inline void* iota_trait_get_user_data(IotaTrait* trait) {
 
 void iota_trait_notify_state_change(struct IotaTrait_* trait);
 
+static inline void iota_trait_reset_state_version(struct IotaTrait_* trait) {
+  trait->state_version = 0;
+}
+
 #ifdef __cplusplus
 }
 #endif

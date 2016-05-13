@@ -94,6 +94,7 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
 
   if (strlen(settings->gcm_registration_id) > 0) {
     iota_gcm_state_set_disconnected(&cloud.gcm_fsm);
+    cloud.device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
   }
 
   return cloud;
@@ -453,7 +454,7 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
 
 IotaStatus iota_weave_cloud_encode_full_device_definition(IotaWeaveCloud* cloud,
                                                           IotaBuffer* buffer) {
-  IotaWeaveEncoderContext state_context = {.device = cloud->device};
+  IotaWeaveEncoderContext state_context = {.cloud = cloud};
   IotaJsonValue state_object =
       iota_weave_cloud_device_definition_value_(&state_context);
   if (!iota_json_encode_value(&state_object, buffer)) {
@@ -467,10 +468,10 @@ IotaStatus iota_weave_cloud_encode_partial_device_state(
     IotaStateVersion since_version,
     IotaBuffer* buffer) {
   IotaWeaveEncoderContext state_context = {
-      .device = cloud->device, .since = since_version, .partial = true};
+      .cloud = cloud, .since = since_version, .partial = true};
 
   IotaJsonValue state_object =
-      iota_weave_cloud_device_state_value_(&state_context);
+      iota_weave_cloud_device_definition_value_(&state_context);
   if (!iota_json_encode_value(&state_object, buffer)) {
     return kIotaStatusBufferTooSmall;
   }

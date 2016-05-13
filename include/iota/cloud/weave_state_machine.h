@@ -43,6 +43,12 @@ typedef enum {
   kIotaWeaveCloudDeviceStateComplete = 4,
 } IotaWeaveCloudDeviceState;
 
+typedef enum {
+  kIotaWeaveCloudDeviceChannelTypeUnknown = 0,
+  kIotaWeaveCloudDeviceChannelTypePull = 1,
+  kIotaWeaveCloudDeviceChannelTypeGcm = 2,
+} IotaWeaveCloudDeviceChannelType;
+
 typedef struct {
   IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
   time_t cmdq_next_poll;
@@ -52,8 +58,10 @@ typedef struct {
 // TODO(jmccullough): Rate-limit.
 typedef struct {
   IotaWeaveCloudDeviceState device_state;
+  IotaWeaveCloudDeviceChannelType device_channel_type;
   IotaStateVersion pending_state_version;
   IotaStateVersion synced_state_version;
+  IotaStateVersion device_channel_state_version;
   int64_t sync_start_ms;
 } IotaWeaveCloudDeviceStateMachine;
 

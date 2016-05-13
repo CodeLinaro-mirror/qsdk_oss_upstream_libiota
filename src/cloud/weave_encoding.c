@@ -2,14 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "src/cloud/gcm.h"
 #include "src/cloud/weave_encoding.h"
+#include "src/device.h"
 
 static const char kComponentsName[] = "components";
 static const char kStateName[] = "state";
 static const char kTraitsName[] = "traits";
-
-static const char kNotificationSupportedType[] = "supportedType";
-static const char kNotificationTypePull[] = "pull";
 
 static const char kModelManifestIdName[] = "modelManifestId";
 static const char kUiDeviceKind[] = "uiDeviceKind";
@@ -20,7 +19,7 @@ static bool device_definition_trait_callback_(
     const void* data) {
   const IotaWeaveEncoderContext* state_context =
       (const IotaWeaveEncoderContext*)data;
-  const IotaDevice* device = state_context->device;
+  const IotaDevice* device = state_context->cloud->device;
   size_t trait_count = iota_device_get_trait_count(device);
 
   for (size_t i = 0; i < trait_count; ++i) {
@@ -37,11 +36,26 @@ static bool device_definition_trait_callback_(
   return true;
 }
 
+static bool is_any_trait_newer_(const IotaDevice* device,
+                                IotaStateVersion since) {
+  size_t trait_count = iota_device_get_trait_count(device);
+
+  for (size_t i = 0; i < trait_count; ++i) {
+    const IotaTrait* trait = iota_device_get_trait_const(device, i);
+    if (!is_iota_state_version_before_equal(iota_trait_get_state_version(trait),
+                                            since)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 static bool component_callback_(IotaJsonObjectCallbackContext* context,
                                 const void* data) {
   const IotaWeaveEncoderContext* state_context =
       (const IotaWeaveEncoderContext*)data;
-  const IotaDevice* device = state_context->device;
+  const IotaDevice* device = state_context->cloud->device;
 
   size_t trait_count = iota_device_get_trait_count(device);
 
@@ -86,56 +100,93 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
   return true;
 }
 
-static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
-                                        const void* data) {
-  IotaJsonObjectPair traits = iota_json_object_pair(
-      kTraitsName,
-      iota_json_object_callback(device_definition_trait_callback_, data));
-  IotaJsonObjectPair components = iota_json_object_pair(
-      kComponentsName, iota_json_object_callback(component_callback_, data));
+static bool device_channel_callback_(IotaJsonObjectCallbackContext* context,
+                                     const void* data) {
+  const IotaWeaveEncoderContext* encoder_context =
+      (const IotaWeaveEncoderContext*)data;
+  const IotaWeaveCloudDeviceStateMachine* device_fsm =
+      &encoder_context->cloud->device_fsm;
 
-  // TODO(mcolagrosso): Real channel behavior.
-  IotaJsonObjectPair channel_data[] = {
-      iota_json_object_pair(kNotificationSupportedType,
-                            iota_json_string(kNotificationTypePull)),
-  };
+  if (device_fsm->device_channel_type == kIotaWeaveCloudDeviceChannelTypeGcm) {
+    const IotaSettings* settings = encoder_context->cloud->settings;
+    IotaJsonObjectPair channel_gcm_type = iota_json_object_pair(
+        kChannelSupportedTypeName, iota_json_string(kChannelSupportedTypeGcm));
+    IotaJsonObjectPair channel_gcm_registration_id =
+        iota_json_object_pair(kGcmRegistrationIdName,
+                              iota_json_string(settings->gcm_registration_id));
+    IotaJsonObjectPair channel_gcm_sender_id =
+        iota_json_object_pair(kGcmSenderIdName, iota_json_string(kGcmSenderId));
+    return iota_json_object_callback_append(context, &channel_gcm_type) &&
+           iota_json_object_callback_append(context,
+                                            &channel_gcm_registration_id) &&
+           iota_json_object_callback_append(context, &channel_gcm_sender_id);
+  }
 
-  IotaJsonObjectPair channel = iota_json_object_pair(
-      kChannelName,
-      iota_json_object_value(iota_json_object(
-          channel_data, iota_json_object_pair_count(sizeof(channel_data)))));
-
-  // TODO(jmccullough): This should come from somewhere.
-  IotaJsonObjectPair model_manifest_id =
-      iota_json_object_pair(kModelManifestIdName, iota_json_string("AIAAA"));
-
-  // TODO(rginda): This should come from somewhere, too.
-  IotaJsonObjectPair ui_device_kind =
-      iota_json_object_pair(kUiDeviceKind, iota_json_string("light"));
-
-  return iota_json_object_callback_append(context, &traits) &&
-         iota_json_object_callback_append(context, &components) &&
-         iota_json_object_callback_append(context, &model_manifest_id) &&
-         iota_json_object_callback_append(context, &ui_device_kind) &&
-         iota_json_object_callback_append(context, &channel);
+  IotaJsonObjectPair channel_pull_type = iota_json_object_pair(
+      kChannelSupportedTypeName, iota_json_string(kChannelSupportedTypePull));
+  return iota_json_object_callback_append(context, &channel_pull_type);
 }
 
-static bool device_state_callback_(IotaJsonObjectCallbackContext* context,
-                                   const void* data) {
-  IotaJsonObjectPair components = iota_json_object_pair(
-      kComponentsName, iota_json_object_callback(component_callback_, data));
+static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
+                                        const void* data) {
+  const IotaWeaveEncoderContext* encoder_context =
+      (const IotaWeaveEncoderContext*)data;
+  const IotaDevice* device = encoder_context->cloud->device;
+  const IotaWeaveCloudDeviceStateMachine* device_fsm =
+      &encoder_context->cloud->device_fsm;
 
-  return iota_json_object_callback_append(context, &components);
+  if (!encoder_context->partial) {
+    IotaJsonObjectPair traits = iota_json_object_pair(
+        kTraitsName,
+        iota_json_object_callback(device_definition_trait_callback_, data));
+    if (!iota_json_object_callback_append(context, &traits)) {
+      return false;
+    }
+  }
+
+  if (!encoder_context->partial ||
+      is_any_trait_newer_(device, encoder_context->since)) {
+    IotaJsonObjectPair components = iota_json_object_pair(
+        kComponentsName, iota_json_object_callback(component_callback_, data));
+    if (!iota_json_object_callback_append(context, &components)) {
+      return false;
+    }
+  }
+
+  if (!encoder_context->partial) {
+    // TODO(jmccullough): This should come from somewhere.
+    IotaJsonObjectPair model_manifest_id =
+        iota_json_object_pair(kModelManifestIdName, iota_json_string("AIAAA"));
+    if (!iota_json_object_callback_append(context, &model_manifest_id)) {
+      return false;
+    }
+  }
+
+  if (!encoder_context->partial) {
+    // TODO(rginda): This should come from somewhere, too.
+    IotaJsonObjectPair ui_device_kind =
+        iota_json_object_pair(kUiDeviceKind, iota_json_string("light"));
+    if (!iota_json_object_callback_append(context, &ui_device_kind)) {
+      return false;
+    }
+  }
+
+  if (!encoder_context->partial ||
+      !is_iota_state_version_before_equal(
+          device_fsm->device_channel_state_version, encoder_context->since)) {
+    IotaJsonObjectPair channel = iota_json_object_pair(
+        kChannelName,
+        iota_json_object_callback(device_channel_callback_, data));
+    if (!iota_json_object_callback_append(context, &channel)) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 IotaJsonValue iota_weave_cloud_device_definition_value_(
     const IotaWeaveEncoderContext* context) {
   return iota_json_object_callback(device_definition_callback_,
-                                   (const void*)context);
-}
-
-IotaJsonValue iota_weave_cloud_device_state_value_(
-    const IotaWeaveEncoderContext* context) {
-  return iota_json_object_callback(device_state_callback_,
                                    (const void*)context);
 }

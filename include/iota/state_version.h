@@ -13,7 +13,7 @@ extern "C" {
 #include <stdint.h>
 #include <stdbool.h>
 
-/** Tracks changes to trate state. */
+/** Tracks changes to, e.g., trait state. */
 typedef uint32_t IotaStateVersion;
 
 /**

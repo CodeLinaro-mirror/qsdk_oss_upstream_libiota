@@ -12,6 +12,15 @@ extern "C" {
 #include "iota/cloud/weave.h"
 #include "iota/status.h"
 
+static const char kChannelSupportedTypeName[] = "supportedType";
+static const char kChannelSupportedTypePull[] = "pull";
+static const char kChannelSupportedTypeGcm[] = "gcm";
+static const char kGcmRegistrationIdName[] = "gcmRegistrationId";
+static const char kGcmSenderIdName[] = "gcmSenderId";
+
+// The entity that is allowed to send notifications to the device.
+static const char kGcmSenderId[] = "800881107873";
+
 /**
  * Registers the device with GCM and stores the GCM registration ID in settings.
  */

@@ -7,6 +7,7 @@
 #include <inttypes.h>
 
 #include "src/cloud/weave_command.h"
+#include "src/device.h"
 #include "src/log.h"
 
 void iota_weave_cloud_log_timing(const char* label,
@@ -37,11 +38,18 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
     if (cloud->command_queue->pending_commands) {
       return true;
     }
+    // Don't poll if we are connected to GCM.
+    if (cloud->gcm_fsm.state == kIotaGcmConnectionPending ||
+        cloud->gcm_fsm.state == kIotaGcmConnected ||
+        cloud->gcm_fsm.state == kIotaGcmConnectionDraining) {
+      return false;
+    }
     if (cloud->cmdq_fsm.cmdq_next_poll != 0) {
       return cloud->providers->time->get_ticks(cloud->providers->time) >=
              cloud->cmdq_fsm.cmdq_next_poll;
     }
   }
+
   return false;
 }
 
@@ -97,6 +105,7 @@ void iota_weave_cloud_device_state_request_full_sync(
   device_fsm->device_state = kIotaWeaveCloudDeviceStateUnknown;
   device_fsm->synced_state_version = 0;
   device_fsm->pending_state_version = 0;
+  device_fsm->device_channel_state_version = 0;
 }
 
 void iota_weave_cloud_device_state_set_full_sync_pending(
@@ -141,4 +150,13 @@ void iota_weave_cloud_device_state_set_failure(
   device_fsm->pending_state_version = device_fsm->synced_state_version;
   iota_weave_cloud_log_timing("DeviceStateSync Failure",
                               device_fsm->sync_start_ms, time_provider);
+}
+
+void iota_weave_cloud_device_set_channel_type(
+    IotaWeaveCloud* cloud,
+    IotaWeaveCloudDeviceChannelType device_channel_type) {
+  cloud->device_fsm.device_channel_type = device_channel_type;
+  iota_device_notify_state_change_(cloud->device);
+  cloud->device_fsm.device_channel_state_version =
+      cloud->device_fsm.synced_state_version + 1;
 }

@@ -18,6 +18,7 @@ IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count) {
   for (size_t i = 0; i < trait_count; ++i) {
     device->traits[i] = traits[i];
     iota_trait_set_parent_device(device->traits[i], device);
+    iota_trait_reset_state_version(device->traits[i]);
   }
   return device;
 }

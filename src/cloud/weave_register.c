@@ -20,11 +20,11 @@ static const char kKeyParam[] = "?key=";
 static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
 
-bool iota_weave_build_registration_ticket(const IotaSettings* settings,
-                                          const IotaDevice* device,
+bool iota_weave_build_registration_ticket(const IotaWeaveCloud* cloud,
                                           const char* registration_ticket,
                                           IotaBuffer* url_buffer,
                                           IotaBuffer* payload_buffer) {
+  IotaSettings* settings = cloud->settings;
   if (!iota_settings_has_oauth2_api_keys(settings)) {
     return false;
   }
@@ -39,7 +39,7 @@ bool iota_weave_build_registration_ticket(const IotaSettings* settings,
     return false;
   }
 
-  IotaWeaveEncoderContext state_context = {.device = device};
+  IotaWeaveEncoderContext state_context = {.cloud = cloud};
 
   IotaJsonObjectPair values[] = {
       iota_json_object_pair(kOauthClientId,
@@ -300,8 +300,7 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   IotaBuffer payload_buf =
       iota_buffer(payload_bytes, 0, sizeof(payload_bytes) - 1);
 
-  if (!iota_weave_build_registration_ticket(cloud->settings, cloud->device,
-                                            registration_token, &url_buf,
+  if (!iota_weave_build_registration_ticket(cloud, registration_token, &url_buf,
                                             &payload_buf)) {
     register_failure_(cloud, kIotaStatusRegistrationFailedInit);
     return;

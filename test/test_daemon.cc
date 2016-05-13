@@ -5,6 +5,7 @@
 #include "test/test_daemon.h"
 
 #include "src/cloud/gcm_state_machine.h"
+#include "src/cloud/weave_state_machine.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
 
@@ -193,6 +194,24 @@ std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
                    (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
 }
 
+std::string TestDaemon::DeviceChannelUpdate(
+    IotaWeaveCloudDeviceChannelType device_channel_type,
+    std::string gcm_registration_id) {
+  if (device_channel_type == kIotaWeaveCloudDeviceChannelTypeGcm) {
+    return CompactJson(StringPrintf(
+        R"'({"channel":{
+          "supportedType":"gcm",
+          "gcmRegistrationId":"%s",
+          "gcmSenderId":"800881107873"}})'",
+        gcm_registration_id.c_str()));
+  }
+  return CompactJson(R"'({
+    "channel": {
+      "supportedType": "pull"
+    }
+  })'");
+}
+
 TestDaemon::TestDaemon() {
   Reset();
   ON_CALL(on_off_handler(), SetConfig(_, _, _, _))
@@ -237,6 +256,8 @@ void TestDaemon::Reset() {
   device_settings->oauth2_api_key = kApiKey;
   device_settings->oauth2_client_id = kClientId;
   device_settings->oauth2_client_secret = kClientSecret;
+  strncpy(settings()->gcm_registration_id, kTestGcmRegistrationId,
+          sizeof(kTestGcmRegistrationId));
 }
 
 void TestDaemon::ClearOnOffCallbacks() {
@@ -284,12 +305,16 @@ void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
 
 void TestDaemon::FakeGcmRegister() {
   iota_gcm_state_set_disconnected(&cloud()->gcm_fsm);
-  strcpy(settings()->gcm_registration_id, kTestGcmRegistrationId);
 }
 
 void TestDaemon::FakeGcmConnect() {
   iota_gcm_state_set_connected(&cloud()->gcm_fsm);
-  strcpy(settings()->gcm_registration_id, kTestGcmRegistrationId);
+}
+
+void TestDaemon::FakeDisableGcm() {
+  iota_gcm_state_set_registration_pending(&cloud()->gcm_fsm);
+  iota_weave_cloud_device_set_channel_type(
+      cloud(), kIotaWeaveCloudDeviceChannelTypePull);
 }
 
 }  // namespace testing

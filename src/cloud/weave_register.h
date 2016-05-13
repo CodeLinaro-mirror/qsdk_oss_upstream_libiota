@@ -17,8 +17,7 @@ extern "C" {
  *
  * Requires the oauth2 parameters to be populated in settings.
  */
-bool iota_weave_build_registration_ticket(const IotaSettings* settings,
-                                          const IotaDevice* device,
+bool iota_weave_build_registration_ticket(const IotaWeaveCloud* cloud,
                                           const char* registration_ticket,
                                           IotaBuffer* url_buffer,
                                           IotaBuffer* payload_buffer);

@@ -8,12 +8,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "iota/cloud/weave.h"
 #include "iota/const_buffer.h"
-#include "iota/json_parser.h"
 #include "iota/http_util.h"
+#include "iota/json_parser.h"
 #include "iota/provider/httpc.h"
 #include "iota/settings.h"
 #include "src/cloud/gcm_state_machine.h"
+#include "src/cloud/weave_state_machine.h"
 #include "src/log.h"
 
 #define GCM_URL_BUFFER_LEN 512
@@ -25,17 +27,12 @@ static const char kGcmRegisterPath[] = "subscribe";
 static const char kGcmConnectPath[] = "bind";
 static const char kGcmAckPath[] = "ack";
 
-// TODO(mcolagrosso): Make GCM registration the Weave server's responsibility so
-// this can be removed.
-// The entity that is allowed to send notifications to the device.
-static const char kAuthorizedEntity[] = "800881107873";
-
 // The GCM field name for authorized entities in the register request.
 static const char kGcmAuthorizedEntityName[] = "authorizedEntity";
 
 // The GCM field name for the GCM registration ID in the registration response
 // and the ack request.
-static const char kGcmRegistrationIdName[] = "token";
+static const char kGcmTokenName[] = "token";
 
 // The GCM field name for the message ID in the ack request.
 static const char kGcmMessageIdName[] = "message_id";
@@ -69,7 +66,7 @@ static bool iota_gcm_get_gcm_registration_id_(
   }
 
   IotaField fields[] = {
-      iota_field_byte_array(kGcmRegistrationIdName, gcm_registration_id,
+      iota_field_byte_array(kGcmTokenName, gcm_registration_id,
                             kIotaFieldRequired),
   };
 
@@ -115,6 +112,10 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
   iota_http_backoff_state_set_success(&cloud->gcm_backoff);
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
   IOTA_LOG_INFO("Registering with GCM succeeded");
+
+  iota_weave_cloud_device_set_channel_type(cloud,
+                                           kIotaWeaveCloudDeviceChannelTypeGcm);
+
   return iota_buffer_get_length(&response->data_buf);
 }
 
@@ -136,7 +137,7 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
   }
 
   IotaHttpFormValue values[] = {
-      iota_http_form_value(kGcmAuthorizedEntityName, kAuthorizedEntity),
+      iota_http_form_value(kGcmAuthorizedEntityName, kGcmSenderId),
   };
 
   uint8_t payload_bytes[256] = {};
@@ -147,7 +148,7 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
     IOTA_LOG_ERROR(
         "GCM register: Failed to encode registration request for authorized "
         "entity: %s",
-        kAuthorizedEntity);
+        kGcmSenderId);
     return kIotaStatusGcmRegistrationRequestCreationFailed;
   }
 
@@ -210,8 +211,7 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
 
   IotaHttpFormValue values[] = {
       iota_http_form_buffer_value(kGcmMessageIdName, gcm_message_id),
-      iota_http_form_value(kGcmRegistrationIdName,
-                           cloud->settings->gcm_registration_id),
+      iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id),
   };
 
   uint8_t payload_bytes[256] = {};
@@ -226,7 +226,9 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
     return;
   }
 
-  IOTA_LOG_DEBUG("Sending GCM ack request to url: %s", url_bytes);
+  IOTA_LOG_DEBUG(
+      "Sending GCM ack request to url: %s with payload bytes: %s",
+      url_bytes, payload_bytes);
   IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
       cloud->providers->httpc, kIotaHttpMethodPost, url_bytes,
       (const char*)payload_bytes);
@@ -410,12 +412,14 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
     case kIotaGcmPayloadTypeWeaveNotification: {
       IotaConstBuffer gcm_message_id_buffer =
           iota_gcm_get_message_id_(&json_context);
-
       iota_gcm_ack_message_(&gcm_message_id_buffer, cloud);
 
       // TODO(mcolagrosso): Parse the notification value, which is an escaped
       // JSON string, and if it is "type":"COMMAND_CREATED", dispatch the
-      // command object.
+      // command object. Remove the line below once we parse the notification
+      // value. The line below is a hack to poll the command queue on the
+      // server. This will be fixed very soon in b/28789070.
+      cloud->command_queue->pending_commands = true;
       break;
     }
   }
@@ -445,8 +449,8 @@ static size_t iota_gcm_handle_connect_complete_(
 IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Connecting to GCM");
 
-  IotaHttpFormValue registration_value = iota_http_form_value(
-      kGcmRegistrationIdName, cloud->settings->gcm_registration_id);
+  IotaHttpFormValue registration_value =
+      iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id);
 
   char url_bytes[GCM_URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
