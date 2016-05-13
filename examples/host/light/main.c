@@ -13,9 +13,6 @@
 #include "platform/host/daemon.h"
 #include "src/log.h"
 
-// Brightess disabled until we sort out device definition updates
-#define USE_BRIGHTNESS 0
-
 IotaDaemon* iota_daemon;
 
 // Signal handler to gracefully shut down the daemon.
@@ -77,6 +74,30 @@ static IotaTraitCallbackStatus onoff_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
+static IotaTraitCallbackStatus dimmer_setconfig_(
+    GoogBrightness* self,
+    GoogBrightness_SetConfig_Params* params,
+    GoogBrightness_SetConfig_Results* result,
+    GoogBrightness_Errors* errors,
+    void* user_data) {
+  static const int kSteps = 10;
+  char histogram[kSteps + 1];
+
+  size_t max_step = params->brightness * (kSteps + 1);
+  if (max_step > kSteps) {
+    max_step = kSteps;
+  }
+  for (int i = 0; i < kSteps; ++i) {
+    histogram[i] = (i < max_step ? '*' : ' ');
+  }
+  histogram[kSteps] = '\0';
+
+  IOTA_LOG_INFO("Bright: |%s|\n", histogram);
+  GoogBrightness_set_state(
+      self, (GoogBrightness_State){.brightness = params->brightness});
+  return kIotaTraitCallbackStatusSuccess;
+}
+
 int main(int argc, char** argv) {
   IOTA_LOG_INFO("Starting light example.\n");
 
@@ -107,16 +128,12 @@ int main(int argc, char** argv) {
   GoogOnOff_set_state(onoff,
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
-#if USE_BRIGHTNESS
-  GoogBrightness* bright = GoogBrightness_create("dimmer", NULL);
-#endif
+  GoogBrightness* dimmer = GoogBrightness_create("dimmer", NULL);
+  GoogBrightness_set_callbacks(
+      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   IotaTrait* traits[] = {
-    (IotaTrait*)device,
-    (IotaTrait*)onoff,
-#if USE_BRIGHTNESS
-    (IotaTrait*)bright,
-#endif
+      (IotaTrait*)device, (IotaTrait*)onoff, (IotaTrait*)dimmer,
   };
 
   iota_daemon =

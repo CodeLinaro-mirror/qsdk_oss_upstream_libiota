@@ -375,7 +375,8 @@ TEST(WeaveTest, RegistrationFlow) {
               GetResponse(kIotaHttpMethodGet,
                           "https://fcm.googleapis.com/staging/fcm/connect/"
                           "bind?token=my_push_token",
-                          _)).WillOnce(Return(&gcm_connect_response));
+                          _))
+      .WillOnce(Return(&gcm_connect_response));
 
   // Once the device is GCM registered, it will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -717,7 +718,8 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
               GetResponse(kIotaHttpMethodPost,
                           "https://fcm.googleapis.com/staging/fcm/connect/ack",
                           // TODO(mcolagrosso): Add post body to the check.
-                          _)).WillOnce(Return(&gcm_connect_response));
+                          _))
+      .WillOnce(Return(&gcm_connect_response));
   daemon.RunUntilInactive();
 }
 

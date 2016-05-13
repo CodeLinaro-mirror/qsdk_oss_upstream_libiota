@@ -25,8 +25,8 @@ IotaHttpFormValue iota_http_form_buffer_value(
  * Returns whether the given character can be URL-encoded as a no-op.
  */
 static bool is_url_encode_noop_(uint8_t c) {
-    // According to RFC3986 (http://www.faqs.org/rfcs/rfc3986.html),
-    // section 2.3. - Unreserved Characters
+  // According to RFC3986 (http://www.faqs.org/rfcs/rfc3986.html),
+  // section 2.3. - Unreserved Characters
   return ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ||
           (c >= 'a' && c <= 'z') || c == '-' || c == '.' || c == '_' ||
           c == '~');
@@ -41,8 +41,8 @@ static bool is_url_encode_noop_(uint8_t c) {
  * as 'application/x-www-form-urlencoded'.
  */
 static bool iota_url_encode_(IotaBuffer* buffer,
-                      const uint8_t* src_bytes,
-                      size_t src_length) {
+                             const uint8_t* src_bytes,
+                             size_t src_length) {
   for (size_t i = 0; i < src_length; ++i) {
     uint8_t c = *src_bytes++;
     if (is_url_encode_noop_(c)) {

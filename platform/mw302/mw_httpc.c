@@ -306,8 +306,8 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     if (is_request_complete_(req)) {
       if (req->final_callback != NULL) {
         // Truncated url to cope with wmlogs max output length.
-        wmlog(kLogger, "request status=%d for %.80s", req->response->status_code,
-              req->url);
+        wmlog(kLogger, "request status=%d for %.80s",
+              req->response->status_code, req->url);
         req->final_callback(req->response, req->error, req->user_data);
       }
       release_request_(provider, req);
