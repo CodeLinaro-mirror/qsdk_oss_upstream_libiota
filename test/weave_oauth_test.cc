@@ -7,7 +7,7 @@
 #include "gtest/gtest.h"
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
-#include "iota/cloud/weave.h"
+#include "src/cloud/weave.h"
 #include "src/cloud/weave_register.h"
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_dispatch.h"

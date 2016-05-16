@@ -7,11 +7,12 @@
 #include "gtest/gtest.h"
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
-#include "iota/cloud/weave.h"
+#include "src/cloud/weave.h"
 #include "src/cloud/weave_register.h"
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_state_machine.h"
+#include "src/trait/command_context.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
@@ -26,6 +27,15 @@ using ::testing::_;
 namespace iota {
 namespace testing {
 namespace {
+
+IotaTraitCommandContext ParseCommandContextOrDie(
+    const IotaConstBuffer* command_json) {
+  IotaTraitCommandContext command_context = {};
+  IotaStatus parse_status =
+      iota_trait_command_context_parse_json(&command_context, command_json);
+  assert(iota_status_is_success(parse_status));
+  return command_context;
+}
 
 TEST(WeaveTest, RegistrationData) {
   TestDaemon daemon;
@@ -579,19 +589,22 @@ TEST(WeaveTest, StreamingResponse) {
 
 TEST(WeaveTest, DispatchPresent) {
   TestDaemon daemon;
-  TestBuffer command(R"'({
+
+  TestBuffer command_json(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
     "parameters": {"state": "on"},
     "id": "McOven"
     })'");
+  IotaTraitCommandContext command_context =
+      ParseCommandContextOrDie(&command_json.const_buf());
 
   IotaWeaveCommand command_result;
   iota_weave_command_init(&command_result);
 
-  EXPECT_EQ(kIotaStatusSuccess,
-            iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &command_result));
+  EXPECT_EQ(
+      kIotaStatusSuccess,
+      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
   EXPECT_EQ(kIotaStatusSuccess, command_result.status);
 }
 
@@ -599,74 +612,77 @@ TEST(WeaveTest, DispatchNoHandler) {
   TestDaemon daemon;
   daemon.ClearOnOffCallbacks();
 
-  TestBuffer command(R"'({
+  TestBuffer command_json(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
     "parameters": {"state": "on"},
     "id": "McOven"
     })'");
+  IotaTraitCommandContext command_context =
+      ParseCommandContextOrDie(&command_json.const_buf());
 
   IotaWeaveCommand command_result;
   iota_weave_command_init(&command_result);
 
-  EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand,
-            iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &command_result));
+  EXPECT_EQ(
+      kIotaStatusTraitNoHandlerForCommand,
+      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
   EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand, command_result.status);
 }
 
 TEST(WeaveTest, DispatchInvalidParameters) {
   TestDaemon daemon;
-  TestBuffer command(R"'({
+  TestBuffer command_json(R"'({
     "component": "switch",
     "name": "onOff.setConfig",
     "parameters": {"state": "helicopter"},
     "id": "McOven"
     })'");
+  IotaTraitCommandContext command_context =
+      ParseCommandContextOrDie(&command_json.const_buf());
 
   IotaWeaveCommand command_result;
   iota_weave_command_init(&command_result);
 
-  EXPECT_EQ(kIotaStatusJsonUnexpectedValue,
-            iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &command_result));
+  EXPECT_EQ(
+      kIotaStatusJsonUnexpectedValue,
+      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
   EXPECT_EQ(kIotaStatusJsonUnexpectedValue, command_result.status);
 }
 
 TEST(WeaveTest, DispatchComponentNotPresent) {
   TestDaemon daemon;
 
-  TestBuffer command(R"'({
+  TestBuffer command_json(R"'({
     "component": "not_a_present_component",
     "name": "trait.name",
     "parameters": {"state": "on"},
     "id": "McOven"
     })'");
+  IotaTraitCommandContext command_context =
+      ParseCommandContextOrDie(&command_json.const_buf());
 
   IotaWeaveCommand command_result;
   iota_weave_command_init(&command_result);
 
-  EXPECT_EQ(kIotaStatusCommandComponentNotFound,
-            iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &command_result));
+  EXPECT_EQ(
+      kIotaStatusCommandComponentNotFound,
+      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
   EXPECT_EQ(kIotaStatusCommandComponentNotFound, command_result.status);
 }
 
 TEST(WeaveTest, DispatchCommandNameMissing) {
-  TestDaemon daemon;
-  TestBuffer command(R"'({
+  TestBuffer command_json(R"'({
     "component": "switch",
     "parameters": {"state": "on"},
     "id": "McOven"
     })'");
 
-  IotaWeaveCommand command_result;
-  iota_weave_command_init(&command_result);
+  IotaTraitCommandContext command_context = {};
 
-  EXPECT_EQ(kIotaStatusCommandParseFailure,
-            iota_weave_dispatch(daemon.device(), &command.const_buf(),
-                                &command_result));
-  EXPECT_EQ(kIotaStatusCommandParseFailure, command_result.status);
+  EXPECT_NE(kIotaStatusSuccess,
+            iota_trait_command_context_parse_json(&command_context,
+                                                  &command_json.const_buf()));
 }
 
 TEST(WeaveTest, FullStateEncodingTest) {

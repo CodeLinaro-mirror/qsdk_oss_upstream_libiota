@@ -5,6 +5,10 @@
 #include "src/cloud/weave_command.h"
 
 #include "iota/alloc.h"
+#include "iota/json_parser.h"
+#include "src/cloud/weave_dispatch.h"
+#include "src/trait/command_context.h"
+#include "src/log.h"
 
 IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create() {
   IotaWeaveLocalCommandQueue* q = (IotaWeaveLocalCommandQueue*)IOTA_ALLOC(
@@ -51,4 +55,66 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
   }
 
   return kIotaStatusSuccess;
+}
+
+IotaStatus iota_weave_cloud_command_queue_parse_next(
+    IotaWeaveCloud* cloud,
+    const IotaConstBuffer* queue_buf,
+    IotaWeaveLocalCommandQueue* q,
+    IotaTraitCommandContext* command_context) {
+  int commands_index = -1;
+
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, queue_buf);
+  if (!iota_status_is_success(tokenize_status)) {
+    return tokenize_status;
+  }
+
+  // TODO(jmccullough): Array support.
+  IotaField fields[] = {
+      iota_field_index("commands", &commands_index, kIotaFieldOptional),
+  };
+
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
+
+  if (!iota_status_is_success(scan_status) || commands_index < 0) {
+    IOTA_LOG_INFO("No commands found in queue\n");
+    return kIotaStatusCommandListEmpty;
+  }
+
+  // TODO(jmccullough): Filter out non-queued commands (e.g. error).
+
+  // Track whether there are multiple commands so that we can follow up after
+  // completing the latest outstanding command.
+  int first_command_index = -1;
+  bool has_multiple_commands = false;
+  // Assuming all actual commands will be parented to the array at
+  // commands_index.
+  for (int i = commands_index + 1; i < json_context.token_count; ++i) {
+    if (json_context.tokens[i].parent == commands_index) {
+      if (first_command_index >= 0) {
+        has_multiple_commands = true;
+        break;
+      } else {
+        first_command_index = i;
+
+        IotaConstBuffer command_json = iota_const_buffer_slice(
+            queue_buf, json_context.tokens[first_command_index].start,
+            json_context.tokens[first_command_index].end -
+                json_context.tokens[first_command_index].start);
+        IotaStatus parse_status = iota_trait_command_context_parse_json(
+            command_context, &command_json);
+        if (!iota_status_is_success(parse_status)) {
+          return parse_status;
+        }
+      }
+    }
+  }
+
+  if (first_command_index >= 0) {
+    cloud->command_queue->pending_commands = has_multiple_commands;
+    return kIotaStatusSuccess;
+  }
+  return kIotaStatusCommandListEmpty;
 }

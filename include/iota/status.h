@@ -20,6 +20,7 @@ typedef enum {
   kIotaStatusCommandParseFailure = 100,
   kIotaStatusCommandComponentNotFound = 101,
   kIotaStatusCommandIdTooLong = 102,
+  kIotaStatusCommandListEmpty = 103,
 
   // Storage Provider Status Codes.
   kIotaStatusStorageError = 110,

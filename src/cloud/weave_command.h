@@ -9,6 +9,7 @@
 
 #include "iota/const_buffer.h"
 #include "iota/status.h"
+#include "iota/cloud/weave.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -41,6 +42,16 @@ void iota_weave_command_init(IotaWeaveCommand* cmd);
  */
 IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
                                     const IotaConstBuffer* id_buf);
+
+/**
+ * Parses the next un-executed command from queue_buf and populates the
+ * command_context.
+ */
+IotaStatus iota_weave_cloud_command_queue_parse_next(
+    IotaWeaveCloud* cloud,
+    const IotaConstBuffer* queue_buf,
+    IotaWeaveLocalCommandQueue* q,
+    IotaTraitCommandContext* command_context);
 
 #ifdef __cplusplus
 }

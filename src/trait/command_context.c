@@ -7,19 +7,6 @@
 
 #include "src/log.h"
 
-static IotaStatus get_names_(IotaTraitCommandContext* ctx) {
-  IotaField fields[] = {
-      iota_field_byte_array("id", &ctx->command_id, kIotaFieldRequired),
-      iota_field_byte_array("component", &ctx->component_name,
-                            kIotaFieldRequired),
-      iota_field_byte_array("name", &ctx->command_name, kIotaFieldRequired),
-      iota_field_index("parameters", &ctx->parameter_index, kIotaFieldRequired),
-  };
-
-  return iota_scan_json(&ctx->json_context, fields,
-                        iota_field_count(sizeof(fields)), 0);
-}
-
 IotaStatus iota_trait_command_context_parse_json(
     IotaTraitCommandContext* command_context,
     const IotaConstBuffer* command_json) {
@@ -31,7 +18,20 @@ IotaStatus iota_trait_command_context_parse_json(
     return status;
   }
 
-  IotaStatus name_status = get_names_(command_context);
+  IotaField fields[] = {
+      iota_field_byte_array("id", &command_context->command_id,
+                            kIotaFieldRequired),
+      iota_field_byte_array("component", &command_context->component_name,
+                            kIotaFieldRequired),
+      iota_field_byte_array("name", &command_context->command_name,
+                            kIotaFieldRequired),
+      iota_field_index("parameters", &command_context->parameter_index,
+                       kIotaFieldRequired),
+  };
+
+  IotaStatus name_status =
+      iota_scan_json(&command_context->json_context, fields,
+                     iota_field_count(sizeof(fields)), 0);
   if (!iota_status_is_success(name_status)) {
     return kIotaStatusCommandParseFailure;
   }

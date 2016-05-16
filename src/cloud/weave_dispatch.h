@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 IotaStatus iota_weave_dispatch(IotaDevice* device,
-                               const IotaConstBuffer* command_json,
+                               IotaTraitCommandContext* command_context,
                                IotaWeaveCommand* command);
 
 #ifdef __cplusplus
