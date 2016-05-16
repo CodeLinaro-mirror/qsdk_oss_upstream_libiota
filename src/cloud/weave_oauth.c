@@ -24,6 +24,9 @@ static const char kAccessTokenName[] = "access_token";
 static const char kRefreshTokenName[] = "refresh_token";
 static const char kExpiresDeltaName[] = "expires_in";
 
+static const char kErrorTokenName[] = "error";
+static const char kInvalidGrantValue[] = "invalid_grant";
+
 bool iota_weave_build_initial_oauth_request(const IotaSettings* settings,
                                             const IotaConstBuffer* auth_code,
                                             IotaBuffer* payload_buffer) {
@@ -124,4 +127,26 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
                                           iota_field_count(sizeof(fields)), 0);
 
   return iota_status_is_success(scan_status);
+}
+
+bool is_iota_weave_oauth_account_removed(const IotaConstBuffer* result_json) {
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
+  if (!iota_status_is_success(tokenize_status)) {
+    return false;
+  }
+
+  IotaConstBuffer error_value = {};
+  IotaField fields[] = {
+      iota_field_byte_array(kErrorTokenName, &error_value, kIotaFieldRequired),
+  };
+
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
+
+  if (!iota_status_is_success(scan_status)) {
+    return false;
+  }
+
+  return iota_const_buffer_strcmp(&error_value, kInvalidGrantValue) == 0;
 }

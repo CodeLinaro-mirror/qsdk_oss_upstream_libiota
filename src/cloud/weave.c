@@ -35,6 +35,11 @@ static void initiate_oauth_refresh_(IotaWeaveCloud* cloud) {
   cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
 }
 
+static void wipeout_(IotaWeaveCloud* cloud) {
+  iota_settings_clear_registration(cloud->settings);
+  cloud->state = kIotaWeaveCloudStateUnknown;
+}
+
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaHttpClientProvider* httpc,
@@ -177,14 +182,19 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
                                       IotaHttpClientError* error,
                                       void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  IotaConstBuffer result_bytes = iota_const_buffer(
-      response->data, iota_buffer_get_length(&response->data_buf));
+  IotaConstBuffer result_bytes =
+      iota_const_buffer_from_buffer(&response->data_buf);
 
   if (is_iota_http_success(response)) {
     iota_http_backoff_state_set_success(&cloud->oauth_backoff);
   } else {
-    iota_http_backoff_state_add_failure(&cloud->oauth_backoff, cloud->time);
-    initiate_oauth_refresh_(cloud);
+    if (is_iota_weave_oauth_account_removed(&result_bytes)) {
+      IOTA_LOG_WARN("OAuth Credentials Removed, wiping registration\n");
+      wipeout_(cloud);
+    } else {
+      iota_http_backoff_state_add_failure(&cloud->oauth_backoff, cloud->time);
+      initiate_oauth_refresh_(cloud);
+    }
     return iota_buffer_get_length(&response->data_buf);
   }
 

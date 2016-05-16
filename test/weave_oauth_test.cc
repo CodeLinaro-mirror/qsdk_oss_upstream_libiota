@@ -25,6 +25,8 @@ using ::testing::_;
 namespace iota {
 namespace testing {
 namespace {
+static constexpr char kAccountRemovedResponse[] =
+    R"'({"error":"invalid_grant"})'";
 
 TEST(WeaveOAuthTest, InitialOAuthRequest) {
   TestDaemon daemon;
@@ -293,6 +295,30 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
   daemon.RunUntilInactive();
   EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
             daemon.settings()->oauth2_access_token);
+}
+
+TEST(WeaveOAuthTest, IsAccountRemoved) {
+  TestBuffer removed(kAccountRemovedResponse);
+  EXPECT_TRUE(is_iota_weave_oauth_account_removed(&removed.const_buf()));
+
+  TestBuffer other(R"'({"error":"something else"})'");
+  EXPECT_FALSE(is_iota_weave_oauth_account_removed(&other.const_buf()));
+}
+
+TEST(WeaveOAuthTest, WipeOnAccountRemoved) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  time_t expiration_time = daemon.time().now() - 1000;
+  daemon.FakeOAuthRegister(expiration_time);
+  EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
+
+  TestHttpcJsonErrorResponse account_removed(kAccountRemovedResponse);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&account_removed));
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_weave_cloud_is_registered(daemon.cloud()));
 }
 
 }  //  namespace

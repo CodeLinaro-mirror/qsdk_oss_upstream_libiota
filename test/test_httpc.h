@@ -160,6 +160,15 @@ class TestHttpcJsonResponse : public StaticTestHttpcResponse {
                                 std::move(data)) {}
 };
 
+/** Returns a fixed JSON payload in an HttpcResponse. */
+class TestHttpcJsonErrorResponse : public TestHttpcJsonResponse {
+ public:
+  TestHttpcJsonErrorResponse(std::string data)
+      : TestHttpcJsonResponse(std::move(data)) {
+    status_ = 400;
+  }
+};
+
 /** Returns a fixed 400 error response. */
 class TestHttpcFatalResponse : public StaticTestHttpcResponse {
  public:

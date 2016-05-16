@@ -44,6 +44,12 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
                                           IotaConstBuffer* access_token,
                                           int32_t* expires_in);
 
+/**
+ * Returns true if the result contains a json buffer with an error of
+ * invalid_grant.
+ */
+bool is_iota_weave_oauth_account_removed(const IotaConstBuffer* result_json);
+
 #ifdef __cplusplus
 }
 #endif
