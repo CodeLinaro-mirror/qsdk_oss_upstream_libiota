@@ -46,13 +46,6 @@ bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer) {
   return const_buffer->bytes == NULL;
 }
 
-void iota_const_buffer_get_bytes(const IotaConstBuffer* const_buffer,
-                                 const uint8_t** bytes,
-                                 size_t* length) {
-  *bytes = const_buffer->bytes;
-  *length = const_buffer->length;
-}
-
 int iota_const_buffer_strcmp(const IotaConstBuffer* const_buffer,
                              const char* str) {
   size_t str_len = strlen(str);

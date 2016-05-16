@@ -17,7 +17,7 @@ extern "C" {
 #define MAX_TOKENS 256
 
 typedef struct {
-  const IotaConstBuffer* json;
+  IotaConstBuffer json;
   jsmntok_t tokens[MAX_TOKENS];
   int token_count;
 } IotaJsonContext;

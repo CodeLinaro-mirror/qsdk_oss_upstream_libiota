@@ -171,7 +171,7 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context) {
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR(
         "GCM connect: Failed to find message ID in JSON object in %s\n",
-        json_context->json->bytes);
+        json_context->json.bytes);
     return iota_const_buffer(NULL, 0);
   }
   return message_id_buf;
@@ -232,8 +232,7 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
     IotaJsonContext* json_context) {
   // Check for an empty GCM payload, i.e., {}
   // {"message_type":"control","control_type":"CONNECTION_DRAINING"}
-  if (json_context->json->length == 2 && json_context->json->bytes[0] == '{' &&
-      json_context->json->bytes[1] == '}') {
+  if (iota_const_buffer_strcmp(&json_context->json, "{}") == 0) {
     return kIotaGcmPayloadTypeEmpty;
   }
 
@@ -252,7 +251,7 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
                      iota_field_count(sizeof(control_fields)), 0);
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s\n",
-                   json_context->json->bytes);
+                   json_context->json.bytes);
     return kIotaGcmPayloadTypeUnknown;
   }
   if (iota_const_buffer_strcmp(&message_type_buf, "control") == 0 &&
@@ -269,7 +268,7 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
                                iota_field_count(sizeof(data_fields)), 0);
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s\n",
-                   json_context->json->bytes);
+                   json_context->json.bytes);
     return kIotaGcmPayloadTypeUnknown;
   }
 

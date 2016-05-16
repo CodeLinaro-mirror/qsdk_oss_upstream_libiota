@@ -58,9 +58,13 @@ bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer);
 /**
  * Returns the backing storage of this buffer.
  */
-void iota_const_buffer_get_bytes(const IotaConstBuffer* const_buffer,
-                                 const uint8_t** bytes,
-                                 size_t* length);
+static inline void iota_const_buffer_get_bytes(
+    const IotaConstBuffer* const_buffer,
+    const uint8_t** bytes,
+    size_t* length) {
+  *bytes = const_buffer->bytes;
+  *length = const_buffer->length;
+}
 
 /**
  * Returns a strcmp-like result based on the comparison of the two strings.
