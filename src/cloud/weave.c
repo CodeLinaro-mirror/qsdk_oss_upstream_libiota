@@ -31,6 +31,9 @@ static const char kCommandsPiece[] = "commands";
 static const char kDevicesPiece[] = "devices";
 static const char kQueuePiece[] = "queue";
 
+static const char kCommandComplete[] = "done";
+static const char kCommandAborted[] = "aborted";
+
 static void initiate_oauth_refresh_(IotaWeaveCloud* cloud) {
   cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
 }
@@ -302,8 +305,9 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
       iota_json_string_with_length(command->id_bytes, command->id_buf.length));
 
   object_bits[pairs++] = iota_json_object_pair(
-      "state", iota_json_string(
-                   iota_status_is_success(command->status) ? "done" : "error"));
+      "state", iota_json_string(iota_status_is_success(command->status)
+                                    ? kCommandComplete
+                                    : kCommandAborted));
 
   if (command->result_buf.length > 0) {
     object_bits[pairs++] = iota_json_object_pair(

@@ -150,6 +150,42 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
   daemon.RunUntilInactive();
 }
 
+TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestHttpcJsonResponse patch_result("");
+
+  std::string expected = CompactJson(R"'({
+      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "state" : "aborted",
+      "error": {"code": "unknown"}
+    })'");
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
+      .WillOnce(Return(&patch_result));
+
+  EXPECT_CALL(daemon.on_off_handler(), SetConfig(_, _, _, _))
+      .WillOnce(Return(kIotaTraitCallbackStatusFailure));
+
+  daemon.RunUntilInactive();
+}
+
 TEST(WeaveTest, DispatchPresent) {
   TestDaemon daemon;
 
