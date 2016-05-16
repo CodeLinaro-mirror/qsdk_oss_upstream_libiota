@@ -326,7 +326,8 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
       patch_command_state_callback_);
 
   if (!iota_status_is_success(send_status)) {
-    // TODO(jmccullough): kick into error state.
+    iota_http_backoff_state_add_failure(&cloud->weave_backoff, cloud->time);
+    cloud->command_queue->active_command.state = kIotaWeaveCommandStateExecuted;
     return send_status;
   }
 
@@ -388,7 +389,8 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
       iota_http_form_value_count(sizeof(values)), get_command_queue_callback_);
 
   if (!iota_status_is_success(send_status)) {
-    // TODO(jmccullough): kick into error state.
+    iota_http_backoff_state_add_failure(&cloud->weave_backoff, cloud->time);
+    iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
     return send_status;
   }
 
@@ -503,7 +505,10 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
       &data_buf, patch_device_state_callback_);
 
   if (!iota_status_is_success(send_status)) {
-    // TODO(jmccullough): kick into error state.
+    // Try again with a full sync next time.
+    iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
+    iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
+                                        cloud->time);
     return send_status;
   }
 

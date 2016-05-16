@@ -131,7 +131,9 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
                                       IotaHttpClientRequest* request,
                                       const char* name,
                                       const char* value) {
-  if (http_add_header(request->handle, &request->req, name, value) < 0) {
+  // Only attempt to add the header if the session is valid.
+  if (request->handle &&
+      (http_add_header(request->handle, &request->req, name, value) < 0)) {
     return kIotaStatusHttpClientHeaderListAppendFailed;
   }
   return kIotaStatusSuccess;
