@@ -557,6 +557,16 @@ TEST(WeaveTest, StateUpdateTest) {
   daemon.RunUntilInactive();
 
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // Setting the device to the same state should not trigger an update.
+  GoogOnOff_set_state(daemon.on_off(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+  EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // Setting it back to ON should.
+  GoogOnOff_set_state(daemon.on_off(),
+                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_ON});
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }
 
 TEST(WeaveTest, BackoffOAuth) {

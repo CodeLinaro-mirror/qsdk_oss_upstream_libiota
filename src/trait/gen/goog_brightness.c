@@ -235,11 +235,21 @@ void GoogBrightness_set_callbacks(GoogBrightness* self,
   self->handlers = handlers;
 }
 
+/** State change detector. */
+static bool state_eq_(const GoogBrightness_State* a,
+                      const GoogBrightness_State* b) {
+  if (a->brightness != b->brightness) {
+    return false;
+  }
+  return true;
+}
+
 void GoogBrightness_set_state(GoogBrightness* self,
                               GoogBrightness_State state) {
-  // TODO: Add change detection
-  self->state = state;
-  iota_trait_notify_state_change(&self->base);
+  if (!state_eq_(&self->state, &state)) {
+    self->state = state;
+    iota_trait_notify_state_change(&self->base);
+  }
 }
 
 /** GoogBrightness specific dispatch method. */

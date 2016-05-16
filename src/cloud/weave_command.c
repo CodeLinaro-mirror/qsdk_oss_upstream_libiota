@@ -83,8 +83,6 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
     return kIotaStatusCommandListEmpty;
   }
 
-  // TODO(jmccullough): Filter out non-queued commands (e.g. error).
-
   // Track whether there are multiple commands so that we can follow up after
   // completing the latest outstanding command.
   int first_command_index = -1;

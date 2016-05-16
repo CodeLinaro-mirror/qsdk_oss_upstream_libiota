@@ -253,10 +253,19 @@ void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers) {
   self->handlers = handlers;
 }
 
+/** State change detector. */
+static bool state_eq_(const GoogOnOff_State* a, const GoogOnOff_State* b) {
+  if (a->state != b->state) {
+    return false;
+  }
+  return true;
+}
+
 void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state) {
-  // TODO: Add change detection
-  self->state = state;
-  iota_trait_notify_state_change(&self->base);
+  if (!state_eq_(&self->state, &state)) {
+    self->state = state;
+    iota_trait_notify_state_change(&self->base);
+  }
 }
 
 /** GoogOnOff specific dispatch method. */

@@ -279,10 +279,22 @@ void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers) {
   self->handlers = handlers;
 }
 
+/** State change detector. */
+static bool state_eq_(const GoogLock_State* a, const GoogLock_State* b) {
+  if (a->locked_state != b->locked_state) {
+    return false;
+  }
+  if (a->is_locking_supported != b->is_locking_supported) {
+    return false;
+  }
+  return true;
+}
+
 void GoogLock_set_state(GoogLock* self, GoogLock_State state) {
-  // TODO: Add change detection
-  self->state = state;
-  iota_trait_notify_state_change(&self->base);
+  if (!state_eq_(&self->state, &state)) {
+    self->state = state;
+    iota_trait_notify_state_change(&self->base);
+  }
 }
 
 /** GoogLock specific dispatch method. */

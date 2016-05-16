@@ -355,12 +355,66 @@ void {{ trait_type('set_callbacks') }}({{ trait_type() }}* self,
   self->handlers = handlers;
 }
 
+%% if trait.objects
+%% for obj in trait.objects
+/** State change detector for {{ trait_type(obj) }}. */
+static bool {{ trait_type(obj) }}_eq_(
+    const {{ trait_type(obj) }}* a,
+    const {{ trait_type(obj) }}* b) {
+%% for field in obj.fields
+%%   if field.c_type == 'char'
+      if (strcmp(a->{{field.name}}, b->{{field.name}}) != 0) {
+        return false;
+      }
+%%   elif field.is_object
+      if (!{{ trait_type(field) }}_eq_(&a->{{field.name}},
+                                       &b->{{field.name}})) {
+        return false;
+      }
+%%   else
+      if (a->{{field.name}} != b->{{field.name}}) {
+        return false;
+      }
+%%   endif
+%% endfor
+  return true;
+}
+%% endfor
+%% endif
+
+/** State change detector. */
+static bool state_eq_(const {{ trait_type('State') }}* a,
+                      const {{ trait_type('State') }}* b) {
+%% if trait.state
+%%   for field in trait.state
+%%     if field.c_type == 'char'
+      if (strcmp(a->{{field.name}}, b->{{field.name}}) != 0) {
+        return false;
+      }
+%%     elif not field.is_object
+      if (a->{{field.name}} != b->{{field.name}}) {
+        return false;
+      }
+%%     else
+      if (!{{ field.c_type }}_eq_(&a->{{field.name}},
+                                  &b->{{field.name}})) {
+        return false;
+      }
+%%     endif
+%%   endfor
+%% else
+     // No state fields.
+%% endif
+    return true;
+}
+
 void {{ trait_type('set_state') }}(
     {{ trait_type() }}* self,
     {{ trait_type('State') }} state) {
-  // TODO: Add change detection
-  self->state = state;
-  iota_trait_notify_state_change(&self->base);
+  if (!state_eq_(&self->state, &state)) {
+    self->state = state;
+    iota_trait_notify_state_change(&self->base);
+  }
 }
 
 /** {{ trait_type() }} specific dispatch method. */

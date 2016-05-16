@@ -119,10 +119,17 @@ void GoogLight_set_callbacks(GoogLight* self, GoogLight_Handlers handlers) {
   self->handlers = handlers;
 }
 
+/** State change detector. */
+static bool state_eq_(const GoogLight_State* a, const GoogLight_State* b) {
+  // No state fields.
+  return true;
+}
+
 void GoogLight_set_state(GoogLight* self, GoogLight_State state) {
-  // TODO: Add change detection
-  self->state = state;
-  iota_trait_notify_state_change(&self->base);
+  if (!state_eq_(&self->state, &state)) {
+    self->state = state;
+    iota_trait_notify_state_change(&self->base);
+  }
 }
 
 /** GoogLight specific dispatch method. */

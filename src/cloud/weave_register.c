@@ -154,7 +154,6 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
 static size_t advance_registration_(IotaHttpClientResponse* response,
                                     IotaHttpClientError* error,
                                     void* user_data) {
-  // TODO(jmccullough): STOPSHIP error handling/content checking.
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =
       iota_const_buffer_from_buffer(&response->data_buf);

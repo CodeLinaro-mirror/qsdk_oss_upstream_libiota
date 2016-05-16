@@ -305,10 +305,42 @@ void GoogColorXY_set_callbacks(GoogColorXY* self,
   self->handlers = handlers;
 }
 
+/** State change detector for GoogColorXY_ColorCoordinate. */
+static bool GoogColorXY_ColorCoordinate_eq_(
+    const GoogColorXY_ColorCoordinate* a,
+    const GoogColorXY_ColorCoordinate* b) {
+  if (a->colorY != b->colorY) {
+    return false;
+  }
+  if (a->colorX != b->colorX) {
+    return false;
+  }
+  return true;
+}
+/** State change detector. */
+static bool state_eq_(const GoogColorXY_State* a, const GoogColorXY_State* b) {
+  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_cap_red, &b->color_cap_red)) {
+    return false;
+  }
+  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_cap_green,
+                                       &b->color_cap_green)) {
+    return false;
+  }
+  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_cap_blue,
+                                       &b->color_cap_blue)) {
+    return false;
+  }
+  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_setting, &b->color_setting)) {
+    return false;
+  }
+  return true;
+}
+
 void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state) {
-  // TODO: Add change detection
-  self->state = state;
-  iota_trait_notify_state_change(&self->base);
+  if (!state_eq_(&self->state, &state)) {
+    self->state = state;
+    iota_trait_notify_state_change(&self->base);
+  }
 }
 
 /** GoogColorXY specific dispatch method. */
