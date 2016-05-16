@@ -29,12 +29,14 @@ IotaStatus add_bearer_token_(IotaWeaveCloud* cloud,
       cloud->httpc, request, kAuthorizationHeader, (const char*)auth_bytes);
 }
 
-IotaStatus iota_weave_cloud_send_get_with_oauth_(
+static IotaStatus send_with_oauth_(
+    IotaHttpMethod method,
     IotaWeaveCloud* cloud,
     const char** url_parts,
     size_t url_parts_len,
     IotaHttpFormValue* get_params,
     size_t get_param_count,
+    IotaBuffer* data,
     IotaHttpClientResponseCallback callback) {
   char url_bytes[URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
@@ -46,44 +48,12 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     return url_status;
   }
 
-  IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodGet, url_bytes, NULL);
-  if (request == NULL) {
-    return kIotaStatusHttpRequestFailure;
+  uint8_t* bytes = NULL;
+  size_t bytes_length = 0;
+  size_t bytes_capacity = 0;
+  if (data != NULL) {
+    iota_buffer_get_bytes(data, &bytes, &bytes_length, &bytes_capacity);
   }
-
-  IotaStatus bearer_status = add_bearer_token_(cloud, request);
-  if (!iota_status_is_success(bearer_status)) {
-    cloud->httpc->release_request(cloud->httpc, request);
-    return bearer_status;
-  }
-
-  IOTA_LOG_INFO("Sending Get Request %s\n", url_bytes);
-  cloud->httpc->send_request(cloud->httpc, request, callback, cloud);
-  return kIotaStatusSuccess;
-}
-
-IotaStatus iota_weave_cloud_send_body_with_oauth_(
-    IotaHttpMethod method,
-    IotaWeaveCloud* cloud,
-    const char** url_parts,
-    size_t url_parts_len,
-    IotaBuffer* data,
-    IotaHttpClientResponseCallback callback) {
-  char url_bytes[URL_BUFFER_LEN] = {};
-  // Leave space for the trailing \0
-  IotaBuffer url_buf =
-      iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
-  IotaStatus url_status =
-      iota_http_build_url(url_parts, url_parts_len, NULL, 0, &url_buf);
-  if (!iota_status_is_success(url_status)) {
-    return url_status;
-  }
-
-  uint8_t* bytes;
-  size_t bytes_length;
-  size_t bytes_capacity;
-  iota_buffer_get_bytes(data, &bytes, &bytes_length, &bytes_capacity);
 
   IotaHttpClientRequest* request = cloud->httpc->create_request(
       cloud->httpc, method, url_bytes, (const char*)bytes);
@@ -108,4 +78,26 @@ IotaStatus iota_weave_cloud_send_body_with_oauth_(
                 url_bytes);
   cloud->httpc->send_request(cloud->httpc, request, callback, cloud);
   return kIotaStatusSuccess;
+}
+
+IotaStatus iota_weave_cloud_send_get_with_oauth_(
+    IotaWeaveCloud* cloud,
+    const char** url_parts,
+    size_t url_parts_len,
+    IotaHttpFormValue* get_params,
+    size_t get_param_count,
+    IotaHttpClientResponseCallback callback) {
+  return send_with_oauth_(kIotaHttpMethodGet, cloud, url_parts, url_parts_len,
+                          get_params, get_param_count, NULL, callback);
+}
+
+IotaStatus iota_weave_cloud_send_body_with_oauth_(
+    IotaHttpMethod method,
+    IotaWeaveCloud* cloud,
+    const char** url_parts,
+    size_t url_parts_len,
+    IotaBuffer* data,
+    IotaHttpClientResponseCallback callback) {
+  return send_with_oauth_(method, cloud, url_parts, url_parts_len, NULL, 0,
+                          data, callback);
 }
