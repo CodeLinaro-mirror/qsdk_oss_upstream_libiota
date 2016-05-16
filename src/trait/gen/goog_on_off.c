@@ -94,7 +94,7 @@ IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogOnOff_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
-      iota_field_enum("state", (int*)(&obj->state), true,
+      iota_field_enum("state", (int*)(&obj->state), kIotaFieldRequired,
                       (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
   };
 
@@ -190,7 +190,7 @@ IotaStatus GoogOnOff_State_jsmn_decode_(const IotaJsonContext* json_context,
                                         size_t parent_token,
                                         GoogOnOff_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_enum("state", (int*)(&obj->state), true,
+      iota_field_enum("state", (int*)(&obj->state), kIotaFieldRequired,
                       (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
   };
 

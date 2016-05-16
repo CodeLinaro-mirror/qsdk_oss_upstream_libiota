@@ -81,8 +81,8 @@ IotaStatus GoogColorXY_ColorCoordinate_jsmn_decode_(
     size_t parent_token,
     GoogColorXY_ColorCoordinate* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("colorY", &obj->colorY, true, 0, 1),
-      iota_field_float("colorX", &obj->colorX, true, 0, 1),
+      iota_field_float("colorY", &obj->colorY, kIotaFieldRequired, 0, 1),
+      iota_field_float("colorX", &obj->colorX, kIotaFieldRequired, 0, 1),
   };
 
   return iota_scan_json(json_context, config_params_table,

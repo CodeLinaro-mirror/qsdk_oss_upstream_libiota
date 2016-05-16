@@ -26,9 +26,7 @@ static constexpr char kDefaultCommandQueue[] = R"'({
     "creatorEmail": "fakeItUntilYouMakeIt",
     "component": "switch",
     "name": "onOff.setConfig",
-    "parameters": {
-      "state": "on"
-    },
+    "parameters": {"state": "on"},
     "state": "queued",
     "creationTimeMs": "1461703157481",
     "expirationTimeMs": "1461703457481",

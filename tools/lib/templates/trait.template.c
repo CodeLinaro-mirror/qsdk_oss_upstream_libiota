@@ -96,24 +96,28 @@ IotaStatus {{ struct_name}}_jsmn_decode_(
   IotaField config_params_table[] = {
 %%  for field in fields
 %%    if field.is_enum
-      iota_field_enum(
-          "{{ field.name }}", (int*)(&obj->{{ field.name }}), true,
+        iota_field_enum(
+          "{{ field.name }}", (int*)(&obj->{{ field.name }}),
+            kIotaFieldRequired,
             (EnumParserCallback){{ (field.c_type + '_str_to_value') }}),
 %%    elif field.c_type == 'float'
         iota_field_float(
-          "{{ field.name }}", &obj->{{ field.name }}, true, 0, 1),
+          "{{ field.name }}", &obj->{{ field.name }}, kIotaFieldRequired, 0, 1),
 %%    elif field.c_type == 'char'
         iota_field_string(
-        "{{ field.name }}", obj->{{ field.name }}, true, sizeof(obj->{{ field.name }})),
+          "{{ field.name }}", obj->{{ field.name }}, kIotaFieldRequired,
+          sizeof(obj->{{ field.name }})),
 %%    elif field.c_type == 'int32_t'
         iota_field_integer(
-          "{{ field.name }}", &obj->{{ field.name }}, true, INT32_MIN, INT32_MAX),
+          "{{ field.name }}", &obj->{{ field.name }}, kIotaFieldRequired,
+          INT32_MIN, INT32_MAX),
 %%    elif field.c_type == 'int64_t'
         iota_field_integer64(
-          "{{ field.name }}", &obj->{{ field.name }}, true, INT64_MIN, INT64_MAX),
-%% elif field.c_type == 'bool'
+          "{{ field.name }}", &obj->{{ field.name }}, kIotaFieldRequired,
+          INT64_MIN, INT64_MAX),
+%%    elif field.c_type == 'bool'
         iota_field_boolean(
-          "{{ field.name }}", &obj->{{ field.name }}, true),
+          "{{ field.name }}", &obj->{{ field.name }}, kIotaFieldRequired),
 %%     else
 ## TODO(dkhawk): Handle remaining types
 ##      {{ error('Unknown c_type: ' + field.c_type) }}

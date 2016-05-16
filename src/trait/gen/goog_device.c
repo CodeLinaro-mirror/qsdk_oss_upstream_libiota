@@ -81,9 +81,11 @@ IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogDevice_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
-      iota_field_string("location", obj->location, true, sizeof(obj->location)),
-      iota_field_string("name", obj->name, true, sizeof(obj->name)),
-      iota_field_string("description", obj->description, true,
+      iota_field_string("location", obj->location, kIotaFieldRequired,
+                        sizeof(obj->location)),
+      iota_field_string("name", obj->name, kIotaFieldRequired,
+                        sizeof(obj->name)),
+      iota_field_string("description", obj->description, kIotaFieldRequired,
                         sizeof(obj->description)),
   };
 
@@ -207,15 +209,17 @@ IotaStatus GoogDevice_State_jsmn_decode_(const IotaJsonContext* json_context,
                                          size_t parent_token,
                                          GoogDevice_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_string("name", obj->name, true, sizeof(obj->name)),
-      iota_field_string("serial_number", obj->serial_number, true,
+      iota_field_string("name", obj->name, kIotaFieldRequired,
+                        sizeof(obj->name)),
+      iota_field_string("serial_number", obj->serial_number, kIotaFieldRequired,
                         sizeof(obj->serial_number)),
-      iota_field_string("hardware_id", obj->hardware_id, true,
+      iota_field_string("hardware_id", obj->hardware_id, kIotaFieldRequired,
                         sizeof(obj->hardware_id)),
-      iota_field_string("location", obj->location, true, sizeof(obj->location)),
-      iota_field_string("firmware_version", obj->firmware_version, true,
-                        sizeof(obj->firmware_version)),
-      iota_field_string("description", obj->description, true,
+      iota_field_string("location", obj->location, kIotaFieldRequired,
+                        sizeof(obj->location)),
+      iota_field_string("firmware_version", obj->firmware_version,
+                        kIotaFieldRequired, sizeof(obj->firmware_version)),
+      iota_field_string("description", obj->description, kIotaFieldRequired,
                         sizeof(obj->description)),
   };
 

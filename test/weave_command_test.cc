@@ -11,6 +11,7 @@
 #include "src/cloud/weave_dispatch.h"
 #include "src/trait/command_context.h"
 #include "test/buffer_util.h"
+#include "test/command_util.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
 #include "test/test_daemon.h"
