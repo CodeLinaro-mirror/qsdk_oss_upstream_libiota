@@ -25,6 +25,8 @@ IotaStatus iota_trait_command_context_parse_json(
                             kIotaFieldRequired),
       iota_field_byte_array("name", &command_context->command_name,
                             kIotaFieldRequired),
+      iota_field_byte_array("state", &command_context->queue_state,
+                            kIotaFieldRequired),
       iota_field_index("parameters", &command_context->parameter_index,
                        kIotaFieldRequired),
   };

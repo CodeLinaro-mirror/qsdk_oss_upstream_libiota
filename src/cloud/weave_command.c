@@ -108,6 +108,12 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
         if (!iota_status_is_success(parse_status)) {
           return parse_status;
         }
+
+        // Skip non-"queued" commands.
+        if (iota_const_buffer_strcmp(&command_context->queue_state, "queued") !=
+            0) {
+          first_command_index = -1;
+        }
       }
     }
   }

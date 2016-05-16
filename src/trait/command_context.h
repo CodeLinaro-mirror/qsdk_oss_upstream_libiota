@@ -23,6 +23,7 @@ struct IotaTraitCommandContext_ {
   IotaConstBuffer command_id;
   IotaConstBuffer component_name;
   IotaConstBuffer command_name;
+  IotaConstBuffer queue_state;
   int parameter_index;
 };
 

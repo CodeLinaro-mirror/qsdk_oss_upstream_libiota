@@ -28,15 +28,6 @@ namespace iota {
 namespace testing {
 namespace {
 
-IotaTraitCommandContext ParseCommandContextOrDie(
-    const IotaConstBuffer* command_json) {
-  IotaTraitCommandContext command_context = {};
-  IotaStatus parse_status =
-      iota_trait_command_context_parse_json(&command_context, command_json);
-  assert(iota_status_is_success(parse_status));
-  return command_context;
-}
-
 TEST(WeaveTest, RegistrationData) {
   TestDaemon daemon;
 
@@ -460,77 +451,6 @@ TEST(WeaveTest, CommandQueuePolling) {
   EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
 }
 
-TEST(WeaveTest, CommandQueueDispatch) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&non_empty_command_queue));
-
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
-
-  TestHttpcJsonResponse patch_result("");
-
-  std::string expected = CompactJson(R"'({
-      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
-      "state" : "done"
-    })'");
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
-      .WillOnce(Return(&patch_result));
-
-  daemon.RunUntilInactive();
-}
-
-TEST(WeaveTest, CommandQueueDispatchFail) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&non_empty_command_queue));
-
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
-
-  TestHttpcJsonResponse patch_result("");
-
-  std::string expected = CompactJson(R"'({
-      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
-      "state" : "error",
-      "error" : {
-        "code" : "unknown"
-      }
-    })'");
-
-  // Mock a callback failure
-  EXPECT_CALL(daemon.on_off_handler(), SetConfig(_, _, _, _))
-      .WillOnce(Return(kIotaTraitCallbackStatusFailure));
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
-      .WillOnce(Return(&patch_result));
-
-  daemon.RunUntilInactive();
-}
-
 typedef struct {
   uint32_t callback_count;
   std::string full_request_data;
@@ -585,104 +505,6 @@ TEST(WeaveTest, StreamingResponse) {
 
   EXPECT_EQ(4u, response_info.callback_count);
   EXPECT_EQ(chunk1 + chunk2 + chunk3 + chunk4, response_info.full_request_data);
-}
-
-TEST(WeaveTest, DispatchPresent) {
-  TestDaemon daemon;
-
-  TestBuffer command_json(R"'({
-    "component": "switch",
-    "name": "onOff.setConfig",
-    "parameters": {"state": "on"},
-    "id": "McOven"
-    })'");
-  IotaTraitCommandContext command_context =
-      ParseCommandContextOrDie(&command_json.const_buf());
-
-  IotaWeaveCommand command_result;
-  iota_weave_command_init(&command_result);
-
-  EXPECT_EQ(
-      kIotaStatusSuccess,
-      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
-  EXPECT_EQ(kIotaStatusSuccess, command_result.status);
-}
-
-TEST(WeaveTest, DispatchNoHandler) {
-  TestDaemon daemon;
-  daemon.ClearOnOffCallbacks();
-
-  TestBuffer command_json(R"'({
-    "component": "switch",
-    "name": "onOff.setConfig",
-    "parameters": {"state": "on"},
-    "id": "McOven"
-    })'");
-  IotaTraitCommandContext command_context =
-      ParseCommandContextOrDie(&command_json.const_buf());
-
-  IotaWeaveCommand command_result;
-  iota_weave_command_init(&command_result);
-
-  EXPECT_EQ(
-      kIotaStatusTraitNoHandlerForCommand,
-      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
-  EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand, command_result.status);
-}
-
-TEST(WeaveTest, DispatchInvalidParameters) {
-  TestDaemon daemon;
-  TestBuffer command_json(R"'({
-    "component": "switch",
-    "name": "onOff.setConfig",
-    "parameters": {"state": "helicopter"},
-    "id": "McOven"
-    })'");
-  IotaTraitCommandContext command_context =
-      ParseCommandContextOrDie(&command_json.const_buf());
-
-  IotaWeaveCommand command_result;
-  iota_weave_command_init(&command_result);
-
-  EXPECT_EQ(
-      kIotaStatusJsonUnexpectedValue,
-      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
-  EXPECT_EQ(kIotaStatusJsonUnexpectedValue, command_result.status);
-}
-
-TEST(WeaveTest, DispatchComponentNotPresent) {
-  TestDaemon daemon;
-
-  TestBuffer command_json(R"'({
-    "component": "not_a_present_component",
-    "name": "trait.name",
-    "parameters": {"state": "on"},
-    "id": "McOven"
-    })'");
-  IotaTraitCommandContext command_context =
-      ParseCommandContextOrDie(&command_json.const_buf());
-
-  IotaWeaveCommand command_result;
-  iota_weave_command_init(&command_result);
-
-  EXPECT_EQ(
-      kIotaStatusCommandComponentNotFound,
-      iota_weave_dispatch(daemon.device(), &command_context, &command_result));
-  EXPECT_EQ(kIotaStatusCommandComponentNotFound, command_result.status);
-}
-
-TEST(WeaveTest, DispatchCommandNameMissing) {
-  TestBuffer command_json(R"'({
-    "component": "switch",
-    "parameters": {"state": "on"},
-    "id": "McOven"
-    })'");
-
-  IotaTraitCommandContext command_context = {};
-
-  EXPECT_NE(kIotaStatusSuccess,
-            iota_trait_command_context_parse_json(&command_context,
-                                                  &command_json.const_buf()));
 }
 
 TEST(WeaveTest, FullStateEncodingTest) {
