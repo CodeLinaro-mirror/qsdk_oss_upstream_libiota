@@ -26,7 +26,7 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
       return true;
     }
     if (cloud->cmdq_fsm.cmdq_next_poll != 0) {
-      return cloud->time->get_ticks(cloud->time) >=
+      return cloud->providers->time->get_ticks(cloud->providers->time) >=
              cloud->cmdq_fsm.cmdq_next_poll;
     }
   }

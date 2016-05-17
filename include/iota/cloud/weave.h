@@ -19,8 +19,7 @@ extern "C" {
 #include "iota/cloud/gcm_state_machine.h"
 #include "iota/cloud/weave_command.h"
 #include "iota/cloud/weave_state_machine.h"
-#include "iota/provider/httpc.h"
-#include "iota/provider/time.h"
+#include "iota/provider/providers.h"
 
 typedef struct IotaWeaveCloud_ IotaWeaveCloud;
 
@@ -38,8 +37,7 @@ struct IotaWeaveCloud_ {
 
   IotaSettings* settings;
   IotaDevice* device;
-  IotaHttpClientProvider* httpc;
-  IotaTimeProvider* time;
+  IotaProviders* providers;
 
   IotaWeaveLocalCommandQueue* command_queue;
 
@@ -56,8 +54,7 @@ struct IotaWeaveCloud_ {
 /** Returns an initialized cloud weave instance. */
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
-                                IotaHttpClientProvider* httpc,
-                                IotaTimeProvider* time);
+                                IotaProviders* providers);
 
 /** Destroys any allocated objects in the instance. */
 void iota_weave_cloud_destroy(IotaWeaveCloud* cloud);

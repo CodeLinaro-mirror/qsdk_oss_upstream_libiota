@@ -87,7 +87,8 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
   if (!is_iota_http_success(response)) {
     IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s\n",
                    response->status_code, response->data);
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
+    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
+                                        cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -96,7 +97,8 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
 
   IotaConstBuffer gcm_registration_id;
   if (!iota_gcm_get_gcm_registration_id_(&result_bytes, &gcm_registration_id)) {
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
+    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
+                                        cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -104,7 +106,8 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
       cloud->settings, &gcm_registration_id);
 
   if (!iota_status_is_success(settings_status)) {
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
+    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
+                                        cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -147,15 +150,16 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
     return kIotaStatusGcmRegistrationRequestCreationFailed;
   }
 
-  IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodPost, url_bytes, (const char*)payload_bytes);
+  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+      cloud->providers->httpc, kIotaHttpMethodPost, url_bytes,
+      (const char*)payload_bytes);
   if (request == NULL) {
     return kIotaStatusHttpRequestFailure;
   }
 
   iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
-  cloud->httpc->send_request(cloud->httpc, request, iota_gcm_handle_register_,
-                             cloud);
+  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                        iota_gcm_handle_register_, cloud);
 
   return kIotaStatusSuccess;
 }
@@ -222,10 +226,11 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
   }
 
   IOTA_LOG_DEBUG("Sending GCM ack request to url: %s\n", url_bytes);
-  IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodPost, url_bytes, (const char*)payload_bytes);
-  cloud->httpc->send_request(cloud->httpc, request,
-                             iota_gcm_handle_ack_complete_, cloud);
+  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+      cloud->providers->httpc, kIotaHttpMethodPost, url_bytes,
+      (const char*)payload_bytes);
+  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                        iota_gcm_handle_ack_complete_, cloud);
 }
 
 static IotaGcmPayloadType iota_gcm_determine_payload_type_(
@@ -429,7 +434,8 @@ static size_t iota_gcm_handle_connect_complete_(
     IOTA_LOG_ERROR("GCM connect error: status_code=%d response=%s\n",
                    response->status_code, response->data);
     IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff, cloud->time);
+    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
+                                        cloud->providers->time);
   }
 
   return iota_buffer_get_length(&response->data_buf);
@@ -456,17 +462,19 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   }
 
   IOTA_LOG_INFO("Sending GCM connect request to url: %s\n", url_bytes);
-  IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodGet, url_bytes, NULL /* payload */);
+  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+      cloud->providers->httpc, kIotaHttpMethodGet, url_bytes,
+      NULL /* payload */);
   if (request == NULL) {
     return kIotaStatusHttpRequestFailure;
   }
-  cloud->httpc->set_stream_response_callback(cloud->httpc, request,
-                                             iota_gcm_handle_connect_stream_);
+  cloud->providers->httpc->set_stream_response_callback(
+      cloud->providers->httpc, request, iota_gcm_handle_connect_stream_);
 
   iota_gcm_state_set_connection_pending(&cloud->gcm_fsm);
-  cloud->httpc->send_request(cloud->httpc, request,
-                             iota_gcm_handle_connect_complete_, cloud);
+  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                        iota_gcm_handle_connect_complete_,
+                                        cloud);
 
   return kIotaStatusSuccess;
 }

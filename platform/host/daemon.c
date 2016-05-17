@@ -16,7 +16,7 @@ struct IotaDaemon_ {
   IotaDevice* device;
   IotaSettings settings;
   IotaWeaveCloud cloud;
-  IotaDaemonProviders providers;
+  IotaProviders providers;
   bool provider_ownership;
   volatile bool active;
 };
@@ -24,7 +24,7 @@ struct IotaDaemon_ {
 IotaDaemon* iota_daemon_create(IotaTrait** traits,
                                size_t trait_count,
                                const char* name) {
-  IotaDaemonProviders providers = {};
+  IotaProviders providers = {};
 
   const char* home = getenv("HOME");
 
@@ -57,7 +57,7 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
 IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
                                               size_t trait_count,
                                               const char* name,
-                                              IotaDaemonProviders providers) {
+                                              IotaProviders providers) {
   IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count),
                          .providers = providers};
@@ -85,8 +85,7 @@ IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
   }
 
   daemon->cloud =
-      iota_weave_cloud(&daemon->settings, daemon->device,
-                       daemon->providers.httpc, daemon->providers.time);
+      iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
 
   return daemon;
 }
@@ -139,7 +138,7 @@ void iota_daemon_register(IotaDaemon* daemon,
                             complete_callback, user_data);
 }
 
-static void provider_destroy_(IotaDaemonProviders* providers) {
+static void provider_destroy_(IotaProviders* providers) {
   if (providers->httpc != NULL) {
     providers->httpc->destroy(providers->httpc);
   }
@@ -154,7 +153,7 @@ static void provider_destroy_(IotaDaemonProviders* providers) {
     posix_iota_storage_provider_destroy(providers->storage);
   }
 
-  *providers = (IotaDaemonProviders){};
+  *providers = (IotaProviders){};
 }
 
 void iota_daemon_destroy(IotaDaemon* daemon) {

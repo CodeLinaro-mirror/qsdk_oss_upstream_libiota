@@ -38,9 +38,7 @@ struct IotaDaemon_ {
   IotaSettings settings;
   IotaWeaveCloud cloud;
 
-  IotaTimeProvider* time;
-  IotaStorageProvider* storage;
-  IotaHttpClientProvider* httpc;
+  IotaProviders providers;
 
   volatile bool is_connected;
 };
@@ -102,8 +100,8 @@ static void save_settings_(IotaDaemon* daemon) {
   // TODO(jmccullough): put the scratch buffer somewhere.
   uint8_t scratch_bytes[4096] = {};
   IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-  IotaStatus status =
-      iota_settings_save(&daemon->settings, &scratch_buf, daemon->storage);
+  IotaStatus status = iota_settings_save(&daemon->settings, &scratch_buf,
+                                         daemon->providers.storage);
   if (!iota_status_is_success(status)) {
     wmlog_e(kLogger, "Error saving settings: %d", status);
   }
@@ -141,8 +139,8 @@ static void daemon_event_main_(os_thread_arg_t arg) {
       save_settings_(daemon);
     }
 
-    if (daemon->httpc) {
-      mw_iota_httpc_run_once(daemon->httpc, 1000);
+    if (daemon->providers.httpc) {
+      mw_iota_httpc_run_once(daemon->providers.httpc, 1000);
     }
   }
 }
@@ -184,9 +182,12 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
   IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
   *daemon = (IotaDaemon){
       .device = iota_device_create(traits, trait_count),
-      .time = mw_iota_time_provider_create(),
-      .storage = mw_iota_storage_provider_create(app_psm_hnd),
-      .httpc = mw_iota_httpc_create(),
+      .providers =
+          (IotaProviders){
+              .time = mw_iota_time_provider_create(),
+              .storage = mw_iota_storage_provider_create(app_psm_hnd),
+              .httpc = mw_iota_httpc_create(),
+          },
   };
 
   // TODO(jmccullough): Read settings from somewhere.
@@ -202,15 +203,15 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
   uint8_t scratch_bytes[4096] = {};
   IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
 
-  IotaStatus load_status =
-      iota_settings_load(&daemon->settings, &scratch_buf, daemon->storage);
+  IotaStatus load_status = iota_settings_load(&daemon->settings, &scratch_buf,
+                                              daemon->providers.storage);
   if (!iota_status_is_success(load_status) &&
       load_status != kIotaStatusStorageNotFound) {
     fprintf(stderr, "Failed to load settings: %d\n", load_status);
   }
 
-  daemon->cloud = iota_weave_cloud(&daemon->settings, daemon->device,
-                                   daemon->httpc, daemon->time);
+  daemon->cloud =
+      iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
 
   return daemon;
 }

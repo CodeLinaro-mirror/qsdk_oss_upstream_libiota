@@ -17,7 +17,7 @@ TEST(DaemonTest, Constructor) {
   iota::testing::TestTimeProvider time;
   iota::testing::TestStorageProvider storage;
 
-  IotaDaemonProviders providers = {};
+  IotaProviders providers = {};
   providers.time = time.provider();
   providers.httpc = httpc.provider();
   providers.storage = storage.provider();

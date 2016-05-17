@@ -149,7 +149,7 @@ void TestDaemon::Reset() {
       (IotaTrait*)onoff_, (IotaTrait*)brightness_,
   };
 
-  IotaDaemonProviders providers = {};
+  IotaProviders providers = {};
   providers.time = time_.provider();
   providers.httpc = httpc_.provider();
   providers.storage = storage_.provider();

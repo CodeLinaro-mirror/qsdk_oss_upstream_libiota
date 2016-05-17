@@ -182,16 +182,16 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
 
       cloud->state = kIotaWeaveCloudStateRegistrationFinalizing;
 
-      IotaHttpClientRequest* request = cloud->httpc->create_request(
-          cloud->httpc, kIotaHttpMethodPost, (const char*)url_bytes,
+      IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+          cloud->providers->httpc, kIotaHttpMethodPost, (const char*)url_bytes,
           (const char*)payload_bytes);
       if (request == NULL) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
       }
 
       IOTA_LOG_INFO("Sending Registration Finalize Request\n");
-      cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
-                                 cloud);
+      cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                            advance_registration_, cloud);
 
       return iota_buffer_get_length(&response->data_buf);
     }
@@ -220,20 +220,21 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
 
       cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
 
-      IotaHttpClientRequest* request = cloud->httpc->create_request(
-          cloud->httpc, kIotaHttpMethodPost,
+      IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+          cloud->providers->httpc, kIotaHttpMethodPost,
           "https://accounts.google.com/o/oauth2/token",
           (const char*)payload_bytes);
       if (request == NULL) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
       }
 
-      cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
-                                       "application/x-www-form-urlencoded");
+      cloud->providers->httpc->add_request_header(
+          cloud->providers->httpc, request, "Content-Type",
+          "application/x-www-form-urlencoded");
 
       IOTA_LOG_INFO("Sending Registration OAuth Request\n");
-      cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
-                                 cloud);
+      cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                            advance_registration_, cloud);
 
       return iota_buffer_get_length(&response->data_buf);
     }
@@ -255,7 +256,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
         register_failure_(cloud, refresh_status);
       }
 
-      time_t now = cloud->time->get(cloud->time);
+      time_t now = cloud->providers->time->get(cloud->providers->time);
       IotaStatus access_status = iota_settings_set_oauth2_access_token(
           cloud->settings, &access_token, now + expires_in);
       if (!iota_status_is_success(access_status)) {
@@ -311,8 +312,8 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
 
   cloud->state = kIotaWeaveCloudStateRegistrationStarted;
 
-  IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, kIotaHttpMethodPatch, (const char*)url_bytes,
+  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+      cloud->providers->httpc, kIotaHttpMethodPatch, (const char*)url_bytes,
       (const char*)payload_bytes);
 
   if (request == NULL) {
@@ -321,9 +322,10 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
     return;
   }
 
-  cloud->httpc->add_request_header(cloud->httpc, request, "Content-Type",
-                                   "application/json; charset=UTF-8");
+  cloud->providers->httpc->add_request_header(
+      cloud->providers->httpc, request, "Content-Type",
+      "application/json; charset=UTF-8");
 
-  cloud->httpc->send_request(cloud->httpc, request, advance_registration_,
-                             cloud);
+  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                        advance_registration_, cloud);
 }

@@ -25,8 +25,9 @@ IotaStatus add_bearer_token_(IotaWeaveCloud* cloud,
     return kIotaStatusOAuthInsufficientSpace;
   }
 
-  return cloud->httpc->add_request_header(
-      cloud->httpc, request, kAuthorizationHeader, (const char*)auth_bytes);
+  return cloud->providers->httpc->add_request_header(
+      cloud->providers->httpc, request, kAuthorizationHeader,
+      (const char*)auth_bytes);
 }
 
 static IotaStatus send_with_oauth_(
@@ -55,8 +56,8 @@ static IotaStatus send_with_oauth_(
     iota_buffer_get_bytes(data, &bytes, &bytes_length, &bytes_capacity);
   }
 
-  IotaHttpClientRequest* request = cloud->httpc->create_request(
-      cloud->httpc, method, url_bytes, (const char*)bytes);
+  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
+      cloud->providers->httpc, method, url_bytes, (const char*)bytes);
 
   if (request == NULL) {
     return kIotaStatusHttpRequestFailure;
@@ -64,19 +65,20 @@ static IotaStatus send_with_oauth_(
 
   IotaStatus bearer_status = add_bearer_token_(cloud, request);
   if (!iota_status_is_success(bearer_status)) {
-    cloud->httpc->release_request(cloud->httpc, request);
+    cloud->providers->httpc->release_request(cloud->providers->httpc, request);
     return bearer_status;
   }
-  IotaStatus type_status = cloud->httpc->add_request_header(
-      cloud->httpc, request, kContentTypeHeader, kJsonContentType);
+  IotaStatus type_status = cloud->providers->httpc->add_request_header(
+      cloud->providers->httpc, request, kContentTypeHeader, kJsonContentType);
   if (!iota_status_is_success(type_status)) {
-    cloud->httpc->release_request(cloud->httpc, request);
+    cloud->providers->httpc->release_request(cloud->providers->httpc, request);
     return type_status;
   }
 
   IOTA_LOG_INFO("Sending %s Request %s\n", iota_http_method_name(method),
                 url_bytes);
-  cloud->httpc->send_request(cloud->httpc, request, callback, cloud);
+  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
+                                        callback, cloud);
   return kIotaStatusSuccess;
 }
 
