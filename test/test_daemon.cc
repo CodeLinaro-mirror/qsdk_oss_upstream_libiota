@@ -275,6 +275,7 @@ bool TestDaemon::RunOnce() {
 
 void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   cloud()->state = kIotaWeaveCloudStateRegistrationComplete;
+  cloud()->oauth_state = kIotaWeaveCloudOAuthStateReady;
   strcpy(settings()->device_id, kTestDeviceId);
   strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
   strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);

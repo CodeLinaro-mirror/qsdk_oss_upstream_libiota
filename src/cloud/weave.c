@@ -89,18 +89,13 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
 
   if (strlen(settings->oauth2_refresh_token) > 0) {
     cloud.state = kIotaWeaveCloudStateRegistrationComplete;
+    cloud.oauth_state = kIotaWeaveCloudOAuthStateReady;
   }
 
   if (strlen(settings->gcm_registration_id) > 0) {
     iota_gcm_state_set_disconnected(&cloud.gcm_fsm);
   }
 
-  if (iota_weave_cloud_is_access_expired(&cloud)) {
-    cloud.oauth_state = kIotaWeaveCloudOAuthStateExpired;
-  } else {
-    // Verify registered.
-    cloud.oauth_state = kIotaWeaveCloudOAuthStateReady;
-  }
   return cloud;
 }
 
@@ -120,8 +115,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
 
   // If OAuth is not ready or expired, it is unconfigured and there is nothing
   // to do.
-  if (!iota_weave_cloud_is_registered(cloud) ||
-      cloud->oauth_state == kIotaWeaveCloudOAuthStateUnknown) {
+  if (!iota_weave_cloud_is_registered(cloud)) {
     return false;
   }
 
