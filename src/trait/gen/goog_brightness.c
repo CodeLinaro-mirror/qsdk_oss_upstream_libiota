@@ -44,23 +44,6 @@ GoogBrightness_Errors GoogBrightness_Errors_str_to_value(
   return (GoogBrightness_Errors)0;
 }
 
-/** Iota JSON Encoder callback for GoogBrightness_SetConfig_Params. */
-bool GoogBrightness_SetConfig_Params_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogBrightness_SetConfig_Params* obj =
-      (const GoogBrightness_SetConfig_Params*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("brightness", iota_json_float(obj->brightness));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
 /**
  * Decode a GoogBrightness_SetConfig_Params object from a tokenized JSON
  * buffer.
@@ -77,27 +60,6 @@ IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
                         parent_token);
-}
-
-/** Iota JSON Encoder callback for GoogBrightness_SetConfig_Results. */
-bool GoogBrightness_SetConfig_Results_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // No fields.
-
-  return true;
-}
-
-/**
- * Decode a GoogBrightness_SetConfig_Results object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogBrightness_SetConfig_Results_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogBrightness_SetConfig_Results* obj) {
-  // No fields.
-  return kIotaStatusSuccess;
 }
 
 /** GoogBrightness specific dispatch method. */
@@ -133,7 +95,7 @@ IotaStatus GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
       }
       return kIotaStatusTraitCallbackFailure;
     } else {
-      // TODO(rginda) Encode result.
+      // No results
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
@@ -157,23 +119,6 @@ bool GoogBrightness_State_json_encode_callback_(
   }
 
   return true;
-}
-
-/**
- * Decode a GoogBrightness_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogBrightness_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogBrightness_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0,
-                       1),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

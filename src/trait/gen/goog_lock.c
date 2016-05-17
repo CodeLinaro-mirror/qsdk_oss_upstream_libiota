@@ -82,24 +82,6 @@ GoogLock_Errors GoogLock_Errors_str_to_value(const IotaConstBuffer* buffer) {
   return (GoogLock_Errors)0;
 }
 
-/** Iota JSON Encoder callback for GoogLock_SetConfig_Params. */
-bool GoogLock_SetConfig_Params_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogLock_SetConfig_Params* obj = (const GoogLock_SetConfig_Params*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair(
-      "lockedState",
-      iota_json_string(GoogLock_LockedState_value_to_str(obj->locked_state)));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
 /**
  * Decode a GoogLock_SetConfig_Params object from a tokenized JSON
  * buffer.
@@ -117,27 +99,6 @@ IotaStatus GoogLock_SetConfig_Params_jsmn_decode_(
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
                         parent_token);
-}
-
-/** Iota JSON Encoder callback for GoogLock_SetConfig_Results. */
-bool GoogLock_SetConfig_Results_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // No fields.
-
-  return true;
-}
-
-/**
- * Decode a GoogLock_SetConfig_Results object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogLock_SetConfig_Results_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogLock_SetConfig_Results* obj) {
-  // No fields.
-  return kIotaStatusSuccess;
 }
 
 /** GoogLock specific dispatch method. */
@@ -172,7 +133,7 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
       }
       return kIotaStatusTraitCallbackFailure;
     } else {
-      // TODO(rginda) Encode result.
+      // No results
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
@@ -204,25 +165,6 @@ bool GoogLock_State_json_encode_callback_(
   }
 
   return true;
-}
-
-/**
- * Decode a GoogLock_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogLock_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                       size_t parent_token,
-                                       GoogLock_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum("locked_state", (int*)(&obj->locked_state),
-                      kIotaFieldRequired,
-                      (EnumParserCallback)GoogLock_LockedState_str_to_value),
-      iota_field_boolean("is_locking_supported", &obj->is_locking_supported,
-                         kIotaFieldRequired),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

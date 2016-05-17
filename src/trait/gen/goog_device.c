@@ -44,34 +44,6 @@ GoogDevice_Errors GoogDevice_Errors_str_to_value(
   return (GoogDevice_Errors)0;
 }
 
-/** Iota JSON Encoder callback for GoogDevice_SetConfig_Params. */
-bool GoogDevice_SetConfig_Params_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogDevice_SetConfig_Params* obj =
-      (const GoogDevice_SetConfig_Params*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("location", iota_json_string(obj->location));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("name", iota_json_string(obj->name));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair =
-      iota_json_object_pair("description", iota_json_string(obj->description));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
 /**
  * Decode a GoogDevice_SetConfig_Params object from a tokenized JSON
  * buffer.
@@ -92,27 +64,6 @@ IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
   return iota_scan_json(json_context, config_params_table,
                         iota_field_count(sizeof(config_params_table)),
                         parent_token);
-}
-
-/** Iota JSON Encoder callback for GoogDevice_SetConfig_Results. */
-bool GoogDevice_SetConfig_Results_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // No fields.
-
-  return true;
-}
-
-/**
- * Decode a GoogDevice_SetConfig_Results object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogDevice_SetConfig_Results_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogDevice_SetConfig_Results* obj) {
-  // No fields.
-  return kIotaStatusSuccess;
 }
 
 /** GoogDevice specific dispatch method. */
@@ -147,7 +98,7 @@ IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
       }
       return kIotaStatusTraitCallbackFailure;
     } else {
-      // TODO(rginda) Encode result.
+      // No results
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
@@ -200,32 +151,6 @@ bool GoogDevice_State_json_encode_callback_(
   }
 
   return true;
-}
-
-/**
- * Decode a GoogDevice_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogDevice_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                         size_t parent_token,
-                                         GoogDevice_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_string("name", obj->name, kIotaFieldRequired,
-                        sizeof(obj->name)),
-      iota_field_string("serial_number", obj->serial_number, kIotaFieldRequired,
-                        sizeof(obj->serial_number)),
-      iota_field_string("hardware_id", obj->hardware_id, kIotaFieldRequired,
-                        sizeof(obj->hardware_id)),
-      iota_field_string("location", obj->location, kIotaFieldRequired,
-                        sizeof(obj->location)),
-      iota_field_string("firmware_version", obj->firmware_version,
-                        kIotaFieldRequired, sizeof(obj->firmware_version)),
-      iota_field_string("description", obj->description, kIotaFieldRequired,
-                        sizeof(obj->description)),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */

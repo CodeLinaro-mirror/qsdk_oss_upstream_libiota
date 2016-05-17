@@ -39,16 +39,6 @@ bool GoogLight_State_json_encode_callback_(
   return true;
 }
 
-/**
- * Decode a GoogLight_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogLight_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                        size_t parent_token,
-                                        GoogLight_State* obj) {
-  // No fields.
-  return kIotaStatusSuccess;
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogLight_destroy_(IotaTrait* self) {
   GoogLight_destroy((GoogLight*)self);

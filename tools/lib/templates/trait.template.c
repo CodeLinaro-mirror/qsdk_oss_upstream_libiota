@@ -192,8 +192,10 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
 
 ## START COMMANDS
 %% for command in trait.commands
+{#
 /** Iota JSON Encoder callback for {{ trait_type(command, 'Params') }}. */
 {{ encode_struct(trait_type(command, 'Params'), command.parameters) }}
+#}
 
 /**
  * Decode a {{ trait_type(command, 'Params') }} object from a tokenized JSON
@@ -201,14 +203,18 @@ const char* {{ trait_type(enum, 'value_to_str') }}(
  */
 {{ decode_struct(trait_type(command, 'Params'), command.parameters) }}
 
+%% if command.results
 /** Iota JSON Encoder callback for {{ trait_type(command, 'Results') }}. */
 {{ encode_struct(trait_type(command, 'Results'), command.results) }}
+%% endif
 
+{# Ignore unused.
 /**
  * Decode a {{ trait_type(command, 'Results') }} object from a tokenized JSON
  * buffer.
  */
 {{ decode_struct(trait_type(command, 'Results'), command.results) }}
+#}
 
 /** {{ trait_type() }} specific dispatch method. */
 IotaStatus {{ trait_type(command, 'dispatch_') }}(
@@ -246,7 +252,16 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
       }
       return kIotaStatusTraitCallbackFailure;
     } else {
-      // TODO(rginda) Encode result.
+%% if command.results
+      IotaJsonValue value =
+          iota_json_object_callback(
+              {{trait_type(command, 'Results')}}_json_encode_callback_, (void*)self);
+      if (!iota_json_encode_value(&value, result_buffer)) {
+        return kIotaStatusTraitErrorEncodingFailure;
+      }
+%% else
+          // No results
+%% endif
     }
   } else {
     IOTA_LOG_WARN("No handler for command: %s\n",
@@ -262,10 +277,12 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
 /** Iota JSON Encoder callback for {{ trait_type('State') }}. */
 {{ encode_struct(trait_type('State'), trait.state) }}
 
+{# Ignore unused
 /**
  * Decode a {{ trait_type('State') }} object from a tokenized JSON buffer.
  */
 {{ decode_struct(trait_type('State'), trait.state) }}
+#}
 
 /** Generic destroy callback for the IotaTrait vtable. */
 static void {{ trait_type('destroy_') }}(
