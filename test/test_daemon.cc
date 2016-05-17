@@ -34,6 +34,81 @@ constexpr const char TestDaemon::kTestOAuthRefreshToken[];
 constexpr const char TestDaemon::kTestOAuthAccessToken[];
 constexpr const char TestDaemon::kTestGcmRegistrationId[];
 
+std::string TestDaemon::FullDeviceRegistration() {
+  return CompactJson(R"'({
+    "oauthClientId": "TEST_CLIENT_ID",
+    "deviceDraft": {
+      "traits": {
+        "onOff": {
+          "commands": {
+            "setConfig": {
+              "parameters": {
+                "state": {
+                  "type": "string",
+                  "enum": ["on",
+                  "off"]
+                }
+              }
+            }
+          },
+          "state": {
+            "state": {
+              "type": "string",
+              "enum": ["on",
+              "off"],
+              "isRequired": true
+            }
+          }
+        },
+        "brightness": {
+          "commands": {
+            "setConfig": {
+              "parameters": {
+                "brightness": {
+                  "type": "number",
+                  "maximum": 1.0,
+                  "minimum": 0.0
+                }
+              }
+            }
+          },
+          "state": {
+            "brightness": {
+              "type": "number",
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "isRequired": true
+            }
+          }
+        }
+      },
+      "components": {
+        "switch": {
+          "traits": ["onOff"],
+          "state": {
+            "onOff": {
+              "state": "on"
+            }
+          }
+        },
+        "dimmer": {
+          "traits": ["brightness"],
+          "state": {
+            "brightness": {
+              "brightness": 0.000000
+            }
+          }
+        }
+      },
+      "modelManifestId": "AIAAA",
+      "uiDeviceKind": "light",
+      "channel": {
+        "supportedType": "pull"
+      }
+    }
+  })'");
+}
+
 std::string TestDaemon::FullDeviceUpdate() {
   return CompactJson(R"'({
     "traits": {

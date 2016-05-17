@@ -42,10 +42,17 @@ class TestDaemon {
       "TEST_GCM_REGISTRATION_ID";
 
   /**
+   * Returns a hard-coded full registration string corresponding to the default
+   * traits in the TestDaemon.
+   */
+  static std::string FullDeviceRegistration();
+
+  /**
    * Returns a hard-coded full state update string corresponding to the default
    * device update for the traits in the TestDaemon.
    */
   static std::string FullDeviceUpdate();
+
   /**
    * Returns a hard-coded state update string corresponding to the specified
    * state.
