@@ -9,10 +9,11 @@
 #include <wm_os.h>
 #include <wmstdio.h>
 
+#include "iota/provider/log.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_on_off.h"
 #include "platform/mw302/daemon.h"
-#include "src/log.h"
+#include "platform/mw302/mw_log.h"
 
 static const char kLightLogger[] = "iota_light";
 
@@ -177,6 +178,7 @@ int main(void) {
 
   cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
 
+  iota_set_log_function(&mw_iota_log);
   iota_daemon_create_and_run(build_daemon_);
 
   while (1) {

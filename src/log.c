@@ -3,13 +3,13 @@
 // found in the LICENSE file.
 
 #include <stdarg.h>
-#include <string.h>
 #include <stdio.h>
-
-// TODO(rginda): Remove stdio.h and vprintf calls and replace with a log
-// provider.
+#include <string.h>
+#include <iota/provider/log.h>
 
 #include "src/log.h"
+
+IotaLog g_iota_log = &vprintf;
 
 /**
  * Helper to convert from vararg signature to vprintf.
@@ -18,7 +18,9 @@ void call_vprintf_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);
 void call_vprintf_(const char* format, ...) {
   va_list ap;
   va_start(ap, format);
-  vprintf(format, ap);
+  if (g_iota_log) {
+    g_iota_log(format, ap);
+  }
   va_end(ap);
 }
 
@@ -60,13 +62,21 @@ void iota_log_append_(const char* source_path,
 
   va_list ap;
   va_start(ap, format);
-  vprintf(format, ap);
+  if (g_iota_log) {
+    g_iota_log(format, ap);
+  }
   va_end(ap);
 }
 
 void iota_log_simple_(const char* format, ...) {
   va_list ap;
   va_start(ap, format);
-  vprintf(format, ap);
+  if (g_iota_log) {
+    g_iota_log(format, ap);
+  }
   va_end(ap);
+}
+
+void iota_set_log_function(IotaLog log) {
+  g_iota_log = log;
 }
