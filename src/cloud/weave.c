@@ -43,6 +43,38 @@ static void wipeout_(IotaWeaveCloud* cloud) {
   cloud->state = kIotaWeaveCloudStateUnknown;
 }
 
+static void load_settings_(IotaSettings* settings,
+                           IotaStorageProvider* storage) {
+  // TODO(jmccullough): Read keys from somewhere.
+  // Keys owners:
+  //   avakulenko@google.com
+  //   gene@chromium.org
+  //   vitalybuka@chromium.org
+  settings->oauth2_api_key = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ";
+  settings->oauth2_client_id =
+      "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent."
+      "com";
+  settings->oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
+
+  // TODO(jmccullough): put the scratch buffer somewhere.
+  uint8_t scratch_bytes[4096] = {};
+  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
+
+  IotaStatus load_status = iota_settings_load(settings, &scratch_buf, storage);
+  if (!iota_status_is_success(load_status) &&
+      load_status != kIotaStatusStorageNotFound) {
+    IOTA_LOG_WARN("Failed to load settings: %d\n", load_status);
+  }
+}
+
+static void save_settings_(IotaSettings* settings,
+                           IotaStorageProvider* storage) {
+  // TODO(jmccullough): put the scratch buffer somewhere.
+  uint8_t scratch_bytes[4096];
+  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
+  iota_settings_save(settings, &scratch_buf, storage);
+}
+
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaProviders* providers) {
@@ -52,6 +84,8 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
       .providers = providers,
       .command_queue = iota_weave_local_command_queue_create(),
   };
+
+  load_settings_(settings, providers->storage);
 
   if (strlen(settings->oauth2_refresh_token) > 0) {
     cloud.state = kIotaWeaveCloudStateRegistrationComplete;
@@ -80,6 +114,9 @@ void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
 bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   // TODO(jmccullough): local interactions first.
   // Cloud interactions.
+  if (iota_settings_has_changes(cloud->settings)) {
+    save_settings_(cloud->settings, cloud->providers->storage);
+  }
 
   // If OAuth is not ready or expired, it is unconfigured and there is nothing
   // to do.

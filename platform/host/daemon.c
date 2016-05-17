@@ -62,28 +62,6 @@ IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
   *daemon = (IotaDaemon){.device = iota_device_create(traits, trait_count),
                          .providers = providers};
 
-  // TODO(jmccullough): Read settings from somewhere.
-  // Keys owners:
-  //   avakulenko@google.com
-  //   gene@chromium.org
-  //   vitalybuka@chromium.org
-  daemon->settings.oauth2_api_key = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ";
-  daemon->settings.oauth2_client_id =
-      "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent."
-      "com";
-  daemon->settings.oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
-
-  // TODO(jmccullough): put the scratch buffer somewhere.
-  uint8_t scratch_bytes[4096];
-  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-
-  IotaStatus load_status = iota_settings_load(&daemon->settings, &scratch_buf,
-                                              daemon->providers.storage);
-  if (!iota_status_is_success(load_status) &&
-      load_status != kIotaStatusStorageNotFound) {
-    fprintf(stderr, "Failed to load settings: %d\n", load_status);
-  }
-
   daemon->cloud =
       iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
 
@@ -116,18 +94,7 @@ void iota_daemon_shutdown(IotaDaemon* daemon) {
 }
 
 bool iota_daemon_run_once(IotaDaemon* daemon) {
-  bool more_work = false;
-  if (iota_settings_has_changes(&daemon->settings)) {
-    // TODO(jmccullough): put the scratch buffer somewhere.
-    uint8_t scratch_bytes[4096];
-    IotaBuffer scratch_buf =
-        iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-    iota_settings_save(&daemon->settings, &scratch_buf,
-                       daemon->providers.storage);
-    more_work = true;
-  }
-  more_work |= iota_weave_cloud_run_once(&daemon->cloud);
-  return more_work;
+  return iota_weave_cloud_run_once(&daemon->cloud);
 }
 
 void iota_daemon_register(IotaDaemon* daemon,

@@ -66,11 +66,6 @@ typedef struct {
 
 static const char kLogger[] = "iota_daemon";
 
-static const char kApiKey[] = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ";
-static const char kClientId[] =
-    "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com";
-static const char kClientSecret[] = "LS_iPYo_WIOE0m2VnLdduhnx";
-
 static os_thread_stack_define(daemon_event_thread_stack_, 16384);
 static os_thread_t daemon_event_thread_;
 
@@ -93,17 +88,6 @@ static void process_queue_(IotaDaemon* daemon) {
     default:
       wmlog_e(kLogger, "unknown event type %d", event.type);
       break;
-  }
-}
-
-static void save_settings_(IotaDaemon* daemon) {
-  // TODO(jmccullough): put the scratch buffer somewhere.
-  uint8_t scratch_bytes[4096] = {};
-  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-  IotaStatus status = iota_settings_save(&daemon->settings, &scratch_buf,
-                                         daemon->providers.storage);
-  if (!iota_status_is_success(status)) {
-    wmlog_e(kLogger, "Error saving settings: %d", status);
   }
 }
 
@@ -132,11 +116,6 @@ static void daemon_event_main_(os_thread_arg_t arg) {
 
     // Run active work from the cloud.
     while (iota_weave_cloud_run_once(&daemon->cloud)) {
-    }
-
-    // Save changed settings.
-    if (iota_settings_has_changes(&daemon->settings)) {
-      save_settings_(daemon);
     }
 
     if (daemon->providers.httpc) {
@@ -189,26 +168,6 @@ IotaDaemon* iota_daemon_create(IotaTrait** traits,
               .httpc = mw_iota_httpc_create(),
           },
   };
-
-  // TODO(jmccullough): Read settings from somewhere.
-  // Keys owners:
-  //   avakulenko@google.com
-  //   gene@chromium.org
-  //   vitalybuka@chromium.org
-  daemon->settings.oauth2_api_key = kApiKey;
-  daemon->settings.oauth2_client_id = kClientId;
-  daemon->settings.oauth2_client_secret = kClientSecret;
-
-  // TODO(jmccullough): put the scratch buffer somewhere.
-  uint8_t scratch_bytes[4096] = {};
-  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-
-  IotaStatus load_status = iota_settings_load(&daemon->settings, &scratch_buf,
-                                              daemon->providers.storage);
-  if (!iota_status_is_success(load_status) &&
-      load_status != kIotaStatusStorageNotFound) {
-    fprintf(stderr, "Failed to load settings: %d\n", load_status);
-  }
 
   daemon->cloud =
       iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
