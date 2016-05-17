@@ -53,10 +53,6 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
                                           IotaConstBuffer* access_token,
                                           int32_t* expires_in,
                                           IotaConstBuffer* refresh_token) {
-  if ((result_json == NULL) || (access_token == NULL) || (expires_in == NULL) ||
-      (refresh_token == NULL)) {
-    return false;
-  }
   // Initialize the buffer to null.
   *access_token = iota_const_buffer(NULL, 0);
   *expires_in = -1;
@@ -104,9 +100,6 @@ bool iota_weave_build_refresh_oauth_request(const IotaSettings* settings,
 bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
                                           IotaConstBuffer* access_token,
                                           int32_t* expires_in) {
-  if ((result_json == NULL) || (access_token == NULL) || (expires_in == NULL)) {
-    return false;
-  }
   // Initialize default values.
   *access_token = iota_const_buffer(NULL, 0);
   *expires_in = -1;
