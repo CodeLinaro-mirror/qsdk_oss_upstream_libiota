@@ -95,7 +95,7 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   bool is_complete() override { return true; }
 
-  void ConsumeData(size_t len) override { assert(false); }
+  void ConsumeData(size_t len) override {}
 
   void Close() override {}
 
@@ -238,6 +238,8 @@ class TestHttpcProvider {
 
   TestHttpcProvider();
 
+  virtual ~TestHttpcProvider() {}
+
   /** Returns an IotaHttpClientProvider representing this object. */
   IotaHttpClientProvider* provider() {
     return reinterpret_cast<IotaHttpClientProvider*>(&provider_);
@@ -268,12 +270,11 @@ class TestHttpcProvider {
                    void* user_data);
 
   /**
-   * Reactivates the request to process more response data. Simulates new data
-   * arriving on the socket from, say, a stream response.
+   * Invoked directly by send_request.  Takens ownership of request.
    */
-  void ReactivateRequest(IotaHttpClientResponseCallback callback,
-                         TestHttpcResponse* response,
-                         void* user_data);
+  void SendIotaRequest(IotaHttpClientRequest* request,
+                       IotaHttpClientResponseCallback callback,
+                       void* user_data);
 
   /**
    * Mock entry point for specifying the results of a request.

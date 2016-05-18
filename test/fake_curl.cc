@@ -1,0 +1,324 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "test/fake_curl.h"
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include <curl/curl.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "src/iota_assert.h"
+#include "src/log.h"
+
+/**
+ * A fake implementation of the curl library to enable testing of the curl
+ * provider.
+ */
+
+typedef size_t (*FakeCallback)(void* contents,
+                               size_t size,
+                               size_t nmemb,
+                               void* userp);
+
+namespace iota {
+namespace testing {
+
+FakeCurlMulti* global_fake_curl_multi = nullptr;
+
+/** Holds parameters for request creation and callback invocation. */
+struct FakeCurlEasy {
+  // create_request options.
+  IotaHttpMethod method;
+  std::string url;
+  std::string post_data;
+  // curl data callback.
+  FakeCallback data_func = nullptr;
+  void* data_arg = nullptr;
+  // curl header callback.
+  FakeCallback header_func = nullptr;
+  void* header_arg = nullptr;
+  // CURLOPT_PRIVATE (pointer back to the request).
+  void* priv = nullptr;
+  // whether the final callback was invoked.
+  bool done = false;
+  long status_code = 0;
+  // struct passed back as the result of curl_multi_info_read.
+  struct CURLMsg msg = {};
+};
+
+}  // namespace testing
+}  // namespace iota
+
+using ::iota::testing::FakeCurlEasy;
+using ::iota::testing::FakeCurlMulti;
+
+static size_t data_callback_(IotaHttpClientResponse* response,
+                             IotaHttpClientError* error,
+                             void* user_data) {
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
+
+  std::string fake_header_value("FAKE_HEADERS");
+  std::vector<char> fake_header(fake_header_value.begin(),
+                                fake_header_value.end());
+
+  fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
+                         fake_easy->header_arg);
+
+  fake_easy->done = true;
+
+  return 0;
+}
+
+static size_t stream_callback_(IotaHttpClientResponse* response,
+                               IotaHttpClientError* error,
+                               void* user_data) {
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
+
+  fake_easy->status_code = response->status_code;
+
+  size_t len = iota_buffer_get_length(&response->data_buf);
+
+  size_t processed =
+      fake_easy->data_func(response->data, 1, len, fake_easy->data_arg);
+
+  IOTA_ASSERT(len == processed, "Not all data processed");
+
+  return len;
+}
+
+struct curl_slist* curl_slist_append(struct curl_slist* list,
+                                     const char* string) {
+  struct curl_slist* node =
+      (struct curl_slist*)malloc(sizeof(struct curl_slist));
+  node->data = strdup(string);
+  node->next = NULL;
+
+  if (list == NULL) {
+    return node;
+  }
+
+  while (list->next != NULL) {
+    list = list->next;
+  }
+  list->next = node;
+
+  return list;
+}
+
+void curl_slist_free_all(struct curl_slist* list) {
+  while (list != NULL) {
+    struct curl_slist* node = list;
+    list = list->next;
+
+    free(node->data);
+    free(node);
+  }
+}
+
+CURLcode curl_global_init(long flags) {
+  return CURLE_OK;
+}
+
+CURL* curl_easy_init() {
+  return (CURL*)new FakeCurlEasy;
+}
+
+const char* curl_easy_strerror(CURLcode) {
+  return "FAKE_CURL_ERROR";
+}
+
+void curl_easy_cleanup(CURL* curl) {
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(curl);
+  delete fake_easy;
+}
+
+CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(curl);
+
+  va_list ap;
+  va_start(ap, option);
+
+  long i;
+  const char* s;
+  FakeCallback f;
+  void* v;
+
+  switch (option) {
+    case CURLOPT_HTTPGET: {
+      i = va_arg(ap, long);
+      if (i) {
+        fake_easy->method = kIotaHttpMethodGet;
+      }
+      break;
+    }
+    case CURLOPT_POST: {
+      i = va_arg(ap, long);
+      if (i) {
+        fake_easy->method = kIotaHttpMethodPost;
+      }
+      break;
+    }
+    case CURLOPT_CUSTOMREQUEST: {
+      s = va_arg(ap, const char*);
+      if (strcmp(s, "PUT") == 0) {
+        fake_easy->method = kIotaHttpMethodPut;
+      } else if (strcmp(s, "PATCH") == 0) {
+        fake_easy->method = kIotaHttpMethodPatch;
+      } else {
+        IOTA_ASSERT(false, "Unhandled customrequest %s\n", s);
+      }
+      break;
+    }
+    case CURLOPT_URL: {
+      s = va_arg(ap, const char*);
+      IOTA_LOG_INFO("url=%s\n", s);
+      fake_easy->url = s;
+      break;
+    }
+    case CURLOPT_POSTFIELDS: {
+      s = va_arg(ap, const char*);
+      fake_easy->post_data = s;
+      break;
+    }
+    case CURLOPT_WRITEFUNCTION: {
+      f = va_arg(ap, FakeCallback);
+      fake_easy->data_func = f;
+      break;
+    }
+    case CURLOPT_WRITEDATA: {
+      v = va_arg(ap, void*);
+      fake_easy->data_arg = v;
+      break;
+    }
+    case CURLOPT_HEADERFUNCTION: {
+      f = va_arg(ap, FakeCallback);
+      fake_easy->header_func = f;
+      break;
+    }
+    case CURLOPT_HEADERDATA: {
+      v = va_arg(ap, void*);
+      fake_easy->header_arg = v;
+      break;
+    }
+    case CURLOPT_PRIVATE: {
+      v = va_arg(ap, void*);
+      fake_easy->priv = v;
+      break;
+    }
+    case CURLOPT_HTTPHEADER: {
+      v = va_arg(ap, void*);
+      // TODO(jmccullough): Do something.
+      break;
+    }
+    default: {
+      IOTA_ASSERT(false, "Unhandled fake curl option %d\n", option);
+      break;
+    }
+  }
+
+  va_end(ap);
+  return CURLE_OK;
+}
+
+CURLcode curl_easy_getinfo(CURL* curl, CURLINFO info, ...) {
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(curl);
+
+  va_list ap;
+  va_start(ap, info);
+
+  long* i;
+  void** v;
+
+  switch (info) {
+    case CURLINFO_RESPONSE_CODE: {
+      i = va_arg(ap, long*);
+      *i = fake_easy->status_code;
+      break;
+    }
+    case CURLINFO_PRIVATE: {
+      v = va_arg(ap, void**);
+      *v = fake_easy->priv;
+      break;
+    }
+    default: {
+      IOTA_ASSERT(false, "Unhandled fake curl info %d\n", info);
+      break;
+    }
+  }
+
+  va_end(ap);
+  return CURLE_OK;
+}
+
+CURLM* curl_multi_init(void) {
+  return (CURLM*)::iota::testing::global_fake_curl_multi;
+}
+
+CURLMcode curl_multi_add_handle(CURLM* multi_handle, CURL* curl_handle) {
+  FakeCurlMulti* fake_multi = static_cast<FakeCurlMulti*>(multi_handle);
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(curl_handle);
+
+  IotaHttpClientRequest* request = fake_multi->test_httpc->CreateRequest(
+      fake_easy->method, fake_easy->url, fake_easy->post_data);
+
+  fake_multi->test_httpc->provider()->set_stream_response_callback(
+      fake_multi->test_httpc->provider(), request, stream_callback_);
+
+  fake_multi->active.push_back(fake_easy);
+
+  fake_multi->test_httpc->SendIotaRequest(request, data_callback_,
+                                          static_cast<void*>(fake_easy));
+
+  return CURLM_OK;
+}
+
+CURLMcode curl_multi_remove_handle(CURLM* multi_handle, CURL* curl_handle) {
+  FakeCurlMulti* fake_multi = static_cast<FakeCurlMulti*>(multi_handle);
+  FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(curl_handle);
+
+  auto it = std::find(fake_multi->active.begin(), fake_multi->active.end(),
+                      fake_easy);
+  if (it != fake_multi->active.end()) {
+    fake_multi->active.erase(it);
+  }
+  return CURLM_OK;
+}
+
+CURLMcode curl_multi_wait(CURLM* multi_handle,
+                          struct curl_waitfd extra_fds[],
+                          unsigned int extra_nfds,
+                          int timeout_ms,
+                          int* ret) {
+  return CURLM_OK;
+}
+
+CURLMcode curl_multi_perform(CURLM* multi_handle, int* running_handles) {
+  FakeCurlMulti* fake_multi = static_cast<FakeCurlMulti*>(multi_handle);
+  fake_multi->test_httpc->RunOnce();
+  *running_handles = fake_multi->active.size();
+  return CURLM_OK;
+}
+
+CURLMcode curl_multi_cleanup(CURLM* multi_handle) {
+  return CURLM_OK;
+}
+
+CURLMsg* curl_multi_info_read(CURLM* multi_handle, int* msgs_in_queue) {
+  FakeCurlMulti* fake_multi = static_cast<FakeCurlMulti*>(multi_handle);
+  while (*msgs_in_queue < static_cast<int>(fake_multi->active.size())) {
+    int i = (*msgs_in_queue)++;
+    if (fake_multi->active[i]->done) {
+      FakeCurlEasy* easy = fake_multi->active[i];
+
+      easy->msg.easy_handle = fake_multi->active[i];
+      easy->msg.msg = CURLMSG_DONE;
+      return &easy->msg;
+    }
+  }
+  return nullptr;
+}

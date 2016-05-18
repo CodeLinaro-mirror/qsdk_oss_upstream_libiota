@@ -49,8 +49,7 @@ static void send_request_(IotaHttpClientProvider* provider,
                           void* user_data) {
   TestHttpcProvider::ProviderHeader* header =
       reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
-  header->self->SendRequest(std::unique_ptr<TestHttpcRequest>(request->self),
-                            response_callback, user_data);
+  header->self->SendIotaRequest(request, response_callback, user_data);
 }
 
 static void release_request_(IotaHttpClientProvider* provider,
@@ -75,9 +74,10 @@ bool TestHttpcActiveRequest::Run() {
   if (response_ != nullptr) {
     // XXX Headers.
     const std::string& rdata = response_->data();
-    iota_buffer_append(&response->data_buf,
-                       reinterpret_cast<const uint8_t*>(rdata.c_str()),
-                       rdata.size());
+    bool append_success = iota_buffer_append(
+        &response->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
+        rdata.size());
+    assert(append_success);
     response->status_code = response_->status();
   }
 
@@ -142,6 +142,13 @@ void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
                                     << request->ToString();
   active_requests_.emplace(new TestHttpcActiveRequest(
       std::move(request), callback, user_data, response));
+}
+
+void TestHttpcProvider::SendIotaRequest(IotaHttpClientRequest* request,
+                                        IotaHttpClientResponseCallback callback,
+                                        void* user_data) {
+  SendRequest(std::unique_ptr<TestHttpcRequest>(request->self), callback,
+              user_data);
 }
 
 bool TestHttpcProvider::RunOnce() {
