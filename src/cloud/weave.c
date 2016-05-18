@@ -305,7 +305,7 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
       IOTA_LOG_ERROR(
           "Fatal error handling command state change: status_code=%d "
           "response=%s\n",
-          response->status_code, response->data);
+          response->status_code, iota_buffer_str_ptr(&response->data_buf));
       cloud->command_queue->active_command.state =
           kIotaWeaveCommandStateComplete;
       return iota_buffer_get_length(&response->data_buf);
@@ -316,7 +316,8 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
   }
   cloud->command_queue->active_command.state = kIotaWeaveCommandStateComplete;
 
-  IOTA_LOG_DEBUG("command_state response: %s\n", response->data);
+  IOTA_LOG_DEBUG("command_state response: %s\n",
+                 iota_buffer_str_ptr(&response->data_buf));
 
   return iota_buffer_get_length(&response->data_buf);
 }
@@ -393,7 +394,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
       // Try again later after a fatal error.
       IOTA_LOG_ERROR(
           "Error fetching command queue.  status_code=%d, response=%s\n",
-          response->status_code, response->data);
+          response->status_code, iota_buffer_str_ptr(&response->data_buf));
       iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm,
                                                     cloud->providers->time);
       return iota_buffer_get_length(&response->data_buf);
@@ -404,7 +405,8 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
   iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm,
                                                 cloud->providers->time);
 
-  IOTA_LOG_INFO("command_queue: %s\n", response->data);
+  IOTA_LOG_INFO("command_queue: %s\n",
+                iota_buffer_str_ptr(&response->data_buf));
 
   IotaConstBuffer queue_buf =
       iota_const_buffer_from_buffer(&response->data_buf);
@@ -495,7 +497,8 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
     return iota_buffer_get_length(&response->data_buf);
   }
 
-  IOTA_LOG_DEBUG("device_state response: %s\n", response->data);
+  IOTA_LOG_DEBUG("device_state response: %s\n",
+                 iota_buffer_str_ptr(&response->data_buf));
   iota_weave_cloud_device_state_set_complete(&cloud->device_fsm);
   return iota_buffer_get_length(&response->data_buf);
 }

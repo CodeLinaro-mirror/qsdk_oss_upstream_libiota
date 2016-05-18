@@ -83,8 +83,8 @@ static size_t stream_callback_(IotaHttpClientResponse* response,
 
   size_t len = iota_buffer_get_length(&response->data_buf);
 
-  size_t processed =
-      fake_easy->data_func(response->data, 1, len, fake_easy->data_arg);
+  size_t processed = fake_easy->data_func(
+      iota_buffer_str_ptr(&response->data_buf), 1, len, fake_easy->data_arg);
 
   IOTA_ASSERT(len == processed, "Not all data processed");
 

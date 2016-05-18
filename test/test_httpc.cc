@@ -4,6 +4,7 @@
 
 #include "test/test_httpc.h"
 
+#include "src/provider/httpc.h"
 #include "test/json_util.h"
 
 extern "C" {
@@ -66,9 +67,17 @@ bool TestHttpcActiveRequest::Run() {
       !response_->is_complete()) {
     return true;
   }
+
+  // Create a buffer with space for the whole response and a \0.
+  size_t response_buffer_size = IOTA_HTTP_MAX_DATA_LENGTH;
+  if (response_ != nullptr) {
+    response_buffer_size = response_->data().size() + 1;
+  }
+
   std::unique_ptr<IotaHttpClientResponse,
                   decltype(iota_httpc_response_destroy)*>
-      response(iota_httpc_response_create(), iota_httpc_response_destroy);
+      response(iota_httpc_response_create_with_size(response_buffer_size),
+               iota_httpc_response_destroy);
   IotaHttpClientError error = {};
 
   if (response_ != nullptr) {

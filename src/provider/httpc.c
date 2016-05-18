@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "iota/provider/httpc.h"
+#include "src/provider/httpc.h"
 
 #include "iota/alloc.h"
 #include "src/iota_assert.h"
@@ -26,14 +26,24 @@ const char* iota_http_method_name(IotaHttpMethod method) {
 }
 
 IotaHttpClientResponse* iota_httpc_response_create() {
-  IotaHttpClientResponse* response =
-      (IotaHttpClientResponse*)IOTA_ALLOC(sizeof(IotaHttpClientResponse));
+  return iota_httpc_response_create_with_size(IOTA_HTTP_MAX_DATA_LENGTH);
+}
 
+IotaHttpClientResponse* iota_httpc_response_create_with_size(size_t size) {
+  uint8_t* buf = (uint8_t*)IOTA_ALLOC(sizeof(IotaHttpClientResponse) + size);
+
+  IotaHttpClientResponse* response = (IotaHttpClientResponse*)buf;
   *response = (IotaHttpClientResponse){};
 
+  uint8_t* data = buf + sizeof(IotaHttpClientResponse);
+
   // Space for a trailing \0.
-  response->data_buf =
-      iota_buffer(response->data, 0, sizeof(response->data) - 1);
+  response->data_buf = iota_buffer(data, 0, size - 1);
+  // Zero-pad the end.
+  data[size - 1] = 0;
+
+  // Zero the buffer.
+  iota_buffer_reset(&response->data_buf);
 
   return response;
 }

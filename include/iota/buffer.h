@@ -79,6 +79,14 @@ void iota_buffer_get_bytes(const IotaBuffer* buffer,
                            size_t* capacity);
 
 /**
+ * Returns the backing pointer as a char*.  No guarantee to be zero
+ * terminated.
+ */
+static inline char* iota_buffer_str_ptr(IotaBuffer* buffer) {
+  return (char*)buffer->bytes;
+}
+
+/**
  * Returns the pointer and remaining capacity in the buffer.
  */
 void iota_buffer_get_remaining_bytes(const IotaBuffer* buffer,

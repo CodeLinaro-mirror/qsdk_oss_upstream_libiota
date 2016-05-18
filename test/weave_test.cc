@@ -194,7 +194,8 @@ static size_t handle_stream_request(IotaHttpClientResponse* response,
   ResponseInfo* response_info = (ResponseInfo*)user_data;
   response_info->callback_count++;
   std::string* full_request_data = &response_info->full_request_data;
-  full_request_data->append((const char*)response->data);
+  full_request_data->append(iota_buffer_str_ptr(&response->data_buf),
+                            iota_buffer_get_length(&response->data_buf));
   return iota_buffer_get_length(&response->data_buf);
 }
 

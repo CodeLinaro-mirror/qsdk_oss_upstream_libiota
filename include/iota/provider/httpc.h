@@ -63,7 +63,6 @@ typedef void (*IotaHttpClientReleaseRequest)(IotaHttpClientProvider* provider,
  * callback, IotaHttpClientResponseCallback.
  */
 typedef struct {
-  uint8_t data[IOTA_HTTP_MAX_DATA_LENGTH];
   IotaBuffer data_buf;
   uint16_t status_code;
   // TODO(mcolagrosso): Add a field for response content type.

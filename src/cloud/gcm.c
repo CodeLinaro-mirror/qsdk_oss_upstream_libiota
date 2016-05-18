@@ -86,14 +86,15 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
 
   if (!is_iota_http_success(response)) {
     IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s\n",
-                   response->status_code, response->data);
+                   response->status_code,
+                   iota_buffer_str_ptr(&response->data_buf));
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
   }
 
-  IotaConstBuffer result_bytes = iota_const_buffer(
-      response->data, iota_buffer_get_length(&response->data_buf));
+  IotaConstBuffer result_bytes =
+      iota_const_buffer_from_buffer(&response->data_buf);
 
   IotaConstBuffer gcm_registration_id;
   if (!iota_gcm_get_gcm_registration_id_(&result_bytes, &gcm_registration_id)) {
@@ -432,7 +433,8 @@ static size_t iota_gcm_handle_connect_complete_(
 
   if (!is_iota_http_success(response)) {
     IOTA_LOG_ERROR("GCM connect error: status_code=%d response=%s\n",
-                   response->status_code, response->data);
+                   response->status_code,
+                   iota_buffer_str_ptr(&response->data_buf));
     IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
