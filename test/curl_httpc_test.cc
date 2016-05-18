@@ -69,7 +69,7 @@ TEST_F(CurlHttpcTest, BasicGet) {
 
   Run();
 
-  EXPECT_EQ(200, status);
+  EXPECT_EQ(200U, status);
 }
 
 TEST_F(CurlHttpcTest, BasicMultiRequest) {
@@ -103,10 +103,10 @@ TEST_F(CurlHttpcTest, BasicMultiRequest) {
 
   Run();
 
-  EXPECT_EQ(200, status1);
-  EXPECT_EQ(200, status2);
-  EXPECT_EQ(200, status3);
-  EXPECT_EQ(200, status4);
+  EXPECT_EQ(200U, status1);
+  EXPECT_EQ(200U, status2);
+  EXPECT_EQ(200U, status3);
+  EXPECT_EQ(200U, status4);
 }
 
 TEST_F(CurlHttpcTest, StreamingGet) {
@@ -151,7 +151,7 @@ TEST_F(CurlHttpcTest, DISABLED_LargeResponse) {
 
   Run();
 
-  EXPECT_EQ(200, status);
+  EXPECT_EQ(200U, status);
 }
 
 }  //  namespace
