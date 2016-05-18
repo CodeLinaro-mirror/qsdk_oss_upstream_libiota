@@ -26,6 +26,25 @@ namespace iota {
 namespace testing {
 namespace {
 
+std::string BuildCommandQueue(const std::string& id, const std::string& state) {
+  return StringPrintf(R"'({
+  "commands": [
+    {
+    "id": "%s",
+    "deviceId": "TEST_DEVICE_ID",
+    "component": "switch",
+    "name": "onOff.setConfig",
+    "parameters": {"state": "%s"},
+    "state": "queued",
+    }
+  ]})'", id.c_str(), state.c_str());
+}
+
+std::string BuildCommandUrl(const std::string& id) {
+  return StringPrintf("https://www.googleapis.com/weave/v1/commands/%s",
+                      id.c_str());
+}
+
 IotaTraitCommandContext ParseCommandContextOrDie(
     const IotaConstBuffer* command_json) {
   IotaTraitCommandContext command_context = {};
@@ -186,7 +205,52 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
   daemon.RunUntilInactive();
 }
 
-TEST(WeaveTest, DispatchPresent) {
+// Verifies that commands continue to execute in the face of state errors.
+TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  // Consistently fail the state update requests.
+  TestHttpcFatalResponse fatal_error;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(_, kDefaultDeviceStateUrl, _))
+      .WillRepeatedly(Return(&fatal_error));
+
+  for (int i = 0; i < 3; ++i) {
+    std::string id = StringPrintf("command%02d", i);
+
+    // Set up the command queue to return an on/off command.
+    TestHttpcJsonResponse command_queue(
+        BuildCommandQueue(id, (i % 2 == 1 ? "on" : "off")));
+    EXPECT_CALL(daemon.httpc(),
+                GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+        .WillOnce(Return(&command_queue))
+        .RetiresOnSaturation();
+
+    // Verify that the i-th command is completed.
+    std::string expected = CompactJson(StringPrintf(R"'({
+      "id" : "%s",
+      "state" : "done"
+    })'", id.c_str()));
+    TestHttpcJsonResponse patch_result("");
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                            BuildCommandUrl(id), expected))
+        .WillOnce(Return(&patch_result))
+        .RetiresOnSaturation();
+
+    // Poll and execute the current commands.
+    daemon.RunUntilInactive();
+    // Advance by the polling interval to ensure the next interval queries the
+    // queue.
+    daemon.time().AdvanceTime(14);
+  }
+  // The test passes if the expectations are met.
+}
+
+TEST(WeaveCommandTest, DispatchPresent) {
   TestDaemon daemon;
 
   TestBuffer command_json(R"'({
@@ -208,7 +272,7 @@ TEST(WeaveTest, DispatchPresent) {
   EXPECT_EQ(kIotaStatusSuccess, command_result.status);
 }
 
-TEST(WeaveTest, DispatchNoHandler) {
+TEST(WeaveCommandTest, DispatchNoHandler) {
   TestDaemon daemon;
   daemon.ClearOnOffCallbacks();
 
@@ -231,7 +295,7 @@ TEST(WeaveTest, DispatchNoHandler) {
   EXPECT_EQ(kIotaStatusTraitNoHandlerForCommand, command_result.status);
 }
 
-TEST(WeaveTest, DispatchInvalidParameters) {
+TEST(WeaveCommandTest, DispatchInvalidParameters) {
   TestDaemon daemon;
   TestBuffer command_json(R"'({
     "component": "switch",
@@ -252,7 +316,7 @@ TEST(WeaveTest, DispatchInvalidParameters) {
   EXPECT_EQ(kIotaStatusJsonUnexpectedValue, command_result.status);
 }
 
-TEST(WeaveTest, DispatchComponentNotPresent) {
+TEST(WeaveCommandTest, DispatchComponentNotPresent) {
   TestDaemon daemon;
 
   TestBuffer command_json(R"'({
