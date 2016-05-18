@@ -168,8 +168,11 @@ static void read_from_request_(IotaHttpClientRequest* request) {
   iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf,
                                   &remaining_buf);
 
+  // No space remaining.
   if (remaining_buf <= 0) {
-    // TODO(jmccullough): pants.
+    response->truncated = true;
+    request->is_complete = true;
+    return;
   }
 
   int ret = http_read_content(request->handle, buf, remaining_buf);

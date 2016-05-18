@@ -225,6 +225,9 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
       IOTA_LOG_WARN("OAuth Credentials Removed, wiping registration\n");
       wipeout_(cloud);
     } else {
+      if (is_iota_http_success_ignore_truncation(response)) {
+        IOTA_LOG_ERROR("OAuth Response too large, retrying.\n");
+      }
       iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                           cloud->providers->time);
       initiate_oauth_refresh_(cloud);
@@ -291,7 +294,7 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
                                             void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (is_iota_http_success(response)) {
+  if (is_iota_http_success_ignore_truncation(response)) {
     iota_http_backoff_state_set_success(&cloud->weave_backoff);
   } else {
     if (is_iota_http_auth_failure(response)) {
@@ -383,7 +386,10 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
   if (is_iota_http_success(response)) {
     iota_http_backoff_state_set_success(&cloud->weave_backoff);
   } else {
-    if (is_iota_http_auth_failure(response)) {
+    if (is_iota_http_success_ignore_truncation(response)) {
+      IOTA_LOG_ERROR("Command Queue Response Truncated\n");
+      // TODO(jmccullough): Fallback to abbreviated interaction mode.
+    } else if (is_iota_http_auth_failure(response)) {
       initiate_oauth_refresh_(cloud);
       iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
     } else if (is_iota_is_transport_failure(response)) {
@@ -473,7 +479,7 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (is_iota_http_success(response)) {
+  if (is_iota_http_success_ignore_truncation(response)) {
     iota_http_backoff_state_set_success(&cloud->device_state_backoff);
   } else {
     if (is_iota_http_auth_failure(response)) {

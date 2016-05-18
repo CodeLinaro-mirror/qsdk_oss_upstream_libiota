@@ -65,6 +65,9 @@ typedef void (*IotaHttpClientReleaseRequest)(IotaHttpClientProvider* provider,
 typedef struct {
   IotaBuffer data_buf;
   uint16_t status_code;
+  // True if the response overflowed the data_buffer, independent of the
+  // status_code of the overall response.
+  bool truncated;
   // TODO(mcolagrosso): Add a field for response content type.
 } IotaHttpClientResponse;
 
@@ -80,11 +83,21 @@ void iota_httpc_response_destroy(IotaHttpClientResponse* response);
 
 /**
  * Returns whether the given IotaHttpClientResponse was successful, i.e., free
+ * of errors.  Does not care if all of the content was received.
+ */
+static inline bool is_iota_http_success_ignore_truncation(
+    const IotaHttpClientResponse* response) {
+  return response->status_code >= 100 && response->status_code < 400;
+}
+
+/**
+ * Returns whether the given IotaHttpClientResponse was successful, i.e., free
  * of errors.
  */
 static inline bool is_iota_http_success(
     const IotaHttpClientResponse* response) {
-  return response->status_code >= 100 && response->status_code < 400;
+  return is_iota_http_success_ignore_truncation(response) &&
+         !response->truncated;
 }
 
 /**

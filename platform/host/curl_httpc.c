@@ -76,15 +76,13 @@ static size_t write_response_data_(void* contents,
     fprintf(stderr,
             "Response data size %d is larger than remaining buffer space %d\n",
             realsize, remaining_buf);
+    iota_buffer_append(&response->data_buf, contents, remaining_buf);
     fprintf(stderr, "Current response: %s\n",
             iota_buffer_str_ptr(&response->data_buf));
-    // TODO(jmccullough): Ensure we fail the request in a productive way.
-    return 0;  // Returning this will cause a CURLE_WRITE_ERROR.
-  }
-
-  // TODO(mcolagrosso): Grow receive buffer in a sane fashion.
-  if (!iota_buffer_append(&response->data_buf, contents, realsize)) {
-    return 0;  // Cause a CURLE_WRITE_ERROR.
+    response->truncated = true;
+    return realsize;
+  } else {
+    iota_buffer_append(&response->data_buf, contents, realsize);
   }
 
   if (request->stream_response_callback != NULL) {

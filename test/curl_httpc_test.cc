@@ -28,9 +28,9 @@ class CurlHttpcTest : public ::testing::Test {
   }
 
   void TearDown() override {
+    httpc_->destroy(httpc_);
     delete global_fake_curl_multi;
     global_fake_curl_multi = nullptr;
-    httpc_->destroy(httpc_);
   }
 
   void Run() { curl_iota_httpc_execute(httpc_, 10); }
@@ -134,9 +134,26 @@ TEST_F(CurlHttpcTest, StreamingGet) {
   EXPECT_EQ("abcdefg", data);
 }
 
-// TODO(jmccullough): Enable custom buffer sizing within the test httpc
-// provider to allow us to overflow the curl provider.
-TEST_F(CurlHttpcTest, DISABLED_LargeResponse) {
+TEST_F(CurlHttpcTest, DanglingStreamingCleanup) {
+  TestHttpcStreamingTextHtmlResponse stream_response;
+  EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
+      .WillRepeatedly(Return(&stream_response));
+
+  IotaHttpClientRequest* request = httpc_->create_request(
+      httpc_, kIotaHttpMethodGet, "http://foo.bar", NULL);
+
+  std::string data;
+  httpc_->set_stream_response_callback(httpc_, request, data_saver_);
+  httpc_->send_request(httpc_, request, data_saver_, &data);
+
+  stream_response.AddChunk("abc");
+  Run();
+  EXPECT_EQ("abc", data);
+
+  // Verifies that the request/response is cleaned up by heapcheck.
+}
+
+TEST_F(CurlHttpcTest, LargeResponse) {
   TestHttpcJsonResponse response(
       std::string(IOTA_HTTP_MAX_DATA_LENGTH * 2, 'a'));
 
