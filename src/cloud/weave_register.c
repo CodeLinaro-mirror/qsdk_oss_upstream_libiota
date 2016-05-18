@@ -160,7 +160,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       IotaConstBuffer registration_ticket;
       if (!iota_weave_get_registration_results(&result_bytes,
                                                &registration_ticket)) {
-        IOTA_LOG_WARN("Registration Ticket Failed: %s\n",
+        IOTA_LOG_WARN("Registration Ticket Failed: %s",
                       iota_buffer_str_ptr(&response->data_buf));
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
@@ -182,7 +182,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
         break;
       }
 
-      IOTA_LOG_INFO("Sending Registration Finalize Request\n");
+      IOTA_LOG_INFO("Sending Registration Finalize Request");
       cloud->providers->httpc->send_request(cloud->providers->httpc, request,
                                             advance_registration_, cloud);
 
@@ -226,7 +226,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
           cloud->providers->httpc, request, "Content-Type",
           "application/x-www-form-urlencoded");
 
-      IOTA_LOG_INFO("Sending Registration OAuth Request\n");
+      IOTA_LOG_INFO("Sending Registration OAuth Request");
       cloud->providers->httpc->send_request(cloud->providers->httpc, request,
                                             advance_registration_, cloud);
 
@@ -259,7 +259,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
         break;
       }
 
-      IOTA_LOG_INFO("Registration Complete\n");
+      IOTA_LOG_INFO("Registration Complete");
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Initial update baked into the registration process.
@@ -314,7 +314,7 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
       (const char*)payload_bytes);
 
   if (request == NULL) {
-    IOTA_LOG_ERROR("Failed to create registration request\n");
+    IOTA_LOG_ERROR("Failed to create registration request");
     register_failure_(cloud, kIotaStatusRegistrationFailedInit);
     return;
   }

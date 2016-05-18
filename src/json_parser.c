@@ -31,12 +31,12 @@ IotaStatus iota_tokenize_json(IotaJsonContext* cmd_ctx,
                                     cmd_ctx->tokens, MAX_TOKENS);
 
   if (cmd_ctx->token_count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse command json\n");
+    IOTA_LOG_ERROR("Failed to parse command json");
     return kIotaStatusCommandParseFailure;
   }
 
   if (cmd_ctx->tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object\n");
+    IOTA_LOG_ERROR("Expecting top-level object");
     return kIotaStatusCommandParseFailure;
   }
 
@@ -49,7 +49,7 @@ static IotaStatus check_type(int expected_type,
   if (expected_type != actual_type) {
     IOTA_LOG_WARN(
         "Unexpected type for %s: (should be %d, but found %d "
-        "instead)\n",
+        "instead)",
         name, expected_type, actual_type);
     return kIotaStatusJsonUnexpectedType;
   }
@@ -92,7 +92,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             int value = strtol(json_bytes + token->start, NULL, 10);
             if (value < field_table[j].minimum.integer_value ||
                 value > field_table[j].maximum.integer_value) {
-              IOTA_LOG_WARN("Range violation for %s: %d\n", field_table[j].tag,
+              IOTA_LOG_WARN("Range violation for %s: %d", field_table[j].tag,
                             value);
               return kIotaStatusJsonParserRangeViolation;
             }
@@ -108,7 +108,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             int64_t value = strtoll(json_bytes + token->start, NULL, 10);
             if (value < field_table[j].minimum.integer64_value ||
                 value > field_table[j].maximum.integer64_value) {
-              IOTA_LOG_WARN("Range violation for %s: %" PRId64 "\n",
+              IOTA_LOG_WARN("Range violation for %s: %" PRId64,
                             field_table[j].tag, value);
               return kIotaStatusJsonParserRangeViolation;
             }
@@ -125,7 +125,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             float value = strtof(json_bytes + token->start, NULL);
             if (value < field_table[j].minimum.float_value ||
                 value > field_table[j].maximum.float_value) {
-              IOTA_LOG_WARN("Range violation for %s: %f\n", field_table[j].tag,
+              IOTA_LOG_WARN("Range violation for %s: %f", field_table[j].tag,
                             value);
               return kIotaStatusJsonParserRangeViolation;
             }
@@ -145,7 +145,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             if (!iota_status_is_success(status)) {
               char buffer[TOKEN_BUFFER_SIZE];
               IOTA_LOG_WARN(
-                  "Failed to copy string (status = %d) token value [[%s]]\n",
+                  "Failed to copy string (status = %d) token value [[%s]]",
                   status,
                   token_to_string(buffer, sizeof(buffer), json_bytes, token));
               return status;
@@ -170,7 +170,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             if (value <= 0) {
               char buffer[TOKEN_BUFFER_SIZE];
               IOTA_LOG_WARN(
-                  "Unexpected value(%d) for %s. Token value [[%s]]\n", value,
+                  "Unexpected value(%d) for %s. Token value [[%s]]", value,
                   field_table[j].tag,
                   token_to_string(buffer, sizeof(buffer), json_bytes, token));
               return kIotaStatusJsonUnexpectedValue;
@@ -184,7 +184,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.integer_value) = token->parent + 1;
             break;
           default:
-            IOTA_LOG_WARN("Invalid or unknown type %d\n", field_table[j].type);
+            IOTA_LOG_WARN("Invalid or unknown type %d", field_table[j].type);
             break;
         }
       }
@@ -198,7 +198,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
       if (iota_json_strcmp(&cmd_ctx->json, &(cmd_ctx->tokens[i]),
                            field_table[j].tag)) {
         if (key_index_table[j] != -1) {
-          IOTA_LOG_WARN("Duplicate key found %s\n", field_table[j].tag);
+          IOTA_LOG_WARN("Duplicate key found %s", field_table[j].tag);
           return kIotaStatusDuplicateKeyFound;
         }
         key_index_table[j] = i;
@@ -212,7 +212,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
   if (required_parameters_count != 0) {
     for (int j = 0; j < table_size; ++j) {
       if (key_index_table[j] == -1) {
-        IOTA_LOG_WARN("Missing required key %s\n", field_table[j].tag);
+        IOTA_LOG_WARN("Missing required key %s", field_table[j].tag);
       }
     }
     return kIotaStatusMissingRequiredKey;

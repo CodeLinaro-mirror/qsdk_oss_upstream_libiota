@@ -136,7 +136,7 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
       // No results
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
   }
 

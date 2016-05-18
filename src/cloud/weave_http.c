@@ -75,7 +75,7 @@ static IotaStatus send_with_oauth_(
     return type_status;
   }
 
-  IOTA_LOG_INFO("Sending %s Request %s\n", iota_http_method_name(method),
+  IOTA_LOG_INFO("Sending %s Request %s", iota_http_method_name(method),
                 url_bytes);
   cloud->providers->httpc->send_request(cloud->providers->httpc, request,
                                         callback, cloud);

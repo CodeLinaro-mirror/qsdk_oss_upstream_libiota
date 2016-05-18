@@ -21,15 +21,15 @@ static const char kGcmRegistrationId[] = "gcm_registration_id";
 
 bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings) {
   if (settings->oauth2_api_key == NULL) {
-    IOTA_LOG_ERROR("Missing oauth2 api key\n");
+    IOTA_LOG_ERROR("Missing oauth2 api key");
     return false;
   }
   if (settings->oauth2_client_id == NULL) {
-    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+    IOTA_LOG_ERROR("Missing oauth2 client id");
     return false;
   }
   if (settings->oauth2_client_secret == NULL) {
-    IOTA_LOG_ERROR("Missing oauth2 client id\n");
+    IOTA_LOG_ERROR("Missing oauth2 client id");
     return false;
   }
   return true;
@@ -198,7 +198,7 @@ IotaStatus iota_settings_serialize(const IotaSettings* settings,
   }
 
   IOTA_ASSERT(value_count <= sizeof(values) / sizeof(values[0]),
-              "Too many settings values assigned.\n");
+              "Too many settings values assigned.");
 
   IotaJsonObject obj = iota_json_object(values, value_count);
 
@@ -215,7 +215,7 @@ IotaStatus iota_settings_save(IotaSettings* settings,
   IotaStatus status =
       iota_settings_serialize(settings, &version, scratch_buffer);
   if (!iota_status_is_success(status)) {
-    IOTA_LOG_ERROR("Failed to serialize settings: %d\n", status);
+    IOTA_LOG_ERROR("Failed to serialize settings: %d", status);
     return status;
   }
 
@@ -227,7 +227,7 @@ IotaStatus iota_settings_save(IotaSettings* settings,
   IotaStatus put_status =
       storage->put(storage, kIotaStorageFileNameSettings, bytes, bytes_len);
   if (!iota_status_is_success(put_status)) {
-    IOTA_LOG_ERROR("Failed to write settings: %d\n", put_status);
+    IOTA_LOG_ERROR("Failed to write settings: %d", put_status);
     return put_status;
   }
 

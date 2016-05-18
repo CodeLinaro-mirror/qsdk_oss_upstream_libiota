@@ -92,23 +92,23 @@ IotaStatus iota_http_build_url(const char** url_parts,
                                IotaBuffer* url_buf) {
   for (size_t i = 0; i < url_parts_len; ++i) {
     if ((i > 0) && !iota_buffer_append_byte(url_buf, '/')) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
+      IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }
     if (!iota_buffer_append(url_buf, (const uint8_t*)url_parts[i],
                             strlen(url_parts[i]))) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
+      IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }
   }
 
   if (url_params != NULL && url_param_count > 0) {
     if (!iota_buffer_append_byte(url_buf, '?')) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
+      IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }
     if (!iota_http_form_encode(url_params, url_param_count, url_buf)) {
-      IOTA_LOG_ERROR("URL too long: %s\n", (const char*)url_buf->bytes);
+      IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }
   }

@@ -85,7 +85,7 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   if (!is_iota_http_success(response)) {
-    IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s\n",
+    IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s",
                    response->status_code,
                    iota_buffer_str_ptr(&response->data_buf));
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
@@ -114,12 +114,12 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
 
   iota_http_backoff_state_set_success(&cloud->gcm_backoff);
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
-  IOTA_LOG_INFO("Registering with GCM succeeded\n");
+  IOTA_LOG_INFO("Registering with GCM succeeded");
   return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
-  IOTA_LOG_INFO("Registering with GCM\n");
+  IOTA_LOG_INFO("Registering with GCM");
 
   char url_bytes[GCM_URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
@@ -146,7 +146,7 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
                              &payload_buf)) {
     IOTA_LOG_ERROR(
         "GCM register: Failed to encode registration request for authorized "
-        "entity: %s\n",
+        "entity: %s",
         kAuthorizedEntity);
     return kIotaStatusGcmRegistrationRequestCreationFailed;
   }
@@ -175,7 +175,7 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context) {
       iota_scan_json(json_context, fields, iota_field_count(sizeof(fields)), 0);
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR(
-        "GCM connect: Failed to find message ID in JSON object in %s\n",
+        "GCM connect: Failed to find message ID in JSON object in %s",
         json_context->json.bytes);
     return iota_const_buffer(NULL, 0);
   }
@@ -185,7 +185,7 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context) {
 static size_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
                                             IotaHttpClientError* error,
                                             void* user_data) {
-  IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d\n",
+  IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
                  response->status_code);
   return iota_buffer_get_length(&response->data_buf);
 }
@@ -203,8 +203,8 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
       iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
                           NULL /* url_params */, 0, &url_buf);
   if (!iota_status_is_success(url_status)) {
-    IOTA_LOG_ERROR("GCM ack: Failed to build ack URL from %s %s\n",
-                   url_parts[0], url_parts[1]);
+    IOTA_LOG_ERROR("GCM ack: Failed to build ack URL from %s %s", url_parts[0],
+                   url_parts[1]);
     return;
   }
 
@@ -221,12 +221,12 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
                              &payload_buf)) {
     IOTA_LOG_ERROR(
         "GCM register: Failed to encode ack request for message_id %s and "
-        "gcm_registration_id %s\n",
+        "gcm_registration_id %s",
         gcm_message_id->bytes, cloud->settings->gcm_registration_id);
     return;
   }
 
-  IOTA_LOG_DEBUG("Sending GCM ack request to url: %s\n", url_bytes);
+  IOTA_LOG_DEBUG("Sending GCM ack request to url: %s", url_bytes);
   IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
       cloud->providers->httpc, kIotaHttpMethodPost, url_bytes,
       (const char*)payload_bytes);
@@ -256,7 +256,7 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
       iota_scan_json(json_context, control_fields,
                      iota_field_count(sizeof(control_fields)), 0);
   if (!iota_status_is_success(scan_status)) {
-    IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s\n",
+    IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s",
                    json_context->json.bytes);
     return kIotaGcmPayloadTypeUnknown;
   }
@@ -273,7 +273,7 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
   scan_status = iota_scan_json(json_context, data_fields,
                                iota_field_count(sizeof(data_fields)), 0);
   if (!iota_status_is_success(scan_status)) {
-    IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s\n",
+    IOTA_LOG_ERROR("GCM connect: Failed to scan JSON object in %s",
                    json_context->json.bytes);
     return kIotaGcmPayloadTypeUnknown;
   }
@@ -293,7 +293,7 @@ static IotaConstBuffer iota_gcm_extract_payload_(IotaBuffer* response_data) {
   // GCM messages are of the form <integer length><newline><payload body>.
   char* gcm_payload_length_token = strtok((char*)response_data->bytes, "\n");
   if (gcm_payload_length_token == NULL) {
-    IOTA_LOG_ERROR("GCM connect: Failed to parse response data length: %s\n",
+    IOTA_LOG_ERROR("GCM connect: Failed to parse response data length: %s",
                    response_data->bytes);
     return iota_const_buffer(NULL, 0);
   }
@@ -302,7 +302,7 @@ static IotaConstBuffer iota_gcm_extract_payload_(IotaBuffer* response_data) {
   if (gcm_payload_length <= 0) {
     IOTA_LOG_ERROR(
         "GCM connect: Failed to parse response data length: %d from token: "
-        "%s\n",
+        "%s",
         gcm_payload_length, gcm_payload_length_token);
     return iota_const_buffer(NULL, 0);
   }
@@ -310,14 +310,14 @@ static IotaConstBuffer iota_gcm_extract_payload_(IotaBuffer* response_data) {
   if (gcm_payload_length >= response_data->length) {
     IOTA_LOG_ERROR(
         "GCM connect: Claimed message payload size %d too big for its buffer "
-        "size %d.\n",
+        "size %d.",
         gcm_payload_length, (int)response_data->length);
     return iota_const_buffer(NULL, 0);
   }
 
   char* gcm_payload_body_token = strtok(NULL, "");
   if (gcm_payload_body_token == NULL) {
-    IOTA_LOG_ERROR("GCM connect: Expected %d-byte payload but got NULL.\n",
+    IOTA_LOG_ERROR("GCM connect: Expected %d-byte payload but got NULL.",
                    gcm_payload_length);
     return iota_const_buffer(NULL, 0);
   }
@@ -326,7 +326,7 @@ static IotaConstBuffer iota_gcm_extract_payload_(IotaBuffer* response_data) {
       response_data->length) {
     IOTA_LOG_ERROR(
         "GCM connect: Actual message payload size is too big. Size is at least "
-        "%d. Expected only %d.\n",
+        "%d. Expected only %d.",
         (int)response_data->length, gcm_payload_length);
     return iota_const_buffer(NULL, 0);
   }
@@ -342,14 +342,14 @@ static IotaConstBuffer iota_gcm_extract_json_object_(IotaConstBuffer* payload) {
   // counter are not relevant.
   char* json_object_start = strchr((const char*)payload->bytes, '{');
   if (json_object_start == NULL) {
-    IOTA_LOG_ERROR("GCM connect: Failed to find start of JSON object in %s\n",
+    IOTA_LOG_ERROR("GCM connect: Failed to find start of JSON object in %s",
                    payload->bytes);
     return iota_const_buffer(NULL, 0);
   }
 
   char* json_object_end = strrchr((const char*)payload->bytes, '}');
   if (json_object_end == NULL) {
-    IOTA_LOG_ERROR("GCM connect: Failed to find end of JSON object in %s\n",
+    IOTA_LOG_ERROR("GCM connect: Failed to find end of JSON object in %s",
                    payload->bytes);
     return iota_const_buffer(NULL, 0);
   }
@@ -367,12 +367,11 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   IotaConstBuffer gcm_payload = iota_gcm_extract_payload_(&response->data_buf);
 
   if (gcm_payload.length == 0) {
-    IOTA_LOG_ERROR(
-        "GCM connect: Failed to extract payload. Ignoring message.\n");
+    IOTA_LOG_ERROR("GCM connect: Failed to extract payload. Ignoring message.");
     return iota_buffer_get_length(&response->data_buf);
   }
 
-  IOTA_LOG_DEBUG("GCM connect: Received %d-byte payload: %s\n",
+  IOTA_LOG_DEBUG("GCM connect: Received %d-byte payload: %s",
                  (int)gcm_payload.length, gcm_payload.bytes);
 
   IotaConstBuffer gcm_json_object = iota_gcm_extract_json_object_(&gcm_payload);
@@ -381,7 +380,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   IotaStatus tokenize_status =
       iota_tokenize_json(&json_context, &gcm_json_object);
   if (!iota_status_is_success(tokenize_status)) {
-    IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON object in %s\n",
+    IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON object in %s",
                    gcm_json_object.bytes);
     return iota_buffer_get_length(&response->data_buf);
   }
@@ -392,19 +391,19 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
       iota_gcm_determine_payload_type_(&json_context);
   switch (gcm_payload_type) {
     case kIotaGcmPayloadTypeUnknown: {
-      IOTA_LOG_ERROR("GCM connect: Could not determing payload type for %s.\n",
+      IOTA_LOG_ERROR("GCM connect: Could not determing payload type for %s.",
                      gcm_payload.bytes);
       break;
     }
     case kIotaGcmPayloadTypeEmpty: {
       // No-op. GCM periodically sends empty payloads to keep the connection
       // alive.
-      IOTA_LOG_DEBUG("GCM connect: Ignoring empty GCM payload.\n");
+      IOTA_LOG_DEBUG("GCM connect: Ignoring empty GCM payload.");
       break;
     }
     case kIotaGcmPayloadTypeConnectionDraining: {
       // When GCM sends a CONNECTION_DRAINING payload
-      IOTA_LOG_DEBUG("GCM connect: Got CONNECTION_DRAINING message.\n");
+      IOTA_LOG_DEBUG("GCM connect: Got CONNECTION_DRAINING message.");
       iota_gcm_state_set_connection_draining(&cloud->gcm_fsm);
       break;
     }
@@ -428,11 +427,11 @@ static size_t iota_gcm_handle_connect_complete_(
     IotaHttpClientResponse* response,
     IotaHttpClientError* error,
     void* user_data) {
-  IOTA_LOG_DEBUG("GCM connect: Reponse completed with status code: %d\n",
+  IOTA_LOG_DEBUG("GCM connect: Reponse completed with status code: %d",
                  response->status_code);
 
   if (!is_iota_http_success(response)) {
-    IOTA_LOG_ERROR("GCM connect error: status_code=%d response=%s\n",
+    IOTA_LOG_ERROR("GCM connect error: status_code=%d response=%s",
                    response->status_code,
                    iota_buffer_str_ptr(&response->data_buf));
     IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
@@ -444,7 +443,7 @@ static size_t iota_gcm_handle_connect_complete_(
 }
 
 IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
-  IOTA_LOG_INFO("Connecting to GCM\n");
+  IOTA_LOG_INFO("Connecting to GCM");
 
   IotaHttpFormValue registration_value = iota_http_form_value(
       kGcmRegistrationIdName, cloud->settings->gcm_registration_id);
@@ -463,7 +462,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
     return url_status;
   }
 
-  IOTA_LOG_INFO("Sending GCM connect request to url: %s\n", url_bytes);
+  IOTA_LOG_INFO("Sending GCM connect request to url: %s", url_bytes);
   IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
       cloud->providers->httpc, kIotaHttpMethodGet, url_bytes,
       NULL /* payload */);

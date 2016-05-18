@@ -55,7 +55,7 @@ char* create_filename(IotaStorageProvider* provider,
       filename = kPosixStorageProviderCountersFileName;
       break;
     default:
-      IOTA_LOG_ERROR("Unsupported file type: %d\n", name);
+      IOTA_LOG_ERROR("Unsupported file type: %d", name);
       *status = kIotaStatusStorageUnsupportedType;
       return NULL;
       break;
@@ -73,7 +73,7 @@ char* create_filename(IotaStorageProvider* provider,
     return NULL;
   }
 
-  IOTA_LOG_DEBUG("Storage filename used: %s\n", full_filename);
+  IOTA_LOG_DEBUG("Storage filename used: %s", full_filename);
   return full_filename;
 }
 
@@ -94,8 +94,7 @@ FILE* open_file(IotaStorageProvider* provider,
 
   FILE* fp = fopen(full_filename, mode);
   if (fp == NULL) {
-    IOTA_LOG_ERROR("File open for %s failed, errno: %d\n", full_filename,
-                   errno);
+    IOTA_LOG_ERROR("File open for %s failed, errno: %d", full_filename, errno);
     // TODO(borthakur): Check for more detailed errors here.
     *status = kIotaStatusStorageError;
   }
@@ -134,7 +133,7 @@ IotaStatus posix_iota_storage_get_(IotaStorageProvider* provider,
   int file_error = ferror(fp);
   if (file_error != 0) {
     // TODO(borthakur): Check for more detailed errors here.
-    IOTA_LOG_ERROR("Get failed for file type: %d, ferror: %d\n", name,
+    IOTA_LOG_ERROR("Get failed for file type: %d, ferror: %d", name,
                    file_error);
     return_result = kIotaStatusStorageError;
   }
@@ -173,7 +172,7 @@ IotaStatus posix_iota_storage_put_(IotaStorageProvider* provider,
 
   if (fwrite(buf, buf_len, 1, fp) == 0) {
     // TODO(borthakur): Add more detailed error values.
-    IOTA_LOG_ERROR("Error in reading from file type: %d, ferror: %d\n", name,
+    IOTA_LOG_ERROR("Error in reading from file type: %d, ferror: %d", name,
                    ferror(fp));
     return_result = kIotaStatusStorageError;
   }
@@ -197,7 +196,7 @@ IotaStorageProvider* posix_iota_storage_provider_create(const char* root_dir) {
   strcat(dir_name, "/");  // In linux '//' is same as '/'.
 
   if (mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO) == -1 && errno != EEXIST) {
-    IOTA_LOG_ERROR("Directory %s create failed.\n", dir_name);
+    IOTA_LOG_ERROR("Directory %s create failed.", dir_name);
     IOTA_FREE(dir_name);
     return NULL;
   }

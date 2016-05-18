@@ -54,10 +54,10 @@ static void registration_complete_(IotaWeaveCloud* cloud,
                                    IotaStatus status,
                                    void* data) {
   if (!iota_status_is_success(status)) {
-    IOTA_LOG_INFO("Registration Failed, Status=%d.\n", status);
+    IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
     exit(-1);
   }
-  IOTA_LOG_INFO("Registration Succeeded.\n");
+  IOTA_LOG_INFO("Registration Succeeded.");
 }
 
 static IotaTraitCallbackStatus onoff_setconfig_(
@@ -66,10 +66,10 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  IOTA_LOG_INFO(" _\n");
-  IOTA_LOG_INFO("(%c)\n",
+  IOTA_LOG_INFO(" _");
+  IOTA_LOG_INFO("(%c)",
                 (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
-  IOTA_LOG_INFO(" =\n");
+  IOTA_LOG_INFO(" =");
   GoogOnOff_set_state(self, (GoogOnOff_State){.state = params->state});
   return kIotaTraitCallbackStatusSuccess;
 }
@@ -92,14 +92,14 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   }
   histogram[kSteps] = '\0';
 
-  IOTA_LOG_INFO("Bright: |%s|\n", histogram);
+  IOTA_LOG_INFO("Bright: |%s|", histogram);
   GoogBrightness_set_state(
       self, (GoogBrightness_State){.brightness = params->brightness});
   return kIotaTraitCallbackStatusSuccess;
 }
 
 int main(int argc, char** argv) {
-  IOTA_LOG_INFO("Starting light example.\n");
+  IOTA_LOG_INFO("Starting light example.");
 
   char* registration_ticket = NULL;
 

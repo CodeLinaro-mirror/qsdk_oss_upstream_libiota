@@ -63,7 +63,7 @@ static void load_settings_(IotaSettings* settings,
   IotaStatus load_status = iota_settings_load(settings, &scratch_buf, storage);
   if (!iota_status_is_success(load_status) &&
       load_status != kIotaStatusStorageNotFound) {
-    IOTA_LOG_WARN("Failed to load settings: %d\n", load_status);
+    IOTA_LOG_WARN("Failed to load settings: %d", load_status);
   }
 }
 
@@ -131,7 +131,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   // Expire OAuth2
   if (cloud->oauth_state == kIotaWeaveCloudOAuthStateReady) {
     if (iota_weave_cloud_is_access_expired(cloud)) {
-      IOTA_LOG_INFO("OAuth Token Expired\n");
+      IOTA_LOG_INFO("OAuth Token Expired");
       initiate_oauth_refresh_(cloud);
     }
   }
@@ -222,7 +222,7 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
     iota_http_backoff_state_set_success(&cloud->oauth_backoff);
   } else {
     if (is_iota_weave_oauth_account_removed(&result_bytes)) {
-      IOTA_LOG_WARN("OAuth Credentials Removed, wiping registration\n");
+      IOTA_LOG_WARN("OAuth Credentials Removed, wiping registration");
       wipeout_(cloud);
     } else {
       if (is_iota_http_success_ignore_truncation(response)) {
@@ -282,7 +282,7 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
       "application/x-www-form-urlencoded");
 
   cloud->oauth_state = kIotaWeaveCloudOAuthStatePending;
-  IOTA_LOG_INFO("Sending OAuth Refresh Request\n");
+  IOTA_LOG_INFO("Sending OAuth Refresh Request");
   cloud->providers->httpc->send_request(cloud->providers->httpc, request,
                                         oauth_refresh_callback_, cloud);
 
@@ -307,7 +307,7 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
       // TODO(jmccullough): notify something about fatal errors?
       IOTA_LOG_ERROR(
           "Fatal error handling command state change: status_code=%d "
-          "response=%s\n",
+          "response=%s",
           response->status_code, iota_buffer_str_ptr(&response->data_buf));
       cloud->command_queue->active_command.state =
           kIotaWeaveCommandStateComplete;
@@ -319,7 +319,7 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
   }
   cloud->command_queue->active_command.state = kIotaWeaveCommandStateComplete;
 
-  IOTA_LOG_DEBUG("command_state response: %s\n",
+  IOTA_LOG_DEBUG("command_state response: %s",
                  iota_buffer_str_ptr(&response->data_buf));
 
   return iota_buffer_get_length(&response->data_buf);
@@ -328,7 +328,7 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
 IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   // TODO(jmccullough): check for valid id.
   IotaWeaveCommand* command = &cloud->command_queue->active_command;
-  IOTA_LOG_INFO("Updating Command Status %s\n", command->id_bytes);
+  IOTA_LOG_INFO("Updating Command Status %s", command->id_bytes);
 
   const char* url_parts[] = {kWeaveServiceUrl, kCommandsPiece,
                              command->id_bytes};
@@ -399,7 +399,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
     } else {
       // Try again later after a fatal error.
       IOTA_LOG_ERROR(
-          "Error fetching command queue.  status_code=%d, response=%s\n",
+          "Error fetching command queue.  status_code=%d, response=%s",
           response->status_code, iota_buffer_str_ptr(&response->data_buf));
       iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm,
                                                     cloud->providers->time);
@@ -411,20 +411,19 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
   iota_weave_cloud_command_queue_state_complete(&cloud->cmdq_fsm,
                                                 cloud->providers->time);
 
-  IOTA_LOG_INFO("command_queue: %s\n",
-                iota_buffer_str_ptr(&response->data_buf));
+  IOTA_LOG_INFO("command_queue: %s", iota_buffer_str_ptr(&response->data_buf));
 
   IotaConstBuffer queue_buf =
       iota_const_buffer_from_buffer(&response->data_buf);
   IotaStatus dispatch_status =
       iota_weave_cloud_dispatch_from_queue(cloud, &queue_buf);
-  IOTA_LOG_INFO("Dispatch result: %d\n", dispatch_status);
+  IOTA_LOG_INFO("Dispatch result: %d", dispatch_status);
 
   return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
-  IOTA_LOG_INFO("Fetching Command Queue\n");
+  IOTA_LOG_INFO("Fetching Command Queue");
   const char* url_parts[] = {kWeaveServiceUrl, kCommandsPiece, kQueuePiece};
 
   IotaHttpFormValue values[] = {
@@ -488,7 +487,7 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
       iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                           cloud->providers->time);
     } else {
-      IOTA_LOG_ERROR("Device state fatal error, status_code=%d\n",
+      IOTA_LOG_ERROR("Device state fatal error, status_code=%d",
                      response->status_code);
       // Try again with a full sync next time.
       iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
@@ -503,14 +502,14 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
     return iota_buffer_get_length(&response->data_buf);
   }
 
-  IOTA_LOG_DEBUG("device_state response: %s\n",
+  IOTA_LOG_DEBUG("device_state response: %s",
                  iota_buffer_str_ptr(&response->data_buf));
   iota_weave_cloud_device_state_set_complete(&cloud->device_fsm);
   return iota_buffer_get_length(&response->data_buf);
 }
 
 IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
-  IOTA_LOG_INFO("Updating Device State\n");
+  IOTA_LOG_INFO("Updating Device State");
 
   const char* url_parts[] = {kWeaveServiceUrl, kDevicesPiece,
                              cloud->settings->device_id};

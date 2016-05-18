@@ -264,7 +264,7 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
 %% endif
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s\n",
+    IOTA_LOG_WARN("No handler for command: %s",
                   {{ quote(command.underscore_name) }});
     return kIotaStatusTraitNoHandlerForCommand;
   }

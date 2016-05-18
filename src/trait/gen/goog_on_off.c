@@ -120,7 +120,7 @@ IotaStatus GoogOnOff_SetConfig_dispatch_(GoogOnOff* self,
       // No results
     }
   } else {
-    IOTA_LOG_WARN("No handler for command: %s\n", "set_config");
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
   }
 

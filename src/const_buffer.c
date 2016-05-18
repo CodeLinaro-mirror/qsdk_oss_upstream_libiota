@@ -10,7 +10,7 @@
 
 IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length) {
   if (bytes == NULL) {
-    IOTA_ASSERT(length == 0, "Expected NULL const_buffer to have length 0\n");
+    IOTA_ASSERT(length == 0, "Expected NULL const_buffer to have length 0");
   }
 
   return (IotaConstBuffer){.bytes = bytes, .length = length};

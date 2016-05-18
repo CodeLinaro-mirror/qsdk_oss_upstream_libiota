@@ -15,12 +15,10 @@ static char log_msg_buf_[MAX_MSG_LEN];
 int mw_iota_log(const char* format, va_list args) {
 #if defined(IOTA_LOG_LEVEL) && IOTA_LOG_LEVEL > 0
   if (vsnprintf(log_msg_buf_, MAX_MSG_LEN, &format[0], args) >= MAX_MSG_LEN) {
-    // Message is truncated due to lack of space and therefore a '\n' might have
-    // been dropped. Hence change the last two bytes to be printed to
-    // <\n. '<' indicates that trucation occurred.
-    // Assume here that MAX_MSG_LEN > 3.
-    log_msg_buf_[MAX_MSG_LEN - 3] = '>';
-    log_msg_buf_[MAX_MSG_LEN - 2] = '\n';
+    // Message is truncated due to lack of space, hence change the last byte
+    // to be printed to '>' indicating that trucation occurred.
+    // Assume here that MAX_MSG_LEN > 2.
+    log_msg_buf_[MAX_MSG_LEN - 2] = '>';
   }
   return wmprintf("%s", log_msg_buf_);
 #else

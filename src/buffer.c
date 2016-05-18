@@ -12,10 +12,10 @@
 
 IotaBuffer iota_buffer(uint8_t* bytes, size_t length, size_t capacity) {
   if (bytes == NULL) {
-    IOTA_ASSERT(capacity == 0, "Expected NULL buffer to have capacity 0\n");
+    IOTA_ASSERT(capacity == 0, "Expected NULL buffer to have capacity 0");
   }
 
-  IOTA_ASSERT(length <= capacity, "Expected length <= capacity\n");
+  IOTA_ASSERT(length <= capacity, "Expected length <= capacity");
 
   return (IotaBuffer){.bytes = bytes, .length = length, .capacity = capacity};
 }
@@ -83,10 +83,9 @@ size_t iota_buffer_get_length(const IotaBuffer* buffer) {
 }
 
 void iota_buffer_set_length(IotaBuffer* buffer, size_t length) {
-  IOTA_ASSERT(buffer->bytes != NULL,
-              "Attempt to set_length on a NULL buffer\n");
-  IOTA_ASSERT(length <= buffer->capacity, "Length too long, %zu > %zu]\n",
-              length, buffer->capacity);
+  IOTA_ASSERT(buffer->bytes != NULL, "Attempt to set_length on a NULL buffer");
+  IOTA_ASSERT(length <= buffer->capacity, "Length too long, %zu > %zu]", length,
+              buffer->capacity);
   buffer->length = length;
 }
 

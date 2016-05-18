@@ -66,6 +66,8 @@ void iota_log_append_(const char* source_path,
     g_iota_log(format, ap);
   }
   va_end(ap);
+
+  call_vprintf_("\r\n");
 }
 
 void iota_log_simple_(const char* format, ...) {

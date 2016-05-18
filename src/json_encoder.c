@@ -312,7 +312,7 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
       return encode_raw_(value, buffer);
     }
     default: {
-      IOTA_LOG_ERROR("Unknown value type: %d\n", value->type);
+      IOTA_LOG_ERROR("Unknown value type: %d", value->type);
       break;
     }
   }
