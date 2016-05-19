@@ -53,6 +53,33 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
     IotaWeaveLocalCommandQueue* q,
     IotaTraitCommandContext* command_context);
 
+/**
+ * Resets a completed command to try to sync.
+ */
+void iota_weave_local_command_state_set_sync_required(
+    IotaWeaveCommand* command);
+
+/**
+ * Sets a completed command to the results pending state.
+ */
+void iota_weave_local_command_state_set_pending(
+    IotaWeaveCommand* command,
+    IotaTimeProvider* time_provider);
+
+/**
+ * Sets a syncing command to the sync complete state.
+ */
+void iota_weave_local_command_state_set_sync_complete(
+    IotaWeaveCommand* command,
+    IotaTimeProvider* time_provider);
+
+/**
+ * Logs the time of the latest request and sets sync_required.
+ */
+void iota_weave_local_command_state_set_failure_and_force_sync(
+    IotaWeaveCommand* command,
+    IotaTimeProvider* time_provider);
+
 #ifdef __cplusplus
 }
 #endif

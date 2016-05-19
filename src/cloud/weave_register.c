@@ -263,7 +263,7 @@ static size_t advance_registration_(IotaHttpClientResponse* response,
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Initial update baked into the registration process.
-      iota_weave_cloud_device_state_set_complete(&cloud->device_fsm);
+      iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
       break;

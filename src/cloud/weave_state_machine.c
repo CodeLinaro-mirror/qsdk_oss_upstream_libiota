@@ -4,7 +4,19 @@
 
 #include "src/cloud/weave_state_machine.h"
 
+#include <inttypes.h>
+
 #include "src/cloud/weave_command.h"
+#include "src/log.h"
+
+void iota_weave_cloud_log_timing(const char* label,
+                                 int64_t start_ms,
+                                 IotaTimeProvider* time_provider) {
+  if (time_provider != NULL) {
+    int64_t now_ms = time_provider->get_ticks_ms(time_provider);
+    IOTA_LOG_INFO("%s: %" PRIu64 "ms", label, now_ms - start_ms);
+  }
+}
 
 bool iota_weave_cloud_should_get_initial_command_queue(IotaWeaveCloud* cloud) {
   return cloud->cmdq_fsm.cmdq_fetch_state ==
@@ -39,19 +51,31 @@ void iota_weave_cloud_command_queue_state_request_fetch(
   cmdq_fsm->cmdq_next_poll = 0;
 }
 
-void iota_weave_cloud_command_queue_state_start_pending(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm) {
+void iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
+    IotaTimeProvider* time_provider) {
+  iota_weave_cloud_log_timing("CommandQueueFetch Failure",
+                              cmdq_fsm->fetch_start_ms, time_provider);
+  iota_weave_cloud_command_queue_state_request_fetch(cmdq_fsm);
+}
+
+void iota_weave_cloud_command_queue_state_set_pending(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
+    IotaTimeProvider* time_provider) {
   cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
   // The next polling time is set on query completion.
   cmdq_fsm->cmdq_next_poll = 0;
+  cmdq_fsm->fetch_start_ms = time_provider->get_ticks_ms(time_provider);
 }
 
-void iota_weave_cloud_command_queue_state_complete(
+void iota_weave_cloud_command_queue_state_set_complete(
     IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
     IotaTimeProvider* time_provider) {
   cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
   cmdq_fsm->cmdq_next_poll = time_provider->get_ticks(time_provider) +
                              kIotaWeaveCloudCommandQueuePollingIntervalSeconds;
+  iota_weave_cloud_log_timing("CommandQueueFetch", cmdq_fsm->fetch_start_ms,
+                              time_provider);
 }
 
 bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud) {
@@ -77,34 +101,44 @@ void iota_weave_cloud_device_state_request_full_sync(
 
 void iota_weave_cloud_device_state_set_full_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
-    IotaStateVersion pending) {
+    IotaStateVersion pending,
+    IotaTimeProvider* time_provider) {
   device_fsm->device_state = kIotaWeaveCloudDeviceStateFullSyncPending;
   device_fsm->pending_state_version = pending;
+  device_fsm->sync_start_ms = time_provider->get_ticks_ms(time_provider);
 }
 
 void iota_weave_cloud_device_state_set_partial_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
-    IotaStateVersion pending) {
+    IotaStateVersion pending,
+    IotaTimeProvider* time_provider) {
   device_fsm->device_state = kIotaWeaveCloudDeviceStatePending;
   device_fsm->pending_state_version = pending;
+  device_fsm->sync_start_ms = time_provider->get_ticks_ms(time_provider);
 }
 
 void iota_weave_cloud_device_state_set_complete(
-    IotaWeaveCloudDeviceStateMachine* device_fsm) {
+    IotaWeaveCloudDeviceStateMachine* device_fsm,
+    IotaTimeProvider* time_provider) {
   if (device_fsm->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
     device_fsm->device_state = kIotaWeaveCloudDeviceStateFullSyncComplete;
   } else {
     device_fsm->device_state = kIotaWeaveCloudDeviceStateComplete;
   }
   device_fsm->synced_state_version = device_fsm->pending_state_version;
+  iota_weave_cloud_log_timing("DeviceStateSync", device_fsm->sync_start_ms,
+                              time_provider);
 }
 
-void iota_weave_cloud_device_state_fail(
-    IotaWeaveCloudDeviceStateMachine* device_fsm) {
+void iota_weave_cloud_device_state_set_failure(
+    IotaWeaveCloudDeviceStateMachine* device_fsm,
+    IotaTimeProvider* time_provider) {
   if (device_fsm->device_state == kIotaWeaveCloudDeviceStateFullSyncPending) {
     device_fsm->device_state = kIotaWeaveCloudDeviceStateUnknown;
   } else {
     device_fsm->device_state = kIotaWeaveCloudDeviceStateComplete;
   }
   device_fsm->pending_state_version = device_fsm->synced_state_version;
+  iota_weave_cloud_log_timing("DeviceStateSync Failure",
+                              device_fsm->sync_start_ms, time_provider);
 }

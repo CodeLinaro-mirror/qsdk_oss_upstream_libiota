@@ -32,15 +32,23 @@ void iota_weave_cloud_command_queue_state_request_fetch(
     IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm);
 
 /**
+ * Logs the failure timing of the last fetch and requests a new sync.
+ */
+void iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
+    IotaTimeProvider* time_provider);
+
+/**
  * Sets the state machine into the pending state.
  */
-void iota_weave_cloud_command_queue_state_start_pending(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm);
+void iota_weave_cloud_command_queue_state_set_pending(
+    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
+    IotaTimeProvider* time_provider);
 
 /**
  * Sets the state machine to complete and updates the next poll time.
  */
-void iota_weave_cloud_command_queue_state_complete(
+void iota_weave_cloud_command_queue_state_set_complete(
     IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
     IotaTimeProvider* time_provider);
 
@@ -77,26 +85,37 @@ void iota_weave_cloud_device_state_request_full_sync(
  */
 void iota_weave_cloud_device_state_set_full_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
-    IotaStateVersion pending);
+    IotaStateVersion pending,
+    IotaTimeProvider* time_provider);
 
 /**
  * Sets the state machine to a pending partial sync.
  */
 void iota_weave_cloud_device_state_set_partial_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
-    IotaStateVersion pending);
+    IotaStateVersion pending,
+    IotaTimeProvider* time_provider);
 
 /**
  * Sets the state machine as complete at the pending version.
  */
 void iota_weave_cloud_device_state_set_complete(
-    IotaWeaveCloudDeviceStateMachine* device_fsm);
+    IotaWeaveCloudDeviceStateMachine* device_fsm,
+    IotaTimeProvider* time_provider);
 
 /**
  * Marks the current pending sync as a failure and reverts to the earlier state.
  */
-void iota_weave_cloud_device_state_fail(
-    IotaWeaveCloudDeviceStateMachine* device_fsm);
+void iota_weave_cloud_device_state_set_failure(
+    IotaWeaveCloudDeviceStateMachine* device_fsm,
+    IotaTimeProvider* time_provider);
+
+/**
+ * Logs the delta between start_ms and now with the associated label.
+ */
+void iota_weave_cloud_log_timing(const char* label,
+                                 int64_t start_ms,
+                                 IotaTimeProvider* time_provider);
 
 #ifdef __cplusplus
 }

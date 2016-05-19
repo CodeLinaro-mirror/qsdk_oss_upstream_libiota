@@ -7,6 +7,7 @@
 #include "iota/alloc.h"
 #include "iota/json_parser.h"
 #include "src/cloud/weave_dispatch.h"
+#include "src/cloud/weave_state_machine.h"
 #include "src/trait/command_context.h"
 #include "src/log.h"
 
@@ -121,4 +122,32 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
     return kIotaStatusSuccess;
   }
   return kIotaStatusCommandListEmpty;
+}
+
+void iota_weave_local_command_state_set_sync_required(
+    IotaWeaveCommand* command) {
+  command->state = kIotaWeaveCommandStateExecuted;
+}
+
+void iota_weave_local_command_state_set_pending(
+    IotaWeaveCommand* command,
+    IotaTimeProvider* time_provider) {
+  command->state = kIotaWeaveCommandStatePending;
+  command->sync_start_ms = time_provider->get_ticks_ms(time_provider);
+}
+
+void iota_weave_local_command_state_set_sync_complete(
+    IotaWeaveCommand* command,
+    IotaTimeProvider* time_provider) {
+  command->state = kIotaWeaveCommandStateComplete;
+  iota_weave_cloud_log_timing("CommandPatch", command->sync_start_ms,
+                              time_provider);
+}
+
+void iota_weave_local_command_state_set_failure_and_force_sync(
+    IotaWeaveCommand* command,
+    IotaTimeProvider* time_provider) {
+  iota_weave_cloud_log_timing("CommandPatch Failure", command->sync_start_ms,
+                              time_provider);
+  iota_weave_local_command_state_set_sync_required(command);
 }

@@ -27,6 +27,7 @@ typedef struct {
   IotaBuffer result_buf;
   IotaWeaveCommandState state;
   IotaStatus status;
+  int64_t sync_start_ms;
 } IotaWeaveCommand;
 
 typedef struct {
