@@ -302,10 +302,6 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
   // TODO(jmccullough): What to do with wait failures?
   curl_multi_wait(curl_provider->curl, NULL, 0, timeout_ms, &numfds);
 
-  if (numfds == 0) {
-    usleep(timeout_ms * 1000);
-  }
-
   int running_handles = 0;
   curl_multi_perform(curl_provider->curl, &running_handles);
 
