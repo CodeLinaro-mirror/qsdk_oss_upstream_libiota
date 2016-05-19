@@ -28,8 +28,15 @@ time_t iota_posix_time_get_ticks_(IotaTimeProvider* provider) {
   return -1;
 }
 
-uint32_t iota_posix_time_get_accuracy_bound_(IotaTimeProvider* provider) {
-  return 10000;  // Granularity of 10000 microseconds = 10 mseconds.
+int64_t iota_posix_time_get_ticks_ms_(IotaTimeProvider* provider) {
+  const int64_t kMsPerSec = 1e3;
+  const int64_t kNsPerMs = 1e6;
+  struct timespec tp;
+  if (clock_gettime(CLOCK_MONOTONIC, &tp) == 0) {
+    return tp.tv_sec * kMsPerSec + tp.tv_nsec / kNsPerMs;
+  }
+
+  return -1;
 }
 
 IotaTimeProvider* posix_iota_time_provider_create() {
@@ -42,7 +49,7 @@ IotaTimeProvider* posix_iota_time_provider_create() {
           (IotaTimeProvider){
               .get = &iota_posix_time_get_,
               .get_ticks = &iota_posix_time_get_ticks_,
-              .get_accuracy_bound = &iota_posix_time_get_accuracy_bound_,
+              .get_ticks_ms = &iota_posix_time_get_ticks_ms_,
           },
   };
 

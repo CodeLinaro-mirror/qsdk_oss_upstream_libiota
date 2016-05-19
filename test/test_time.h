@@ -23,7 +23,7 @@ class TestTimeProvider {
 
   time_t now() const { return now_; }
   time_t ticks() const { return ticks_; }
-  uint32_t accuracy_bound() const { return 1000; }
+  int64_t ticks_ms() const { return ticks_ * 1000; }
 
   void set_now(time_t now) { now_ = now; }
 

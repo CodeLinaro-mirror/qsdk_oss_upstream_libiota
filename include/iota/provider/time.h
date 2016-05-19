@@ -32,9 +32,11 @@ typedef time_t (*IotaTimeGet)(IotaTimeProvider* provider);
 typedef time_t (*IotaTimeGetTicks)(IotaTimeProvider* provider);
 
 /**
- * Returns a bound of clock accuracy in microseconds
+ * Returns the number of milliseconds since an arbitrary epoch.
+ *
+ * Returns -1 on error.
  */
-typedef uint32_t (*IotaTimeGetAccuracyBound)(IotaTimeProvider* provider);
+typedef int64_t (*IotaTimeGetTicksMs)(IotaTimeProvider* provider);
 
 /**
  * Provider interface for getting time.
@@ -42,7 +44,7 @@ typedef uint32_t (*IotaTimeGetAccuracyBound)(IotaTimeProvider* provider);
 struct IotaTimeProvider_ {
   IotaTimeGet get;
   IotaTimeGetTicks get_ticks;
-  IotaTimeGetAccuracyBound get_accuracy_bound;
+  IotaTimeGetTicksMs get_ticks_ms;
 };
 
 #ifdef __cplusplus

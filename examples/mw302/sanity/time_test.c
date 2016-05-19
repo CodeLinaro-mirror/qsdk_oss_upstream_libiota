@@ -30,11 +30,10 @@ bool time_test(void) {
   // Test get time
   time_t time1 = provider->get(provider);
 
-  // Test accuracy bound
-  uint32_t bound = provider->get_accuracy_bound(provider);
+  int64_t ticks_ms = provider->get_ticks_ms(provider);
 
-  wmlog(logger, "tick1 %lu tick2: %lu time1: %lu bound: %" PRId32, tick1, tick2,
-        time1, bound);
+  wmlog(logger, "tick1 %lu tick2: %lu time1: %lu ticks_ms: %" PRIu64, tick1,
+        tick2, time1, ticks_ms);
 
   // Test destroy
   mw_iota_time_provider_destroy(provider);

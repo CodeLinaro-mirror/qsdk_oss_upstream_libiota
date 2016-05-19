@@ -15,10 +15,11 @@ class ProviderWrapper {
     assert(time_provider_ != nullptr);
   }
   ~ProviderWrapper() { posix_iota_time_provider_destroy(time_provider_); }
-  time_t get_ticks() const { return time_provider_->get_ticks(time_provider_); }
+
   time_t get() const { return time_provider_->get(time_provider_); }
-  uint32_t get_accuracy_bound() const {
-    return time_provider_->get_accuracy_bound(time_provider_);
+  time_t get_ticks() const { return time_provider_->get_ticks(time_provider_); }
+  int64_t get_ticks_ms() const {
+    return time_provider_->get_ticks_ms(time_provider_);
   }
 
  private:
@@ -39,8 +40,14 @@ TEST(PosixTimeTest, GetTicks) {
   EXPECT_LE(0, delta);
 }
 
-TEST(PosixTimeTest, GetAccuracyBound) {
-  EXPECT_EQ(10000U, ProviderWrapper().get_accuracy_bound());
+TEST(PosixTimeTest, GetTicksMs) {
+  ProviderWrapper time_provider;
+  time_t tick1 = time_provider.get_ticks_ms();
+  time_t tick2 = time_provider.get_ticks_ms();
+
+  time_t delta = tick2 - tick1;
+  EXPECT_GE(1.0, delta);
+  EXPECT_LE(0, delta);
 }
 
 }  //  namespace

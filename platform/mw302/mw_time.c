@@ -24,8 +24,8 @@ time_t mw_iota_time_get_ticks_(IotaTimeProvider* provider) {
   return os_total_ticks_get() / configTICK_RATE_HZ;
 }
 
-uint32_t mw_iota_time_get_accuracy_bound_(IotaTimeProvider* provider) {
-  return (1e6) / configTICK_RATE_HZ;
+int64_t mw_iota_time_get_ticks_ms_(IotaTimeProvider* provider) {
+  return (os_total_ticks_get() * (int64_t)1000) / configTICK_RATE_HZ;
 }
 
 IotaTimeProvider* mw_iota_time_provider_create() {
@@ -42,7 +42,7 @@ IotaTimeProvider* mw_iota_time_provider_create() {
           (IotaTimeProvider){
               .get = &mw_iota_time_get_,
               .get_ticks = &mw_iota_time_get_ticks_,
-              .get_accuracy_bound = &mw_iota_time_get_accuracy_bound_,
+              .get_ticks_ms = &mw_iota_time_get_ticks_ms_,
           },
   };
 

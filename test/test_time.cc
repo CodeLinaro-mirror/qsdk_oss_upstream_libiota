@@ -19,16 +19,16 @@ static time_t get_ticks_(IotaTimeProvider* provider) {
   return header->self->ticks();
 }
 
-static uint32_t get_accuracy_bound_(IotaTimeProvider* provider) {
+static int64_t get_ticks_ms_(IotaTimeProvider* provider) {
   TestTimeProvider::ProviderHeader* header =
       reinterpret_cast<TestTimeProvider::ProviderHeader*>(provider);
-  return header->self->accuracy_bound();
+  return header->self->ticks_ms();
 }
 
 TestTimeProvider::TestTimeProvider() : now_(100000000), ticks_(0) {
   provider_.time.get = &get_time_;
   provider_.time.get_ticks = &get_ticks_;
-  provider_.time.get_accuracy_bound = &get_accuracy_bound_;
+  provider_.time.get_ticks_ms = &get_ticks_ms_;
   provider_.self = this;
 }
 
