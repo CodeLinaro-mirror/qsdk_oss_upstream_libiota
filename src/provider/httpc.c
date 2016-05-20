@@ -25,6 +25,17 @@ const char* iota_http_method_name(IotaHttpMethod method) {
   }
 }
 
+const char* iota_http_content_type_name(IotaHttpContentType content_type) {
+  switch (content_type) {
+    case kIotaHttpContentTypeFormUrlEncoded:
+      return "application/x-www-form-urlencoded";
+    case kIotaHttpContentTypeJson:
+      return "application/json; charset=UTF-8";
+    default:
+      return NULL;
+  }
+}
+
 IotaHttpClientResponse* iota_httpc_response_create() {
   return iota_httpc_response_create_with_size(IOTA_HTTP_MAX_DATA_LENGTH);
 }

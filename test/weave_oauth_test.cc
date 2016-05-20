@@ -28,24 +28,6 @@ namespace {
 static constexpr char kAccountRemovedResponse[] =
     R"'({"error":"invalid_grant"})'";
 
-TEST(WeaveOAuthTest, InitialOAuthRequest) {
-  TestDaemon daemon;
-  const char kAuthCode[] = "open the pod bay doors hal";
-
-  TestBuffer auth(kAuthCode);
-  TestBuffer result;
-
-  ASSERT_TRUE(iota_weave_build_initial_oauth_request(
-      daemon.settings(), &auth.const_buf(), &result.buf()));
-
-  std::string expected = std::string("client_id=") + TestDaemon::kClientId +  //
-                         "&redirect_uri=oob" +                                //
-                         "&client_secret=" + TestDaemon::kClientSecret +      //
-                         "&grant_type=authorization_code" + "&code=" +
-                         "open+the+pod+bay+doors+hal";
-  EXPECT_EQ(expected, result.ToString());
-}
-
 TEST(WeaveOAuthTest, InitialOAuthResult) {
   std::string result = R"'({
     "access_token": "daisy daisy",
@@ -66,25 +48,6 @@ TEST(WeaveOAuthTest, InitialOAuthResult) {
   EXPECT_EQ("daisy daisy", ToString(access_token));
   EXPECT_EQ(3523, expires_in);
   EXPECT_EQ("i can't do that dave", ToString(refresh_token));
-}
-
-TEST(WeaveOAuthTest, RefreshOAuthRequest) {
-  TestDaemon daemon;
-
-  static const char kRefreshToken[] = "hyperspace sequence initiated";
-  daemon.set_refresh_token(kRefreshToken);
-
-  TestBuffer data;
-
-  ASSERT_TRUE(
-      iota_weave_build_refresh_oauth_request(daemon.settings(), &data.buf()));
-
-  std::string expected = std::string("refresh_token=") +                  //
-                         "hyperspace+sequence+initiated" +                //
-                         "&client_id=" + TestDaemon::kClientId +          //
-                         "&client_secret=" + TestDaemon::kClientSecret +  //
-                         "&grant_type=refresh_token";
-  EXPECT_EQ(expected, data.ToString());
 }
 
 TEST(WeaveOAuthTest, RefreshOAuthResult) {
@@ -117,12 +80,24 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
   EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
 
   daemon.FakeOAuthRegister(expiration_time);
+  // Set a custom refresh token to verify it comes through.  Must follow
+  // FakeOAuthRegister.
+  daemon.set_refresh_token("hyperspace sequence initiated");
+
   EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
   EXPECT_TRUE(iota_weave_cloud_is_access_expired(daemon.cloud()));
 
   TestHttpcJsonResponse token_response(kDefaultOAuthToken);
 
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+  std::string expected_refresh = std::string("refresh_token=") +          //
+                                 "hyperspace+sequence+initiated" +        //
+                                 "&client_id=" + TestDaemon::kClientId +  //
+                                 "&client_secret=" +
+                                 TestDaemon::kClientSecret +  //
+                                 "&grant_type=refresh_token";
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_refresh))
       .WillOnce(Return(&token_response));
 
   // Once the oauth is refreshed, the device will fetch its command queue.

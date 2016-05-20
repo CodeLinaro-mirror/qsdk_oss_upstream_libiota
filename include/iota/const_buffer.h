@@ -9,6 +9,8 @@
 extern "C" {
 #endif
 
+#include <string.h>
+
 #include "iota/buffer.h"
 #include "iota/status.h"
 
@@ -21,6 +23,14 @@ typedef struct IotaConstBuffer_ {
  * Returns an initialized IotaConstBuffer struct.
  */
 IotaConstBuffer iota_const_buffer(const uint8_t* bytes, size_t length);
+
+/**
+ * Returns a const buffer initialized to the provided string and the string's
+ * length.
+ */
+static inline IotaConstBuffer iota_const_buffer_from_string(const char* str) {
+  return iota_const_buffer((const uint8_t*)str, strlen(str));
+}
 
 /**
  * Returns an initialized IotaConstBuffer struct containing the used portion

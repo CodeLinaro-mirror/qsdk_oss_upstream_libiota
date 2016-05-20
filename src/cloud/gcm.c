@@ -15,6 +15,7 @@
 #include "iota/provider/httpc.h"
 #include "iota/settings.h"
 #include "src/cloud/gcm_state_machine.h"
+#include "src/cloud/weave_http.h"
 #include "src/cloud/weave_state_machine.h"
 #include "src/log.h"
 
@@ -122,29 +123,19 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
 IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Registering with GCM");
 
-  char url_bytes[GCM_URL_BUFFER_LEN] = {};
-  // Leave space for the trailing \0
-  IotaBuffer url_buf =
-      iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
-
-  const char* url_parts[] = {kGcmRootUrl, kGcmStagingPath, kGcmRegisterPath};
-
-  IotaStatus url_status =
-      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
-                          NULL /* url_params */, 0, &url_buf);
-  if (!iota_status_is_success(url_status)) {
-    return url_status;
-  }
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kGcmRootUrl),
+      iota_const_buffer_from_string(kGcmStagingPath),
+      iota_const_buffer_from_string(kGcmRegisterPath),
+  };
 
   IotaHttpFormValue values[] = {
       iota_http_form_value(kGcmAuthorizedEntityName, kGcmSenderId),
   };
 
-  uint8_t payload_bytes[256] = {};
-  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
-
+  iota_buffer_reset(&cloud->scratch_buf);
   if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
-                             &payload_buf)) {
+                             &cloud->scratch_buf)) {
     IOTA_LOG_ERROR(
         "GCM register: Failed to encode registration request for authorized "
         "entity: %s",
@@ -152,18 +143,11 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
     return kIotaStatusGcmRegistrationRequestCreationFailed;
   }
 
-  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
-      cloud->providers->httpc, kIotaHttpMethodPost, url_bytes,
-      (const char*)payload_bytes);
-  if (request == NULL) {
-    return kIotaStatusHttpRequestFailure;
-  }
-
   iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
-  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
-                                        iota_gcm_handle_register_, cloud);
-
-  return kIotaStatusSuccess;
+  return iota_weave_cloud_send_without_oauth(
+      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
+      iota_gcm_handle_register_);
 }
 
 static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context) {
@@ -193,32 +177,18 @@ static size_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
 
 static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
                                   IotaWeaveCloud* cloud) {
-  char url_bytes[GCM_URL_BUFFER_LEN] = {};
-  // Leave space for the trailing \0
-  IotaBuffer url_buf =
-      iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
-
-  const char* url_parts[] = {kGcmRootUrl, kGcmStagingPath, kGcmAckPath};
-
-  IotaStatus url_status =
-      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
-                          NULL /* url_params */, 0, &url_buf);
-  if (!iota_status_is_success(url_status)) {
-    IOTA_LOG_ERROR("GCM ack: Failed to build ack URL from %s %s", url_parts[0],
-                   url_parts[1]);
-    return;
-  }
+  IotaConstBuffer url_parts[] = {iota_const_buffer_from_string(kGcmRootUrl),
+                                 iota_const_buffer_from_string(kGcmStagingPath),
+                                 iota_const_buffer_from_string(kGcmAckPath)};
 
   IotaHttpFormValue values[] = {
       iota_http_form_buffer_value(kGcmMessageIdName, gcm_message_id),
       iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id),
   };
 
-  uint8_t payload_bytes[256] = {};
-  IotaBuffer payload_buf = iota_buffer(payload_bytes, 0, sizeof(payload_bytes));
-
+  iota_buffer_reset(&cloud->scratch_buf);
   if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
-                             &payload_buf)) {
+                             &cloud->scratch_buf)) {
     IOTA_LOG_ERROR(
         "GCM register: Failed to encode ack request for message_id %s and "
         "gcm_registration_id %s",
@@ -226,14 +196,10 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
     return;
   }
 
-  IOTA_LOG_DEBUG(
-      "Sending GCM ack request to url: %s with payload bytes: %s",
-      url_bytes, payload_bytes);
-  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
-      cloud->providers->httpc, kIotaHttpMethodPost, url_bytes,
-      (const char*)payload_bytes);
-  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
-                                        iota_gcm_handle_ack_complete_, cloud);
+  iota_weave_cloud_send_without_oauth(
+      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
+      iota_gcm_handle_ack_complete_);
 }
 
 static IotaGcmPayloadType iota_gcm_determine_payload_type_(
@@ -457,7 +423,11 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IotaBuffer url_buf =
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
 
-  const char* url_parts[] = {kGcmRootUrl, kGcmStagingPath, kGcmConnectPath};
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kGcmRootUrl),
+      iota_const_buffer_from_string(kGcmStagingPath),
+      iota_const_buffer_from_string(kGcmConnectPath),
+  };
 
   IotaStatus url_status =
       iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),

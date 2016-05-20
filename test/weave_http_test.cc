@@ -33,8 +33,9 @@ TEST(WeaveHttpTest, GetFailEarlyUrl) {
   // null terminate.
   big_path[big_path.size() - 1] = 0;
 
-  const char* url_pieces[] = {
-      "https://www.google.com", big_path.data(),
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
+      iota_const_buffer_from_string(big_path.data()),
   };
 
   EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_get_with_oauth_(
@@ -46,8 +47,8 @@ TEST(WeaveHttpTest, GetFailEarlyUrl) {
 TEST(WeaveHttpTest, GetFailEarlyAuthToken) {
   TestDaemon daemon;
 
-  const char* url_pieces[] = {
-      "https://www.google.com",
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
   };
 
   // Fail the AddHeader call on Authorization.
@@ -71,8 +72,8 @@ TEST(WeaveHttpTest, GetFailEarlyAuthToken) {
 TEST(WeaveHttpTest, GetFailEarlyDataSize) {
   TestDaemon daemon;
 
-  const char* url_pieces[] = {
-      "https://www.google.com",
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
   };
 
   // Fail the CreateRequest call.
@@ -95,23 +96,24 @@ TEST(WeaveHttpTest, PatchFailEarlyUrl) {
   // null terminate.
   big_path[big_path.size() - 1] = 0;
 
-  const char* url_pieces[] = {
-      "https://www.google.com", big_path.data(),
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
+      iota_const_buffer_from_string(big_path.data()),
   };
 
   TestBuffer data;
   EXPECT_NE(kIotaStatusSuccess,
             iota_weave_cloud_send_body_with_oauth_(
-                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
-                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
-                unreachable_callback_));
+                kIotaHttpMethodPatch, kIotaHttpContentTypeJson, daemon.cloud(),
+                url_pieces, sizeof(url_pieces) / sizeof(url_pieces[0]),
+                &data.buf(), unreachable_callback_));
 }
 
 TEST(WeaveHttpTest, PatchFailEarlyAuthToken) {
   TestDaemon daemon;
 
-  const char* url_pieces[] = {
-      "https://www.google.com",
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
   };
 
   // Fail the AddHeader call on Authorization.
@@ -129,16 +131,16 @@ TEST(WeaveHttpTest, PatchFailEarlyAuthToken) {
   TestBuffer data;
   EXPECT_NE(kIotaStatusSuccess,
             iota_weave_cloud_send_body_with_oauth_(
-                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
-                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
-                unreachable_callback_));
+                kIotaHttpMethodPatch, kIotaHttpContentTypeJson, daemon.cloud(),
+                url_pieces, sizeof(url_pieces) / sizeof(url_pieces[0]),
+                &data.buf(), unreachable_callback_));
 }
 
 TEST(WeaveHttpTest, PatchFailEarlyContentType) {
   TestDaemon daemon;
 
-  const char* url_pieces[] = {
-      "https://www.google.com",
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
   };
 
   // Fail the AddHeader call on Content Type.
@@ -157,16 +159,16 @@ TEST(WeaveHttpTest, PatchFailEarlyContentType) {
   TestBuffer data;
   EXPECT_NE(kIotaStatusSuccess,
             iota_weave_cloud_send_body_with_oauth_(
-                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
-                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
-                unreachable_callback_));
+                kIotaHttpMethodPatch, kIotaHttpContentTypeJson, daemon.cloud(),
+                url_pieces, sizeof(url_pieces) / sizeof(url_pieces[0]),
+                &data.buf(), unreachable_callback_));
 }
 
 TEST(WeaveHttpTest, PatchFailEarlyDataSize) {
   TestDaemon daemon;
 
-  const char* url_pieces[] = {
-      "https://www.google.com",
+  IotaConstBuffer url_pieces[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
   };
 
   // Fail the CreateRequest call.
@@ -178,9 +180,9 @@ TEST(WeaveHttpTest, PatchFailEarlyDataSize) {
   TestBuffer data;
   EXPECT_NE(kIotaStatusSuccess,
             iota_weave_cloud_send_body_with_oauth_(
-                kIotaHttpMethodPatch, daemon.cloud(), url_pieces,
-                sizeof(url_pieces) / sizeof(url_pieces[0]), &data.buf(),
-                unreachable_callback_));
+                kIotaHttpMethodPatch, kIotaHttpContentTypeJson, daemon.cloud(),
+                url_pieces, sizeof(url_pieces) / sizeof(url_pieces[0]),
+                &data.buf(), unreachable_callback_));
 }
 
 }  //  namespace

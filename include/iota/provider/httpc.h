@@ -37,6 +37,19 @@ typedef enum {
  */
 const char* iota_http_method_name(IotaHttpMethod method);
 
+typedef enum {
+  kIotaHttpContentTypeNone = 0,
+  kIotaHttpContentTypeJson = 1,
+  kIotaHttpContentTypeFormUrlEncoded = 2,
+} IotaHttpContentType;
+
+/**
+ * Returns the Content-Type associated with the content_type.
+ *
+ * Returns NULL on unrecognized enum or None.
+ */
+const char* iota_http_content_type_name(IotaHttpContentType content_type);
+
 /**
  * Mallocs and initializes an IotaHttpClientRequest. The returned pointer to the
  * IotaHttpClientRequest is owned by the caller.

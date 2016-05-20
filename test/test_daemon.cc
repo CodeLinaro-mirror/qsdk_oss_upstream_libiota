@@ -280,8 +280,8 @@ IotaSettings* TestDaemon::settings() {
   return iota_daemon_get_settings(daemon_);
 }
 
-void TestDaemon::set_refresh_token(const char* refresh_token) {
-  strncpy(settings()->oauth2_refresh_token, refresh_token,
+void TestDaemon::set_refresh_token(const std::string& token) {
+  strncpy(settings()->oauth2_refresh_token, token.c_str(),
           sizeof(settings()->oauth2_refresh_token));
 }
 

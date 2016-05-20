@@ -85,7 +85,7 @@ bool iota_http_form_encode(IotaHttpFormValue form[],
   return true;
 }
 
-IotaStatus iota_http_build_url(const char** url_parts,
+IotaStatus iota_http_build_url(IotaConstBuffer url_parts[],
                                size_t url_parts_len,
                                IotaHttpFormValue* url_params,
                                size_t url_param_count,
@@ -95,8 +95,7 @@ IotaStatus iota_http_build_url(const char** url_parts,
       IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }
-    if (!iota_buffer_append(url_buf, (const uint8_t*)url_parts[i],
-                            strlen(url_parts[i]))) {
+    if (!iota_buffer_append_const_buffer(url_buf, &url_parts[i])) {
       IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }

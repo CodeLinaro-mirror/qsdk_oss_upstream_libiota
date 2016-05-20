@@ -6,6 +6,7 @@
 
 #include <limits.h>
 
+#include "iota/alloc.h"
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
@@ -23,8 +24,9 @@
 #include "src/log.h"
 #include "third_party/jsmn/jsmn.h"
 
-#define COMMAND_BUFFER_LEN 4096
-#define STATE_BUFFER_LEN 4096
+#ifndef IOTA_WEAVE_SCRATCH_LEN
+#define IOTA_WEAVE_SCRATCH_LEN 4096
+#endif
 
 static const char kWeaveServiceUrl[] = "https://www.googleapis.com/weave/v1";
 static const char kCommandsPiece[] = "commands";
@@ -44,7 +46,8 @@ static void wipeout_(IotaWeaveCloud* cloud) {
 }
 
 static void load_settings_(IotaSettings* settings,
-                           IotaStorageProvider* storage) {
+                           IotaStorageProvider* storage,
+                           IotaBuffer* scratch_buf) {
   // TODO(jmccullough): Read keys from somewhere.
   // Keys owners:
   //   avakulenko@google.com
@@ -56,36 +59,38 @@ static void load_settings_(IotaSettings* settings,
       "com";
   settings->oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
 
-  // TODO(jmccullough): put the scratch buffer somewhere.
-  uint8_t scratch_bytes[4096] = {};
-  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-
-  IotaStatus load_status = iota_settings_load(settings, &scratch_buf, storage);
+  iota_buffer_reset(scratch_buf);
+  IotaStatus load_status = iota_settings_load(settings, scratch_buf, storage);
   if (!iota_status_is_success(load_status) &&
       load_status != kIotaStatusStorageNotFound) {
     IOTA_LOG_WARN("Failed to load settings: %d", load_status);
   }
+  iota_buffer_reset(scratch_buf);
 }
 
 static void save_settings_(IotaSettings* settings,
-                           IotaStorageProvider* storage) {
-  // TODO(jmccullough): put the scratch buffer somewhere.
-  uint8_t scratch_bytes[4096];
-  IotaBuffer scratch_buf = iota_buffer(scratch_bytes, 0, sizeof(scratch_bytes));
-  iota_settings_save(settings, &scratch_buf, storage);
+                           IotaStorageProvider* storage,
+                           IotaBuffer* scratch_buf) {
+  iota_buffer_reset(scratch_buf);
+  iota_settings_save(settings, scratch_buf, storage);
+  iota_buffer_reset(scratch_buf);
 }
 
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaProviders* providers) {
+  uint8_t* scratch_buf = (uint8_t*)IOTA_ALLOC(IOTA_WEAVE_SCRATCH_LEN);
+  memset(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN);
+
   IotaWeaveCloud cloud = (IotaWeaveCloud){
       .settings = settings,
       .device = device,
       .providers = providers,
       .command_queue = iota_weave_local_command_queue_create(),
+      .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
 
-  load_settings_(settings, providers->storage);
+  load_settings_(settings, providers->storage, &cloud.scratch_buf);
 
   if (strlen(settings->oauth2_refresh_token) > 0) {
     cloud.state = kIotaWeaveCloudStateRegistrationComplete;
@@ -105,13 +110,17 @@ void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
     iota_weave_local_command_queue_destroy(cloud->command_queue);
     cloud->command_queue = NULL;
   }
+
+  free(cloud->scratch_buf.bytes);
+  cloud->scratch_buf = iota_buffer(NULL, 0, 0);
 }
 
 bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   // TODO(jmccullough): local interactions first.
   // Cloud interactions.
   if (iota_settings_has_changes(cloud->settings)) {
-    save_settings_(cloud->settings, cloud->providers->storage);
+    save_settings_(cloud->settings, cloud->providers->storage,
+                   &cloud->scratch_buf);
   }
 
   // If OAuth is not ready or expired, it is unconfigured and there is nothing
@@ -263,31 +272,9 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
 }
 
 IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
-  uint8_t payload_bytes[2048] = {0};
-  IotaBuffer payload_buf =
-      iota_buffer(payload_bytes, 0, sizeof(payload_bytes) - 1);
-
-  if (!iota_weave_build_refresh_oauth_request(cloud->settings, &payload_buf)) {
-    return kIotaStatusOAuthRefreshFailed;
-  }
-
-  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
-      cloud->providers->httpc, kIotaHttpMethodPost,
-      "https://accounts.google.com/o/oauth2/token", (const char*)payload_bytes);
-  if (request == NULL) {
-    return kIotaStatusOAuthRefreshFailed;
-  }
-
-  cloud->providers->httpc->add_request_header(
-      cloud->providers->httpc, request, "Content-Type",
-      "application/x-www-form-urlencoded");
-
-  cloud->oauth_state = kIotaWeaveCloudOAuthStatePending;
   IOTA_LOG_INFO("Sending OAuth Refresh Request");
-  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
-                                        oauth_refresh_callback_, cloud);
-
-  return kIotaStatusSuccess;
+  cloud->oauth_state = kIotaWeaveCloudOAuthStatePending;
+  return iota_weave_oauth_send_refresh_request(cloud, oauth_refresh_callback_);
 }
 
 static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
@@ -333,12 +320,11 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   IotaWeaveCommand* command = &cloud->command_queue->active_command;
   IOTA_LOG_INFO("Updating Command Status %s", command->id_bytes);
 
-  const char* url_parts[] = {kWeaveServiceUrl, kCommandsPiece,
-                             command->id_bytes};
-
-  char data_bytes[STATE_BUFFER_LEN] = {0};
-  IotaBuffer data_buf =
-      iota_buffer((uint8_t*)data_bytes, 0, sizeof(data_bytes) - 1);
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kWeaveServiceUrl),
+      iota_const_buffer_from_string(kCommandsPiece),
+      iota_const_buffer_from_string(command->id_bytes),
+  };
 
   IotaJsonObjectPair object_bits[3];
   int pairs = 0;
@@ -359,7 +345,9 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   }
 
   IotaJsonObject command_object = iota_json_object(object_bits, pairs);
-  if (!iota_json_encode_object(&command_object, &data_buf)) {
+  iota_buffer_reset(&cloud->scratch_buf);
+
+  if (!iota_json_encode_object(&command_object, &cloud->scratch_buf)) {
     // TODO(jmccullough): kick into error state.
     return kIotaStatusBufferTooSmall;
   }
@@ -368,8 +356,8 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
       &cloud->command_queue->active_command, cloud->providers->time);
 
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
-      kIotaHttpMethodPatch, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), &data_buf,
+      kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), &cloud->scratch_buf,
       patch_command_state_callback_);
 
   if (!iota_status_is_success(send_status)) {
@@ -428,7 +416,11 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
 
 IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Fetching Command Queue");
-  const char* url_parts[] = {kWeaveServiceUrl, kCommandsPiece, kQueuePiece};
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kWeaveServiceUrl),
+      iota_const_buffer_from_string(kCommandsPiece),
+      iota_const_buffer_from_string(kQueuePiece),
+  };
 
   IotaHttpFormValue values[] = {
       iota_http_form_value("deviceId", cloud->settings->device_id),
@@ -518,12 +510,11 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
 IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Updating Device State");
 
-  const char* url_parts[] = {kWeaveServiceUrl, kDevicesPiece,
-                             cloud->settings->device_id};
-
-  char data_bytes[STATE_BUFFER_LEN] = {0};
-  IotaBuffer data_buf =
-      iota_buffer((uint8_t*)data_bytes, 0, sizeof(data_bytes) - 1);
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kWeaveServiceUrl),
+      iota_const_buffer_from_string(kDevicesPiece),
+      iota_const_buffer_from_string(cloud->settings->device_id),
+  };
 
   // Record the pending version first.  If any changes race with the encoding,
   // we will still be correct.
@@ -533,10 +524,13 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   bool full_sync =
       is_iota_weave_cloud_device_state_full_sync_required(&cloud->device_fsm);
 
+  // Clear the buffer before either full or partial sync.
+  iota_buffer_reset(&cloud->scratch_buf);
+
   // Initiate full sync from unknown state
   if (full_sync) {
-    IotaStatus encode_status =
-        iota_weave_cloud_encode_full_device_definition(cloud, &data_buf);
+    IotaStatus encode_status = iota_weave_cloud_encode_full_device_definition(
+        cloud, &cloud->scratch_buf);
     if (!iota_status_is_success(encode_status)) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
@@ -547,7 +541,7 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
     IotaStatus encode_status = iota_weave_cloud_encode_partial_device_state(
         cloud,
         iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
-        &data_buf);
+        &cloud->scratch_buf);
     if (!iota_status_is_success(encode_status)) {
       // TODO(jmccullough): kick into error state.
       return encode_status;
@@ -559,8 +553,9 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IotaHttpMethod send_method =
       (full_sync ? kIotaHttpMethodPut : kIotaHttpMethodPatch);
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
-      send_method, cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
-      &data_buf, patch_device_state_callback_);
+      send_method, kIotaHttpContentTypeJson, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), &cloud->scratch_buf,
+      patch_device_state_callback_);
 
   if (!iota_status_is_success(send_status)) {
     // Try again with a full sync next time.

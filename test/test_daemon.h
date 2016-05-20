@@ -95,8 +95,7 @@ class TestDaemon {
   // Removes the callbacks from the onoff trait.
   void ClearOnOffCallbacks();
 
-  // Does not take ownership.  Must remain live for duration of TestDaemon.
-  void set_refresh_token(const char* refresh_token);
+  void set_refresh_token(const std::string& token);
 
   TestHttpcProvider& httpc() { return httpc_; }
 

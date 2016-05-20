@@ -67,6 +67,7 @@ typedef enum {
 
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,
+  kIotaStatusOAuthCredentialsMissing = 2001,
 } IotaStatus;
 
 static inline bool iota_status_is_success(IotaStatus status) {

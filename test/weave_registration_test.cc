@@ -105,8 +105,16 @@ TEST(WeaveTest, RegistrationFlow) {
                           _))
       .WillOnce(Return(&finalize_response));
 
+  std::string expected_oauth_data =
+      std::string("client_id=") + TestDaemon::kClientId +  //
+      "&redirect_uri=oob" +                                //
+      "&client_secret=" + TestDaemon::kClientSecret +      //
+      "&grant_type=authorization_code" + "&code=" +
+      "open+the+pod+bay+doors+hal";
+
   TestHttpcJsonResponse oauth_token_response(kOAuthToken);
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
       .WillOnce(Return(&oauth_token_response));
 
   // Once the device is OAuth registered, it will register with GCM.

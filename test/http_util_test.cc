@@ -55,8 +55,9 @@ TEST(HttpUtilTest, FormEncodingUrlEncodeValue) {
 }
 
 TEST(HttpUtilTest, BuildShortUrlNoParams) {
-  const char* url_parts[] = {
-      "https://www.google.com", "foo",
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
+      iota_const_buffer_from_string("foo"),
   };
 
   TestBuffer url;
@@ -70,8 +71,11 @@ TEST(HttpUtilTest, BuildShortUrlNoParams) {
 }
 
 TEST(HttpUtilTest, BuildUrlNoParams) {
-  const char* url_parts[] = {
-      "https://www.google.com/foo", "bar", "baz",
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
+      iota_const_buffer_from_string("foo"),
+      iota_const_buffer_from_string("bar"),
+      iota_const_buffer_from_string("baz"),
   };
 
   TestBuffer url;
@@ -89,8 +93,8 @@ TEST(HttpUtilTest, BuildUrlWithParams) {
       iota_http_form_value("q", "hithere"),
   };
 
-  const char* url_parts[] = {
-      "https://www.google.com/foo",
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string("https://www.google.com/foo"),
   };
 
   TestBuffer url;

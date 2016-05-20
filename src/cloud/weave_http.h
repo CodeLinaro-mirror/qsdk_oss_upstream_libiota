@@ -14,9 +14,20 @@ extern "C" {
 
 /** Helper functions for preparing http requests. */
 
+IotaStatus iota_weave_cloud_send_without_oauth(
+    IotaHttpMethod method,
+    IotaHttpContentType content_type,
+    IotaWeaveCloud* cloud,
+    IotaConstBuffer url_parts[],
+    size_t url_parts_len,
+    IotaHttpFormValue* get_params,
+    size_t get_param_count,
+    IotaBuffer* data,
+    IotaHttpClientResponseCallback callback);
+
 IotaStatus iota_weave_cloud_send_get_with_oauth_(
     IotaWeaveCloud* cloud,
-    const char** url_parts,
+    IotaConstBuffer url_parts[],
     size_t url_parts_len,
     IotaHttpFormValue* get_params,
     size_t get_param_count,
@@ -24,8 +35,9 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
 
 IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaHttpMethod method,
+    IotaHttpContentType content_type,
     IotaWeaveCloud* cloud,
-    const char** url_parts,
+    IotaConstBuffer url_parts[],
     size_t url_parts_len,
     IotaBuffer* data_buffer,
     IotaHttpClientResponseCallback callback);

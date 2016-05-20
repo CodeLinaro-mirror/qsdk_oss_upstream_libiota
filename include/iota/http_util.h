@@ -59,7 +59,7 @@ bool iota_http_form_encode(IotaHttpFormValue form[],
  * Joins the url parts with '/' separators and appends the url params as get
  * parameters.
  */
-IotaStatus iota_http_build_url(const char** url_parts,
+IotaStatus iota_http_build_url(IotaConstBuffer url_parts[],
                                size_t url_parts_len,
                                IotaHttpFormValue* url_params,
                                size_t url_param_count,

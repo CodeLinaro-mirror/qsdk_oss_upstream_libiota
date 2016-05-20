@@ -12,11 +12,13 @@ extern "C" {
 #include "iota/cloud/weave.h"
 
 /**
- * Constructs the body of the initial oauth token request.
+ * Sends the initial OAuth Request to the cloud http provider.  The callback is
+ * given the cloud argument as a parameter.
  */
-bool iota_weave_build_initial_oauth_request(const IotaSettings* settings,
-                                            const IotaConstBuffer* auth_code,
-                                            IotaBuffer* payload_buffer);
+IotaStatus iota_weave_oauth_send_initial_request(
+    IotaWeaveCloud* cloud,
+    const IotaConstBuffer* auth_code,
+    IotaHttpClientResponseCallback callback);
 
 /**
  * Extracts the access_token, expiration_time, and refresh_token from
@@ -32,8 +34,9 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
 /**
  * Constructs the body of the oauth refresh request.
  */
-bool iota_weave_build_refresh_oauth_request(const IotaSettings* settings,
-                                            IotaBuffer* payload_buffer);
+bool iota_weave_oauth_send_refresh_request(
+    IotaWeaveCloud* cloud,
+    IotaHttpClientResponseCallback callback);
 
 /**
  * Extracts the access_token and expiration_time from result_json.

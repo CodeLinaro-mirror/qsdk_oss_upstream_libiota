@@ -47,6 +47,10 @@ struct IotaWeaveCloud_ {
   IotaHttpBackoffState device_state_backoff;
   IotaHttpBackoffState gcm_backoff;
 
+  // A heap allocated scratch buffer.
+  // Must be reset after use.
+  IotaBuffer scratch_buf;
+
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;
 };

@@ -8,6 +8,7 @@
 
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
+#include "src/cloud/weave_http.h"
 
 static const char kOAuthClientIdFormName[] = "client_id";
 static const char kOAuthRefreshTokenFormName[] = "refresh_token";
@@ -27,26 +28,41 @@ static const char kExpiresDeltaName[] = "expires_in";
 static const char kErrorTokenName[] = "error";
 static const char kInvalidGrantValue[] = "invalid_grant";
 
-bool iota_weave_build_initial_oauth_request(const IotaSettings* settings,
-                                            const IotaConstBuffer* auth_code,
-                                            IotaBuffer* payload_buffer) {
-  if (!iota_settings_has_oauth2_api_keys(settings)) {
-    return false;
+IotaStatus iota_weave_oauth_send_initial_request(
+    IotaWeaveCloud* cloud,
+    const IotaConstBuffer* auth_code,
+    IotaHttpClientResponseCallback callback) {
+  if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
+    return kIotaStatusOAuthCredentialsMissing;
   }
 
   IotaHttpFormValue values[] = {
-      iota_http_form_value(kOAuthClientIdFormName, settings->oauth2_client_id),
+      iota_http_form_value(kOAuthClientIdFormName,
+                           cloud->settings->oauth2_client_id),
       iota_http_form_value(kOAuthRedirectUriFormName,
                            kRedirectRobotOutOfBandValue),
       iota_http_form_value(kOAuthClientSecretFormName,
-                           settings->oauth2_client_secret),
+                           cloud->settings->oauth2_client_secret),
       iota_http_form_value(kOauthGrantTypeFormName,
                            kGrantTypeAuthorizationCode),
       iota_http_form_buffer_value(kOauthCodeFormName, auth_code),
   };
 
-  return iota_http_form_encode(
-      values, iota_http_form_value_count(sizeof(values)), payload_buffer);
+  iota_buffer_reset(&cloud->scratch_buf);
+  if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
+                             &cloud->scratch_buf)) {
+    return kIotaStatusJsonSerializationFailed;
+  }
+
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(
+          "https://accounts.google.com/o/oauth2/token"),
+  };
+
+  return iota_weave_cloud_send_without_oauth(
+      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
+      callback);
 }
 
 bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
@@ -78,23 +94,36 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
   return iota_status_is_success(scan_status);
 }
 
-bool iota_weave_build_refresh_oauth_request(const IotaSettings* settings,
-                                            IotaBuffer* payload_buffer) {
-  if (!iota_settings_has_oauth2_api_keys(settings)) {
+bool iota_weave_oauth_send_refresh_request(
+    IotaWeaveCloud* cloud,
+    IotaHttpClientResponseCallback callback) {
+  if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
     return false;
   }
 
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(
+          "https://accounts.google.com/o/oauth2/token"),
+  };
+
   IotaHttpFormValue values[] = {
       iota_http_form_value(kOAuthRefreshTokenFormName,
-                           settings->oauth2_refresh_token),
-      iota_http_form_value(kOAuthClientIdFormName, settings->oauth2_client_id),
+                           cloud->settings->oauth2_refresh_token),
+      iota_http_form_value(kOAuthClientIdFormName,
+                           cloud->settings->oauth2_client_id),
       iota_http_form_value(kOAuthClientSecretFormName,
-                           settings->oauth2_client_secret),
+                           cloud->settings->oauth2_client_secret),
       iota_http_form_value(kOauthGrantTypeFormName, kGrantTypeRefreshToken),
   };
 
-  return iota_http_form_encode(
-      values, iota_http_form_value_count(sizeof(values)), payload_buffer);
+  iota_buffer_reset(&cloud->scratch_buf);
+  iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
+                        &cloud->scratch_buf);
+
+  return iota_weave_cloud_send_without_oauth(
+      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
+      callback);
 }
 
 bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
