@@ -434,6 +434,12 @@ void {{ trait_type('set_state') }}(
   }
 }
 
+void {{ trait_type('get_state') }}(
+    {{ trait_type() }}* self,
+    {{ trait_type('State') }}* state) {
+  *state = self->state;
+}
+
 /** {{ trait_type() }} specific dispatch method. */
 IotaStatus {{ trait_type('dispatch') }}(
     {{ trait_type() }}* self,

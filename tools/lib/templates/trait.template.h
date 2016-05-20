@@ -148,6 +148,14 @@ void {{ trait_type('set_state') }}(
     {{ trait_type() }}* self,
     {{ trait_type('State') }} state);
 
+/**
+ * Copies the current state of this {{ trait_type() }} trait into the
+ * given pointer.
+ */
+void {{ trait_type('get_state') }}(
+    {{ trait_type() }}* self,
+    {{ trait_type('State') }}* state);
+
 /** JSON Schema descriptor for the {{ trait_type() }} trait. */
 extern const char {{ trait_const('JsonSchema') }}[];
 

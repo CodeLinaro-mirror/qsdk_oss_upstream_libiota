@@ -16,6 +16,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -211,6 +212,10 @@ void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state) {
     self->state = state;
     iota_trait_notify_state_change(&self->base);
   }
+}
+
+void GoogOnOff_get_state(GoogOnOff* self, GoogOnOff_State* state) {
+  memcpy(state, &self->state, sizeof(self->state));
 }
 
 /** GoogOnOff specific dispatch method. */

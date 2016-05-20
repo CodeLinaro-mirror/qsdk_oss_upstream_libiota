@@ -16,6 +16,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -195,6 +196,11 @@ void GoogBrightness_set_state(GoogBrightness* self,
     self->state = state;
     iota_trait_notify_state_change(&self->base);
   }
+}
+
+void GoogBrightness_get_state(GoogBrightness* self,
+                              GoogBrightness_State* state) {
+  memcpy(state, &self->state, sizeof(self->state));
 }
 
 /** GoogBrightness specific dispatch method. */

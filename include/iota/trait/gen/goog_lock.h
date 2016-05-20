@@ -84,6 +84,10 @@ IotaStatus GoogLock_dispatch(GoogLock* self,
 /** Set the current state of this GoogLock trait. */
 void GoogLock_set_state(GoogLock* self, GoogLock_State state);
 
+/** Copies the current state of this GoogLock trait into the
+  * given pointer. */
+void GoogLock_get_state(GoogLock* self, GoogLock_State* state);
+
 /** JSON Schema descriptor for the GoogLock trait. */
 extern const char kGoogLock_JsonSchema[];
 

@@ -209,6 +209,39 @@ TEST_F(GoogDeviceTest, StateEncoding) {
   EXPECT_THAT(post_result.ToString(), ::testing::HasSubstr("foo"));
 }
 
+TEST_F(GoogDeviceTest, Device_PartialUpdate) {
+  GoogDevice* device = GoogDevice_create("test_device", NULL);
+
+  GoogDevice_State original_state =
+      (GoogDevice_State){/* .name */ "name",
+                         /* .serial_number */ "42",
+                         /* .hardware_id */ "hardware_id",
+                         /* .location */ "location",
+                         /* .firmware_version */ "1234",
+                         /* .description */ "description"};
+
+  GoogDevice_set_state(device, original_state);
+
+  GoogDevice_State state;
+
+  GoogDevice_get_state(device, &state);
+
+  EXPECT_STREQ("name", state.name);
+  EXPECT_STREQ("description", state.description);
+
+  strcpy(state.name, "new name");
+  strcpy(state.description, "new description");
+
+  GoogDevice_set_state(device, state);
+
+  GoogDevice_get_state(device, &state);
+
+  EXPECT_STREQ("new name", state.name);
+  EXPECT_STREQ("new description", state.description);
+
+  GoogDevice_destroy(device);
+}
+
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota

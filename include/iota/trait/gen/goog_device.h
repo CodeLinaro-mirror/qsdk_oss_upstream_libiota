@@ -110,6 +110,10 @@ IotaStatus GoogDevice_dispatch(GoogDevice* self,
 /** Set the current state of this GoogDevice trait. */
 void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state);
 
+/** Copies the current state of this GoogDevice trait into the
+  * given pointer. */
+void GoogDevice_get_state(GoogDevice* self, GoogDevice_State* state);
+
 /** JSON Schema descriptor for the GoogDevice trait. */
 extern const char kGoogDevice_JsonSchema[];
 

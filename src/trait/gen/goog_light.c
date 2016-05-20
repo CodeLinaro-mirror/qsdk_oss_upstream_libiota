@@ -16,6 +16,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -120,6 +121,10 @@ void GoogLight_set_state(GoogLight* self, GoogLight_State state) {
     self->state = state;
     iota_trait_notify_state_change(&self->base);
   }
+}
+
+void GoogLight_get_state(GoogLight* self, GoogLight_State* state) {
+  memcpy(state, &self->state, sizeof(self->state));
 }
 
 /** GoogLight specific dispatch method. */
