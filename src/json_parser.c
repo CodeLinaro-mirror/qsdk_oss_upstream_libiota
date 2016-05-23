@@ -140,9 +140,10 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                                         token_len);
             break;
           case kIotaFieldTypeString:
-            status = iota_json_copy(&cmd_ctx->json, token,
-                                    field_table[j].field_pointer.string_value,
-                                    field_table[j].max_length);
+            status = iota_json_copy_and_unescape(
+                &cmd_ctx->json, token,
+                field_table[j].field_pointer.string_value,
+                field_table[j].max_length);
             if (!iota_status_is_success(status)) {
               char buffer[TOKEN_BUFFER_SIZE];
               IOTA_LOG_WARN(

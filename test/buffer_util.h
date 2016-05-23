@@ -21,7 +21,7 @@ namespace testing {
  */
 class TestBuffer {
  public:
-  /** Creates a buffer with a 512byte backing array. */
+  /** Creates a buffer with a backing array. */
   TestBuffer();
 
   /** Copies the data to the internal array. */
@@ -38,6 +38,9 @@ class TestBuffer {
 
   /** Returns a const reference to the backing IotaConstBuffer. */
   const IotaConstBuffer& const_buf() const;
+
+  /** Returns the size of the backing buffer. */
+  size_t size();
 
   /** Returns a copy of the data as a string. */
   std::string ToString() const;

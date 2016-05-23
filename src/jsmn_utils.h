@@ -17,10 +17,14 @@ bool iota_json_strcmp(const IotaConstBuffer* json,
                       const jsmntok_t* tok,
                       const char* str);
 
-IotaStatus iota_json_copy(const IotaConstBuffer* json,
-                          const jsmntok_t* token,
-                          char* dst,
-                          size_t dst_len);
+/**
+ * Makes a copy of the JSON string at token and unescapes the string in the
+ * process.
+ */
+IotaStatus iota_json_copy_and_unescape(const IotaConstBuffer* json,
+                                       const jsmntok_t* token,
+                                       char* dst,
+                                       size_t dst_len);
 
 void print_token_value_(const char* json_bytes, const jsmntok_t* token);
 

@@ -31,6 +31,10 @@ const IotaConstBuffer& TestBuffer::const_buf() const {
   return const_buf_;
 }
 
+size_t TestBuffer::size() {
+  return iota_buffer_get_length(&buf_);
+}
+
 std::string TestBuffer::ToString() const {
   return testing::ToString(buf_);
 }

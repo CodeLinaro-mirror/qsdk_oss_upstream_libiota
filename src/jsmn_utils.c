@@ -25,13 +25,34 @@ bool iota_json_strcmp(const IotaConstBuffer* json,
   return iota_const_buffer_strcmp(&slice, str) == 0;
 }
 
-IotaStatus iota_json_copy(const IotaConstBuffer* json,
-                          const jsmntok_t* token,
-                          char* dst,
-                          size_t dst_len) {
+IotaStatus iota_json_copy_and_unescape(const IotaConstBuffer* json,
+                                       const jsmntok_t* token,
+                                       char* dst,
+                                       size_t dst_len) {
   IotaConstBuffer sub =
       iota_const_buffer_slice(json, token->start, token->end - token->start);
-  return iota_const_buffer_copy(&sub, dst, dst_len);
+
+  // The output string length will be less than or equal to the input length.
+  int len = token->end - token->start;
+  if (len + 1 > dst_len) {
+    return kIotaStatusBufferTooSmall;
+  }
+
+  for (int i = 0; i < len; i++) {
+    // STOPSHIP(dkhawk): handle more escape sequences
+    // Strip escaped quotes
+    if (i + 1 < len) {
+      if ('\\' == sub.bytes[i] && '"' == sub.bytes[i + 1]) {
+        *(dst++) = '"';
+        i++;
+        continue;
+      }
+    }
+    *(dst++) = sub.bytes[i];
+  }
+
+  *dst = '\0';
+  return kIotaStatusSuccess;
 }
 
 void print_token_value_(const char* json_bytes, const jsmntok_t* token) {
