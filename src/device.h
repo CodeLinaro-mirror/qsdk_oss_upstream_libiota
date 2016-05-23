@@ -16,7 +16,6 @@ struct IotaDevice_ {
   IotaTrait** traits;
   size_t trait_count;
   IotaStateVersion state_version;
-  IotaSettings* settings;
   IotaStorageProvider* storage;
 };
 
