@@ -11,7 +11,7 @@ global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL) \
                    -D__FREERTOS
 
-libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
+libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS -DJSMN_SHORT_TOKENS
 libiota-platform-cflags-y += $(libiota-cflags-y)
 libiota-thirdparty-jsmn-cflags-y += $(libiota-cflags-y)
 
