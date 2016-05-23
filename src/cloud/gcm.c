@@ -22,8 +22,7 @@
 #define GCM_URL_BUFFER_LEN 512
 
 // TODO(mcolagrosso): STOPSHIP change URLs to prod versions when ready.
-static const char kGcmRootUrl[] = "https://fcm.googleapis.com";
-static const char kGcmStagingPath[] = "staging/fcm/connect";
+static const char kGcmRootUrl[] = IOTA_GCM_URL;
 static const char kGcmRegisterPath[] = "subscribe";
 static const char kGcmConnectPath[] = "bind";
 static const char kGcmAckPath[] = "ack";
@@ -125,7 +124,6 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
 
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kGcmRootUrl),
-      iota_const_buffer_from_string(kGcmStagingPath),
       iota_const_buffer_from_string(kGcmRegisterPath),
   };
 
@@ -178,7 +176,6 @@ static size_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
 static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
                                   IotaWeaveCloud* cloud) {
   IotaConstBuffer url_parts[] = {iota_const_buffer_from_string(kGcmRootUrl),
-                                 iota_const_buffer_from_string(kGcmStagingPath),
                                  iota_const_buffer_from_string(kGcmAckPath)};
 
   IotaHttpFormValue values[] = {
@@ -425,7 +422,6 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
 
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kGcmRootUrl),
-      iota_const_buffer_from_string(kGcmStagingPath),
       iota_const_buffer_from_string(kGcmConnectPath),
   };
 

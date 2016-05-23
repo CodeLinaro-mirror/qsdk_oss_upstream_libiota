@@ -6,6 +6,7 @@
 
 #include <limits.h>
 
+#include "iota/config.h"
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "src/cloud/weave_http.h"
@@ -55,8 +56,7 @@ IotaStatus iota_weave_oauth_send_initial_request(
   }
 
   IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(
-          "https://accounts.google.com/o/oauth2/token"),
+      iota_const_buffer_from_string(IOTA_OAUTH_URL),
   };
 
   return iota_weave_cloud_send_without_oauth(
@@ -102,8 +102,7 @@ bool iota_weave_oauth_send_refresh_request(
   }
 
   IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(
-          "https://accounts.google.com/o/oauth2/token"),
+      iota_const_buffer_from_string(IOTA_OAUTH_URL),
   };
 
   IotaHttpFormValue values[] = {

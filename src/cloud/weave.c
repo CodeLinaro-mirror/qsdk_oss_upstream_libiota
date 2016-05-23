@@ -7,6 +7,7 @@
 #include <limits.h>
 
 #include "iota/alloc.h"
+#include "iota/config.h"
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
@@ -28,7 +29,7 @@
 #define IOTA_WEAVE_SCRATCH_LEN 4096
 #endif
 
-static const char kWeaveServiceUrl[] = "https://www.googleapis.com/weave/v1";
+static const char kWeaveServiceUrl[] = IOTA_WEAVE_URL;
 static const char kCommandsPiece[] = "commands";
 static const char kDevicesPiece[] = "devices";
 static const char kQueuePiece[] = "queue";

@@ -4,6 +4,7 @@
 
 #include "src/cloud/weave_register.h"
 
+#include "iota/config.h"
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "iota/settings.h"
@@ -13,8 +14,7 @@
 #include "src/cloud/weave_state_machine.h"
 #include "src/log.h"
 
-static const char kRegistrationTicketsUrl[] =
-    "https://www.googleapis.com/weave/v1/registrationTickets";
+static const char kRegistrationTicketsFragment[] = "registrationTickets";
 static const char kFinalizeFragment[] = "finalize";
 
 static const char kOauthClientId[] = "oauthClientId";
@@ -32,7 +32,8 @@ IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
   }
 
   IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(kRegistrationTicketsUrl),
+      iota_const_buffer_from_string(IOTA_WEAVE_URL),
+      iota_const_buffer_from_string(kRegistrationTicketsFragment),
       iota_const_buffer_from_string(registration_ticket),
   };
 
@@ -94,7 +95,8 @@ IotaStatus send_finalize_registration_(
   }
 
   IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(kRegistrationTicketsUrl),
+      iota_const_buffer_from_string(IOTA_WEAVE_URL),
+      iota_const_buffer_from_string(kRegistrationTicketsFragment),
       *registration_ticket, iota_const_buffer_from_string(kFinalizeFragment),
   };
 

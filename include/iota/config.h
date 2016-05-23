@@ -25,6 +25,19 @@ extern "C" {
 #endif
 #endif
 
+#ifndef IOTA_OAUTH_URL
+#define IOTA_OAUTH_URL "https://accounts.google.com/o/oauth2/token"
+#endif
+
+#ifndef IOTA_WEAVE_URL
+#define IOTA_WEAVE_URL "https://www.googleapis.com/weave/v1"
+#endif
+
+#ifndef IOTA_GCM_URL
+// TODO(mcolagrosso): STOPSHIP change URLs to prod versions when ready.
+#define IOTA_GCM_URL "https://fcm.googleapis.com/staging/fcm/connect"
+#endif
+
 #ifdef __cplusplus
 }
 #endif
