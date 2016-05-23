@@ -70,6 +70,30 @@ void iota_log_append_(const char* source_path,
   call_vprintf_("\r\n");
 }
 
+void iota_log_lines_(const char* source_path,
+                     int line,
+                     int level,
+                     const IotaConstBuffer* buffer) {
+  const char* bytes;
+  size_t length;
+  iota_const_buffer_get_bytes(buffer, (const uint8_t**)&bytes, &length);
+
+  int last_index = 0;
+  for (int i = 0; i < length; ++i) {
+    if (bytes[i] == '\n') {
+      // print up to the \n character.
+      iota_log_append_(source_path, line, level, "%.*s",
+                       (int)(i - last_index - 1), bytes + last_index);
+      last_index = i;
+    }
+  }
+  // If there was not a trailing newline, print the last chunk of the string.
+  if (length > 0 && (last_index != length - 1)) {
+    iota_log_append_(source_path, line, level, "%.*s",
+                     (int)(length - last_index), bytes + last_index);
+  }
+}
+
 void iota_log_simple_(const char* format, ...) {
   va_list ap;
   va_start(ap, format);

@@ -10,6 +10,8 @@ extern "C" {
 #endif
 
 #include <stdarg.h>
+
+#include "iota/const_buffer.h"
 #include "iota/config.h"
 #include "src/macro.h"
 
@@ -24,6 +26,13 @@ extern "C" {
   if (level_ <= IOTA_LOG_LEVEL) {                                           \
     iota_log_append_((file_), (line_), (level_), (format_), ##__VA_ARGS__); \
   }                                                                         \
+  IOTA_MACRO_END
+
+#define IOTA_LOG_LINES(file_, line_, level_, buf_)       \
+  IOTA_MACRO_BEGIN                                       \
+  if (level_ <= IOTA_LOG_LEVEL) {                        \
+    iota_log_lines_((file_), (line_), (level_), (buf_)); \
+  }                                                      \
   IOTA_MACRO_END
 
 #define IOTA_LOG_LEVEL_NONE 0
@@ -41,6 +50,15 @@ extern "C" {
 #define IOTA_LOG_DEBUG(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__)
 
+#define IOTA_LOG_LINES_ERROR(buf_) \
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+#define IOTA_LOG_LINES_WARN(buf_) \
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+#define IOTA_LOG_LINES_INFO(buf_) \
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+#define IOTA_LOG_LINES_DEBUG(buf_) \
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+
 /** Logs the origin of a status value and returns the status. */
 // We use the comma operator to discard the log statement value.
 #define IOTA_STATUS_AND_LOG_DEBUG(status_, format_, ...)                       \
@@ -56,6 +74,12 @@ void iota_log_append_(const char* source_path,
                       int level,
                       const char* format,
                       ...) IOTA_PRINTFLIKE(4, 5);
+
+/** Logs each line of the buffer with appropriate \n -> \r\n conversion. */
+void iota_log_lines_(const char* source_path,
+                     int line,
+                     int level,
+                     const IotaConstBuffer* buffer);
 
 /** Log raw format without any prefixes. */
 void iota_log_simple_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);
