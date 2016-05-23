@@ -31,7 +31,7 @@ IotaStatus iota_tokenize_json(IotaJsonContext* cmd_ctx,
                                     cmd_ctx->tokens, MAX_TOKENS);
 
   if (cmd_ctx->token_count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse command json");
+    IOTA_LOG_ERROR("Failed to parse json: %s", bytes);
     return kIotaStatusCommandParseFailure;
   }
 

@@ -56,6 +56,12 @@ static IotaStatus send_(IotaHttpMethod method,
     iota_buffer_get_bytes(data, &bytes, &bytes_length, &bytes_capacity);
   }
 
+  // Force an empty body for non-GET methods if the parameter is NULL.
+  // This helps the provider to set a content-length:0.
+  if (method != kIotaHttpMethodGet && bytes == NULL) {
+    bytes = (uint8_t*)"";
+  }
+
   IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
       cloud->providers->httpc, method, url_bytes, (const char*)bytes);
 
