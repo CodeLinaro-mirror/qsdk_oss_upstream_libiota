@@ -116,8 +116,27 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
       "collapse_key": "do_not_collapse",
       "data": [
           {
-              "key": "11",
-              "value": "22"
+              "key": "notification",
+              "value": "{
+                  \"kind\":\"weave#notification\",
+                  \"type\":\"COMMAND_CREATED\",
+                  \"commandId\":\"COMMAND_ID\",
+                  \"deviceId\":\"DEVICE_ID\",
+                  \"command\":{
+                      \"kind\":\"weave#command\",
+                      \"id\":\"COMMAND_ID\",
+                      \"deviceId\":\"DEVICE_ID\",
+                      \"creatorEmail\":\"user@example.com\",
+                      \"component\":\"power\",
+                      \"name\":\"onOff.setConfig\",
+                      \"parameters\":{
+                          \"state\":\"off\"},
+                      \"state\":\"queued\",
+                      \"error\":{
+                          \"arguments\":[]},
+                      \"creationTimeMs\":\"1463771128153\",
+                      \"expirationTimeMs\":\"1463771428153\",
+                      \"expirationTimeoutMs\":\"300000\"}}"
           }
       ],
       "from": "119990177333",
@@ -126,7 +145,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
       "time_to_live": 299
     })'");
   // The chunk format is the length, a newline, then the JSON payload.
-  gcm_connect_response.AddChunk(std::string("201\n") +
+  gcm_connect_response.AddChunk(std::string("701\n") +
                                 gcm_message_json_payload);
 
   // The device will ack the GCM message.
@@ -147,6 +166,56 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
       .WillOnce(Return(&patch_result));
+  daemon.RunUntilInactive();
+
+  // Add an invalid Weave notification message from GCM.
+  std::string invalid_gcm_message = CompactJson(R"'({
+      "category": "js",
+      "collapse_key": "do_not_collapse",
+      "data": [
+          {
+              "key": "invalid",
+              "value": "invalid",
+          }
+      ],
+      "from": "119990177333",
+      "message_id": "0:1462829773509639%00000d49f9fd7ece",
+      "sent": 1462829773506,
+      "time_to_live": 299
+    })'");
+  gcm_connect_response.AddChunk(std::string("209\n") + invalid_gcm_message);
+  // The device will ack the GCM message.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          "https://fcm.googleapis.com/staging/fcm/connect/ack",
+                          _)).WillOnce(Return(&gcm_connect_response));
+  // But the device won't take any other action, such as fetching the command
+  // queue.
+  daemon.RunUntilInactive();
+
+  // Add a degenerate Weave notification message from GCM that doesn't have a
+  // data field.
+  std::string no_data_gcm_message = CompactJson(R"'({
+      "category": "js",
+      "collapse_key": "do_not_collapse",
+      "from": "119990177333",
+      "message_id": "0:1462829773509639%00000d49f9fd7ecf",
+      "sent": 1462829773506,
+      "time_to_live": 299
+    })'");
+  gcm_connect_response.AddChunk(std::string("163\n") + no_data_gcm_message);
+  // The device will ack the GCM message.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          "https://fcm.googleapis.com/staging/fcm/connect/ack",
+                          _)).WillOnce(Return(&gcm_connect_response));
+  // But the device won't take any other action, such as fetching the command
+  // queue.
+  daemon.RunUntilInactive();
+
+  // Add an invalid message on the GCM stream.
+  gcm_connect_response.AddChunk(std::string("invalid"));
+  // The device will ignore the invalid message.
   daemon.RunUntilInactive();
 }
 
