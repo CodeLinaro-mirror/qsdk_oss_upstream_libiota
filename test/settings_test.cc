@@ -18,7 +18,7 @@ TEST(SettingsTest, Parse) {
     "device_id": "wakawaka",
     "oauth2_refresh_token": "bonk",
     "oauth2_access_token": "beep",
-    "oauth2_expiration_time": 123456789000,
+    "oauth2_expiration_time": 1234567890,
     "gcm_registration_id": "push",
   })'";
 
@@ -28,7 +28,7 @@ TEST(SettingsTest, Parse) {
   EXPECT_STREQ("wakawaka", settings.device_id);
   EXPECT_STREQ("bonk", settings.oauth2_refresh_token);
   EXPECT_STREQ("beep", settings.oauth2_access_token);
-  EXPECT_EQ(123456789000, settings.oauth2_expiration_time);
+  EXPECT_EQ(1234567890, settings.oauth2_expiration_time);
   EXPECT_STREQ("push", settings.gcm_registration_id);
 }
 
