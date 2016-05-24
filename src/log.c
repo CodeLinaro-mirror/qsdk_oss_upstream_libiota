@@ -82,13 +82,13 @@ void iota_log_lines_(const char* source_path,
   for (int i = 0; i < length; ++i) {
     if (bytes[i] == '\n') {
       // print up to the \n character.
-      iota_log_append_(source_path, line, level, "%.*s",
-                       (int)(i - last_index - 1), bytes + last_index);
-      last_index = i;
+      iota_log_append_(source_path, line, level, "%.*s", (int)(i - last_index),
+                       bytes + last_index);
+      last_index = i + 1;
     }
   }
   // If there was not a trailing newline, print the last chunk of the string.
-  if (length > 0 && (last_index != length - 1)) {
+  if (length > 0 && (last_index != length)) {
     iota_log_append_(source_path, line, level, "%.*s",
                      (int)(length - last_index), bytes + last_index);
   }

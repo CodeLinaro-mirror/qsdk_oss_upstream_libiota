@@ -404,10 +404,13 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
   iota_weave_cloud_command_queue_state_set_complete(&cloud->cmdq_fsm,
                                                     cloud->providers->time);
 
-  IOTA_LOG_INFO("command_queue: %s", iota_buffer_str_ptr(&response->data_buf));
 
   IotaConstBuffer queue_buf =
       iota_const_buffer_from_buffer(&response->data_buf);
+
+  IOTA_LOG_INFO("command_queue: ");
+  IOTA_LOG_LINES_INFO(&queue_buf);
+
   IotaStatus dispatch_status =
       iota_weave_cloud_dispatch_from_queue(cloud, &queue_buf);
   IOTA_LOG_INFO("Dispatch result: %d", dispatch_status);
