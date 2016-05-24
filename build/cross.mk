@@ -27,7 +27,7 @@ $(eval $(call cross-setup-clang,cross-clang,-3.6))
 
 # Logic to easily run cross-compiling tests.
 
-CROSS_ROOT := $(PWD)/build/cross
+CROSS_ROOT := $(CURDIR)/build/cross
 CROSS_FLAGS :=
 DOWNLOAD_CROSS_TOOLCHAINS := no
 QEMU_BASE := $(CROSS_ROOT)/app-emulation/qemu/usr/bin
