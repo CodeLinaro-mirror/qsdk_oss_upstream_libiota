@@ -17,14 +17,18 @@
 
 static const char kLightLogger[] = "iota_light";
 
+static bool global_connected = false;
 static IotaDaemon* iota_daemon = NULL;
 
 static os_semaphore_t wlan_sem;
+
+static struct wlan_network global_network_config;
 
 int common_event_handler(int event, void* data) {
   switch (event) {
     case AF_EVT_WLAN_INIT_DONE: {
       int provisioned = (int)data;
+      wmlog(kLightLogger, "provisioned = %d", provisioned);
       if (provisioned) {
         app_sta_start();
       } else {
@@ -36,14 +40,16 @@ int common_event_handler(int event, void* data) {
       break;
     }
     case AF_EVT_NORMAL_CONNECTED: {
-      // Effect of app_sta_start.
-      os_semaphore_put(&wlan_sem);
+      global_connected = true;
       if (iota_daemon != NULL) {
         iota_daemon_set_connected(iota_daemon, true);
       }
+      // Effect of app_sta_start.
+      os_semaphore_put(&wlan_sem);
       break;
     }
     case AF_EVT_NORMAL_LINK_LOST: {
+      global_connected = false;
       if (iota_daemon != NULL) {
         iota_daemon_set_connected(iota_daemon, false);
       }
@@ -116,6 +122,8 @@ IotaDaemon* build_daemon_() {
 
   iota_daemon =
       iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
+
+  iota_daemon_set_connected(iota_daemon, global_connected);
   return iota_daemon;
 }
 
@@ -143,14 +151,16 @@ void wifi_connect_(int argc, char** argv) {
   }
 
   // Try to connect to stored AP.
-  struct wlan_network wifi = {
+  global_network_config = (struct wlan_network){
       .name = "target", .ip = {.ipv4.addr_type = ADDR_TYPE_DHCP},
   };
 
-  strcpy(wifi.ssid, argv[1]);
+  strcpy(global_network_config.ssid, argv[1]);
+
   // TODO(jmccullough): security.
   wmlog(kLightLogger, "connecting to : %s", argv[1]);
-  app_sta_start_by_network(&wifi);
+  int status = app_sta_save_network_and_start(&global_network_config);
+  wmlog(kLightLogger, "save status: %d", status);
 }
 
 int main(void) {

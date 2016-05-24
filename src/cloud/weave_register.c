@@ -260,7 +260,8 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
     }
     return;
   }
-  if (cloud->state != kIotaWeaveCloudStateUnknown) {
+  if (cloud->state != kIotaWeaveCloudStateUnknown &&
+      cloud->state != kIotaWeaveCloudStateRegistrationFailed) {
     if (callback != NULL) {
       callback(cloud, kIotaStatusRegistrationExists, callback_data);
     }
