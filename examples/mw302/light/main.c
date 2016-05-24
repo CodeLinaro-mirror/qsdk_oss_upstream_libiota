@@ -157,6 +157,14 @@ void wifi_connect_(int argc, char** argv) {
 
   strcpy(global_network_config.ssid, argv[1]);
 
+  if (argc > 2) {
+    wmlog(kLightLogger, "Trying to connect w/WPA2");
+    // global_network_config.security.type = WLAN_SECURITY_WILDCARD;
+    global_network_config.security.type = WLAN_SECURITY_WPA2;
+    strcpy(global_network_config.security.psk, argv[2]);
+    global_network_config.security.psk_len = strlen(argv[2]);
+  }
+
   // TODO(jmccullough): security.
   wmlog(kLightLogger, "connecting to : %s", argv[1]);
   int status = app_sta_save_network_and_start(&global_network_config);
@@ -182,8 +190,10 @@ int main(void) {
   }
 
   struct cli_command commands[] = {
-      {.name = "iota-register", .function = register_},
-      {.name = "iota-connect", .function = wifi_connect_},
+      {.name = "iota-register", .help = "<ticket_id>", .function = register_},
+      {.name = "iota-connect",
+       .help = "<SSID> [pass phrase]",
+       .function = wifi_connect_},
   };
 
   cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
