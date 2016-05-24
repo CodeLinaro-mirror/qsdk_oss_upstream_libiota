@@ -22,8 +22,6 @@ static IotaDaemon* iota_daemon = NULL;
 
 static os_semaphore_t wlan_sem;
 
-static struct wlan_network global_network_config;
-
 int common_event_handler(int event, void* data) {
   switch (event) {
     case AF_EVT_WLAN_INIT_DONE: {
@@ -151,24 +149,24 @@ void wifi_connect_(int argc, char** argv) {
   }
 
   // Try to connect to stored AP.
-  global_network_config = (struct wlan_network){
+
+  struct wlan_network wlan_config = (struct wlan_network){
       .name = "target", .ip = {.ipv4.addr_type = ADDR_TYPE_DHCP},
   };
 
-  strcpy(global_network_config.ssid, argv[1]);
+  strcpy(wlan_config.ssid, argv[1]);
 
   if (argc > 2) {
     wmlog(kLightLogger, "Trying to connect w/WPA2");
     // global_network_config.security.type = WLAN_SECURITY_WILDCARD;
-    global_network_config.security.type = WLAN_SECURITY_WPA2;
-    strcpy(global_network_config.security.psk, argv[2]);
-    global_network_config.security.psk_len = strlen(argv[2]);
+    wlan_config.security.type = WLAN_SECURITY_WPA2;
+    strcpy(wlan_config.security.psk, argv[2]);
+    wlan_config.security.psk_len = strlen(argv[2]);
   }
 
   // TODO(jmccullough): security.
   wmlog(kLightLogger, "connecting to : %s", argv[1]);
-  int status = app_sta_save_network_and_start(&global_network_config);
-  wmlog(kLightLogger, "save status: %d", status);
+  app_sta_save_network_and_start(&wlan_config);
 }
 
 int main(void) {

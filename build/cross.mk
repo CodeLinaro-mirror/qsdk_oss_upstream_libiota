@@ -5,7 +5,7 @@
 define cross-setup-clang
 .PHONY: $(1)$(2)-asan
 ifneq (,$$(filter $(1)$(2)-asan,$<$(MAKECMDGOALS)))
-ARCH ?= host-clang-$(2)-asan
+ARCH ?= host-clang$(2)-asan
 EXTRA_CFLAGS += -fsanitize=address
 EXTRA_CFLAGS += -fno-omit-frame-pointer
 EXTRA_LDFLAGS += -fsanitize=address
