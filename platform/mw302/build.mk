@@ -9,6 +9,8 @@ $(info Force enabling XIP for libiota)
 XIP=1
 endif
 
+IOTA_DEBUG_FLAG = $(shell grep -q 'CONFIG_DEBUG_BUILD=y' .config || echo -DNDEBUG)
+
 libs-y += libiota libiota-platform libiota-thirdparty-jsmn
 
 LIBIOTA_ROOT_DIR_REL := ../..
@@ -16,7 +18,8 @@ LIBIOTA_ROOT_DIR_REL := ../..
 global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL)/include \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL) \
-                   -D__FREERTOS
+                   -D__FREERTOS \
+                   $(IOTA_DEBUG_FLAG)
 
 libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS -DJSMN_SHORT_TOKENS
 libiota-platform-cflags-y += $(libiota-cflags-y)
