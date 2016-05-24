@@ -3,27 +3,27 @@
 # found in the LICENSE file.
 
 define cross-setup-clang
-.PHONY: $(1)-asan
-ifneq (,$$(findstring $(1)-asan,$<$(MAKECMDGOALS)))
-ARCH ?= host-clang-asan
+.PHONY: $(1)$(2)-asan
+ifneq (,$$(filter $(1)$(2)-asan,$<$(MAKECMDGOALS)))
+ARCH ?= host-clang-$(2)-asan
 EXTRA_CFLAGS += -fsanitize=address
 EXTRA_CFLAGS += -fno-omit-frame-pointer
 EXTRA_LDFLAGS += -fsanitize=address
 ASAN_SYMBOLIZER_PATH := $(shell which llvm-symbolizer$(2) 2>/dev/null)
 export ASAN_SYMBOLIZER_PATH
 # Heapcheck interacts poorly with asan.
-HEAPCHECK := 
+HEAPCHECK :=
 endif
-.PHONY: $(1)
-ifneq (,$$(findstring $(1),$<$(MAKECMDGOALS)))
-ARCH ?= host-clang
+.PHONY: $(1)$(2)
+ifneq (,$$(filter $(1)$(2),$<$(MAKECMDGOALS)))
+ARCH ?= host-clang$(2)
 CC := clang$(2)
 CXX := clang++$(2)
 endif
 endef
 
-$(eval $(call cross-setup-clang,cross-clang,-3.6))
 $(eval $(call cross-setup-clang,cross-clang))
+$(eval $(call cross-setup-clang,cross-clang,-3.6))
 
 # Logic to easily run cross-compiling tests.
 
@@ -34,7 +34,7 @@ QEMU_BASE := $(CROSS_ROOT)/app-emulation/qemu/usr/bin
 
 define cross-setup-gcc
 .PHONY: $(1)
-ifneq (,$$(findstring $(1),$$(MAKECMDGOALS)))
+ifneq (,$$(filter $(1),$$(MAKECMDGOALS)))
 CHOST := $(2)
 BOARD := $(3)
 DOWNLOAD_CROSS_TOOLCHAINS := $$(CHOST) $$(BOARD)
