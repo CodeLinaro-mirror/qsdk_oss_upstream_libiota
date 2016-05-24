@@ -51,13 +51,13 @@ extern "C" {
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__)
 
 #define IOTA_LOG_LINES_ERROR(buf_) \
-  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_ERROR, (buf_));
 #define IOTA_LOG_LINES_WARN(buf_) \
-  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (buf_));
 #define IOTA_LOG_LINES_INFO(buf_) \
   IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
 #define IOTA_LOG_LINES_DEBUG(buf_) \
-  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (buf_));
 
 /** Logs the origin of a status value and returns the status. */
 // We use the comma operator to discard the log statement value.
