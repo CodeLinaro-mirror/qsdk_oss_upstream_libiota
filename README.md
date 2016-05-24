@@ -1,14 +1,19 @@
 Dependencies:
 
--   libcurl4-openssl-dev
-
+```
+sudo apt-get install libcurl4-openssl-dev
+```
 Test Dependencies:
 
--   libgoogle-perftools-dev
+```
+sudo apt-get install libgoogle-perftools-dev
+```
 
 Code Generation Dependencies:
 
--   python-jinja2
+```
+sudo apt-get install python-jinja2
+```
 -   weave-schema repository from https://weave.googlesource.com/weave/schema
 
 Build the core library:
