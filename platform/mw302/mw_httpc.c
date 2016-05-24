@@ -199,11 +199,16 @@ static void read_from_request_(IotaHttpClientRequest* request) {
   }
 }
 
-void release_request_(IotaHttpClientProvider* provider,
-                      IotaHttpClientRequest* request) {
+void release_sdk_handles_from_request_(IotaHttpClientRequest* request) {
+  // http_close_session releases the sdk resources and zeros the handle.
   if (request->handle) {
     http_close_session(&request->handle);
   }
+}
+
+void release_request_(IotaHttpClientProvider* provider,
+                      IotaHttpClientRequest* request) {
+  release_sdk_handles_from_request_(request);
 
   IOTA_FREE(request->url);
   IOTA_FREE(request->post_data);
@@ -309,6 +314,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
       read_from_request_(req);
     }
     if (is_request_complete_(req)) {
+      release_sdk_handles_from_request_(req);
       if (req->final_callback != NULL) {
         // Truncated url to cope with wmlogs max output length.
         wmlog(kLogger, "request status=%d for %.80s",
