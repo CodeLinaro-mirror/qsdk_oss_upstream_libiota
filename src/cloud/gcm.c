@@ -22,7 +22,6 @@
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
 
-// TODO(mcolagrosso): STOPSHIP change URLs to prod versions when ready.
 static const char kGcmRootUrl[] = IOTA_GCM_URL;
 static const char kGcmRegisterPath[] = "subscribe";
 static const char kGcmConnectPath[] = "bind";

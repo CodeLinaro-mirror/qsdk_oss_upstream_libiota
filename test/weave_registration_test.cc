@@ -54,7 +54,11 @@ static constexpr char kRegisterUrlBase[] =
     "https://www.googleapis.com/weave/v1/registrationTickets/";
 
 static constexpr char kGcmSubscribeUrl[] =
-    "https://fcm.googleapis.com/staging/fcm/connect/subscribe";
+    "https://fcm.googleapis.com/fcm/subscribe";
+
+static std::string BuildGcmConnectUrl(const char* id) {
+  return StringPrintf("https://fcm.googleapis.com/fcm/bind?token=%s", id);
+}
 
 static std::string BuildRegistrationUrl(const std::string& ticket,
                                         const std::string& api_key) {
@@ -136,11 +140,9 @@ TEST(WeaveTest, RegistrationFlow) {
   // Once the device is GCM registered, it will also connect to GCM.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          "https://fcm.googleapis.com/staging/fcm/connect/"
-                          "bind?token=my_push_token",
-                          _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, BuildGcmConnectUrl("my_push_token"), _))
       .WillOnce(Return(&gcm_connect_response));
 
   // Once the device is GCM registered, it will fetch its command queue.

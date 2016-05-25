@@ -34,8 +34,7 @@ extern "C" {
 #endif
 
 #ifndef IOTA_GCM_URL
-// TODO(mcolagrosso): STOPSHIP change URLs to prod versions when ready.
-#define IOTA_GCM_URL "https://fcm.googleapis.com/staging/fcm/connect"
+#define IOTA_GCM_URL "https://fcm.googleapis.com/fcm"
 #endif
 
 #ifndef IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD
