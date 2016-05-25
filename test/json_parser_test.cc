@@ -53,7 +53,7 @@ TEST(JsonParserTest, EscapedJson) {
           \"id\":\"COMMAND_ID\",
           \"deviceId\":\"DEVICE_ID\",
           \"creatorEmail\":\"user@example.com\",
-          \"component\":\"power\",
+          \"component\":\"powerSwitch\",
           \"name\":\"onOff.setConfig\",
           \"parameters\":{
               \"state\":\"off\"},
