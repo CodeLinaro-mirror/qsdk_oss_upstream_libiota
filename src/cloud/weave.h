@@ -73,6 +73,13 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* cloud_command_queue_buf);
 
+/**
+ * Executes the command (in JSON form) received via GCM.
+ */
+IotaStatus iota_weave_cloud_dispatch_from_gcm(
+    IotaWeaveCloud* cloud,
+    const IotaConstBuffer* command_json);
+
 #ifdef __cplusplus
 }
 #endif

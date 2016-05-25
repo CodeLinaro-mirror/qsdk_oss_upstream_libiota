@@ -15,6 +15,7 @@
 #include "iota/provider/httpc.h"
 #include "iota/settings.h"
 #include "src/cloud/gcm_state_machine.h"
+#include "src/cloud/weave.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_state_machine.h"
 #include "src/log.h"
@@ -61,6 +62,9 @@ static const char kGcmTypeName[] = "type";
 
 // The GCM value that specifies this is a notification for a command created.
 static const char kGcmCommandCreated[] = "COMMAND_CREATED";
+
+// The GCM field key for the command.
+static const char kGcmCommandName[] = "command";
 
 typedef enum {
   kIotaGcmPayloadTypeUnknown = 0,
@@ -417,6 +421,25 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
   return true;
 }
 
+static bool iota_gcm_extract_command_(IotaJsonContext* json_context,
+                                      IotaConstBuffer* command_json) {
+  IotaField command_table[] = {
+      iota_field_byte_array(kGcmCommandName, command_json, kIotaFieldRequired),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, command_table, iota_field_count(sizeof(command_table)), 0);
+
+  if (!iota_status_is_success(status)) {
+    IOTA_LOG_ERROR("GCM connect: Failed to find command JSON. Status: %d",
+                   status);
+    IOTA_LOG_LINES_ERROR(&json_context->json);
+    return false;
+  }
+
+  return true;
+}
+
 static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
                                               IotaHttpClientError* error,
                                               void* user_data) {
@@ -502,11 +525,23 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
 
       switch (gcm_notification_type) {
         case kIotaGcmNotificationTypeCommandCreated: {
-          // TODO(mcolagrosso): Parse the command out of the Weave notification
-          // and dispatch it instead of polling the server. This will be fixed
-          // very soon in b/28789070.
-          cloud->command_queue->pending_commands = true;
-          break;
+          if (!IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD) {
+            cloud->command_queue->pending_commands = true;
+          } else {
+            IotaConstBuffer command_json = {};
+            if (!iota_gcm_extract_command_(&notification_json_context,
+                                           &command_json)) {
+              return iota_buffer_get_length(&response->data_buf);
+            }
+            IotaStatus dispatch_status =
+                iota_weave_cloud_dispatch_from_gcm(cloud, &command_json);
+            if (!iota_status_is_success(dispatch_status)) {
+              IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
+              IOTA_LOG_LINES_ERROR(&command_json);
+              return iota_buffer_get_length(&response->data_buf);
+            }
+            break;
+          }
         }
         case kIotaGcmNotificationTypeUnknown:
         default: {

@@ -586,3 +586,17 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
   // TODO(jmccullough): Handle errors.
   return parse_status;
 }
+
+IotaStatus iota_weave_cloud_dispatch_from_gcm(
+    IotaWeaveCloud* cloud,
+    const IotaConstBuffer* command_json) {
+  IotaTraitCommandContext command_context;
+  IotaStatus parse_status =
+      iota_trait_command_context_parse_json(&command_context, command_json);
+  if (iota_status_is_success(parse_status)) {
+    return iota_weave_dispatch(cloud->device, &command_context,
+                               &cloud->command_queue->active_command);
+  }
+  // TODO(mcolagrosso): Handle errors.
+  return parse_status;
+}

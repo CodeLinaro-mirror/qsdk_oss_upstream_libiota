@@ -120,14 +120,14 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
               "value": "{
                   \"kind\":\"weave#notification\",
                   \"type\":\"COMMAND_CREATED\",
-                  \"commandId\":\"COMMAND_ID\",
-                  \"deviceId\":\"DEVICE_ID\",
+                  \"commandId\":\"TEST_COMMAND_ID_FROM_GCM\",
+                  \"deviceId\":\"TEST_DEVICE_ID\",
                   \"command\":{
                       \"kind\":\"weave#command\",
-                      \"id\":\"COMMAND_ID\",
-                      \"deviceId\":\"DEVICE_ID\",
+                      \"id\":\"TEST_COMMAND_ID_FROM_GCM\",
+                      \"deviceId\":\"TEST_DEVICE_ID\",
                       \"creatorEmail\":\"user@example.com\",
-                      \"component\":\"power\",
+                      \"component\":\"power_switch\",
                       \"name\":\"onOff.setConfig\",
                       \"parameters\":{
                           \"state\":\"off\"},
@@ -145,7 +145,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
       "time_to_live": 299
     })'");
   // The chunk format is the length, a newline, then the JSON payload.
-  gcm_connect_response.AddChunk(std::string("701\n") +
+  gcm_connect_response.AddChunk(std::string("746\n") +
                                 gcm_message_json_payload);
 
   // The device will ack the GCM message.
@@ -158,14 +158,11 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   // Get the command that we were notified about.
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&non_empty_command_queue));
-
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
-      .WillOnce(Return(&patch_result));
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                          "https://www.googleapis.com/weave/v1/"
+                                          "commands/TEST_COMMAND_ID_FROM_GCM",
+                                          _)).WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 
   // Add an invalid Weave notification message from GCM.
