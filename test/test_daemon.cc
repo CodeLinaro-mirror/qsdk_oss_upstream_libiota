@@ -84,7 +84,7 @@ std::string TestDaemon::FullDeviceRegistration() {
         }
       },
       "components": {
-        "switch": {
+        "power_switch": {
           "traits": ["onOff"],
           "state": {
             "onOff": {
@@ -156,7 +156,7 @@ std::string TestDaemon::FullDeviceUpdate() {
       }
     },
     "components": {
-      "switch": {
+      "power_switch": {
         "traits": ["onOff"],
         "state": {
           "onOff": {
@@ -185,7 +185,7 @@ std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
   return CompactJson(
       StringPrintf(R"'({
         "components":{
-          "switch":{
+          "power_switch":{
             "traits":["onOff"],
             "state":{"onOff":{"state":"%s"}}
           }
@@ -229,7 +229,7 @@ void TestDaemon::Reset() {
     iota_daemon_destroy(daemon_);
   }
 
-  onoff_ = GoogOnOff_create("switch", this);
+  onoff_ = GoogOnOff_create("power_switch", this);
 
   GoogOnOff_set_state(onoff_,
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
