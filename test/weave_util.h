@@ -24,7 +24,7 @@ static constexpr char kDefaultCommandQueue[] = R"'({
     "id": "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
     "deviceId": "TEST_DEVICE_ID",
     "creatorEmail": "fakeItUntilYouMakeIt",
-    "component": "power_switch",
+    "component": "powerSwitch",
     "name": "onOff.setConfig",
     "parameters": {"state": "on"},
     "state": "queued",

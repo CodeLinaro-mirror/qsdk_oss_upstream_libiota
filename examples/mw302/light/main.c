@@ -107,7 +107,7 @@ IotaDaemon* build_daemon_() {
                                           .serial_number = "2",
                                           .firmware_version = "v0.91beta"});
 
-  GoogOnOff* onoff = GoogOnOff_create("power_switch", NULL);
+  GoogOnOff* onoff = GoogOnOff_create("powerSwitch", NULL);
 
   GoogOnOff_set_callbacks(
       onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});

@@ -53,7 +53,7 @@ TEST(JsonParserTest, EscapedJson) {
           \"id\":\"COMMAND_ID\",
           \"deviceId\":\"DEVICE_ID\",
           \"creatorEmail\":\"user@example.com\",
-          \"component\":\"power_switch\",
+          \"component\":\"power\",
           \"name\":\"onOff.setConfig\",
           \"parameters\":{
               \"state\":\"off\"},
@@ -80,7 +80,7 @@ TEST(JsonParserTest, EscapedJson) {
           "id":"COMMAND_ID",
           "deviceId":"DEVICE_ID",
           "creatorEmail":"user@example.com",
-          "component":"power_switch",
+          "component":"powerSwitch",
           "name":"onOff.setConfig",
           "parameters":{
               "state":"off"},
@@ -106,7 +106,7 @@ TEST(JsonParserTest, VanillaJson) {
           "id":"COMMAND_ID",
           "deviceId":"DEVICE_ID",
           "creatorEmail":"user@example.com",
-          "component":"power_switch",
+          "component":"powerSwitch",
           "name":"onOff.setConfig",
           "parameters":{
               "state":"off"},
@@ -133,7 +133,7 @@ TEST(JsonParserTest, VanillaJson) {
           "id":"COMMAND_ID",
           "deviceId":"DEVICE_ID",
           "creatorEmail":"user@example.com",
-          "component":"power_switch",
+          "component":"powerSwitch",
           "name":"onOff.setConfig",
           "parameters":{
               "state":"off"},

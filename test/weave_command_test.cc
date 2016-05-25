@@ -32,7 +32,7 @@ std::string BuildCommandQueue(const std::string& id, const std::string& state) {
     {
     "id": "%s",
     "deviceId": "TEST_DEVICE_ID",
-    "component": "power_switch",
+    "component": "powerSwitch",
     "name": "onOff.setConfig",
     "parameters": {"state": "%s"},
     "state": "queued",
@@ -98,7 +98,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
       "id": "TEST_DEVICE_ID_error",
       "deviceId": "TEST_DEVICE_ID",
       "creatorEmail": "fakeItUntilYouMakeIt",
-      "component": "power_switch",
+      "component": "powerSwitch",
       "name": "onOff.setConfig",
       "parameters": {
         "state": "on"
@@ -113,7 +113,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
       "id": "TEST_DEVICE_ID_pending",
       "deviceId": "TEST_DEVICE_ID",
       "creatorEmail": "fakeItUntilYouMakeIt",
-      "component": "power_switch",
+      "component": "powerSwitch",
       "name": "onOff.setConfig",
       "parameters": {
         "state": "on"
@@ -128,7 +128,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
       "id": "TEST_DEVICE_ID_good",
       "deviceId": "TEST_DEVICE_ID",
       "creatorEmail": "fakeItUntilYouMakeIt",
-      "component": "power_switch",
+      "component": "powerSwitch",
       "name": "onOff.setConfig",
       "parameters": {
         "state": "on"
@@ -256,7 +256,7 @@ TEST(WeaveCommandTest, DispatchPresent) {
   TestDaemon daemon;
 
   TestBuffer command_json(R"'({
-    "component": "power_switch",
+    "component": "powerSwitch",
     "name": "onOff.setConfig",
     "parameters": {"state": "on"},
     "id": "McOven",
@@ -279,7 +279,7 @@ TEST(WeaveCommandTest, DispatchNoHandler) {
   daemon.ClearOnOffCallbacks();
 
   TestBuffer command_json(R"'({
-    "component": "power_switch",
+    "component": "powerSwitch",
     "name": "onOff.setConfig",
     "parameters": {"state": "on"},
     "id": "McOven",
@@ -300,7 +300,7 @@ TEST(WeaveCommandTest, DispatchNoHandler) {
 TEST(WeaveCommandTest, DispatchInvalidParameters) {
   TestDaemon daemon;
   TestBuffer command_json(R"'({
-    "component": "power_switch",
+    "component": "powerSwitch",
     "name": "onOff.setConfig",
     "parameters": {"state": "helicopter"},
     "id": "McOven",
@@ -342,7 +342,7 @@ TEST(WeaveCommandTest, DispatchComponentNotPresent) {
 
 TEST(WeaveTest, DispatchCommandNameMissing) {
   TestBuffer command_json(R"'({
-    "component": "power_switch",
+    "component": "powerSwitch",
     "parameters": {"state": "on"},
     "id": "McOven"
     })'");

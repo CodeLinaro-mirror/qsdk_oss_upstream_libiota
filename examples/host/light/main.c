@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
                                           .serial_number = "1",
                                           .firmware_version = "v0.9beta"});
 
-  GoogOnOff* onoff = GoogOnOff_create("power_switch", NULL);
+  GoogOnOff* onoff = GoogOnOff_create("powerSwitch", NULL);
 
   GoogOnOff_set_callbacks(
       onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});

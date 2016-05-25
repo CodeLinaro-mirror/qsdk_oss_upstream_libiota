@@ -44,7 +44,7 @@ CustomOnOffPtr MakeOnOff(GoogOnOffTest* test_fixture, const char* name) {
 
 class GoogOnOffTest : public ::testing::Test {
  public:
-  static constexpr const char kOnOffName[] = "power_switch";
+  static constexpr const char kOnOffName[] = "powerSwitch";
 
   void SetUp() override {
     unique_on_off_trait_ = std::move(MakeOnOff(this, kOnOffName));
