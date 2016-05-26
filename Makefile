@@ -12,7 +12,10 @@ DEPTH := .
 include $(DEPTH)/build/common.mk
 include $(DEPTH)/test/common.mk
 
-all: $(LIBIOTA_STATIC_LIB) $(TEST_RUNNER_BIN)
+all: lib tests
+
+lib: $(LIBIOTA_STATIC_LIB)
+tests: $(TEST_RUNNER_BIN)
 
 clean:
 	rm -rf $(OUT_DIR)
@@ -32,5 +35,5 @@ clang-format-all:
 	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
-.PHONY: all check clean test
+.PHONY: all check clean lib test tests
 .DEFAULT_GOAL := all
