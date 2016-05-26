@@ -77,6 +77,8 @@ class TestDaemon {
    */
   void Reset();
 
+  void SetConnected(bool is_connected);
+
   IotaWeaveCloud* cloud();
 
   IotaDaemon* daemon();

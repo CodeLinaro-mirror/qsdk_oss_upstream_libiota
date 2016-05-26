@@ -5,7 +5,7 @@
 # We force enable execute-in-place to run code from flash and free up valuable
 # heap space.  The flag primarily changes the linker script.
 ifeq ($(XIP), )
-$(info "Force enabling XIP for libiota")
+$(info Force enabling XIP for libiota)
 XIP=1
 endif
 

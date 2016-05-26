@@ -10,7 +10,7 @@
 #include <mutex>
 #include <memory>
 #include <string>
-#include <queue>
+#include <list>
 
 #include "gmock/gmock.h"
 
@@ -43,6 +43,10 @@ class TestHttpcRequest {
 
   IotaHttpClientResponseCallback stream_callback() { return stream_callback_; }
 
+  bool is_canceled() const { return is_canceled_; }
+
+  void Cancel() { is_canceled_ = true; }
+
  private:
   IotaStatus AddHeaderInternal(std::string name, std::string value) {
     return kIotaStatusSuccess;
@@ -54,6 +58,8 @@ class TestHttpcRequest {
   std::string url_;
   std::string data_;
   IotaHttpClientResponseCallback stream_callback_;
+
+  bool is_canceled_ = false;
 };
 
 /** Generic response wrapper. */
@@ -215,6 +221,9 @@ class TestHttpcActiveRequest {
   // stream.
   bool Run();
 
+  // Ensures the underlying request is closed.
+  void Cancel() { request_->Cancel(); }
+
  private:
   std::unique_ptr<TestHttpcRequest> request_;
   IotaHttpClientResponseCallback callback_;
@@ -293,12 +302,18 @@ class TestHttpcProvider {
    */
   bool RunOnce();
 
+  /**
+   * Sets the connection state.  Cancels outstanding requests when disconnected.
+   */
+  void SetConnected(bool is_connected);
+
  private:
   ProviderHeader provider_;
 
+  bool is_connected_ = true;
+
   std::mutex requests_mutex_;
-  std::vector<std::unique_ptr<TestHttpcRequest>> requests_;
-  std::queue<std::unique_ptr<TestHttpcActiveRequest>> active_requests_;
+  std::list<std::unique_ptr<TestHttpcActiveRequest>> active_requests_;
 };
 
 }  // namespace testing

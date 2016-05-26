@@ -225,4 +225,8 @@ void iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
     wmlog(kLogger, "Daemon connected");
   }
   daemon->is_connected = is_connected;
+  if (daemon->providers.httpc->set_connected != NULL) {
+    daemon->providers.httpc->set_connected(daemon->providers.httpc,
+                                           is_connected);
+  }
 }

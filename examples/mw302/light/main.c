@@ -46,6 +46,8 @@ int common_event_handler(int event, void* data) {
       os_semaphore_put(&wlan_sem);
       break;
     }
+    case AF_EVT_NORMAL_CONNECTING:
+    // Fall through intended.
     case AF_EVT_NORMAL_LINK_LOST: {
       global_connected = false;
       if (iota_daemon != NULL) {

@@ -254,6 +254,11 @@ static void send_request_(IotaHttpClientProvider* provider,
   }
 }
 
+static void set_connected_(IotaHttpClientProvider* provider,
+                           bool is_connected) {
+  // TODO(jmccullough): STOPSHIP Verify curl behavior on connection loss.
+}
+
 static void destroy_(IotaHttpClientProvider* iota_provider) {
   CurlHttpClientProvider* provider = (CurlHttpClientProvider*)iota_provider;
 
@@ -285,6 +290,7 @@ IotaHttpClientProvider* curl_iota_httpc_create() {
               .set_stream_response_callback = &set_stream_response_callback_,
               .send_request = &send_request_,
               .release_request = &release_request_,
+              .set_connected = &set_connected_,
               .destroy = &destroy_,
           },
   };

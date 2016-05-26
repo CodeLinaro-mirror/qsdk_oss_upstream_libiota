@@ -572,6 +572,7 @@ static size_t iota_gcm_handle_connect_complete_(
                    response->status_code,
                    iota_buffer_str_ptr(&response->data_buf));
     IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
   }

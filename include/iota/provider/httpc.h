@@ -220,6 +220,14 @@ typedef void (*IotaHttpClientSendRequest)(
     void* user_data);
 
 /**
+ * Informs the client provider that the connection state has changed.
+ *
+ * May be used to trigger forced timeouts.
+ */
+typedef void (*IotaHttpClientSetConnected)(IotaHttpClientProvider* provider,
+                                           bool is_connected);
+
+/**
  * Cleans up anything that was created with the IotaHttpClientProvider.
  */
 typedef void (*IotaHttpClientDestroy)(IotaHttpClientProvider* provider);
@@ -230,6 +238,7 @@ struct IotaHttpClientProvider_ {
   IotaHttpClientSetStreamResponseCallback set_stream_response_callback;
   IotaHttpClientSendRequest send_request;
   IotaHttpClientReleaseRequest release_request;
+  IotaHttpClientSetConnected set_connected;
   IotaHttpClientDestroy destroy;
 };
 

@@ -260,6 +260,10 @@ void TestDaemon::Reset() {
           sizeof(kTestGcmRegistrationId));
 }
 
+void TestDaemon::SetConnected(bool is_connected) {
+  httpc_.SetConnected(is_connected);
+}
+
 void TestDaemon::ClearOnOffCallbacks() {
   GoogOnOff_set_callbacks(onoff_, (GoogOnOff_Handlers){0});
 }

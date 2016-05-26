@@ -19,6 +19,7 @@ static const char kLogger[] = "iota-httpc";
 typedef struct {
   IotaHttpClientProvider iota_provider;
   IotaHttpClientRequest* first_request;
+  bool is_connected;
 } MwHttpClientProvider;
 
 struct IotaHttpClientRequest_ {
@@ -121,6 +122,11 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
       request->response->status_code = 504;
       request->is_error = true;
     }
+  }
+
+  if (!mw_httpc->is_connected) {
+    request->response->status_code = 504;
+    request->is_error = true;
   }
 
   mw_httpc->first_request = request;
@@ -234,6 +240,19 @@ static void send_request_(IotaHttpClientProvider* provider,
   }
 }
 
+static void set_connected_(IotaHttpClientProvider* provider,
+                           bool is_connected) {
+  MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
+  if (is_connected != mw_httpc->is_connected) {
+    mw_httpc->is_connected = is_connected;
+    IotaHttpClientRequest* req = mw_httpc->first_request;
+    while (req != NULL) {
+      req->is_error = true;
+      req = req->next;
+    }
+  }
+}
+
 static void destroy_(IotaHttpClientProvider* provider) {
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
 
@@ -258,6 +277,7 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
               .set_stream_response_callback = &set_stream_response_callback_,
               .send_request = &send_request_,
               .release_request = &release_request_,
+              .set_connected = &set_connected_,
               .destroy = &destroy_,
           },
   };

@@ -53,6 +53,13 @@ static void send_request_(IotaHttpClientProvider* provider,
   header->self->SendIotaRequest(request, response_callback, user_data);
 }
 
+static void set_connected_(IotaHttpClientProvider* provider,
+                           bool is_connected) {
+  TestHttpcProvider::ProviderHeader* header =
+      reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
+  header->self->SetConnected(is_connected);
+}
+
 static void release_request_(IotaHttpClientProvider* provider,
                              IotaHttpClientRequest* request) {
   delete request->self;
@@ -64,7 +71,7 @@ static void destroy_(IotaHttpClientProvider* provider) {
 
 bool TestHttpcActiveRequest::Run() {
   if (response_ != nullptr && !response_->is_active() &&
-      !response_->is_complete()) {
+      !response_->is_complete() && !request_->is_canceled()) {
     return true;
   }
 
@@ -76,28 +83,34 @@ bool TestHttpcActiveRequest::Run() {
 
   std::unique_ptr<IotaHttpClientResponse,
                   decltype(iota_httpc_response_destroy)*>
-      response(iota_httpc_response_create_with_size(response_buffer_size),
-               iota_httpc_response_destroy);
+      chunk(iota_httpc_response_create_with_size(response_buffer_size),
+            iota_httpc_response_destroy);
   IotaHttpClientError error = {};
 
   if (response_ != nullptr) {
-    // XXX Headers.
-    const std::string& rdata = response_->data();
-    bool append_success = iota_buffer_append(
-        &response->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
-        rdata.size());
-    assert(append_success);
-    response->status_code = response_->status();
+    if (!request_->is_canceled()) {
+      // XXX Headers.
+      const std::string& rdata = response_->data();
+      bool append_success = iota_buffer_append(
+          &chunk->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
+          rdata.size());
+      assert(append_success);
+      chunk->status_code = response_->status();
+    } else {
+      printf("Cancelling request to %s\n", request_->url().c_str());
+      chunk->status_code = 408 /* Request Timeout */;
+      // Force close.
+      response_->Close();
+    }
   }
 
   if (request_ != nullptr && request_->stream_callback() != nullptr) {
-    size_t len =
-        request_->stream_callback()(response.get(), &error, user_data_);
+    size_t len = request_->stream_callback()(chunk.get(), &error, user_data_);
     response_->ConsumeData(len);
   }
   if (callback_ != nullptr &&
       (response_ == nullptr || response_->is_complete())) {
-    callback_(response.get(), &error, user_data_);
+    callback_(chunk.get(), &error, user_data_);
   }
 
   return (response_ != nullptr && !response_->is_complete());
@@ -110,6 +123,7 @@ TestHttpcProvider::TestHttpcProvider() {
   provider_.httpc.set_stream_response_callback = &set_stream_response_callback_,
   provider_.httpc.send_request = &send_request_;
   provider_.httpc.release_request = &release_request_;
+  provider_.httpc.set_connected = &set_connected_;
   provider_.httpc.destroy = &destroy_;
 
   // We use EXPECT_CALL for the default behavior because it the C-trampoline
@@ -138,6 +152,10 @@ TestHttpcRequest* TestHttpcProvider::CreateDefaultHttpcRequest(
       new ::testing::NiceMock<TestHttpcRequest>(method, url, data);
   // Set the outer_self to capture the NiceMock for deletion.
   request->request()->self = request;
+  // Drop disconnected requests.
+  if (!is_connected_) {
+    request->Cancel();
+  }
   return request;
 }
 
@@ -149,7 +167,7 @@ void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
                                             CompactJson(request->data()));
   ASSERT_FALSE(response == nullptr) << "Response not found for "
                                     << request->ToString();
-  active_requests_.emplace(new TestHttpcActiveRequest(
+  active_requests_.emplace_back(new TestHttpcActiveRequest(
       std::move(request), callback, user_data, response));
 }
 
@@ -162,7 +180,7 @@ void TestHttpcProvider::SendIotaRequest(IotaHttpClientRequest* request,
 
 bool TestHttpcProvider::RunOnce() {
   // Holds any requests that require further execution (streams).
-  std::queue<std::unique_ptr<TestHttpcActiveRequest>> next;
+  std::list<std::unique_ptr<TestHttpcActiveRequest>> next;
 
   // Iterate through the active_requests_ in a thread-safe manner.
   while (true) {
@@ -176,14 +194,25 @@ bool TestHttpcProvider::RunOnce() {
         return false;
       }
       r = std::move(active_requests_.front());
-      active_requests_.pop();
+      active_requests_.pop_front();
     }
     if (r->Run()) {
-      next.emplace(std::move(r));
+      next.emplace_front(std::move(r));
     }
   }
 
   return false;
+}
+
+void TestHttpcProvider::SetConnected(bool is_connected) {
+  std::lock_guard<std::mutex> l(requests_mutex_);
+  is_connected_ = is_connected;
+
+  if (!is_connected_) {
+    for (auto& req : active_requests_) {
+      req->Cancel();
+    }
+  }
 }
 
 TestHttpcRequest::TestHttpcRequest(IotaHttpMethod method,
