@@ -2,6 +2,13 @@
 # Use of this source code is governed by a BSD - style license that can be
 # found in the LICENSE file.
 
+# We force enable execute-in-place to run code from flash and free up valuable
+# heap space.  The flag primarily changes the linker script.
+ifeq ($(XIP), )
+$(info "Force enabling XIP for libiota")
+XIP=1
+endif
+
 libs-y += libiota libiota-platform libiota-thirdparty-jsmn
 
 LIBIOTA_ROOT_DIR_REL := ../..
