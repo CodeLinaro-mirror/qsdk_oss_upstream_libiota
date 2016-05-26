@@ -16,7 +16,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -289,7 +288,7 @@ void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state) {
 }
 
 void GoogColorXY_get_state(GoogColorXY* self, GoogColorXY_State* state) {
-  memcpy(state, &self->state, sizeof(self->state));
+  *state = self->state;
 }
 
 /** GoogColorXY specific dispatch method. */

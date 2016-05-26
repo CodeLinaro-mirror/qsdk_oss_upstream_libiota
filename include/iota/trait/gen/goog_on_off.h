@@ -78,8 +78,10 @@ IotaStatus GoogOnOff_dispatch(GoogOnOff* self,
 /** Set the current state of this GoogOnOff trait. */
 void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state);
 
-/** Copies the current state of this GoogOnOff trait into the
-  * given pointer. */
+/**
+ * Copies the current state of this GoogOnOff trait into the
+ * given pointer.
+ */
 void GoogOnOff_get_state(GoogOnOff* self, GoogOnOff_State* state);
 
 /** JSON Schema descriptor for the GoogOnOff trait. */

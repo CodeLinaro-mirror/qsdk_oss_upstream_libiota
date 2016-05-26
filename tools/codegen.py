@@ -73,7 +73,7 @@ def generate_code(schema_root):
     mkdir_p(os.path.dirname(header_file))
     enable_write(header_file)
     file = open(header_file, 'wb')
-    file.write(generator.dot_h())
+    file.write(generator.dot_h() + '\n')
     file.close()
 
     source_file = os.path.join(
@@ -83,7 +83,7 @@ def generate_code(schema_root):
     mkdir_p(os.path.dirname(source_file))
     enable_write(source_file)
     file = open(source_file, 'wb')
-    file.write(generator.dot_c())
+    file.write(generator.dot_c() + '\n')
     file.close()
 
   return generated_files

@@ -61,8 +61,10 @@ IotaStatus GoogLight_dispatch(GoogLight* self,
 /** Set the current state of this GoogLight trait. */
 void GoogLight_set_state(GoogLight* self, GoogLight_State state);
 
-/** Copies the current state of this GoogLight trait into the
-  * given pointer. */
+/**
+ * Copies the current state of this GoogLight trait into the
+ * given pointer.
+ */
 void GoogLight_get_state(GoogLight* self, GoogLight_State* state);
 
 /** JSON Schema descriptor for the GoogLight trait. */

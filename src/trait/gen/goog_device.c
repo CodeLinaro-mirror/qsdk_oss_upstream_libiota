@@ -16,7 +16,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -241,7 +240,7 @@ void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state) {
 }
 
 void GoogDevice_get_state(GoogDevice* self, GoogDevice_State* state) {
-  memcpy(state, &self->state, sizeof(self->state));
+  *state = self->state;
 }
 
 /** GoogDevice specific dispatch method. */

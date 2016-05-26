@@ -16,7 +16,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
-#include <string.h>
 
 #include "src/json_encoder.h"
 #include "src/log.h"
@@ -241,7 +240,7 @@ void GoogLock_set_state(GoogLock* self, GoogLock_State state) {
 }
 
 void GoogLock_get_state(GoogLock* self, GoogLock_State* state) {
-  memcpy(state, &self->state, sizeof(self->state));
+  *state = self->state;
 }
 
 /** GoogLock specific dispatch method. */
