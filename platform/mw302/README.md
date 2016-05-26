@@ -66,14 +66,7 @@ make mw300_defconfig
 
 ## Compilation
 
-### Compile the SDK
-
-```
-  cd "$MARVELL_SDK_ROOT"
-  make
-```
-
-### Compile iota samples
+### Compile SDK and Iota samples
 
 ```
   cd "$MARVELL_SDK_ROOT"
