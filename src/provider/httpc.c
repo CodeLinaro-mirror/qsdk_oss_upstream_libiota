@@ -7,6 +7,8 @@
 #include "iota/alloc.h"
 #include "src/iota_assert.h"
 
+static uint16_t global_request_id_sequence = 0;
+
 /* Defines common provider functionality. */
 
 const char* iota_http_method_name(IotaHttpMethod method) {
@@ -52,6 +54,8 @@ IotaHttpClientResponse* iota_httpc_response_create_with_size(size_t size) {
   response->data_buf = iota_buffer(data, 0, size - 1);
   // Zero-pad the end.
   data[size - 1] = 0;
+
+  response->request_id = ++global_request_id_sequence;
 
   // Zero the buffer.
   iota_buffer_reset(&response->data_buf);

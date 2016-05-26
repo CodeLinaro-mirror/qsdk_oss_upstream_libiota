@@ -195,6 +195,11 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
   return kIotaStatusSuccess;
 }
 
+static uint16_t get_request_id_(const IotaHttpClientProvider* provider,
+                                IotaHttpClientRequest* request) {
+  return request->response->request_id;
+}
+
 static IotaStatus set_stream_response_callback_(
     const IotaHttpClientProvider* provider,
     IotaHttpClientRequest* request,
@@ -287,6 +292,7 @@ IotaHttpClientProvider* curl_iota_httpc_create() {
           (IotaHttpClientProvider){
               .create_request = &create_request_,
               .add_request_header = &add_request_header_,
+              .get_request_id = &get_request_id_,
               .set_stream_response_callback = &set_stream_response_callback_,
               .send_request = &send_request_,
               .release_request = &release_request_,

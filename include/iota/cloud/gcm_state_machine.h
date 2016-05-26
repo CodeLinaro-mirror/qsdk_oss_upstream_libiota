@@ -19,7 +19,12 @@ typedef enum {
   kIotaGcmConnectionDraining = 5,
 } IotaGcmState;
 
-typedef struct { IotaGcmState state; } IotaGcmStateMachine;
+typedef struct {
+  IotaGcmState state;
+  // References the most recent http request initiated for the gcm hanging get
+  // to identify stale/drained connections.
+  uint16_t current_request_id;
+} IotaGcmStateMachine;
 
 #ifdef __cplusplus
 }

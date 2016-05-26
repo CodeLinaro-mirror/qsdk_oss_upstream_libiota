@@ -28,12 +28,14 @@ class TestHttpcRequest {
 
   virtual ~TestHttpcRequest();
 
-  // TODO(jmccullough): Fix.
+  // TODO(jmccullough): Implement.
   MOCK_METHOD2(AddHeader, IotaStatus(std::string name, std::string value));
 
   IotaStatus SetStreamCallback(IotaHttpClientResponseCallback c);
 
   IotaHttpClientRequest* request() { return req_.get(); }
+
+  uint16_t httpc_request_id() const { return httpc_request_id_; }
 
   IotaHttpMethod method() const { return method_; }
   const std::string& url() const { return url_; }
@@ -60,6 +62,10 @@ class TestHttpcRequest {
   IotaHttpClientResponseCallback stream_callback_;
 
   bool is_canceled_ = false;
+
+  // Unique identifier of the request, stored separately from the response due
+  // to creative response handling.
+  uint16_t httpc_request_id_;
 };
 
 /** Generic response wrapper. */

@@ -36,6 +36,11 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
   return request->self->AddHeader(name, value);
 }
 
+static uint16_t get_request_id_(const IotaHttpClientProvider* provider,
+                                IotaHttpClientRequest* request) {
+  return request->self->httpc_request_id();
+}
+
 static IotaStatus set_stream_response_callback_(
     const IotaHttpClientProvider* provider,
     IotaHttpClientRequest* request,
@@ -85,6 +90,9 @@ bool TestHttpcActiveRequest::Run() {
                   decltype(iota_httpc_response_destroy)*>
       chunk(iota_httpc_response_create_with_size(response_buffer_size),
             iota_httpc_response_destroy);
+  // Override the generated value.
+  chunk->request_id = request_->httpc_request_id();
+
   IotaHttpClientError error = {};
 
   if (response_ != nullptr) {
@@ -120,6 +128,7 @@ TestHttpcProvider::TestHttpcProvider() {
   provider_.self = this;
   provider_.httpc.create_request = &create_request_;
   provider_.httpc.add_request_header = &add_request_header_;
+  provider_.httpc.get_request_id = &get_request_id_;
   provider_.httpc.set_stream_response_callback = &set_stream_response_callback_,
   provider_.httpc.send_request = &send_request_;
   provider_.httpc.release_request = &release_request_;
@@ -226,6 +235,9 @@ TestHttpcRequest::TestHttpcRequest(IotaHttpMethod method,
   req_->self = this;
   ON_CALL(*this, AddHeader(_, _))
       .WillByDefault(Invoke(this, &TestHttpcRequest::AddHeaderInternal));
+
+  static uint16_t request_id_sequence = 0;
+  httpc_request_id_ = ++request_id_sequence;
 }
 
 TestHttpcRequest::~TestHttpcRequest() {

@@ -564,6 +564,7 @@ static size_t iota_gcm_handle_connect_complete_(
     IotaHttpClientResponse* response,
     IotaHttpClientError* error,
     void* user_data) {
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IOTA_LOG_DEBUG("GCM connect: Reponse completed with status code: %d",
                  response->status_code);
 
@@ -571,10 +572,17 @@ static size_t iota_gcm_handle_connect_complete_(
     IOTA_LOG_ERROR("GCM connect error: status_code=%d response=%s",
                    response->status_code,
                    iota_buffer_str_ptr(&response->data_buf));
-    IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  }
+
+  bool is_current_connection =
+      (response->request_id == cloud->gcm_fsm.current_request_id);
+  // If we have not initiated a new connection (as identified by the request_id)
+  // in response to a drain, then the gcm protocol is in error and we backoff
+  // and reconnect later.
+  if (is_current_connection) {
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
+    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
   }
 
   return iota_buffer_get_length(&response->data_buf);
@@ -612,6 +620,9 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   }
   cloud->providers->httpc->set_stream_response_callback(
       cloud->providers->httpc, request, iota_gcm_handle_connect_stream_);
+
+  cloud->gcm_fsm.current_request_id =
+      cloud->providers->httpc->get_request_id(cloud->providers->httpc, request);
 
   iota_gcm_state_set_connection_pending(&cloud->gcm_fsm);
   cloud->providers->httpc->send_request(cloud->providers->httpc, request,

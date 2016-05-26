@@ -78,6 +78,8 @@ typedef void (*IotaHttpClientReleaseRequest)(IotaHttpClientProvider* provider,
 typedef struct {
   IotaBuffer data_buf;
   uint16_t status_code;
+  // A short identifier to associate a response with the original request.
+  uint16_t request_id;
   // True if the response overflowed the data_buffer, independent of the
   // status_code of the overall response.
   bool truncated;
@@ -160,6 +162,14 @@ typedef IotaStatus (*IotaHttpClientAddRequestHeader)(
     const char* value);
 
 /**
+ * Returns an unique id that can be used to distinguish requests that is present
+ * on the IotaHttpClientResponse as request_id.
+ */
+typedef uint16_t (*IotaHttpClientGetRequestId)(
+    const IotaHttpClientProvider* provider,
+    IotaHttpClientRequest* request);
+
+/**
  * Handles the response to an HTTP request. Clients register a callback of this
  * type with IotaHttpClientSendRequest below.
  *
@@ -235,6 +245,7 @@ typedef void (*IotaHttpClientDestroy)(IotaHttpClientProvider* provider);
 struct IotaHttpClientProvider_ {
   IotaHttpClientCreateRequest create_request;
   IotaHttpClientAddRequestHeader add_request_header;
+  IotaHttpClientGetRequestId get_request_id;
   IotaHttpClientSetStreamResponseCallback set_stream_response_callback;
   IotaHttpClientSendRequest send_request;
   IotaHttpClientReleaseRequest release_request;
