@@ -576,8 +576,7 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     const IotaConstBuffer* cloud_command_queue_buf) {
   IotaTraitCommandContext next_command_context;
   IotaStatus parse_status = iota_weave_cloud_command_queue_parse_next(
-      cloud, cloud_command_queue_buf, cloud->command_queue,
-      &next_command_context);
+      cloud, cloud_command_queue_buf, &next_command_context);
   if (iota_status_is_success(parse_status)) {
     return iota_weave_dispatch(cloud->device, &next_command_context,
                                &cloud->command_queue->active_command);

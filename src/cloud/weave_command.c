@@ -61,7 +61,6 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
 IotaStatus iota_weave_cloud_command_queue_parse_next(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* queue_buf,
-    IotaWeaveLocalCommandQueue* q,
     IotaTraitCommandContext* command_context) {
   int commands_index = -1;
 
