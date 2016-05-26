@@ -82,6 +82,9 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
   if (!iota_status_is_success(scan_status) || commands_index < 0) {
     IOTA_LOG_INFO("No commands found in queue");
     return kIotaStatusCommandListEmpty;
+  } else {
+    IOTA_LOG_INFO("command_queue: ");
+    IOTA_LOG_LINES_INFO(queue_buf);
   }
 
   // Track whether there are multiple commands so that we can follow up after

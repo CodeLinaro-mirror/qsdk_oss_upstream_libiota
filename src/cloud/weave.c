@@ -408,12 +408,11 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
   IotaConstBuffer queue_buf =
       iota_const_buffer_from_buffer(&response->data_buf);
 
-  IOTA_LOG_INFO("command_queue: ");
-  IOTA_LOG_LINES_INFO(&queue_buf);
-
   IotaStatus dispatch_status =
       iota_weave_cloud_dispatch_from_queue(cloud, &queue_buf);
-  IOTA_LOG_INFO("Dispatch result: %d", dispatch_status);
+  if (dispatch_status != kIotaStatusCommandListEmpty) {
+    IOTA_LOG_INFO("Dispatch result: %d", dispatch_status);
+  }
 
   return iota_buffer_get_length(&response->data_buf);
 }

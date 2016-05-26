@@ -85,7 +85,7 @@ static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
   int ret = http_open_session(&request->handle, url, NULL);
   if (ret < 0) {
     // Truncated url to cope with wmlogs max output length.
-    wmlog_e(kLogger, "open_session failed rv=%d url=%.80s", ret, url);
+    wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret, url);
     request->response->status_code = 504;
     request->is_error = true;
   }
@@ -222,8 +222,6 @@ static void send_request_(IotaHttpClientProvider* provider,
                           IotaHttpClientRequest* request,
                           IotaHttpClientResponseCallback response_callback,
                           void* user_data) {
-  // Truncated url to cope with wmlogs max output length.
-  wmlog(kLogger, "sending request to %.80s", request->url);
   request->final_callback = response_callback;
   request->user_data = user_data;
 
@@ -316,9 +314,6 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     if (is_request_complete_(req)) {
       release_sdk_handles_from_request_(req);
       if (req->final_callback != NULL) {
-        // Truncated url to cope with wmlogs max output length.
-        wmlog(kLogger, "request status=%d for %.80s",
-              req->response->status_code, req->url);
         req->final_callback(req->response, req->error, req->user_data);
       }
       release_request_(provider, req);
