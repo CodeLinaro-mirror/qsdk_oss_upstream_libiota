@@ -31,71 +31,71 @@ struct IotaJsonObjectCallbackContext_ {
 
 IotaJsonValue iota_json_boolean(bool bool_value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeBoolean, .boolean = bool_value,
+      .type = kIotaJsonTypeBoolean, .u.boolean = bool_value,
   };
 }
 
 IotaJsonValue iota_json_uint16(uint16_t value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeUint16, .uint16 = value,
+      .type = kIotaJsonTypeUint16, .u.uint16 = value,
   };
 }
 
 IotaJsonValue iota_json_int16(int16_t value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeInt16, .int16 = value,
+      .type = kIotaJsonTypeInt16, .u.int16 = value,
   };
 }
 
 IotaJsonValue iota_json_uint32(uint32_t value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeUint32, .uint32 = value,
+      .type = kIotaJsonTypeUint32, .u.uint32 = value,
   };
 }
 
 IotaJsonValue iota_json_int32(int32_t value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeInt32, .int32 = value,
+      .type = kIotaJsonTypeInt32, .u.int32 = value,
   };
 }
 IotaJsonValue iota_json_uint64(uint64_t value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeUint64, .uint64 = value,
+      .type = kIotaJsonTypeUint64, .u.uint64 = value,
   };
 }
 
 IotaJsonValue iota_json_int64(int64_t value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeInt64, .int64 = value,
+      .type = kIotaJsonTypeInt64, .u.int64 = value,
   };
 }
 
 IotaJsonValue iota_json_float(float value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeFloat, .float_value = value,
+      .type = kIotaJsonTypeFloat, .u.float_value = value,
   };
 }
 
 IotaJsonValue iota_json_double(double value) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeDouble, .double_value = value,
+      .type = kIotaJsonTypeDouble, .u.double_value = value,
   };
 }
 
 IotaJsonValue iota_json_string_with_length(const char* string, size_t len) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeString, .count = len, .string = string,
+      .type = kIotaJsonTypeString, .count = len, .u.string = string,
   };
 }
 
 IotaJsonValue iota_json_raw_with_length(const char* raw_json, size_t len) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeRaw, .count = len, .raw_json = raw_json};
+      .type = kIotaJsonTypeRaw, .count = len, .u.raw_json = raw_json};
 }
 
 IotaJsonValue iota_json_array(IotaJsonValue values[], size_t count) {
   return (IotaJsonValue){
-      .type = kIotaJsonTypeArray, .count = count, .array = values,
+      .type = kIotaJsonTypeArray, .count = count, .u.array = values,
   };
 }
 
@@ -103,8 +103,10 @@ IotaJsonValue iota_json_array_callback(IotaJsonArrayCallback callback,
                                        const void* data) {
   return (IotaJsonValue){
       .type = kIotaJsonTypeArrayCallback,
-      .array_callback.callback = callback,
-      .array_callback.data = data,
+      .u.array_callback =
+          {
+              .callback = callback, .data = data,
+          },
   };
 }
 
@@ -112,8 +114,10 @@ IotaJsonValue iota_json_object_callback(IotaJsonObjectCallback callback,
                                         const void* data) {
   return (IotaJsonValue){
       .type = kIotaJsonTypeObjectCallback,
-      .object_callback.callback = callback,
-      .object_callback.data = data,
+      .u.object_callback =
+          {
+              .callback = callback, .data = data,
+          },
   };
 }
 
@@ -244,7 +248,7 @@ static bool encode_array_punt_to_callback_(
   const IotaJsonValue* value = (IotaJsonValue*)data;
 
   for (size_t i = 0; i < value->count; ++i) {
-    if (!iota_json_array_callback_append(context, &value->array[i])) {
+    if (!iota_json_array_callback_append(context, &value->u.array[i])) {
       return false;
     }
   }
@@ -258,55 +262,55 @@ static bool encode_array_(const IotaJsonValue* value, IotaBuffer* buffer) {
 }
 
 static bool encode_raw_(const IotaJsonValue* value, IotaBuffer* buffer) {
-  return iota_buffer_append(buffer, (const uint8_t*)value->raw_json,
+  return iota_buffer_append(buffer, (const uint8_t*)value->u.raw_json,
                             value->count);
 }
 
 bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
   switch (value->type) {
     case kIotaJsonTypeBoolean: {
-      return boolean_to_buf_(value->boolean, buffer);
+      return boolean_to_buf_(value->u.boolean, buffer);
     }
     case kIotaJsonTypeUint16: {
-      return value_to_buf_(buffer, "%" PRIu16, value->uint16);
+      return value_to_buf_(buffer, "%" PRIu16, value->u.uint16);
     }
     case kIotaJsonTypeInt16: {
-      return value_to_buf_(buffer, "%" PRId16, value->int16);
+      return value_to_buf_(buffer, "%" PRId16, value->u.int16);
     }
     case kIotaJsonTypeUint32: {
-      return value_to_buf_(buffer, "%" PRIu32, value->uint32);
+      return value_to_buf_(buffer, "%" PRIu32, value->u.uint32);
     }
     case kIotaJsonTypeInt32: {
-      return value_to_buf_(buffer, "%" PRId32, value->int32);
+      return value_to_buf_(buffer, "%" PRId32, value->u.int32);
     }
     case kIotaJsonTypeUint64: {
-      return value_to_buf_(buffer, "%" PRIu64, value->uint64);
+      return value_to_buf_(buffer, "%" PRIu64, value->u.uint64);
     }
     case kIotaJsonTypeInt64: {
-      return value_to_buf_(buffer, "%" PRId64, value->int64);
+      return value_to_buf_(buffer, "%" PRId64, value->u.int64);
     }
     case kIotaJsonTypeFloat: {
-      return value_to_buf_(buffer, "%f", value->float_value);
+      return value_to_buf_(buffer, "%f", value->u.float_value);
     }
     case kIotaJsonTypeDouble: {
-      return value_to_buf_(buffer, "%lf", value->double_value);
+      return value_to_buf_(buffer, "%lf", value->u.double_value);
     }
     case kIotaJsonTypeString: {
-      return string_to_buf_(value->string, value->count, buffer);
+      return string_to_buf_(value->u.string, value->count, buffer);
     }
     case kIotaJsonTypeObject: {
-      return iota_json_encode_object(&value->object, buffer);
+      return iota_json_encode_object(&value->u.object, buffer);
     }
     case kIotaJsonTypeObjectCallback: {
-      return encode_object_callback_(value->object_callback.callback,
-                                     value->object_callback.data, buffer);
+      return encode_object_callback_(value->u.object_callback.callback,
+                                     value->u.object_callback.data, buffer);
     }
     case kIotaJsonTypeArray: {
       return encode_array_(value, buffer);
     }
     case kIotaJsonTypeArrayCallback: {
-      return encode_array_callback_(value->array_callback.callback,
-                                    value->array_callback.data, buffer);
+      return encode_array_callback_(value->u.array_callback.callback,
+                                    value->u.array_callback.data, buffer);
     }
     case kIotaJsonTypeRaw: {
       return encode_raw_(value, buffer);

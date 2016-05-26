@@ -78,7 +78,7 @@ struct IotaJsonValue_ {
       const void* data;
     } array_callback;
     const char* raw_json;
-  };
+  } u;
 };
 
 struct IotaJsonObjectPair_ {
@@ -193,7 +193,7 @@ static inline IotaJsonObject iota_json_object(const IotaJsonObjectPair* values,
 
 static inline IotaJsonValue iota_json_object_value(IotaJsonObject object) {
   IotaJsonValue value = {.type = kIotaJsonTypeObject};
-  value.object = object;
+  value.u.object = object;
   return value;
 }
 

@@ -17,22 +17,18 @@ TEST(JsonEncoder, BooleanValue) {
 
   // Test for true.
   IotaJsonValue bool_value = iota_json_boolean(true);
-  EXPECT_TRUE(bool_value.boolean);
+  EXPECT_TRUE(bool_value.u.boolean);
   EXPECT_EQ(kIotaJsonTypeBoolean, bool_value.type);
 
   EXPECT_TRUE(iota_json_encode_value(&bool_value, &result.buf()));
-  std::string expected = "true";
-  EXPECT_EQ(expected, result.ToString());
+  EXPECT_EQ("true", result.ToString());
 
   // Test for false.
   bool_value = iota_json_boolean(false);
-  EXPECT_FALSE(bool_value.boolean);
-  EXPECT_EQ(kIotaJsonTypeBoolean, bool_value.type);
-
+  EXPECT_FALSE(bool_value.u.boolean);
   result.reset();
   EXPECT_TRUE(iota_json_encode_value(&bool_value, &result.buf()));
-  expected = "false";
-  EXPECT_EQ(expected, result.ToString());
+  EXPECT_EQ("false", result.ToString());
 }
 
 template <typename T>
@@ -81,37 +77,37 @@ TEST(JsonEncoder, NumberTest) {
 
   NumberTest<uint16_t> uint16_test;
   uint16_test.test_json_encoder(10, &iota_json_uint16, kIotaJsonTypeUint16,
-                                &number_value, &number_value.uint16, "%hu");
+                                &number_value, &number_value.u.uint16, "%hu");
 
   NumberTest<int16_t> int16_test;
   int16_test.test_json_encoder(-10888, &iota_json_int16, kIotaJsonTypeInt16,
-                               &number_value, &number_value.int16, "%hd");
+                               &number_value, &number_value.u.int16, "%hd");
 
   NumberTest<uint32_t> uint32_test;
   uint32_test.test_json_encoder(17235, &iota_json_uint32, kIotaJsonTypeUint32,
-                                &number_value, &number_value.uint32, "%u");
+                                &number_value, &number_value.u.uint32, "%u");
 
   NumberTest<int32_t> int32_test;
   int32_test.test_json_encoder(-1034532, &iota_json_int32, kIotaJsonTypeInt32,
-                               &number_value, &number_value.int32, "%d");
+                               &number_value, &number_value.u.int32, "%d");
 
   NumberTest<uint64_t> uint64_test;
   uint64_test.test_json_encoder(17235UL, &iota_json_uint64, kIotaJsonTypeUint64,
-                                &number_value, &number_value.uint64, "%llu");
+                                &number_value, &number_value.u.uint64, "%llu");
 
   NumberTest<int64_t> int64_test;
   int64_test.test_json_encoder(-1034532L, &iota_json_int64, kIotaJsonTypeInt64,
-                               &number_value, &number_value.int64, "%lld");
+                               &number_value, &number_value.u.int64, "%lld");
 
   NumberTest<float> float_test;
   float_test.test_json_encoder(17235.453242, &iota_json_float,
                                kIotaJsonTypeFloat, &number_value,
-                               &number_value.float_value, "%f");
+                               &number_value.u.float_value, "%f");
 
   NumberTest<double> double_test;
   double_test.test_json_encoder(-1034532.34221, &iota_json_double,
                                 kIotaJsonTypeDouble, &number_value,
-                                &number_value.double_value, "%lf");
+                                &number_value.u.double_value, "%lf");
 }
 
 static std::string escape_string_(const std::string& input) {
