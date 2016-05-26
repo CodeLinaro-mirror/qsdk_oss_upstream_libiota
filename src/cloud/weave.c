@@ -425,8 +425,11 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
       iota_const_buffer_from_string(kQueuePiece),
   };
 
+  // Get at most two commands to detect if more commands are available in the
+  // queue.
   IotaHttpFormValue values[] = {
       iota_http_form_value("deviceId", cloud->settings->device_id),
+      iota_http_form_value("maxResults", "2"),
   };
 
   // TODO(jmccullough): Should be predicated on actually sending the request.
