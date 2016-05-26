@@ -127,7 +127,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
                       \"id\":\"TEST_COMMAND_ID_FROM_GCM\",
                       \"deviceId\":\"TEST_DEVICE_ID\",
                       \"creatorEmail\":\"user@example.com\",
-                      \"component\":\"power_switch\",
+                      \"component\":\"powerSwitch\",
                       \"name\":\"onOff.setConfig\",
                       \"parameters\":{
                           \"state\":\"off\"},
@@ -139,13 +139,14 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
                       \"expirationTimeoutMs\":\"300000\"}}"
           }
       ],
-      "from": "119990177333",
       "message_id": "0:1462829773509639%00000d49f9fd7ecd",
       "sent": 1462829773506,
       "time_to_live": 299
     })'");
   // The chunk format is the length, a newline, then the JSON payload.
-  gcm_connect_response.AddChunk(std::string("746\n") +
+  // TODO(mcolagrosso): Add a helper that automatically computes the length and
+  // adds the chunk in the right format.
+  gcm_connect_response.AddChunk(std::string("723\n") +
                                 gcm_message_json_payload);
 
   // The device will ack the GCM message.
@@ -155,9 +156,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
                           // TODO(mcolagrosso): Add post body to the check.
                           _)).WillOnce(Return(&gcm_connect_response));
 
-  // Get the command that we were notified about.
-  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
-
+  // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
                                           "https://www.googleapis.com/weave/v1/"
@@ -175,12 +174,11 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
               "value": "invalid",
           }
       ],
-      "from": "119990177333",
       "message_id": "0:1462829773509639%00000d49f9fd7ece",
       "sent": 1462829773506,
       "time_to_live": 299
     })'");
-  gcm_connect_response.AddChunk(std::string("209\n") + invalid_gcm_message);
+  gcm_connect_response.AddChunk(std::string("187\n") + invalid_gcm_message);
   // The device will ack the GCM message.
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost,
@@ -195,12 +193,11 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   std::string no_data_gcm_message = CompactJson(R"'({
       "category": "js",
       "collapse_key": "do_not_collapse",
-      "from": "119990177333",
       "message_id": "0:1462829773509639%00000d49f9fd7ecf",
       "sent": 1462829773506,
       "time_to_live": 299
     })'");
-  gcm_connect_response.AddChunk(std::string("163\n") + no_data_gcm_message);
+  gcm_connect_response.AddChunk(std::string("141\n") + no_data_gcm_message);
   // The device will ack the GCM message.
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost,

@@ -11,11 +11,18 @@
 #include "src/trait/command_context.h"
 #include "src/log.h"
 
+static void iota_weave_local_command_queue_dispatched_init_(
+    IotaWeaveLocalCommandQueue* q) {
+  for (size_t i = 0; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; i++) {
+    iota_weave_command_init(&q->dispatched_set[i]);
+  }
+}
+
 IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create() {
   IotaWeaveLocalCommandQueue* q = (IotaWeaveLocalCommandQueue*)IOTA_ALLOC(
       sizeof(IotaWeaveLocalCommandQueue));
   *q = (IotaWeaveLocalCommandQueue){};
-  iota_weave_command_init(&q->active_command);
+  iota_weave_local_command_queue_dispatched_init_(q);
   return q;
 }
 
@@ -25,13 +32,59 @@ void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q) {
 
 bool iota_weave_local_command_queue_has_results_to_send(
     IotaWeaveLocalCommandQueue* q) {
-  return q->active_command.state == kIotaWeaveCommandStateExecuted;
+  IotaWeaveCommand* command = iota_weave_local_command_queue_active_command(q);
+  return command->state == kIotaWeaveCommandStateExecuted;
 }
 
 bool iota_weave_local_command_queue_has_results_pending(
     IotaWeaveLocalCommandQueue* q) {
-  return q->active_command.state == kIotaWeaveCommandStateExecuted ||
-         q->active_command.state == kIotaWeaveCommandStatePending;
+  IotaWeaveCommand* command = iota_weave_local_command_queue_active_command(q);
+  return command->state == kIotaWeaveCommandStateExecuted ||
+         command->state == kIotaWeaveCommandStatePending;
+}
+
+IotaWeaveCommand* iota_weave_local_command_queue_active_command(
+    IotaWeaveLocalCommandQueue* q) {
+  return &q->dispatched_set[q->active_command_index];
+}
+
+IotaStatus iota_weave_local_command_queue_insert_by_command_id(
+    IotaWeaveLocalCommandQueue* q,
+    IotaConstBuffer* command_id,
+    IotaWeaveCommand** out_cmd) {
+  // Scan the command set to ensure we haven't seen this command yet.
+  for (size_t i = 0; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; ++i) {
+    IotaWeaveCommand* command_slot = &q->dispatched_set[i];
+    if (iota_const_buffer_strcmp(command_id, command_slot->id_bytes) == 0) {
+      IOTA_LOG_WARN("Command already in queue with id:");
+      IOTA_LOG_LINES_WARN(command_id);
+      *out_cmd = command_slot;
+      return kIotaStatusWeaveLocalCommandQueueCommandExists;
+    }
+  }
+
+  // Find a slot for the new command. Try to put it after the last active
+  // command, and don't use a slot that is executed or pending.
+  size_t index = q->active_command_index;
+  do {
+    if (++index >= IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT) {
+      index = 0;
+    }
+    IotaWeaveCommand* command_slot = &q->dispatched_set[index];
+    if (command_slot->state == kIotaWeaveCommandStateExecuted ||
+        command_slot->state == kIotaWeaveCommandStatePending) {
+      continue;
+    }
+    IotaStatus status = iota_weave_command_reset(command_slot, command_id);
+    if (!iota_status_is_success(status)) {
+      return status;
+    }
+    q->active_command_index = index;
+    *out_cmd = command_slot;
+    return kIotaStatusSuccess;
+  } while (index != q->active_command_index);
+
+  return kIotaStatusWeaveLocalCommandQueueFull;
 }
 
 void iota_weave_command_init(IotaWeaveCommand* cmd) {

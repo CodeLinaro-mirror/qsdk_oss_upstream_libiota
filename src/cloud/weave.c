@@ -193,12 +193,6 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     }
   }
 
-  // TODO(mcolagrosso): This if statement will get pending commands from GCM,
-  // and so will the if statement below that polls the command queue. Sort out
-  // how to not run the command twice by, e.g., (1) storing recent command IDs,
-  // or (2) always fetching commands from the command queue. Option (1) runs the
-  // command sooner (before another server roundtrip). Option (2) is avoids some
-  // possible inconsistency.
   if (iota_gcm_state_should_connect(&cloud->gcm_fsm, cloud->providers->time)) {
     const time_t next_gcm_request =
         iota_http_backoff_state_next_retry(&cloud->gcm_backoff);
@@ -282,6 +276,9 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
                                             IotaHttpClientError* error,
                                             void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  // TODO(mcolagrosso): Find command via response->request_id.
+  IotaWeaveCommand* active_command =
+      iota_weave_local_command_queue_active_command(cloud->command_queue);
 
   if (is_iota_http_success_ignore_truncation(response)) {
     iota_http_backoff_state_set_success(&cloud->weave_backoff);
@@ -298,17 +295,16 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
           "Fatal error handling command state change: status_code=%d "
           "response=%s",
           response->status_code, iota_buffer_str_ptr(&response->data_buf));
-      cloud->command_queue->active_command.state =
-          kIotaWeaveCommandStateComplete;
+      active_command->state = kIotaWeaveCommandStateComplete;
       return iota_buffer_get_length(&response->data_buf);
     }
     // Force a re-sync after oauth or http transport retry.
     iota_weave_local_command_state_set_failure_and_force_sync(
-        &cloud->command_queue->active_command, cloud->providers->time);
+        active_command, cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
   }
-  iota_weave_local_command_state_set_sync_complete(
-      &cloud->command_queue->active_command, cloud->providers->time);
+  iota_weave_local_command_state_set_sync_complete(active_command,
+                                                   cloud->providers->time);
 
   IOTA_LOG_DEBUG("command_state response: %s",
                  iota_buffer_str_ptr(&response->data_buf));
@@ -318,31 +314,32 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
 
 IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   // TODO(jmccullough): check for valid id.
-  IotaWeaveCommand* command = &cloud->command_queue->active_command;
-  IOTA_LOG_INFO("Updating Command Status %s", command->id_bytes);
+  IotaWeaveCommand* active_command =
+      iota_weave_local_command_queue_active_command(cloud->command_queue);
+  IOTA_LOG_INFO("Updating Command Status %s", active_command->id_bytes);
 
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kWeaveServiceUrl),
       iota_const_buffer_from_string(kCommandsPiece),
-      iota_const_buffer_from_string(command->id_bytes),
+      iota_const_buffer_from_string(active_command->id_bytes),
   };
 
   IotaJsonObjectPair object_bits[3];
   int pairs = 0;
   object_bits[pairs++] = iota_json_object_pair(
-      "id",
-      iota_json_string_with_length(command->id_bytes, command->id_buf.length));
+      "id", iota_json_string_with_length(active_command->id_bytes,
+                                         active_command->id_buf.length));
 
   object_bits[pairs++] = iota_json_object_pair(
-      "state", iota_json_string(iota_status_is_success(command->status)
+      "state", iota_json_string(iota_status_is_success(active_command->status)
                                     ? kCommandComplete
                                     : kCommandAborted));
 
-  if (command->result_buf.length > 0) {
+  if (active_command->result_buf.length > 0) {
     object_bits[pairs++] = iota_json_object_pair(
-        iota_status_is_success(command->status) ? "results" : "error",
-        iota_json_raw_with_length(command->result_bytes,
-                                  command->result_buf.length));
+        iota_status_is_success(active_command->status) ? "results" : "error",
+        iota_json_raw_with_length(active_command->result_bytes,
+                                  active_command->result_buf.length));
   }
 
   IotaJsonObject command_object = iota_json_object(object_bits, pairs);
@@ -353,8 +350,8 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
     return kIotaStatusBufferTooSmall;
   }
 
-  iota_weave_local_command_state_set_pending(
-      &cloud->command_queue->active_command, cloud->providers->time);
+  iota_weave_local_command_state_set_pending(active_command,
+                                             cloud->providers->time);
 
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
       kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
@@ -364,8 +361,7 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   if (!iota_status_is_success(send_status)) {
     iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                         cloud->providers->time);
-    iota_weave_local_command_state_set_sync_required(
-        &cloud->command_queue->active_command);
+    iota_weave_local_command_state_set_sync_required(active_command);
     return send_status;
   }
 
@@ -574,6 +570,22 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   return kIotaStatusSuccess;
 }
 
+static IotaStatus iota_weave_cloud_dispatch_helper_(
+    IotaWeaveCloud* cloud,
+    IotaTraitCommandContext* next_command_context) {
+  IotaWeaveCommand* next_command;
+  IotaStatus insert_status =
+      iota_weave_local_command_queue_insert_by_command_id(
+          cloud->command_queue, &next_command_context->command_id,
+          &next_command);
+  if (iota_status_is_success(insert_status)) {
+    return iota_weave_dispatch(cloud->device, next_command_context,
+                               next_command);
+  }
+  // TODO(mcolagrosso): Handle errors.
+  return insert_status;
+}
+
 IotaStatus iota_weave_cloud_dispatch_from_queue(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* cloud_command_queue_buf) {
@@ -581,8 +593,7 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
   IotaStatus parse_status = iota_weave_cloud_command_queue_parse_next(
       cloud, cloud_command_queue_buf, &next_command_context);
   if (iota_status_is_success(parse_status)) {
-    return iota_weave_dispatch(cloud->device, &next_command_context,
-                               &cloud->command_queue->active_command);
+    return iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
   }
   // TODO(jmccullough): Handle errors.
   return parse_status;
@@ -591,12 +602,11 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
 IotaStatus iota_weave_cloud_dispatch_from_gcm(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* command_json) {
-  IotaTraitCommandContext command_context;
-  IotaStatus parse_status =
-      iota_trait_command_context_parse_json(&command_context, command_json);
+  IotaTraitCommandContext next_command_context;
+  IotaStatus parse_status = iota_trait_command_context_parse_json(
+      &next_command_context, command_json);
   if (iota_status_is_success(parse_status)) {
-    return iota_weave_dispatch(cloud->device, &command_context,
-                               &cloud->command_queue->active_command);
+    return iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
   }
   // TODO(mcolagrosso): Handle errors.
   return parse_status;

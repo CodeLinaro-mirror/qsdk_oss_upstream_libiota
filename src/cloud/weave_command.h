@@ -32,6 +32,14 @@ bool iota_weave_local_command_queue_has_results_to_send(
 bool iota_weave_local_command_queue_has_results_pending(
     IotaWeaveLocalCommandQueue* q);
 
+IotaWeaveCommand* iota_weave_local_command_queue_active_command(
+    IotaWeaveLocalCommandQueue* q);
+
+IotaStatus iota_weave_local_command_queue_insert_by_command_id(
+    IotaWeaveLocalCommandQueue* q,
+    IotaConstBuffer* command_id,
+    IotaWeaveCommand** out_cmd);
+
 /**
  * Initializes an individual command.
  */

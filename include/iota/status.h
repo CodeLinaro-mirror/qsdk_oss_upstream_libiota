@@ -65,6 +65,10 @@ typedef enum {
   // GCM Codes.
   kIotaStatusGcmRegistrationRequestCreationFailed = 1400,
 
+  // Weave Command Codes.
+  kIotaStatusWeaveLocalCommandQueueCommandExists = 1500,
+  kIotaStatusWeaveLocalCommandQueueFull = 1501,
+
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,
   kIotaStatusOAuthCredentialsMissing = 2001,

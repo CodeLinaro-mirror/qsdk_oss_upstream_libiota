@@ -461,6 +461,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   if (!iota_status_is_success(tokenize_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON object in: ");
     IOTA_LOG_LINES_ERROR(&gcm_json_object);
+    IOTA_LOG_ERROR("GCM connect: Status: %d", tokenize_status);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -517,6 +518,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
       if (!iota_status_is_success(notification_tokenize_status)) {
         IOTA_LOG_ERROR("GCM connect: Failed to tokenize Weave notification:");
         IOTA_LOG_LINES_ERROR(&weave_notification_const_buf);
+        IOTA_LOG_ERROR("GCM connect: Status: %d", notification_tokenize_status);
         return iota_buffer_get_length(&response->data_buf);
       }
 
@@ -538,6 +540,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
             if (!iota_status_is_success(dispatch_status)) {
               IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
               IOTA_LOG_LINES_ERROR(&command_json);
+              IOTA_LOG_ERROR("GCM connect: Status: %d", dispatch_status);
               return iota_buffer_get_length(&response->data_buf);
             }
             break;

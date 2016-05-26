@@ -452,6 +452,84 @@ TEST(WeaveTest, DispatchCommandNameMissing) {
                                                   &command_json.const_buf()));
 }
 
+TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
+  TestDaemon daemon;
+  // This test uses polling to deliver the same command twice.
+  daemon.FakeGcmDisable();
+
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  std::string id = "THE_ONE_COMMAND_ID";
+
+  TestHttpcJsonResponse command_queue(BuildCommandQueue(id, "on"));
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&command_queue));
+
+  std::string expected = CompactJson(R"'({
+      "id" : "THE_ONE_COMMAND_ID",
+      "state" : "done"
+    })'");
+
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, BuildCommandUrl(id), expected))
+      .WillOnce(Return(&patch_result));
+
+  // The device polls the queue, dispatches the command, and patches the command
+  // status.
+  daemon.RunUntilInactive();
+
+  daemon.time().AdvanceTime(14);
+
+  // Polling this time returns the same command queue with the same command in
+  // it.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&command_queue));
+
+  // The device polls the queue again, but doesn't dispatch the duplicate
+  // command.
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommandsFromGcm) {
+  TestDaemon daemon;
+  TestBuffer command0_json(FakeCommand("command0").ToString());
+  TestBuffer command1_json(FakeCommand("command1").ToString());
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
+                                               &command0_json.const_buf()));
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
+                                               &command1_json.const_buf()));
+
+  EXPECT_EQ(kIotaStatusWeaveLocalCommandQueueCommandExists,
+            iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
+                                               &command0_json.const_buf()));
+
+  // Fill up the local command queue's dispatched set.
+  for (size_t i = 2; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; ++i) {
+    TestBuffer next_command_json(
+        FakeCommand(StringPrintf("command%02d", (int)i)).ToString());
+    EXPECT_EQ(kIotaStatusSuccess,
+              iota_weave_cloud_dispatch_from_gcm(
+                  daemon.cloud(), &next_command_json.const_buf()));
+  }
+
+  // One too many.
+  TestBuffer command10_json(FakeCommand("command20sadfdsafdsa").ToString());
+  EXPECT_EQ(kIotaStatusWeaveLocalCommandQueueFull,
+            iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
+                                               &command10_json.const_buf()));
+}
+
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota

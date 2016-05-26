@@ -13,6 +13,8 @@ extern "C" {
 #include "iota/const_buffer.h"
 #include "iota/status.h"
 
+#define IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT 10
+
 typedef enum {
   kIotaWeaveCommandStateUnknown = 0,
   kIotaWeaveCommandStateExecuted = 1,
@@ -31,7 +33,8 @@ typedef struct {
 } IotaWeaveCommand;
 
 typedef struct {
-  IotaWeaveCommand active_command;
+  IotaWeaveCommand dispatched_set[IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT];
+  size_t active_command_index;
   // True if there are more commands following the active command and we want to
   // rush the next command queue fetch.
   bool pending_commands;
