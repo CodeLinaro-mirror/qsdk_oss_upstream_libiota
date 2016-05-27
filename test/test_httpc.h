@@ -90,6 +90,12 @@ class TestHttpcResponse {
   virtual void ConsumeData(size_t len) = 0;
 
   virtual void Close() = 0;
+
+  /** Pause any response generation for this response. */
+  virtual void Pause() = 0;
+
+  /** Resume any response generation for this request. */
+  virtual void Resume() = 0;
 };
 
 class StaticTestHttpcResponse : public TestHttpcResponse {
@@ -103,19 +109,24 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   uint32_t status() override { return status_; }
 
-  bool is_active() override { return true; }
+  bool is_active() override { return !paused_; }
 
-  bool is_complete() override { return true; }
+  bool is_complete() override { return !paused_; }
 
   void ConsumeData(size_t len) override {}
 
   void Close() override {}
+
+  void Pause() override { paused_ = true; }
+
+  void Resume() override { paused_ = false; }
 
  protected:
   std::string content_type_;
   std::string data_;
 
   uint16_t status_ = 200;
+  bool paused_ = false;
 };
 
 /**
@@ -134,9 +145,9 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   uint32_t status() override { return status_; }
 
-  bool is_active() override { return active_; }
+  bool is_active() override { return !paused_ && active_; }
 
-  bool is_complete() override { return complete_; }
+  bool is_complete() override { return !paused_ && complete_; }
 
   /**
    * Sends a chunk of data to the client, activating the request.
@@ -153,6 +164,10 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   void Close() override { complete_ = true; }
 
+  void Pause() override { paused_ = true; }
+
+  void Resume() override { paused_ = false; }
+
  protected:
   std::string content_type_;
   std::string data_;
@@ -162,6 +177,7 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
   // Remain in the queue until data is added or the connection is closed.
   bool active_ = false;
   bool complete_ = false;
+  bool paused_ = false;
 };
 
 /** Returns a fixed JSON payload in an HttpcResponse. */

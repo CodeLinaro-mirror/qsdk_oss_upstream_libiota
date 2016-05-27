@@ -115,7 +115,7 @@ class TestDaemon {
 
   void FakeGcmConnect();
 
-  void FakeDisableGcm();
+  void FakeGcmDisable();
 
  private:
   GoogOnOff* onoff_ = nullptr;

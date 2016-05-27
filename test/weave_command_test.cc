@@ -26,18 +26,59 @@ namespace iota {
 namespace testing {
 namespace {
 
-std::string BuildCommandQueue(const std::string& id, const std::string& state) {
-  return StringPrintf(R"'({
-  "commands": [
-    {
-    "id": "%s",
-    "deviceId": "TEST_DEVICE_ID",
-    "component": "powerSwitch",
-    "name": "onOff.setConfig",
-    "parameters": {"state": "%s"},
-    "state": "queued",
+class FakeCommand {
+ public:
+  FakeCommand(std::string id,
+              std::string on_off_state,
+              std::string command_state)
+      : id_(std::move(id)),
+        on_off_state_(std::move(on_off_state)),
+        command_state_(std::move(command_state)) {}
+
+  FakeCommand(std::string id, std::string onOffState)
+      : FakeCommand(std::move(id), std::move(onOffState), "queued") {}
+
+  FakeCommand(std::string id) : FakeCommand(std::move(id), "on") {}
+
+  std::string ToString() const {
+    static const char fmt[] R"'({
+      "id": "%s",
+      "deviceId": "TEST_DEVICE_ID",
+      "component": "powerSwitch",
+      "name": "onOff.setConfig",
+      "parameters": {"state": "%s"},
+      "state": "%s",
+      })'";
+    return StringPrintf(fmt, id_.c_str(), on_off_state_.c_str(),
+                        command_state_.c_str());
+  }
+
+ private:
+  std::string id_;
+  std::string on_off_state_;
+  std::string command_state_;
+};
+
+std::string BuildMultiCommandQueue(std::vector<FakeCommand> commands) {
+  if (commands.empty()) {
+    return "{}";
+  }
+
+  std::string cmdq = R"'({"commands": [)'";
+
+  for (size_t i = 0; i < commands.size(); ++i) {
+    if (i > 0) {
+      cmdq.append(", ");
     }
-  ]})'", id.c_str(), state.c_str());
+    cmdq.append(commands[i].ToString());
+  }
+  cmdq.append("]}");
+  return cmdq;
+}
+
+// TODO(jmccullough): Refactor into common FakeCommand interface.
+std::string BuildCommandQueue(const std::string& id, const std::string& state) {
+  return BuildMultiCommandQueue({{id, state}});
 }
 
 std::string BuildCommandUrl(const std::string& id) {
@@ -205,12 +246,69 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
   daemon.RunUntilInactive();
 }
 
+TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
+  // Verifies the command queue blocks for the first command to complete its
+  // state update before processing the next one.
+  TestDaemon daemon;
+  // Force polling.
+  daemon.FakeGcmDisable();
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  const std::string kFirstId = "a";
+  const std::string kSecondId = "b";
+
+  TestHttpcJsonResponse multi_cmdq(
+      BuildMultiCommandQueue({FakeCommand(kFirstId), FakeCommand(kSecondId)}));
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&multi_cmdq))
+      .RetiresOnSaturation();
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestHttpcJsonResponse first_patch_result("");
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, BuildCommandUrl(kFirstId), _))
+      .WillOnce(Return(&first_patch_result));
+
+  // Pause the patch result to verify that we do not re-query the command queue
+  // or update the second.
+  first_patch_result.Pause();
+  daemon.RunUntilInactive();
+
+  // Pause verified
+  first_patch_result.Resume();
+
+  // Set up the remainder of the command queue processing.
+  // The remainder of the command queue.
+  TestHttpcJsonResponse remaining_cmdq(
+      BuildMultiCommandQueue({FakeCommand(kSecondId)}));
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&remaining_cmdq))
+      .RetiresOnSaturation();
+
+  TestHttpcJsonResponse second_patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, BuildCommandUrl(kSecondId), _))
+      .WillOnce(Return(&second_patch_result))
+      .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+}
+
 // Verifies that commands continue to execute in the face of state errors.
 TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
   TestDaemon daemon;
   // TODO(mcolagrosso): Update (or add new) test to get commands via GCM.
   // This test depends on the device fetching the command queue.
-  daemon.FakeDisableGcm();
+  daemon.FakeGcmDisable();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
