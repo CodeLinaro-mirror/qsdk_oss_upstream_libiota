@@ -24,6 +24,10 @@ typedef struct {
   const char* oauth2_api_key;
   const char* oauth2_client_id;
   const char* oauth2_client_secret;
+} IotaOauth2Keys;
+
+typedef struct {
+  IotaOauth2Keys oauth2_keys;
 
   char device_id[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];

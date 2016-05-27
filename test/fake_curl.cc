@@ -176,7 +176,7 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
     }
     case CURLOPT_URL: {
       s = va_arg(ap, const char*);
-      IOTA_LOG_INFO("url=%s\n", s);
+      IOTA_LOG_DEBUG("url=%s", s);
       fake_easy->url = s;
       break;
     }

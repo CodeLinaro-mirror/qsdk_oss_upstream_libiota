@@ -39,11 +39,11 @@ IotaStatus iota_weave_oauth_send_initial_request(
 
   IotaHttpFormValue values[] = {
       iota_http_form_value(kOAuthClientIdFormName,
-                           cloud->settings->oauth2_client_id),
+                           cloud->settings->oauth2_keys.oauth2_client_id),
       iota_http_form_value(kOAuthRedirectUriFormName,
                            kRedirectRobotOutOfBandValue),
       iota_http_form_value(kOAuthClientSecretFormName,
-                           cloud->settings->oauth2_client_secret),
+                           cloud->settings->oauth2_keys.oauth2_client_secret),
       iota_http_form_value(kOauthGrantTypeFormName,
                            kGrantTypeAuthorizationCode),
       iota_http_form_buffer_value(kOauthCodeFormName, auth_code),
@@ -109,9 +109,9 @@ bool iota_weave_oauth_send_refresh_request(
       iota_http_form_value(kOAuthRefreshTokenFormName,
                            cloud->settings->oauth2_refresh_token),
       iota_http_form_value(kOAuthClientIdFormName,
-                           cloud->settings->oauth2_client_id),
+                           cloud->settings->oauth2_keys.oauth2_client_id),
       iota_http_form_value(kOAuthClientSecretFormName,
-                           cloud->settings->oauth2_client_secret),
+                           cloud->settings->oauth2_keys.oauth2_client_secret),
       iota_http_form_value(kOauthGrantTypeFormName, kGrantTypeRefreshToken),
   };
 

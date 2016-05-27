@@ -154,7 +154,8 @@ void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
 
 IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
                                   size_t trait_count,
-                                  const char* name) {
+                                  const char* name,
+                                  const IotaOauth2Keys* oauth2_keys) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)IOTA_ALLOC(sizeof(MwIotaDaemon));
   *mw_daemon = (MwIotaDaemon){
       .base = (IotaDaemon){
@@ -167,7 +168,10 @@ IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
               },
       }};
 
+  daemon->settings.oauth2_keys = *oauth2_keys;
+
   IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
+
   daemon->cloud =
       iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
 

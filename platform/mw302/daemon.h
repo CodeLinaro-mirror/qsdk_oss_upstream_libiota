@@ -35,10 +35,12 @@ void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder);
  * The traits will be alive until iota_daemon_destroy is invoked.
  *
  * Caller maintains ownership of the traits array.
+ * Both the name and the oauth2_keys are copied to internal structures.
  */
 IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
                                   size_t trait_count,
-                                  const char* name);
+                                  const char* name,
+                                  const IotaOauth2Keys* oauth2_keys);
 
 /**
  * Initiates device registration with the provided registration ticket and

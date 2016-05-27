@@ -312,8 +312,10 @@ void TestDaemon::Reset() {
   providers.httpc = httpc_.provider();
   providers.storage = storage_.provider();
 
+  IotaOauth2Keys oauth2_keys = {};
+
   daemon_ = host_iota_daemon_create_with_providers(
-      traits, iota_traits_count(sizeof(traits)), providers);
+      traits, iota_traits_count(sizeof(traits)), &oauth2_keys, providers);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
   GoogDevice_set_state(
@@ -323,9 +325,9 @@ void TestDaemon::Reset() {
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();
-  device_settings->oauth2_api_key = kApiKey;
-  device_settings->oauth2_client_id = kClientId;
-  device_settings->oauth2_client_secret = kClientSecret;
+  device_settings->oauth2_keys.oauth2_api_key = kApiKey;
+  device_settings->oauth2_keys.oauth2_client_id = kClientId;
+  device_settings->oauth2_keys.oauth2_client_secret = kClientSecret;
   strncpy(settings()->gcm_registration_id, kTestGcmRegistrationId,
           sizeof(kTestGcmRegistrationId));
 }

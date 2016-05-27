@@ -22,8 +22,11 @@ TEST(DaemonTest, Constructor) {
   providers.httpc = httpc.provider();
   providers.storage = storage.provider();
 
+  IotaOauth2Keys oauth2_keys = {};
+
   IotaDaemon* daemon =
-      host_iota_daemon_create_with_providers(NULL, 0, providers);
+      host_iota_daemon_create_with_providers(NULL, 0, &oauth2_keys, providers);
+
   iota_daemon_destroy(daemon);
 }
 

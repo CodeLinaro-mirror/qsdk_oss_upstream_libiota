@@ -20,15 +20,15 @@ static const char kExpirationName[] = "oauth2_expiration_time";
 static const char kGcmRegistrationId[] = "gcm_registration_id";
 
 bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings) {
-  if (settings->oauth2_api_key == NULL) {
+  if (settings->oauth2_keys.oauth2_api_key == NULL) {
     IOTA_LOG_ERROR("Missing oauth2 api key");
     return false;
   }
-  if (settings->oauth2_client_id == NULL) {
+  if (settings->oauth2_keys.oauth2_client_id == NULL) {
     IOTA_LOG_ERROR("Missing oauth2 client id");
     return false;
   }
-  if (settings->oauth2_client_secret == NULL) {
+  if (settings->oauth2_keys.oauth2_client_secret == NULL) {
     IOTA_LOG_ERROR("Missing oauth2 client id");
     return false;
   }

@@ -128,8 +128,21 @@ int main(int argc, char** argv) {
       (IotaTrait*)onoff, (IotaTrait*)dimmer,
   };
 
+  // TODO(jmccullough): Read keys from somewhere.
+  // Keys owners:
+  //   avakulenko@google.com
+  //   gene@chromium.org
+  //   vitalybuka@chromium.org
+  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
+      .oauth2_api_key = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ",
+      .oauth2_client_id =
+          "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps."
+          "googleusercontent.com",
+      .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx",
+  };
+
   iota_daemon = host_iota_daemon_create(
-      traits, iota_traits_count(sizeof(traits)), "light");
+      traits, iota_traits_count(sizeof(traits)), "light", &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
   GoogDevice_set_state(goog_device,

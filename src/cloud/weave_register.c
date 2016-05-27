@@ -38,14 +38,14 @@ IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
   };
 
   IotaHttpFormValue url_params[] = {
-      iota_http_form_value("key", cloud->settings->oauth2_api_key),
+      iota_http_form_value("key", cloud->settings->oauth2_keys.oauth2_api_key),
   };
 
   IotaWeaveEncoderContext state_context = {.cloud = cloud};
 
   IotaJsonObjectPair values[] = {
       iota_json_object_pair(
-          kOauthClientId, iota_json_string(cloud->settings->oauth2_client_id)),
+          kOauthClientId, iota_json_string(cloud->settings->oauth2_keys.oauth2_client_id)),
       iota_json_object_pair(
           kDeviceDraft,
           iota_weave_cloud_device_definition_value_(&state_context)),
@@ -105,7 +105,7 @@ IotaStatus send_finalize_registration_(
   };
 
   IotaHttpFormValue url_params[] = {
-      iota_http_form_value("key", cloud->settings->oauth2_api_key),
+      iota_http_form_value("key", cloud->settings->oauth2_keys.oauth2_api_key),
   };
 
   return iota_weave_cloud_send_without_oauth(

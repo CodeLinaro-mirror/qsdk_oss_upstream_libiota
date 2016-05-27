@@ -27,20 +27,35 @@ extern "C" {
  * The name parameter is used to identify the device settings.
  *
  * Caller maintains ownership of the traits array.
+ * Both the name and the oauth2_keys are copied to internal structures.
  */
 IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
                                     size_t trait_count,
-                                    const char* name);
+                                    const char* name,
+                                    const IotaOauth2Keys* oauth2_keys);
 
 /**
  * Mallocs and initializes the daemon like host_iota_daemon_create, but uses the
  * providers argument instead of creating the standard set of host-providers.
  *
  * Providers specified via this interface are not automatically destroyed.
+ * The oauth2_keys are copied to an internal structure.
  */
-IotaDaemon* host_iota_daemon_create_with_providers(IotaTrait** traits,
-                                                   size_t trait_count,
-                                                   IotaProviders providers);
+IotaDaemon* host_iota_daemon_create_with_providers(
+    IotaTrait** traits,
+    size_t trait_count,
+    const IotaOauth2Keys* oauth2_keys,
+    IotaProviders providers);
+
+/**
+ * Returns the daemon device.
+ */
+IotaDevice* iota_daemon_get_device(IotaDaemon* daemon);
+
+/**
+ * Returns the daemon settings.
+ */
+IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
 
 /**
  * Initiates device registration with the provided registration ticket.

@@ -49,17 +49,6 @@ static void wipeout_(IotaWeaveCloud* cloud) {
 static void load_settings_(IotaSettings* settings,
                            IotaStorageProvider* storage,
                            IotaBuffer* scratch_buf) {
-  // TODO(jmccullough): Read keys from somewhere.
-  // Keys owners:
-  //   avakulenko@google.com
-  //   gene@chromium.org
-  //   vitalybuka@chromium.org
-  settings->oauth2_api_key = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ";
-  settings->oauth2_client_id =
-      "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent."
-      "com";
-  settings->oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx";
-
   iota_buffer_reset(scratch_buf);
   IotaStatus load_status = iota_settings_load(settings, scratch_buf, storage);
   if (!iota_status_is_success(load_status) &&

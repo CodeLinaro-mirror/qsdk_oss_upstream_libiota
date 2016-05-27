@@ -21,7 +21,8 @@ typedef struct {
 
 IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
                                     size_t trait_count,
-                                    const char* name) {
+                                    const char* name,
+                                    const IotaOauth2Keys* oauth2_keys) {
   IotaProviders providers = {};
 
   const char* home = getenv("HOME");
@@ -48,15 +49,17 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
 
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)host_iota_daemon_create_with_providers(
-          traits, trait_count, providers);
+          traits, trait_count, oauth2_keys, providers);
   host_daemon->provider_ownership = true;
 
   return (IotaDaemon*)host_daemon;
 }
 
-IotaDaemon* host_iota_daemon_create_with_providers(IotaTrait** traits,
-                                                   size_t trait_count,
-                                                   IotaProviders providers) {
+IotaDaemon* host_iota_daemon_create_with_providers(
+    IotaTrait** traits,
+    size_t trait_count,
+    const IotaOauth2Keys* oauth2_keys,
+    IotaProviders providers) {
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)IOTA_ALLOC(sizeof(HostIotaDaemon));
   *host_daemon = (HostIotaDaemon){
@@ -64,6 +67,8 @@ IotaDaemon* host_iota_daemon_create_with_providers(IotaTrait** traits,
                            .providers = providers}};
 
   IotaDaemon* daemon = (IotaDaemon*)host_daemon;
+
+  daemon->settings.oauth2_keys = *oauth2_keys;
 
   daemon->cloud =
       iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
