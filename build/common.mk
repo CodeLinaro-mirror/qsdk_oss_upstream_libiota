@@ -33,7 +33,6 @@ COMMON_FLAGS += -Os
 COMMON_FLAGS += -fno-builtin
 COMMON_FLAGS += -ffunction-sections
 COMMON_FLAGS += -fdata-sections
-COMMON_FLAGS += -MMD
 COMMON_FLAGS += $(EXTRA_COMMON_FLAGS)
 
 CFLAGS += $(COMMON_FLAGS)
@@ -48,6 +47,7 @@ LDFLAGS += $(EXTRA_LDFLAGS)
 
 export IOTA_ROOT
 
+CPPFLAGS += -MMD
 CPPFLAGS += -I$$IOTA_ROOT
 CPPFLAGS += -I$$IOTA_ROOT/include
 
