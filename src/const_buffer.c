@@ -65,3 +65,13 @@ IotaStatus iota_const_buffer_copy(const IotaConstBuffer* const_buffer,
   dst[const_buffer->length] = '\0';
   return kIotaStatusSuccess;
 }
+
+void iota_const_buffer_consume(IotaConstBuffer* const_buffer,
+                               size_t consumed_length) {
+  if (consumed_length >= const_buffer->length) {
+    *const_buffer = (IotaConstBuffer){};
+    return;
+  }
+  const_buffer->length -= consumed_length;
+  const_buffer->bytes += consumed_length;
+}

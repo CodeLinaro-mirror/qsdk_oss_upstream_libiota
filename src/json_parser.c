@@ -36,12 +36,33 @@ IotaStatus iota_tokenize_json(IotaJsonContext* cmd_ctx,
     return kIotaStatusCommandParseFailure;
   }
 
-  if (cmd_ctx->tokens[0].type != JSMN_OBJECT) {
-    IOTA_LOG_ERROR("Expecting top-level object");
+  if (cmd_ctx->tokens[0].type != JSMN_OBJECT &&
+      cmd_ctx->tokens[0].type != JSMN_ARRAY) {
+    IOTA_LOG_ERROR("Expecting top-level object or array");
     return kIotaStatusCommandParseFailure;
   }
 
   return kIotaStatusSuccess;
+}
+
+int iota_get_ith_array_element(IotaJsonContext* json_context,
+                               int index,
+                               int parent_id) {
+  if (index < 0 || parent_id < 0) {
+    IOTA_LOG_ERROR("Invalid input. index: %d, parent_id: %d", index, parent_id);
+    return -1;
+  }
+  if (json_context->tokens[parent_id].type != JSMN_ARRAY) {
+    IOTA_LOG_ERROR("Failed to find array at parent_id: %d", parent_id);
+    return -1;
+  }
+  int element_index = parent_id + 1 + index;
+  if (json_context->tokens[element_index].parent != parent_id) {
+    IOTA_LOG_ERROR("Failed to find element %d of parent_id: %d", index,
+                   parent_id);
+    return -1;
+  }
+  return element_index;
 }
 
 static IotaStatus check_type(int expected_type,
@@ -134,12 +155,13 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.float_value) = value;
             break;
           }
-          case kIotaFieldTypeByteArray:
+          case kIotaFieldTypeByteArray: {
             *(field_table[j].field_pointer.buffer_value) =
                 iota_const_buffer_slice(&cmd_ctx->json, token->start,
                                         token_len);
             break;
-          case kIotaFieldTypeString:
+          }
+          case kIotaFieldTypeString: {
             status = iota_json_copy_and_unescape(
                 &cmd_ctx->json, token,
                 field_table[j].field_pointer.string_value,
@@ -153,10 +175,12 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
               return status;
             }
             break;
-          case kIotaFieldTypeBoolean:
+          }
+          case kIotaFieldTypeBoolean: {
             *(field_table[j].field_pointer.boolean_value) =
                 iota_json_strcmp(&cmd_ctx->json, &(cmd_ctx->tokens[i]), "true");
             break;
+          }
           case kIotaFieldTypeEnum: {
             if (!iota_status_is_success(status =
                                             check_type(JSMN_STRING, token->type,
@@ -180,14 +204,15 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
-
-          case kIotaFieldTypeIndex:
+          case kIotaFieldTypeIndex: {
             // HACK, HACK, HACK
             *(field_table[j].field_pointer.integer_value) = token->parent + 1;
             break;
-          default:
+          }
+          default: {
             IOTA_LOG_WARN("Invalid or unknown type %d", field_table[j].type);
             break;
+          }
         }
       }
     }

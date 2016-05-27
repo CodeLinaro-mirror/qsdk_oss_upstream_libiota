@@ -109,6 +109,27 @@ TEST(ConstBufferTest, Copy) {
   EXPECT_STREQ(dest, "");
 }
 
+TEST(ConstBufferTest, Consume) {
+  const char const_bytes[] = "1234567890abcdef";
+  IotaConstBuffer buf =
+      iota_const_buffer((const uint8_t*)&const_bytes[0], sizeof(const_bytes));
+
+  iota_const_buffer_consume(&buf, 10);
+  EXPECT_STREQ("abcdef", testing::ToString(buf).c_str());
+
+  iota_const_buffer_consume(&buf, 5);
+  EXPECT_STREQ("f", testing::ToString(buf).c_str());
+
+  iota_const_buffer_consume(&buf, 1);
+  EXPECT_EQ(NULL, buf.bytes[0]);
+  EXPECT_STREQ("", testing::ToString(buf).c_str());
+
+  // Consuming null buffers is safe.
+  iota_const_buffer_consume(&buf, 1);
+  EXPECT_EQ(true, iota_const_buffer_is_null(&buf));
+  EXPECT_STREQ("", testing::ToString(buf).c_str());
+}
+
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota

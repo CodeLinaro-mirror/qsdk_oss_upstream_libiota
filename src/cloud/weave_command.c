@@ -33,7 +33,34 @@ void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q) {
 bool iota_weave_local_command_queue_has_results_to_send(
     IotaWeaveLocalCommandQueue* q) {
   IotaWeaveCommand* command = iota_weave_local_command_queue_active_command(q);
-  return command->state == kIotaWeaveCommandStateExecuted;
+  if (command->state == kIotaWeaveCommandStateExecuted) {
+    return true;
+  }
+
+  if (iota_weave_local_command_queue_has_results_pending(q)) {
+    return false;
+  }
+
+  // If the command returned by iota_weave_local_command_queue_active_command()
+  // is not exectued or pending, look for another command that has results to
+  // send.
+  // TODO(mcolagrosso): Revisit this logic to make it clearer. The purpose is to
+  // make this function return true if there is a command in the queue in the
+  // kIotaWeaveCommandStateExecuted state, even if it's not pointed to by
+  // active_command_index. It might be better to remove active_command_index
+  // entirely.
+  size_t index = q->active_command_index;
+  do {
+    if (++index >= IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT) {
+      index = 0;
+    }
+    IotaWeaveCommand* command_slot = &q->dispatched_set[index];
+    if (command_slot->state == kIotaWeaveCommandStateExecuted) {
+      q->active_command_index = index;
+      return true;
+    }
+  } while (index != q->active_command_index);
+  return false;
 }
 
 bool iota_weave_local_command_queue_has_results_pending(

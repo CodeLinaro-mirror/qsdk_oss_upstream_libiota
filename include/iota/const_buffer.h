@@ -90,6 +90,16 @@ IotaStatus iota_const_buffer_copy(const IotaConstBuffer* const_buffer,
                                   char* dst,
                                   size_t dst_len);
 
+/**
+ * Modifies the start of the given buffer to point consumed_length bytes ahead
+ * from the front of the buffer. Returns a null IotaConstBuffer when all the
+ * data is consumed.
+ *
+ * Similar to iota_buffer_consume(), but does not modify the underlying buffer.
+ */
+void iota_const_buffer_consume(IotaConstBuffer* const_buffer,
+                               size_t consumed_length);
+
 #ifdef __cplusplus
 }
 #endif

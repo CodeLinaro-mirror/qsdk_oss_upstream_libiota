@@ -80,6 +80,15 @@ typedef struct {
 IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
                               const IotaConstBuffer* command_json);
 
+/**
+ * Gets the index of ith element of the JSON array at parent_id.
+ *
+ * Returns -1 if the element at parent_id is not an array.
+ */
+int iota_get_ith_array_element(IotaJsonContext* json_context,
+                               int index,
+                               int parent_id);
+
 IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                           const IotaField* field_table,
                           size_t table_size,
