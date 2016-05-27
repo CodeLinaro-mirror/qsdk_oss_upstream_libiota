@@ -62,6 +62,8 @@ COMPILE.cc = $(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 COMPILE.cxx = $(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 LINK.a = $(AR) rcs $@ $^
+LINK.cc = $(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+LINK.cxx = $(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 include $(DEPTH)/third_party/common.mk
 include $(DEPTH)/src/common.mk

@@ -28,6 +28,7 @@ $(TEST_OUT_DIR)/%.o: CPPFLAGS += $(TEST_INCLUDES)
 $(TEST_OUT_DIR)/%.o: $(TEST_SRC_DIR)/%.cc | $(TEST_OUT_DIR)
 	$(COMPILE.cxx)
 
+$(TEST_RUNNER_BIN): LDLIBS += $(TEST_LIBS)
 $(TEST_RUNNER_BIN): \
   $(TEST_OBJECTS) \
   $(PLATFORM_OBJECTS) \
@@ -35,7 +36,7 @@ $(TEST_RUNNER_BIN): \
   $(LIBGMOCK) \
   $(LIBGTEST) \
   | $(TEST_OUT_DIR)
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(TEST_LIBS)
+	$(LINK.cxx)
 
 -include $(TEST_OBJECTS:.o=.d)
 
