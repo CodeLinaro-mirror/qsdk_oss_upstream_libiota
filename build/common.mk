@@ -48,8 +48,8 @@ LDFLAGS += $(EXTRA_LDFLAGS)
 
 export IOTA_ROOT
 
-INCLUDE_PATHS += -I$$IOTA_ROOT
-INCLUDE_PATHS += -I$$IOTA_ROOT/include
+CPPFLAGS += -I$$IOTA_ROOT
+CPPFLAGS += -I$$IOTA_ROOT/include
 
 include $(DEPTH)/third_party/common.mk
 include $(DEPTH)/src/common.mk

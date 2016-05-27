@@ -12,6 +12,6 @@ $(CLOUD_COMMON_OUT_DIR):
 	@mkdir -p $@
 
 $(CLOUD_COMMON_OUT_DIR)/%.o: $(CLOUD_COMMON_SRC_DIR)/%.c | $(CLOUD_COMMON_OUT_DIR)
-	$(CC) $(CFLAGS) $(INCLUDE_PATHS) -c -o $@ $<
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 -include $(CLOUD_COMMON_OBJECTS:.o=.d)

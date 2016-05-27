@@ -22,8 +22,9 @@ GTEST_INCLUDES_ += -I$(LIBGTEST_DIR)
 $(LIBGTEST_OUT_DIR):
 	@mkdir -p $@
 
+$(LIBGTEST_OUT_DIR)/%.o: CPPFLAGS += $(GTEST_INCLUDES_)
 $(LIBGTEST_OUT_DIR)/%.o: $(LIBGTEST_DIR)/src/%.cc | $(LIBGTEST_OUT_DIR)
-	$(CXX) $(CXXFLAGS) $(GTEST_INCLUDES_) -pthread -c -o $@ $<
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -c -o $@ $<
 
 $(LIBGTEST): $(LIBGTEST_OBJECTS) | $(LIBGTEST_OUT_DIR)
 	$(AR) -rv $@ $^
@@ -46,8 +47,9 @@ GMOCK_INCLUDES_ += -I$(LIBGMOCK_DIR)
 $(LIBGMOCK_OUT_DIR):
 	@mkdir -p $@
 
+$(LIBGMOCK_OUT_DIR)/%.o: CPPFLAGS += $(GMOCK_INCLUDES_)
 $(LIBGMOCK_OUT_DIR)/%.o: $(LIBGMOCK_DIR)/src/%.cc | $(LIBGMOCK_OUT_DIR)
-	$(CXX) $(CXXFLAGS) $(GMOCK_INCLUDES_) -c -o $@ $<
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 $(LIBGMOCK): $(LIBGMOCK_OBJECTS) | $(LIBGMOCK_OUT_DIR)
 	$(AR) -rv $@ $^
@@ -68,7 +70,8 @@ JSMN_OBJECTS := $(addprefix $(JSMN_OUT_DIR)/,$(notdir $(JSMN_SOURCES:.c=.o)))
 $(JSMN_OUT_DIR):
 	@mkdir -p $@
 
+$(JSMN_OUT_DIR)/%.o: CPPFLAGS += -I$(JSMN_SRC_DIR)
 $(JSMN_OUT_DIR)/%.o: $(JSMN_SRC_DIR)/%.c | $(JSMN_OUT_DIR)
-	$(CC) $(CFLAGS) -I$(JSMN_SRC_DIR) -c -o $@ $<
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 
 -include $(JSMN_OBJECTS:.o=.d)
