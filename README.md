@@ -72,20 +72,15 @@ Then run:
 
 #### libiota users
 
-In order to cross-compile, all you need to configure is CC/CXX/AR.
-
-```
-make CC=your-cc CXX=your-cxx AR=your-ar
-```
-
+In order to cross-compile, all you need to configure is `CROSS_COMPILE`.
 So if you have a toolchain in a path like `/opt/vendor/bin/arm-linux-gcc`, do:
 
 ```
-make \
-  CC=/opt/vendor/bin/arm-linux-gcc \
-  CXX=/opt/vendor/bin/arm-linux-g++ \
-  AR=/opt/vendor/bin/arm-linux-ar
+make CROSS_COMPILE=/opt/vendor/bin/arm-linux-
 ```
+
+All the individual programs are available under the standard names like `CC`
+and `CXX` too for more unusual setups.
 
 #### libiota developers
 

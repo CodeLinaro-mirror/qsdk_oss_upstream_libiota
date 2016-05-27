@@ -39,11 +39,8 @@ CHOST := $(2)
 BOARD := $(3)
 DOWNLOAD_CROSS_TOOLCHAINS := $$(CHOST) $$(BOARD)
 ARCH := $$(BOARD)
-CROSS := $$(CROSS_ROOT)/$$(CHOST)/bin/$$(CHOST)-
+CROSS_COMPILE := $$(CROSS_ROOT)/$$(CHOST)/bin/$$(CHOST)-
 SYSROOT := $$(CROSS_ROOT)/$$(BOARD)
-CC := $$(CROSS)gcc
-CXX := $$(CROSS)g++
-AR := $$(CROSS)ar
 CROSS_FLAGS += $(5)
 QEMU := ./build/qemu.sh $$(QEMU_BASE)/$(4) -L $$(SYSROOT)
 # The cross-sysroots don't include tcmalloc.
