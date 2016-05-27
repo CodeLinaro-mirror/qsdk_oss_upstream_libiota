@@ -23,7 +23,7 @@ TEST(DaemonTest, Constructor) {
   providers.storage = storage.provider();
 
   IotaDaemon* daemon =
-      iota_daemon_create_with_providers(NULL, 0, "test", providers);
+      host_iota_daemon_create_with_providers(NULL, 0, providers);
   iota_daemon_destroy(daemon);
 }
 

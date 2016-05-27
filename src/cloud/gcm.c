@@ -196,7 +196,7 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context) {
       iota_scan_json(json_context, fields, iota_field_count(sizeof(fields)), 0);
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to find message ID in JSON object in:");
-    IOTA_LOG_LINES_ERROR(&json_context->json);
+    IOTA_LOG_LINES_ERROR(json_context->json);
     return iota_const_buffer(NULL, 0);
   }
   return message_id_buf;
@@ -248,7 +248,7 @@ static int iota_gcm_scan_data_field_(
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan for 'data' field. Status: %d",
                    scan_status);
-    IOTA_LOG_LINES_ERROR(&json_context->json);
+    IOTA_LOG_LINES_ERROR(json_context->json);
   }
   return data_index;
 }
@@ -301,7 +301,7 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
       json_context, type_fields, iota_field_count(sizeof(type_fields)), 0);
   if (!iota_status_is_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan Weave notification:");
-    IOTA_LOG_LINES_ERROR(&json_context->json);
+    IOTA_LOG_LINES_ERROR(json_context->json);
     return kIotaGcmNotificationTypeUnknown;
   }
   if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
@@ -365,14 +365,14 @@ static IotaConstBuffer iota_gcm_extract_json_object_(IotaConstBuffer* payload) {
   char* json_object_start = strchr((const char*)payload->bytes, '{');
   if (json_object_start == NULL) {
     IOTA_LOG_ERROR("GCM connect: Failed to find start of JSON object in: ");
-    IOTA_LOG_LINES_ERROR(payload);
+    IOTA_LOG_LINES_ERROR(*payload);
     return iota_const_buffer(NULL, 0);
   }
 
   char* json_object_end = strrchr((const char*)payload->bytes, '}');
   if (json_object_end == NULL) {
     IOTA_LOG_ERROR("GCM connect: Failed to find end of JSON object in: ");
-    IOTA_LOG_LINES_ERROR(payload);
+    IOTA_LOG_LINES_ERROR(*payload);
     return iota_const_buffer(NULL, 0);
   }
 
@@ -406,7 +406,7 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
     IOTA_LOG_ERROR(
         "GCM connect: Failed to find key/value pair in data. Status: %d",
         status);
-    IOTA_LOG_LINES_ERROR(&json_context->json);
+    IOTA_LOG_LINES_ERROR(json_context->json);
     return false;
   }
 
@@ -414,7 +414,7 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
     IOTA_LOG_ERROR(
         "GCM connect: Failed to find notification in key/value. Status: %d",
         status);
-    IOTA_LOG_LINES_ERROR(&json_context->json);
+    IOTA_LOG_LINES_ERROR(json_context->json);
     return false;
   }
 
@@ -433,7 +433,7 @@ static bool iota_gcm_extract_command_(IotaJsonContext* json_context,
   if (!iota_status_is_success(status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to find command JSON. Status: %d",
                    status);
-    IOTA_LOG_LINES_ERROR(&json_context->json);
+    IOTA_LOG_LINES_ERROR(json_context->json);
     return false;
   }
 
@@ -460,7 +460,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
       iota_tokenize_json(&json_context, &gcm_json_object);
   if (!iota_status_is_success(tokenize_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON object in: ");
-    IOTA_LOG_LINES_ERROR(&gcm_json_object);
+    IOTA_LOG_LINES_ERROR(gcm_json_object);
     IOTA_LOG_ERROR("GCM connect: Status: %d", tokenize_status);
     return iota_buffer_get_length(&response->data_buf);
   }
@@ -472,7 +472,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   switch (gcm_payload_type) {
     case kIotaGcmPayloadTypeUnknown: {
       IOTA_LOG_ERROR("GCM connect: Could not determine payload type for: ");
-      IOTA_LOG_LINES_ERROR(&gcm_payload);
+      IOTA_LOG_LINES_ERROR(gcm_payload);
       // Try to ack the message, even though we don't know what type it is, so
       // GCM won't redeliver it.
       IotaConstBuffer gcm_message_id_buffer =
@@ -503,13 +503,13 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
                                                 weave_notification_buf)) {
         IOTA_LOG_ERROR(
             "GCM connect: Failed to extract Weave notification from:");
-        IOTA_LOG_LINES_ERROR(&json_context.json);
+        IOTA_LOG_LINES_ERROR(json_context.json);
       }
 
       IotaConstBuffer weave_notification_const_buf =
           iota_const_buffer_from_buffer(weave_notification_buf);
       IOTA_LOG_DEBUG("GCM connect: Got Weave notification:");
-      IOTA_LOG_LINES_DEBUG(&weave_notification_const_buf);
+      IOTA_LOG_LINES_DEBUG(weave_notification_const_buf);
 
       IotaJsonContext notification_json_context;
       IotaStatus notification_tokenize_status = iota_tokenize_json(
@@ -517,7 +517,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
 
       if (!iota_status_is_success(notification_tokenize_status)) {
         IOTA_LOG_ERROR("GCM connect: Failed to tokenize Weave notification:");
-        IOTA_LOG_LINES_ERROR(&weave_notification_const_buf);
+        IOTA_LOG_LINES_ERROR(weave_notification_const_buf);
         IOTA_LOG_ERROR("GCM connect: Status: %d", notification_tokenize_status);
         return iota_buffer_get_length(&response->data_buf);
       }
@@ -539,7 +539,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
                 iota_weave_cloud_dispatch_from_gcm(cloud, &command_json);
             if (!iota_status_is_success(dispatch_status)) {
               IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
-              IOTA_LOG_LINES_ERROR(&command_json);
+              IOTA_LOG_LINES_ERROR(command_json);
               IOTA_LOG_ERROR("GCM connect: Status: %d", dispatch_status);
               return iota_buffer_get_length(&response->data_buf);
             }
@@ -550,7 +550,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
         default: {
           IOTA_LOG_ERROR(
               "GCM connect: Could not determine notification type for: ");
-          IOTA_LOG_LINES_ERROR(&gcm_payload);
+          IOTA_LOG_LINES_ERROR(gcm_payload);
           break;
         }
       }

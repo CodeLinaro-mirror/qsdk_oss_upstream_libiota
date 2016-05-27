@@ -8,17 +8,33 @@
 #include <string.h>
 
 #include "iota/alloc.h"
+#include "iota/trait/gen/goog_device.h"
 
 IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count) {
   IotaDevice* device = (IotaDevice*)IOTA_ALLOC(sizeof(IotaDevice));
   *device = (IotaDevice){
-      .traits = (IotaTrait**)IOTA_ALLOC(trait_count * sizeof(IotaTrait*)),
-      .trait_count = trait_count,
+      .traits = (IotaTrait**)IOTA_ALLOC((trait_count + 1) * sizeof(IotaTrait*)),
+      .trait_count = trait_count + 1,
   };
+
+  GoogDevice* goog_device = GoogDevice_create("device", NULL);
+  // Failsafe defaults.
+  GoogDevice_set_state(goog_device,
+                       (GoogDevice_State){.name = "unknown",
+                                          .description = "unknown",
+                                          .hardware_id = "unknown",
+                                          .serial_number = "unknown",
+                                          .firmware_version = "unknown"});
+  // Common setup.
+  iota_trait_set_parent_device((IotaTrait*)goog_device, device);
+  iota_trait_reset_state_version((IotaTrait*)goog_device);
+
+  device->traits[0] = (IotaTrait*)goog_device;
+
   for (size_t i = 0; i < trait_count; ++i) {
-    device->traits[i] = traits[i];
-    iota_trait_set_parent_device(device->traits[i], device);
-    iota_trait_reset_state_version(device->traits[i]);
+    device->traits[i + 1] = traits[i];
+    iota_trait_set_parent_device(device->traits[i + 1], device);
+    iota_trait_reset_state_version(device->traits[i + 1]);
   }
   return device;
 }
@@ -37,6 +53,11 @@ void iota_device_destroy(IotaDevice* device) {
     device->trait_count = 0;
   }
   IOTA_FREE(device);
+}
+
+GoogDevice* iota_device_get_goog_device(IotaDevice* device) {
+  // We always put the GoogDevice at the front.
+  return (GoogDevice*)device->traits[0];
 }
 
 const IotaTrait* iota_device_get_trait_const(const IotaDevice* device,

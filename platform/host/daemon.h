@@ -11,76 +11,63 @@ extern "C" {
 
 #include <stdlib.h>
 
+#include "iota/daemon.h"
 #include "iota/device.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
 #include "iota/provider/providers.h"
 #include "iota/trait/trait.h"
 
-typedef struct IotaDaemon_ IotaDaemon;
-
 /**
- * Mallocs and initalizes the daemon.
+ * Mallocs and initalizes the host daemon.
  *
  * Copies the provided array and takes ownership of the contained traits.
  * The traits will be alive until iota_daemon_destroy is invoked.
  *
+ * The name parameter is used to identify the device settings.
+ *
  * Caller maintains ownership of the traits array.
  */
-IotaDaemon* iota_daemon_create(IotaTrait** traits,
-                               size_t trait_count,
-                               const char* name);
+IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
+                                    size_t trait_count,
+                                    const char* name);
 
 /**
- * Mallocs and initializes the daemon like iota_daemon_create, but uses the
+ * Mallocs and initializes the daemon like host_iota_daemon_create, but uses the
  * providers argument instead of creating the standard set of host-providers.
  *
  * Providers specified via this interface are not automatically destroyed.
  */
-IotaDaemon* iota_daemon_create_with_providers(IotaTrait** traits,
-                                              size_t trait_count,
-                                              const char* name,
-                                              IotaProviders providers);
-
-/**
- * Returns the daemon device.
- */
-IotaDevice* iota_daemon_get_device(IotaDaemon* daemon);
-
-/**
- * Returns the daemon settings.
- */
-IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
-
-/**
- * Returns the IotaWeaveCloud instance of the daemon.
- */
-IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon);
-
-/**
- * Runs the daemon and blocks until the daemon is shutdown.
- */
-void iota_daemon_run(IotaDaemon* daemon);
-
-/** Terminates the run loop. */
-void iota_daemon_shutdown(IotaDaemon* daemon);
-
-/**
- * Executes any work that the daemon is aware of.
- */
-bool iota_daemon_run_once(IotaDaemon* daemon);
+IotaDaemon* host_iota_daemon_create_with_providers(IotaTrait** traits,
+                                                   size_t trait_count,
+                                                   IotaProviders providers);
 
 /**
  * Initiates device registration with the provided registration ticket.
  */
-void iota_daemon_register(IotaDaemon* daemon,
-                          const char* registration_ticket,
-                          IotaWeaveCloudRegistrationComplete complete_callback,
-                          void* user_data);
+void host_iota_daemon_register(
+    IotaDaemon* daemon,
+    const char* registration_ticket,
+    IotaWeaveCloudRegistrationComplete complete_callback,
+    void* user_data);
+
+/**
+ * Runs the daemon and blocks until the daemon is shutdown.
+ */
+void host_iota_daemon_run(IotaDaemon* daemon);
+
+/** Terminates the run loop. */
+void host_iota_daemon_shutdown(IotaDaemon* daemon);
+
+/**
+ * Executes any work that the daemon is aware of.
+ */
+bool host_iota_daemon_run_once(IotaDaemon* daemon);
+
 /**
  * Destroys the daemon and associated traits.
  */
-void iota_daemon_destroy(IotaDaemon* daemon);
+void host_iota_daemon_destroy(IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

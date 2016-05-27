@@ -73,10 +73,10 @@ void iota_log_append_(const char* source_path,
 void iota_log_lines_(const char* source_path,
                      int line,
                      int level,
-                     const IotaConstBuffer* buffer) {
+                     const IotaConstBuffer buffer) {
   const char* bytes;
   size_t length;
-  iota_const_buffer_get_bytes(buffer, (const uint8_t**)&bytes, &length);
+  iota_const_buffer_get_bytes(&buffer, (const uint8_t**)&bytes, &length);
 
   int last_index = 0;
   for (int i = 0; i < length; ++i) {

@@ -12,13 +12,12 @@ extern "C" {
 #include <stdlib.h>
 
 #include "iota/device.h"
+#include "iota/daemon.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
 #include "iota/trait/trait.h"
 
-typedef struct IotaDaemon_ IotaDaemon;
-
-typedef IotaDaemon* (*IotaDaemonBuilderCallback)(void);
+typedef IotaDaemon* (*MwIotaDaemonBuilderCallback)(void);
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -27,7 +26,7 @@ typedef IotaDaemon* (*IotaDaemonBuilderCallback)(void);
  * This function is guaranteed to block until the builder invocation is
  * complete.
  */
-void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder);
+void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder);
 
 /**
  * Mallocs and initalizes the daemon.
@@ -37,21 +36,21 @@ void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder);
  *
  * Caller maintains ownership of the traits array.
  */
-IotaDaemon* iota_daemon_create(IotaTrait** traits,
-                               size_t trait_count,
-                               const char* name);
+IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
+                                  size_t trait_count,
+                                  const char* name);
 
 /**
  * Initiates device registration with the provided registration ticket and
  * blocks until completion.
  */
-IotaStatus iota_daemon_register(IotaDaemon* daemon,
-                                const char* registration_ticket);
+IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
+                                   const char* registration_ticket);
 
 /**
  * Notify the daemon when connectivity changes.
  */
-void iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
 
 #ifdef __cplusplus
 }

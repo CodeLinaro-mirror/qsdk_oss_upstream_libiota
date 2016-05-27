@@ -79,7 +79,7 @@ void iota_log_append_(const char* source_path,
 void iota_log_lines_(const char* source_path,
                      int line,
                      int level,
-                     const IotaConstBuffer* buffer);
+                     const IotaConstBuffer buffer);
 
 /** Log raw format without any prefixes. */
 void iota_log_simple_(const char* format, ...) IOTA_PRINTFLIKE(1, 2);

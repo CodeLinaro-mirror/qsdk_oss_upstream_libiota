@@ -18,7 +18,7 @@ IotaDaemon* iota_daemon;
 // Signal handler to gracefully shut down the daemon.
 void signal_handler(int sig) {
   fprintf(stderr, "Shutting down daemon\n");
-  iota_daemon_shutdown(iota_daemon);
+  host_iota_daemon_shutdown(iota_daemon);
 
   // Reset the handler to default for this signal so that future attempts
   // kill the program.
@@ -113,14 +113,6 @@ int main(int argc, char** argv) {
     }
   }
 
-  GoogDevice* device = GoogDevice_create("device", NULL);
-  GoogDevice_set_state(device,
-                       (GoogDevice_State){.name = "HAL",
-                                          .description = "HAL 9000",
-                                          .hardware_id = "HAL 9000 v1.0",
-                                          .serial_number = "1",
-                                          .firmware_version = "v0.9beta"});
-
   GoogOnOff* onoff = GoogOnOff_create("powerSwitch", NULL);
 
   GoogOnOff_set_callbacks(
@@ -133,22 +125,30 @@ int main(int argc, char** argv) {
       dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   IotaTrait* traits[] = {
-      (IotaTrait*)device, (IotaTrait*)onoff, (IotaTrait*)dimmer,
+      (IotaTrait*)onoff, (IotaTrait*)dimmer,
   };
 
-  iota_daemon =
-      iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
+  iota_daemon = host_iota_daemon_create(
+      traits, iota_traits_count(sizeof(traits)), "light");
+
+  GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
+  GoogDevice_set_state(goog_device,
+                       (GoogDevice_State){.name = "HAL",
+                                          .description = "HAL 9000",
+                                          .hardware_id = "HAL 9000 v1.0",
+                                          .serial_number = "1",
+                                          .firmware_version = "v0.92beta"});
 
   register_signal_handler();
 
   if (registration_ticket != NULL) {
-    iota_daemon_register(iota_daemon, registration_ticket,
-                         registration_complete_, NULL);
+    host_iota_daemon_register(iota_daemon, registration_ticket,
+                              registration_complete_, NULL);
   }
 
-  iota_daemon_run(iota_daemon);
+  host_iota_daemon_run(iota_daemon);
 
-  iota_daemon_destroy(iota_daemon);
+  host_iota_daemon_destroy(iota_daemon);
 
   if (registration_ticket != NULL) {
     free(registration_ticket);

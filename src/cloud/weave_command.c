@@ -57,7 +57,7 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
     IotaWeaveCommand* command_slot = &q->dispatched_set[i];
     if (iota_const_buffer_strcmp(command_id, command_slot->id_bytes) == 0) {
       IOTA_LOG_WARN("Command already in queue with id:");
-      IOTA_LOG_LINES_WARN(command_id);
+      IOTA_LOG_LINES_WARN(*command_id);
       *out_cmd = command_slot;
       return kIotaStatusWeaveLocalCommandQueueCommandExists;
     }
@@ -136,7 +136,7 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
     return kIotaStatusCommandListEmpty;
   } else {
     IOTA_LOG_INFO("command_queue: ");
-    IOTA_LOG_LINES_INFO(queue_buf);
+    IOTA_LOG_LINES_INFO(*queue_buf);
   }
 
   // Track whether there are multiple commands so that we can follow up after

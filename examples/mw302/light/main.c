@@ -40,7 +40,7 @@ int common_event_handler(int event, void* data) {
     case AF_EVT_NORMAL_CONNECTED: {
       global_connected = true;
       if (iota_daemon != NULL) {
-        iota_daemon_set_connected(iota_daemon, true);
+        mw_iota_daemon_set_connected(iota_daemon, true);
       }
       // Effect of app_sta_start.
       os_semaphore_put(&wlan_sem);
@@ -51,7 +51,7 @@ int common_event_handler(int event, void* data) {
     case AF_EVT_NORMAL_LINK_LOST: {
       global_connected = false;
       if (iota_daemon != NULL) {
-        iota_daemon_set_connected(iota_daemon, false);
+        mw_iota_daemon_set_connected(iota_daemon, false);
       }
       break;
     }
@@ -101,14 +101,6 @@ static IotaTraitCallbackStatus onoff_setconfig_(
 }
 
 IotaDaemon* build_daemon_() {
-  GoogDevice* device = GoogDevice_create("device", NULL);
-  GoogDevice_set_state(device,
-                       (GoogDevice_State){.name = "SAL",
-                                          .description = "SAL 9000",
-                                          .hardware_id = "SAL 9000 v1.0",
-                                          .serial_number = "2",
-                                          .firmware_version = "v0.91beta"});
-
   GoogOnOff* onoff = GoogOnOff_create("powerSwitch", NULL);
 
   GoogOnOff_set_callbacks(
@@ -117,13 +109,21 @@ IotaDaemon* build_daemon_() {
                       (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
 
   IotaTrait* traits[] = {
-      (IotaTrait*)device, (IotaTrait*)onoff,
+      (IotaTrait*)onoff,
   };
 
   iota_daemon =
-      iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
+      mw_iota_daemon_create(traits, iota_traits_count(sizeof(traits)), "light");
 
-  iota_daemon_set_connected(iota_daemon, global_connected);
+  GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
+  GoogDevice_set_state(goog_device,
+                       (GoogDevice_State){.name = "SAL",
+                                          .description = "SAL 9000",
+                                          .hardware_id = "SAL 9000 v1.0",
+                                          .serial_number = "2",
+                                          .firmware_version = "v0.91beta"});
+
+  mw_iota_daemon_set_connected(iota_daemon, global_connected);
   return iota_daemon;
 }
 
@@ -139,7 +139,7 @@ void register_(int argc, char** argv) {
   }
 
   wmlog(kLightLogger, "Registering with ticket %s", argv[1]);
-  IotaStatus status = iota_daemon_register(iota_daemon, argv[1]);
+  IotaStatus status = mw_iota_daemon_register(iota_daemon, argv[1]);
   wmlog(kLightLogger, "Registration success=%d status_code=%d",
         iota_status_is_success(status), status);
 }
@@ -199,7 +199,7 @@ int main(void) {
   cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
 
   iota_set_log_function(&mw_iota_log);
-  iota_daemon_create_and_run(build_daemon_);
+  mw_iota_daemon_create_and_run(build_daemon_);
 
   while (1) {
     /* Sleep 10 seconds */

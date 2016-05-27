@@ -7,7 +7,7 @@
 namespace iota {
 namespace testing {
 
-TestBuffer::TestBuffer() : TestBuffer(1024) {}
+TestBuffer::TestBuffer() : TestBuffer(2048) {}
 
 TestBuffer::TestBuffer(const std::string& s)
     : data_(s.begin(), s.end()),

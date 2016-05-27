@@ -33,15 +33,10 @@ typedef struct {
   };
 } DaemonEvent;
 
-struct IotaDaemon_ {
-  IotaDevice* device;
-  IotaSettings settings;
-  IotaWeaveCloud cloud;
-
-  IotaProviders providers;
-
+typedef struct {
+  IotaDaemon base;
   volatile bool is_connected;
-};
+} MwIotaDaemon;
 
 /**
  * Arguments used when creating the daemon.
@@ -49,7 +44,7 @@ struct IotaDaemon_ {
  * The semaphore remains alive until signaled on creation completion.
  */
 typedef struct {
-  IotaDaemonBuilderCallback builder;
+  MwIotaDaemonBuilderCallback builder;
   os_semaphore_t sem;
 } CreateArgs_;
 
@@ -95,13 +90,15 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   CreateArgs_* create_args = (CreateArgs_*)arg;
 
   IotaDaemon* daemon = create_args->builder();
+  MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
 
   // All done.
   os_semaphore_put(&create_args->sem);
 
   wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
-        iota_weave_cloud_is_registered(&daemon->cloud), daemon->is_connected);
-  if (!daemon->is_connected) {
+        iota_weave_cloud_is_registered(&daemon->cloud),
+        mw_daemon->is_connected);
+  if (!mw_daemon->is_connected) {
     wmlog(kLogger, "Daemon not connected, try iota-connect");
   }
 
@@ -109,7 +106,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
     // Process any events.
     process_queue_(daemon);
 
-    if (!daemon->is_connected) {
+    if (!mw_daemon->is_connected) {
       os_thread_sleep(os_msec_to_ticks(5000));
       continue;
     }
@@ -124,7 +121,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   }
 }
 
-void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
+void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
   int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
                            &daemon_queue_pool_);
   if (rv) {
@@ -155,20 +152,22 @@ void iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
   os_semaphore_delete(&create_args.sem);
 }
 
-IotaDaemon* iota_daemon_create(IotaTrait** traits,
-                               size_t trait_count,
-                               const char* name) {
-  IotaDaemon* daemon = (IotaDaemon*)IOTA_ALLOC(sizeof(IotaDaemon));
-  *daemon = (IotaDaemon){
-      .device = iota_device_create(traits, trait_count),
-      .providers =
-          (IotaProviders){
-              .time = mw_iota_time_provider_create(),
-              .storage = mw_iota_storage_provider_create(app_psm_hnd),
-              .httpc = mw_iota_httpc_create(),
-          },
-  };
+IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
+                                  size_t trait_count,
+                                  const char* name) {
+  MwIotaDaemon* mw_daemon = (MwIotaDaemon*)IOTA_ALLOC(sizeof(MwIotaDaemon));
+  *mw_daemon = (MwIotaDaemon){
+      .base = (IotaDaemon){
+          .device = iota_device_create(traits, trait_count),
+          .providers =
+              (IotaProviders){
+                  .time = mw_iota_time_provider_create(),
+                  .storage = mw_iota_storage_provider_create(app_psm_hnd),
+                  .httpc = mw_iota_httpc_create(),
+              },
+      }};
 
+  IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
   daemon->cloud =
       iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
 
@@ -190,9 +189,10 @@ static void register_callback_(IotaWeaveCloud* cloud,
   os_semaphore_put(&result->sem);
 }
 
-IotaStatus iota_daemon_register(IotaDaemon* daemon,
-                                const char* registration_ticket) {
-  if (!daemon->is_connected) {
+IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
+                                   const char* registration_ticket) {
+  MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
+  if (!mw_daemon->is_connected) {
     wmlog_e(kLogger, "refusing to register without wifi connection");
     return kIotaStatusRegistrationFailedInit;
   }
@@ -220,11 +220,10 @@ IotaStatus iota_daemon_register(IotaDaemon* daemon,
   return result.status;
 }
 
-void iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
-  if (is_connected) {
-    wmlog(kLogger, "Daemon connected");
-  }
-  daemon->is_connected = is_connected;
+void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
+  MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
+  wmlog(kLogger, "Daemon %sconnected", is_connected ? "" : "dis");
+  mw_daemon->is_connected = is_connected;
   if (daemon->providers.httpc->set_connected != NULL) {
     daemon->providers.httpc->set_connected(daemon->providers.httpc,
                                            is_connected);

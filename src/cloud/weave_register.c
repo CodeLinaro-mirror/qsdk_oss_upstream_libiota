@@ -59,6 +59,10 @@ IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
     return kIotaStatusJsonSerializationFailed;
   }
 
+  // Record what version we started syncing for the registration flow.
+  cloud->device_fsm.pending_state_version =
+      iota_device_get_state_version(cloud->device);
+
   return iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), url_params,
@@ -171,6 +175,12 @@ size_t advance_registration_(IotaHttpClientResponse* response,
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }
+
+      // Tickle the device_fsm to note what version was synced as part of the
+      // registration update to avoid changes if anything was done locally
+      // before registration starts.
+      cloud->device_fsm.synced_state_version =
+          cloud->device_fsm.pending_state_version;
 
       cloud->state = kIotaWeaveCloudStateRegistrationFinalizing;
       IOTA_LOG_INFO("Sending Registration Finalize Request");

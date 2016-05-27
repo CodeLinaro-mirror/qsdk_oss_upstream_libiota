@@ -502,8 +502,8 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
     return iota_buffer_get_length(&response->data_buf);
   }
 
-  IOTA_LOG_DEBUG("device_state response: %s",
-                 iota_buffer_str_ptr(&response->data_buf));
+  IOTA_LOG_DEBUG("device_state response:");
+  IOTA_LOG_LINES_DEBUG(iota_const_buffer_from_buffer(&response->data_buf));
   iota_weave_cloud_device_state_set_complete(&cloud->device_fsm,
                                              cloud->providers->time);
   return iota_buffer_get_length(&response->data_buf);

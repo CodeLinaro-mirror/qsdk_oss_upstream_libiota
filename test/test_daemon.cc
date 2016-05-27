@@ -40,6 +40,25 @@ std::string TestDaemon::FullDeviceRegistration() {
     "oauthClientId": "TEST_CLIENT_ID",
     "deviceDraft": {
       "traits": {
+        "device":{
+          "commands":{
+            "setConfig":{
+              "parameters":{
+                "location":{"type":"string"},
+                "name":{"type":"string"},
+                "description":{"type":"string"}
+              }
+            }
+          },
+          "state":{
+            "name":{"type":"string","isRequired":true},
+            "serialNumber":{"type":"string","isRequired":true},
+            "hardwareId":{"type":"string","isRequired":true},
+            "location":{"type":"string"},
+            "firmwareVersion":{"type":"string","isRequired":true},
+            "description":{"type":"string","isRequired":true}
+          }
+        },
         "onOff": {
           "commands": {
             "setConfig": {
@@ -84,6 +103,19 @@ std::string TestDaemon::FullDeviceRegistration() {
         }
       },
       "components": {
+        "device": {
+          "traits":["device"],
+          "state":{
+            "device":{
+              "name":"test_device",
+              "serialNumber":"test_serial",
+              "hardwareId":"test_id",
+              "location":"test_location",
+              "firmwareVersion":"test_ver",
+              "description":"test_desc"
+            }
+          }
+        },
         "powerSwitch": {
           "traits": ["onOff"],
           "state": {
@@ -113,6 +145,25 @@ std::string TestDaemon::FullDeviceRegistration() {
 std::string TestDaemon::FullDeviceUpdate() {
   return CompactJson(R"'({
     "traits": {
+      "device":{
+        "commands":{
+          "setConfig":{
+            "parameters":{
+              "location":{"type":"string"},
+              "name":{"type":"string"},
+              "description":{"type":"string"}
+            }
+          }
+        },
+        "state":{
+          "name":{"type":"string","isRequired":true},
+          "serialNumber":{"type":"string","isRequired":true},
+          "hardwareId":{"type":"string","isRequired":true},
+          "location":{"type":"string"},
+          "firmwareVersion":{"type":"string","isRequired":true},
+          "description":{"type":"string","isRequired":true}
+        }
+      },
       "onOff": {
         "commands": {
           "setConfig": {
@@ -156,6 +207,19 @@ std::string TestDaemon::FullDeviceUpdate() {
       }
     },
     "components": {
+      "device": {
+        "traits":["device"],
+        "state":{
+          "device":{
+            "name":"test_device",
+            "serialNumber":"test_serial",
+            "hardwareId":"test_id",
+            "location":"test_location",
+            "firmwareVersion":"test_ver",
+            "description":"test_desc"
+           }
+        }
+      },
       "powerSwitch": {
         "traits": ["onOff"],
         "state": {
@@ -220,13 +284,13 @@ TestDaemon::TestDaemon() {
 
 TestDaemon::~TestDaemon() {
   if (daemon_ != nullptr) {
-    iota_daemon_destroy(daemon_);
+    host_iota_daemon_destroy(daemon_);
   }
 }
 
 void TestDaemon::Reset() {
   if (daemon_ != nullptr) {
-    iota_daemon_destroy(daemon_);
+    host_iota_daemon_destroy(daemon_);
   }
 
   onoff_ = GoogOnOff_create("powerSwitch", this);
@@ -248,8 +312,14 @@ void TestDaemon::Reset() {
   providers.httpc = httpc_.provider();
   providers.storage = storage_.provider();
 
-  daemon_ = iota_daemon_create_with_providers(
-      traits, iota_traits_count(sizeof(traits)), "test", providers);
+  daemon_ = host_iota_daemon_create_with_providers(
+      traits, iota_traits_count(sizeof(traits)), providers);
+
+  GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
+  GoogDevice_set_state(
+      goog_device,
+      (GoogDevice_State){"test_device", "test_serial", "test_id",
+                         "test_location", "test_ver", "test_desc"});
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();
@@ -295,7 +365,7 @@ void TestDaemon::RunUntilInactive() {
 }
 
 bool TestDaemon::RunOnce() {
-  return httpc_.RunOnce() || iota_daemon_run_once(daemon_);
+  return httpc_.RunOnce() || host_iota_daemon_run_once(daemon_);
 }
 
 void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
