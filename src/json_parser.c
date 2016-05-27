@@ -78,6 +78,11 @@ static IotaStatus check_type(int expected_type,
   return kIotaStatusSuccess;
 }
 
+IOTA_PRAGMA_DIAG_PUSH;
+// The stack usage in this function is technically unbounded by the
+// key_index_table[table_size] array.  We force people using this API
+// to be aware of things.
+IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
 IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                           const IotaField* field_table,
                           size_t table_size,
@@ -247,6 +252,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
 
   return kIotaStatusSuccess;
 }
+IOTA_PRAGMA_DIAG_POP;
 
 IotaField iota_field_byte_array(const char* tag,
                                 IotaConstBuffer* buffer,

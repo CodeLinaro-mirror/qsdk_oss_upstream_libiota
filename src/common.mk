@@ -9,6 +9,9 @@ include $(IOTA_ROOT)/src/cloud/common.mk
 include $(IOTA_ROOT)/src/provider/common.mk
 include $(IOTA_ROOT)/src/trait/common.mk
 
+# This is a 7KiB limit.
+LIBIOTA_STACK_LIMIT := $$((0x1c00))
+
 LIBIOTA_SOURCES := $(wildcard $(LIBIOTA_SRC_DIR)/*.c)
 LIBIOTA_OBJECTS := $(addprefix $(LIBIOTA_OUT_DIR)/,$(notdir $(LIBIOTA_SOURCES:.c=.o)))
 
@@ -27,6 +30,7 @@ $(LIBIOTA_STATIC_LIB): \
   | $(LIBIOTA_OUT_DIR)
 	$(LINK.a)
 
+$(LIBIOTA_OUT_DIR)/%.o: CPPFLAGS += -Wstack-usage=$(LIBIOTA_STACK_LIMIT)
 $(LIBIOTA_OUT_DIR)/%.o: $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
 	$(COMPILE.cc)
 
