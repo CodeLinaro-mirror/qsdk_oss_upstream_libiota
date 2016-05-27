@@ -26,7 +26,7 @@ $(TEST_OUT_DIR):
 
 $(TEST_OUT_DIR)/%.o: CPPFLAGS += $(TEST_INCLUDES)
 $(TEST_OUT_DIR)/%.o: $(TEST_SRC_DIR)/%.cc | $(TEST_OUT_DIR)
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
+	$(COMPILE.cxx)
 
 $(TEST_RUNNER_BIN): \
   $(TEST_OBJECTS) \

@@ -14,6 +14,6 @@ $(PLATFORM_OUT_DIR):
 	@mkdir -p $@
 
 $(PLATFORM_OUT_DIR)/%.o: $(PLATFORM_SRC_DIR)/%.c | $(PLATFORM_OUT_DIR)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+	$(COMPILE.cc)
 
 -include $(PLATFORM_OBJECTS:.o=.d)

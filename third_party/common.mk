@@ -24,7 +24,7 @@ $(LIBGTEST_OUT_DIR):
 
 $(LIBGTEST_OUT_DIR)/%.o: CPPFLAGS += $(GTEST_INCLUDES_)
 $(LIBGTEST_OUT_DIR)/%.o: $(LIBGTEST_DIR)/src/%.cc | $(LIBGTEST_OUT_DIR)
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -pthread -c -o $@ $<
+	$(COMPILE.cxx) -pthread
 
 $(LIBGTEST): $(LIBGTEST_OBJECTS) | $(LIBGTEST_OUT_DIR)
 	$(AR) -rv $@ $^
@@ -49,7 +49,7 @@ $(LIBGMOCK_OUT_DIR):
 
 $(LIBGMOCK_OUT_DIR)/%.o: CPPFLAGS += $(GMOCK_INCLUDES_)
 $(LIBGMOCK_OUT_DIR)/%.o: $(LIBGMOCK_DIR)/src/%.cc | $(LIBGMOCK_OUT_DIR)
-	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
+	$(COMPILE.cxx)
 
 $(LIBGMOCK): $(LIBGMOCK_OBJECTS) | $(LIBGMOCK_OUT_DIR)
 	$(AR) -rv $@ $^
@@ -72,6 +72,6 @@ $(JSMN_OUT_DIR):
 
 $(JSMN_OUT_DIR)/%.o: CPPFLAGS += -I$(JSMN_SRC_DIR)
 $(JSMN_OUT_DIR)/%.o: $(JSMN_SRC_DIR)/%.c | $(JSMN_OUT_DIR)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+	$(COMPILE.cc)
 
 -include $(JSMN_OBJECTS:.o=.d)

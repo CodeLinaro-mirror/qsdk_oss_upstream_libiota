@@ -12,7 +12,7 @@ $(PROVIDER_COMMON_OUT_DIR):
 	@mkdir -p $@
 
 $(PROVIDER_COMMON_OUT_DIR)/%.o: $(PROVIDER_COMMON_SRC_DIR)/%.c | $(PROVIDER_COMMON_OUT_DIR)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+	$(COMPILE.cc)
 
 -include $(PROVIDER_COMMON_OBJECTS:.o=.d)
 

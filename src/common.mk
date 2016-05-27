@@ -28,6 +28,6 @@ $(LIBIOTA_STATIC_LIB): \
 	$(AR) rcs $@ $^
 
 $(LIBIOTA_OUT_DIR)/%.o: $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+	$(COMPILE.cc)
 
 -include $(LIBIOTA_OBJECTS:.o=.d)

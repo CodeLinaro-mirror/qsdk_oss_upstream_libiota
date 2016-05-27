@@ -51,5 +51,8 @@ export IOTA_ROOT
 CPPFLAGS += -I$$IOTA_ROOT
 CPPFLAGS += -I$$IOTA_ROOT/include
 
+COMPILE.cc = $(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
+COMPILE.cxx = $(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
+
 include $(DEPTH)/third_party/common.mk
 include $(DEPTH)/src/common.mk
