@@ -11,7 +11,11 @@
 
 sysroot=$3
 prog=$4
-interp=$(scanelf -qi -F '#F%i' "${prog}")
+interp=$(
+	LC_MESSAGES=C readelf -l "${prog}" | \
+		sed -n \
+			-e '/Requesting program interpreter/{ s,^[^:]*: *,,; s,\] *$,,; p }'
+)
 
 args=( "${@:1:3}" )
 if [[ -n ${interp} ]]; then
