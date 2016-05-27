@@ -25,7 +25,7 @@ $(LIBIOTA_STATIC_LIB): \
   $(CLOUD_COMMON_OBJECTS) \
   $(JSMN_OBJECTS) \
   | $(LIBIOTA_OUT_DIR)
-	$(AR) rcs $@ $^
+	$(LINK.a)
 
 $(LIBIOTA_OUT_DIR)/%.o: $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
 	$(COMPILE.cc)
