@@ -6,8 +6,8 @@ define cross-setup-clang
 .PHONY: $(1)$(2)-asan
 ifneq (,$$(filter $(1)$(2)-asan,$<$(MAKECMDGOALS)))
 ARCH ?= host-clang$(2)-asan
-EXTRA_CFLAGS += -fsanitize=address
-EXTRA_CFLAGS += -fno-omit-frame-pointer
+EXTRA_COMMON_FLAGS += -fsanitize=address
+EXTRA_COMMON_FLAGS += -fno-omit-frame-pointer
 EXTRA_LDFLAGS += -fsanitize=address
 ASAN_SYMBOLIZER_PATH := $(shell which llvm-symbolizer$(2) 2>/dev/null)
 export ASAN_SYMBOLIZER_PATH
