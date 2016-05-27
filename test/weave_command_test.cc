@@ -41,7 +41,7 @@ class FakeCommand {
   FakeCommand(std::string id) : FakeCommand(std::move(id), "on") {}
 
   std::string ToString() const {
-    static const char fmt[] R"'({
+    static const char fmt[] = R"'({
       "id": "%s",
       "deviceId": "TEST_DEVICE_ID",
       "component": "powerSwitch",
