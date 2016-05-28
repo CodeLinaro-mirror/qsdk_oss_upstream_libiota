@@ -30,4 +30,11 @@ $(LIBIOTA_STATIC_LIB): \
 $(LIBIOTA_OUT_DIR)/%.o: $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
 	$(COMPILE.cc)
 
+install:: $(LIBIOTA_STATIC_LIB)
+	mkdir -p $(DESTDIR)$(LIBDIR)
+	install -m 644 $(LIBIOTA_STATIC_LIB) $(DESTDIR)$(LIBDIR)
+
+uninstall::
+	rm -f $(DESTDIR)$(LIBDIR)/$(notdir $(LIBIOTA_STATIC_LIB))
+
 -include $(LIBIOTA_OBJECTS:.o=.d)

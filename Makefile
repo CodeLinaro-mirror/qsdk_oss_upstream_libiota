@@ -17,6 +17,18 @@ all: lib tests
 lib: $(LIBIOTA_STATIC_LIB)
 tests: $(TEST_RUNNER_BIN)
 
+install::
+	mkdir -p $(DESTDIR)$(INCLUDEDIR)
+	set -e; \
+	cd $(IOTA_ROOT)/include; \
+	for d in `find iota/ -type d`; do \
+		mkdir -p $(DESTDIR)$(INCLUDEDIR)/$$d; \
+		install -m 644 $$d/*.h $(DESTDIR)$(INCLUDEDIR)/$$d/; \
+	done
+
+uninstall::
+	rm -rf "$(DESTDIR)$(INCLUDEDIR)/iota/"
+
 clean:
 	rm -rf $(OUT_DIR)
 
@@ -35,5 +47,5 @@ clang-format-all:
 	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
-.PHONY: all check clean lib test tests
+.PHONY: all check clean install lib test tests uninstall
 .DEFAULT_GOAL := all

@@ -27,6 +27,12 @@ IOTA_ROOT := $(abspath $(DEPTH))
 OUT_DIR := $(IOTA_ROOT)/out
 ARCH_OUT_DIR := $(OUT_DIR)/$(ARCH)
 
+DESTDIR ?=
+PREFIX ?= /usr
+INCLUDEDIR ?= $(PREFIX)/include
+LIBSUBDIR ?= lib
+LIBDIR ?= $(PREFIX)/$(LIBSUBDIR)
+
 COMMON_FLAGS += -Wall
 COMMON_FLAGS += -Werror
 COMMON_FLAGS += -Os
