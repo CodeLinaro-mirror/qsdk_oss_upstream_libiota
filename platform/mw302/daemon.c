@@ -168,10 +168,9 @@ IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
               },
       }};
 
-  daemon->settings.oauth2_keys = *oauth2_keys;
 
   IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
-
+  daemon->settings.oauth2_keys = *oauth2_keys;
   daemon->cloud =
       iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
 
