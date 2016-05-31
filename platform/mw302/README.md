@@ -1,7 +1,6 @@
 ## Prerequisites
 
--   [Install ARM GCC 4-9-2014q4]
-    (https://launchpad.net/gcc-arm-embedded/4.9/4.9-2014-q4-major)
+-   [Install ARM GCC 4-9-2014q4](https://launchpad.net/gcc-arm-embedded/4.9/4.9-2014-q4-major)
 -   Download the MW 302 SDK source bundle
 -   Install a serial terminal for logs like minicom, putty or screen
 
@@ -14,19 +13,20 @@
 ## Environment Setup
 
 In the following sections, the `MARVELL_SDK_ROOT` refers to installed marvell
-root directory the parent of the 'sdk' directory, e.g., ~/Downloads/weavesdk_bundle-1.0.10.
+root directory the parent of the 'sdk' directory, e.g.,
+`~/Downloads/wmsdk_bundle-3.3.33`.
 
 ### Add ARM GCC to PATH
 
 ```
-  export PATH="<path to ARM GCC>/bin:$PATH"
+export PATH="<path to ARM GCC>/bin:$PATH"
 ```
 
 ### Allow installation of images over FTDI without root permissions.
 
 ```
-  cd "$MARVELL_SDK_ROOT"
-  ./sdk/tools/bin/perm_fix.sh
+cd "$MARVELL_SDK_ROOT"
+./sdk/tools/bin/perm_fix.sh
 ```
 
 ## Code Setup
@@ -34,7 +34,7 @@ root directory the parent of the 'sdk' directory, e.g., ~/Downloads/weavesdk_bun
 ### Create a symbolic link of libiota within the marvell SDK
 
 ```
-  ln -sf <path to libiota> "$MARVELL_SDK_ROOT/sdk"
+ln -sf <path to libiota> "$MARVELL_SDK_ROOT/sdk"
 ```
 
 ### Add libiota code path to the make file
@@ -44,16 +44,16 @@ in `$MARVELL_SDK_ROOT/Makefile`.  The change in the Makefile should show as
 follows:
 
 ```
-  git diff "$MARVELL_SDK_ROOT/Makefile"
-  diff --git a/wmsdk_bundle-3.3.33/Makefile b/wmsdk_bundle-3.3.33/Makefile
-  index 841f593..2427da7 100644
-  --- a/wmsdk_bundle-3.3.33/Makefile
-  +++ b/wmsdk_bundle-3.3.33/Makefile
-  @@ -66,6 +66,7 @@ subdir-y += sdk/external/arrayent
-  subdir-y += sdk/external/evrythng
-  subdir-y += sdk/external/aws_iot
-  subdir-y += sdk/external/libxively
-  +subdir-y += sdk/libiota/platform/mw302
+git diff "$MARVELL_SDK_ROOT/Makefile"
+diff --git a/wmsdk_bundle-3.3.33/Makefile b/wmsdk_bundle-3.3.33/Makefile
+index 841f593..2427da7 100644
+--- a/wmsdk_bundle-3.3.33/Makefile
++++ b/wmsdk_bundle-3.3.33/Makefile
+@@ -66,6 +66,7 @@ subdir-y += sdk/external/arrayent
+subdir-y += sdk/external/evrythng
+subdir-y += sdk/external/aws_iot
+subdir-y += sdk/external/libxively
++subdir-y += sdk/libiota/platform/mw302
 ```
 
 ### Turn on http client encryption
@@ -69,8 +69,8 @@ make mw300_defconfig
 ### Compile SDK and Iota samples
 
 ```
-  cd "$MARVELL_SDK_ROOT"
-  make APP=sdk/libiota/examples/mw302/iota_samples.mk
+cd "$MARVELL_SDK_ROOT"
+make APP=sdk/libiota/examples/mw302/iota_samples.mk
 ```
 
 **Note** that the binaries are created in `bin/mw300_defconfig/mw300_rd/`
@@ -81,25 +81,24 @@ directory.
 ### One time installation of layout and secondary boot image
 
 ```
-  ./sdk/tools/OpenOCD/flashprog.py \
-    -l sdk/libiota/examples/mw302/common/layout.txt \
-    --boot2 bin/mw300_defconfig/mw300_rd/boot2.bin \
-    --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
+./sdk/tools/OpenOCD/flashprog.py \
+  -l sdk/libiota/examples/mw302/common/layout.txt \
+  --boot2 bin/mw300_defconfig/mw300_rd/boot2.bin \
+  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
 ```
 
 ### Install example binary
 
 ```
-  ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin
+./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin
 ```
 
-After installation is complete, you can manually press the reset button.  To
+After installation is complete, you normally need to press the reset button.  To
 automatically reset the device after programming, use:
 
 ```
-  ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin -r
+./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin -r
 ```
-
 
 **Note** that you have to connect the JTAG UART port (not the micro USB port) on
 the dev kit to the host machine.
@@ -119,7 +118,7 @@ minicom -s
 Change the settings as follows
 
 ```
-  | A - Serial Device : /dev/ttyUSB1
+  | A - Serial Device : */dev/ttyUSB1*
   | B – Lockfile Location : /var/lock
   | C - Callin Program :
   | D - Callout Program :
@@ -134,7 +133,7 @@ libiota does not manage provisioning.  For the demo applications, you must
 reconnect the device manually.  To connect, use the serial shell:
 
 ```
-iota-connect $YOUR_SSID
+iota-connect $YOUR_SSID [$PASSWORD if needed]
 ```
 
 To register the device, you must generate a registration ticket, using the

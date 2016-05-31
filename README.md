@@ -1,130 +1,69 @@
-Dependencies:
+# Iota Library
 
-```
-sudo apt-get install libcurl4-openssl-dev
-```
-Test Dependencies:
+Weave is an open standard for secure device setup and message passing
+which is described in detail on the
+[Google Weave homepage](https://developers.google.com/weave/).
 
-```
-sudo apt-get install libgoogle-perftools-dev
-```
+Iota is an implementation of the Weave protocol intended for use on
+microcontroller scale devices.  The Iota codebase is open source and
+distributed under a BSD-style license available in the
+[LICENSE](/LICENSE) file.
 
-Code Generation Dependencies:
+The Iota effort is relatively new. The repository you see here is still in the
+early stages of development and not yet suitable for production use. If that
+doesn't scare you away, the [Getting Started](/docs/GETTING_STARTED.md) guide
+can help you figure out how to build and use the Iota library.
 
-```
-sudo apt-get install python-jinja2
-```
--   weave-schema repository from https://weave.googlesource.com/weave/schema
+## Source Layout
 
-Build the core library:
+### platform/
 
-```
-make
-```
+The [platform/](platform/) directory contains platform specific
+code. Under here you'll find directories for SoC makers and a special
+[host device](platform/host) which can be used to run Iota on a
+Linux-based machine (including embedded Linux devices such as the
+Raspberry Pi, BeagleBone, etc.).
 
-## Testing an Example
+Platform specific examples exist in the [examples/](examples/)
+directory within directories corresponding to the platform type.
 
-### Build
+### docs/
 
-Build an example:
+The [docs/](docs/) directory contains Iota documentation. Start with
+the [Getting Started](/docs/GETTING_STARTED.md) guide to get going.
 
-```
-make -C examples/host/light
-```
+### include/iota/
 
-### Register a Device
+The [include/iota/](include/iota/) directory contains the public Iota
+headers.
 
-Test an example:
+### include/iota/provider/
 
-Get the [weave_client]
-(https://developers.google.com/weave/v1/dev-guides/devtools/).
+The [include/iota/provider/](include/iota/provider/) directory
+contains the definition of the Iota HAL. Iota clients must provide an
+implementation for each function defined in this directory.
 
-Dependencies:
+### examples/
 
--   python-googleapi
+The [examples/](examples/) directory contains a number of examples
+organized by platform type. The
+[examples/host/light/](examples/host/light/) directory is a good
+starting point for understanding how to using Iota in your
+application. The light example runs natively on supported Linux
+devices (such as a Raspberry Pi). Additional information is available
+in the [Getting Started](/docs/GETTING_STARTED.md) guide.
 
-[Add an account]
-(https://developers.google.com/weave/v1/dev-guides/devtools/weave_client#adding_a_new_account),
-then:
+### src/
 
-Then get a registration ticket:
+The [src/](src/) directory contains the source files for the Iota
+library. Third party applications should not directly depend on header
+or implementation files under this directory.
 
-```
-./weave_client.sh device -n
-```
+### third_party/
 
-Which results in:
+The [third_party/](third_party/) directory contains external
+dependencies that we'd rather not download at build time.
 
-```
-Ticket ID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-User email: youraccount@gmail.com
-Created on: 2016-04-25 07:52:55
-Expires on: 2016-04-25 07:56:55
-```
+## Contributing
 
-Then run:
-
-```
-./out/host/examples/light/light -r xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-```
-
-### Cross-compiling
-
-#### libiota users
-
-In order to cross-compile, all you need to configure is `CROSS_COMPILE`.
-So if you have a toolchain in a path like `/opt/vendor/bin/arm-linux-gcc`, do:
-
-```
-make CROSS_COMPILE=/opt/vendor/bin/arm-linux-
-```
-
-All the individual programs are available under the standard names like `CC`
-and `CXX` too for more unusual setups.
-
-#### libiota developers
-
-*** note
-**Note:** This is only for developers who are hacking on libiota itself.
-***
-
-The build supports transparently downloading & using a few cross-compilers.
-Just add `cross-<arch>` to the command line in addition to the target you
-want to actually build.
-
-This will cross-compile for an armv7 (hard float) target:
-
-```
-make cross-arm all
-```
-
-These are all the targets currently available:
-
-| Target | Description |
-|--------|-------------|
-| `cross-clang`           | Build using `clang` for the native system |
-| `cross-clang-asan`      | Same as above, but also enable Address Sanitizer |
-| `cross-clang-3.6`       | Build using `clang-3.6` for the native system |
-| `cross-clang-3.6-asan`  | Same as above, but also enable Address Sanitizer |
-| `cross-arm`             | Build for armv7a/little-endian/32-bit using gcc |
-| `cross-mipsel`          | Build for mips/little-endian/32-bit using gcc |
-| `cross-x86`             | Build for x86/32-bit using gcc |
-| `cross-x86_64`          | Build for x86_64/64-bit using gcc |
-
-# Testing
-
-### Run tests
-
-```
-make test
-```
-
-### Cross-testing
-
-The build supports using qemu to run non-native tests.
-
-This will run armv7 tests through qemu:
-
-```
-make cross-arm test
-```
+See the [repository style guide](/docs/STYLE.md).
