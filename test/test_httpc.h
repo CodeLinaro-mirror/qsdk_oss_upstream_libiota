@@ -24,48 +24,62 @@ namespace testing {
 /** Encapsulates the core of an IotaHttpClientRequest. */
 class TestHttpcRequest {
  public:
-  TestHttpcRequest(IotaHttpMethod method, std::string url, std::string data);
+  TestHttpcRequest();
+
+  explicit TestHttpcRequest(IotaHttpClientRequest* request);
 
   virtual ~TestHttpcRequest();
 
-  // TODO(jmccullough): Implement.
-  MOCK_METHOD2(AddHeader, IotaStatus(std::string name, std::string value));
+  // Builder style functions to build a request in testing.
+  TestHttpcRequest& set_method(IotaHttpMethod method);
+  TestHttpcRequest& set_url(std::string url);
+  TestHttpcRequest& set_post_data(std::string data);
+  TestHttpcRequest& set_callback(IotaHttpClientResponseCallback callback);
+  TestHttpcRequest& set_stream_callback(
+      IotaHttpClientResponseCallback stream_callback);
+  TestHttpcRequest& set_user_data(void* user_data);
 
-  IotaStatus SetStreamCallback(IotaHttpClientResponseCallback c);
-
-  IotaHttpClientRequest* request() { return req_.get(); }
+  // Returns a IotaHttpClientRequest pointer that references the internal state
+  // of this TestHttpcRequest.
+  IotaHttpClientRequest* request() { return &mirror_request_; }
 
   uint16_t httpc_request_id() const { return httpc_request_id_; }
 
   IotaHttpMethod method() const { return method_; }
   const std::string& url() const { return url_; }
-  const std::string& data() const { return data_; }
+  const std::string& post_data() const { return post_data_; }
 
   std::string ToString() const;
 
+  IotaHttpClientResponseCallback response_callback() {
+    return response_callback_;
+  }
   IotaHttpClientResponseCallback stream_callback() { return stream_callback_; }
+
+  void* user_data() { return user_data_; }
 
   bool is_canceled() const { return is_canceled_; }
 
   void Cancel() { is_canceled_ = true; }
 
  private:
-  IotaStatus AddHeaderInternal(std::string name, std::string value) {
-    return kIotaStatusSuccess;
-  }
-
-  std::unique_ptr<IotaHttpClientRequest> req_;
-
   IotaHttpMethod method_;
   std::string url_;
-  std::string data_;
+  std::string post_data_;
+  IotaHttpClientResponseCallback response_callback_;
   IotaHttpClientResponseCallback stream_callback_;
+  void* user_data_;
 
   bool is_canceled_ = false;
 
   // Unique identifier of the request, stored separately from the response due
   // to creative response handling.
   uint16_t httpc_request_id_;
+
+  // Contains the representative portions of the request parameter from the
+  // constructor, and pointers back into this structure for the request()
+  // method to return valid data.
+  IotaHttpClientRequest mirror_request_;
 };
 
 /** Generic response wrapper. */
@@ -234,10 +248,8 @@ class TestHttpcStreamingTextHtmlResponse : public StreamingTestHttpcResponse {
 class TestHttpcActiveRequest {
  public:
   TestHttpcActiveRequest(std::unique_ptr<TestHttpcRequest> r,
-                         IotaHttpClientResponseCallback c,
-                         void* ud,
                          TestHttpcResponse* resp)
-      : request_(std::move(r)), callback_(c), user_data_(ud), response_(resp) {}
+      : request_(std::move(r)), response_(resp) {}
 
   // Returns true if more work remains or false if more data is left in the
   // stream.
@@ -248,8 +260,6 @@ class TestHttpcActiveRequest {
 
  private:
   std::unique_ptr<TestHttpcRequest> request_;
-  IotaHttpClientResponseCallback callback_;
-  void* user_data_;
   TestHttpcResponse* response_;
 };
 
@@ -277,35 +287,10 @@ class TestHttpcProvider {
   }
 
   /**
-   * Stub used for executing the create_request.
-   * Pointers are owned by caller until the response is sent.
+   * Stub used for executing send_request.
    */
-  IotaHttpClientRequest* CreateRequest(IotaHttpMethod method,
-                                       const std::string& url,
-                                       const std::string& data);
-
-  TestHttpcRequest* CreateDefaultHttpcRequest(IotaHttpMethod method,
-                                              const std::string& url,
-                                              const std::string& data);
-
-  MOCK_METHOD3(CreateHttpcRequest,
-               TestHttpcRequest*(IotaHttpMethod method,
-                                 const std::string& url,
-                                 const std::string& data));
-
-  /**
-   * Invoked indirectly by send_request.
-   */
-  void SendRequest(std::unique_ptr<TestHttpcRequest> request,
-                   IotaHttpClientResponseCallback callback,
-                   void* user_data);
-
-  /**
-   * Invoked directly by send_request.  Takens ownership of request.
-   */
-  void SendIotaRequest(IotaHttpClientRequest* request,
-                       IotaHttpClientResponseCallback callback,
-                       void* user_data);
+  IotaStatus SendRequest(IotaHttpClientRequest* request,
+                         IotaHttpClientRequestId* request_id);
 
   /**
    * Mock entry point for specifying the results of a request.
@@ -330,6 +315,10 @@ class TestHttpcProvider {
   void SetConnected(bool is_connected);
 
  private:
+  // An out-parameter version of SendRequest used internally to enable gtest
+  // failures.
+  void SendRequestInternal(IotaHttpClientRequest* request,
+                           IotaHttpClientRequestId* request_id);
   ProviderHeader provider_;
 
   bool is_connected_ = true;

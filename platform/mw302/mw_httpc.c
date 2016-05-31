@@ -16,41 +16,38 @@
 
 static const char kLogger[] = "iota-httpc";
 
+typedef struct IotaMwRequest_ IotaMwRequest;
+
 typedef struct {
   IotaHttpClientProvider iota_provider;
-  IotaHttpClientRequest* first_request;
+  IotaMwRequest* first_request;
   bool is_connected;
 } MwHttpClientProvider;
 
-struct IotaHttpClientRequest_ {
+struct IotaMwRequest_ {
   http_session_t handle;
   http_req_t req;
   http_resp_t* resp;
-
-  char* url;
-  char* post_data;
 
   bool is_complete;
   bool is_error;
 
   IotaHttpClientResponse* response;
-  IotaHttpClientError* error;
   void* user_data;
   IotaHttpClientResponseCallback stream_response_callback;
   IotaHttpClientResponseCallback final_callback;
-  IotaHttpClientRequest* next;
+  IotaMwRequest* next;
 };
 
 static void release_request_(IotaHttpClientProvider* provider,
-                             IotaHttpClientRequest* request);
+                             IotaMwRequest* request);
 
 static void remove_request_from_list_(MwHttpClientProvider* provider,
-                                      IotaHttpClientRequest* request) {
+                                      IotaMwRequest* request) {
   if (provider->first_request == request) {
     provider->first_request = request->next;
   } else {
-    for (IotaHttpClientRequest* r = provider->first_request; r != NULL;
-         r = r->next) {
+    for (IotaMwRequest* r = provider->first_request; r != NULL; r = r->next) {
       if (r->next == request) {
         r->next = request->next;
         break;
@@ -58,83 +55,7 @@ static void remove_request_from_list_(MwHttpClientProvider* provider,
     }
   }
 }
-
-static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
-                                              IotaHttpMethod method,
-                                              const char* url,
-                                              const char* data) {
-  MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
-
-  IotaHttpClientError* error =
-      (IotaHttpClientError*)IOTA_ALLOC(sizeof(IotaHttpClientError));
-  *error = (IotaHttpClientError){};
-
-  IotaHttpClientRequest* request =
-      (IotaHttpClientRequest*)IOTA_ALLOC(sizeof(IotaHttpClientRequest));
-  *request = (IotaHttpClientRequest){
-      .response = iota_httpc_response_create(),
-      .error = error,
-      .url = strdup(url),
-      .post_data = (data == NULL ? NULL : strdup(data)),
-      .user_data = NULL,
-      .stream_response_callback = NULL,
-      .next = mw_httpc->first_request,
-  };
-
-  // TODO(jmccullough): Cache sessions?
-  // TODO(jmccullough): stopship -- certs.
-  int ret = http_open_session(&request->handle, url, NULL);
-  if (ret < 0) {
-    // Truncated url to cope with wmlogs max output length.
-    wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret, url);
-    request->response->status_code = 504;
-    request->is_error = true;
-  }
-
-  if (!request->is_error) {
-    switch (method) {
-      case kIotaHttpMethodGet:
-        request->req.type = HTTP_GET;
-        break;
-      case kIotaHttpMethodPut:
-        request->req.type = HTTP_PUT;
-        break;
-      case kIotaHttpMethodPost:
-        request->req.type = HTTP_POST;
-        break;
-      case kIotaHttpMethodPatch:
-        request->req.type = HTTP_PATCH;
-        break;
-      default:
-        wmlog_e(kLogger, "unknown method %d\r\n", method);
-        return NULL;
-    }
-
-    request->req.version = HTTP_VER_1_0;
-    request->req.resource = request->url;
-    request->req.content = request->post_data;
-    request->req.content_len =
-        (request->post_data != NULL ? strlen(request->post_data) : 0);
-
-    // TODO(jmccullough): use custom json flag here?
-    ret = http_prepare_req(request->handle, &request->req, 0);
-    if (ret < 0) {
-      request->response->status_code = 504;
-      request->is_error = true;
-    }
-  }
-
-  if (!mw_httpc->is_connected) {
-    request->response->status_code = 504;
-    request->is_error = true;
-  }
-
-  mw_httpc->first_request = request;
-  return request;
-}
-
-static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
-                                      IotaHttpClientRequest* request,
+static IotaStatus add_request_header_(IotaMwRequest* request,
                                       const char* name,
                                       const char* value) {
   // Only attempt to add the header if the session is valid.
@@ -145,24 +66,11 @@ static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
   return kIotaStatusSuccess;
 }
 
-static uint16_t get_request_id_(const IotaHttpClientProvider* provider,
-                                IotaHttpClientRequest* request) {
-  return request->response->request_id;
-}
-
-static IotaStatus set_stream_response_callback_(
-    const IotaHttpClientProvider* provider,
-    IotaHttpClientRequest* request,
-    IotaHttpClientResponseCallback stream_response_callback) {
-  request->stream_response_callback = stream_response_callback;
-  return kIotaStatusSuccess;
-}
-
-static bool is_request_complete_(IotaHttpClientRequest* request) {
+static bool is_request_complete_(IotaMwRequest* request) {
   return request->is_complete || request->is_error;
 }
 
-static void read_from_request_(IotaHttpClientRequest* request) {
+static void read_from_request_(IotaMwRequest* request) {
   if (request->resp == NULL) {
     if (http_get_response_hdr(request->handle, &request->resp) < 0) {
       // TODO(jmccullough): Fail the request.
@@ -197,8 +105,8 @@ static void read_from_request_(IotaHttpClientRequest* request) {
     iota_buffer_set_length(&response->data_buf,
                            iota_buffer_get_length(&response->data_buf) + ret);
     if (request->stream_response_callback != NULL) {
-      size_t consumed = request->stream_response_callback(
-          response, request->error, request->user_data);
+      size_t consumed =
+          request->stream_response_callback(response, request->user_data);
       iota_buffer_consume(&response->data_buf, consumed);
     }
   }
@@ -210,7 +118,7 @@ static void read_from_request_(IotaHttpClientRequest* request) {
   }
 }
 
-void release_sdk_handles_from_request_(IotaHttpClientRequest* request) {
+void release_sdk_handles_from_request_(IotaMwRequest* request) {
   // http_close_session releases the sdk resources and zeros the handle.
   if (request->handle) {
     http_close_session(&request->handle);
@@ -218,31 +126,100 @@ void release_sdk_handles_from_request_(IotaHttpClientRequest* request) {
 }
 
 void release_request_(IotaHttpClientProvider* provider,
-                      IotaHttpClientRequest* request) {
+                      IotaMwRequest* request) {
   release_sdk_handles_from_request_(request);
-
-  IOTA_FREE(request->url);
-  IOTA_FREE(request->post_data);
-  IOTA_FREE(request->error);
   iota_httpc_response_destroy(request->response);
   remove_request_from_list_((MwHttpClientProvider*)provider, request);
   IOTA_FREE(request);
 }
 
-static void send_request_(IotaHttpClientProvider* provider,
-                          IotaHttpClientRequest* request,
-                          IotaHttpClientResponseCallback response_callback,
-                          void* user_data) {
-  request->final_callback = response_callback;
-  request->user_data = user_data;
+static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
+                                IotaHttpClientRequest* iota_request,
+                                IotaHttpClientRequestId* request_id) {
+  MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)iota_provider;
+
+  IotaMwRequest* request = (IotaMwRequest*)IOTA_ALLOC(sizeof(IotaMwRequest));
+  *request = (IotaMwRequest){
+      .response = iota_httpc_response_create(),
+      .user_data = iota_request->user_data,
+      .final_callback = iota_request->response_callback,
+      .stream_response_callback = iota_request->stream_response_callback,
+      .next = mw_httpc->first_request,
+  };
+
+  // TODO(jmccullough): Cache sessions?
+  // TODO(jmccullough): stopship -- certs.
+  int ret = http_open_session(&request->handle, iota_request->url, NULL);
+  if (ret < 0) {
+    // Truncated url to cope with wmlogs max output length.
+    wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret,
+            iota_request->url);
+    request->response->status_code = 504;
+    request->is_error = true;
+  }
+
+  if (!request->is_error) {
+    switch (iota_request->method) {
+      case kIotaHttpMethodGet:
+        request->req.type = HTTP_GET;
+        break;
+      case kIotaHttpMethodPut:
+        request->req.type = HTTP_PUT;
+        break;
+      case kIotaHttpMethodPost:
+        request->req.type = HTTP_POST;
+        break;
+      case kIotaHttpMethodPatch:
+        request->req.type = HTTP_PATCH;
+        break;
+      default:
+        wmlog_e(kLogger, "unknown method %d\r\n", iota_request->method);
+        return kIotaStatusHttpRequestFailure;
+    }
+
+    request->req.version = HTTP_VER_1_0;
+    request->req.resource = iota_request->url;
+    request->req.content = iota_request->post_data;
+    request->req.content_len =
+        (iota_request->post_data != NULL ? strlen(iota_request->post_data) : 0);
+
+    // TODO(jmccullough): use custom json flag here?
+    ret = http_prepare_req(request->handle, &request->req, 0);
+    if (ret < 0) {
+      request->response->status_code = 504;
+      request->is_error = true;
+    }
+  }
+
+  if (!mw_httpc->is_connected) {
+    request->response->status_code = 504;
+    request->is_error = true;
+  }
+
+  mw_httpc->first_request = request;
 
   if (request->is_error) {
-    return;
+    release_request_(iota_provider, request);
+    return kIotaStatusHttpRequestFailure;
+  }
+
+  for (size_t i = 0; i < iota_request->header_count; ++i) {
+    IotaStatus header_status = add_request_header_(
+        request, iota_request->headers[i].name, iota_request->headers[i].value);
+    if (!iota_status_is_success(header_status)) {
+      release_request_(iota_provider, request);
+      return header_status;
+    }
   }
 
   if (http_send_request(request->handle, &request->req) < 0) {
     request->is_error = true;
   }
+
+  if (request_id != NULL) {
+    *request_id = request->response->request_id;
+  }
+  return kIotaStatusSuccess;
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
@@ -250,7 +227,7 @@ static void set_connected_(IotaHttpClientProvider* provider,
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
   if (is_connected != mw_httpc->is_connected) {
     mw_httpc->is_connected = is_connected;
-    IotaHttpClientRequest* req = mw_httpc->first_request;
+    IotaMwRequest* req = mw_httpc->first_request;
     while (req != NULL) {
       req->is_error = true;
       req = req->next;
@@ -261,9 +238,9 @@ static void set_connected_(IotaHttpClientProvider* provider,
 static void destroy_(IotaHttpClientProvider* provider) {
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
 
-  IotaHttpClientRequest* req = mw_httpc->first_request;
+  IotaMwRequest* req = mw_httpc->first_request;
   while (req != NULL) {
-    IotaHttpClientRequest* cur = req;
+    IotaMwRequest* cur = req;
     req = req->next;
     release_request_(provider, cur);
   }
@@ -277,12 +254,7 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
   *provider = (MwHttpClientProvider){
       .iota_provider =
           (IotaHttpClientProvider){
-              .create_request = &create_request_,
-              .add_request_header = &add_request_header_,
-              .get_request_id = &get_request_id_,
-              .set_stream_response_callback = &set_stream_response_callback_,
               .send_request = &send_request_,
-              .release_request = &release_request_,
               .set_connected = &set_connected_,
               .destroy = &destroy_,
           },
@@ -305,7 +277,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   FD_ZERO(&read_fds);
 
   int max_fd = -1;
-  for (IotaHttpClientRequest* req = mw_httpc->first_request; req != NULL;
+  for (IotaMwRequest* req = mw_httpc->first_request; req != NULL;
        req = req->next) {
     int s = http_get_sockfd_from_handle(req->handle);
     if (s < 0) {
@@ -327,9 +299,9 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   }
 
   // Keep a pointer to the next element so that we can easily remove elements.
-  IotaHttpClientRequest* next = mw_httpc->first_request;
+  IotaMwRequest* next = mw_httpc->first_request;
   while (next != NULL) {
-    IotaHttpClientRequest* req = next;
+    IotaMwRequest* req = next;
     next = next->next;
 
     int s = http_get_sockfd_from_handle(req->handle);
@@ -340,7 +312,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     if (is_request_complete_(req)) {
       release_sdk_handles_from_request_(req);
       if (req->final_callback != NULL) {
-        req->final_callback(req->response, req->error, req->user_data);
+        req->final_callback(req->response, req->user_data);
       }
       release_request_(provider, req);
     }

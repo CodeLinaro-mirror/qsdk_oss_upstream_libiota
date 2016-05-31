@@ -12,23 +12,6 @@
 static const char kAuthorizationHeader[] = "Authorization";
 static const char kContentTypeHeader[] = "Content-Type";
 
-IotaStatus add_bearer_token_(IotaWeaveCloud* cloud,
-                             IotaHttpClientRequest* request) {
-  uint8_t auth_bytes[AUTH_BUFFER_LEN] = {};
-  IotaBuffer auth_header = iota_buffer(auth_bytes, 0, sizeof(auth_bytes) - 1);
-
-  if (!iota_buffer_append(&auth_header, (const uint8_t*)"Bearer ", 7) ||
-      !iota_buffer_append(&auth_header,
-                          (const uint8_t*)cloud->settings->oauth2_access_token,
-                          strlen(cloud->settings->oauth2_access_token))) {
-    return kIotaStatusOAuthInsufficientSpace;
-  }
-
-  return cloud->providers->httpc->add_request_header(
-      cloud->providers->httpc, request, kAuthorizationHeader,
-      (const char*)auth_bytes);
-}
-
 static IotaStatus send_(IotaHttpMethod method,
                         IotaHttpContentType content_type,
                         IotaWeaveCloud* cloud,
@@ -62,38 +45,44 @@ static IotaStatus send_(IotaHttpMethod method,
     bytes = (uint8_t*)"";
   }
 
-  IotaHttpClientRequest* request = cloud->providers->httpc->create_request(
-      cloud->providers->httpc, method, url_bytes, (const char*)bytes);
+  uint8_t auth_bytes[AUTH_BUFFER_LEN] = {};
+  IotaBuffer auth_header = iota_buffer(auth_bytes, 0, sizeof(auth_bytes) - 1);
 
-  if (request == NULL) {
-    return kIotaStatusHttpRequestFailure;
-  }
+  IotaHttpClientHeaderPair headers[2] = {};
+  size_t header_count = 0;
 
   if (use_oauth) {
-    IotaStatus bearer_status = add_bearer_token_(cloud, request);
-    if (!iota_status_is_success(bearer_status)) {
-      cloud->providers->httpc->release_request(cloud->providers->httpc,
-                                               request);
-      return bearer_status;
+    if (!iota_buffer_append(&auth_header, (const uint8_t*)"Bearer ", 7) ||
+        !iota_buffer_append(
+            &auth_header, (const uint8_t*)cloud->settings->oauth2_access_token,
+            strlen(cloud->settings->oauth2_access_token))) {
+      return kIotaStatusOAuthInsufficientSpace;
     }
+    headers[header_count++] = (IotaHttpClientHeaderPair){
+        .name = kAuthorizationHeader, .value = (const char*)auth_bytes,
+    };
   }
 
   const char* content_type_str = iota_http_content_type_name(content_type);
   if (content_type_str != NULL) {
-    IotaStatus type_status = cloud->providers->httpc->add_request_header(
-        cloud->providers->httpc, request, kContentTypeHeader, content_type_str);
-    if (!iota_status_is_success(type_status)) {
-      cloud->providers->httpc->release_request(cloud->providers->httpc,
-                                               request);
-      return type_status;
-    }
+    headers[header_count++] = (IotaHttpClientHeaderPair){
+        .name = kContentTypeHeader, .value = content_type_str,
+    };
   }
+
+  IotaHttpClientRequest request =
+      (IotaHttpClientRequest){.method = method,
+                              .url = url_bytes,
+                              .headers = headers,
+                              .header_count = header_count,
+                              .post_data = (const char*)bytes,
+                              .response_callback = callback,
+                              .user_data = cloud};
 
   IOTA_LOG_INFO("Sending %s Request %s", iota_http_method_name(method),
                 url_bytes);
-  cloud->providers->httpc->send_request(cloud->providers->httpc, request,
-                                        callback, cloud);
-  return kIotaStatusSuccess;
+  return cloud->providers->httpc->send_request(cloud->providers->httpc,
+                                               &request, NULL);
 }
 
 IotaStatus iota_weave_cloud_send_without_oauth(

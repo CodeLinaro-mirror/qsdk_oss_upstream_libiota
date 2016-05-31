@@ -19,11 +19,7 @@ extern "C" {
 
 typedef struct IotaHttpClientProvider_ IotaHttpClientProvider;
 
-/**
- * A struct for provider implementations to populate with request-specific state
- * they need to maitain during the lifetime of a request.
- */
-typedef struct IotaHttpClientRequest_ IotaHttpClientRequest;
+typedef uint16_t IotaHttpClientRequestId;
 
 typedef enum {
   kIotaHttpMethodGet = 0,
@@ -32,11 +28,6 @@ typedef enum {
   kIotaHttpMethodPatch = 3,
 } IotaHttpMethod;
 
-/**
- * Returns a descriptive string of the method enum value.
- */
-const char* iota_http_method_name(IotaHttpMethod method);
-
 typedef enum {
   kIotaHttpContentTypeNone = 0,
   kIotaHttpContentTypeJson = 1,
@@ -44,32 +35,14 @@ typedef enum {
 } IotaHttpContentType;
 
 /**
- * Returns the Content-Type associated with the content_type.
+ * Represents an HTTP header of the form
  *
- * Returns NULL on unrecognized enum or None.
+ * name + ": " + value
  */
-const char* iota_http_content_type_name(IotaHttpContentType content_type);
-
-/**
- * Mallocs and initializes an IotaHttpClientRequest. The returned pointer to the
- * IotaHttpClientRequest is owned by the caller.
- *
- * Provider implementations must copy the contents of `url' and `data` to the
- * IotaHttpClientRequest.
- */
-typedef IotaHttpClientRequest* (*IotaHttpClientCreateRequest)(
-    IotaHttpClientProvider* provider,
-    IotaHttpMethod method,
-    const char* url,
-    const char* data);
-
-/**
- * Returns ownership of an IotaHttpClientRequest to the provider in the event
- * that send_request is not invoked.  send_request transfers pointer ownership
- * to the provider.
- */
-typedef void (*IotaHttpClientReleaseRequest)(IotaHttpClientProvider* provider,
-                                             IotaHttpClientRequest* request);
+typedef struct {
+  const char* name;
+  const char* value;
+} IotaHttpClientHeaderPair;
 
 /**
  * A struct for provider implemenations to populate and return in the response
@@ -85,6 +58,65 @@ typedef struct {
   bool truncated;
   // TODO(mcolagrosso): Add a field for response content type.
 } IotaHttpClientResponse;
+
+/**
+ * Handles the response to an HTTP request. Clients register a callback of this
+ * type with IotaHttpClientSendRequest below.
+ *
+ * The return value is the number of bytes of the response data that the client
+ * processed. Normally, clients should return
+ * iota_buffer_get_length(&response->&data_buf). In advanced usage, if this
+ * callback is a stream callback, the client should return the number of bytes
+ * that it actually processed. The provider implementation will remove those
+ * bytes from the response data.
+ */
+typedef size_t (*IotaHttpClientResponseCallback)(
+    IotaHttpClientResponse* response,
+    void* user_data);
+
+/**
+ * Represents the parameters to build an http client request.
+ *
+ * @param methed - the http method (e.g. GET).
+ * @param headers - array of HeaderPair objects of headers to add.
+ * @param header_count - number of elements in the headers array.
+ * @param url - the url to retrieve.
+ * @param post_data - data to send as part of the request.
+ * @param response_callback - a callback that is invoked when the request
+ *   completes.
+ * @param stream_response_callback - a callback that is invoked whenever
+ *   new data is received.  Useful for "chunked" transfer encoding requests that
+ *   stream data back to the client.  For this callback, the consumer returns
+ *   the number of bytes consumed and the provider will buffer the remainder
+ *   until the next chunk is delivered or the connection closes.
+ * @param user_data - the context pointer that will be provided to both the
+ *   response_callback and the stream_response_callback.
+ *
+ * When used to invoke send_request, all pointer parameters are owned by the
+ * caller.  Each will be either used immediately or copied.
+ */
+typedef struct {
+  IotaHttpMethod method;
+  IotaHttpClientHeaderPair* headers;
+  size_t header_count;
+  const char* url;
+  const char* post_data;
+  IotaHttpClientResponseCallback response_callback;
+  IotaHttpClientResponseCallback stream_response_callback;
+  void* user_data;
+} IotaHttpClientRequest;
+
+/**
+ * Returns the Content-Type associated with the content_type.
+ *
+ * Returns NULL on unrecognized enum or None.
+ */
+const char* iota_http_content_type_name(IotaHttpContentType content_type);
+
+/**
+ * Returns a descriptive string of the method enum value.
+ */
+const char* iota_http_method_name(IotaHttpMethod method);
 
 /**
  * Mallocs and initializes a standard IotaHttpClientResponse.
@@ -134,100 +166,12 @@ static inline bool is_iota_is_transport_failure(
 }
 
 /**
- * A struct for provider implemenations to populate and return in the response
- * callback, IotaHttpClientResponseCallback, when there is an error in making
- * the request.
+ * Sends an HTTP request.  See IotaHttpClientRequest for parameter details.
  */
-typedef struct { uint16_t status_code; } IotaHttpClientError;
-
-/**
- * Adds an HTTP header of the form
- *
- * name + ": " + value
- *
- * to the request.
- *
- * This function must be called before IotaHttpClientSendRequest is called to
- * have an effect.
- *
- * Provider implementations must copy the contents of `name` and `value` to the
- * IotaHttpClientRequest.
- *
- * Returns kIotaStatusSuccess if the provider added the header to the request.
- */
-typedef IotaStatus (*IotaHttpClientAddRequestHeader)(
-    const IotaHttpClientProvider* provider,
-    IotaHttpClientRequest* request,
-    const char* name,
-    const char* value);
-
-/**
- * Returns an unique id that can be used to distinguish requests that is present
- * on the IotaHttpClientResponse as request_id.
- */
-typedef uint16_t (*IotaHttpClientGetRequestId)(
-    const IotaHttpClientProvider* provider,
-    IotaHttpClientRequest* request);
-
-/**
- * Handles the response to an HTTP request. Clients register a callback of this
- * type with IotaHttpClientSendRequest below.
- *
- * The return value is the number of bytes of the response data that the client
- * processed. Normally, clients should return
- * iota_buffer_get_length(&response->&data_buf). In advanced usage, if this
- * callback is a stream callback, the client should return the number of bytes
- * that it actually processed. The provider implementation will remove those
- * bytes from the response data.
- */
-typedef size_t (*IotaHttpClientResponseCallback)(
-    IotaHttpClientResponse* response,
-    IotaHttpClientError* error,
-    void* user_data);
-
-/**
- * Requests that the caller should receive HTTP response data immediately as it
- * is received. For example, if the provider implementation makes an HTTP
- * request and receives a response with the header "Transfer-Encoding" set to
- * "chunked", the provider implementation will call the response callback
- * repeatedly when it receives a chunk.
- *
- * When the provided response callback is invoked, it is called with the entire
- * response received so far.
- *
- * The callback should return the number of bytes that it processes. Those bytes
- * will be removed from the response->data buffer. If the callback returns 0,
- * the entire response->data buffer will be preserved. The same buffer will be
- * sent to the IotaHttpClientSendRequest callback when the request is completed.
- *
- * Note: This option is rarely used. Most users should make HTTP requests and
- * wait until the response is fully read before processing it. This is an
- * advanced feature for hanging-GET style requests that want to process a stream
- * of responses as they are sent from the server.
- *
- * This function must be called before IotaHttpClientSendRequest is called to
- * have an effect.
- */
-typedef IotaStatus (*IotaHttpClientSetStreamResponseCallback)(
-    const IotaHttpClientProvider* provider,
-    IotaHttpClientRequest* request,
-    IotaHttpClientResponseCallback stream_response_callback);
-
-/**
- * Sends an HTTP request and invokes the callback with the response.
- *
- * The `response_callback' may be set to NULL to ignore the response. This is
- * usually a bad idea, but may be acceptable if the caller is already receiving
- * the response via the stream.
- *
- * Provider implementations must also clean up any request state allocated in
- * IotaHttpClientCreateRequest.
- */
-typedef void (*IotaHttpClientSendRequest)(
+typedef IotaStatus (*IotaHttpClientSendRequest)(
     IotaHttpClientProvider* provider,
-    IotaHttpClientRequest* request,
-    IotaHttpClientResponseCallback response_callback,
-    void* user_data);
+    IotaHttpClientRequest* request_data,
+    IotaHttpClientRequestId* request_id);
 
 /**
  * Informs the client provider that the connection state has changed.
@@ -243,12 +187,7 @@ typedef void (*IotaHttpClientSetConnected)(IotaHttpClientProvider* provider,
 typedef void (*IotaHttpClientDestroy)(IotaHttpClientProvider* provider);
 
 struct IotaHttpClientProvider_ {
-  IotaHttpClientCreateRequest create_request;
-  IotaHttpClientAddRequestHeader add_request_header;
-  IotaHttpClientGetRequestId get_request_id;
-  IotaHttpClientSetStreamResponseCallback set_stream_response_callback;
   IotaHttpClientSendRequest send_request;
-  IotaHttpClientReleaseRequest release_request;
   IotaHttpClientSetConnected set_connected;
   IotaHttpClientDestroy destroy;
 };

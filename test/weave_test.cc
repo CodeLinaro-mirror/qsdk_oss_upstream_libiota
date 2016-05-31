@@ -356,63 +356,6 @@ TEST(WeaveTest, CommandQueuePolling) {
   EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
 }
 
-typedef struct {
-  uint32_t callback_count;
-  std::string full_request_data;
-} ResponseInfo;
-
-static size_t handle_stream_request(IotaHttpClientResponse* response,
-                                    IotaHttpClientError* error,
-                                    void* user_data) {
-  ResponseInfo* response_info = (ResponseInfo*)user_data;
-  response_info->callback_count++;
-  std::string* full_request_data = &response_info->full_request_data;
-  full_request_data->append(iota_buffer_str_ptr(&response->data_buf),
-                            iota_buffer_get_length(&response->data_buf));
-  return iota_buffer_get_length(&response->data_buf);
-}
-
-TEST(WeaveTest, StreamingResponse) {
-  TestDaemon daemon;
-  const char* url = "https://localhost:9877";
-  const std::string chunk1("10\n[[0,[{}]]]");
-  const std::string chunk2("10\n[[1,[{}]]]");
-  const std::string chunk3("10\n[[2,[{}]]]");
-  const std::string chunk4("10\n[[3,[{}]]]");
-
-  IotaHttpClientRequest* req =
-      daemon.httpc().CreateRequest(kIotaHttpMethodGet, url, "" /* data */);
-  daemon.httpc().provider()->set_stream_response_callback(
-      daemon.httpc().provider(), req, &handle_stream_request);
-
-  TestHttpcStreamingTextHtmlResponse streaming_response;
-
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodGet, url, _))
-      .WillOnce(Return(&streaming_response));
-
-  ResponseInfo response_info;
-  response_info.callback_count = 0;
-  response_info.full_request_data = "";
-  daemon.httpc().provider()->send_request(daemon.httpc().provider(), req,
-                                          nullptr /* response callback */,
-                                          &response_info);
-
-  streaming_response.AddChunk(chunk1);
-  daemon.RunUntilInactive();
-
-  streaming_response.AddChunk(chunk2);
-  daemon.RunUntilInactive();
-
-  streaming_response.AddChunk(chunk3);
-  daemon.RunUntilInactive();
-
-  streaming_response.AddChunk(chunk4);
-  daemon.RunUntilInactive();
-
-  EXPECT_EQ(4u, response_info.callback_count);
-  EXPECT_EQ(chunk1 + chunk2 + chunk3 + chunk4, response_info.full_request_data);
-}
-
 TEST(WeaveTest, FullStateEncodingTest) {
   TestDaemon daemon;
 

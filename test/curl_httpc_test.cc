@@ -40,7 +40,6 @@ class CurlHttpcTest : public ::testing::Test {
 };
 
 static size_t data_saver_(IotaHttpClientResponse* response,
-                          IotaHttpClientError* error,
                           void* user_data) {
   std::string* data_ptr = reinterpret_cast<std::string*>(user_data);
   data_ptr->append(iota_buffer_str_ptr(&response->data_buf),
@@ -48,9 +47,7 @@ static size_t data_saver_(IotaHttpClientResponse* response,
   return iota_buffer_get_length(&response->data_buf);
 }
 
-static size_t status_saver_(IotaHttpClientResponse* response,
-                            IotaHttpClientError* error,
-                            void* user_data) {
+static size_t status_saver_(IotaHttpClientResponse* response, void* user_data) {
   uint32_t* status_ptr = reinterpret_cast<uint32_t*>(user_data);
   *status_ptr = response->status_code;
   return iota_buffer_get_length(&response->data_buf);
@@ -62,11 +59,14 @@ TEST_F(CurlHttpcTest, BasicGet) {
               GetResponse(kIotaHttpMethodGet, "http://foo.bar", _))
       .WillOnce(Return(&response));
 
-  IotaHttpClientRequest* request = httpc_->create_request(
-      httpc_, kIotaHttpMethodGet, "http://foo.bar", NULL);
-
   uint32_t status = 0;
-  httpc_->send_request(httpc_, request, status_saver_, &status);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status)
+                                   .request(),
+                       nullptr);
 
   Run();
 
@@ -78,30 +78,42 @@ TEST_F(CurlHttpcTest, BasicMultiRequest) {
   EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
       .WillRepeatedly(Return(&response));
 
-  IotaHttpClientRequest* request1 = httpc_->create_request(
-      httpc_, kIotaHttpMethodGet, "http://foo.bar", NULL);
-
-  IotaHttpClientRequest* request2 = httpc_->create_request(
-      httpc_, kIotaHttpMethodPost, "http://foo.bar", "test_data");
-
-  IotaHttpClientRequest* request3 = httpc_->create_request(
-      httpc_, kIotaHttpMethodPatch, "http://foo.bar", "test_data");
-
-  IotaHttpClientRequest* request4 = httpc_->create_request(
-      httpc_, kIotaHttpMethodPut, "http://foo.bar", "test_data");
-
-  // TODO(jmccullough): Test header inclusion.
-  httpc_->add_request_header(httpc_, request4, "Content-type", "video/webm");
-
   uint32_t status1 = 0;
-  httpc_->send_request(httpc_, request1, status_saver_, &status1);
   uint32_t status2 = 0;
-  httpc_->send_request(httpc_, request2, status_saver_, &status2);
   uint32_t status3 = 0;
-  httpc_->send_request(httpc_, request3, status_saver_, &status3);
   uint32_t status4 = 0;
-  httpc_->send_request(httpc_, request4, status_saver_, &status4);
 
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status1)
+                                   .request(),
+                       nullptr);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodPost)
+                                   .set_url("http://foo.bar")
+                                   .set_post_data("test_data")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status2)
+                                   .request(),
+                       nullptr);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodPatch)
+                                   .set_url("http://foo.bar")
+                                   .set_post_data("test_data")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status3)
+                                   .request(),
+                       nullptr);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodPut)
+                                   .set_url("http://foo.bar")
+                                   .set_post_data("test_data")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status4)
+                                   .request(),
+                       nullptr);
   Run();
 
   EXPECT_EQ(200U, status1);
@@ -115,12 +127,15 @@ TEST_F(CurlHttpcTest, StreamingGet) {
   EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
       .WillRepeatedly(Return(&stream_response));
 
-  IotaHttpClientRequest* request = httpc_->create_request(
-      httpc_, kIotaHttpMethodGet, "http://foo.bar", NULL);
-
   std::string data;
-  httpc_->set_stream_response_callback(httpc_, request, data_saver_);
-  httpc_->send_request(httpc_, request, data_saver_, &data);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodPut)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(data_saver_)
+                                   .set_stream_callback(data_saver_)
+                                   .set_user_data(&data)
+                                   .request(),
+                       nullptr);
 
   stream_response.AddChunk("abc");
   Run();
@@ -139,12 +154,15 @@ TEST_F(CurlHttpcTest, DanglingStreamingCleanup) {
   EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
       .WillRepeatedly(Return(&stream_response));
 
-  IotaHttpClientRequest* request = httpc_->create_request(
-      httpc_, kIotaHttpMethodGet, "http://foo.bar", NULL);
-
   std::string data;
-  httpc_->set_stream_response_callback(httpc_, request, data_saver_);
-  httpc_->send_request(httpc_, request, data_saver_, &data);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodPut)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(data_saver_)
+                                   .set_stream_callback(data_saver_)
+                                   .set_user_data(&data)
+                                   .request(),
+                       nullptr);
 
   stream_response.AddChunk("abc");
   Run();
@@ -161,11 +179,14 @@ TEST_F(CurlHttpcTest, LargeResponse) {
               GetResponse(kIotaHttpMethodGet, "http://foo.bar", _))
       .WillOnce(Return(&response));
 
-  IotaHttpClientRequest* request = httpc_->create_request(
-      httpc_, kIotaHttpMethodGet, "http://foo.bar", NULL);
-
   uint32_t status = 0;
-  httpc_->send_request(httpc_, request, status_saver_, &status);
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status)
+                                   .request(),
+                       nullptr);
 
   Run();
 

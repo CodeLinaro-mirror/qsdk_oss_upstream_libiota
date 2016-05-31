@@ -20,42 +20,12 @@ using ::testing::_;
 namespace iota {
 namespace testing {
 
-static IotaHttpClientRequest* create_request_(IotaHttpClientProvider* provider,
-                                              IotaHttpMethod method,
-                                              const char* url,
-                                              const char* data) {
+static IotaStatus send_request_(IotaHttpClientProvider* provider,
+                                IotaHttpClientRequest* request,
+                                IotaHttpClientRequestId* request_id) {
   TestHttpcProvider::ProviderHeader* header =
       reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
-  return header->self->CreateRequest(method, url, data == nullptr ? "" : data);
-}
-
-static IotaStatus add_request_header_(const IotaHttpClientProvider* provider,
-                                      IotaHttpClientRequest* request,
-                                      const char* name,
-                                      const char* value) {
-  return request->self->AddHeader(name, value);
-}
-
-static uint16_t get_request_id_(const IotaHttpClientProvider* provider,
-                                IotaHttpClientRequest* request) {
-  return request->self->httpc_request_id();
-}
-
-static IotaStatus set_stream_response_callback_(
-    const IotaHttpClientProvider* provider,
-    IotaHttpClientRequest* request,
-    IotaHttpClientResponseCallback stream_response_callback) {
-  request->self->SetStreamCallback(stream_response_callback);
-  return kIotaStatusSuccess;
-}
-
-static void send_request_(IotaHttpClientProvider* provider,
-                          IotaHttpClientRequest* request,
-                          IotaHttpClientResponseCallback response_callback,
-                          void* user_data) {
-  TestHttpcProvider::ProviderHeader* header =
-      reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
-  header->self->SendIotaRequest(request, response_callback, user_data);
+  return header->self->SendRequest(request, request_id);
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
@@ -63,11 +33,6 @@ static void set_connected_(IotaHttpClientProvider* provider,
   TestHttpcProvider::ProviderHeader* header =
       reinterpret_cast<TestHttpcProvider::ProviderHeader*>(provider);
   header->self->SetConnected(is_connected);
-}
-
-static void release_request_(IotaHttpClientProvider* provider,
-                             IotaHttpClientRequest* request) {
-  delete request->self;
 }
 
 static void destroy_(IotaHttpClientProvider* provider) {
@@ -93,8 +58,6 @@ bool TestHttpcActiveRequest::Run() {
   // Override the generated value.
   chunk->request_id = request_->httpc_request_id();
 
-  IotaHttpClientError error = {};
-
   if (response_ != nullptr) {
     if (!request_->is_canceled()) {
       // XXX Headers.
@@ -112,13 +75,16 @@ bool TestHttpcActiveRequest::Run() {
     }
   }
 
-  if (request_ != nullptr && request_->stream_callback() != nullptr) {
-    size_t len = request_->stream_callback()(chunk.get(), &error, user_data_);
-    response_->ConsumeData(len);
-  }
-  if (callback_ != nullptr &&
-      (response_ == nullptr || response_->is_complete())) {
-    callback_(chunk.get(), &error, user_data_);
+  if (request_ != nullptr) {
+    if (request_->stream_callback() != nullptr) {
+      size_t len =
+          request_->stream_callback()(chunk.get(), request_->user_data());
+      response_->ConsumeData(len);
+    }
+    if (request_->response_callback() != nullptr &&
+        (response_ == nullptr || response_->is_complete())) {
+      request_->response_callback()(chunk.get(), request_->user_data());
+    }
   }
 
   return (response_ != nullptr && !response_->is_complete());
@@ -126,65 +92,41 @@ bool TestHttpcActiveRequest::Run() {
 
 TestHttpcProvider::TestHttpcProvider() {
   provider_.self = this;
-  provider_.httpc.create_request = &create_request_;
-  provider_.httpc.add_request_header = &add_request_header_;
-  provider_.httpc.get_request_id = &get_request_id_;
-  provider_.httpc.set_stream_response_callback = &set_stream_response_callback_,
   provider_.httpc.send_request = &send_request_;
-  provider_.httpc.release_request = &release_request_;
   provider_.httpc.set_connected = &set_connected_;
   provider_.httpc.destroy = &destroy_;
-
-  // We use EXPECT_CALL for the default behavior because it the C-trampoline
-  // won't know it is a nice mock.
-  ON_CALL(*this, CreateHttpcRequest(_, _, _))
-      .WillByDefault(
-          Invoke(this, &TestHttpcProvider::CreateDefaultHttpcRequest));
 }
 
-IotaHttpClientRequest* TestHttpcProvider::CreateRequest(
-    IotaHttpMethod method,
-    const std::string& url,
-    const std::string& data) {
-  TestHttpcRequest* req = CreateHttpcRequest(method, url, data);
-  if (req == nullptr) {
-    return nullptr;
-  }
-  return req->request();
+IotaStatus TestHttpcProvider::SendRequest(IotaHttpClientRequest* request,
+                                          IotaHttpClientRequestId* request_id) {
+  SendRequestInternal(request, request_id);
+  return kIotaStatusSuccess;
 }
 
-TestHttpcRequest* TestHttpcProvider::CreateDefaultHttpcRequest(
-    IotaHttpMethod method,
-    const std::string& url,
-    const std::string& data) {
-  TestHttpcRequest* request =
-      new ::testing::NiceMock<TestHttpcRequest>(method, url, data);
-  // Set the outer_self to capture the NiceMock for deletion.
-  request->request()->self = request;
+void TestHttpcProvider::SendRequestInternal(
+    IotaHttpClientRequest* request,
+    IotaHttpClientRequestId* request_id) {
+  std::lock_guard<std::mutex> l(requests_mutex_);
+
+  std::unique_ptr<TestHttpcRequest> test_request(
+      new ::testing::NiceMock<TestHttpcRequest>(request));
   // Drop disconnected requests.
   if (!is_connected_) {
-    request->Cancel();
+    test_request->Cancel();
   }
-  return request;
-}
 
-void TestHttpcProvider::SendRequest(std::unique_ptr<TestHttpcRequest> request,
-                                    IotaHttpClientResponseCallback callback,
-                                    void* user_data) {
-  std::lock_guard<std::mutex> l(requests_mutex_);
-  TestHttpcResponse* response = GetResponse(request->method(), request->url(),
-                                            CompactJson(request->data()));
-  ASSERT_FALSE(response == nullptr) << "Response not found for "
-                                    << request->ToString();
-  active_requests_.emplace_back(new TestHttpcActiveRequest(
-      std::move(request), callback, user_data, response));
-}
+  if (request_id != nullptr) {
+    *request_id = test_request->httpc_request_id();
+  }
 
-void TestHttpcProvider::SendIotaRequest(IotaHttpClientRequest* request,
-                                        IotaHttpClientResponseCallback callback,
-                                        void* user_data) {
-  SendRequest(std::unique_ptr<TestHttpcRequest>(request->self), callback,
-              user_data);
+  TestHttpcResponse* response =
+      GetResponse(test_request->method(), test_request->url(),
+                  CompactJson(test_request->post_data()));
+  ASSERT_FALSE(response == nullptr) << "No response found for "
+                                    << test_request->ToString();
+
+  active_requests_.emplace_back(
+      new TestHttpcActiveRequest(std::move(test_request), response));
 }
 
 bool TestHttpcProvider::RunOnce() {
@@ -224,24 +166,61 @@ void TestHttpcProvider::SetConnected(bool is_connected) {
   }
 }
 
-TestHttpcRequest::TestHttpcRequest(IotaHttpMethod method,
-                                   std::string url,
-                                   std::string data)
-    : req_(new IotaHttpClientRequest),
-      method_(method),
-      url_(std::move(url)),
-      data_(std::move(data)),
-      stream_callback_(nullptr) {
-  req_->self = this;
-  ON_CALL(*this, AddHeader(_, _))
-      .WillByDefault(Invoke(this, &TestHttpcRequest::AddHeaderInternal));
+TestHttpcRequest::TestHttpcRequest() : mirror_request_() {}
 
+TestHttpcRequest::TestHttpcRequest(IotaHttpClientRequest* request)
+    : TestHttpcRequest() {
   static uint16_t request_id_sequence = 0;
   httpc_request_id_ = ++request_id_sequence;
+
+  set_method(request->method);
+  set_url(request->url == nullptr ? "" : request->url);
+  set_post_data(request->post_data == nullptr ? "" : request->post_data);
+  set_callback(request->response_callback);
+  set_stream_callback(request->stream_response_callback);
+  set_user_data(request->user_data);
 }
 
 TestHttpcRequest::~TestHttpcRequest() {
   // Declared here so that the IotaHttpClientRequest definition is in scope.
+}
+
+TestHttpcRequest& TestHttpcRequest::set_method(IotaHttpMethod method) {
+  method_ = method;
+  mirror_request_.method = method;
+  return *this;
+}
+
+TestHttpcRequest& TestHttpcRequest::set_url(std::string url) {
+  url_ = std::move(url);
+  mirror_request_.url = url_.c_str();
+  return *this;
+}
+
+TestHttpcRequest& TestHttpcRequest::set_post_data(std::string data) {
+  post_data_ = std::move(data);
+  mirror_request_.post_data = post_data_.c_str();
+  return *this;
+}
+
+TestHttpcRequest& TestHttpcRequest::set_callback(
+    IotaHttpClientResponseCallback callback) {
+  response_callback_ = callback;
+  mirror_request_.response_callback = callback;
+  return *this;
+}
+
+TestHttpcRequest& TestHttpcRequest::set_stream_callback(
+    IotaHttpClientResponseCallback stream_callback) {
+  stream_callback_ = stream_callback;
+  mirror_request_.stream_response_callback = stream_callback;
+  return *this;
+}
+
+TestHttpcRequest& TestHttpcRequest::set_user_data(void* user_data) {
+  user_data_ = user_data;
+  mirror_request_.user_data = user_data;
+  return *this;
 }
 
 std::string TestHttpcRequest::ToString() const {
@@ -271,12 +250,6 @@ std::string TestHttpcRequest::ToString() const {
   result.append(")");
 
   return result;
-}
-
-IotaStatus TestHttpcRequest::SetStreamCallback(
-    IotaHttpClientResponseCallback c) {
-  stream_callback_ = c;
-  return kIotaStatusSuccess;
 }
 
 void StreamingTestHttpcResponse::AddChunk(const std::string& chunk) {
