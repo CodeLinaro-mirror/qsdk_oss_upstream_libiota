@@ -155,11 +155,14 @@ void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
 IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
                                   size_t trait_count,
                                   const char* name,
+                                  const IotaDeviceKind device_kind,
+                                  const IotaModelManifestId model_manifest_id,
                                   const IotaOauth2Keys* oauth2_keys) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)IOTA_ALLOC(sizeof(MwIotaDaemon));
   *mw_daemon = (MwIotaDaemon){
       .base = (IotaDaemon){
-          .device = iota_device_create(traits, trait_count),
+          .device = iota_device_create(traits, trait_count, device_kind,
+                                       model_manifest_id),
           .providers =
               (IotaProviders){
                   .time = mw_iota_time_provider_create(),
@@ -167,7 +170,6 @@ IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
                   .httpc = mw_iota_httpc_create(),
               },
       }};
-
 
   IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;

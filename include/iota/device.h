@@ -18,6 +18,24 @@ extern "C" {
 typedef struct IotaDevice_ IotaDevice;
 
 /**
+ * Model manifest id used in the device draft sent to the server.
+ */
+typedef struct {
+  // Model manifest ids are a null terminated five byte string.
+  char bytes[6];
+} IotaModelManifestId;
+
+/**
+ * Enumeration of device kinds to be used in the device draft.
+ */
+typedef enum {
+  kIotaDeviceKindUnknown = 0,
+  kIotaDeviceKindLight,
+  kIotaDeviceKindOutlet,
+  kIotaDeviceKindVendor
+} IotaDeviceKind;
+
+/**
  * Mallocs and initializes an IotaDevice.
  *
  * Copies the traits array and takes ownership of the contained traits.  The
@@ -25,7 +43,10 @@ typedef struct IotaDevice_ IotaDevice;
  *
  * Caller maintains ownership of the traits array.
  */
-IotaDevice* iota_device_create(IotaTrait** traits, size_t trait_count);
+IotaDevice* iota_device_create(IotaTrait** traits,
+                               size_t trait_count,
+                               const IotaDeviceKind device_kind,
+                               const IotaModelManifestId model_manifest_id);
 
 /**
  * Destroys the device and associated traits.
@@ -41,6 +62,15 @@ IotaTrait* iota_device_get_trait(IotaDevice* device, size_t i);
 
 /** Returns the count of top-level traits. */
 size_t iota_device_get_trait_count(const IotaDevice* device);
+
+/** Returns the device kind. */
+IotaDeviceKind iota_device_get_kind(const IotaDevice* device);
+
+/**
+ * Returns a string representation of the device kind, suitable for use in
+ * a device draft.
+ */
+const char* iota_device_get_kind_string(const IotaDevice* device);
 
 /**
  * Returns the version number representing the current device trait state.

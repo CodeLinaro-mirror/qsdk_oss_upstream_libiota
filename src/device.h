@@ -15,6 +15,8 @@ extern "C" {
 struct IotaDevice_ {
   IotaTrait** traits;
   size_t trait_count;
+  IotaDeviceKind device_kind;
+  IotaModelManifestId model_manifest_id;
   IotaStateVersion state_version;
   IotaStorageProvider* storage;
 };

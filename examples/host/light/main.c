@@ -142,7 +142,8 @@ int main(int argc, char** argv) {
   };
 
   iota_daemon = host_iota_daemon_create(
-      traits, iota_traits_count(sizeof(traits)), "light", &oauth2_keys);
+      traits, iota_traits_count(sizeof(traits)), "light", kIotaDeviceKindLight,
+      (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
   GoogDevice_set_state(goog_device,

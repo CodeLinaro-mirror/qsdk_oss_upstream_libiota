@@ -32,6 +32,8 @@ extern "C" {
 IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
                                     size_t trait_count,
                                     const char* name,
+                                    const IotaDeviceKind device_kind,
+                                    const IotaModelManifestId model_manifest_id,
                                     const IotaOauth2Keys* oauth2_keys);
 
 /**
@@ -44,6 +46,8 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
 IotaDaemon* host_iota_daemon_create_with_providers(
     IotaTrait** traits,
     size_t trait_count,
+    const IotaDeviceKind device_kind,
+    const IotaModelManifestId model_manifest_id,
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
 

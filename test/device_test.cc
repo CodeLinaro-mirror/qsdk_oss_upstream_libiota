@@ -11,7 +11,8 @@ namespace testing {
 namespace {
 
 TEST(DeviceTest, Constructor) {
-  IotaDevice* device = iota_device_create(NULL, 0);
+  IotaDevice* device = iota_device_create(NULL, 0, kIotaDeviceKindLight,
+                                          (IotaModelManifestId){"AIAAA"});
   iota_device_destroy(device);
 }
 

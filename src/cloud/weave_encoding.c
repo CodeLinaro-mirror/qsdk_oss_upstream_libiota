@@ -154,18 +154,17 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
   }
 
   if (!encoder_context->partial) {
-    // TODO(jmccullough): This should come from somewhere.
-    IotaJsonObjectPair model_manifest_id =
-        iota_json_object_pair(kModelManifestIdName, iota_json_string("AIAAA"));
+    IotaJsonObjectPair model_manifest_id = iota_json_object_pair(
+        kModelManifestIdName,
+        iota_json_string(&device->model_manifest_id.bytes[0]));
     if (!iota_json_object_callback_append(context, &model_manifest_id)) {
       return false;
     }
   }
 
   if (!encoder_context->partial) {
-    // TODO(rginda): This should come from somewhere, too.
-    IotaJsonObjectPair ui_device_kind =
-        iota_json_object_pair(kUiDeviceKind, iota_json_string("light"));
+    IotaJsonObjectPair ui_device_kind = iota_json_object_pair(
+        kUiDeviceKind, iota_json_string(iota_device_get_kind_string(device)));
     if (!iota_json_object_callback_append(context, &ui_device_kind)) {
       return false;
     }
