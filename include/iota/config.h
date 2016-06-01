@@ -44,6 +44,16 @@ extern "C" {
 #define IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD 1
 #endif
 
+#ifndef IOTA_WEAVE_COMMAND_ID_SIZE
+// The current id strings are 72-bytes + 1 null terminating character.
+#define IOTA_WEAVE_COMMAND_ID_SIZE 80
+#endif
+
+#ifndef IOTA_WEAVE_COMMAND_RESULT_SIZE
+// Must be long enough to store results or error messages.
+#define IOTA_WEAVE_COMMAND_RESULT_SIZE 32
+#endif
+
 #ifdef __cplusplus
 }
 #endif
