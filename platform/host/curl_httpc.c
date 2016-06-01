@@ -235,7 +235,11 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     release_request_(iota_provider, request);
   }
 
-  return request->response->request_id;
+  if (request_id != NULL) {
+    *request_id = request->response->request_id;
+  }
+
+  return kIotaStatusSuccess;
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
