@@ -137,7 +137,7 @@ iota-connect $YOUR_SSID [$PASSWORD if needed]
 ```
 
 To register the device, you must generate a registration ticket, using the
-mechanism in the [toplevel README](../../README.md).
+mechanism in the [toplevel README](/README.md).
 
 Then, in the shell, use:
 

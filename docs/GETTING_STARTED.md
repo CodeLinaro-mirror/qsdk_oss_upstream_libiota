@@ -8,7 +8,7 @@ to extend its functionality.
 Guides for working with specific platforms can be found in the
 respective platform directories:
 
-* [Marvell mw300](platform/mw302/README.md)
+* [Marvell mw300](/platform/mw302/README.md)
 
 ## Prerequisites
 
@@ -75,7 +75,7 @@ tests (but not run them).
 # Run the tests
 
 Run the tests from the root with `make test`, or explore the
-[tests/](tests/) subdirectory. Individual tests can be run by
+[tests/](/tests/) subdirectory. Individual tests can be run by
 specifying a test filter.  For example,
 
 ```

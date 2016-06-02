@@ -18,36 +18,36 @@ can help you figure out how to build and use the Iota library.
 
 ### platform/
 
-The [platform/](platform/) directory contains platform specific
+The [platform/](/platform/) directory contains platform specific
 code. Under here you'll find directories for SoC makers and a special
-[host device](platform/host) which can be used to run Iota on a
+[host device](/platform/host) which can be used to run Iota on a
 Linux-based machine (including embedded Linux devices such as the
 Raspberry Pi, BeagleBone, etc.).
 
-Platform specific examples exist in the [examples/](examples/)
+Platform specific examples exist in the [examples/](/examples/)
 directory within directories corresponding to the platform type.
 
 ### docs/
 
-The [docs/](docs/) directory contains Iota documentation. Start with
+The [docs/](/docs/) directory contains Iota documentation. Start with
 the [Getting Started](/docs/GETTING_STARTED.md) guide to get going.
 
 ### include/iota/
 
-The [include/iota/](include/iota/) directory contains the public Iota
+The [include/iota/](/include/iota/) directory contains the public Iota
 headers.
 
 ### include/iota/provider/
 
-The [include/iota/provider/](include/iota/provider/) directory
+The [include/iota/provider/](/include/iota/provider/) directory
 contains the definition of the Iota HAL. Iota clients must provide an
 implementation for each function defined in this directory.
 
 ### examples/
 
-The [examples/](examples/) directory contains a number of examples
+The [examples/](/examples/) directory contains a number of examples
 organized by platform type. The
-[examples/host/light/](examples/host/light/) directory is a good
+[examples/host/light/](/examples/host/light/) directory is a good
 starting point for understanding how to using Iota in your
 application. The light example runs natively on supported Linux
 devices (such as a Raspberry Pi). Additional information is available
@@ -55,13 +55,13 @@ in the [Getting Started](/docs/GETTING_STARTED.md) guide.
 
 ### src/
 
-The [src/](src/) directory contains the source files for the Iota
+The [src/](/src/) directory contains the source files for the Iota
 library. Third party applications should not directly depend on header
 or implementation files under this directory.
 
 ### third_party/
 
-The [third_party/](third_party/) directory contains external
+The [third_party/](/third_party/) directory contains external
 dependencies that we'd rather not download at build time.
 
 ## Contributing
