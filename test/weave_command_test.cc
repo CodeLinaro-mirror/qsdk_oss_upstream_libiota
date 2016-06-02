@@ -4,6 +4,7 @@
 
 #include <string>
 
+#include "gmock/gmock.h"
 #include "gtest/gtest.h"
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -12,15 +13,19 @@
 #include "src/trait/command_context.h"
 #include "test/buffer_util.h"
 #include "test/command_util.h"
+#include "test/gcm_util.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
 #include "test/test_command.h"
 #include "test/test_daemon.h"
 #include "test/weave_util.h"
 
+using ::testing::DoAll;
 using ::testing::InSequence;
+using ::testing::Invoke;
 using ::testing::Return;
 using ::testing::StartsWith;
+using ::testing::WithArgs;
 using ::testing::_;
 
 namespace iota {
@@ -415,6 +420,76 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommandsFromGcm) {
   EXPECT_EQ(kIotaStatusWeaveLocalCommandQueueFull,
             iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
                                                &command10_json.const_buf()));
+}
+
+TEST(WeaveCommandTest, TestCommandQueueCompletion) {
+  TestCommandQueue cmdq({TestCommand("one")});
+
+  EXPECT_NE("{}", cmdq.ToString());
+
+  cmdq.SetStateForId("one", "done");
+
+  EXPECT_EQ("{}", cmdq.ToString());
+}
+
+TEST(WeaveCommandTest, TestGcmCommandCompletion) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  TestHttpcJsonResponse patch_success(R"'({})'");
+  TestHttpcJsonResponse ack_success(R"'({})'");
+  TestCommandQueue cmdq({TestCommand("a"), TestCommand("b")});
+
+  // TODO(jmccullough): Verify execution and update order.
+  for (const TestCommand& cmd : cmdq.commands()) {
+    std::string msg_id = std::string("msg_") + cmd.id();
+
+    gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
+    EXPECT_CALL(daemon.httpc(),
+                GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                            StringPrintf("message_id=%s&"
+                                         "token=TEST_GCM_REGISTRATION_ID",
+                                         msg_id.c_str())))
+        .WillOnce(Return(&ack_success));
+    // When the test_httpc receives the response, we pass the state update to
+    // the test command queue to record the ack, and then return the desired
+    // result.
+    EXPECT_CALL(daemon.httpc(),
+                GetResponse(kIotaHttpMethodPatch,
+                            StringPrintf("https://www.googleapis.com/weave/v1/"
+                                         "commands/%s",
+                                         cmd.id().c_str()),
+                            _))
+        .WillOnce(DoAll(
+            WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
+            Return(&patch_success)));
+  }
+  EXPECT_EQ(2, cmdq.CountActiveCommands());
+  daemon.RunUntilInactive();
+  EXPECT_EQ(0, cmdq.CountActiveCommands());
 }
 
 }  //  namespace

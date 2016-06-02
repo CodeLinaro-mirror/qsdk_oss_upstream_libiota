@@ -27,6 +27,12 @@ const std::string BuildGcmConnectUrl(const std::string& id);
  */
 const std::string BuildGcmChunk(const std::string& gcm_payload);
 
+/**
+ * Encodes an unescaped json payload into a Gcm.
+ */
+const std::string BuildGcmCommandChunk(const std::string& json_command,
+                                       const std::string& msg_id);
+
 }  // namespace testing
 }  // namespace iota
 

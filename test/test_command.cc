@@ -4,10 +4,17 @@
 
 #include "test/test_command.h"
 
+#include "gtest/gtest.h"
+#include "iota/json_parser.h"
+#include "test/buffer_util.h"
 #include "test/string_util.h"
 
 namespace iota {
 namespace testing {
+
+bool TestCommand::IsTerminated() const {
+  return command_state_ == "done" || command_state_ == "aborted";
+}
 
 std::string TestCommand::ToString() const {
   static const char fmt[] = R"'({
@@ -27,21 +34,77 @@ std::string TestCommand::GetUrl() const {
                       id_.c_str());
 }
 
+void TestCommand::set_command_state(std::string command_state) {
+  command_state_ = std::move(command_state);
+}
+
 std::string TestCommandQueue::ToString() const {
-  if (commands_.empty()) {
+  if (CountActiveCommands() == 0) {
     return "{}";
   }
 
   std::string cmdq = R"'({"commands": [)'";
 
-  for (size_t i = 0; i < commands_.size(); ++i) {
-    if (i > 0) {
+  bool first = true;
+  for (const TestCommand& cmd : commands_) {
+    if (cmd.IsTerminated()) {
+      continue;
+    }
+    if (!first) {
       cmdq.append(", ");
     }
-    cmdq.append(commands_[i].ToString());
+    first = false;
+    cmdq.append(cmd.ToString());
   }
   cmdq.append("]}");
   return cmdq;
+}
+
+void TestCommandQueue::SetStateForId(const std::string& id,
+                                     std::string command_state) {
+  for (TestCommand& cmd : commands_) {
+    if (cmd.id() == id) {
+      cmd.set_command_state(std::move(command_state));
+      return;
+    }
+  }
+  ASSERT_FALSE(true) << "Command " << id << " not found";
+}
+
+void TestCommandQueue::SetStateFromUpdate(const std::string& state_json) {
+  IotaJsonContext json_context = {};
+  TestBuffer state_buf(state_json);
+  IotaStatus status = iota_tokenize_json(&json_context, &state_buf.const_buf());
+  ASSERT_EQ(kIotaStatusSuccess, status);
+
+  // Parse out the id and state.
+  IotaConstBuffer id = {};
+  IotaConstBuffer state = {};
+  IotaField fields[] = {
+      iota_field_byte_array("id", &id, kIotaFieldRequired),
+      iota_field_byte_array("state", &state, kIotaFieldRequired),
+  };
+
+  status = iota_scan_json(&json_context, fields,
+                          iota_field_count(sizeof(fields)), 0);
+  ASSERT_EQ(kIotaStatusSuccess, status);
+
+  printf("Command id %s state: %s patch: %s\n",
+         iota::testing::ToString(id).c_str(),
+         iota::testing::ToString(state).c_str(), state_json.c_str());
+
+  SetStateForId(iota::testing::ToString(id), iota::testing::ToString(state));
+}
+
+size_t TestCommandQueue::CountActiveCommands() const {
+  size_t non_terminal_count = 0;
+  for (const TestCommand& cmd : commands_) {
+    if (cmd.IsTerminated()) {
+      continue;
+    }
+    ++non_terminal_count;
+  }
+  return non_terminal_count;
 }
 
 }  // namespace testing

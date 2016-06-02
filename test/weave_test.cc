@@ -17,6 +17,7 @@
 #include "test/gcm_util.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
+#include "test/test_command.h"
 #include "test/test_daemon.h"
 #include "test/weave_util.h"
 
@@ -98,6 +99,8 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
                   BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
       .WillOnce(Return(&gcm_connect_response));
 
+  TestHttpcJsonResponse ack_success("{}");
+
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
@@ -111,49 +114,16 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   daemon.RunUntilInactive();
 
   // Add a Weave notification message from GCM.
-  std::string gcm_message_json_payload = CompactJson(R"'({
-      "category": "js",
-      "collapse_key": "do_not_collapse",
-      "data": [
-          {
-              "key": "notification",
-              "value": "{
-                  \"kind\":\"weave#notification\",
-                  \"type\":\"COMMAND_CREATED\",
-                  \"commandId\":\"TEST_COMMAND_ID_FROM_GCM\",
-                  \"deviceId\":\"TEST_DEVICE_ID\",
-                  \"command\":{
-                      \"kind\":\"weave#command\",
-                      \"id\":\"TEST_COMMAND_ID_FROM_GCM\",
-                      \"deviceId\":\"TEST_DEVICE_ID\",
-                      \"creatorEmail\":\"user@example.com\",
-                      \"component\":\"powerSwitch\",
-                      \"name\":\"onOff.setConfig\",
-                      \"parameters\":{
-                          \"state\":\"off\"},
-                      \"state\":\"queued\",
-                      \"error\":{
-                          \"arguments\":[]},
-                      \"creationTimeMs\":\"1463771128153\",
-                      \"expirationTimeMs\":\"1463771428153\",
-                      \"expirationTimeoutMs\":\"300000\"}}"
-          }
-      ],
-      "message_id": "0:1462829773509639%00000d49f9fd7ecd",
-      "sent": 1462829773506,
-      "time_to_live": 299
-    })'");
-  // The chunk format is the length, a newline, then the JSON payload.
-  // TODO(mcolagrosso): Add a helper that automatically computes the length and
-  // adds the chunk in the right format.
-  gcm_connect_response.AddChunk(BuildGcmChunk(gcm_message_json_payload));
+  gcm_connect_response.AddChunk(
+      BuildGcmCommandChunk(TestCommand("TEST_COMMAND_ID_FROM_GCM").ToString(),
+                           "0:1462829773509639%00000d49f9fd7ecd"));
 
   // The device will ack the GCM message.
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
                           "message_id=0%3A1462829773509639%2500000d49f9fd7ecd&"
                           "token=TEST_GCM_REGISTRATION_ID"))
-      .WillOnce(Return(&gcm_connect_response));
+      .WillOnce(Return(&ack_success));
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
@@ -282,44 +252,11 @@ TEST(WeaveTest, GcmProcessMultipleIncomingCommands) {
       .WillOnce(Return(&empty_command_queue));
   daemon.RunUntilInactive();
 
-  std::string gcm_message_json_payload_template(CompactJson(R"'({
-      "data": [
-          {
-              "key": "notification",
-              "value": "{
-                  \"kind\":\"weave#notification\",
-                  \"type\":\"COMMAND_CREATED\",
-                  \"commandId\":\"%s\",
-                  \"deviceId\":\"TEST_DEVICE_ID\",
-                  \"command\":{
-                      \"kind\":\"weave#command\",
-                      \"id\":\"%s\",
-                      \"deviceId\":\"TEST_DEVICE_ID\",
-                      \"creatorEmail\":\"user@example.com\",
-                      \"component\":\"powerSwitch\",
-                      \"name\":\"onOff.setConfig\",
-                      \"parameters\":{
-                          \"state\":\"off\"},
-                      \"state\":\"queued\",
-                      \"error\":{
-                          \"arguments\":[]},
-                      \"creationTimeMs\":\"1463771128153\",
-                      \"expirationTimeMs\":\"1463771428153\",
-                      \"expirationTimeoutMs\":\"300000\"}}"
-          }
-      ],
-      "message_id": "%s"
-    })'"));
-
   // Add 2 GCM messages.
-  std::string gcm_message_json_payload_1 =
-      StringPrintf(gcm_message_json_payload_template.c_str(), "COMMAND_ID_1",
-                   "COMMAND_ID_1", "0:MESSAGE%ID_1");
-  gcm_connect_response.AddChunk(BuildGcmChunk(gcm_message_json_payload_1));
-  std::string gcm_message_json_payload_2 =
-      StringPrintf(gcm_message_json_payload_template.c_str(), "COMMAND_ID_2",
-                   "COMMAND_ID_2", "0:MESSAGE%ID_2");
-  gcm_connect_response.AddChunk(BuildGcmChunk(gcm_message_json_payload_2));
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand("COMMAND_ID_1").ToString(), "0:MESSAGE%ID_1"));
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand("COMMAND_ID_2").ToString(), "0:MESSAGE%ID_2"));
 
   // Expect to ACK both messages and patch both commands.
   EXPECT_CALL(

@@ -26,9 +26,17 @@ class TestCommand {
 
   TestCommand(std::string id) : TestCommand(std::move(id), "on") {}
 
+  const std::string& id() const { return id_; }
+  const std::string& on_off_state() const { return on_off_state_; }
+  const std::string& command_state() const { return command_state_; }
+
+  bool IsTerminated() const;
+
   std::string ToString() const;
 
   std::string GetUrl() const;
+
+  void set_command_state(std::string command_state);
 
  private:
   std::string id_;
@@ -44,7 +52,18 @@ class TestCommandQueue {
   TestCommandQueue(std::vector<TestCommand> commands)
       : commands_(std::move(commands)) {}
 
+  const std::vector<TestCommand>& commands() const { return commands_; }
+
+  // Returns a string with all active commands.
   std::string ToString() const;
+
+  // Set the state for command with the specified id to command_state.
+  // Asserts if the id is not present in the queue.
+  void SetStateForId(const std::string& id, std::string command_state);
+
+  void SetStateFromUpdate(const std::string& state_json);
+
+  size_t CountActiveCommands() const;
 
  private:
   std::vector<TestCommand> commands_;
