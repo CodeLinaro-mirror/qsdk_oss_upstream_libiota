@@ -1,0 +1,160 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "examples/mw302/common/dev_framework.h"
+
+#include <app_framework.h>
+#include <psm.h>
+#include <cli.h>
+
+#include "platform/mw302/daemon.h"
+
+static const char kDevLogger[] = "iota_dev";
+
+bool is_mw_iota_dev_connected = false;
+
+/** An internal pointer to communicate with the daemon across callbacks. */
+static IotaDaemon* global_iota_daemon = NULL;
+
+/** Synchronizes application framework and device startup. */
+static os_semaphore_t wlan_sem;
+
+/**
+ * Handles app framework events for early development.
+ *
+ * Uses the wlan_sem to gate the app_framework_init_ call until enough state is
+ * in place to start running the daemon and dependent storage.
+ *
+ * A production app framework event handler could use similar logic to wait for
+ * a suitable initialization point.
+ *
+ * Importantly, also propagates the device's wifi connectivity state to the
+ * libiota daemon to handle network disconnect events.
+ */
+static int dev_event_handler_(int event, void* data) {
+  switch (event) {
+    case AF_EVT_WLAN_INIT_DONE: {
+      // Connect to wifi if provisioned, or signal the rest of initialization
+      // to continue so that iota-connect can be invoked.
+      int provisioned = (int)data;
+      wmlog(kDevLogger, "provisioned = %d", provisioned);
+      if (provisioned) {
+        app_sta_start();
+      } else {
+        os_semaphore_put(&wlan_sem);
+      }
+      // Initialize cli.
+      psm_cli_init();
+      wlan_cli_init();
+      break;
+    }
+    case AF_EVT_NORMAL_CONNECTED: {
+      // Notify the daemon that we have connected.  If the initialization has
+      // not yet finished, signal that the daemon should start now that the
+      // device is connected.
+      is_mw_iota_dev_connected = true;
+      if (global_iota_daemon != NULL) {
+        mw_iota_daemon_set_connected(global_iota_daemon, true);
+      }
+      // Effect of app_sta_start.
+      os_semaphore_put(&wlan_sem);
+      break;
+    }
+    case AF_EVT_NORMAL_CONNECTING:
+    // Fall through intended.
+    case AF_EVT_NORMAL_LINK_LOST: {
+      is_mw_iota_dev_connected = false;
+      if (global_iota_daemon != NULL) {
+        mw_iota_daemon_set_connected(global_iota_daemon, false);
+      }
+      if (event != AF_EVT_NORMAL_CONNECTING) {
+        // Unblock startup if we fail to connect to the wifi.
+        os_semaphore_put(&wlan_sem);
+      }
+      break;
+    }
+  }
+  return 0;
+}
+
+/** Initializes the app_framework. */
+static int app_framework_init_() {
+  int rv;
+  rv = os_semaphore_create(&wlan_sem, "ws");
+  if (rv < 0) {
+    return rv;
+  }
+  // Consume initial put.
+  os_semaphore_get(&wlan_sem, OS_WAIT_FOREVER);
+
+  rv = app_framework_start(dev_event_handler_);
+  if (rv < 0) {
+    return rv;
+  }
+
+  /** Blocks for wifi initialization. */
+  rv = os_semaphore_get(&wlan_sem, os_msec_to_ticks(5000));
+  return rv;
+}
+
+static void cli_wifi_connect_(int argc, char** argv) {
+  if (argc < 2) {
+    wmlog_e(kDevLogger, "Expected ssid");
+    return;
+  }
+
+  struct wlan_network wlan_config = (struct wlan_network){
+      .name = "target", .ip = {.ipv4.addr_type = ADDR_TYPE_DHCP},
+  };
+
+  strcpy(wlan_config.ssid, argv[1]);
+
+  if (argc > 2) {
+    wmlog(kDevLogger, "Trying to connect w/WPA2");
+    // global_network_config.security.type = WLAN_SECURITY_WILDCARD;
+    wlan_config.security.type = WLAN_SECURITY_WPA2;
+    strcpy(wlan_config.security.psk, argv[2]);
+    wlan_config.security.psk_len = strlen(argv[2]);
+  }
+
+  wmlog(kDevLogger, "connecting to : %s", argv[1]);
+  app_sta_save_network_and_start(&wlan_config);
+}
+
+void cli_register_(int argc, char** argv) {
+  if (global_iota_daemon == NULL) {
+    wmlog_e(kDevLogger, "Daemon not initialized");
+    return;
+  }
+
+  if (argc != 2) {
+    wmlog_e(kDevLogger, "Expected registration token");
+    return;
+  }
+
+  wmlog(kDevLogger, "Registering with ticket %s", argv[1]);
+  IotaStatus status = mw_iota_daemon_register(global_iota_daemon, argv[1]);
+  wmlog(kDevLogger, "Registration success=%d status_code=%d",
+        iota_status_is_success(status), status);
+}
+
+/** Registers the iota-* cli commands. */
+static void dev_cli_() {
+  struct cli_command commands[] = {
+      {.name = "iota-register",
+       .help = "<ticket_id>",
+       .function = cli_register_},
+      {.name = "iota-connect",
+       .help = "<SSID> [pass phrase]",
+       .function = cli_wifi_connect_},
+  };
+
+  cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
+}
+
+/** Performs common framework initialization for the development logic. */
+void mw_iota_dev_framework_init() {
+  app_framework_init_();
+  dev_cli_();
+}
