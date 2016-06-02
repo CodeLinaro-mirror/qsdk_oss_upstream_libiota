@@ -15,7 +15,7 @@ static const char kDevLogger[] = "iota_dev";
 bool is_mw_iota_dev_connected = false;
 
 /** An internal pointer to communicate with the daemon across callbacks. */
-static IotaDaemon* global_iota_daemon = NULL;
+IotaDaemon* g_iota_daemon = NULL;
 
 /** Synchronizes application framework and device startup. */
 static os_semaphore_t wlan_sem;
@@ -54,8 +54,8 @@ static int dev_event_handler_(int event, void* data) {
       // not yet finished, signal that the daemon should start now that the
       // device is connected.
       is_mw_iota_dev_connected = true;
-      if (global_iota_daemon != NULL) {
-        mw_iota_daemon_set_connected(global_iota_daemon, true);
+      if (g_iota_daemon != NULL) {
+        mw_iota_daemon_set_connected(g_iota_daemon, true);
       }
       // Effect of app_sta_start.
       os_semaphore_put(&wlan_sem);
@@ -65,8 +65,8 @@ static int dev_event_handler_(int event, void* data) {
     // Fall through intended.
     case AF_EVT_NORMAL_LINK_LOST: {
       is_mw_iota_dev_connected = false;
-      if (global_iota_daemon != NULL) {
-        mw_iota_daemon_set_connected(global_iota_daemon, false);
+      if (g_iota_daemon != NULL) {
+        mw_iota_daemon_set_connected(g_iota_daemon, false);
       }
       if (event != AF_EVT_NORMAL_CONNECTING) {
         // Unblock startup if we fail to connect to the wifi.
@@ -123,7 +123,7 @@ static void cli_wifi_connect_(int argc, char** argv) {
 }
 
 void cli_register_(int argc, char** argv) {
-  if (global_iota_daemon == NULL) {
+  if (g_iota_daemon == NULL) {
     wmlog_e(kDevLogger, "Daemon not initialized");
     return;
   }
@@ -134,7 +134,7 @@ void cli_register_(int argc, char** argv) {
   }
 
   wmlog(kDevLogger, "Registering with ticket %s", argv[1]);
-  IotaStatus status = mw_iota_daemon_register(global_iota_daemon, argv[1]);
+  IotaStatus status = mw_iota_daemon_register(g_iota_daemon, argv[1]);
   wmlog(kDevLogger, "Registration success=%d status_code=%d",
         is_iota_status_success(status), status);
 }

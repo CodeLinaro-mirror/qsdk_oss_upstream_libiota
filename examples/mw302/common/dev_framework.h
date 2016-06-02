@@ -11,6 +11,8 @@ extern "C" {
 
 #include <stdbool.h>
 
+#include "platform/mw302/daemon.h"
+
 /*
  * Provides a base development interface for libiota on the mw302 platform.
  *
@@ -34,6 +36,11 @@ extern "C" {
  * events.
  */
 extern bool is_mw_iota_dev_connected;
+
+/**
+ * Global IotaDaemon pointer for use in the dev framework callbacks.
+ */
+extern IotaDaemon* g_iota_daemon;
 
 /**
  * Initializes the mw app framework and blocks for network initialization.

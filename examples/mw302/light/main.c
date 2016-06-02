@@ -78,11 +78,11 @@ IotaDaemon* build_daemon_() {
       .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx",
   };
 
-  IotaDaemon* iota_daemon = mw_iota_daemon_create(
+  g_iota_daemon = mw_iota_daemon_create(
       traits, iota_traits_count(sizeof(traits)), "light", kIotaDeviceKindLight,
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
-  GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
+  GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
   GoogDevice_set_state(goog_device,
                        (GoogDevice_State){.name = "SAL",
                                           .description = "SAL 9000",
@@ -90,8 +90,8 @@ IotaDaemon* build_daemon_() {
                                           .serial_number = "2",
                                           .firmware_version = "v0.91beta"});
 
-  mw_iota_daemon_set_connected(iota_daemon, is_mw_iota_dev_connected);
-  return iota_daemon;
+  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
+  return g_iota_daemon;
 }
 
 int main(void) {
