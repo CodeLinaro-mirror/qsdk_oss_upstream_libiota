@@ -106,7 +106,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
       if (token->parent == key_index_table[j]) {
         switch (field_table[j].type) {
           case kIotaFieldTypeInteger: {
-            if (!iota_status_is_success(
+            if (!is_iota_status_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
                                         field_table[j].tag))) {
               return status;
@@ -122,7 +122,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             break;
           }
           case kIotaFieldTypeInteger64: {
-            if (!iota_status_is_success(
+            if (!is_iota_status_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
                                         field_table[j].tag))) {
               return status;
@@ -138,7 +138,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             break;
           }
           case kIotaFieldTypeFloat: {
-            if (!iota_status_is_success(
+            if (!is_iota_status_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
                                         field_table[j].tag))) {
               return status;
@@ -166,7 +166,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                 &cmd_ctx->json, token,
                 field_table[j].field_pointer.string_value,
                 field_table[j].max_length);
-            if (!iota_status_is_success(status)) {
+            if (!is_iota_status_success(status)) {
               char buffer[TOKEN_BUFFER_SIZE];
               IOTA_LOG_WARN(
                   "Failed to copy string (status = %d) token value [[%s]]",
@@ -182,7 +182,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
             break;
           }
           case kIotaFieldTypeEnum: {
-            if (!iota_status_is_success(status =
+            if (!is_iota_status_success(status =
                                             check_type(JSMN_STRING, token->type,
                                                        field_table[j].tag))) {
               return status;

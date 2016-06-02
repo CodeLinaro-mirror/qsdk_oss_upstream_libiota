@@ -98,7 +98,7 @@ static bool iota_gcm_get_gcm_registration_id_(
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -110,7 +110,7 @@ static bool iota_gcm_get_gcm_registration_id_(
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  return iota_status_is_success(scan_status);
+  return is_iota_status_success(scan_status);
 }
 
 static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
@@ -139,7 +139,7 @@ static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
   IotaStatus settings_status = iota_settings_set_gcm_registration_id(
       cloud->settings, &gcm_registration_id);
 
-  if (!iota_status_is_success(settings_status)) {
+  if (!is_iota_status_success(settings_status)) {
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
@@ -193,7 +193,7 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context,
   };
   IotaStatus scan_status = iota_scan_json(
       json_context, fields, iota_field_count(sizeof(fields)), payload_id);
-  if (!iota_status_is_success(scan_status)) {
+  if (!is_iota_status_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to find message ID in JSON object in:");
     IOTA_LOG_LINES_ERROR(json_context->json);
     return iota_const_buffer(NULL, 0);
@@ -244,7 +244,7 @@ static int iota_gcm_scan_data_field_(IotaJsonContext* json_context,
   IotaStatus scan_status =
       iota_scan_json(json_context, data_fields,
                      iota_field_count(sizeof(data_fields)), payload_id);
-  if (!iota_status_is_success(scan_status)) {
+  if (!is_iota_status_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan for 'data' field. Status: %d",
                    scan_status);
     IOTA_LOG_LINES_ERROR(json_context->json);
@@ -298,7 +298,7 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
   };
   IotaStatus scan_status = iota_scan_json(
       json_context, type_fields, iota_field_count(sizeof(type_fields)), 0);
-  if (!iota_status_is_success(scan_status)) {
+  if (!is_iota_status_success(scan_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to scan Weave notification:");
     IOTA_LOG_LINES_ERROR(json_context->json);
     return kIotaGcmNotificationTypeUnknown;
@@ -330,7 +330,7 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
   // the string is part of an IotaBuffer.
   iota_buffer_set_length(dest, strnlen((char*)dest->bytes, dest->capacity));
 
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR(
         "GCM connect: Failed to find key/value pair in data. Status: %d",
         status);
@@ -358,7 +358,7 @@ static bool iota_gcm_extract_command_(IotaJsonContext* json_context,
   IotaStatus status = iota_scan_json(
       json_context, command_table, iota_field_count(sizeof(command_table)), 0);
 
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to find command JSON. Status: %d",
                    status);
     IOTA_LOG_LINES_ERROR(json_context->json);
@@ -421,7 +421,7 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
       IotaStatus notification_tokenize_status = iota_tokenize_json(
           &notification_json_context, &weave_notification_const_buf);
 
-      if (!iota_status_is_success(notification_tokenize_status)) {
+      if (!is_iota_status_success(notification_tokenize_status)) {
         IOTA_LOG_ERROR("GCM connect: Failed to tokenize Weave notification:");
         IOTA_LOG_LINES_ERROR(weave_notification_const_buf);
         IOTA_LOG_ERROR("GCM connect: Status: %d", notification_tokenize_status);
@@ -443,7 +443,7 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
             }
             IotaStatus dispatch_status =
                 iota_weave_cloud_dispatch_from_gcm(cloud, &command_json);
-            if (!iota_status_is_success(dispatch_status)) {
+            if (!is_iota_status_success(dispatch_status)) {
               IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
               IOTA_LOG_LINES_ERROR(command_json);
               IOTA_LOG_ERROR("GCM connect: Status: %d", dispatch_status);
@@ -475,7 +475,7 @@ static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
   // counter are not relevant.
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, payload);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON payload. Status: %d",
                    tokenize_status);
     IOTA_LOG_LINES_ERROR(*payload);
@@ -499,7 +499,7 @@ static bool iota_gcm_extract_and_process_json_payloads_(
     IotaWeaveCloud* cloud,
     IotaBuffer* response_data) {
   IotaConstBuffer remaining = iota_const_buffer_from_buffer(response_data);
-  while (!iota_const_buffer_is_null(&remaining)) {
+  while (!is_iota_const_buffer_null(&remaining)) {
     const char* bytes;
     size_t length;
     iota_const_buffer_get_bytes(&remaining, (const uint8_t**)&bytes, &length);
@@ -543,7 +543,7 @@ static bool iota_gcm_extract_and_process_json_payloads_(
     IotaConstBuffer gcm_payload_body = iota_const_buffer_slice(
         &remaining, gcm_payload_body_offset, gcm_payload_length);
 
-    if (iota_const_buffer_is_null(&gcm_payload_body)) {
+    if (is_iota_const_buffer_null(&gcm_payload_body)) {
       IOTA_LOG_ERROR(
           "GCM connect: Failed to extract payload. Ignoring message.");
       return false;
@@ -618,7 +618,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IotaStatus url_status =
       iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
                           &registration_value, 1, &url_buf);
-  if (!iota_status_is_success(url_status)) {
+  if (!is_iota_status_success(url_status)) {
     return url_status;
   }
 

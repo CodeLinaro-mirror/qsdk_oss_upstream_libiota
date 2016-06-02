@@ -34,7 +34,7 @@ void iota_buffer_reset(IotaBuffer* buffer) {
   }
 }
 
-bool iota_buffer_is_null(const IotaBuffer* buffer) {
+bool is_iota_buffer_null(const IotaBuffer* buffer) {
   return buffer->bytes == NULL;
 }
 

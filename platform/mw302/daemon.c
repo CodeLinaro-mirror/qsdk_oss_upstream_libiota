@@ -96,7 +96,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   os_semaphore_put(&create_args->sem);
 
   wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
-        iota_weave_cloud_is_registered(&daemon->cloud),
+        is_iota_weave_cloud_registered(&daemon->cloud),
         mw_daemon->is_connected);
   if (!mw_daemon->is_connected) {
     wmlog(kLogger, "Daemon not connected, try iota-connect");
@@ -184,7 +184,7 @@ static void register_callback_(IotaWeaveCloud* cloud,
                                void* data) {
   RegistrationResult_* result = (RegistrationResult_*)data;
 
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     wmlog(kLogger, "Registration Failed, Status=%d.", status);
   } else {
     wmlog(kLogger, "Registration Succeeded.");

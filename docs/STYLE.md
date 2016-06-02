@@ -39,6 +39,22 @@ iota_device_Start()
 ```
 ***
 
+Functions returning a boolean value should begin with `is_`.
+
+*** promo
+GOOD:
+```C
+bool is_iota_const_buffer_null(IotaConstBuffer* const_buffer);
+```
+***
+
+*** note
+BAD:
+```C
+bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer);
+```
+***
+
 Struct names should start with a capital letter and have a capital letter for
 each new word (a.k.a. "upper camel case" or "Pascal case"). Such names should
 not have underscores. Prefer to capitalize acronyms as single words (i.e.

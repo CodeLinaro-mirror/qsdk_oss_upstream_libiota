@@ -76,7 +76,7 @@ IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogDevice_SetConfig_Params_jsmn_decode_(
         (const IotaJsonContext*)command, command->parameter_index, &params);
-    if (!iota_status_is_success(status)) {
+    if (!is_iota_status_success(status)) {
       return status;
     }
 

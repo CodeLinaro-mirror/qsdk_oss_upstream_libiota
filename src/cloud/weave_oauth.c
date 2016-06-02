@@ -76,7 +76,7 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -91,7 +91,7 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  return iota_status_is_success(scan_status);
+  return is_iota_status_success(scan_status);
 }
 
 bool iota_weave_oauth_send_refresh_request(
@@ -134,7 +134,7 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -147,13 +147,13 @@ bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  return iota_status_is_success(scan_status);
+  return is_iota_status_success(scan_status);
 }
 
 bool is_iota_weave_oauth_account_removed(const IotaConstBuffer* result_json) {
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -165,7 +165,7 @@ bool is_iota_weave_oauth_account_removed(const IotaConstBuffer* result_json) {
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  if (!iota_status_is_success(scan_status)) {
+  if (!is_iota_status_success(scan_status)) {
     return false;
   }
 

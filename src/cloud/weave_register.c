@@ -76,7 +76,7 @@ bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -87,7 +87,7 @@ bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  return iota_status_is_success(scan_status);
+  return is_iota_status_success(scan_status);
 }
 
 IotaStatus send_finalize_registration_(
@@ -122,7 +122,7 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -135,7 +135,7 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  return iota_status_is_success(scan_status);
+  return is_iota_status_success(scan_status);
 }
 
 static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
@@ -150,7 +150,7 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   cloud->registration_data = NULL;
 
   // Actual failure.
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     // Flush the registration settings.
     iota_settings_clear_registration(cloud->settings);
     cloud->state = kIotaWeaveCloudStateRegistrationFailed;
@@ -184,7 +184,7 @@ size_t advance_registration_(IotaHttpClientResponse* response,
       IOTA_LOG_INFO("Sending Registration Finalize Request");
       IotaStatus status =
           send_finalize_registration_(cloud, &registration_ticket);
-      if (!iota_status_is_success(status)) {
+      if (!is_iota_status_success(status)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }
@@ -202,7 +202,7 @@ size_t advance_registration_(IotaHttpClientResponse* response,
 
       IotaStatus settings_status =
           iota_settings_set_device_id(cloud->settings, &device_id);
-      if (!iota_status_is_success(settings_status)) {
+      if (!is_iota_status_success(settings_status)) {
         register_failure_(cloud, settings_status);
         break;
       }
@@ -211,7 +211,7 @@ size_t advance_registration_(IotaHttpClientResponse* response,
       IOTA_LOG_INFO("Sending Registration OAuth Request");
       IotaStatus status = iota_weave_oauth_send_initial_request(
           cloud, &auth_code, advance_registration_);
-      if (!iota_status_is_success(status)) {
+      if (!is_iota_status_success(status)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
         break;
       }
@@ -231,7 +231,7 @@ size_t advance_registration_(IotaHttpClientResponse* response,
 
       IotaStatus refresh_status = iota_settings_set_oauth2_refresh_token(
           cloud->settings, &refresh_token);
-      if (!iota_status_is_success(refresh_status)) {
+      if (!is_iota_status_success(refresh_status)) {
         register_failure_(cloud, refresh_status);
         break;
       }
@@ -239,7 +239,7 @@ size_t advance_registration_(IotaHttpClientResponse* response,
       time_t now = cloud->providers->time->get(cloud->providers->time);
       IotaStatus access_status = iota_settings_set_oauth2_access_token(
           cloud->settings, &access_token, now + expires_in);
-      if (!iota_status_is_success(access_status)) {
+      if (!is_iota_status_success(access_status)) {
         register_failure_(cloud, access_status);
         break;
       }
@@ -282,7 +282,7 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   cloud->state = kIotaWeaveCloudStateRegistrationStarted;
 
   IotaStatus status = send_registration_request_(cloud, registration_ticket);
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     register_failure_(cloud, kIotaStatusRegistrationFailedInit);
     return;
   }

@@ -51,7 +51,7 @@ static void load_settings_(IotaSettings* settings,
                            IotaBuffer* scratch_buf) {
   iota_buffer_reset(scratch_buf);
   IotaStatus load_status = iota_settings_load(settings, scratch_buf, storage);
-  if (!iota_status_is_success(load_status) &&
+  if (!is_iota_status_success(load_status) &&
       load_status != kIotaStatusStorageNotFound) {
     IOTA_LOG_WARN("Failed to load settings: %d", load_status);
   }
@@ -115,7 +115,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
 
   // If OAuth is not ready or expired, it is unconfigured and there is nothing
   // to do.
-  if (!iota_weave_cloud_is_registered(cloud)) {
+  if (!is_iota_weave_cloud_registered(cloud)) {
     return false;
   }
 
@@ -130,7 +130,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
 
   // Expire OAuth2
   if (cloud->oauth_state == kIotaWeaveCloudOAuthStateReady) {
-    if (iota_weave_cloud_is_access_expired(cloud)) {
+    if (is_iota_weave_cloud_access_expired(cloud)) {
       IOTA_LOG_INFO("OAuth Token Expired");
       initiate_oauth_refresh_(cloud);
     }
@@ -199,8 +199,8 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
   return false;
 }
 
-bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud) {
-  return iota_weave_cloud_is_registered(cloud) &&
+bool is_iota_weave_cloud_access_expired(IotaWeaveCloud* cloud) {
+  return is_iota_weave_cloud_registered(cloud) &&
          (cloud->settings->oauth2_expiration_time <=
           cloud->providers->time->get(cloud->providers->time));
 }
@@ -241,7 +241,7 @@ static size_t oauth_refresh_callback_(IotaHttpClientResponse* response,
   IotaStatus access_status = iota_settings_set_oauth2_access_token(
       cloud->settings, &access_token, now + expires_in);
 
-  if (!iota_status_is_success(access_status)) {
+  if (!is_iota_status_success(access_status)) {
     // TODO(jmccullough): Error pathway for a failure to write down the access
     // token.
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
@@ -272,7 +272,7 @@ static size_t patch_command_state_callback_(IotaHttpClientResponse* response,
   } else {
     if (is_iota_http_auth_failure(response)) {
       initiate_oauth_refresh_(cloud);
-    } else if (is_iota_is_transport_failure(response)) {
+    } else if (is_iota_transport_failure(response)) {
       iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                           cloud->providers->time);
     } else {
@@ -318,13 +318,13 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
                                          active_command->id_buf.length));
 
   object_bits[pairs++] = iota_json_object_pair(
-      "state", iota_json_string(iota_status_is_success(active_command->status)
+      "state", iota_json_string(is_iota_status_success(active_command->status)
                                     ? kCommandComplete
                                     : kCommandAborted));
 
   if (active_command->result_buf.length > 0) {
     object_bits[pairs++] = iota_json_object_pair(
-        iota_status_is_success(active_command->status) ? "results" : "error",
+        is_iota_status_success(active_command->status) ? "results" : "error",
         iota_json_raw_with_length(active_command->result_bytes,
                                   active_command->result_buf.length));
   }
@@ -345,7 +345,7 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
       sizeof(url_parts) / sizeof(url_parts[0]), &cloud->scratch_buf,
       patch_command_state_callback_);
 
-  if (!iota_status_is_success(send_status)) {
+  if (!is_iota_status_success(send_status)) {
     iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                         cloud->providers->time);
     iota_weave_local_command_state_set_sync_required(active_command);
@@ -370,7 +370,7 @@ static size_t get_command_queue_callback_(IotaHttpClientResponse* response,
                                           cloud->providers->time);
     } else if (is_iota_http_auth_failure(response)) {
       initiate_oauth_refresh_(cloud);
-    } else if (is_iota_is_transport_failure(response)) {
+    } else if (is_iota_transport_failure(response)) {
       iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                           cloud->providers->time);
     } else {
@@ -422,7 +422,7 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
       cloud, url_parts, sizeof(url_parts) / sizeof(url_parts[0]), values,
       iota_http_form_value_count(sizeof(values)), get_command_queue_callback_);
 
-  if (!iota_status_is_success(send_status)) {
+  if (!is_iota_status_success(send_status)) {
     iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                         cloud->providers->time);
     iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
@@ -467,7 +467,7 @@ static size_t patch_device_state_callback_(IotaHttpClientResponse* response,
   } else {
     if (is_iota_http_auth_failure(response)) {
       initiate_oauth_refresh_(cloud);
-    } else if (is_iota_is_transport_failure(response)) {
+    } else if (is_iota_transport_failure(response)) {
       iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                           cloud->providers->time);
     } else {
@@ -518,7 +518,7 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   if (full_sync) {
     IotaStatus encode_status = iota_weave_cloud_encode_full_device_definition(
         cloud, &cloud->scratch_buf);
-    if (!iota_status_is_success(encode_status)) {
+    if (!is_iota_status_success(encode_status)) {
       // TODO(jmccullough): How to recover?
       iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                           cloud->providers->time);
@@ -532,7 +532,7 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
         cloud,
         iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
         &cloud->scratch_buf);
-    if (!iota_status_is_success(encode_status)) {
+    if (!is_iota_status_success(encode_status)) {
       // TODO(jmccullough): How to recover?
       iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                           cloud->providers->time);
@@ -550,7 +550,7 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
       sizeof(url_parts) / sizeof(url_parts[0]), &cloud->scratch_buf,
       patch_device_state_callback_);
 
-  if (!iota_status_is_success(send_status)) {
+  if (!is_iota_status_success(send_status)) {
     // Try again with a full sync next time.
     iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
     iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
@@ -569,7 +569,7 @@ static IotaStatus iota_weave_cloud_dispatch_helper_(
       iota_weave_local_command_queue_insert_by_command_id(
           cloud->command_queue, &next_command_context->command_id,
           &next_command);
-  if (iota_status_is_success(insert_status)) {
+  if (is_iota_status_success(insert_status)) {
     return iota_weave_dispatch(cloud->device, next_command_context,
                                next_command);
   }
@@ -583,7 +583,7 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
   IotaTraitCommandContext next_command_context;
   IotaStatus parse_status = iota_weave_cloud_command_queue_parse_next(
       cloud, cloud_command_queue_buf, &next_command_context);
-  if (iota_status_is_success(parse_status)) {
+  if (is_iota_status_success(parse_status)) {
     return iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
   }
   // TODO(jmccullough): Handle errors.
@@ -596,7 +596,7 @@ IotaStatus iota_weave_cloud_dispatch_from_gcm(
   IotaTraitCommandContext next_command_context;
   IotaStatus parse_status = iota_trait_command_context_parse_json(
       &next_command_context, command_json);
-  if (iota_status_is_success(parse_status)) {
+  if (is_iota_status_success(parse_status)) {
     return iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
   }
   // TODO(mcolagrosso): Handle errors.

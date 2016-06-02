@@ -28,7 +28,7 @@ static IotaStatus send_(IotaHttpMethod method,
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
   IotaStatus url_status = iota_http_build_url(
       url_parts, url_parts_len, get_params, get_param_count, &url_buf);
-  if (!iota_status_is_success(url_status)) {
+  if (!is_iota_status_success(url_status)) {
     return url_status;
   }
 

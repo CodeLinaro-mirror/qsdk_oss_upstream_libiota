@@ -136,7 +136,7 @@ void cli_register_(int argc, char** argv) {
   wmlog(kDevLogger, "Registering with ticket %s", argv[1]);
   IotaStatus status = mw_iota_daemon_register(global_iota_daemon, argv[1]);
   wmlog(kDevLogger, "Registration success=%d status_code=%d",
-        iota_status_is_success(status), status);
+        is_iota_status_success(status), status);
 }
 
 /** Registers the iota-* cli commands. */

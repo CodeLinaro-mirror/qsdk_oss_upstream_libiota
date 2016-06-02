@@ -70,7 +70,7 @@ class GoogOnOffTest : public ::testing::Test {
     IotaJsonContext json_ctx;
     IotaStatus status = iota_tokenize_json(&json_ctx, &json_buf);
 
-    if (!iota_status_is_success(status)) {
+    if (!is_iota_status_success(status)) {
       return status;
     }
 
@@ -98,7 +98,7 @@ class GoogOnOffTest : public ::testing::Test {
     IotaStatus status =
         iota_tokenize_json((IotaJsonContext*)&command_context, &json_buf);
 
-    if (!iota_status_is_success(status)) {
+    if (!is_iota_status_success(status)) {
       return status;
     }
 

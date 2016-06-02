@@ -43,7 +43,7 @@ void iota_buffer_reset(IotaBuffer* buffer);
 /**
  * Returns true if the buffer object has no backing bytes.
  */
-bool iota_buffer_is_null(const IotaBuffer* buffer);
+bool is_iota_buffer_null(const IotaBuffer* buffer);
 
 /**
  * Copies src_bytes to the current buffer position, advance the current

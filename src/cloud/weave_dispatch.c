@@ -15,7 +15,7 @@ static IotaStatus iota_weave_dispatch_internal_(
     IotaWeaveCommand* command) {
   IotaStatus command_reset_status =
       iota_weave_command_reset(command, &command_context->command_id);
-  if (!iota_status_is_success(command_reset_status)) {
+  if (!is_iota_status_success(command_reset_status)) {
     return command_reset_status;
   }
 

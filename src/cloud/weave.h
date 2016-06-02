@@ -18,7 +18,7 @@ extern "C" {
  * Returns true if the device is registered and the oauth2 access token has
  * expired.
  */
-bool iota_weave_cloud_is_access_expired(IotaWeaveCloud* cloud);
+bool is_iota_weave_cloud_access_expired(IotaWeaveCloud* cloud);
 
 /**
  * Initiates an asynchronous refresh of the oauth access token.  Returns

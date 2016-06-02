@@ -14,7 +14,7 @@ IotaStatus iota_trait_command_context_parse_json(
   IotaStatus status =
       iota_tokenize_json(&command_context->json_context, command_json);
 
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     return status;
   }
 
@@ -34,7 +34,7 @@ IotaStatus iota_trait_command_context_parse_json(
   IotaStatus name_status =
       iota_scan_json(&command_context->json_context, fields,
                      iota_field_count(sizeof(fields)), 0);
-  if (!iota_status_is_success(name_status)) {
+  if (!is_iota_status_success(name_status)) {
     return kIotaStatusCommandParseFailure;
   }
 

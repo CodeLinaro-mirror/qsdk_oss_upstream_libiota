@@ -222,7 +222,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   for (size_t i = 0; i < iota_request->header_count; ++i) {
     IotaStatus header_status = add_request_header_(
         request, iota_request->headers[i].name, iota_request->headers[i].value);
-    if (!iota_status_is_success(header_status)) {
+    if (!is_iota_status_success(header_status)) {
       release_request_(iota_provider, request);
       return header_status;
     }

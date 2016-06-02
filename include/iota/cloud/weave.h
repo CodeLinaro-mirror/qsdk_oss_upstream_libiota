@@ -86,7 +86,7 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
 /**
  * Returns true if the device thinks it is registered in the cloud.
  */
-static inline bool iota_weave_cloud_is_registered(IotaWeaveCloud* cloud) {
+static inline bool is_iota_weave_cloud_registered(IotaWeaveCloud* cloud) {
   return cloud->state == kIotaWeaveCloudStateRegistrationComplete;
 }
 

@@ -42,7 +42,7 @@ void iota_const_buffer_init_from_buffer(IotaConstBuffer* const_buffer,
   *const_buffer = iota_const_buffer_from_buffer(buffer);
 }
 
-bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer) {
+bool is_iota_const_buffer_null(IotaConstBuffer* const_buffer) {
   return const_buffer->bytes == NULL;
 }
 

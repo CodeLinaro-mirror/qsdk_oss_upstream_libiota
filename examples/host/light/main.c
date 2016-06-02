@@ -53,7 +53,7 @@ void register_signal_handler() {
 static void registration_complete_(IotaWeaveCloud* cloud,
                                    IotaStatus status,
                                    void* data) {
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
     exit(-1);
   }

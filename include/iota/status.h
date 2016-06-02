@@ -74,7 +74,7 @@ typedef enum {
   kIotaStatusOAuthCredentialsMissing = 2001,
 } IotaStatus;
 
-static inline bool iota_status_is_success(IotaStatus status) {
+static inline bool is_iota_status_success(IotaStatus status) {
   return status == kIotaStatusSuccess;
 }
 

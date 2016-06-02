@@ -76,16 +76,16 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
   time_t expiration_time = daemon.time().now() - 1000;
 
   // If we aren't registered, ignore OAuth.
-  EXPECT_FALSE(iota_weave_cloud_is_registered(daemon.cloud()));
-  EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
+  EXPECT_FALSE(is_iota_weave_cloud_registered(daemon.cloud()));
+  EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
 
   daemon.FakeOAuthRegister(expiration_time);
   // Set a custom refresh token to verify it comes through.  Must follow
   // FakeOAuthRegister.
   daemon.set_refresh_token("hyperspace sequence initiated");
 
-  EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
-  EXPECT_TRUE(iota_weave_cloud_is_access_expired(daemon.cloud()));
+  EXPECT_TRUE(is_iota_weave_cloud_registered(daemon.cloud()));
+  EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
 
   TestHttpcJsonResponse token_response(kDefaultOAuthToken);
 
@@ -115,7 +115,7 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
 
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
-  EXPECT_FALSE(iota_weave_cloud_is_access_expired(daemon.cloud()));
+  EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
 
   EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
             daemon.settings()->oauth2_access_token);
@@ -286,14 +286,14 @@ TEST(WeaveOAuthTest, WipeOnAccountRemoved) {
 
   time_t expiration_time = daemon.time().now() - 1000;
   daemon.FakeOAuthRegister(expiration_time);
-  EXPECT_TRUE(iota_weave_cloud_is_registered(daemon.cloud()));
+  EXPECT_TRUE(is_iota_weave_cloud_registered(daemon.cloud()));
 
   TestHttpcJsonErrorResponse account_removed(kAccountRemovedResponse);
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&account_removed));
   daemon.RunUntilInactive();
 
-  EXPECT_FALSE(iota_weave_cloud_is_registered(daemon.cloud()));
+  EXPECT_FALSE(is_iota_weave_cloud_registered(daemon.cloud()));
 }
 
 }  //  namespace

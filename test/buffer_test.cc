@@ -13,18 +13,18 @@ namespace {
 TEST(BufferTest, NullBuffer) {
   {
     IotaBuffer buffer = {};
-    EXPECT_EQ(iota_buffer_is_null(&buffer), true);
+    EXPECT_EQ(is_iota_buffer_null(&buffer), true);
   }
 
   {
     IotaBuffer buffer = iota_buffer(NULL, 0, 0);
-    EXPECT_EQ(iota_buffer_is_null(&buffer), true);
+    EXPECT_EQ(is_iota_buffer_null(&buffer), true);
   }
 
   {
     IotaBuffer buffer = {};
     iota_buffer_init(&buffer, NULL, 0, 0);
-    EXPECT_EQ(iota_buffer_is_null(&buffer), true);
+    EXPECT_EQ(is_iota_buffer_null(&buffer), true);
   }
 }
 

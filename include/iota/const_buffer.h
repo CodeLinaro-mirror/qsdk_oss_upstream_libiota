@@ -63,7 +63,7 @@ void iota_const_buffer_init_from_buffer(IotaConstBuffer* const_buffer,
 /**
  * Returns true if the buffer object has no backing bytes.
  */
-bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer);
+bool is_iota_const_buffer_null(IotaConstBuffer* const_buffer);
 
 /**
  * Returns the backing storage of this buffer.

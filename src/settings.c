@@ -52,7 +52,7 @@ IotaStatus iota_settings_set_device_id(IotaSettings* settings,
                                        const IotaConstBuffer* device_id) {
   IotaStatus status = iota_const_buffer_copy(device_id, settings->device_id,
                                              sizeof(settings->device_id));
-  if (iota_status_is_success(status)) {
+  if (is_iota_status_success(status)) {
     ++settings->version;
   }
   return status;
@@ -64,7 +64,7 @@ IotaStatus iota_settings_set_oauth2_refresh_token(
   IotaStatus status =
       iota_const_buffer_copy(token, settings->oauth2_refresh_token,
                              sizeof(settings->oauth2_refresh_token));
-  if (iota_status_is_success(status)) {
+  if (is_iota_status_success(status)) {
     ++settings->version;
   }
   return status;
@@ -76,7 +76,7 @@ IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
   IotaStatus status =
       iota_const_buffer_copy(token, settings->oauth2_access_token,
                              sizeof(settings->oauth2_access_token));
-  if (iota_status_is_success(status)) {
+  if (is_iota_status_success(status)) {
     settings->oauth2_expiration_time = expiration_time;
     ++settings->version;
   }
@@ -87,7 +87,7 @@ IotaStatus iota_settings_set_gcm_registration_id(IotaSettings* settings,
                                                  const IotaConstBuffer* id) {
   IotaStatus status = iota_const_buffer_copy(
       id, settings->gcm_registration_id, sizeof(settings->gcm_registration_id));
-  if (iota_status_is_success(status)) {
+  if (is_iota_status_success(status)) {
     ++settings->version;
   }
   return status;
@@ -97,7 +97,7 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
                                IotaSettings* settings) {
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, json_settings);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return false;
   }
 
@@ -122,32 +122,32 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  if (!iota_status_is_success(scan_status)) {
+  if (!is_iota_status_success(scan_status)) {
     return scan_status;
   }
 
-  if (!iota_const_buffer_is_null(&device_id)) {
+  if (!is_iota_const_buffer_null(&device_id)) {
     IotaStatus set_status = iota_const_buffer_copy(
         &device_id, settings->device_id, sizeof(settings->device_id));
-    if (!iota_status_is_success(set_status)) {
+    if (!is_iota_status_success(set_status)) {
       return set_status;
     }
   }
 
-  if (!iota_const_buffer_is_null(&access_token)) {
+  if (!is_iota_const_buffer_null(&access_token)) {
     IotaStatus set_status =
         iota_const_buffer_copy(&access_token, settings->oauth2_access_token,
                                sizeof(settings->oauth2_access_token));
-    if (!iota_status_is_success(set_status)) {
+    if (!is_iota_status_success(set_status)) {
       return set_status;
     }
   }
 
-  if (!iota_const_buffer_is_null(&refresh_token)) {
+  if (!is_iota_const_buffer_null(&refresh_token)) {
     IotaStatus set_status =
         iota_const_buffer_copy(&refresh_token, settings->oauth2_refresh_token,
                                sizeof(settings->oauth2_refresh_token));
-    if (!iota_status_is_success(set_status)) {
+    if (!is_iota_status_success(set_status)) {
       return set_status;
     }
   }
@@ -156,11 +156,11 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
     settings->oauth2_expiration_time = expiration_time;
   }
 
-  if (!iota_const_buffer_is_null(&gcm_registration_id)) {
+  if (!is_iota_const_buffer_null(&gcm_registration_id)) {
     IotaStatus set_status = iota_const_buffer_copy(
         &gcm_registration_id, settings->gcm_registration_id,
         sizeof(settings->gcm_registration_id));
-    if (!iota_status_is_success(set_status)) {
+    if (!is_iota_status_success(set_status)) {
       return set_status;
     }
   }
@@ -214,7 +214,7 @@ IotaStatus iota_settings_save(IotaSettings* settings,
 
   IotaStatus status =
       iota_settings_serialize(settings, &version, scratch_buffer);
-  if (!iota_status_is_success(status)) {
+  if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Failed to serialize settings: %d", status);
     return status;
   }
@@ -226,7 +226,7 @@ IotaStatus iota_settings_save(IotaSettings* settings,
 
   IotaStatus put_status =
       storage->put(storage, kIotaStorageFileNameSettings, bytes, bytes_len);
-  if (!iota_status_is_success(put_status)) {
+  if (!is_iota_status_success(put_status)) {
     IOTA_LOG_ERROR("Failed to write settings: %d", put_status);
     return put_status;
   }
@@ -249,7 +249,7 @@ IotaStatus iota_settings_load(IotaSettings* settings,
   IotaStatus get_status = storage->get(storage, kIotaStorageFileNameSettings,
                                        bytes, bytes_capacity, &bytes_len);
 
-  if (!iota_status_is_success(get_status)) {
+  if (!is_iota_status_success(get_status)) {
     return get_status;
   }
 

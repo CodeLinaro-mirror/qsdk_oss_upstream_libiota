@@ -160,7 +160,7 @@ static inline bool is_iota_http_auth_failure(
  * Returns whether the given IotaHttpClientResponse contained an error code
  * indicating a server-size transport failure.
  */
-static inline bool is_iota_is_transport_failure(
+static inline bool is_iota_transport_failure(
     const IotaHttpClientResponse* response) {
   return response->status_code >= 500 && response->status_code < 600;
 }

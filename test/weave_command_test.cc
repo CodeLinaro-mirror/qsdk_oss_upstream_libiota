@@ -91,7 +91,7 @@ IotaTraitCommandContext ParseCommandContextOrDie(
   IotaTraitCommandContext command_context = {};
   IotaStatus parse_status =
       iota_trait_command_context_parse_json(&command_context, command_json);
-  assert(iota_status_is_success(parse_status));
+  assert(is_iota_status_success(parse_status));
   return command_context;
 }
 

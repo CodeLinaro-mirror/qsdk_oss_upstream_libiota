@@ -103,7 +103,7 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
       continue;
     }
     IotaStatus status = iota_weave_command_reset(command_slot, command_id);
-    if (!iota_status_is_success(status)) {
+    if (!is_iota_status_success(status)) {
       return status;
     }
     q->active_command_index = index;
@@ -146,7 +146,7 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, queue_buf);
-  if (!iota_status_is_success(tokenize_status)) {
+  if (!is_iota_status_success(tokenize_status)) {
     return tokenize_status;
   }
 
@@ -158,7 +158,7 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
 
-  if (!iota_status_is_success(scan_status) || commands_index < 0) {
+  if (!is_iota_status_success(scan_status) || commands_index < 0) {
     IOTA_LOG_INFO("No commands found in queue");
     return kIotaStatusCommandListEmpty;
   } else {
@@ -186,7 +186,7 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
                 json_context.tokens[first_command_index].start);
         IotaStatus parse_status = iota_trait_command_context_parse_json(
             command_context, &command_json);
-        if (!iota_status_is_success(parse_status)) {
+        if (!is_iota_status_success(parse_status)) {
           return parse_status;
         }
 

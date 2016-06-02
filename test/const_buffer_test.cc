@@ -60,18 +60,18 @@ TEST(ConstBufferTest, CtorAssertions) {
 TEST(ConstBufferTest, NullBuffer) {
   {
     IotaConstBuffer const_buffer = {};
-    EXPECT_EQ(iota_const_buffer_is_null(&const_buffer), true);
+    EXPECT_EQ(is_iota_const_buffer_null(&const_buffer), true);
   }
 
   {
     IotaConstBuffer const_buffer = iota_const_buffer(NULL, 0);
-    EXPECT_EQ(iota_const_buffer_is_null(&const_buffer), true);
+    EXPECT_EQ(is_iota_const_buffer_null(&const_buffer), true);
   }
 
   {
     IotaConstBuffer const_buffer = {};
     iota_const_buffer_init(&const_buffer, NULL, 0);
-    EXPECT_EQ(iota_const_buffer_is_null(&const_buffer), true);
+    EXPECT_EQ(is_iota_const_buffer_null(&const_buffer), true);
   }
 }
 
@@ -126,7 +126,7 @@ TEST(ConstBufferTest, Consume) {
 
   // Consuming null buffers is safe.
   iota_const_buffer_consume(&buf, 1);
-  EXPECT_EQ(true, iota_const_buffer_is_null(&buf));
+  EXPECT_EQ(true, is_iota_const_buffer_null(&buf));
   EXPECT_STREQ("", testing::ToString(buf).c_str());
 }
 

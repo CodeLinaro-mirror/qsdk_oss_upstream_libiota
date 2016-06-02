@@ -227,7 +227,7 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
   if (self->handlers.{{ command.underscore_name }} != NULL) {
     IotaStatus status = {{trait_type(command, 'Params', 'jsmn', 'decode_')}}(
         (const IotaJsonContext*)command, command->parameter_index, &params);
-    if (!iota_status_is_success(status)) {
+    if (!is_iota_status_success(status)) {
       return status;
     }
 
