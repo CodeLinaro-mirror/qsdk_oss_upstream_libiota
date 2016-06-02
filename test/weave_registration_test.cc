@@ -14,6 +14,7 @@
 #include "src/cloud/weave_state_machine.h"
 #include "src/trait/command_context.h"
 #include "test/buffer_util.h"
+#include "test/gcm_util.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
 #include "test/test_daemon.h"
@@ -52,13 +53,6 @@ static constexpr char kGcmToken[] =
 
 static constexpr char kRegisterUrlBase[] =
     "https://www.googleapis.com/weave/v1/registrationTickets/";
-
-static constexpr char kGcmSubscribeUrl[] =
-    "https://fcm.googleapis.com/fcm/subscribe";
-
-static std::string BuildGcmConnectUrl(const char* id) {
-  return StringPrintf("https://fcm.googleapis.com/fcm/bind?token=%s", id);
-}
 
 static std::string BuildRegistrationUrl(const std::string& ticket,
                                         const std::string& api_key) {

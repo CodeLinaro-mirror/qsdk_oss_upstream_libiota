@@ -14,6 +14,7 @@
 #include "src/cloud/weave_state_machine.h"
 #include "src/trait/command_context.h"
 #include "test/buffer_util.h"
+#include "test/gcm_util.h"
 #include "test/json_util.h"
 #include "test/string_util.h"
 #include "test/test_daemon.h"
@@ -27,17 +28,6 @@ using ::testing::_;
 namespace iota {
 namespace testing {
 namespace {
-
-std::string BuildGcmConnectUrl(const char* id) {
-  return StringPrintf("https://fcm.googleapis.com/fcm/bind?token=%s", id);
-}
-
-std::string BuildGcmChunk(std::string gcm_payload) {
-  return StringPrintf(
-      "%d\n[[0,[%s]]]",
-      (int)gcm_payload.length() + 8,  // for the surrounding brackets, etc.
-      gcm_payload.c_str());
-}
 
 TEST(WeaveTest, GcmConnectionDraining) {
   TestDaemon daemon;
@@ -156,11 +146,10 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   gcm_connect_response.AddChunk(BuildGcmChunk(gcm_message_json_payload));
 
   // The device will ack the GCM message.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPost, "https://fcm.googleapis.com/fcm/ack",
-                  "message_id=0%3A1462829773509639%2500000d49f9fd7ecd&"
-                  "token=TEST_GCM_REGISTRATION_ID"))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                          "message_id=0%3A1462829773509639%2500000d49f9fd7ecd&"
+                          "token=TEST_GCM_REGISTRATION_ID"))
       .WillOnce(Return(&gcm_connect_response));
 
   // Update the command that we were notified about.
@@ -187,9 +176,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
     })'");
   gcm_connect_response.AddChunk(BuildGcmChunk(invalid_gcm_message));
   // The device will ack the GCM message.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPost, "https://fcm.googleapis.com/fcm/ack", _))
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
       .WillOnce(Return(&gcm_connect_response));
   // But the device won't take any other action, such as fetching the command
   // queue.
@@ -206,9 +193,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
     })'");
   gcm_connect_response.AddChunk(BuildGcmChunk(no_data_gcm_message));
   // The device will ack the GCM message.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPost, "https://fcm.googleapis.com/fcm/ack", _))
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
       .WillOnce(Return(&gcm_connect_response));
   // But the device won't take any other action, such as fetching the command
   // queue.
@@ -337,7 +322,7 @@ TEST(WeaveTest, GcmProcessMultipleIncomingCommands) {
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(
-          kIotaHttpMethodPost, "https://fcm.googleapis.com/fcm/ack",
+          kIotaHttpMethodPost, kGcmAckUrl,
           "message_id=0%3AMESSAGE%25ID_1&token=TEST_GCM_REGISTRATION_ID"))
       .WillOnce(Return(&gcm_connect_response));
   TestHttpcJsonResponse patch_result("");
@@ -348,7 +333,7 @@ TEST(WeaveTest, GcmProcessMultipleIncomingCommands) {
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(
-          kIotaHttpMethodPost, "https://fcm.googleapis.com/fcm/ack",
+          kIotaHttpMethodPost, kGcmAckUrl,
           "message_id=0%3AMESSAGE%25ID_2&token=TEST_GCM_REGISTRATION_ID"))
       .WillOnce(Return(&gcm_connect_response));
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
@@ -428,8 +413,7 @@ TEST(WeaveTest, CommandQueuePolling) {
   // Fail the GCM registration
   TestHttpcTransportErrorResponse gcm_registration_error;
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost,
-                          "https://fcm.googleapis.com/fcm/subscribe", _))
+              GetResponse(kIotaHttpMethodPost, kGcmSubscribeUrl, _))
       .WillOnce(Return(&gcm_registration_error));
 
   daemon.RunUntilInactive();
