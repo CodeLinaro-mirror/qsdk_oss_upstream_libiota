@@ -77,8 +77,10 @@ static size_t write_response_data_(void* contents,
             "Response data size %d is larger than remaining buffer space %d\n",
             realsize, remaining_buf);
     iota_buffer_append(&response->data_buf, contents, remaining_buf);
-    fprintf(stderr, "Current response: %s\n",
-            iota_buffer_str_ptr(&response->data_buf));
+    if (remaining_buf > 0) {
+      fprintf(stderr, "Current response: %s\n",
+              iota_buffer_str_ptr(&response->data_buf));
+    }
     response->truncated = true;
     return realsize;
   } else {
