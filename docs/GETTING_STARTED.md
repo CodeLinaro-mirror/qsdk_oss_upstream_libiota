@@ -97,7 +97,7 @@ First, build the light example for the host device:
 make -C examples/host/light
 ```
 
-# Register a device
+# Register a device for development
 
 In order to receive commands, all devices must be registered with the
 Weave server. The `host mode` light example accepts a token as a
@@ -130,6 +130,23 @@ Finally run:
 As part of the device registration process, the host library writes the settings
 to `~/.iota/light/settings`. Once successfully registered, the `-r` parameter is
 no longer needed.
+
+# Register a device in a product
+
+In a production environment, the wifi configuration and device provisioning are
+managed by a device manufacturer's provisioning application.  Once a device has
+been provisioned, it must be registered with the Google Weave services to
+receive Weave commands.  The registration process is initiated by the user via
+the provisioning application.  The steps are:
+
+1. User initiates provisioning process, resulting in a new registration ticket.
+2. Provisioning application securely transmits the ticket to the device.
+3. Device application code invokes the daemon registration call (e.g.
+   host_iota_daemon_register or mw_iota_daemon_register).
+4. If the registration process returns kIotaStatusSuccess, the registration was
+   successful.  If not, the user should be alerted in the provisioning
+   application with an error message and allow for retry with a new registration
+   ticket.
 
 # Cross-compiling
 
