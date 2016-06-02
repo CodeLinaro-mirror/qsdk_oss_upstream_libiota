@@ -38,7 +38,7 @@ jinja library for python:
 sudo apt-get install python-jinja2
 ```
 
-# Checking out the code
+# Check out the code
 
 Start by checking out a copy of the Iota library from
 https://weave.googlesource.com/weave/libiota
@@ -85,7 +85,7 @@ make test TEST_FLAGS="--gtest_filter=JsonParserTest:DeviceTest.StateVersion"
 will execute all of the JsonParserTest tests as well as the
 DeviceTest.StateVersion test.
 
-# Building the light example for the host device
+# Build the light example for the host device
 
 The light example, builds a `host mode` device which can be executed
 on the host workstation (or most any device running Linux with the
@@ -105,11 +105,9 @@ command line argument which it will then use to authenticate and
 identify itself to the Weave server.  During the development phase,
 the Weave Python Client can be used to generate tokens.
 
-*   Install the
-    [python-googleapi](https://developers.google.com/api-client-library/python/start/installation)
 *   Get the
-    [weave_client](https://developers.google.com/weave/v1/dev-guides/devtools/).
-*   [Add an account](https://developers.google.com/weave/v1/dev-guides/devtools/weave_client#adding_a_new_account),
+    [weave_client](https://developers.google.com/weave/v1/dev-guides/devtools/)
+*   [Add an account](https://developers.google.com/weave/v1/dev-guides/devtools/weave_client#adding_a_new_account)
 *   Get a registration ticket: `./weave_client.sh device -n`
 
 Which results in:
@@ -124,12 +122,95 @@ Expires on: 2016-04-25 07:56:55
 Finally run:
 
 ```
+mkdir -p ~/.iota/light -m 0700
 ./out/host/examples/light/light -r xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
 
+This command will register the device and then continue listening to commands
+from the server as well as notifications from GCM.
+
 As part of the device registration process, the host library writes the settings
 to `~/.iota/light/settings`. Once successfully registered, the `-r` parameter is
-no longer needed.
+no longer needed and host mode light example can be started simply by running:
+
+```
+./out/host/examples/light/light -r xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+```
+
+# Send commands to the device
+
+## Send commands from the Weave Developer Console
+
+You can send commands and check the state of your device from the Weave
+Developer Console.
+
+*   Make sure the light example is running
+*   Log into the [Weave developer console](https://weave.google.com/console)
+using the same email used to register the device.
+*   Select the *Your devices* tab.
+*   Select the device called *HAL*.
+*   Click *onOff.setConfig* and set the state to either *on* or *off* then click
+    *Run Command*
+*   The light example should reflect the new state as ASCII art in the light
+    output
+*   Click the *brightness.setConfig* and set the brightness to a value between 0
+    and 1 then click *Run Command*
+*   The light example should once again reflect the new state as ASCII art in
+    the light output
+
+In both cases, the state will also be updated in the developer console quickly
+after having sent the command.
+
+## Send commands using weave_client.sh
+
+With the light host device example continuing to run, start a new terminal to
+run the following commands.
+
+*   Get the id of your device using
+```
+./weave_client.sh device --list
+...XXXXXX  HAL                   light     2016-05-23 17:35:44  Offline
+```
+
+*   Send an *onOff.setConfig* command with the *state* set to *on* or
+    *off*.  (Replace *XXXXXX* with the device id listed above).
+
+```
+./weave_client.sh command -d XXXXXX -n onOff.setConfig state=on
+./weave_client.sh command -d XXXXXX -n onOff.setConfig state=off
+```
+
+*   Send an *brightness.setConfig* command with the *brightness* set to a value
+between 0 and 1
+
+```
+./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.33
+```
+
+The light example console should show something similar to the following:
+```
+[I main.c:102] Starting light example.
+[I main.c:69]  _
+[I main.c:71] (1)
+[I main.c:72]  =
+[I main.c:69]  _
+[I main.c:71] (0)
+[I main.c:72]  =
+[I main.c:95] Bright: |***       |
+```
+
+*** note
+The host device example output can be cleaned up by turning off logging in the
+main library:
+
+```
+make clean
+make -j EXTRA_COMMON_FLAGS="-DIOTA_LOG_LEVEL=0"
+make -j -C examples/host/light
+./out/host/examples/light/light
+```
+
+***
 
 # Register a device in a product
 

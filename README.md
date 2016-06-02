@@ -14,6 +14,16 @@ early stages of development and not yet suitable for production use. If that
 doesn't scare you away, the [Getting Started](/docs/GETTING_STARTED.md) guide
 can help you figure out how to build and use the Iota library.
 
+*** note
+Iota requires access to the Weave server as well as few tools that are only open
+to Weave early access partners. If you don’t have access to
+https://developers.google.com/weave and would like access, please contact your
+Google business representative or fill out the **Request an Invite** form and
+mention Iota in the *Please provide a brief description of the device(s) you
+plan to build (or provide a link)* question - it can take a few weeks to get
+access.
+***
+
 ## Source Layout
 
 ### platform/
