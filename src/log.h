@@ -28,6 +28,11 @@ extern "C" {
   }                                                                         \
   IOTA_MACRO_END
 
+#define IOTA_STATUS_AND_LOG(file_, line_, level_, status_, format_, ...)     \
+  ((level_ <= IOTA_LOG_LEVEL)                                                \
+   ? iota_log_append_((file_), (line_), (level_), (format_), ##__VA_ARGS__), \
+   status_ : status_)
+
 #define IOTA_LOG_LINES(file_, line_, level_, buf_)       \
   IOTA_MACRO_BEGIN                                       \
   if (level_ <= IOTA_LOG_LEVEL) {                        \
@@ -60,14 +65,13 @@ extern "C" {
   IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (buf_));
 
 /** Logs the origin of a status value and returns the status. */
-// We use the comma operator to discard the log statement value.
-#define IOTA_STATUS_AND_LOG_DEBUG(status_, format_, ...)                       \
-  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__) \
-  , (status_)
+#define IOTA_STATUS_AND_LOG_DEBUG(status_, format_, ...)                   \
+  IOTA_STATUS_AND_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (status_), \
+                      (format_), ##__VA_ARGS__)
 
-#define IOTA_STATUS_AND_LOG_WARN(status_, format_, ...)                       \
-  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (format_), ##__VA_ARGS__) \
-  , (status_)
+#define IOTA_STATUS_AND_LOG_WARN(status_, format_, ...)                   \
+  IOTA_STATUS_AND_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (status_), \
+                      (format_), ##__VA_ARGS__)
 
 void iota_log_append_(const char* source_path,
                       int line,

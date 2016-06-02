@@ -519,8 +519,11 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
     IotaStatus encode_status = iota_weave_cloud_encode_full_device_definition(
         cloud, &cloud->scratch_buf);
     if (!iota_status_is_success(encode_status)) {
-      // TODO(jmccullough): kick into error state.
-      return encode_status;
+      // TODO(jmccullough): How to recover?
+      iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
+                                          cloud->providers->time);
+      return IOTA_STATUS_AND_LOG_WARN(
+          encode_status, "Full state encoding error: %d", encode_status);
     }
     iota_weave_cloud_device_state_set_full_sync_pending(
         &cloud->device_fsm, pending_version, cloud->providers->time);
@@ -530,8 +533,11 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
         iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
         &cloud->scratch_buf);
     if (!iota_status_is_success(encode_status)) {
-      // TODO(jmccullough): kick into error state.
-      return encode_status;
+      // TODO(jmccullough): How to recover?
+      iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
+                                          cloud->providers->time);
+      return IOTA_STATUS_AND_LOG_WARN(
+          encode_status, "Partial state encoding error: %d", encode_status);
     }
     iota_weave_cloud_device_state_set_partial_sync_pending(
         &cloud->device_fsm, pending_version, cloud->providers->time);

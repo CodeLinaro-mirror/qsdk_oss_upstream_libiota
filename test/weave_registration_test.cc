@@ -345,6 +345,24 @@ TEST(WeaveTest, RegistrationFlow_OAuthFailureFatal) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
+TEST(WeaveTest, LargeDeviceStateRegistrationFailure) {
+  TestDaemon daemon;
+
+  // Maximally fill in the device state such that it overflows the scratch
+  // buffer, and ensure that the registration fails out early.
+  daemon.SetMaximalGoogDeviceState();
+
+  RegistrationCallbackData callback_data;
+
+  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+                            &registration_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_NE(kIotaStatusSuccess, callback_data.registration_status);
+}
+
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota

@@ -516,6 +516,70 @@ TEST(WeaveTest, StateUpdateTest) {
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }
 
+TEST(WeaveTest, LargeFullStateUpdateFailure) {
+  TestDaemon daemon;
+
+  // Force a large update that will fail the first update.
+  daemon.SetMaximalGoogDeviceState();
+  // Shrink the buffer to ensure an overflow.
+  daemon.SetWeaveScratchBufferCapacity(16);
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeGcmConnect();
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // Verify that this terminates.
+  daemon.RunUntilInactive();
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+}
+
+TEST(WeaveTest, LargePartialStateUpdateFailure) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
+                          TestDaemon::FullDeviceUpdate()))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // Set the device state to be too big to serialize.  This update should fail
+  // and we want to ensure that the system is in a
+  // state-update-failing-but-servicable state.
+  daemon.SetMaximalGoogDeviceState();
+  // Shrink the buffer to ensure an overflow.
+  daemon.SetWeaveScratchBufferCapacity(16);
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // Verify that this terminates.
+  daemon.RunUntilInactive();
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+}
+
 TEST(WeaveTest, BackoffOAuth) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();

@@ -394,5 +394,24 @@ void TestDaemon::FakeGcmDisable() {
       cloud(), kIotaWeaveCloudDeviceChannelTypePull);
 }
 
+void TestDaemon::SetMaximalGoogDeviceState() {
+  GoogDevice_State device_state = {};
+  memset(device_state.name, 'a', sizeof(device_state.name) - 1);
+  memset(device_state.serial_number, 'b',
+         sizeof(device_state.serial_number) - 1);
+  memset(device_state.hardware_id, 'c', sizeof(device_state.hardware_id) - 1);
+  memset(device_state.location, 'd', sizeof(device_state.location) - 1);
+  memset(device_state.firmware_version, 'e',
+         sizeof(device_state.firmware_version) - 1);
+  memset(device_state.description, 'f', sizeof(device_state.description) - 1);
+
+  GoogDevice_set_state(goog_device(), device_state);
+}
+
+void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
+  assert(capacity <= iota_buffer_get_capacity(&cloud()->scratch_buf));
+  cloud()->scratch_buf = iota_buffer(cloud()->scratch_buf.bytes, 0, capacity);
+}
+
 }  // namespace testing
 }  // namepsace iota
