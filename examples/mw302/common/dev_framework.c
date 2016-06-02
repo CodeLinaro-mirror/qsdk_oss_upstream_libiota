@@ -139,18 +139,18 @@ void cli_register_(int argc, char** argv) {
         is_iota_status_success(status), status);
 }
 
+// Statically declared struct to ensure it is alive for cli interaction.
+static struct cli_command dev_cli_commands[] = {
+    {.name = "iota-register", .help = "<ticket_id>", .function = cli_register_},
+    {.name = "iota-connect",
+     .help = "<SSID> [pass phrase]",
+     .function = cli_wifi_connect_},
+};
+
 /** Registers the iota-* cli commands. */
 static void dev_cli_() {
-  struct cli_command commands[] = {
-      {.name = "iota-register",
-       .help = "<ticket_id>",
-       .function = cli_register_},
-      {.name = "iota-connect",
-       .help = "<SSID> [pass phrase]",
-       .function = cli_wifi_connect_},
-  };
-
-  cli_register_commands(commands, sizeof(commands) / sizeof(commands[0]));
+  cli_register_commands(dev_cli_commands,
+                        sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
 }
 
 /** Performs common framework initialization for the development logic. */

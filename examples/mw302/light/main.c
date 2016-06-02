@@ -100,6 +100,7 @@ int main(void) {
     wmlog_e(kLightLogger, "wmstdio_init failed: %d", rv);
     return rv;
   }
+  iota_set_log_function(&mw_iota_log);
 
   cli_init();
   mw_iota_dev_framework_init();
@@ -112,7 +113,6 @@ int main(void) {
     return rv;
   }
 
-  iota_set_log_function(&mw_iota_log);
   mw_iota_daemon_create_and_run(build_daemon_);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
