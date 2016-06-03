@@ -136,6 +136,20 @@ TEST(JsonEncoder, EscapeStringValue) {
                                                    "4\\5"));
   EXPECT_EQ(R"'("012\u00804\\5")'", escape_string_("012\x80"
                                                    "4\\5"));
+
+  // UTF-8 Value.
+  EXPECT_EQ(R"'("☃")'", escape_string_("☃"));
+  EXPECT_EQ(R"'("☃☃")'", escape_string_("☃☃"));
+
+  // Illegal UTF-8 encodings.
+  // Missing 0x8 leader.
+  EXPECT_EQ(R"'("\u00C0\u0001")'", escape_string_("\xc0\x01"));
+  // Not enough bytes.
+  EXPECT_EQ(R"'("\u00C0")'", escape_string_("\xc0"));
+  EXPECT_EQ(R"'("\u00E0\u0001")'", escape_string_("\xe0\x01"));
+  EXPECT_EQ(R"'("\u00F0\u0001\u0002")'", escape_string_("\xf0\x01\x02"));
+  // Not actually part of the standard.
+  EXPECT_EQ(R"'("\u00F8\u0001\u0002")'", escape_string_("\xf8\x01\x02"));
 }
 
 TEST(JsonEncoder, StringValue) {

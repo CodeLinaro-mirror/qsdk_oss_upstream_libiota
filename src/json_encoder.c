@@ -148,8 +148,8 @@ static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...) {
 }
 
 bool escape_json_string(const char* str, size_t len, IotaBuffer* buffer) {
-  for (unsigned index = 0; index < len; ++index) {
-    unsigned current_char = (unsigned char)str[index];
+  for (size_t index = 0; index < len; ++index) {
+    uint8_t current_char = (uint8_t)str[index];
     bool is_special_char = true;
     char* replaced_encoded_char;
 
@@ -189,8 +189,58 @@ bool escape_json_string(const char* str, size_t len, IotaBuffer* buffer) {
       continue;
     }
 
-    // Check for non printable characters.
-    if (current_char <= 0x1F || current_char >= 0x80) {
+    // Unicode runes.
+    // Here we to verify the unicode rune.  If it is invalid, we pass it off to
+    // the standard escaper.  The standard escaper will do it wrong, but we
+    // prefer to pass something than to fail the entire encoding.
+    if (current_char & 0x80) {
+      size_t extra_byte_count = 0;
+      if ((current_char & 0xe0) == 0xc0) {
+        extra_byte_count = 1;
+      } else if ((current_char & 0xf0) == 0xe0) {
+        extra_byte_count = 2;
+      } else if ((current_char & 0xf8) == 0xf0) {
+        extra_byte_count = 3;
+      }
+
+      if (extra_byte_count > 0) {
+        bool legit_utf8 = true;
+        if (index + extra_byte_count >= len) {
+          // Out of bounds. Pass off to standard escaper.
+          legit_utf8 = false;
+        }
+        if (legit_utf8) {
+          for (size_t i = 1; i <= extra_byte_count; ++i) {
+            uint8_t extra_char = (uint8_t)str[index + i];
+            // Check for unicode extension value.
+            if ((extra_char & 0xc0) != 0x80) {
+              legit_utf8 = false;
+            }
+          }
+        }
+        if (legit_utf8) {
+          // Emit the current byte
+          if (!iota_buffer_append_byte(buffer, current_char)) {
+            return false;
+          }
+          for (size_t i = 1; i <= extra_byte_count; ++i) {
+            uint8_t extra_char = (uint8_t)str[index + i];
+            // Check for unicode extension value.
+            if ((extra_char & 0xc0) != 0x80) {
+              return false;
+            }
+            if (!iota_buffer_append_byte(buffer, extra_char)) {
+              return false;
+            }
+          }
+          index += extra_byte_count;
+          continue;
+        }
+      }
+    }
+
+    // Check for non printable characters in 7-bit ascii.
+    if (current_char <= 0x1F || current_char >= 0x7F) {
       char encoded_char[7];  // Space for \uxxxx'\0'.
       int rv = snprintf(encoded_char, sizeof(encoded_char), kU16EscapeFormat,
                         current_char);
@@ -203,10 +253,11 @@ bool escape_json_string(const char* str, size_t len, IotaBuffer* buffer) {
                               strlen(encoded_char))) {
         return false;
       }
-    } else {
-      if (!iota_buffer_append_byte(buffer, (uint8_t)current_char)) {
-        return false;
-      }
+      continue;
+    }
+
+    if (!iota_buffer_append_byte(buffer, (uint8_t)current_char)) {
+      return false;
     }
   }
   return true;
