@@ -1,7 +1,7 @@
 ## Prerequisites
 
 -   [Install ARM GCC 4-9-2014q4](https://launchpad.net/gcc-arm-embedded/4.9/4.9-2014-q4-major)
--   Download the MW 302 SDK source bundle
+-   Download version *3.3.33* of the MW 302 SDK source bundle
 -   Install a serial terminal for logs like minicom, putty or screen
 
 **Note**
