@@ -31,7 +31,8 @@ typedef enum {
   kIotaStorageFileNameSettings = 0,
   kIotaStorageFileNameKeys = 1,
   kIotaStorageFileNameCounters = 2,
-  // File ids 3-99 are reserved for future Iota use.  Application developers
+  kIotaStorageFileNameGoogDeviceState = 3,
+  // File ids 4-99 are reserved for future Iota use.  Application developers
   // that would like to share the same name-space can use ids starting at
   // VendorStart.
   kIotaStorageFileNameVendorStart = 100,

@@ -18,6 +18,8 @@
 static const char kPosixStorageProviderSettingsFileName[] = {"settings"};
 static const char kPosixStorageProviderKeysFileName[] = {"name_keys"};
 static const char kPosixStorageProviderCountersFileName[] = {"counters"};
+static const char kPosixStorageProviderGoogDeviceStateFileName[] = {
+    "goog_device"};
 
 typedef struct {
   IotaStorageProvider iota_provider;
@@ -53,6 +55,11 @@ char* create_filename(IotaStorageProvider* provider,
       file_path_length =
           dir_name_size + sizeof(kPosixStorageProviderCountersFileName);
       filename = kPosixStorageProviderCountersFileName;
+      break;
+    case kIotaStorageFileNameGoogDeviceState:
+      file_path_length =
+          dir_name_size + sizeof(kPosixStorageProviderGoogDeviceStateFileName);
+      filename = kPosixStorageProviderGoogDeviceStateFileName;
       break;
     default:
       IOTA_LOG_ERROR("Unsupported file type: %d", name);

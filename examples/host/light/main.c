@@ -60,6 +60,31 @@ static void registration_complete_(IotaWeaveCloud* cloud,
   IOTA_LOG_INFO("Registration Succeeded.");
 }
 
+static IotaTraitCallbackStatus device_setconfig_(
+    GoogDevice* self,
+    GoogDevice_SetConfig_Params* params,
+    GoogDevice_SetConfig_Results* result,
+    GoogDevice_Errors* errors,
+    void* user_data) {
+  GoogDevice_State device_state;
+  GoogDevice_get_state(self, &device_state);
+
+  strncpy(device_state.name, params->name, sizeof(device_state.name));
+  strncpy(device_state.location, params->location,
+          sizeof(device_state.location));
+  strncpy(device_state.description, params->description,
+          sizeof(device_state.description));
+
+  IotaStatus status =
+      iota_daemon_write_device_state(iota_daemon, &device_state);
+  if (!is_iota_status_success(status)) {
+    printf("Error saving device state: %d\n", status);
+  }
+  GoogDevice_set_state(self, &device_state);
+
+  return kIotaTraitCallbackStatusSuccess;
+}
+
 static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
@@ -147,11 +172,22 @@ int main(int argc, char** argv) {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
-  GoogDevice_State device_state = {.name = "HAL",
-                                   .description = "HAL 9000",
-                                   .hardware_id = "HAL 9000 v1.0",
-                                   .serial_number = "1",
-                                   .firmware_version = "v0.92beta"};
+  GoogDevice_set_callbacks(
+      goog_device, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+
+  // In a fully integrated application, the user can read the device state from
+  // other storage sources.
+  GoogDevice_State device_state = {};
+  if (!is_iota_status_success(
+          iota_daemon_read_device_state(iota_daemon, &device_state))) {
+    // Set defaults if the read failed.
+    strcpy(device_state.name, "HAL");
+    strcpy(device_state.description, "HAL 9000");
+  }
+  // Set fixed hardware values.
+  strcpy(device_state.hardware_id, "HAL 9000 v1.0");
+  strcpy(device_state.serial_number, "1");
+  strcpy(device_state.firmware_version, "v0.92beta");
   GoogDevice_set_state(goog_device, &device_state);
 
   register_signal_handler();

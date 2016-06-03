@@ -91,7 +91,7 @@ IotaStatus GoogLock_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogLock_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
-      iota_field_enum("locked_state", (int*)(&obj->locked_state),
+      iota_field_enum("lockedState", (int*)(&obj->locked_state),
                       kIotaFieldRequired,
                       (EnumParserCallback)GoogLock_LockedState_str_to_value),
   };
@@ -174,10 +174,10 @@ IotaStatus GoogLock_State_jsmn_decode_(const IotaJsonContext* json_context,
                                        size_t parent_token,
                                        GoogLock_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_enum("locked_state", (int*)(&obj->locked_state),
+      iota_field_enum("lockedState", (int*)(&obj->locked_state),
                       kIotaFieldRequired,
                       (EnumParserCallback)GoogLock_LockedState_str_to_value),
-      iota_field_boolean("is_locking_supported", &obj->is_locking_supported,
+      iota_field_boolean("isLockingSupported", &obj->is_locking_supported,
                          kIotaFieldRequired),
   };
 

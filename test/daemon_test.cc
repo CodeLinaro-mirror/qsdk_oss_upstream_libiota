@@ -4,6 +4,7 @@
 
 #include "gtest/gtest.h"
 #include "platform/host/daemon.h"
+#include "test/test_daemon.h"
 #include "test/test_httpc.h"
 #include "test/test_storage.h"
 #include "test/test_time.h"
@@ -29,6 +30,25 @@ TEST(DaemonTest, Constructor) {
       &oauth2_keys, providers);
 
   iota_daemon_destroy(daemon);
+}
+
+TEST(DaemonTest, GoogDeviceSaveRestore) {
+  TestDaemon test_daemon;
+
+  IotaDaemon* iota_daemon = test_daemon.daemon();
+
+  GoogDevice_State device_state{"name_a",     "serial_a",  "id_a",
+                                "location_a", "version_a", "descr_a"};
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_daemon_write_device_state(iota_daemon, &device_state));
+
+  strcpy(device_state.name, "something else");
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_daemon_read_device_state(iota_daemon, &device_state));
+
+  EXPECT_STREQ("name_a", device_state.name);
 }
 
 }  //  namespace

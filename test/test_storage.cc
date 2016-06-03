@@ -53,6 +53,7 @@ TestStorageProvider::TestStorageProvider() {
 }
 
 void TestStorageProvider::Put(IotaStorageFileName name, std::string value) {
+  printf("Put to %d w/%s\n", name, value.c_str());
   data_[name] = std::move(value);
 }
 

@@ -84,11 +84,19 @@ IotaDaemon* build_daemon_() {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
-  GoogDevice_State device_state = {.name = "SAL",
-                                   .description = "SAL 9000",
-                                   .hardware_id = "SAL 9000 v1.0",
-                                   .serial_number = "2",
-                                   .firmware_version = "v0.91beta"};
+  // In a fully integrated application, the user can read the device state from
+  // other storage sources.
+  GoogDevice_State device_state = {};
+  if (!is_iota_status_success(
+          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
+    // Set defaults if the read failed.
+    strcpy(device_state.name, "SAL");
+    strcpy(device_state.description, "SAL 9000");
+  }
+  // Set fixed hardware values.
+  strcpy(device_state.hardware_id, "SAL 9000 v1.0");
+  strcpy(device_state.serial_number, "1");
+  strcpy(device_state.firmware_version, "v0.91beta");
   GoogDevice_set_state(goog_device, &device_state);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);

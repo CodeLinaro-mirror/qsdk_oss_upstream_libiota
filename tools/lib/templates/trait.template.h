@@ -144,8 +144,9 @@ IotaStatus {{ trait_type('dispatch') }}(
   IotaBuffer* result);
 
 /** Set the current state of this {{ trait_type() }} trait. */
-void{{trait_type('set_state')}}({{trait_type()}} * self,
-                                const {{trait_type('State')}} * state);
+void {{trait_type('set_state')}}(
+    {{trait_type()}} * self,
+    const {{trait_type('State')}} * state);
 
 /**
  * Copies the current state of this {{ trait_type() }} trait into the
