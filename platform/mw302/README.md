@@ -1,7 +1,7 @@
 ## Prerequisites
 
--   [Install ARM GCC 4-9-2014q4](https://launchpad.net/gcc-arm-embedded/4.9/4.9-2014-q4-major)
--   Download version *3.3.33* of the MW 302 SDK source bundle
+-   [Install ARM GCC 4.9-2015-q3-update](https://launchpad.net/gcc-arm-embedded/+milestone/4.9-2015-q3-update)
+-   Download version *3.3.33* or *3.4.6* of the MW 302 SDK source bundle
 -   Install a serial terminal for logs like minicom, putty or screen
 
 **Note**
@@ -39,9 +39,8 @@ ln -sf <path to libiota> "$MARVELL_SDK_ROOT/sdk"
 
 ### Add libiota code path to the make file
 
-Add the `sdk/libiota/platform/mw302` subdirectory to the `subdir-y` variable
-in `$MARVELL_SDK_ROOT/Makefile`.  The change in the Makefile should show as
-follows:
+Add the `sdk/libiota/platform/mw302` subdirectory to the `subdir-y` variable in
+`$MARVELL_SDK_ROOT/Makefile`. The change in the Makefile should show as follows:
 
 ```
 git diff "$MARVELL_SDK_ROOT/Makefile"
@@ -83,9 +82,11 @@ directory.
 ```
 ./sdk/tools/OpenOCD/flashprog.py \
   -l sdk/libiota/examples/mw302/common/layout.txt \
-  --boot2 bin/mw300_defconfig/mw300_rd/boot2.bin \
+  --boot2 bin/mw300_defconfig/boot2.bin \
   --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
 ```
+**Note** if MW SDK version 3.3.33 is used, boot2.bin will be present in
+directory `bin/mw300_defconfig/mw300_rd/`
 
 ### Install example binary
 
@@ -93,7 +94,7 @@ directory.
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin
 ```
 
-After installation is complete, you normally need to press the reset button.  To
+After installation is complete, you normally need to press the reset button. To
 automatically reset the device after programming, use:
 
 ```
@@ -129,8 +130,8 @@ Change the settings as follows
 
 ### Registration and Connecting
 
-libiota does not manage provisioning.  For the demo applications, you must
-reconnect the device manually.  To connect, use the serial shell:
+libiota does not manage provisioning. For the demo applications, you must
+reconnect the device manually. To connect, use the serial shell:
 
 ```
 iota-connect $YOUR_SSID [$PASSWORD if needed]

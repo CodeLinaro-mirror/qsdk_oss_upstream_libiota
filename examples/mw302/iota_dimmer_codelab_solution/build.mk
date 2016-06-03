@@ -4,5 +4,6 @@
 
 # Set the name of your project here.
 exec-y += iota_dimmer_codelab_solution
-iota_dimmer_codelab_solution-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
+iota_dimmer_codelab_solution-cflags-y := -I$(d)/. --std=c99
+iota_dimmer_codelab_solution-lflags-y := --specs=nosys.specs
 iota_dimmer_codelab_solution-objs-y := main.c

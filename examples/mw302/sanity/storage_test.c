@@ -11,6 +11,8 @@
 
 #include <inttypes.h>
 
+#include "platform/mw302/mw_compat.h"
+
 static const char* logger = "libiota_storage_test";
 
 bool test_write(IotaStorageProvider* provider,
@@ -84,7 +86,8 @@ bool storage_test(void) {
   bool return_result = true;
 
   // Create the provider using system psm handle.
-  IotaStorageProvider* provider = mw_iota_storage_provider_create(app_psm_hnd);
+  IotaStorageProvider* provider =
+      mw_iota_storage_provider_create(sys_psm_get_handle());
   if (provider == NULL) {
     wmlog_e(logger, "Failed to allocate storage provider\r\n");
     return false;
@@ -112,7 +115,7 @@ bool storage_test(void) {
                                        "libiota.counters"};
 
   for (int i = 0; i < psm_object_count; ++i) {
-    if (psm_is_variable_present(app_psm_hnd, psm_objects[i])) {
+    if (psm_is_variable_present(sys_psm_get_handle(), psm_objects[i])) {
       return_result = false;
     }
   }

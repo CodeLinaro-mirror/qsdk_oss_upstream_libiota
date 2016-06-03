@@ -10,6 +10,9 @@ XIP=1
 export XIP
 endif
 
+# Convert a Major.Minor version format to a number.
+MWSDK_API_VERSION=$(subst .,,$(SDK_VERSION_INTERNAL))
+
 IOTA_DEBUG_FLAG = $(shell grep -q 'CONFIG_DEBUG_BUILD=y' .config || echo -DNDEBUG)
 
 libs-y += libiota libiota-platform libiota-thirdparty-jsmn
@@ -20,6 +23,7 @@ global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL)/include \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL) \
                    -D__FREERTOS \
+                   -DMWSDK_API_VERSION=$(MWSDK_API_VERSION) \
                    $(IOTA_DEBUG_FLAG)
 
 libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS -DJSMN_SHORT_TOKENS
