@@ -463,7 +463,10 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   TestHttpcJsonResponse ack_success(R"'({})'");
   TestCommandQueue cmdq({TestCommand("a"), TestCommand("b")});
 
-  // TODO(jmccullough): Verify execution and update order.
+  InSequence seq;
+
+  // TODO(jmccullough): Acks should come after command execution, and not all at
+  // once.
   for (const TestCommand& cmd : cmdq.commands()) {
     std::string msg_id = std::string("msg_") + cmd.id();
 
@@ -473,7 +476,12 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
                             StringPrintf("message_id=%s&"
                                          "token=TEST_GCM_REGISTRATION_ID",
                                          msg_id.c_str())))
-        .WillOnce(Return(&ack_success));
+        .WillOnce(Return(&ack_success))
+        .RetiresOnSaturation();
+  }
+
+  for (const TestCommand& cmd : cmdq.commands()) {
+    std::string msg_id = std::string("msg_") + cmd.id();
     // When the test_httpc receives the response, we pass the state update to
     // the test command queue to record the ack, and then return the desired
     // result.
@@ -485,7 +493,8 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
                             _))
         .WillOnce(DoAll(
             WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
-            Return(&patch_success)));
+            Return(&patch_success)))
+        .RetiresOnSaturation();
   }
   EXPECT_EQ(2, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();

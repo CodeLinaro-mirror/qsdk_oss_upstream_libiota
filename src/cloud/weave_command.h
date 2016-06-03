@@ -32,7 +32,17 @@ bool iota_weave_local_command_queue_has_results_to_send(
 bool iota_weave_local_command_queue_has_results_pending(
     IotaWeaveLocalCommandQueue* q);
 
+/**
+ * Returns the most recently executed command. 
+ */
 IotaWeaveCommand* iota_weave_local_command_queue_active_command(
+    IotaWeaveLocalCommandQueue* q);
+
+/**
+ * Returns the earliest command that has not completed sync or NULL if no such
+ * command exists.
+ */
+IotaWeaveCommand* iota_weave_local_command_queue_pending_sync_command(
     IotaWeaveLocalCommandQueue* q);
 
 IotaStatus iota_weave_local_command_queue_insert_by_command_id(

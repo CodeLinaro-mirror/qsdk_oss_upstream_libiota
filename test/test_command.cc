@@ -89,7 +89,7 @@ void TestCommandQueue::SetStateFromUpdate(const std::string& state_json) {
                           iota_field_count(sizeof(fields)), 0);
   ASSERT_EQ(kIotaStatusSuccess, status);
 
-  printf("Command id %s state: %s patch: %s\n",
+  printf("%s: Command id %s state:%s patch: %s\n", __func__,
          iota::testing::ToString(id).c_str(),
          iota::testing::ToString(state).c_str(), state_json.c_str());
 

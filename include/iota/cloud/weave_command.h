@@ -37,6 +37,7 @@ typedef struct {
 
 typedef struct {
   IotaWeaveCommand dispatched_set[IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT];
+  // Points to the most recently dispatched command.
   size_t active_command_index;
   // True if there are more commands following the active command and we want to
   // rush the next command queue fetch.

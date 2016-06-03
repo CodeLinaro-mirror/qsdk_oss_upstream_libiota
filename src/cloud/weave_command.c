@@ -30,49 +30,53 @@ void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q) {
   IOTA_FREE(q);
 }
 
+bool has_results_pending_(IotaWeaveCommand* command) {
+  return command->state == kIotaWeaveCommandStateExecuted ||
+         command->state == kIotaWeaveCommandStatePending;
+}
+
+bool iota_weave_local_command_queue_has_results_pending(
+    IotaWeaveLocalCommandQueue* q) {
+  // We are still processing results of if the active command has results.
+  IotaWeaveCommand* command = iota_weave_local_command_queue_active_command(q);
+  return has_results_pending_(command);
+}
+
 bool iota_weave_local_command_queue_has_results_to_send(
     IotaWeaveLocalCommandQueue* q) {
-  IotaWeaveCommand* command = iota_weave_local_command_queue_active_command(q);
-  if (command->state == kIotaWeaveCommandStateExecuted) {
-    return true;
-  }
+  IotaWeaveCommand* pending_command =
+      iota_weave_local_command_queue_pending_sync_command(q);
+  return (pending_command != NULL) &&
+         (pending_command->state == kIotaWeaveCommandStateExecuted);
+}
 
-  if (iota_weave_local_command_queue_has_results_pending(q)) {
-    return false;
-  }
+IotaWeaveCommand* iota_weave_local_command_queue_active_command(
+    IotaWeaveLocalCommandQueue* q) {
+  return &q->dispatched_set[q->active_command_index];
+}
 
-  // If the command returned by iota_weave_local_command_queue_active_command()
-  // is not exectued or pending, look for another command that has results to
-  // send.
-  // TODO(mcolagrosso): Revisit this logic to make it clearer. The purpose is to
-  // make this function return true if there is a command in the queue in the
-  // kIotaWeaveCommandStateExecuted state, even if it's not pointed to by
-  // active_command_index. It might be better to remove active_command_index
-  // entirely.
+IotaWeaveCommand* iota_weave_local_command_queue_pending_sync_command(
+    IotaWeaveLocalCommandQueue* q) {
+  // If the active command does not have results, then nothing in the queue
+  // does, and return early.
+  IotaWeaveCommand* active_command =
+      iota_weave_local_command_queue_active_command(q);
+  if (!has_results_pending_(active_command)) {
+    return NULL;
+  }
+  // Otherwise, search forward from the active command to find the first command
+  // that has not stated syncing or is in the process of syncing.
   size_t index = q->active_command_index;
   do {
     if (++index >= IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT) {
       index = 0;
     }
     IotaWeaveCommand* command_slot = &q->dispatched_set[index];
-    if (command_slot->state == kIotaWeaveCommandStateExecuted) {
-      q->active_command_index = index;
-      return true;
+    if (has_results_pending_(command_slot)) {
+      return command_slot;
     }
   } while (index != q->active_command_index);
-  return false;
-}
-
-bool iota_weave_local_command_queue_has_results_pending(
-    IotaWeaveLocalCommandQueue* q) {
-  IotaWeaveCommand* command = iota_weave_local_command_queue_active_command(q);
-  return command->state == kIotaWeaveCommandStateExecuted ||
-         command->state == kIotaWeaveCommandStatePending;
-}
-
-IotaWeaveCommand* iota_weave_local_command_queue_active_command(
-    IotaWeaveLocalCommandQueue* q) {
-  return &q->dispatched_set[q->active_command_index];
+  return NULL;
 }
 
 IotaStatus iota_weave_local_command_queue_insert_by_command_id(
@@ -100,7 +104,7 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
     IotaWeaveCommand* command_slot = &q->dispatched_set[index];
     if (command_slot->state == kIotaWeaveCommandStateExecuted ||
         command_slot->state == kIotaWeaveCommandStatePending) {
-      continue;
+      break;
     }
     IotaStatus status = iota_weave_command_reset(command_slot, command_id);
     if (!is_iota_status_success(status)) {
