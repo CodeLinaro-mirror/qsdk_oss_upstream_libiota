@@ -178,6 +178,90 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   daemon.RunUntilInactive();
 }
 
+TEST(WeaveTest, SplitNotification) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  const int kSplitOffset1 = 12;
+  const std::string kGcmId1 = "gcm_message_id1";
+  const std::string kNotification1 = BuildGcmCommandChunk(
+      TestCommand("TEST_COMMAND_ID_FROM_GCM").ToString(), kGcmId1);
+
+  const int kSplitOffset2 = 1;
+  const std::string kGcmId2 = "gcm_message_id2";
+  const std::string kNotification2 = BuildGcmCommandChunk(
+      TestCommand("ANOTHER_TEST_COMMAND_ID_FROM_GCM").ToString(), kGcmId2);
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  // Send the first part of a message initially.
+  gcm_connect_response.AddChunk(kNotification1.substr(0, kSplitOffset1));
+
+  daemon.RunUntilInactive();
+
+  // Then the remainder plus a little of the second message.
+  gcm_connect_response.AddChunk(kNotification1.substr(kSplitOffset1));
+  gcm_connect_response.AddChunk(kNotification2.substr(0, kSplitOffset2));
+
+  // The device will ack the first GCM message.
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                  StringPrintf("message_id=%s&token=TEST_GCM_REGISTRATION_ID",
+                               kGcmId1.c_str())))
+      .WillOnce(Return(&ack_success));
+
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                          "https://www.googleapis.com/weave/v1/"
+                                          "commands/TEST_COMMAND_ID_FROM_GCM",
+                                          _))
+      .WillOnce(Return(&patch_result));
+
+  daemon.RunUntilInactive();
+
+  // Now send the remainder of the second message and verify it is acked and
+  // executed.
+  gcm_connect_response.AddChunk(kNotification2.substr(kSplitOffset2));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                  StringPrintf("message_id=%s&token=TEST_GCM_REGISTRATION_ID",
+                               kGcmId2.c_str())))
+      .WillOnce(Return(&ack_success));
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch,
+                          "https://www.googleapis.com/weave/v1/"
+                          "commands/ANOTHER_TEST_COMMAND_ID_FROM_GCM",
+                          _))
+      .WillOnce(Return(&patch_result));
+
+  daemon.RunUntilInactive();
+}
+
 TEST(WeaveTest, GcmReconnectAfterConnectionLoss) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();

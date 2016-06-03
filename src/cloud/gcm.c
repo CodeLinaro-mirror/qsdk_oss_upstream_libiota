@@ -497,8 +497,10 @@ static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
 
 static bool iota_gcm_extract_and_process_json_payloads_(
     IotaWeaveCloud* cloud,
-    IotaBuffer* response_data) {
+    IotaBuffer* response_data,
+    size_t* processed_length) {
   IotaConstBuffer remaining = iota_const_buffer_from_buffer(response_data);
+  *processed_length = 0;
   while (!is_iota_const_buffer_null(&remaining)) {
     const char* bytes;
     size_t length;
@@ -523,14 +525,6 @@ static bool iota_gcm_extract_and_process_json_payloads_(
       IOTA_LOG_LINES_ERROR(remaining);
       return false;
     }
-    if (gcm_payload_length >= length) {
-      IOTA_LOG_ERROR(
-          "GCM connect: Claimed message payload size %d too big for its buffer "
-          "size %d.",
-          gcm_payload_length, (int)length);
-      return false;
-    }
-
     int gcm_payload_body_offset = newline - bytes + 1;
     if (gcm_payload_body_offset <= 0) {
       IOTA_LOG_ERROR(
@@ -538,6 +532,15 @@ static bool iota_gcm_extract_and_process_json_payloads_(
           gcm_payload_length);
       IOTA_LOG_LINES_ERROR(remaining);
       return false;
+    }
+    int gcm_body_length = gcm_payload_body_offset + gcm_payload_length;
+    IOTA_LOG_INFO("payload len: %d len: %d", (int)gcm_body_length, (int)length);
+    if (gcm_body_length > length) {
+      IOTA_LOG_ERROR(
+          "GCM connect: Claimed message payload size %d too big for its buffer "
+          "size %d.",
+          gcm_body_length, (int)length);
+      return true;
     }
 
     IotaConstBuffer gcm_payload_body = iota_const_buffer_slice(
@@ -555,8 +558,9 @@ static bool iota_gcm_extract_and_process_json_payloads_(
 
     iota_gcm_process_payload_(cloud, &gcm_payload_body);
 
-    iota_const_buffer_consume(&remaining,
-                              gcm_payload_body_offset + gcm_payload_length);
+    iota_const_buffer_consume(&remaining, gcm_body_length);
+    *processed_length =
+        iota_buffer_get_length(response_data) - remaining.length;
   }
   return true;
 }
@@ -564,12 +568,15 @@ static bool iota_gcm_extract_and_process_json_payloads_(
 static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
                                               void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  if (!iota_gcm_extract_and_process_json_payloads_(cloud,
-                                                   &response->data_buf)) {
+  // Populated by extract_and_process_json_payloads, then returned to the httpc
+  // provider.
+  size_t processed_length;
+  if (!iota_gcm_extract_and_process_json_payloads_(cloud, &response->data_buf,
+                                                   &processed_length)) {
     // TODO(mcolagrosso): Fallback to polling on failure.
   }
 
-  return iota_buffer_get_length(&response->data_buf);
+  return processed_length;
 }
 
 static size_t iota_gcm_handle_connect_complete_(
