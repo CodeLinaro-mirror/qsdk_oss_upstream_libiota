@@ -108,7 +108,7 @@ IotaStatus GoogDevice_dispatch(GoogDevice* self,
                                IotaBuffer* result);
 
 /** Set the current state of this GoogDevice trait. */
-void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state);
+void GoogDevice_set_state(GoogDevice* self, const GoogDevice_State* state);
 
 /**
  * Copies the current state of this GoogDevice trait into the

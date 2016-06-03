@@ -295,8 +295,8 @@ void TestDaemon::Reset() {
 
   onoff_ = GoogOnOff_create("powerSwitch", this);
 
-  GoogOnOff_set_state(onoff_,
-                      (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
+  GoogOnOff_State on_off_state{GoogOnOff_ON_OFF_STATE_ON};
+  GoogOnOff_set_state(onoff_, &on_off_state);
 
   brightness_ = GoogBrightness_create("dimmer", this);
 
@@ -319,10 +319,9 @@ void TestDaemon::Reset() {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys, providers);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
-  GoogDevice_set_state(
-      goog_device,
-      (GoogDevice_State){"test_device", "test_serial", "test_id",
-                         "test_location", "test_ver", "test_desc"});
+  GoogDevice_State device_state{"test_device",   "test_serial", "test_id",
+                                "test_location", "test_ver",    "test_desc"};
+  GoogDevice_set_state(goog_device, &device_state);
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();
@@ -405,7 +404,7 @@ void TestDaemon::SetMaximalGoogDeviceState() {
          sizeof(device_state.firmware_version) - 1);
   memset(device_state.description, 'f', sizeof(device_state.description) - 1);
 
-  GoogDevice_set_state(goog_device(), device_state);
+  GoogDevice_set_state(goog_device(), &device_state);
 }
 
 void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {

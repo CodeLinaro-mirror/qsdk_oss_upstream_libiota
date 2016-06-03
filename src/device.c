@@ -31,12 +31,12 @@ IotaDevice* iota_device_create(IotaTrait** traits,
 
   GoogDevice* goog_device = GoogDevice_create("device", NULL);
   // Failsafe defaults.
-  GoogDevice_set_state(goog_device,
-                       (GoogDevice_State){.name = "unknown",
-                                          .description = "unknown",
-                                          .hardware_id = "unknown",
-                                          .serial_number = "unknown",
-                                          .firmware_version = "unknown"});
+  GoogDevice_State default_state = {.name = "unknown",
+                                    .description = "unknown",
+                                    .hardware_id = "unknown",
+                                    .serial_number = "unknown",
+                                    .firmware_version = "unknown"};
+  GoogDevice_set_state(goog_device, &default_state);
   // Common setup.
   iota_trait_set_parent_device((IotaTrait*)goog_device, device);
   iota_trait_reset_state_version((IotaTrait*)goog_device);

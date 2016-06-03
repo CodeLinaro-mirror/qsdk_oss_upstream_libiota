@@ -209,7 +209,8 @@ TEST_F(GoogBrightnessTest, StateEncoding) {
   EXPECT_THAT(pre_result.ToString(),
               ::testing::Not(::testing::HasSubstr("0.3")));
 
-  GoogBrightness_set_state(GetBrightnessTrait(), (GoogBrightness_State){0.3});
+  GoogBrightness_State state{0.3};
+  GoogBrightness_set_state(GetBrightnessTrait(), &state);
 
   IotaJsonValue post_value = iota_json_object_callback(iota_trait_encode_state,
                                                        (const void*)GetTrait());

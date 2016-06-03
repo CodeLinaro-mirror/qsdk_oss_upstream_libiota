@@ -121,6 +121,23 @@ bool GoogBrightness_State_json_encode_callback_(
   return true;
 }
 
+/**
+ * Decode a GoogBrightness_State object from a tokenized JSON buffer.
+ */
+IotaStatus GoogBrightness_State_jsmn_decode_(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogBrightness_State* obj) {
+  IotaField config_params_table[] = {
+      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0,
+                       1),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
+}
+
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogBrightness_destroy_(IotaTrait* self) {
   GoogBrightness_destroy((GoogBrightness*)self);
@@ -190,9 +207,9 @@ static bool state_eq_(const GoogBrightness_State* a,
 }
 
 void GoogBrightness_set_state(GoogBrightness* self,
-                              GoogBrightness_State state) {
-  if (!state_eq_(&self->state, &state)) {
-    self->state = state;
+                              const GoogBrightness_State* state) {
+  if (!state_eq_(&self->state, state)) {
+    self->state = *state;
     iota_trait_notify_state_change(&self->base);
   }
 }

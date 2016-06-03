@@ -199,8 +199,8 @@ TEST_F(GoogDeviceTest, StateEncoding) {
   EXPECT_THAT(pre_result.ToString(),
               ::testing::Not(::testing::HasSubstr("foo")));
 
-  GoogDevice_set_state(GetDeviceTrait(),
-                       (GoogDevice_State){"foo", "bar", "baz"});
+  GoogDevice_State state{"foo", "bar", "baz"};
+  GoogDevice_set_state(GetDeviceTrait(), &state);
 
   IotaJsonValue post_value = iota_json_object_callback(iota_trait_encode_state,
                                                        (const void*)GetTrait());
@@ -220,7 +220,7 @@ TEST_F(GoogDeviceTest, Device_PartialUpdate) {
                          /* .firmware_version */ "1234",
                          /* .description */ "description"};
 
-  GoogDevice_set_state(device, original_state);
+  GoogDevice_set_state(device, &original_state);
 
   GoogDevice_State state;
 
@@ -232,7 +232,7 @@ TEST_F(GoogDeviceTest, Device_PartialUpdate) {
   strcpy(state.name, "new name");
   strcpy(state.description, "new description");
 
-  GoogDevice_set_state(device, state);
+  GoogDevice_set_state(device, &state);
 
   GoogDevice_get_state(device, &state);
 

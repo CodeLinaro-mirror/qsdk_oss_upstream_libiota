@@ -76,7 +76,7 @@ IotaStatus GoogOnOff_dispatch(GoogOnOff* self,
                               IotaBuffer* result);
 
 /** Set the current state of this GoogOnOff trait. */
-void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state);
+void GoogOnOff_set_state(GoogOnOff* self, const GoogOnOff_State* state);
 
 /**
  * Copies the current state of this GoogOnOff trait into the

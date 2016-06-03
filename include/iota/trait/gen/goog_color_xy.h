@@ -87,7 +87,7 @@ IotaStatus GoogColorXY_dispatch(GoogColorXY* self,
                                 IotaBuffer* result);
 
 /** Set the current state of this GoogColorXY trait. */
-void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state);
+void GoogColorXY_set_state(GoogColorXY* self, const GoogColorXY_State* state);
 
 /**
  * Copies the current state of this GoogColorXY trait into the

@@ -70,7 +70,8 @@ static IotaTraitCallbackStatus onoff_setconfig_(
   IOTA_LOG_INFO("(%c)",
                 (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   IOTA_LOG_INFO(" =");
-  GoogOnOff_set_state(self, (GoogOnOff_State){.state = params->state});
+  GoogOnOff_State on_off_state = {.state = params->state};
+  GoogOnOff_set_state(self, &on_off_state);
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -93,8 +94,8 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   histogram[kSteps] = '\0';
 
   IOTA_LOG_INFO("Bright: |%s|", histogram);
-  GoogBrightness_set_state(
-      self, (GoogBrightness_State){.brightness = params->brightness});
+  GoogBrightness_State brightness_state = {.brightness = params->brightness};
+  GoogBrightness_set_state(self, &brightness_state);
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -117,8 +118,8 @@ int main(int argc, char** argv) {
 
   GoogOnOff_set_callbacks(
       onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
-  GoogOnOff_set_state(onoff,
-                      (GoogOnOff_State){.state = GoogOnOff_ON_OFF_STATE_ON});
+  GoogOnOff_State on_off_state = {.state = GoogOnOff_ON_OFF_STATE_ON};
+  GoogOnOff_set_state(onoff, &on_off_state);
 
   GoogBrightness* dimmer = GoogBrightness_create("dimmer", NULL);
   GoogBrightness_set_callbacks(
@@ -146,12 +147,12 @@ int main(int argc, char** argv) {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
-  GoogDevice_set_state(goog_device,
-                       (GoogDevice_State){.name = "HAL",
-                                          .description = "HAL 9000",
-                                          .hardware_id = "HAL 9000 v1.0",
-                                          .serial_number = "1",
-                                          .firmware_version = "v0.92beta"});
+  GoogDevice_State device_state = {.name = "HAL",
+                                   .description = "HAL 9000",
+                                   .hardware_id = "HAL 9000 v1.0",
+                                   .serial_number = "1",
+                                   .firmware_version = "v0.92beta"};
+  GoogDevice_set_state(goog_device, &device_state);
 
   register_signal_handler();
 

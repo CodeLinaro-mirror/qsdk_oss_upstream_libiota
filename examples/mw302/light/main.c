@@ -29,7 +29,8 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
     led_off(board_led_2());
   }
 
-  GoogOnOff_set_state(on_off, (GoogOnOff_State){.state = state});
+  GoogOnOff_State on_off_state = {.state = state};
+  GoogOnOff_set_state(on_off, &on_off_state);
 }
 
 /**
@@ -83,12 +84,12 @@ IotaDaemon* build_daemon_() {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
-  GoogDevice_set_state(goog_device,
-                       (GoogDevice_State){.name = "SAL",
-                                          .description = "SAL 9000",
-                                          .hardware_id = "SAL 9000 v1.0",
-                                          .serial_number = "2",
-                                          .firmware_version = "v0.91beta"});
+  GoogDevice_State device_state = {.name = "SAL",
+                                   .description = "SAL 9000",
+                                   .hardware_id = "SAL 9000 v1.0",
+                                   .serial_number = "2",
+                                   .firmware_version = "v0.91beta"};
+  GoogDevice_set_state(goog_device, &device_state);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;

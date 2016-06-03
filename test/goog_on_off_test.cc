@@ -211,8 +211,8 @@ TEST_F(GoogOnOffTest, SetStateVersion) {
   IotaTrait* trait = GetTrait();
   IotaStateVersion version = iota_trait_get_state_version(trait);
 
-  GoogOnOff_set_state(GetOnOffTrait(),
-                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+  GoogOnOff_State state{GoogOnOff_ON_OFF_STATE_OFF};
+  GoogOnOff_set_state(GetOnOffTrait(), &state);
 
   // Verify the version changes with the state change.
   EXPECT_NE(version, iota_trait_get_state_version(trait));

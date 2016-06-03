@@ -82,7 +82,7 @@ IotaStatus GoogLock_dispatch(GoogLock* self,
                              IotaBuffer* result);
 
 /** Set the current state of this GoogLock trait. */
-void GoogLock_set_state(GoogLock* self, GoogLock_State state);
+void GoogLock_set_state(GoogLock* self, const GoogLock_State* state);
 
 /**
  * Copies the current state of this GoogLock trait into the

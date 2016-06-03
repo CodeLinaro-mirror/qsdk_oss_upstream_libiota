@@ -163,8 +163,8 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
             daemon.settings()->oauth2_access_token);
 
   // Trigger a state update, fail the initial update attempt.
-  GoogOnOff_set_state(daemon.on_off(),
-                      (GoogOnOff_State){GoogOnOff_ON_OFF_STATE_OFF});
+  GoogOnOff_State state{GoogOnOff_ON_OFF_STATE_OFF};
+  GoogOnOff_set_state(daemon.on_off(), &state);
 
   // Verify that the only the on off state is propagated.
   EXPECT_CALL(

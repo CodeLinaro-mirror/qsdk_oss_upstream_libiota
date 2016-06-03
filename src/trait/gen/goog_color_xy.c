@@ -192,6 +192,21 @@ bool GoogColorXY_State_json_encode_callback_(
   return true;
 }
 
+/**
+ * Decode a GoogColorXY_State object from a tokenized JSON buffer.
+ */
+IotaStatus GoogColorXY_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                          size_t parent_token,
+                                          GoogColorXY_State* obj) {
+  IotaField config_params_table[] = {
+
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
+}
+
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogColorXY_destroy_(IotaTrait* self) {
   GoogColorXY_destroy((GoogColorXY*)self);
@@ -280,9 +295,9 @@ static bool state_eq_(const GoogColorXY_State* a, const GoogColorXY_State* b) {
   return true;
 }
 
-void GoogColorXY_set_state(GoogColorXY* self, GoogColorXY_State state) {
-  if (!state_eq_(&self->state, &state)) {
-    self->state = state;
+void GoogColorXY_set_state(GoogColorXY* self, const GoogColorXY_State* state) {
+  if (!state_eq_(&self->state, state)) {
+    self->state = *state;
     iota_trait_notify_state_change(&self->base);
   }
 }

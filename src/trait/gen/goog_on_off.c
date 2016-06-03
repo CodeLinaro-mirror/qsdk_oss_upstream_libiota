@@ -144,6 +144,22 @@ bool GoogOnOff_State_json_encode_callback_(
   return true;
 }
 
+/**
+ * Decode a GoogOnOff_State object from a tokenized JSON buffer.
+ */
+IotaStatus GoogOnOff_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                        size_t parent_token,
+                                        GoogOnOff_State* obj) {
+  IotaField config_params_table[] = {
+      iota_field_enum("state", (int*)(&obj->state), kIotaFieldRequired,
+                      (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
+}
+
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogOnOff_destroy_(IotaTrait* self) {
   GoogOnOff_destroy((GoogOnOff*)self);
@@ -206,9 +222,9 @@ static bool state_eq_(const GoogOnOff_State* a, const GoogOnOff_State* b) {
   return true;
 }
 
-void GoogOnOff_set_state(GoogOnOff* self, GoogOnOff_State state) {
-  if (!state_eq_(&self->state, &state)) {
-    self->state = state;
+void GoogOnOff_set_state(GoogOnOff* self, const GoogOnOff_State* state) {
+  if (!state_eq_(&self->state, state)) {
+    self->state = *state;
     iota_trait_notify_state_change(&self->base);
   }
 }

@@ -277,12 +277,10 @@ IotaStatus {{ trait_type(command, 'dispatch_') }}(
 /** Iota JSON Encoder callback for {{ trait_type('State') }}. */
 {{ encode_struct(trait_type('State'), trait.state) }}
 
-{# Ignore unused
 /**
  * Decode a {{ trait_type('State') }} object from a tokenized JSON buffer.
  */
 {{ decode_struct(trait_type('State'), trait.state) }}
-#}
 
 /** Generic destroy callback for the IotaTrait vtable. */
 static void {{ trait_type('destroy_') }}(
@@ -425,11 +423,10 @@ static bool state_eq_(const {{ trait_type('State') }}* a,
     return true;
 }
 
-void {{ trait_type('set_state') }}(
-    {{ trait_type() }}* self,
-    {{ trait_type('State') }} state) {
-  if (!state_eq_(&self->state, &state)) {
-    self->state = state;
+void{{trait_type('set_state')}}({{trait_type()}} * self,
+                                const {{trait_type('State')}} * state) {
+  if (!state_eq_(&self->state, state)) {
+    self->state = *state;
     iota_trait_notify_state_change(&self->base);
   }
 }

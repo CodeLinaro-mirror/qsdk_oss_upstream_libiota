@@ -153,6 +153,32 @@ bool GoogDevice_State_json_encode_callback_(
   return true;
 }
 
+/**
+ * Decode a GoogDevice_State object from a tokenized JSON buffer.
+ */
+IotaStatus GoogDevice_State_jsmn_decode_(const IotaJsonContext* json_context,
+                                         size_t parent_token,
+                                         GoogDevice_State* obj) {
+  IotaField config_params_table[] = {
+      iota_field_string("name", obj->name, kIotaFieldRequired,
+                        sizeof(obj->name)),
+      iota_field_string("serial_number", obj->serial_number, kIotaFieldRequired,
+                        sizeof(obj->serial_number)),
+      iota_field_string("hardware_id", obj->hardware_id, kIotaFieldRequired,
+                        sizeof(obj->hardware_id)),
+      iota_field_string("location", obj->location, kIotaFieldRequired,
+                        sizeof(obj->location)),
+      iota_field_string("firmware_version", obj->firmware_version,
+                        kIotaFieldRequired, sizeof(obj->firmware_version)),
+      iota_field_string("description", obj->description, kIotaFieldRequired,
+                        sizeof(obj->description)),
+  };
+
+  return iota_scan_json(json_context, config_params_table,
+                        iota_field_count(sizeof(config_params_table)),
+                        parent_token);
+}
+
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogDevice_destroy_(IotaTrait* self) {
   GoogDevice_destroy((GoogDevice*)self);
@@ -232,9 +258,9 @@ static bool state_eq_(const GoogDevice_State* a, const GoogDevice_State* b) {
   return true;
 }
 
-void GoogDevice_set_state(GoogDevice* self, GoogDevice_State state) {
-  if (!state_eq_(&self->state, &state)) {
-    self->state = state;
+void GoogDevice_set_state(GoogDevice* self, const GoogDevice_State* state) {
+  if (!state_eq_(&self->state, state)) {
+    self->state = *state;
     iota_trait_notify_state_change(&self->base);
   }
 }

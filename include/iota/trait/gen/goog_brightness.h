@@ -73,7 +73,8 @@ IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
                                    IotaBuffer* result);
 
 /** Set the current state of this GoogBrightness trait. */
-void GoogBrightness_set_state(GoogBrightness* self, GoogBrightness_State state);
+void GoogBrightness_set_state(GoogBrightness* self,
+                              const GoogBrightness_State* state);
 
 /**
  * Copies the current state of this GoogBrightness trait into the

@@ -59,7 +59,7 @@ IotaStatus GoogLight_dispatch(GoogLight* self,
                               IotaBuffer* result);
 
 /** Set the current state of this GoogLight trait. */
-void GoogLight_set_state(GoogLight* self, GoogLight_State state);
+void GoogLight_set_state(GoogLight* self, const GoogLight_State* state);
 
 /**
  * Copies the current state of this GoogLight trait into the
