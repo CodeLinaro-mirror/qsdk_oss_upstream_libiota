@@ -154,3 +154,35 @@ arm-none-eabi-gdb --command=sdk/tools/OpenOCD/gdbinit
 > break ...
 > continue
 ```
+
+# Building a device outside of the Iota source tree
+
+Once you have built and run the light example, you are ready to build an Iota
+app outside of the Iota source tree.  The easiest method is to copy the light
+example to a directory of your choosing and name it as you see fit.  In this
+example, we'll create a project called `my_iota_light`.  *Note: Iota is not
+required to be part of the name*.
+
+```
+mkdir ~/src/my_iota_light
+cp examples/mw302/light/* ~/src/my_iota_light
+```
+
+Next, edit `~/src/my_iota_light/build.mk` and change `iota_light` to be the
+desired name of your project, for example, here it is changed to `my_iota_light`:
+
+```
+exec-y += my_iota_light
+my_iota_light-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
+my_iota_light-objs-y := main.c
+```
+
+Finally, cd to the top of the MW SDK bundle and build your app.  *Note: the
+`make clean` step is optional*.
+
+```
+cd ~/Downloads/wmsdk_bundle-3.3.33
+make clean
+make APP=~/src/my_iota_light -j
+./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/my_iota_light.bin -r
+```
