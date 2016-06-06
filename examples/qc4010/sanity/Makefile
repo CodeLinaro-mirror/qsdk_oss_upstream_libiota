@@ -24,15 +24,16 @@ $(SANITY_LIB): $(OBJS)
 	@mkdir -p $(LIBDIR)
 	$(AR) ru $@ $^
 
-$(SANITY_OUT): $(LIBS) $(LDS) $(LIBIOTA_LIB)
+$(SANITY_OUT): iotalibs $(LIBS) $(LDS)
 	@mkdir -p $(IMAGEDIR)
 	$(CC) $(LDFLAGS) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@
 
-all: $(OBJS) $(SANITY_LIB) $(LIBIOTA_LIB) $(SANITY_OUT)
+all: $(OBJS) $(SANITY_LIB) iotalibs $(SANITY_OUT)
 
 clean:
 	$(RM) *.o
 	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/platform/qc4010 clean
+	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/examples/qc4010/common clean
 	$(RM) $(SANITY_LIB)
 	$(RM) $(SANITY_OUT)
 
