@@ -4,3 +4,4 @@
 
 subdir-y += light
 subdir-y += sanity
+subdir-y += iota_dimmer_codelab_solution

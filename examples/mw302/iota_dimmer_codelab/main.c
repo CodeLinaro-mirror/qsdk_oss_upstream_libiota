@@ -1,0 +1,165 @@
+// Copyright 2016 The Weave Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+/**
+ * This file is meant to be used in conjuction with the MW302 codelab.
+ * Please refer to /platform/mw302/CODELAB.md for detailed
+ * instructions.
+ */
+
+#include <app_framework.h>
+#include <led_indicator.h>
+#include <cli.h>
+#include <wm_os.h>
+#include <wmstdio.h>
+
+#include "examples/mw302/common/dev_framework.h"
+#include "iota/provider/log.h"
+#include "iota/trait/gen/goog_device.h"
+#include "iota/trait/gen/goog_brightness.h"
+#include "iota/trait/gen/goog_on_off.h"
+#include "platform/mw302/daemon.h"
+#include "platform/mw302/mw_log.h"
+
+static const char kLightLogger[] = "iota_light";
+
+/**
+ * ## CODELAB Step 1 -- Add state variables
+ *
+ */
+
+/**
+ * ## CODELAB Step 2 -- Add hardware state update function
+ */
+
+/** Sets the on off trait state and the led state. */
+static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
+  wmlog(kLightLogger, " _");
+  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '.' : '*'));
+  wmlog(kLightLogger, " =");
+
+  if (state == GoogOnOff_ON_OFF_STATE_ON) {
+    led_on(board_led_2());
+  } else {
+    led_off(board_led_2());
+  }
+
+  /**
+   * ## CODELAB Step 3 -- Update switch state and trigger hardware update
+   */
+
+  GoogOnOff_State on_off_state = {.state = state};
+  GoogOnOff_set_state(on_off, &on_off_state);
+}
+
+/**
+ * ## CODELAB Step 4 -- Add brightness handling functions
+ */
+
+/**
+ * Handles the GoogOnOff.SetConfig trait callback.  The libiota framework
+ * handles all serialization and deserialization.
+ *
+ * @param params specifies the received parameters.
+ * @param result allows for a (currently empty) result to be populated.
+ * @param errors allows for a (currently empty) error message to be populated.
+ *
+ * If the return value is kIotaTraitCallbackStatusSuccess, the handler is deemed
+ * a success.  If the return value is kIotaTraitCallbackStatusFailure, the
+ * handler is deemed a failure.
+ */
+static IotaTraitCallbackStatus onoff_setconfig_(
+    GoogOnOff* self,
+    GoogOnOff_SetConfig_Params* params,
+    GoogOnOff_SetConfig_Results* result,
+    GoogOnOff_Errors* errors,
+    void* user_data) {
+  light_set_state_(self, params->state);
+  return kIotaTraitCallbackStatusSuccess;
+}
+
+/**
+ * ## CODELAB Step 5 -- Add dimmer callback function
+ */
+
+IotaDaemon* build_daemon_() {
+  GoogOnOff* on_off = GoogOnOff_create("powerSwitch", NULL);
+
+  GoogOnOff_set_callbacks(
+      on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+  light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+
+  /**
+   * ## CODELAB Step 6 -- Create dimmer trait
+   */
+
+  /**
+   * ## CODELAB Step 7 -- Register dimmer trait
+   */
+  IotaTrait* traits[] = {
+      (IotaTrait*)on_off,
+  };
+
+  /**
+   * ## CODELAB Step 8 -- Add your own API keys
+   */
+  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
+      .oauth2_api_key = "your_oauth2_api_key",
+      .oauth2_client_id = "your_oauth2_client_id",
+      .oauth2_client_secret = "your_oauth2_client_secret",
+  };
+
+  g_iota_daemon = mw_iota_daemon_create(
+      traits, iota_traits_count(sizeof(traits)), "light", kIotaDeviceKindLight,
+      (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
+
+  GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
+  // In a fully integrated application, the user can read the device state from
+  // other storage sources.
+  GoogDevice_State device_state = {};
+  if (!is_iota_status_success(
+          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
+    // Set defaults if the read failed.
+    strcpy(device_state.name, "SAL");
+    strcpy(device_state.description, "SAL 9000");
+  }
+  // Set fixed hardware values.
+  strcpy(device_state.hardware_id, "SAL 9000 v1.0");
+  strcpy(device_state.serial_number, "1");
+  strcpy(device_state.firmware_version, "v0.91beta");
+  GoogDevice_set_state(goog_device, &device_state);
+
+  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
+  return g_iota_daemon;
+}
+
+int main(void) {
+  int rv = wmstdio_init(UART0_ID, 0);
+  if (rv < 0) {
+    wmlog_e(kLightLogger, "wmstdio_init failed: %d", rv);
+    return rv;
+  }
+  iota_set_log_function(&mw_iota_log);
+
+  cli_init();
+  mw_iota_dev_framework_init();
+
+  wmlog(kLightLogger, "Iota Light: application started");
+
+  rv = wmtime_init();
+  if (rv < 0) {
+    wmlog_e(kLightLogger, "wmtime_init failed: %d", rv);
+    return rv;
+  }
+
+  mw_iota_daemon_create_and_run(build_daemon_);
+
+  // A busy loop for the example.  The daemon is running on a separate thread at
+  // this point and any additional application code can execute.
+  while (1) {
+    /* Sleep 10 seconds */
+    os_thread_sleep(os_msec_to_ticks(10000));
+  }
+  return 0;
+}
