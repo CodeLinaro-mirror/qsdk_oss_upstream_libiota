@@ -203,8 +203,10 @@ IotaStatus iota_weave_cloud_command_queue_parse_next(
     }
   }
 
+  // Clear the pending_commands requery flag if the queue is empty.
+  cloud->command_queue->pending_commands = has_multiple_commands;
+
   if (first_command_index >= 0) {
-    cloud->command_queue->pending_commands = has_multiple_commands;
     return kIotaStatusSuccess;
   }
   return kIotaStatusCommandListEmpty;
