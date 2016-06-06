@@ -14,6 +14,9 @@
 // Maximum 24 digit json numbers are supported.
 static const int kMaxJsonNumberSize = 24;
 
+static const int kPrecision = 1000;
+static const int kDecimalPlaces = 3;  // must equal log10 of kPrecision
+
 // Format specifier for escaping json code points.
 static const char kU16EscapeFormat[] = "\\u%04X";
 
@@ -146,6 +149,17 @@ static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...) {
     IOTA_ASSERT(false, "snprintf failed");
     return false;
   }
+
+  return iota_buffer_append(buffer, (const uint8_t*)json_value,
+                            strlen(json_value));
+}
+
+// Non-static for testing
+bool append_double_to_buf_(IotaBuffer *buffer, double value) {
+  char json_value[kMaxJsonNumberSize];
+  // TODO(dkhawk): make precision dynamic based on the size of the input
+  long int int_value = value * kPrecision;
+  snprintf(json_value, kMaxJsonNumberSize, "%lie-%i", int_value, kDecimalPlaces);
 
   return iota_buffer_append(buffer, (const uint8_t*)json_value,
                             strlen(json_value));
@@ -346,10 +360,18 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
       return value_to_buf_(buffer, "%" PRId64, value->u.int64);
     }
     case kIotaJsonTypeFloat: {
+#ifdef SUPPORTS_FLOATING_POINT_FORMAT
       return value_to_buf_(buffer, "%f", value->u.float_value);
+#else
+      return append_double_to_buf_(buffer, value->u.float_value);
+#endif
     }
     case kIotaJsonTypeDouble: {
+#ifdef SUPPORTS_FLOATING_POINT_FORMAT
       return value_to_buf_(buffer, "%lf", value->u.double_value);
+#else
+      return append_double_to_buf_(buffer, value->u.double_value);
+#endif
     }
     case kIotaJsonTypeString: {
       return string_to_buf_(value->u.string, value->count, buffer);
