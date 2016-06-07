@@ -143,8 +143,9 @@ TEST(WeaveTest, RegistrationFlow) {
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodGet,
-                          "https://www.googleapis.com/weave/v1/commands/"
-                          "queue?deviceId=elrobot&maxResults=2",
+                          ::testing::StartsWith(
+                              "https://www.googleapis.com/weave/v1/commands/"
+                              "queue?deviceId=elrobot&maxResults="),
                           _))
       .WillOnce(Return(&empty_command_queue));
 

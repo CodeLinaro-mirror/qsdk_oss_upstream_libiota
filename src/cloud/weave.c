@@ -29,6 +29,8 @@
 #define IOTA_WEAVE_SCRATCH_LEN 4096
 #endif
 
+#define MAX_RESULTS_ 3
+
 static const char kWeaveServiceUrl[] = IOTA_WEAVE_URL;
 static const char kCommandsPiece[] = "commands";
 static const char kDevicesPiece[] = "devices";
@@ -407,11 +409,11 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
       iota_const_buffer_from_string(kQueuePiece),
   };
 
-  // Get at most two commands to detect if more commands are available in the
+  // Get at least two commands to detect if more commands are available in the
   // queue.
   IotaHttpFormValue values[] = {
       iota_http_form_value("deviceId", cloud->settings->device_id),
-      iota_http_form_value("maxResults", "2"),
+      iota_http_form_value("maxResults", "3"),
   };
 
   // TODO(jmccullough): Should be predicated on actually sending the request.
@@ -580,14 +582,67 @@ static IotaStatus iota_weave_cloud_dispatch_helper_(
 IotaStatus iota_weave_cloud_dispatch_from_queue(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* cloud_command_queue_buf) {
+  // Do not re-query unless the results suggest we should.
+  cloud->command_queue->pending_commands = false;
+
   IotaTraitCommandContext next_command_context;
-  IotaStatus parse_status = iota_weave_cloud_command_queue_parse_next(
-      cloud, cloud_command_queue_buf, &next_command_context);
-  if (is_iota_status_success(parse_status)) {
-    return iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
+
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status =
+      iota_tokenize_json(&json_context, cloud_command_queue_buf);
+  if (!is_iota_status_success(tokenize_status)) {
+    return tokenize_status;
   }
-  // TODO(jmccullough): Handle errors.
-  return parse_status;
+
+  int commands_index = -1;
+  IotaField fields[] = {
+      iota_field_index("commands", &commands_index, kIotaFieldOptional),
+  };
+
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
+
+  if (!is_iota_status_success(scan_status) || commands_index < 0) {
+    IOTA_LOG_INFO("No commands found in queue");
+    return kIotaStatusCommandListEmpty;
+  } else {
+    IOTA_LOG_INFO("command_queue: ");
+    IOTA_LOG_LINES_INFO(*cloud_command_queue_buf);
+  }
+
+  int count = json_context.tokens[commands_index].size;
+  // There are potentially more commands in the queue if the returned result has
+  // filled our requested result count.  We do not want to error out on a
+  // regression on the server in returned lengths so long as the result was not
+  // truncated (checked earlier).
+  bool additional_commands = (count >= MAX_RESULTS_);
+  // Default to requerying the queue if the result was full and we expect more
+  // to arrive.
+  cloud->command_queue->pending_commands = additional_commands;
+
+  for (int i = 0; i < count; ++i) {
+    if (!iota_weave_local_command_queue_has_available_space(
+            cloud->command_queue)) {
+      additional_commands = true;
+      break;
+    }
+
+    IotaStatus parse_status = iota_weave_cloud_command_queue_parse_ith(
+        &json_context, i, commands_index, &next_command_context);
+    if (!is_iota_status_success(parse_status)) {
+      // TODO(jmccullough): Abort the command if we could extract an id.
+      return parse_status;
+    }
+    // Skip non-"queued" commands.
+    if (iota_const_buffer_strcmp(&next_command_context.queue_state, "queued") !=
+        0) {
+      // TODO(jmccullough): Abort the command
+      continue;
+    }
+    iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
+  }
+  cloud->command_queue->pending_commands = additional_commands;
+  return kIotaStatusSuccess;
 }
 
 IotaStatus iota_weave_cloud_dispatch_from_gcm(

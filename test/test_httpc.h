@@ -13,6 +13,7 @@
 #include <list>
 
 #include "gmock/gmock.h"
+#include "test/test_command.h"
 
 /* Provides a fake/mock infrastructure for the IotaHttpClientProvider that can
  * dispatch responses to requests based on url/parameter matching.
@@ -85,9 +86,9 @@ class TestHttpcRequest {
 /** Generic response wrapper. */
 class TestHttpcResponse {
  public:
-  virtual const std::string& content_type() = 0;
+  virtual std::string content_type() = 0;
 
-  virtual const std::string& data() = 0;
+  virtual std::string data() = 0;
 
   virtual uint32_t status() = 0;
 
@@ -117,9 +118,9 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
   StaticTestHttpcResponse(std::string content_type, std::string data)
       : content_type_(std::move(content_type)), data_(std::move(data)) {}
 
-  const std::string& content_type() override { return content_type_; }
+  std::string content_type() override { return content_type_; }
 
-  const std::string& data() override { return data_; }
+  std::string data() override { return data_; }
 
   uint32_t status() override { return status_; }
 
@@ -153,9 +154,9 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
   StreamingTestHttpcResponse(std::string content_type)
       : content_type_(std::move(content_type)) {}
 
-  const std::string& content_type() override { return content_type_; }
+  std::string content_type() override { return content_type_; }
 
-  const std::string& data() override { return data_; }
+  std::string data() override { return data_; }
 
   uint32_t status() override { return status_; }
 
@@ -200,6 +201,19 @@ class TestHttpcJsonResponse : public StaticTestHttpcResponse {
   TestHttpcJsonResponse(std::string data)
       : StaticTestHttpcResponse("application/json; charset=UTF-8",
                                 std::move(data)) {}
+};
+
+/** Returns the current command queue content. */
+class TestHttpcCommandQueueResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcCommandQueueResponse(TestCommandQueue* cmdq)
+      : StaticTestHttpcResponse("application/json; charset=UTF-8", ""),
+        cmdq_(cmdq) {}
+
+  std::string data() override { return cmdq_->ToString(); }
+
+ private:
+  TestCommandQueue* cmdq_;
 };
 
 /** Returns a fixed JSON payload in an HttpcResponse. */

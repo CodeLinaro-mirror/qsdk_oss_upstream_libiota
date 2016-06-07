@@ -56,13 +56,16 @@ int iota_get_ith_array_element(IotaJsonContext* json_context,
     IOTA_LOG_ERROR("Failed to find array at parent_id: %d", parent_id);
     return -1;
   }
-  int element_index = parent_id + 1 + index;
-  if (json_context->tokens[element_index].parent != parent_id) {
-    IOTA_LOG_ERROR("Failed to find element %d of parent_id: %d", index,
-                   parent_id);
-    return -1;
+  for (int i = parent_id; i < json_context->token_count; ++i) {
+    if (json_context->tokens[i].parent == parent_id) {
+      if (index-- == 0) {
+        return i;
+      }
+    }
   }
-  return element_index;
+  IOTA_LOG_ERROR("Failed to find element %d of parent_id: %d", index,
+                 parent_id);
+  return -1;
 }
 
 static IotaStatus check_type(int expected_type,

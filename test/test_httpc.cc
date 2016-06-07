@@ -61,7 +61,7 @@ bool TestHttpcActiveRequest::Run() {
   if (response_ != nullptr) {
     if (!request_->is_canceled()) {
       // XXX Headers.
-      const std::string& rdata = response_->data();
+      std::string rdata = response_->data();
       bool append_success = iota_buffer_append(
           &chunk->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
           rdata.size());

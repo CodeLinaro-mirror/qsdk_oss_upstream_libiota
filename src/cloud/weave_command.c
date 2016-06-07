@@ -42,6 +42,15 @@ bool iota_weave_local_command_queue_has_results_pending(
   return has_results_pending_(command);
 }
 
+bool iota_weave_local_command_queue_has_available_space(
+    IotaWeaveLocalCommandQueue* q) {
+  size_t next_index = q->active_command_index + 1;
+  if (next_index >= IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT) {
+    next_index = 0;
+  }
+  return !has_results_pending_(&q->dispatched_set[next_index]);
+}
+
 bool iota_weave_local_command_queue_has_results_to_send(
     IotaWeaveLocalCommandQueue* q) {
   IotaWeaveCommand* pending_command =
@@ -142,74 +151,26 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
   return kIotaStatusSuccess;
 }
 
-IotaStatus iota_weave_cloud_command_queue_parse_next(
-    IotaWeaveCloud* cloud,
-    const IotaConstBuffer* queue_buf,
+IotaStatus iota_weave_cloud_command_queue_parse_ith(
+    IotaJsonContext* json_context,
+    int index,
+    int parent_token_index,
     IotaTraitCommandContext* command_context) {
-  int commands_index = -1;
-
-  IotaJsonContext json_context;
-  IotaStatus tokenize_status = iota_tokenize_json(&json_context, queue_buf);
-  if (!is_iota_status_success(tokenize_status)) {
-    return tokenize_status;
+  int token_index =
+      iota_get_ith_array_element(json_context, index, parent_token_index);
+  if (token_index < 0) {
+    return kIotaStatusCommandParseFailure;
   }
-
-  // TODO(jmccullough): Array support.
-  IotaField fields[] = {
-      iota_field_index("commands", &commands_index, kIotaFieldOptional),
-  };
-
-  IotaStatus scan_status = iota_scan_json(&json_context, fields,
-                                          iota_field_count(sizeof(fields)), 0);
-
-  if (!is_iota_status_success(scan_status) || commands_index < 0) {
-    IOTA_LOG_INFO("No commands found in queue");
-    return kIotaStatusCommandListEmpty;
-  } else {
-    IOTA_LOG_INFO("command_queue: ");
-    IOTA_LOG_LINES_INFO(*queue_buf);
+  IotaConstBuffer command_json = iota_const_buffer_slice(
+      &json_context->json, json_context->tokens[token_index].start,
+      json_context->tokens[token_index].end -
+          json_context->tokens[token_index].start);
+  IotaStatus parse_status =
+      iota_trait_command_context_parse_json(command_context, &command_json);
+  if (!is_iota_status_success(parse_status)) {
+    return parse_status;
   }
-
-  // Track whether there are multiple commands so that we can follow up after
-  // completing the latest outstanding command.
-  int first_command_index = -1;
-  bool has_multiple_commands = false;
-  // Assuming all actual commands will be parented to the array at
-  // commands_index.
-  for (int i = commands_index + 1; i < json_context.token_count; ++i) {
-    if (json_context.tokens[i].parent == commands_index) {
-      if (first_command_index >= 0) {
-        has_multiple_commands = true;
-        break;
-      } else {
-        first_command_index = i;
-
-        IotaConstBuffer command_json = iota_const_buffer_slice(
-            queue_buf, json_context.tokens[first_command_index].start,
-            json_context.tokens[first_command_index].end -
-                json_context.tokens[first_command_index].start);
-        IotaStatus parse_status = iota_trait_command_context_parse_json(
-            command_context, &command_json);
-        if (!is_iota_status_success(parse_status)) {
-          return parse_status;
-        }
-
-        // Skip non-"queued" commands.
-        if (iota_const_buffer_strcmp(&command_context->queue_state, "queued") !=
-            0) {
-          first_command_index = -1;
-        }
-      }
-    }
-  }
-
-  // Clear the pending_commands requery flag if the queue is empty.
-  cloud->command_queue->pending_commands = has_multiple_commands;
-
-  if (first_command_index >= 0) {
-    return kIotaStatusSuccess;
-  }
-  return kIotaStatusCommandListEmpty;
+  return kIotaStatusSuccess;
 }
 
 void iota_weave_local_command_state_set_sync_required(
