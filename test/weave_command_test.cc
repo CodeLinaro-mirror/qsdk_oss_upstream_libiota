@@ -437,6 +437,10 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   daemon.FakeGcmRegister();
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
+  // TODO(jmccullough): Handle notification overload.
+  const int kCommandCount = 1.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
+  TestCommandQueue cmdq = TestCommandQueue::BuildWithSize(kCommandCount);
+
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   // GCM has an initial response ready for the device.
   gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
@@ -461,9 +465,6 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
 
   TestHttpcJsonResponse patch_success(R"'({})'");
   TestHttpcJsonResponse ack_success(R"'({})'");
-  TestCommandQueue cmdq({TestCommand("a"), TestCommand("b")});
-
-  InSequence seq;
 
   // TODO(jmccullough): Acks should come after command execution, and not all at
   // once.
@@ -476,10 +477,11 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
                             StringPrintf("message_id=%s&"
                                          "token=TEST_GCM_REGISTRATION_ID",
                                          msg_id.c_str())))
-        .WillOnce(Return(&ack_success))
-        .RetiresOnSaturation();
+        .WillOnce(Return(&ack_success));
   }
 
+  // Only verify the sequence of the command results.
+  InSequence seq;
   for (const TestCommand& cmd : cmdq.commands()) {
     std::string msg_id = std::string("msg_") + cmd.id();
     // When the test_httpc receives the response, we pass the state update to
@@ -496,7 +498,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
             Return(&patch_success)))
         .RetiresOnSaturation();
   }
-  EXPECT_EQ(2, cmdq.CountActiveCommands());
+  EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();
   EXPECT_EQ(0, cmdq.CountActiveCommands());
 }
