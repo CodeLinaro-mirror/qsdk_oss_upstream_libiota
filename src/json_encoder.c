@@ -130,6 +130,10 @@ static bool boolean_to_buf_(bool b, IotaBuffer* buffer) {
 static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...)
     IOTA_PRINTFLIKE(2, 3);
 
+IOTA_PRAGMA_DIAG_PUSH;
+// Workaround false positive in gcc: kMaxJsonNumberSize is a constant, so stack
+// usage isn't unbounded.
+IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
 static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...) {
   va_list ap;
 
@@ -146,6 +150,7 @@ static bool value_to_buf_(IotaBuffer* buffer, const char* format, ...) {
   return iota_buffer_append(buffer, (const uint8_t*)json_value,
                             strlen(json_value));
 }
+IOTA_PRAGMA_DIAG_POP;
 
 bool escape_json_string(const char* str, size_t len, IotaBuffer* buffer) {
   for (size_t index = 0; index < len; ++index) {
