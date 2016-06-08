@@ -88,7 +88,7 @@ static size_t write_response_data_(void* contents,
   }
 
   if (request->stream_response_callback != NULL) {
-    size_t bytes_processed =
+    ssize_t bytes_processed =
         request->stream_response_callback(response, request->user_data);
     if (bytes_processed > 0) {
       if (bytes_processed > iota_buffer_get_length(&response->data_buf)) {
@@ -102,6 +102,13 @@ static size_t write_response_data_(void* contents,
       // Remove the bytes already processed by the the callback and left-shift
       // the remaining.
       iota_buffer_consume(&response->data_buf, bytes_processed);
+    } else if (bytes_processed < 0) {
+      fprintf(stderr,
+              "stream_response_callback returned %d, closing connection.\n",
+              bytes_processed);
+      // Returning anything different than realsize will signal an error to
+      // libcurl, which will abort the transfer.
+      return bytes_processed;
     }
   }
 

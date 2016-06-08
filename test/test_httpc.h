@@ -101,8 +101,16 @@ class TestHttpcResponse {
    */
   virtual bool is_complete() = 0;
 
+  /**
+   * Returns whether this response was too big for its buffer and had to be
+   * truncated.
+   */
+  virtual bool is_truncated() = 0;
+
   /** Applied to streaming responses. */
   virtual void ConsumeData(size_t len) = 0;
+
+  virtual void Truncate() = 0;
 
   virtual void Close() = 0;
 
@@ -128,7 +136,11 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   bool is_complete() override { return !paused_; }
 
+  bool is_truncated() override { return truncated_; }
+
   void ConsumeData(size_t len) override {}
+
+  void Truncate() override { truncated_ = true; }
 
   void Close() override {}
 
@@ -142,6 +154,7 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   uint16_t status_ = 200;
   bool paused_ = false;
+  bool truncated_ = false;
 };
 
 /**
@@ -164,6 +177,8 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   bool is_complete() override { return !paused_ && complete_; }
 
+  bool is_truncated() override { return truncated_; }
+
   /**
    * Sends a chunk of data to the client, activating the request.
    *
@@ -176,6 +191,8 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
    * Removes len bytes from the front of data.
    */
   void ConsumeData(size_t len) override;
+
+  void Truncate() override { truncated_ = true; }
 
   void Close() override { complete_ = true; }
 
@@ -193,6 +210,7 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
   bool active_ = false;
   bool complete_ = false;
   bool paused_ = false;
+  bool truncated_ = false;
 };
 
 /** Returns a fixed JSON payload in an HttpcResponse. */

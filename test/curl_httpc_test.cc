@@ -39,15 +39,15 @@ class CurlHttpcTest : public ::testing::Test {
   IotaHttpClientProvider* httpc_ = nullptr;
 };
 
-static size_t data_saver_(IotaHttpClientResponse* response,
-                          void* user_data) {
+static ssize_t data_saver_(IotaHttpClientResponse* response, void* user_data) {
   std::string* data_ptr = reinterpret_cast<std::string*>(user_data);
   data_ptr->append(iota_buffer_str_ptr(&response->data_buf),
                    iota_buffer_get_length(&response->data_buf));
   return iota_buffer_get_length(&response->data_buf);
 }
 
-static size_t status_saver_(IotaHttpClientResponse* response, void* user_data) {
+static ssize_t status_saver_(IotaHttpClientResponse* response,
+                             void* user_data) {
   uint32_t* status_ptr = reinterpret_cast<uint32_t*>(user_data);
   *status_ptr = response->status_code;
   return iota_buffer_get_length(&response->data_buf);

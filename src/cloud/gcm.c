@@ -114,8 +114,8 @@ static bool iota_gcm_get_gcm_registration_id_(
   return is_iota_status_success(scan_status);
 }
 
-static size_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
-                                        void* user_data) {
+static ssize_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
+                                         void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   if (!is_iota_http_success(response)) {
@@ -202,8 +202,8 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context,
   return message_id_buf;
 }
 
-static size_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
-                                            void* user_data) {
+static ssize_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
+                                             void* user_data) {
   IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
                  response->status_code);
   return iota_buffer_get_length(&response->data_buf);
@@ -582,8 +582,16 @@ static bool iota_gcm_extract_and_process_json_payloads_(
   return true;
 }
 
-static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
-                                              void* user_data) {
+static ssize_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
+                                               void* user_data) {
+  // Fail fast if the response has been truncated. Returning -1 will cause a GCM
+  // reconnect (which wil cause a command queue poll).
+  if (response->truncated) {
+    IOTA_LOG_ERROR("GCM connect error: response has been truncated.");
+    IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
+    return -1;
+  }
+
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   // Populated by extract_and_process_json_payloads, then returned to the httpc
   // provider.
@@ -596,7 +604,7 @@ static size_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   return processed_length;
 }
 
-static size_t iota_gcm_handle_connect_complete_(
+static ssize_t iota_gcm_handle_connect_complete_(
     IotaHttpClientResponse* response,
     void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;

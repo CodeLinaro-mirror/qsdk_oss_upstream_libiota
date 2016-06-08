@@ -57,8 +57,8 @@ struct FakeCurlEasy {
 using ::iota::testing::FakeCurlEasy;
 using ::iota::testing::FakeCurlMulti;
 
-static size_t data_callback_(IotaHttpClientResponse* response,
-                             void* user_data) {
+static ssize_t data_callback_(IotaHttpClientResponse* response,
+                              void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
   std::string fake_header_value("FAKE_HEADERS");
@@ -73,8 +73,8 @@ static size_t data_callback_(IotaHttpClientResponse* response,
   return 0;
 }
 
-static size_t stream_callback_(IotaHttpClientResponse* response,
-                               void* user_data) {
+static ssize_t stream_callback_(IotaHttpClientResponse* response,
+                                void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
   fake_easy->status_code = response->status_code;
