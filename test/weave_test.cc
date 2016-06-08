@@ -293,6 +293,9 @@ TEST(WeaveTest, GcmReconnectAfterConnectionLoss) {
   daemon.SetConnected(false);
   daemon.RunUntilInactive();
 
+  // The undrained close should cause a backoff.
+  EXPECT_NE(0, daemon.cloud()->gcm_backoff.next_retry_ticks);
+
   daemon.time().AdvanceTime(10);
   daemon.SetConnected(true);
 
@@ -306,65 +309,9 @@ TEST(WeaveTest, GcmReconnectAfterConnectionLoss) {
       .RetiresOnSaturation();
 
   daemon.RunUntilInactive();
-}
 
-TEST(WeaveTest, GcmProcessMultipleIncomingCommands) {
-  TestDaemon daemon;
-  daemon.FakeGcmRegister();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
-
-  // GCM has an initial response ready for the device.
-  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet,
-                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
-      .WillOnce(Return(&gcm_connect_response));
-
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
-
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&empty_command_queue));
-  daemon.RunUntilInactive();
-
-  // Add 2 GCM messages.
-  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
-      TestCommand("COMMAND_ID_1").ToString(), "0:MESSAGE%ID_1"));
-  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
-      TestCommand("COMMAND_ID_2").ToString(), "0:MESSAGE%ID_2"));
-
-  // Expect to ACK both messages and patch both commands.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(
-          kIotaHttpMethodPost, kGcmAckUrl,
-          "message_id=0%3AMESSAGE%25ID_1&token=TEST_GCM_REGISTRATION_ID"))
-      .WillOnce(Return(&gcm_connect_response));
-  TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/COMMAND_ID_1",
-                                          _)).WillOnce(Return(&patch_result));
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(
-          kIotaHttpMethodPost, kGcmAckUrl,
-          "message_id=0%3AMESSAGE%25ID_2&token=TEST_GCM_REGISTRATION_ID"))
-      .WillOnce(Return(&gcm_connect_response));
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/COMMAND_ID_2",
-                                          _)).WillOnce(Return(&patch_result));
-  daemon.RunUntilInactive();
+  // The successful chunk delivery should reset the backoff.
+  EXPECT_EQ(0, daemon.cloud()->gcm_backoff.next_retry_ticks);
 }
 
 TEST(WeaveTest, GcmReconnectAfterDrainlessDisconnect) {
