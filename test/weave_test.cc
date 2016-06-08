@@ -412,6 +412,49 @@ TEST(WeaveTest, GcmReconnectAfterDrainlessDisconnect) {
   daemon.RunUntilInactive();
 }
 
+TEST(WeaveTest, GcmReconnectAfterTruncatedResponse) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse first_stream;
+  first_stream.AddChunk(BuildGcmChunk("{}"));
+  first_stream.Truncate();
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&first_stream))
+      .RetiresOnSaturation();
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  daemon.time().AdvanceTime(1);
+
+  TestHttpcStreamingTextHtmlResponse second_stream;
+  second_stream.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&second_stream))
+      .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+}
+
 TEST(WeaveTest, CommandQueuePolling) {
   TestDaemon daemon;
 

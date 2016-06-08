@@ -1,0 +1,175 @@
+# Mw300 Codelab
+
+This codelab will walk you through the process of adding a new trait to the
+existing on/off example light.  You should have already completed the process of
+building a basic light as outlined in the
+[MW300 README](/platform/mw302/README.md).
+
+# Set up the project
+
+```
+mkdir ~/src/iota_dimmer_codelab
+cp examples/mw302/iota_dimmer_codelab/{build.mk,main.c} ~/src/iota_dimmer_codelab
+```
+
+# Handle the hardware state
+
+Copy the provided example snippets into the respective location in
+`~/src/iota_dimmer_codelab/main.c`.
+
+## CODELAB Step 1 -- Add state variables
+
+The state of the switch (i.e., the on/off state) and the brightness are set
+independently we need to keep track of their most recent values.  Add variables
+to track this state.
+
+```c
+float g_brightness;
+GoogOnOff_OnOffState g_on_off_state;
+```
+
+## CODELAB Step 2 -- Add hardware state update function
+
+Since there are independent variables which affect the state of the hardware
+in dependent ways, we'll create a function to update the state based on most
+recent setting of the state variables.
+
+```c
+/** Updates the board to reflect the currect state. */
+static void update_state() {
+  static const int kPeriodMillis = 30;
+  if (g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    led_off(board_led_1());
+    return;
+  }
+
+  int on_duty_cycle = kPeriodMillis * g_brightness;
+  int off_duty_cycle = kPeriodMillis - on_duty_cycle;
+
+  if (on_duty_cycle < 1) {
+    led_off(board_led_1());
+  } else if (off_duty_cycle < 1) {
+    led_on(board_led_1());
+  } else {
+    led_blink(board_led_1(), on_duty_cycle, off_duty_cycle);
+  }
+}
+```
+
+*Optional: The code controlling LED2 can be removed from the light_set_state_
+ function.  This codelab operates on LED1 instead.*
+
+## CODELAB Step 3 -- Update switch state and trigger hardware update
+
+Add code to update the global state and trigger an update of the hardware state
+to match.
+
+```c
+g_on_off_state = state;
+update_state();
+```
+
+## CODELAB Step 4 -- Add brightness handling functions
+
+Add code to update the state and render the brightness.
+
+```c
+void show_histogram(float brightness) {
+  static const int kSteps = 10;
+  char histogram[kSteps + 1];
+
+  size_t max_step = brightness * (kSteps + 1);
+  if (max_step > kSteps) {
+    max_step = kSteps;
+  }
+  for (int i = 0; i < kSteps; ++i) {
+    histogram[i] = (i < max_step ? '*' : ' ');
+  }
+  histogram[kSteps] = '\0';
+
+  wmlog(kLightLogger, "Bright: |%s|", histogram);
+}
+
+void dimmer_set_state_(GoogBrightness* self, float brightness) {
+  // Optionally, render the brightness as a simple graph
+  show_histogram(brightness);
+
+  g_brightness = brightness;
+  update_state();
+
+  GoogBrightness_State brightness_state = {.brightness = brightness};
+  GoogBrightness_set_state(self, &brightness_state);
+}
+```
+
+## CODELAB Step 5 -- Add dimmer callback function
+
+Add a function which we will register as the dimmer trait callback.
+
+```c
+static IotaTraitCallbackStatus dimmer_setconfig_(
+    GoogBrightness* self,
+    GoogBrightness_SetConfig_Params* params,
+    GoogBrightness_SetConfig_Results* result,
+    GoogBrightness_Errors* errors,
+    void* user_data) {
+  dimmer_set_state_(self, params->brightness);
+  return kIotaTraitCallbackStatusSuccess;
+}
+```
+
+## CODELAB Step 6 -- Create dimmer trait
+
+Create a new brightness trait called "dimmer".
+
+```c
+  GoogBrightness* dimmer = GoogBrightness_create("dimmer", NULL);
+  GoogBrightness_set_callbacks(
+      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+
+  // Initialize the dimmer to be at half brightness
+  dimmer_set_state_(dimmer, 0.5);
+```
+
+## CODELAB Step 7 -- Register dimmer trait
+
+Add the dimmer to the array of traits.  Replace, the current array of traits
+with this instead:
+
+```c
+  IotaTrait* traits[] = {
+      (IotaTrait*)on_off,
+      (IotaTrait*)dimmer,
+  };
+```
+
+## CODELAB Step 8 -- Add your own API keys
+
+The final step is to [provision your own set of API keys](/docs/API_KEYS.md) and
+add them to the code.
+
+# Build and install the dimmer enhanced light
+
+Finally, build and install the dimmer enhanced light.
+
+```
+cd "$MARVELL_SDK_ROOT"
+make APP=~/src/iota_dimmer_codelab
+./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab.bin -r
+```
+
+Exercise the new code by setting the brightness using the developers console or
+`weave_client.sh`.
+
+```
+./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=1
+./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.25
+./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.75
+```
+
+Turning the light off and on using the onOff, should retain the previous set
+brightness level.
+
+```
+./weave_client.sh command -d XXXXXX -n onOff.setConfig state=off
+```

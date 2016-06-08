@@ -81,7 +81,9 @@ IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
                               const IotaConstBuffer* command_json);
 
 /**
- * Gets the index of ith element of the JSON array at parent_id.
+ * Gets the index of ith token index of the JSON array at parent_id.
+ *
+ * Note that this has O(N) complexity and will be O(N^2) for a traversal.
  *
  * Returns -1 if the element at parent_id is not an array.
  */

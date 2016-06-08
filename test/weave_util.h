@@ -45,7 +45,7 @@ static constexpr char kRegistrationTicket[] =
 
 static constexpr char kDefaultCommandQueueUrl[] =
     "https://www.googleapis.com/weave/v1/commands/"
-    "queue?deviceId=TEST_DEVICE_ID&maxResults=2";
+    "queue?deviceId=TEST_DEVICE_ID&maxResults=3";
 
 static constexpr char kDefaultDeviceStateUrl[] =
     "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID";

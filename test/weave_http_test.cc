@@ -18,8 +18,8 @@ namespace iota {
 namespace testing {
 namespace {
 
-static size_t unreachable_callback_(IotaHttpClientResponse* response,
-                                    void* user_data) {
+static ssize_t unreachable_callback_(IotaHttpClientResponse* response,
+                                     void* user_data) {
   assert(false);
   return iota_buffer_get_length(&response->data_buf);
 }

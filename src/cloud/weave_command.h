@@ -8,6 +8,7 @@
 #include "iota/cloud/weave_command.h"
 
 #include "iota/const_buffer.h"
+#include "iota/json_parser.h"
 #include "iota/status.h"
 #include "iota/cloud/weave.h"
 
@@ -32,8 +33,19 @@ bool iota_weave_local_command_queue_has_results_to_send(
 bool iota_weave_local_command_queue_has_results_pending(
     IotaWeaveLocalCommandQueue* q);
 
+/** Returns true if the next slot is not pending sync. */
+bool iota_weave_local_command_queue_has_available_space(
+    IotaWeaveLocalCommandQueue* q);
+
 /**
- * Returns the most recently executed command. 
+ * Requests a command queue sync.  If there is an outstanding sync in progress,
+ * a new one will be initiated after.
+ */
+void iota_weave_local_command_queue_request_query(
+    IotaWeaveLocalCommandQueue* q);
+
+/**
+ * Returns the most recently executed command.
  */
 IotaWeaveCommand* iota_weave_local_command_queue_active_command(
     IotaWeaveLocalCommandQueue* q);
@@ -62,12 +74,12 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
                                     const IotaConstBuffer* id_buf);
 
 /**
- * Parses the next un-executed command from queue_buf and populates the
- * command_context.
+ * Parses the ith command from queue_buf and populates the command_context.
  */
-IotaStatus iota_weave_cloud_command_queue_parse_next(
-    IotaWeaveCloud* cloud,
-    const IotaConstBuffer* queue_buf,
+IotaStatus iota_weave_cloud_command_queue_parse_ith(
+    IotaJsonContext* json_context,
+    int index,
+    int parent_token_index,
     IotaTraitCommandContext* command_context);
 
 /**

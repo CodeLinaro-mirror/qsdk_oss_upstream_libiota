@@ -11,6 +11,7 @@ extern "C" {
 
 #include <stddef.h>
 #include <stdint.h>
+#include <unistd.h>
 
 #include "iota/buffer.h"
 #include "iota/status.h"
@@ -68,9 +69,10 @@ typedef struct {
  * iota_buffer_get_length(&response->&data_buf). In advanced usage, if this
  * callback is a stream callback, the client should return the number of bytes
  * that it actually processed. The provider implementation will remove those
- * bytes from the response data.
+ * bytes from the response data. The client can return a negative number to
+ * indicate an error, e.g., the client can't handle a truncated response.
  */
-typedef size_t (*IotaHttpClientResponseCallback)(
+typedef ssize_t (*IotaHttpClientResponseCallback)(
     IotaHttpClientResponse* response,
     void* user_data);
 

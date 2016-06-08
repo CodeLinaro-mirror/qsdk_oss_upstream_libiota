@@ -19,7 +19,6 @@ CFLAGS += $(IOTA_INCLUDES)
 CSRCS := $(wildcard *.c)
 OBJS := $(CSRCS:%.c=%.o)
 DEPS := $(CSRCS:%.c=%.d)
-LIBS += $(LIBDIR)/libiota_sanity.a \
 
 $(SANITY_LIB): $(OBJS)
 	@mkdir -p $(LIBDIR)
@@ -27,7 +26,7 @@ $(SANITY_LIB): $(OBJS)
 
 $(SANITY_OUT): $(LIBS) $(LDS) $(LIBIOTA_LIB)
 	@mkdir -p $(IMAGEDIR)
-	$(CC) $(LDFLAGS) -o $@
+	$(CC) $(LDFLAGS) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@
 
 all: $(OBJS) $(SANITY_LIB) $(LIBIOTA_LIB) $(SANITY_OUT)
 

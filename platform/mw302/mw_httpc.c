@@ -70,7 +70,8 @@ static bool is_request_complete_(IotaMwRequest* request) {
   return request->is_complete || request->is_error;
 }
 
-static void read_from_request_(IotaMwRequest* request) {
+static void read_from_request_(IotaHttpClientProvider* iota_provider,
+                               IotaMwRequest* request) {
   if (request->resp == NULL) {
     if (http_get_response_hdr(request->handle, &request->resp) < 0) {
       // TODO(jmccullough): Fail the request.
@@ -105,9 +106,14 @@ static void read_from_request_(IotaMwRequest* request) {
     iota_buffer_set_length(&response->data_buf,
                            iota_buffer_get_length(&response->data_buf) + ret);
     if (request->stream_response_callback != NULL) {
-      size_t consumed =
+      ssize_t consumed =
           request->stream_response_callback(response, request->user_data);
-      iota_buffer_consume(&response->data_buf, consumed);
+      if (consumed > 0) {
+        iota_buffer_consume(&response->data_buf, consumed);
+      } else if (consumed < 0) {
+        wmlog_e(kLogger, "stream_response_callback rv=%d, closing.", consumed);
+        release_request_(iota_provider, request);
+      }
     }
   }
 
@@ -307,7 +313,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     int s = http_get_sockfd_from_handle(req->handle);
     // Data available, or the request has failed for some reason.
     if (s >= 0 && FD_ISSET(s, &read_fds)) {
-      read_from_request_(req);
+      read_from_request_(provider, req);
     }
     if (is_request_complete_(req)) {
       release_sdk_handles_from_request_(req);

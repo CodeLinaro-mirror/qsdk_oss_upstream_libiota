@@ -13,6 +13,7 @@
 #include <list>
 
 #include "gmock/gmock.h"
+#include "test/test_command.h"
 
 /* Provides a fake/mock infrastructure for the IotaHttpClientProvider that can
  * dispatch responses to requests based on url/parameter matching.
@@ -85,9 +86,9 @@ class TestHttpcRequest {
 /** Generic response wrapper. */
 class TestHttpcResponse {
  public:
-  virtual const std::string& content_type() = 0;
+  virtual std::string content_type() = 0;
 
-  virtual const std::string& data() = 0;
+  virtual std::string data() = 0;
 
   virtual uint32_t status() = 0;
 
@@ -100,8 +101,16 @@ class TestHttpcResponse {
    */
   virtual bool is_complete() = 0;
 
+  /**
+   * Returns whether this response was too big for its buffer and had to be
+   * truncated.
+   */
+  virtual bool is_truncated() = 0;
+
   /** Applied to streaming responses. */
   virtual void ConsumeData(size_t len) = 0;
+
+  virtual void Truncate() = 0;
 
   virtual void Close() = 0;
 
@@ -117,9 +126,9 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
   StaticTestHttpcResponse(std::string content_type, std::string data)
       : content_type_(std::move(content_type)), data_(std::move(data)) {}
 
-  const std::string& content_type() override { return content_type_; }
+  std::string content_type() override { return content_type_; }
 
-  const std::string& data() override { return data_; }
+  std::string data() override { return data_; }
 
   uint32_t status() override { return status_; }
 
@@ -127,7 +136,11 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   bool is_complete() override { return !paused_; }
 
+  bool is_truncated() override { return truncated_; }
+
   void ConsumeData(size_t len) override {}
+
+  void Truncate() override { truncated_ = true; }
 
   void Close() override {}
 
@@ -141,6 +154,7 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   uint16_t status_ = 200;
   bool paused_ = false;
+  bool truncated_ = false;
 };
 
 /**
@@ -153,15 +167,17 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
   StreamingTestHttpcResponse(std::string content_type)
       : content_type_(std::move(content_type)) {}
 
-  const std::string& content_type() override { return content_type_; }
+  std::string content_type() override { return content_type_; }
 
-  const std::string& data() override { return data_; }
+  std::string data() override { return data_; }
 
   uint32_t status() override { return status_; }
 
   bool is_active() override { return !paused_ && active_; }
 
   bool is_complete() override { return !paused_ && complete_; }
+
+  bool is_truncated() override { return truncated_; }
 
   /**
    * Sends a chunk of data to the client, activating the request.
@@ -175,6 +191,8 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
    * Removes len bytes from the front of data.
    */
   void ConsumeData(size_t len) override;
+
+  void Truncate() override { truncated_ = true; }
 
   void Close() override { complete_ = true; }
 
@@ -192,6 +210,7 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
   bool active_ = false;
   bool complete_ = false;
   bool paused_ = false;
+  bool truncated_ = false;
 };
 
 /** Returns a fixed JSON payload in an HttpcResponse. */
@@ -200,6 +219,19 @@ class TestHttpcJsonResponse : public StaticTestHttpcResponse {
   TestHttpcJsonResponse(std::string data)
       : StaticTestHttpcResponse("application/json; charset=UTF-8",
                                 std::move(data)) {}
+};
+
+/** Returns the current command queue content. */
+class TestHttpcCommandQueueResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcCommandQueueResponse(TestCommandQueue* cmdq)
+      : StaticTestHttpcResponse("application/json; charset=UTF-8", ""),
+        cmdq_(cmdq) {}
+
+  std::string data() override { return cmdq_->ToString(); }
+
+ private:
+  TestCommandQueue* cmdq_;
 };
 
 /** Returns a fixed JSON payload in an HttpcResponse. */

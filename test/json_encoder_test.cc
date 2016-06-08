@@ -4,6 +4,8 @@
 
 #include <string>
 
+#include <float.h>
+
 #include "gtest/gtest.h"
 #include "src/json_encoder.h"
 #include "test/buffer_util.h"
@@ -333,6 +335,41 @@ TEST(JsonEncoder, RawValue) {
   EXPECT_TRUE(iota_json_encode_value(&raw_value, &result.buf()));
 
   EXPECT_EQ(kRawValue, result.ToString());
+}
+
+extern "C" {
+
+// Forward declare private function.
+bool append_double_to_buf_(IotaBuffer *buffer, double value);
+
+} // extern "C"
+
+TEST(JsonEncoder, AppendDouble) {
+  TestBuffer result(100);
+  double value;
+
+  append_double_to_buf_(&result.buf(), 42);
+  EXPECT_EQ("42000e-3", result.ToString());
+  EXPECT_EQ(1, sscanf(result.ToString().c_str(), "%lf", &value));
+  EXPECT_EQ(42, value);
+
+  result.reset();
+  append_double_to_buf_(&result.buf(), 3.1415962);
+  EXPECT_EQ("3141e-3", result.ToString());
+  EXPECT_EQ(1, sscanf(result.ToString().c_str(), "%lf", &value));
+  EXPECT_NEAR(3.141, value, 0.001);
+
+  result.reset();
+  append_double_to_buf_(&result.buf(), 0.025);
+  EXPECT_EQ("25e-3", result.ToString());
+  EXPECT_EQ(1, sscanf(result.ToString().c_str(), "%lf", &value));
+  EXPECT_NEAR(0.025, value, 0.001);
+
+  result.reset();
+  append_double_to_buf_(&result.buf(), -1.3);
+  EXPECT_EQ("-1300e-3", result.ToString());
+  EXPECT_EQ(1, sscanf(result.ToString().c_str(), "%lf", &value));
+  EXPECT_NEAR(-1.3, value, 0.001);
 }
 
 }  //  namespace

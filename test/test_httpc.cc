@@ -57,11 +57,12 @@ bool TestHttpcActiveRequest::Run() {
             iota_httpc_response_destroy);
   // Override the generated value.
   chunk->request_id = request_->httpc_request_id();
+  chunk->truncated = response_->is_truncated();
 
   if (response_ != nullptr) {
     if (!request_->is_canceled()) {
       // XXX Headers.
-      const std::string& rdata = response_->data();
+      std::string rdata = response_->data();
       bool append_success = iota_buffer_append(
           &chunk->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
           rdata.size());
@@ -77,9 +78,15 @@ bool TestHttpcActiveRequest::Run() {
 
   if (request_ != nullptr) {
     if (request_->stream_callback() != nullptr) {
-      size_t len =
+      ssize_t len =
           request_->stream_callback()(chunk.get(), request_->user_data());
-      response_->ConsumeData(len);
+      if (len > 0) {
+        response_->ConsumeData(len);
+      } else if (len < 0) {
+        printf("stream_callback returned %d, closing request to %s\n", len,
+               request_->url().c_str());
+        response_->Close();
+      }
     }
     if (request_->response_callback() != nullptr &&
         (response_ == nullptr || response_->is_complete())) {

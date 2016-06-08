@@ -38,6 +38,19 @@ void TestCommand::set_command_state(std::string command_state) {
   command_state_ = std::move(command_state);
 }
 
+TestCommandQueue TestCommandQueue::BuildWithSize(int count) {
+  std::vector<TestCommand> commands;
+  for (int i = 0; i < count; ++i) {
+    commands.emplace_back(TestCommand(StringPrintf("cmd_%02d", i)));
+  }
+  return TestCommandQueue(std::move(commands));
+}
+
+TestCommandQueue::TestCommandQueue() {}
+
+TestCommandQueue::TestCommandQueue(std::vector<TestCommand> commands)
+    : commands_(std::move(commands)) {}
+
 std::string TestCommandQueue::ToString() const {
   if (CountActiveCommands() == 0) {
     return "{}";

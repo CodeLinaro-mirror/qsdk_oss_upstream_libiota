@@ -47,10 +47,12 @@ class TestCommand {
 /** A fake command queue. */
 class TestCommandQueue {
  public:
-  TestCommandQueue() {}
+  // Returns a command queue with `size' commands in it.
+  static TestCommandQueue BuildWithSize(int size);
 
-  TestCommandQueue(std::vector<TestCommand> commands)
-      : commands_(std::move(commands)) {}
+  TestCommandQueue();
+
+  TestCommandQueue(std::vector<TestCommand> commands);
 
   const std::vector<TestCommand>& commands() const { return commands_; }
 

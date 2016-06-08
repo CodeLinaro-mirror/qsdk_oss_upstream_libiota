@@ -32,6 +32,11 @@ namespace iota {
 namespace testing {
 namespace {
 
+static std::string GcmAckPayload(const std::string& id) {
+  return StringPrintf("message_id=%s&token=TEST_GCM_REGISTRATION_ID",
+                      id.c_str());
+}
+
 TEST(WeaveCommandTest, CommandQueueDispatch) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
@@ -74,7 +79,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
   TestHttpcJsonResponse error_queue(
       TestCommandQueue(
           {TestCommand("TEST_DEVICE_ID_error", "on", "error"),
-           TestCommand("TEST_DEVICE_ID_inProgress", "off", "inProgress"),
            TestCommand("TEST_DEVICE_ID_good", "on", "queued")})
           .ToString());
   EXPECT_CALL(daemon.httpc(),
@@ -176,15 +180,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
 
   // Pause verified
   first_patch_result.Resume();
-
-  // Set up the remainder of the command queue processing.
-  // The remainder of the command queue.
-  TestHttpcJsonResponse remaining_cmdq(
-      TestCommandQueue({second_command}).ToString());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
-      .WillOnce(Return(&remaining_cmdq))
-      .RetiresOnSaturation();
 
   TestHttpcJsonResponse second_patch_result("");
   EXPECT_CALL(daemon.httpc(),
@@ -437,6 +432,9 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   daemon.FakeGcmRegister();
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
+  const int kCommandCount = 3.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
+  TestCommandQueue cmdq = TestCommandQueue::BuildWithSize(kCommandCount);
+
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   // GCM has an initial response ready for the device.
   gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
@@ -459,27 +457,117 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
 
   daemon.RunUntilInactive();
 
+  // After the initial empty command queue, return what hasn't been acked.
+  TestHttpcCommandQueueResponse queue_response(&cmdq);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillRepeatedly(Return(&queue_response));
+
+  // We notify the first chunk of commands that will overflow the command queue
+  // and hold the rest until later to verify mixed gcm/command queue sequencing.
+  const int kGcmBorder = kCommandCount / 2;
+  ASSERT_GT(kGcmBorder, IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT);
+
   TestHttpcJsonResponse patch_success(R"'({})'");
   TestHttpcJsonResponse ack_success(R"'({})'");
-  TestCommandQueue cmdq({TestCommand("a"), TestCommand("b")});
-
-  InSequence seq;
+  // We will pause the execution of an early command to verify that future gcm
+  // notifications do not re-order the execution when space is available.
+  const int kPauseTarget = IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT - 4;
+  TestHttpcJsonResponse paused_patch_success(R"'({})'");
+  paused_patch_success.Pause();
 
   // TODO(jmccullough): Acks should come after command execution, and not all at
   // once.
-  for (const TestCommand& cmd : cmdq.commands()) {
+  for (int i = 0; i < kGcmBorder; ++i) {
+    const TestCommand& cmd = cmdq.commands()[i];
     std::string msg_id = std::string("msg_") + cmd.id();
 
     gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
-    EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
-                            StringPrintf("message_id=%s&"
-                                         "token=TEST_GCM_REGISTRATION_ID",
-                                         msg_id.c_str())))
-        .WillOnce(Return(&ack_success))
-        .RetiresOnSaturation();
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                            GcmAckPayload(msg_id)))
+        .WillOnce(Return(&ack_success));
   }
 
+  // Only verify the sequence of the command results.
+  {
+    InSequence seq;
+    for (int i = 0; i < kCommandCount; ++i) {
+      const TestCommand& cmd = cmdq.commands()[i];
+
+      std::string msg_id = std::string("msg_") + cmd.id();
+      // When the test_httpc receives the response, we pass the state update to
+      // the test command queue to record the ack, and then return the desired
+      // result.
+      EXPECT_CALL(
+          daemon.httpc(),
+          GetResponse(kIotaHttpMethodPatch,
+                      StringPrintf("https://www.googleapis.com/weave/v1/"
+                                   "commands/%s",
+                                   cmd.id().c_str()),
+                      _))
+          .WillOnce(DoAll(
+              WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
+              Return(i == kPauseTarget ? &paused_patch_success
+                                       : &patch_success)))
+          .RetiresOnSaturation();
+    }
+  }
+
+  EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
+  daemon.RunUntilInactive();
+
+  for (int i = kGcmBorder; i < kCommandCount; ++i) {
+    const TestCommand& cmd = cmdq.commands()[i];
+    std::string msg_id = std::string("msg_") + cmd.id();
+    gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                            GcmAckPayload(msg_id)))
+        .WillOnce(Return(&ack_success));
+  }
+  daemon.RunUntilInactive();
+  // After unblocking the paused target, the command queue and gcm should
+  // resolve everything in order.
+  paused_patch_success.Resume();
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(0, cmdq.CountActiveCommands());
+}
+
+TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
+  // If we are missing notifications at the start, we should still complete all
+  // of the commands in the queue.
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  const int kCommandCount = 2.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
+  TestCommandQueue cmdq = TestCommandQueue::BuildWithSize(kCommandCount);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcCommandQueueResponse queue_response(&cmdq);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillRepeatedly(Return(&queue_response));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestHttpcJsonResponse patch_success(R"'({})'");
+  TestHttpcJsonResponse ack_success(R"'({})'");
+
+  // Only verify the sequence of the command results.
+  InSequence seq;
   for (const TestCommand& cmd : cmdq.commands()) {
     std::string msg_id = std::string("msg_") + cmd.id();
     // When the test_httpc receives the response, we pass the state update to
@@ -496,7 +584,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
             Return(&patch_success)))
         .RetiresOnSaturation();
   }
-  EXPECT_EQ(2, cmdq.CountActiveCommands());
+  EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();
   EXPECT_EQ(0, cmdq.CountActiveCommands());
 }
