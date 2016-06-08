@@ -436,8 +436,10 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
 
       switch (gcm_notification_type) {
         case kIotaGcmNotificationTypeCommandCreated: {
-          if (!IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD) {
-            cloud->command_queue->pending_commands = true;
+          if (cloud->gcm_fsm.queue_desynchronized ||
+              !IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD) {
+            IOTA_LOG_INFO("Requesting command queue query.");
+            iota_weave_local_command_queue_request_query(cloud->command_queue);
           } else {
             IotaConstBuffer command_json = {};
             if (!iota_gcm_extract_command_(&notification_json_context,
@@ -446,7 +448,10 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
             }
             if (!iota_weave_local_command_queue_has_available_space(
                     cloud->command_queue)) {
-              cloud->command_queue->pending_commands = true;
+              // TODO(jmccullough): Recover queue synchronization.
+              iota_weave_local_command_queue_request_query(
+                  cloud->command_queue);
+              cloud->gcm_fsm.queue_desynchronized = true;
               return kIotaStatusWeaveLocalCommandQueueFull;
             }
             IotaStatus dispatch_status =

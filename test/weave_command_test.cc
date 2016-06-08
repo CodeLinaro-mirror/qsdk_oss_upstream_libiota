@@ -32,6 +32,11 @@ namespace iota {
 namespace testing {
 namespace {
 
+static std::string GcmAckPayload(const std::string& id) {
+  return StringPrintf("message_id=%s&token=TEST_GCM_REGISTRATION_ID",
+                      id.c_str());
+}
+
 TEST(WeaveCommandTest, CommandQueueDispatch) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
@@ -458,45 +463,73 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillRepeatedly(Return(&queue_response));
 
+  // We notify the first chunk of commands that will overflow the command queue
+  // and hold the rest until later to verify mixed gcm/command queue sequencing.
+  const int kGcmBorder = kCommandCount / 2;
+  ASSERT_GT(kGcmBorder, IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT);
+
   TestHttpcJsonResponse patch_success(R"'({})'");
   TestHttpcJsonResponse ack_success(R"'({})'");
+  // We will pause the execution of an early command to verify that future gcm
+  // notifications do not re-order the execution when space is available.
+  const int kPauseTarget = IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT - 4;
+  TestHttpcJsonResponse paused_patch_success(R"'({})'");
+  paused_patch_success.Pause();
 
   // TODO(jmccullough): Acks should come after command execution, and not all at
   // once.
-  for (const TestCommand& cmd : cmdq.commands()) {
+  for (int i = 0; i < kGcmBorder; ++i) {
+    const TestCommand& cmd = cmdq.commands()[i];
     std::string msg_id = std::string("msg_") + cmd.id();
 
     gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
-    EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
-                            StringPrintf("message_id=%s&"
-                                         "token=TEST_GCM_REGISTRATION_ID",
-                                         msg_id.c_str())))
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                            GcmAckPayload(msg_id)))
         .WillOnce(Return(&ack_success));
   }
 
-  // TODO(jmccullough): Handle a gcm notification during command queue
-  // resolution.
   // Only verify the sequence of the command results.
-  InSequence seq;
-  for (const TestCommand& cmd : cmdq.commands()) {
-    std::string msg_id = std::string("msg_") + cmd.id();
-    // When the test_httpc receives the response, we pass the state update to
-    // the test command queue to record the ack, and then return the desired
-    // result.
-    EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPatch,
-                            StringPrintf("https://www.googleapis.com/weave/v1/"
-                                         "commands/%s",
-                                         cmd.id().c_str()),
-                            _))
-        .WillOnce(DoAll(
-            WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
-            Return(&patch_success)))
-        .RetiresOnSaturation();
+  {
+    InSequence seq;
+    for (int i = 0; i < kCommandCount; ++i) {
+      const TestCommand& cmd = cmdq.commands()[i];
+
+      std::string msg_id = std::string("msg_") + cmd.id();
+      // When the test_httpc receives the response, we pass the state update to
+      // the test command queue to record the ack, and then return the desired
+      // result.
+      EXPECT_CALL(
+          daemon.httpc(),
+          GetResponse(kIotaHttpMethodPatch,
+                      StringPrintf("https://www.googleapis.com/weave/v1/"
+                                   "commands/%s",
+                                   cmd.id().c_str()),
+                      _))
+          .WillOnce(DoAll(
+              WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
+              Return(i == kPauseTarget ? &paused_patch_success
+                                       : &patch_success)))
+          .RetiresOnSaturation();
+    }
   }
+
   EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();
+
+  for (int i = kGcmBorder; i < kCommandCount; ++i) {
+    const TestCommand& cmd = cmdq.commands()[i];
+    std::string msg_id = std::string("msg_") + cmd.id();
+    gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                            GcmAckPayload(msg_id)))
+        .WillOnce(Return(&ack_success));
+  }
+  daemon.RunUntilInactive();
+  // After unblocking the paused target, the command queue and gcm should
+  // resolve everything in order.
+  paused_patch_success.Resume();
+  daemon.RunUntilInactive();
+
   EXPECT_EQ(0, cmdq.CountActiveCommands());
 }
 

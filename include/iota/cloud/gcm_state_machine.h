@@ -24,6 +24,9 @@ typedef struct {
   // References the most recent http request initiated for the gcm hanging get
   // to identify stale/drained connections.
   uint16_t current_request_id;
+  // Set if gcm and the command queue are in an unknown synchronization state
+  // due to startup or local command queue overflow.
+  bool queue_desynchronized;
 } IotaGcmStateMachine;
 
 #ifdef __cplusplus

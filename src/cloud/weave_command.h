@@ -38,7 +38,14 @@ bool iota_weave_local_command_queue_has_available_space(
     IotaWeaveLocalCommandQueue* q);
 
 /**
- * Returns the most recently executed command. 
+ * Requests a command queue sync.  If there is an outstanding sync in progress,
+ * a new one will be initiated after.
+ */
+void iota_weave_local_command_queue_request_query(
+    IotaWeaveLocalCommandQueue* q);
+
+/**
+ * Returns the most recently executed command.
  */
 IotaWeaveCommand* iota_weave_local_command_queue_active_command(
     IotaWeaveLocalCommandQueue* q);

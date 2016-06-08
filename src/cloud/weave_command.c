@@ -51,6 +51,13 @@ bool iota_weave_local_command_queue_has_available_space(
   return !has_results_pending_(&q->dispatched_set[next_index]);
 }
 
+void iota_weave_local_command_queue_request_query(
+    IotaWeaveLocalCommandQueue* q) {
+  // TODO(jmccullough): Handle a gcm pending notification that overlaps with a
+  // command queue request.
+  q->pending_commands = true;
+}
+
 bool iota_weave_local_command_queue_has_results_to_send(
     IotaWeaveLocalCommandQueue* q) {
   IotaWeaveCommand* pending_command =
