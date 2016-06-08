@@ -12,12 +12,15 @@
 // TODO(borthakur): Move this to MW logger provider.
 static const char* logger = "libiota";
 
-static const char kMwStorageProviderSettingsFileName[] = {"libiota.settings"};
-static const char kMwStorageProviderKeysFileName[] = {"libiota.name_keys"};
-static const char kMwStorageProviderCountersFileName[] = {"libiota.counters"};
-static const int psm_objects[] = {kIotaStorageFileNameSettings,
-                                  kIotaStorageFileNameKeys,
-                                  kIotaStorageFileNameCounters};
+static const char kSettingsFileName[] = {"libiota.settings"};
+static const char kKeysFileName[] = {"libiota.name_keys"};
+static const char kCountersFileName[] = {"libiota.counters"};
+static const char kGoogDeviceStateFileName[] = {"libiota.device_state"};
+
+static const int psm_objects[] = {
+    kIotaStorageFileNameSettings, kIotaStorageFileNameKeys,
+    kIotaStorageFileNameCounters, kIotaStorageFileNameGoogDeviceState,
+};
 
 typedef struct {
   IotaStorageProvider iota_provider;
@@ -27,11 +30,13 @@ typedef struct {
 const char* get_psm_object_name_(IotaStorageFileName name) {
   switch (name) {
     case kIotaStorageFileNameSettings:
-      return kMwStorageProviderSettingsFileName;
+      return kSettingsFileName;
     case kIotaStorageFileNameKeys:
-      return kMwStorageProviderKeysFileName;
+      return kKeysFileName;
     case kIotaStorageFileNameCounters:
-      return kMwStorageProviderCountersFileName;
+      return kCountersFileName;
+    case kIotaStorageFileNameGoogDeviceState:
+      return kGoogDeviceStateFileName;
     default:
       wmlog_e(logger, "Unsupported file type: %d", name);
       return NULL;
