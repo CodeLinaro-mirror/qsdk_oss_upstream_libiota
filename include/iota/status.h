@@ -64,6 +64,7 @@ typedef enum {
 
   // GCM Codes.
   kIotaStatusGcmRegistrationRequestCreationFailed = 1400,
+  kIotaStatusGcmNotificationParseError = 1401,
 
   // Weave Command Codes.
   kIotaStatusWeaveLocalCommandQueueCommandExists = 1500,

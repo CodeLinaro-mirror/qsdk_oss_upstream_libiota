@@ -16,6 +16,7 @@
 #include "iota/settings.h"
 #include "src/cloud/gcm_state_machine.h"
 #include "src/cloud/weave.h"
+#include "src/cloud/weave_command.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_state_machine.h"
 #include "src/log.h"
@@ -368,9 +369,10 @@ static bool iota_gcm_extract_command_(IotaJsonContext* json_context,
   return true;
 }
 
-static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
-                                              IotaJsonContext* json_context,
-                                              int payload_id) {
+static IotaStatus iota_gcm_process_gcm_json_object_(
+    IotaWeaveCloud* cloud,
+    IotaJsonContext* json_context,
+    int payload_id) {
   IotaGcmPayloadType gcm_payload_type =
       iota_gcm_determine_payload_type_(json_context, payload_id);
   switch (gcm_payload_type) {
@@ -410,6 +412,7 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
         IOTA_LOG_ERROR(
             "GCM connect: Failed to extract Weave notification from:");
         IOTA_LOG_LINES_ERROR(json_context->json);
+        return kIotaStatusGcmNotificationParseError;
       }
 
       IotaConstBuffer weave_notification_const_buf =
@@ -425,7 +428,7 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
         IOTA_LOG_ERROR("GCM connect: Failed to tokenize Weave notification:");
         IOTA_LOG_LINES_ERROR(weave_notification_const_buf);
         IOTA_LOG_ERROR("GCM connect: Status: %d", notification_tokenize_status);
-        return;
+        return kIotaStatusGcmNotificationParseError;
       }
 
       IotaGcmNotificationType gcm_notification_type =
@@ -439,7 +442,12 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
             IotaConstBuffer command_json = {};
             if (!iota_gcm_extract_command_(&notification_json_context,
                                            &command_json)) {
-              return;
+              return kIotaStatusGcmNotificationParseError;
+            }
+            if (!iota_weave_local_command_queue_has_available_space(
+                    cloud->command_queue)) {
+              cloud->command_queue->pending_commands = true;
+              return kIotaStatusWeaveLocalCommandQueueFull;
             }
             IotaStatus dispatch_status =
                 iota_weave_cloud_dispatch_from_gcm(cloud, &command_json);
@@ -447,7 +455,7 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
               IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
               IOTA_LOG_LINES_ERROR(command_json);
               IOTA_LOG_ERROR("GCM connect: Status: %d", dispatch_status);
-              return;
+              return dispatch_status;
             }
           }
           break;
@@ -465,6 +473,7 @@ static void iota_gcm_process_gcm_json_object_(IotaWeaveCloud* cloud,
       break;
     }
   }
+  return kIotaStatusSuccess;
 }
 
 static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
@@ -492,7 +501,11 @@ static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
     return;
   }
 
-  iota_gcm_process_gcm_json_object_(cloud, &json_context, object_index);
+  IotaStatus process_status =
+      iota_gcm_process_gcm_json_object_(cloud, &json_context, object_index);
+  if (!is_iota_status_success(process_status)) {
+    IOTA_LOG_ERROR("GCM: processing error %d", process_status);
+  }
 }
 
 static bool iota_gcm_extract_and_process_json_payloads_(
@@ -534,7 +547,6 @@ static bool iota_gcm_extract_and_process_json_payloads_(
       return false;
     }
     int gcm_body_length = gcm_payload_body_offset + gcm_payload_length;
-    IOTA_LOG_INFO("payload len: %d len: %d", (int)gcm_body_length, (int)length);
     if (gcm_body_length > length) {
       IOTA_LOG_ERROR(
           "GCM connect: Claimed message payload size %d too big for its buffer "

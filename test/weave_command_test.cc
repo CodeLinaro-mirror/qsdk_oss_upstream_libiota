@@ -427,8 +427,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   daemon.FakeGcmRegister();
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  // TODO(jmccullough): Handle notification overload.
-  const int kCommandCount = 1.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
+  const int kCommandCount = 3.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
   TestCommandQueue cmdq = TestCommandQueue::BuildWithSize(kCommandCount);
 
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
@@ -453,6 +452,12 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
 
   daemon.RunUntilInactive();
 
+  // After the initial empty command queue, return what hasn't been acked.
+  TestHttpcCommandQueueResponse queue_response(&cmdq);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillRepeatedly(Return(&queue_response));
+
   TestHttpcJsonResponse patch_success(R"'({})'");
   TestHttpcJsonResponse ack_success(R"'({})'");
 
@@ -470,6 +475,8 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
         .WillOnce(Return(&ack_success));
   }
 
+  // TODO(jmccullough): Handle a gcm notification during command queue
+  // resolution.
   // Only verify the sequence of the command results.
   InSequence seq;
   for (const TestCommand& cmd : cmdq.commands()) {
