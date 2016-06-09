@@ -345,7 +345,7 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
       kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), &cloud->scratch_buf,
-      patch_command_state_callback_);
+      patch_command_state_callback_, true /* status_only */);
 
   if (!is_iota_status_success(send_status)) {
     iota_http_backoff_state_add_failure(&cloud->weave_backoff,
@@ -551,7 +551,7 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
       send_method, kIotaHttpContentTypeJson, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), &cloud->scratch_buf,
-      patch_device_state_callback_);
+      patch_device_state_callback_, true /* status_only */);
 
   if (!is_iota_status_success(send_status)) {
     // Try again with a full sync next time.

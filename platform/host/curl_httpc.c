@@ -183,7 +183,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   *request = (IotaCurlRequest){
       .curl_handle = curl_easy_init(),
       .slist = NULL,
-      .response = iota_httpc_response_create(),
+      .response = iota_httpc_response_create(
+          iota_request->status_only ? 0 : IOTA_HTTP_MAX_DATA_LENGTH),
       .post_data =
           (iota_request->post_data != NULL ? strdup(iota_request->post_data)
                                            : NULL),

@@ -146,7 +146,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
   IotaMwRequest* request = (IotaMwRequest*)IOTA_ALLOC(sizeof(IotaMwRequest));
   *request = (IotaMwRequest){
-      .response = iota_httpc_response_create(),
+      .response = iota_httpc_response_create(
+          iota_request->status_only ? 0 : IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
       .final_callback = iota_request->response_callback,
       .stream_response_callback = iota_request->stream_response_callback,

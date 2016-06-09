@@ -4,7 +4,7 @@
 
 #include "test/test_httpc.h"
 
-#include "src/provider/httpc.h"
+#include "iota/provider/httpc.h"
 #include "test/json_util.h"
 
 extern "C" {
@@ -53,7 +53,7 @@ bool TestHttpcActiveRequest::Run() {
 
   std::unique_ptr<IotaHttpClientResponse,
                   decltype(iota_httpc_response_destroy)*>
-      chunk(iota_httpc_response_create_with_size(response_buffer_size),
+      chunk(iota_httpc_response_create(response_buffer_size),
             iota_httpc_response_destroy);
   // Override the generated value.
   chunk->request_id = request_->httpc_request_id();

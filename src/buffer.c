@@ -101,8 +101,13 @@ void iota_buffer_get_bytes(const IotaBuffer* buffer,
 void iota_buffer_get_remaining_bytes(const IotaBuffer* buffer,
                                      uint8_t** bytes,
                                      size_t* remaining) {
-  *bytes = buffer->bytes + buffer->length;
-  *remaining = buffer->capacity - buffer->length;
+  if (buffer->capacity > 0) {
+    *bytes = buffer->bytes + buffer->length;
+    *remaining = buffer->capacity - buffer->length;
+  } else {
+    *bytes = NULL;
+    *remaining = 0;
+  }
 }
 
 void iota_buffer_consume(IotaBuffer* buffer, size_t consumed_length) {

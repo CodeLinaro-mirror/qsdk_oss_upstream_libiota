@@ -40,7 +40,8 @@ IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
     IotaBuffer* data_buffer,
-    IotaHttpClientResponseCallback callback);
+    IotaHttpClientResponseCallback callback,
+    bool status_only);
 
 #ifdef __cplusplus
 }

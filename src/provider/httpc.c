@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "src/provider/httpc.h"
+#include "iota/provider/httpc.h"
 
 #include "iota/alloc.h"
 #include "src/iota_assert.h"
@@ -38,11 +38,7 @@ const char* iota_http_content_type_name(IotaHttpContentType content_type) {
   }
 }
 
-IotaHttpClientResponse* iota_httpc_response_create() {
-  return iota_httpc_response_create_with_size(IOTA_HTTP_MAX_DATA_LENGTH);
-}
-
-IotaHttpClientResponse* iota_httpc_response_create_with_size(size_t size) {
+IotaHttpClientResponse* iota_httpc_response_create(size_t size) {
   uint8_t* buf = (uint8_t*)IOTA_ALLOC(sizeof(IotaHttpClientResponse) + size);
 
   IotaHttpClientResponse* response = (IotaHttpClientResponse*)buf;
@@ -50,10 +46,12 @@ IotaHttpClientResponse* iota_httpc_response_create_with_size(size_t size) {
 
   uint8_t* data = buf + sizeof(IotaHttpClientResponse);
 
-  // Space for a trailing \0.
-  response->data_buf = iota_buffer(data, 0, size - 1);
-  // Zero-pad the end.
-  data[size - 1] = 0;
+  if (size > 0) {
+    // Space for a trailing \0.
+    response->data_buf = iota_buffer(data, 0, size - 1);
+    // Zero-pad the end.
+    data[size - 1] = 0;
+  }
 
   response->request_id = ++global_request_id_sequence;
 

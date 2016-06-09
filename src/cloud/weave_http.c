@@ -21,6 +21,7 @@ static IotaStatus send_(IotaHttpMethod method,
                         size_t get_param_count,
                         IotaBuffer* data,
                         bool use_oauth,
+                        bool status_only,
                         IotaHttpClientResponseCallback callback) {
   char url_bytes[URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
@@ -76,6 +77,7 @@ static IotaStatus send_(IotaHttpMethod method,
                               .headers = headers,
                               .header_count = header_count,
                               .post_data = (const char*)bytes,
+                              .status_only = status_only,
                               .response_callback = callback,
                               .user_data = cloud};
 
@@ -97,7 +99,7 @@ IotaStatus iota_weave_cloud_send_without_oauth(
     IotaHttpClientResponseCallback callback) {
   return send_(method, content_type, cloud, url_parts, url_parts_len,
                get_params, get_param_count, data, false /* use_oauth */,
-               callback);
+               false /* status_only */, callback);
 }
 
 IotaStatus iota_weave_cloud_send_get_with_oauth_(
@@ -109,7 +111,7 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     IotaHttpClientResponseCallback callback) {
   return send_(kIotaHttpMethodGet, kIotaHttpContentTypeNone, cloud, url_parts,
                url_parts_len, get_params, get_param_count, NULL,
-               true /* use_oauth */, callback);
+               true /* use_oauth */, false /* status_only */, callback);
 }
 
 IotaStatus iota_weave_cloud_send_body_with_oauth_(
@@ -119,7 +121,8 @@ IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
     IotaBuffer* data,
-    IotaHttpClientResponseCallback callback) {
+    IotaHttpClientResponseCallback callback,
+    bool status_only) {
   return send_(method, content_type, cloud, url_parts, url_parts_len, NULL, 0,
-               data, true /* use_oauth */, callback);
+               data, true /* use_oauth */, status_only, callback);
 }
