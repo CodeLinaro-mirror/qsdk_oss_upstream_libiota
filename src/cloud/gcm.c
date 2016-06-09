@@ -593,6 +593,12 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
   }
 
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  // Keep the connection marked as healthy.
+  if (response->request_id == cloud->gcm_fsm.current_request_id) {
+    iota_http_backoff_state_set_success(&cloud->gcm_backoff);
+  }
+
   // Populated by extract_and_process_json_payloads, then returned to the httpc
   // provider.
   size_t processed_length;
@@ -608,7 +614,7 @@ static ssize_t iota_gcm_handle_connect_complete_(
     IotaHttpClientResponse* response,
     void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-  IOTA_LOG_DEBUG("GCM connect: Reponse completed with status code: %d",
+  IOTA_LOG_DEBUG("GCM connect: Response completed with status code: %d",
                  response->status_code);
 
   if (!is_iota_http_success(response)) {
@@ -623,6 +629,9 @@ static ssize_t iota_gcm_handle_connect_complete_(
   // in response to a drain, then the gcm protocol is in error and we backoff
   // and reconnect later.
   if (is_current_connection) {
+    if (is_iota_http_success(response)) {
+      IOTA_LOG_WARN("GCM disconnect without drain");
+    }
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
     iota_gcm_state_set_disconnected(&cloud->gcm_fsm);

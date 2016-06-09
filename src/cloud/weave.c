@@ -364,6 +364,7 @@ static ssize_t get_command_queue_callback_(IotaHttpClientResponse* response,
   if (!is_iota_http_success(response)) {
     iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
         &cloud->cmdq_fsm, cloud->providers->time);
+    IOTA_LOG_DEBUG("Command Queue Status: %d", response->status_code);
 
     if (is_iota_http_success_ignore_truncation(response)) {
       // TODO(jmccullough): Fallback to abbreviated interaction mode.
