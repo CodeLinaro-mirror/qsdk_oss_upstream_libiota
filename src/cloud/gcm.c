@@ -420,9 +420,13 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
       IOTA_LOG_DEBUG("GCM connect: Got Weave notification:");
       IOTA_LOG_LINES_DEBUG(weave_notification_const_buf);
 
-      IotaJsonContext notification_json_context;
+      // Re-use the outer parsing context as it is no longer needed and we can
+      // save the stack.
+      IotaJsonContext* notification_json_context = json_context;
+      // To throw off any other uses of the original pointer.
+      json_context = NULL;
       IotaStatus notification_tokenize_status = iota_tokenize_json(
-          &notification_json_context, &weave_notification_const_buf);
+          notification_json_context, &weave_notification_const_buf);
 
       if (!is_iota_status_success(notification_tokenize_status)) {
         IOTA_LOG_ERROR("GCM connect: Failed to tokenize Weave notification:");
@@ -432,7 +436,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
       }
 
       IotaGcmNotificationType gcm_notification_type =
-          iota_gcm_determine_notification_type_(&notification_json_context);
+          iota_gcm_determine_notification_type_(notification_json_context);
 
       switch (gcm_notification_type) {
         case kIotaGcmNotificationTypeCommandCreated: {
@@ -442,7 +446,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
             iota_weave_local_command_queue_request_query(cloud->command_queue);
           } else {
             IotaConstBuffer command_json = {};
-            if (!iota_gcm_extract_command_(&notification_json_context,
+            if (!iota_gcm_extract_command_(notification_json_context,
                                            &command_json)) {
               return kIotaStatusGcmNotificationParseError;
             }
