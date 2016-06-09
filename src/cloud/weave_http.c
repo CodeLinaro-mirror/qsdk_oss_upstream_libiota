@@ -96,10 +96,11 @@ IotaStatus iota_weave_cloud_send_without_oauth(
     IotaHttpFormValue* get_params,
     size_t get_param_count,
     IotaBuffer* data,
+    bool status_only,
     IotaHttpClientResponseCallback callback) {
   return send_(method, content_type, cloud, url_parts, url_parts_len,
                get_params, get_param_count, data, false /* use_oauth */,
-               false /* status_only */, callback);
+               status_only, callback);
 }
 
 IotaStatus iota_weave_cloud_send_get_with_oauth_(

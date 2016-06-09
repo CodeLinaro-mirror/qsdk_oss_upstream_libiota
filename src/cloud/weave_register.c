@@ -44,7 +44,8 @@ IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
 
   IotaJsonObjectPair values[] = {
       iota_json_object_pair(
-          kOauthClientId, iota_json_string(cloud->settings->oauth2_keys.oauth2_client_id)),
+          kOauthClientId,
+          iota_json_string(cloud->settings->oauth2_keys.oauth2_client_id)),
       iota_json_object_pair(
           kDeviceDraft,
           iota_weave_cloud_device_definition_value_(&state_context)),
@@ -66,7 +67,7 @@ IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
       kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), url_params,
       iota_http_form_value_count(sizeof(url_params)), &cloud->scratch_buf,
-      advance_registration_);
+      false /* status_only */, advance_registration_);
 }
 
 bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
@@ -111,7 +112,7 @@ IotaStatus send_finalize_registration_(
       kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), url_params,
       iota_http_form_value_count(sizeof(url_params)), NULL,
-      advance_registration_);
+      false /* status_only */, advance_registration_);
 }
 
 bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
