@@ -222,6 +222,10 @@ static ssize_t oauth_refresh_callback_(IotaHttpClientResponse* response,
     } else {
       if (is_iota_http_success_ignore_truncation(response)) {
         IOTA_LOG_ERROR("OAuth Response too large, retrying.");
+      } else {
+        IOTA_LOG_ERROR("OAuth Refresh Failed");
+        IOTA_LOG_LINES_ERROR(
+            iota_const_buffer_from_buffer(&response->data_buf));
       }
       iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                           cloud->providers->time);
