@@ -85,7 +85,9 @@ IOTA_PRAGMA_DIAG_PUSH;
 // The stack usage in this function is technically unbounded by the
 // key_index_table[table_size] array.  We force people using this API
 // to be aware of things.
+#if IOTA_GCC_VER_REQ(4, 7)
 IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
+#endif
 IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
                           const IotaField* field_table,
                           size_t table_size,
