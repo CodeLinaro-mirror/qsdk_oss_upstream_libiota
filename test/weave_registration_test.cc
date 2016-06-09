@@ -342,6 +342,7 @@ TEST(WeaveTest, RegistrationFlow_OAuthFailureFatal) {
 
 TEST(WeaveTest, LargeDeviceStateRegistrationFailure) {
   TestDaemon daemon;
+  daemon.SetWeaveScratchBufferCapacity(1024);
 
   // Maximally fill in the device state such that it overflows the scratch
   // buffer, and ensure that the registration fails out early.
