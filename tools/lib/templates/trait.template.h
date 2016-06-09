@@ -36,7 +36,7 @@ extern "C" {
 %% macro define_struct(name, fields)
 %% for field in fields
 %%   if field.c_type == 'char'
-{{ define_default(name + '_SIZEOF_' + field.macro_name, 512) }}
+{{ define_default(name + '_SIZEOF_' + field.macro_name, 256) }}
 %%-   endif
 %% endfor
 

@@ -30,22 +30,22 @@ typedef enum {
 
 /** State data for the GoogDevice trait. */
 #ifndef GoogDevice_State_SIZEOF_NAME
-#define GoogDevice_State_SIZEOF_NAME 512
+#define GoogDevice_State_SIZEOF_NAME 256
 #endif
 #ifndef GoogDevice_State_SIZEOF_SERIAL_NUMBER
-#define GoogDevice_State_SIZEOF_SERIAL_NUMBER 512
+#define GoogDevice_State_SIZEOF_SERIAL_NUMBER 256
 #endif
 #ifndef GoogDevice_State_SIZEOF_HARDWARE_ID
-#define GoogDevice_State_SIZEOF_HARDWARE_ID 512
+#define GoogDevice_State_SIZEOF_HARDWARE_ID 256
 #endif
 #ifndef GoogDevice_State_SIZEOF_LOCATION
-#define GoogDevice_State_SIZEOF_LOCATION 512
+#define GoogDevice_State_SIZEOF_LOCATION 256
 #endif
 #ifndef GoogDevice_State_SIZEOF_FIRMWARE_VERSION
-#define GoogDevice_State_SIZEOF_FIRMWARE_VERSION 512
+#define GoogDevice_State_SIZEOF_FIRMWARE_VERSION 256
 #endif
 #ifndef GoogDevice_State_SIZEOF_DESCRIPTION
-#define GoogDevice_State_SIZEOF_DESCRIPTION 512
+#define GoogDevice_State_SIZEOF_DESCRIPTION 256
 #endif
 typedef struct {
   char name[GoogDevice_State_SIZEOF_NAME];
@@ -58,13 +58,13 @@ typedef struct {
 
 /** Parameters struct for the SetConfig command. */
 #ifndef GoogDevice_SetConfig_Params_SIZEOF_LOCATION
-#define GoogDevice_SetConfig_Params_SIZEOF_LOCATION 512
+#define GoogDevice_SetConfig_Params_SIZEOF_LOCATION 256
 #endif
 #ifndef GoogDevice_SetConfig_Params_SIZEOF_NAME
-#define GoogDevice_SetConfig_Params_SIZEOF_NAME 512
+#define GoogDevice_SetConfig_Params_SIZEOF_NAME 256
 #endif
 #ifndef GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION
-#define GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION 512
+#define GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION 256
 #endif
 typedef struct {
   char location[GoogDevice_SetConfig_Params_SIZEOF_LOCATION];

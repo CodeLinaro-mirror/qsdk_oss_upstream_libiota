@@ -84,6 +84,8 @@ typedef ssize_t (*IotaHttpClientResponseCallback)(
  * @param header_count - number of elements in the headers array.
  * @param url - the url to retrieve.
  * @param post_data - data to send as part of the request.
+ * @param status_only - the body of the result will be ignored and no buffer
+ *   space will be allocated.
  * @param response_callback - a callback that is invoked when the request
  *   completes.
  * @param stream_response_callback - a callback that is invoked whenever
@@ -103,6 +105,7 @@ typedef struct {
   size_t header_count;
   const char* url;
   const char* post_data;
+  bool status_only;
   IotaHttpClientResponseCallback response_callback;
   IotaHttpClientResponseCallback stream_response_callback;
   void* user_data;
@@ -121,9 +124,10 @@ const char* iota_http_content_type_name(IotaHttpContentType content_type);
 const char* iota_http_method_name(IotaHttpMethod method);
 
 /**
- * Mallocs and initializes a standard IotaHttpClientResponse.
+ * Mallocs and initializes a standard IotaHttpClientResponse with a response
+ * buffer of the specified size.
  */
-IotaHttpClientResponse* iota_httpc_response_create();
+IotaHttpClientResponse* iota_httpc_response_create(size_t size);
 
 /**
  * Destroys an IotaHttpClientResponse.

@@ -89,6 +89,43 @@ void show_histogram(float brightness) {
   wmlog(kLightLogger, "Bright: |%s|", histogram);
 }
 
+/**
+ * Handles the GoogDevice.SetConfig trait callback. The libiota framework
+ * handles all serialization and deserialization.
+ *
+ * @param params specifies the received parameters.
+ * @param result allows for a (currently empty) result to be populated.
+ * @param errors allows for a (currently empty) error message to be populated.
+ *
+ * If the return value is kIotaTraitCallbackStatusSuccess, the handler is deemed
+ * a success.  If the return value is kIotaTraitCallbackStatusFailure, the
+ * handler is deemed a failure.
+ */
+static IotaTraitCallbackStatus device_setconfig_(
+    GoogDevice* self,
+    GoogDevice_SetConfig_Params* params,
+    GoogDevice_SetConfig_Results* result,
+    GoogDevice_Errors* errors,
+    void* user_data) {
+  GoogDevice_State device_state;
+  GoogDevice_get_state(self, &device_state);
+
+  strncpy(device_state.name, params->name, sizeof(device_state.name));
+  strncpy(device_state.location, params->location,
+          sizeof(device_state.location));
+  strncpy(device_state.description, params->description,
+          sizeof(device_state.description));
+
+  IotaStatus status =
+      iota_daemon_write_device_state(g_iota_daemon, &device_state);
+  if (!is_iota_status_success(status)) {
+    wmlog_e(kLightLogger, "Error saving device state: %d\n", status);
+  }
+  GoogDevice_set_state(self, &device_state);
+
+  return kIotaTraitCallbackStatusSuccess;
+}
+
 void dimmer_set_state_(GoogBrightness* self, float brightness) {
   // Optionally, render the brightness as a simple graph
   show_histogram(brightness);
@@ -174,6 +211,10 @@ IotaDaemon* build_daemon_() {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
+  // Set the GoogDevice callbacks.
+  GoogDevice_set_callbacks(
+      goog_device, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
   GoogDevice_State device_state = {};
