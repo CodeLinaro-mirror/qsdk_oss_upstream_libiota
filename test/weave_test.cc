@@ -21,9 +21,12 @@
 #include "test/test_daemon.h"
 #include "test/weave_util.h"
 
+using ::testing::DoAll;
 using ::testing::InSequence;
+using ::testing::Invoke;
 using ::testing::Return;
 using ::testing::StartsWith;
+using ::testing::WithArgs;
 using ::testing::_;
 
 namespace iota {
@@ -106,6 +109,9 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
       .WillOnce(Return(&empty_command_queue));
 
+  // Force queue synchronization.
+  daemon.FakeGcmSynchronization();
+
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
@@ -181,6 +187,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
 TEST(WeaveTest, SplitNotification) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
+  daemon.FakeGcmSynchronization();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -789,6 +796,85 @@ TEST(WeaveTest, StateFailureToFullUpdate) {
   daemon.RunUntilInactive();
 }
 
+TEST(WeaveTest, GcmQueueSynchronization) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_TRUE(daemon.cloud()->gcm_fsm.queue_desynchronized);
+
+  TestCommandQueue cmdq1({TestCommand("one")});
+
+  TestHttpcCommandQueueResponse queue_response(&cmdq1);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&queue_response));
+
+  // To keep the complexity of the completion code low, we don't note
+  // resynchronization until the next notification arrives.
+  TestHttpcJsonResponse patch_success(R"'({})'");
+  TestHttpcJsonResponse ack_success(R"'({})'");
+
+  // TODO(jmccullough): Acks should come after command execution, and not all at
+  // once.
+  for (const TestCommand& cmd : cmdq1.commands()) {
+    std::string msg_id = std::string("msg_") + cmd.id();
+    gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                            GcmAckPayload(msg_id)))
+        .WillOnce(Return(&ack_success));
+    EXPECT_CALL(daemon.httpc(),
+                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
+        .WillOnce(DoAll(
+            WithArgs<2>(Invoke(&cmdq1, &TestCommandQueue::SetStateFromUpdate)),
+            Return(&patch_success)))
+        .RetiresOnSaturation();
+  }
+
+  daemon.RunUntilInactive();
+
+  EXPECT_TRUE(daemon.cloud()->gcm_fsm.queue_desynchronized);
+
+  // When the second command is notified, it should observe the queue is
+  // synchronized and dispatch from the notification.
+  // Note: we do not add a new command queue query expectation.
+  for (const TestCommand& cmd : {TestCommand("two")}) {
+    std::string msg_id = std::string("msg_") + cmd.id();
+    gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
+    EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                            GcmAckPayload(msg_id)))
+        .WillOnce(Return(&ack_success));
+    EXPECT_CALL(daemon.httpc(),
+                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
+        .WillOnce(Return(&patch_success))
+        .RetiresOnSaturation();
+  }
+
+  daemon.RunUntilInactive();
+  EXPECT_FALSE(daemon.cloud()->gcm_fsm.queue_desynchronized);
+}
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota

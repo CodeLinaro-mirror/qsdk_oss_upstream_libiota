@@ -393,6 +393,10 @@ void TestDaemon::FakeGcmDisable() {
       cloud(), kIotaWeaveCloudDeviceChannelTypePull);
 }
 
+void TestDaemon::FakeGcmSynchronization() {
+  cloud()->gcm_fsm.queue_desynchronized = false;
+}
+
 void TestDaemon::SetMaximalGoogDeviceState() {
   GoogDevice_State device_state = {};
   memset(device_state.name, 'a', sizeof(device_state.name) - 1);

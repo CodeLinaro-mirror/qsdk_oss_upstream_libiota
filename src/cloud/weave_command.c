@@ -134,6 +134,25 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
   return kIotaStatusWeaveLocalCommandQueueFull;
 }
 
+bool iota_weave_local_command_queue_coalesced_and_matches(
+    IotaWeaveLocalCommandQueue* q,
+    const char* matching_command_id) {
+  // Not coalesced.
+  if (q->pending_commands) {
+    return false;
+  }
+  IotaWeaveCommand* active_command =
+      iota_weave_local_command_queue_active_command(q);
+  if (active_command->state == kIotaWeaveCommandStateUnknown) {
+    return false;
+  }
+  if (strncmp(active_command->id_bytes, matching_command_id,
+              sizeof(active_command->id_bytes)) == 0) {
+    return true;
+  }
+  return false;
+}
+
 void iota_weave_command_init(IotaWeaveCommand* cmd) {
   *cmd = (IotaWeaveCommand){};
 

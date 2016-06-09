@@ -19,6 +19,7 @@
 #include "src/cloud/weave_command.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_state_machine.h"
+#include "src/trait/command_context.h"
 #include "src/log.h"
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
@@ -369,6 +370,17 @@ static bool iota_gcm_extract_command_(IotaJsonContext* json_context,
   return true;
 }
 
+static void get_command_id_(const IotaConstBuffer* command_json,
+                            IotaBuffer* result_buf) {
+  IotaTraitCommandContext command_context;
+  IotaStatus parse_status =
+      iota_trait_command_context_parse_json(&command_context, command_json);
+  if (!is_iota_status_success(parse_status)) {
+    return;
+  }
+  iota_buffer_append_const_buffer(result_buf, &command_context.command_id);
+}
+
 static IotaStatus iota_gcm_process_gcm_json_object_(
     IotaWeaveCloud* cloud,
     IotaJsonContext* json_context,
@@ -440,16 +452,29 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
 
       switch (gcm_notification_type) {
         case kIotaGcmNotificationTypeCommandCreated: {
+          // Check whether we can re-synchronize the queue.
+          if (iota_weave_local_command_queue_coalesced_and_matches(
+                  cloud->command_queue,
+                  cloud->gcm_fsm.latest_notified_command_id)) {
+            cloud->gcm_fsm.queue_desynchronized = false;
+            IOTA_LOG_INFO("GCM and command queue synchronized");
+          }
+
+          IotaConstBuffer command_json = {};
+          if (!iota_gcm_extract_command_(notification_json_context,
+                                         &command_json)) {
+            return kIotaStatusGcmNotificationParseError;
+          }
+
           if (cloud->gcm_fsm.queue_desynchronized ||
               !IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD) {
             IOTA_LOG_INFO("Requesting command queue query.");
+            IotaBuffer latest_command_id_buf = iota_buffer(
+                (uint8_t*)cloud->gcm_fsm.latest_notified_command_id, 0,
+                sizeof(cloud->gcm_fsm.latest_notified_command_id) - 1);
+            get_command_id_(&command_json, &latest_command_id_buf);
             iota_weave_local_command_queue_request_query(cloud->command_queue);
           } else {
-            IotaConstBuffer command_json = {};
-            if (!iota_gcm_extract_command_(notification_json_context,
-                                           &command_json)) {
-              return kIotaStatusGcmNotificationParseError;
-            }
             if (!iota_weave_local_command_queue_has_available_space(
                     cloud->command_queue)) {
               // TODO(jmccullough): Recover queue synchronization.

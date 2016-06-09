@@ -119,6 +119,9 @@ class TestDaemon {
 
   void FakeGcmDisable();
 
+  // Fake succesful notification/queue synchronization.
+  void FakeGcmSynchronization();
+
   // Sets all strings in the GoogDevice_State to the longest possible values.
   void SetMaximalGoogDeviceState();
 

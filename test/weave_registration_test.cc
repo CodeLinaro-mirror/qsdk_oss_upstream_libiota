@@ -78,7 +78,7 @@ static void registration_callback_(IotaWeaveCloud* cloud,
   callback_data->registration_status = status;
 }
 
-TEST(WeaveTest, RegistrationFlow) {
+TEST(WeaveRegistrationTest, RegistrationFlow) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
@@ -183,7 +183,7 @@ TEST(WeaveTest, RegistrationFlow) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, RegisterInProgress) {
+TEST(WeaveRegistrationTest, RegisterInProgress) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
@@ -216,7 +216,7 @@ TEST(WeaveTest, RegisterInProgress) {
             callback_data.registration_status);
 }
 
-TEST(WeaveTest, AlreadyRegistered) {
+TEST(WeaveRegistrationTest, AlreadyRegistered) {
   TestDaemon daemon;
   daemon.FakeOAuthRegister(daemon.time().now() + 100);
 
@@ -232,7 +232,7 @@ TEST(WeaveTest, AlreadyRegistered) {
   EXPECT_EQ(kIotaStatusRegistrationExists, callback_data.registration_status);
 }
 
-TEST(WeaveTest, RegistrationFlow_RegistrationFailureFatal) {
+TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
@@ -299,7 +299,7 @@ TEST(WeaveTest, RegistrationFlow_FinalizeFailureFatal) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, RegistrationFlow_OAuthFailureFatal) {
+TEST(WeaveRegistrationTest, RegistrationFlow_OAuthFailureFatal) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
@@ -340,7 +340,7 @@ TEST(WeaveTest, RegistrationFlow_OAuthFailureFatal) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, LargeDeviceStateRegistrationFailure) {
+TEST(WeaveRegistrationTest, LargeDeviceStateRegistrationFailure) {
   TestDaemon daemon;
   daemon.SetWeaveScratchBufferCapacity(1024);
 

@@ -11,21 +11,21 @@
 namespace iota {
 namespace testing {
 
-const std::string BuildGcmConnectUrl(const std::string& id) {
+std::string BuildGcmConnectUrl(const std::string& id) {
   std::string format(kGcmBindUrl);
   format += "?token=%s";
   return StringPrintf(format.c_str(), id.c_str());
 }
 
-const std::string BuildGcmChunk(const std::string& gcm_payload) {
+std::string BuildGcmChunk(const std::string& gcm_payload) {
   return StringPrintf(
       "%d\n[[0,[%s]]]",
       (int)gcm_payload.length() + 8,  // for the surrounding brackets, etc.
       gcm_payload.c_str());
 }
 
-const std::string BuildGcmCommandChunk(const std::string& json_command,
-                                       const std::string& msg_id) {
+std::string BuildGcmCommandChunk(const std::string& json_command,
+                                 const std::string& msg_id) {
   std::string compact_command = CompactJson(json_command);
   IotaJsonObjectPair notification[] = {
       iota_json_object_pair("kind", iota_json_string("weave#notification")),
@@ -71,6 +71,11 @@ const std::string BuildGcmCommandChunk(const std::string& json_command,
   iota_json_encode_object(&message_obj, &message_buf.buf());
 
   return BuildGcmChunk(message_buf.ToString());
+}
+
+std::string GcmAckPayload(const std::string& id) {
+  return StringPrintf("message_id=%s&token=TEST_GCM_REGISTRATION_ID",
+                      id.c_str());
 }
 
 }  // namespace testing
