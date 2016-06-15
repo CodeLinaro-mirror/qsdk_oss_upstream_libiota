@@ -89,6 +89,11 @@ static int app_framework_init_() {
   // Consume initial put.
   os_semaphore_get(&wlan_sem, OS_WAIT_FOREVER);
 
+  rv = app_psm_init();
+  if (rv < 0) {
+    return rv;
+  }
+
   rv = app_framework_start(dev_event_handler_);
   if (rv < 0) {
     return rv;
