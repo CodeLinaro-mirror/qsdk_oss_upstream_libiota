@@ -93,6 +93,9 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
     iota_gcm_state_set_disconnected(&cloud.gcm_fsm);
     cloud.device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
   }
+  // Initially consider the gcm notification channel and the command queue as
+  // desynchronized.
+  cloud.gcm_fsm.queue_desynchronized = true;
 
   return cloud;
 }

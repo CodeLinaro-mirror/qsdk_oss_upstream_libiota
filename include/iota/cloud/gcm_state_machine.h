@@ -10,6 +10,8 @@
 extern "C" {
 #endif
 
+#include "iota/config.h"
+
 typedef enum {
   kIotaGcmUnknown = 0,
   kIotaGcmRegistrationPending = 1,
@@ -25,8 +27,13 @@ typedef struct {
   // to identify stale/drained connections.
   uint16_t current_request_id;
   // Set if gcm and the command queue are in an unknown synchronization state
-  // due to startup or local command queue overflow.
+  // due to startup or local command queue overflow.  The queue will be
+  // desynchronized on startup, on disconnect, or on command queue overflow.
   bool queue_desynchronized;
+  // We will resynchronize when the command queue is in steady state and the
+  // latest notification matches the last command executed.  We track the last
+  // command_id notified while in the desynchronized state.
+  char latest_notified_command_id[IOTA_WEAVE_COMMAND_ID_SIZE];
 } IotaGcmStateMachine;
 
 #ifdef __cplusplus

@@ -62,6 +62,10 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
     IotaConstBuffer* command_id,
     IotaWeaveCommand** out_cmd);
 
+bool iota_weave_local_command_queue_coalesced_and_matches(
+    IotaWeaveLocalCommandQueue* q,
+    const char* matching_command_id);
+
 /**
  * Initializes an individual command.
  */

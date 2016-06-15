@@ -32,11 +32,6 @@ namespace iota {
 namespace testing {
 namespace {
 
-static std::string GcmAckPayload(const std::string& id) {
-  return StringPrintf("message_id=%s&token=TEST_GCM_REGISTRATION_ID",
-                      id.c_str());
-}
-
 TEST(WeaveCommandTest, CommandQueueDispatch) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
@@ -493,18 +488,11 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
     InSequence seq;
     for (int i = 0; i < kCommandCount; ++i) {
       const TestCommand& cmd = cmdq.commands()[i];
-
-      std::string msg_id = std::string("msg_") + cmd.id();
       // When the test_httpc receives the response, we pass the state update to
       // the test command queue to record the ack, and then return the desired
       // result.
-      EXPECT_CALL(
-          daemon.httpc(),
-          GetResponse(kIotaHttpMethodPatch,
-                      StringPrintf("https://www.googleapis.com/weave/v1/"
-                                   "commands/%s",
-                                   cmd.id().c_str()),
-                      _))
+      EXPECT_CALL(daemon.httpc(),
+                  GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
           .WillOnce(DoAll(
               WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
               Return(i == kPauseTarget ? &paused_patch_success
@@ -569,16 +557,11 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
   // Only verify the sequence of the command results.
   InSequence seq;
   for (const TestCommand& cmd : cmdq.commands()) {
-    std::string msg_id = std::string("msg_") + cmd.id();
     // When the test_httpc receives the response, we pass the state update to
     // the test command queue to record the ack, and then return the desired
     // result.
     EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPatch,
-                            StringPrintf("https://www.googleapis.com/weave/v1/"
-                                         "commands/%s",
-                                         cmd.id().c_str()),
-                            _))
+                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
         .WillOnce(DoAll(
             WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
             Return(&patch_success)))

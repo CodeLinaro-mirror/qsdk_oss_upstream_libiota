@@ -5,6 +5,7 @@
 IMAGEDIR := $(SRC_IOE)/image
 
 LIBIOTA_LIB := $(LIBDIR)/libiota.a
+IOTA_DEVFW_LIB := $(LIBDIR)/iotadevfw.a
 
 CC = xt-xcc
 AR = xt-ar
@@ -12,7 +13,8 @@ RM = rm -f
 
 # TODO(borthakur): Remove unncessary libraries once
 # providers are in place.
-COMMON_LIBS := $(LIBIOTA_LIB)
+COMMON_LIBS := $(IOTA_DEVFW_LIB)
+COMMON_LIBS += $(LIBIOTA_LIB)
 COMMON_LIBS += $(LIBDIR)/libsdk_shell.a
 COMMON_LIBS += $(LIBDIR)/libadc.a
 COMMON_LIBS += $(LIBDIR)/libramcust.a
@@ -44,13 +46,13 @@ COMMON_LIBS += $(LIBDIR)/libjson.a
 COMMON_LIBS += $(LIBDIR)/lib_ezxml.a
 COMMON_LIBS += $(LIBDIR)/libssdp.a
 
-LDFLAGS := -g
+LDFLAGS += -g
 LDFLAGS += -nostdlib
 LDFLAGS += -Wl,-EL
 LDFLAGS += -Wl,--gc-sections
 LDFLAGS += -L$(IMAGEDIR)
 LDFLAGS += -L.
-LDFLAGS += -Tiota.ld
+LDFLAGS += -T$(LIBIOTA_ROOT_DIR)/examples/qc4010/common/iota.ld
 LDFLAGS += -u app_start
 LDFLAGS += -Wl,-static
 LDFLAGS += $(IMAGEDIR)/rom.addrs.ld
@@ -67,4 +69,9 @@ endif
 $(LIBIOTA_LIB):
 	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/platform/qc4010
 
-.PHONY: $(LIBIOTA_LIB)
+$(IOTA_DEVFW_LIB):
+	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/examples/qc4010/common
+
+iotalibs: $(LIBIOTA_LIB) $(IOTA_DEVFW_LIB)
+
+.PHONY: iotalibs $(IOTA_DEVFW_LIB) $(LIBIOTA_LIB)

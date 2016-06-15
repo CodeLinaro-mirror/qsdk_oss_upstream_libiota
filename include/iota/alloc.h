@@ -15,6 +15,10 @@ extern "C" {
 #include <wm_os.h>
 #define IOTA_ALLOC(size) os_mem_alloc(size)
 #define IOTA_FREE(size) os_mem_free(size)
+#elif __QCOM_IOTA_PLATFORM
+#include <qcom/qcom_mem.h>
+#define IOTA_ALLOC(size) qcom_mem_alloc(size)
+#define IOTA_FREE(size) qcom_mem_free(size)
 #else
 #include <stdlib.h>
 #define IOTA_ALLOC(size) malloc(size)

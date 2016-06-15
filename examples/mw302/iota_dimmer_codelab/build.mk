@@ -8,5 +8,6 @@ real-subdir-y += $(IOTA_ROOT)/examples/mw302/common
 
 # Set the name of your project here.
 exec-y += iota_dimmer_codelab
-iota_dimmer_codelab-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
+iota_dimmer_codelab-cflags-y := -I$(d)/. --std=c99
+iota_dimmer_codelab-lflags-y := --specs=nosys.specs
 iota_dimmer_codelab-objs-y := main.c

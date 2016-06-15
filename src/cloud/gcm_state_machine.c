@@ -16,6 +16,7 @@ void iota_gcm_state_set_registration_pending(IotaGcmStateMachine* gcm_fsm) {
 
 void iota_gcm_state_set_disconnected(IotaGcmStateMachine* gcm_fsm) {
   gcm_fsm->state = kIotaGcmDisconnected;
+  gcm_fsm->queue_desynchronized = true;
 }
 
 void iota_gcm_state_set_connection_pending(IotaGcmStateMachine* gcm_fsm) {

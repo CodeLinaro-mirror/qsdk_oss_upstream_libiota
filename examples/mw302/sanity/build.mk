@@ -3,5 +3,6 @@
 # found in the LICENSE file.
 
 exec-y += iota_sanity
-iota_sanity-cflags-y := -I$(d)/. --specs=nosys.specs -std=c99
+iota_sanity-cflags-y := -I$(d)/. -std=c99
+iota_sanity-lflags-y := --specs=nosys.specs
 iota_sanity-objs-y := $(notdir $(wildcard sdk/libiota/examples/mw302/sanity/*.c))

@@ -11,6 +11,8 @@
 #include <wmstdio.h>
 #include <wmtime.h>
 
+#include "platform/mw302/mw_compat.h"
+
 extern bool time_test(void);
 extern bool storage_test(void);
 
@@ -52,7 +54,7 @@ int init_(void) {
   }
 
   // Allows user to check data in psm/ftfs partition.
-  rv = psm_cli_init();
+  rv = mw_iota_psm_cli_init(sys_psm_get_handle(), NULL);
   if (rv != WM_SUCCESS) {
     wmlog_e(logger, "Error: psm_cli_init failed");
   }

@@ -9,6 +9,7 @@
 #include <cli.h>
 
 #include "platform/mw302/daemon.h"
+#include "platform/mw302/mw_compat.h"
 
 static const char kDevLogger[] = "iota_dev";
 
@@ -45,7 +46,7 @@ static int dev_event_handler_(int event, void* data) {
         os_semaphore_put(&wlan_sem);
       }
       // Initialize cli.
-      psm_cli_init();
+      mw_iota_psm_cli_init(sys_psm_get_handle(), NULL);
       wlan_cli_init();
       break;
     }
@@ -87,6 +88,11 @@ static int app_framework_init_() {
   }
   // Consume initial put.
   os_semaphore_get(&wlan_sem, OS_WAIT_FOREVER);
+
+  rv = app_psm_init();
+  if (rv < 0) {
+    return rv;
+  }
 
   rv = app_framework_start(dev_event_handler_);
   if (rv < 0) {

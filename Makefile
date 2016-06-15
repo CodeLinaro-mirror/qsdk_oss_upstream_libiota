@@ -29,6 +29,14 @@ install::
 uninstall::
 	rm -rf "$(DESTDIR)$(INCLUDEDIR)/iota/"
 
+# TODO(vapier): Once we start branching/tagging, switch to "describe".  b/29054239
+#PV = $$(git describe HEAD)
+PV = 0-$$(git rev-parse --short HEAD)
+PN = libiota
+P = $(PN)-$(PV)
+dist:
+	git archive --prefix=$(P)/ HEAD | xz > $(P).tar.xz
+
 clean:
 	rm -rf $(OUT_DIR)
 
@@ -47,5 +55,5 @@ clang-format-all:
 	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
-.PHONY: all check clean install lib test tests uninstall
+.PHONY: all check clean dist install lib test tests uninstall
 .DEFAULT_GOAL := all

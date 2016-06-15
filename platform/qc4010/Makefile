@@ -21,6 +21,7 @@ LIBIOTA_SRC_DIRS += src/trait
 LIBIOTA_SRC_DIRS += src/trait/gen
 LIBIOTA_SRC_DIRS += src/cloud
 LIBIOTA_SRC_DIRS += src/provider
+LIBIOTA_SRC_DIRS += third_party/jsmn
 
 CSRCS := $(wildcard *.c) \
          $(foreach dir, $(LIBIOTA_SRC_DIRS), \

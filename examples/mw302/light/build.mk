@@ -7,5 +7,6 @@ IOTA_ROOT ?= sdk/libiota
 real-subdir-y += $(IOTA_ROOT)/examples/mw302/common
 
 exec-y += iota_light
-iota_light-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
+iota_light-cflags-y := -I$(d)/. --std=c99
+iota_light-lflags-y := --specs=nosys.specs
 iota_light-objs-y := main.c

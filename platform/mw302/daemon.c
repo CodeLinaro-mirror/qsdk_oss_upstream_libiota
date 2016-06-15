@@ -5,10 +5,12 @@
 #include "platform/mw302/daemon.h"
 
 #include <assert.h>
-#include <wm_os.h>
+
 #include <app_framework.h>
+#include <wm_os.h>
 
 #include "iota/alloc.h"
+#include "platform/mw302/mw_compat.h"
 #include "platform/mw302/mw_httpc.h"
 #include "platform/mw302/mw_time.h"
 #include "platform/mw302/mw_storage.h"
@@ -166,7 +168,8 @@ IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
           .providers =
               (IotaProviders){
                   .time = mw_iota_time_provider_create(),
-                  .storage = mw_iota_storage_provider_create(app_psm_hnd),
+                  .storage =
+                      mw_iota_storage_provider_create(sys_psm_get_handle()),
                   .httpc = mw_iota_httpc_create(),
               },
       }};
