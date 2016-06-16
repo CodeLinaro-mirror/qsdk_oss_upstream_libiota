@@ -4,6 +4,7 @@
 
 // The include files from qcom sdk below should not be reodered as there
 // are interdependencies.
+
 #include "qcom_common.h"
 #include "qcom_cli.h"
 #include "threadxdmn_api.h"
@@ -23,7 +24,11 @@ static TX_THREAD iota_console_thread_;
 static TX_BYTE_POOL iota_console_pool_;
 
 // TODO(borthakur): Investigate how interface ids are defined in the SDK.
-static A_UINT8 iota_network_interface_id_ = 0;
+static const A_UINT8 iota_network_interface_id_ = 0;
+
+// Redefine dhcp constant here as inlcuding qcom_internal.h causes compilation
+// errors.
+static const A_INT32 IP_CONFIG_DHCP = 2;
 
 bool g_is_qc_iota_dev_connected = false;
 
@@ -43,6 +48,13 @@ void set_iota_connected_state(bool is_connected);
 // status. value=1 means connection was successful, value=0 means failure.
 void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
   bool is_connected = (value == 0) ? false : true;
+
+  if (is_connected) {
+    QC_IOTA_LOG("Acquiring DHCP IP address");
+    A_UINT32 ip_address, subnet_mask, gateway_ip;
+    qcom_ipconfig(device_id, IP_CONFIG_DHCP, &ip_address, &subnet_mask,
+                  &gateway_ip);
+  }
   set_iota_connected_state(is_connected);
 }
 
