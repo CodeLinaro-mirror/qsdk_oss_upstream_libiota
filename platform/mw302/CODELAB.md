@@ -155,8 +155,19 @@ Finally, build and install the dimmer enhanced light.
 ```
 cd "$MARVELL_SDK_ROOT"
 make APP=~/src/iota_dimmer_codelab
+./sdk/tools/OpenOCD/flashprog.py \
+  -l sdk/libiota/examples/mw302/common/layout.txt \
+  --boot2 bin/mw300_defconfig/boot2.bin \
+  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab.bin -r
 ```
+
+**Note** if MW SDK version 3.3.33 is used, boot2.bin will be present in
+directory `bin/mw300_defconfig/mw300_rd/`.
+
+If API keys have not changed since the last install of software on this board,
+only iota_dimmer_codelab.bin needs to be installed. If layout and boot2 are
+installed, register the device following instructions in the [MW300 README](/platform/mw302/README.md).
 
 Exercise the new code by setting the brightness using the developers console or
 `weave_client.sh`.
