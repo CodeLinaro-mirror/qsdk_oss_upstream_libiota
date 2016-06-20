@@ -6,7 +6,7 @@ which is described in detail on the
 
 Iota is an implementation of the Weave protocol intended for use on
 microcontroller scale devices.  The Iota codebase is open source and
-distributed under a BSD-style license available in the
+distributed under Apache 2.0 license available in the
 [LICENSE](/LICENSE) file.
 
 The Iota effort is relatively new. The repository you see here is still in the
