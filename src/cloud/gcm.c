@@ -498,7 +498,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
         default: {
           IOTA_LOG_ERROR(
               "GCM connect: Could not determine notification type for: ");
-          IOTA_LOG_LINES_ERROR(json_context->json);
+          IOTA_LOG_LINES_ERROR(notification_json_context->json);
           break;
         }
       }
