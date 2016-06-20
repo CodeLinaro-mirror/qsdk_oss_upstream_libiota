@@ -92,6 +92,11 @@ IotaStatus iota_weave_cloud_dispatch_from_gcm(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* command_json);
 
+/**
+ * Clears the device registration.
+ */
+void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud);
+
 #ifdef __cplusplus
 }
 #endif

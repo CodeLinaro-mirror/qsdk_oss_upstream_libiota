@@ -55,11 +55,6 @@ static void initiate_oauth_refresh_(IotaWeaveCloud* cloud) {
   cloud->oauth_state = kIotaWeaveCloudOAuthStateExpired;
 }
 
-static void wipeout_(IotaWeaveCloud* cloud) {
-  iota_settings_clear_registration(cloud->settings);
-  cloud->state = kIotaWeaveCloudStateUnknown;
-}
-
 static void load_settings_(IotaSettings* settings,
                            IotaStorageProvider* storage,
                            IotaBuffer* scratch_buf) {
@@ -233,7 +228,7 @@ static ssize_t oauth_refresh_callback_(IotaHttpClientResponse* response,
   } else {
     if (is_iota_weave_oauth_account_removed(&result_bytes)) {
       IOTA_LOG_WARN("OAuth Credentials Removed, wiping registration");
-      wipeout_(cloud);
+      iota_weave_cloud_wipeout(cloud);
     } else {
       if (is_iota_http_success_ignore_truncation(response)) {
         IOTA_LOG_ERROR("OAuth Response too large, retrying.");
@@ -676,4 +671,11 @@ IotaStatus iota_weave_cloud_dispatch_from_gcm(
   }
   // TODO(mcolagrosso): Handle errors.
   return parse_status;
+}
+
+void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
+  IOTA_LOG_INFO("Wipout registration for deviceID: %s",
+                cloud->settings->device_id);
+  iota_settings_clear_registration(cloud->settings);
+  cloud->state = kIotaWeaveCloudStateUnknown;
 }

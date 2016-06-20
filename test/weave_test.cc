@@ -378,6 +378,134 @@ TEST(WeaveTest, GcmReconnectAfterDrainlessDisconnect) {
   daemon.RunUntilInactive();
 }
 
+TEST(WeaveTest, GcmDeviceDeletedNotifcation) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // Force queue synchronization.
+  daemon.FakeGcmSynchronization();
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_STREQ(daemon.settings()->device_id, TestDaemon::kTestDeviceId);
+  EXPECT_STREQ(daemon.settings()->oauth2_refresh_token,
+               TestDaemon::kTestOAuthRefreshToken);
+  std::string device_deleted_gcm_message = CompactJson(R"'({
+      "category": "js",
+      "collapse_key": "do_not_collapse",
+      "data": [
+          {
+              "key": "notification",
+              "value": "{\"kind\":\"weave#notification\",
+              \"type\":\"DEVICE_DELETED\",
+              \"deviceId\":\"TEST_DEVICE_ID\"}",
+          }
+      ],
+      "message_id": "0:1466444322807000%00000d49f9fd7ece",
+      "from": "800881107874",
+      "time_to_live": 300
+    })'");
+  gcm_connect_response.AddChunk(BuildGcmChunk(device_deleted_gcm_message));
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
+      .WillOnce(Return(&gcm_connect_response));
+  daemon.RunUntilInactive();
+
+  // The settings have been wiped out.
+  EXPECT_STREQ(daemon.settings()->device_id, "");
+  EXPECT_STREQ(daemon.settings()->oauth2_refresh_token, "");
+}
+
+TEST(WeaveTest, GcmDeviceDeletedNotifcationWrongDeviceId) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // Force queue synchronization.
+  daemon.FakeGcmSynchronization();
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_STREQ(daemon.settings()->device_id, TestDaemon::kTestDeviceId);
+  EXPECT_STREQ(daemon.settings()->oauth2_refresh_token,
+               TestDaemon::kTestOAuthRefreshToken);
+
+  // Send the wrong device ID.
+  std::string wrong_device_deleted_gcm_message = CompactJson(R"'({
+      "category": "js",
+      "collapse_key": "do_not_collapse",
+      "data": [
+          {
+              "key": "notification",
+              "value": "{\"kind\":\"weave#notification\",
+              \"type\":\"DEVICE_DELETED\",
+              \"deviceId\":\"WRONG_DEVICE_ID\"}",
+          }
+      ],
+      "message_id": "0:1466444322807000%00000d49f9fd7ecd",
+      "from": "800881107873",
+      "time_to_live": 300
+    })'");
+  gcm_connect_response.AddChunk(
+      BuildGcmChunk(wrong_device_deleted_gcm_message));
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
+      .WillOnce(Return(&gcm_connect_response));
+  daemon.RunUntilInactive();
+
+  // The settings don't change.
+  EXPECT_STREQ(daemon.settings()->device_id, TestDaemon::kTestDeviceId);
+  EXPECT_STREQ(daemon.settings()->oauth2_refresh_token,
+               TestDaemon::kTestOAuthRefreshToken);
+}
+
 TEST(WeaveTest, GcmReconnectAfterTruncatedResponse) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
