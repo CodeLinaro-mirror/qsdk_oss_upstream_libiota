@@ -47,8 +47,10 @@ static const char kLightLogger[] = "iota_light";
 
 /** Sets the on off trait state and the led state. */
 static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
+  wmlog(kLightLogger, "turning light %s",
+        (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
   wmlog(kLightLogger, " _");
-  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '.' : '*'));
+  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
   wmlog(kLightLogger, " =");
 
   if (state == GoogOnOff_ON_OFF_STATE_ON) {
