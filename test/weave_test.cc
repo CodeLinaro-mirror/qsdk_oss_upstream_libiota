@@ -168,7 +168,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   gcm_connect_response.AddChunk(BuildGcmChunk(invalid_gcm_message));
   // The device will ack the GCM message.
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
-      .WillOnce(Return(&gcm_connect_response));
+      .WillOnce(Return(&ack_success));
   // But the device won't take any other action, such as fetching the command
   // queue.
   daemon.RunUntilInactive();
@@ -185,7 +185,7 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   gcm_connect_response.AddChunk(BuildGcmChunk(no_data_gcm_message));
   // The device will ack the GCM message.
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
-      .WillOnce(Return(&gcm_connect_response));
+      .WillOnce(Return(&ack_success));
   // But the device won't take any other action, such as fetching the command
   // queue.
   daemon.RunUntilInactive();
@@ -193,6 +193,74 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   // Add an invalid message on the GCM stream.
   gcm_connect_response.AddChunk(std::string("invalid"));
   // The device will ignore the invalid message.
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, GcmAckOneMessageAtATime) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // Force queue synchronization.
+  daemon.FakeGcmSynchronization();
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  // Add three messages over GCM.
+  gcm_connect_response.AddChunk(BuildGcmChunk(CompactJson(R"'({
+      "message_id": "message_id_1",
+    })'")));
+  gcm_connect_response.AddChunk(BuildGcmChunk(CompactJson(R"'({
+      "message_id": "message_id_2",
+    })'")));
+  gcm_connect_response.AddChunk(BuildGcmChunk(CompactJson(R"'({
+      "message_id": "message_id_3",
+    })'")));
+
+  // We ack the first GCM message, but wait to ack the rest until we get the
+  // response. Without the ack queue, we would send all three ack requests
+  // in one RunOnce() call.
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                          "message_id=message_id_1&"
+                                          "token=TEST_GCM_REGISTRATION_ID"))
+      .WillOnce(Return(&ack_success));
+  daemon.RunOnce();
+
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                          "message_id=message_id_2&"
+                                          "token=TEST_GCM_REGISTRATION_ID"))
+      .WillOnce(Return(&ack_success));
+  daemon.RunOnce();
+
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                          "message_id=message_id_3&"
+                                          "token=TEST_GCM_REGISTRATION_ID"))
+      .WillOnce(Return(&ack_success));
+
   daemon.RunUntilInactive();
 }
 
@@ -431,8 +499,6 @@ TEST(WeaveTest, GcmDeviceDeletedNotifcation) {
       "time_to_live": 300
     })'");
   gcm_connect_response.AddChunk(BuildGcmChunk(device_deleted_gcm_message));
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
-      .WillOnce(Return(&gcm_connect_response));
   daemon.RunUntilInactive();
 
   // The settings have been wiped out.

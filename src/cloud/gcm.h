@@ -24,6 +24,16 @@ extern "C" {
 #include "iota/cloud/weave.h"
 #include "iota/status.h"
 
+static const char kGcmRootUrl[] = IOTA_GCM_URL;
+static const char kGcmAckPath[] = "ack";
+
+// The GCM field key for the GCM registration ID in the registration response
+// and the ack request.
+static const char kGcmTokenName[] = "token";
+
+// The GCM field key for the message ID in the ack request.
+static const char kGcmMessageIdName[] = "message_id";
+
 static const char kChannelSupportedTypeName[] = "supportedType";
 static const char kChannelSupportedTypePull[] = "pull";
 static const char kChannelSupportedTypeGcm[] = "gcm";

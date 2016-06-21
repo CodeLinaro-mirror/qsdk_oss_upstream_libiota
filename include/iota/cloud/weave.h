@@ -28,6 +28,7 @@ extern "C" {
 #include "iota/settings.h"
 #include "iota/state_version.h"
 #include "iota/status.h"
+#include "iota/cloud/gcm_ack_queue.h"
 #include "iota/cloud/gcm_state_machine.h"
 #include "iota/cloud/weave_command.h"
 #include "iota/cloud/weave_state_machine.h"
@@ -46,6 +47,7 @@ struct IotaWeaveCloud_ {
   IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;
   IotaGcmStateMachine gcm_fsm;
+  IotaGcmAckQueue* gcm_ack_queue;
 
   IotaSettings* settings;
   IotaDevice* device;

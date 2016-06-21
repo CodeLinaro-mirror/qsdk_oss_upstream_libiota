@@ -26,6 +26,7 @@
 #include "iota/json_parser.h"
 #include "iota/provider/httpc.h"
 #include "iota/settings.h"
+#include "src/cloud/gcm_ack_queue.h"
 #include "src/cloud/gcm_state_machine.h"
 #include "src/cloud/weave.h"
 #include "src/cloud/weave_command.h"
@@ -36,20 +37,11 @@
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
 
-static const char kGcmRootUrl[] = IOTA_GCM_URL;
 static const char kGcmRegisterPath[] = "subscribe";
 static const char kGcmConnectPath[] = "bind";
-static const char kGcmAckPath[] = "ack";
 
 // The GCM field key for authorized entities in the register request.
 static const char kGcmAuthorizedEntityName[] = "authorizedEntity";
-
-// The GCM field key for the GCM registration ID in the registration response
-// and the ack request.
-static const char kGcmTokenName[] = "token";
-
-// The GCM field key for the message ID in the ack request.
-static const char kGcmMessageIdName[] = "message_id";
 
 // The GCM field key for the data array with the Weave notification.
 static const char kGcmDataName[] = "data";
@@ -221,39 +213,6 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context,
     return iota_const_buffer(NULL, 0);
   }
   return message_id_buf;
-}
-
-static ssize_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
-                                             void* user_data) {
-  IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
-                 response->status_code);
-  return iota_buffer_get_length(&response->data_buf);
-}
-
-static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
-                                  IotaWeaveCloud* cloud) {
-  IotaConstBuffer url_parts[] = {iota_const_buffer_from_string(kGcmRootUrl),
-                                 iota_const_buffer_from_string(kGcmAckPath)};
-
-  IotaHttpFormValue values[] = {
-      iota_http_form_buffer_value(kGcmMessageIdName, gcm_message_id),
-      iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id),
-  };
-
-  iota_buffer_reset(&cloud->scratch_buf);
-  if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
-                             &cloud->scratch_buf)) {
-    IOTA_LOG_ERROR(
-        "GCM register: Failed to encode ack request for message_id %s and "
-        "gcm_registration_id %s",
-        gcm_message_id->bytes, cloud->settings->gcm_registration_id);
-    return;
-  }
-
-  iota_weave_cloud_send_without_oauth(
-      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
-      true /* status_only */, iota_gcm_handle_ack_complete_);
 }
 
 static int iota_gcm_scan_data_field_(IotaJsonContext* json_context,
@@ -443,7 +402,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
       IotaConstBuffer gcm_message_id_buffer =
           iota_gcm_get_message_id_(json_context, payload_id);
       if (gcm_message_id_buffer.length > 0) {
-        iota_gcm_ack_message_(&gcm_message_id_buffer, cloud);
+        iota_gcm_ack_enqueue(&gcm_message_id_buffer, cloud);
       }
       break;
     }
@@ -462,7 +421,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
     case kIotaGcmPayloadTypeWeaveNotification: {
       IotaConstBuffer gcm_message_id_buffer =
           iota_gcm_get_message_id_(json_context, payload_id);
-      iota_gcm_ack_message_(&gcm_message_id_buffer, cloud);
+      iota_gcm_ack_enqueue(&gcm_message_id_buffer, cloud);
 
       iota_buffer_reset(&cloud->scratch_buf);
       IotaBuffer* weave_notification_buf = &cloud->scratch_buf;

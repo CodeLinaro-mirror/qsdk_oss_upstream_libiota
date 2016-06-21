@@ -55,6 +55,16 @@ extern "C" {
 #define IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD 1
 #endif
 
+#ifndef IOTA_GCM_MESSAGE_ID_SIZE
+#define IOTA_GCM_MESSAGE_ID_SIZE 40
+#endif
+
+#ifndef IOTA_GCM_ACK_QUEUE_COUNT
+// libiota will allocate an ack queue of size:
+// IOTA_GCM_ACK_QUEUE_COUNT * IOTA_GCM_MESSAGE_ID_SIZE bytes.
+#define IOTA_GCM_ACK_QUEUE_COUNT 15
+#endif
+
 #ifndef IOTA_WEAVE_COMMAND_ID_SIZE
 // The current id strings are 72-bytes + 1 null terminating character.
 #define IOTA_WEAVE_COMMAND_ID_SIZE 80

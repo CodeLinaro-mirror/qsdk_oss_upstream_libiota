@@ -23,6 +23,7 @@
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
+#include "src/cloud/gcm_ack_queue.h"
 #include "src/cloud/gcm_state_machine.h"
 #include "src/cloud/weave_command.h"
 #include "src/cloud/weave_dispatch.h"
@@ -86,6 +87,7 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
       .device = device,
       .providers = providers,
       .command_queue = iota_weave_local_command_queue_create(),
+      .gcm_ack_queue = iota_gcm_ack_queue_create(),
       .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
 
@@ -111,6 +113,10 @@ void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
   if (cloud->command_queue != NULL) {
     iota_weave_local_command_queue_destroy(cloud->command_queue);
     cloud->command_queue = NULL;
+  }
+  if (cloud->gcm_ack_queue != NULL) {
+    iota_gcm_ack_queue_destroy(cloud->gcm_ack_queue);
+    cloud->gcm_ack_queue = NULL;
   }
 
   free(cloud->scratch_buf.bytes);
@@ -199,6 +205,15 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
         iota_http_backoff_state_next_retry(&cloud->gcm_backoff);
     if (next_gcm_request <= now_ticks) {
       iota_gcm_connect(cloud);
+      return true;
+    }
+  }
+
+  if (iota_gcm_ack_state_should_ack(cloud->gcm_ack_queue)) {
+    const time_t next_gcm_ack =
+        iota_http_backoff_state_next_retry(&cloud->gcm_backoff);
+    if (next_gcm_ack <= now_ticks) {
+      iota_gcm_ack(cloud);
       return true;
     }
   }
