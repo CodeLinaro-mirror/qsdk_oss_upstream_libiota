@@ -17,6 +17,8 @@
 #include "platform/qc4010/daemon.h"
 
 #include "base.h"
+#include "qcom_timer.h"
+
 #include "threadx/tx_api.h"
 
 #include "iota/alloc.h"
@@ -89,6 +91,7 @@ static TX_BYTE_POOL iota_daemon_pool_;
 
 static void process_queue_(IotaDaemon* daemon) {
   DaemonEvent event;
+
   QC_IOTA_LOG("Waiting for next job");
   int rv = tx_queue_receive(&daemon_queue_, &event, TX_WAIT_FOREVER);
   if (rv != TX_SUCCESS) {
@@ -135,8 +138,7 @@ static void daemon_event_main_(ULONG arg) {
     process_queue_(daemon);
 
     if (!qc_daemon->is_connected) {
-      // TODO(borthakur): map this to seconds instead of ticks.
-      tx_thread_sleep(5000);
+      qcom_thread_msleep(5000);
       continue;
     }
 

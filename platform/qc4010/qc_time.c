@@ -18,19 +18,24 @@
 
 #include "iota/alloc.h"
 #include "platform/qc4010/qc_log.h"
+#include "platform/qc4010/qc_time_wrapper.h"
+
+#include "threadx/tx_api.h"
 
 typedef struct { IotaTimeProvider iota_provider; } QcTimeProvider;
 
 time_t qc_iota_time_get_(IotaTimeProvider* provider) {
-  return 10;
+  return qc_iota_get_sntp_time_of_day();
 }
 
 time_t qc_iota_time_get_ticks_(IotaTimeProvider* provider) {
-  return 20;
+  time_t time_in_seconds = tx_time_get() / XT_TICK_PER_SEC;
+  return time_in_seconds;
 }
 
 int64_t qc_iota_time_get_ticks_ms_(IotaTimeProvider* provider) {
-  return 30;
+  int64_t time_in_msec = (tx_time_get() * 1000) / XT_TICK_PER_SEC;
+  return time_in_msec;
 }
 
 IotaTimeProvider* qc_iota_time_provider_create() {
