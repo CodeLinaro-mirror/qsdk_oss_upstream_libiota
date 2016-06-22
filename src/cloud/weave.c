@@ -692,5 +692,10 @@ void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Wipout registration for deviceID: %s",
                 cloud->settings->device_id);
   iota_settings_clear_registration(cloud->settings);
+  // Force saving the settings
+  save_settings_(cloud->settings, cloud->providers->storage,
+                 &cloud->scratch_buf);
+
   cloud->state = kIotaWeaveCloudStateUnknown;
+  cloud->gcm_fsm.state = kIotaGcmUnknown;
 }

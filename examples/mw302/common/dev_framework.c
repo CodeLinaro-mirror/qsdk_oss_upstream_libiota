@@ -157,12 +157,24 @@ void cli_register_(int argc, char** argv) {
         is_iota_status_success(status), status);
 }
 
+void cli_wipeout_(int argc, char** argv) {
+  if (g_iota_daemon == NULL) {
+    wmlog_e(kDevLogger, "Daemon not initialized");
+    return;
+  }
+
+  wmlog(kDevLogger, "Wiping out all settings");
+  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
+  wmlog(kDevLogger, "Cloud settings cleared");
+}
+
 // Statically declared struct to ensure it is alive for cli interaction.
 static struct cli_command dev_cli_commands[] = {
     {.name = "iota-register", .help = "<ticket_id>", .function = cli_register_},
     {.name = "iota-connect",
      .help = "<SSID> [pass phrase]",
      .function = cli_wifi_connect_},
+    {.name = "iota-wipeout", .function = cli_wipeout_},
 };
 
 /** Registers the iota-* cli commands. */

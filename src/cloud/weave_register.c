@@ -181,8 +181,8 @@ ssize_t advance_registration_(IotaHttpClientResponse* response,
       IotaConstBuffer registration_ticket;
       if (!iota_weave_get_registration_results(&result_bytes,
                                                &registration_ticket)) {
-        IOTA_LOG_WARN("Registration Ticket Failed: %s",
-                      iota_buffer_str_ptr(&response->data_buf));
+        IOTA_LOG_WARN("Registration Ticket Failed:");
+        IOTA_LOG_LINES_WARN(result_bytes);
         register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }

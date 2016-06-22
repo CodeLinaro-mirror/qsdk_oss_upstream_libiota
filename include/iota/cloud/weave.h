@@ -104,6 +104,11 @@ static inline bool is_iota_weave_cloud_registered(IotaWeaveCloud* cloud) {
   return cloud->state == kIotaWeaveCloudStateRegistrationComplete;
 }
 
+/**
+ * Clears the device registration.
+ */
+void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud);
+
 #ifdef __cplusplus
 }
 #endif
