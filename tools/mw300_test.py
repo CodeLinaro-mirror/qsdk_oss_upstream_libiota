@@ -17,7 +17,10 @@
 import argparse
 import re
 import subprocess
+import sys
 import time
+import traceback
+
 import pexpect.fdpexpect
 import serial
 
@@ -63,8 +66,14 @@ def get_ticket(weave_client):
 def connect_to_wifi(device):
   # Connect the mw302 to WiFi
   device.send('\r\r')
-  device.expect('# ')
-  print 'Connected to device'
+  try:
+    device.expect('# ')
+    print 'Connected to device'
+  except pexpect.TIMEOUT:
+    print ('Complete "MW300 Integration Test Design" document setup '
+           'before running this script. \n')
+    print(traceback.format_exc())
+    sys.exit(1)
 
   # Drop the previous WLAN connection
   device.send('wlan-disconnect\r')
