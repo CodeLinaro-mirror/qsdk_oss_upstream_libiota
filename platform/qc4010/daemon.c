@@ -92,8 +92,10 @@ static TX_BYTE_POOL iota_daemon_pool_;
 static void process_queue_(IotaDaemon* daemon) {
   DaemonEvent event;
 
-  QC_IOTA_LOG("Waiting for next job");
-  int rv = tx_queue_receive(&daemon_queue_, &event, TX_WAIT_FOREVER);
+  int rv = tx_queue_receive(&daemon_queue_, &event, TX_NO_WAIT);
+  if (rv == TX_QUEUE_EMPTY) {
+    return;
+  }
   if (rv != TX_SUCCESS) {
     QC_IOTA_LOG("Error receiving from queue %d", rv);
     return;

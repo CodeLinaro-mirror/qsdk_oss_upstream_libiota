@@ -78,6 +78,11 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
 
   bool is_connected = (value == 0) ? false : true;
 
+  if (g_is_qc_iota_dev_connected == is_connected) {
+    // No change in state.
+    return;
+  }
+
   if (is_connected) {
     QC_IOTA_LOG("Acquiring DHCP IP address");
     A_UINT32 ip_address, subnet_mask, gateway_ip;
@@ -87,6 +92,8 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
   } else {
     qc_iota_daemon_set_connected(g_iota_daemon, is_connected);
   }
+
+  g_is_qc_iota_dev_connected = is_connected;
 }
 
 // Attempt connection to a specified wifi AP.
