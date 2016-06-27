@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include "examples/qc4010/common/dev_framework.h"
+
 // The include files from qcom sdk below should not be reodered as there
 // are interdependencies.
 #include "qcom_common.h"
@@ -43,6 +45,8 @@ static const A_INT32 IP_CONFIG_DHCP = 2;
 bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
 const A_UINT8 g_iota_network_interface_id = 0;
+// An internal pointer to communicate with the daemon across callbacks.
+IotaDaemon* g_iota_daemon = NULL;
 
 // Methods from sdk shell library.
 extern void user_pre_init(void);
@@ -50,11 +54,8 @@ extern void task_execute_cli_cmd();
 extern A_INT32 swat_iwconfig_scan_handle(A_INT32 argc, A_CHAR*);
 extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
 
-// Methods for accessing daemon, demon.h cannot be directly included here
-// due to time_t redefinition.
-extern void start_iota_daemon();
-extern IotaStatus call_iota_register();
-void set_iota_connected_state(bool is_connected);
+// Method implemented by the component to build its traits.
+extern IotaDaemon* build_daemon(void);
 
 void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   QC_IOTA_LOG("Acquired dhcp");
@@ -64,7 +65,7 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   QC_IOTA_LOG("Starting SNTP client");
   qcom_enable_sntp_client(1);
 
-  set_iota_connected_state(true);
+  qc_iota_daemon_set_connected(g_iota_daemon, true);
 }
 
 // Callback method registered with qcom sdk for wifi connect/disconnect
@@ -84,11 +85,11 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
     qcom_ipconfig(device_id, IP_CONFIG_DHCP, &ip_address, &subnet_mask,
                   &gateway_ip);
   } else {
-    set_iota_connected_state(is_connected);
+    qc_iota_daemon_set_connected(g_iota_daemon, is_connected);
   }
 }
 
-// Attempt connection to a specified to wifi.
+// Attempt connection to a specified wifi AP.
 A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   if (argc < 2) {
     QC_IOTA_LOG("Expected ssid");
@@ -133,7 +134,7 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   QC_IOTA_LOG("Registering with ticket %s", argv[1]);
-  IotaStatus status = call_iota_register(argv[1]);
+  IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
   QC_IOTA_LOG("Registration success=%d status_code=%d",
               is_iota_status_success(status), status);
 
@@ -163,7 +164,7 @@ void iota_console_setup(ULONG which_thread) {
 
   QC_IOTA_LOG("Iota dev framework initialized");
 
-  start_iota_daemon();
+  qc_iota_daemon_create_and_run(build_daemon);
   task_execute_cli_cmd(); /* Never returns */
 }
 

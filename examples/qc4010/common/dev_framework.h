@@ -21,6 +21,8 @@
 extern "C" {
 #endif
 
+#include "platform/qc4010/daemon.h"
+
 #include <stdbool.h>
 
 /*
@@ -46,6 +48,11 @@ extern "C" {
  * events.
  */
 extern bool g_is_qc_iota_dev_connected;
+
+/**
+ * Global IotaDaemon pointer for use in the dev framework callbacks.
+ */
+extern IotaDaemon* g_iota_daemon;
 
 /**
  * Initializes the qc app framework and blocks for network

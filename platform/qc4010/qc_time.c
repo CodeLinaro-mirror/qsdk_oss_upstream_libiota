@@ -16,16 +16,21 @@
 
 #include "platform/qc4010/qc_time.h"
 
+#include "qcom_sntp.h"
+
 #include "iota/alloc.h"
 #include "platform/qc4010/qc_log.h"
-#include "platform/qc4010/qc_time_wrapper.h"
 
 #include "threadx/tx_api.h"
+
+extern A_UINT8 g_iota_network_interface_id;
 
 typedef struct { IotaTimeProvider iota_provider; } QcTimeProvider;
 
 time_t qc_iota_time_get_(IotaTimeProvider* provider) {
-  return qc_iota_get_sntp_time_of_day();
+  tSntpTM now;
+  qcom_sntp_get_time_of_day(g_iota_network_interface_id, &now);
+  return now.tv_sec;
 }
 
 time_t qc_iota_time_get_ticks_(IotaTimeProvider* provider) {
