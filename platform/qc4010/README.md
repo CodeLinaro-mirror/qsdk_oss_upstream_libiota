@@ -1,49 +1,76 @@
 ## Prerequisites
 
 -   Download and install tensilica tool chain version RE-2013.3
--   Download and install QCOM SDK bundle
+-   Download and install QCOM SDK bundle version 1.1
 -   Install a serial terminal for logs like minicom, putty or screen
+-   Review QC SDK Release Notes
+    (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
 
-**Note** The tensilica tool XOSD used for installing binaries to the QC4010 does
-not work on Ubuntu 64 bit machines.
+## Tensilica Compiler Tool Chain
+
+Refer to QC SDK release notes for setting up the tool chain to compile libiota
+code and to install images onto the QC 4010 board.
 
 ## QC SDK Environment Variables
 
-In the following sections, the `QC_SDK_ROOT` refers to installed qcom sdk root
-directory.
+`QC_SDK_ROOT` refers to installed qcom sdk root directory. Setup appropriate
+environment variables by executing the following shell script.
 
 ```
 cd "$QC_SDK_ROOT/target"
 source sdkenv.sh
 ```
 
-## Iota Code Structure
+## QC4010 libiota Source Layout
 
-In the following sections $LIBIOTA_ROOT_DIR refers to the root directory where
-libiota code is installed.
+$LIBIOTA_ROOT_DIR refers to the root directory where libiota code is installed.
+Refer to [toplevel README](/README.md) for overall code layout.
+
+### $LIBIOTA_ROOT_DIR/platform/qc4010/
+
+This directory contains QC4010 platform specific code.
+
+#### $LIBIOTA_ROOT_DIR/platform/qc4010/system/
 
 In order to achieve c99 compliance, libiota port for QC 4010 overrides the
 compiler definitions for some integer types. This is achieved by adding the
-directory `$LIBIOTA_ROOT_DIR/platform/qc4010/system` to the includes path in the
-makefile.
+directory $LIBIOTA_ROOT_DIR/platform/qc4010/system to the includes path in the
+makefile and having the overrides in this directory.
 
-## Compile Iota samples
+### $LIBIOTA_ROOT_DIR/examples/qc4010/common/
+
+This directory contains common code required for any application on the qc4010
+platform and ties the main entry point with iota daemon.
+
+### $LIBIOTA_ROOT_DIR/examples/qc4010/light/
+
+This directory contains a simple iota light example.
+
+## Compile Iota Samples
+
+Ensure that tensilica compiler tools xt-xcc and xt-ar are added to the path
+environment variable.
 
 ```
-cd "$LIBIOTA_ROOT_DIR/examples/qc4010/sanity"
-make
+cd "$LIBIOTA_ROOT_DIR/examples/qc4010/light"
+make clean && make -j8
 ```
 
-The binaries are created in `$QC_SDK_ROOT/target/image/` directory.
+The binary is created in `$QC_SDK_ROOT/target/image/` directory with the name
+iota_light.out.
 
 ## Installation
 
-Follow instructions in QC 4010 SDK user guide to convert the output image to raw
-binary format and to install it on the device.
+Follow instructions in QC 4010 SDK release notes to convert the output image to
+raw binary format using qonstruct tool and to install it on the device using
+xt-ocd/gdb.
 
-## Logs using Minicom
+You need a JTAG device to install an image onto a QC board. Refer to
+documentation from Qualcomm about connecting up a JTAG device.
 
-For logs, launch minicom in setup mode.
+## Command Prompt and Logs
+
+For logs, launch minicom (or any other serial terminal) in setup mode.
 
 ```
 minicom -s
@@ -60,3 +87,50 @@ Change the settings as follows
   | F – Hardware Flow Control : No
   | G – Software Flow Control : No
 ```
+
+## Executing iota_light example
+
+### Boot up the board
+
+When the board boots up with iota_light example image, you will see the
+following logs on the serial prompt window
+
+```
+[dev_framework.c:165] Iota dev framework initialized
+[daemon.c:165] Daemon queue created
+[daemon.c:180] Byte pool created
+[daemon.c:189] 32768 Bytes allocated for stack
+[daemon.c:200] Daemon thread created
+[daemon.c:121] Daemon thread started
+[iota_light.c:66] Inside build_daemon_
+[iota_light.c:35]  _
+[iota_light.c:36] (0)
+[iota_light.c:37]  =
+[W weave.c:66] Failed to load settings: 110
+[daemon.c:284] Daemon disconnected
+[daemon.c:131] Running iota_daemon, registration=0, is_connected=0
+[daemon.c:133] Daemon not connected, try iota-connect
+[daemon.c:95] Waiting for next job
+[daemon.c:207] Console thread returning from daemon create and run
+```
+
+### Connect to Wifi
+
+On the serial terminal command prompt window type the following command to
+connect to a open wifi network. `iota-connect <SSID>`
+
+In a few seconds the following logs can be seen indicating that the iota_light
+device is connected to wifi.
+
+```
+[dev_framework.c:120] connecting to : <SSID>
+[dev_framework.c:82] Acquiring DHCP IP address
+_dhc_setip Got IP address x.x.x.x
+[dev_framework.c:61] Acquired dhcp
+[dev_framework.c:65] Starting SNTP client
+[daemon.c:284] Daemon connected
+```
+
+## Missing Features
+
+Connection to weave cloud is still under development.
