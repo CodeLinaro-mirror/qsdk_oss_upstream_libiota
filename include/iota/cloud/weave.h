@@ -1,6 +1,18 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_H_
 #define LIBIOTA_INCLUDE_IOTA_CLOUD_WEAVE_H_
@@ -16,6 +28,7 @@ extern "C" {
 #include "iota/settings.h"
 #include "iota/state_version.h"
 #include "iota/status.h"
+#include "iota/cloud/gcm_ack_queue.h"
 #include "iota/cloud/gcm_state_machine.h"
 #include "iota/cloud/weave_command.h"
 #include "iota/cloud/weave_state_machine.h"
@@ -34,6 +47,7 @@ struct IotaWeaveCloud_ {
   IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;
   IotaGcmStateMachine gcm_fsm;
+  IotaGcmAckQueue* gcm_ack_queue;
 
   IotaSettings* settings;
   IotaDevice* device;
@@ -89,6 +103,11 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
 static inline bool is_iota_weave_cloud_registered(IotaWeaveCloud* cloud) {
   return cloud->state == kIotaWeaveCloudStateRegistrationComplete;
 }
+
+/**
+ * Clears the device registration.
+ */
+void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud);
 
 #ifdef __cplusplus
 }

@@ -1,6 +1,18 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "examples/qc4010/common/dev_framework.h"
 
@@ -17,9 +29,6 @@
 #include "targaddrs.h"
 
 #include "threadx/tx_api.h"
-
-/** An internal pointer to communicate with the daemon across callbacks. */
-IotaDaemon* g_iota_daemon = NULL;
 
 /** Sets the on off trait state and the led state. */
 static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
@@ -53,7 +62,7 @@ static IotaTraitCallbackStatus onoff_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-IotaDaemon* build_daemon_(void) {
+IotaDaemon* build_daemon(void) {
   QC_IOTA_LOG("Inside build_daemon_");
 
   GoogOnOff* on_off = GoogOnOff_create("powerSwitch", NULL);
@@ -102,20 +111,4 @@ IotaDaemon* build_daemon_(void) {
 
   qc_iota_daemon_set_connected(g_iota_daemon, g_is_qc_iota_dev_connected);
   return g_iota_daemon;
-}
-
-// TODO(borthakur): Move these functions over to dev_framework. Right now
-// dev_framework is unable to include daemon.h as time_t redefinition conflicts
-// show up when both provider/time.h and qc_xxx.h are included.
-void start_iota_daemon() {
-  QC_IOTA_LOG("Creating and running Iota Daemon");
-  qc_iota_daemon_create_and_run(build_daemon_);
-}
-
-IotaStatus call_iota_register(const char* registration_ticket) {
-  return qc_iota_daemon_register(g_iota_daemon, registration_ticket);
-}
-
-void set_iota_connected_state(bool is_connected) {
-  qc_iota_daemon_set_connected(g_iota_daemon, is_connected);
 }

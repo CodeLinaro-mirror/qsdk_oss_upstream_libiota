@@ -1,11 +1,26 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#include "examples/qc4010/common/dev_framework.h"
 
 // The include files from qcom sdk below should not be reodered as there
 // are interdependencies.
 #include "qcom_common.h"
 #include "qcom_cli.h"
+#include "qcom_sntp.h"
 #include "threadxdmn_api.h"
 #include "qcom_wps.h"
 
@@ -22,10 +37,16 @@ static const ULONG kConsoleStackSize = 4 * 1024;
 static TX_THREAD iota_console_thread_;
 static TX_BYTE_POOL iota_console_pool_;
 
-// TODO(borthakur): Investigate how interface ids are defined in the SDK.
-static A_UINT8 iota_network_interface_id_ = 0;
+// Redefine dhcp constant here as inlcuding qcom_internal.h causes compilation
+// errors.
+static const A_INT32 IP_CONFIG_DHCP = 2;
 
+// Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
+// Network ID used in iota.
+const A_UINT8 g_iota_network_interface_id = 0;
+// An internal pointer to communicate with the daemon across callbacks.
+IotaDaemon* g_iota_daemon = NULL;
 
 // Methods from sdk shell library.
 extern void user_pre_init(void);
@@ -33,20 +54,42 @@ extern void task_execute_cli_cmd();
 extern A_INT32 swat_iwconfig_scan_handle(A_INT32 argc, A_CHAR*);
 extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
 
-// Methods for accessing daemon, demon.h cannot be directly included here
-// due to time_t redefinition.
-extern void start_iota_daemon();
-extern IotaStatus call_iota_register();
-void set_iota_connected_state(bool is_connected);
+// Method implemented by the component to build its traits.
+extern IotaDaemon* build_daemon(void);
+
+void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
+  QC_IOTA_LOG("Acquired dhcp");
+
+  // TODO(borthakur): Need to  investigate this ntp solution in terms of
+  // security and accuracy.
+  QC_IOTA_LOG("Starting SNTP client");
+  qcom_enable_sntp_client(1);
+
+  qc_iota_daemon_set_connected(g_iota_daemon, true);
+}
 
 // Callback method registered with qcom sdk for wifi connect/disconnect
 // status. value=1 means connection was successful, value=0 means failure.
 void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
+  if (device_id != g_iota_network_interface_id) {
+    QC_IOTA_LOG("Unexpected callback for device id %d", (int)device_id);
+    return;
+  }
+
   bool is_connected = (value == 0) ? false : true;
-  set_iota_connected_state(is_connected);
+
+  if (is_connected) {
+    QC_IOTA_LOG("Acquiring DHCP IP address");
+    A_UINT32 ip_address, subnet_mask, gateway_ip;
+    qcom_dhcpc_register_cb(device_id, dhcp_success_callback_);
+    qcom_ipconfig(device_id, IP_CONFIG_DHCP, &ip_address, &subnet_mask,
+                  &gateway_ip);
+  } else {
+    qc_iota_daemon_set_connected(g_iota_daemon, is_connected);
+  }
 }
 
-// Attempt connection to a specified to wifi.
+// Attempt connection to a specified wifi AP.
 A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   if (argc < 2) {
     QC_IOTA_LOG("Expected ssid");
@@ -54,12 +97,12 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   }
   A_CHAR* ssid = argv[1];
 
-  if (qcom_set_ssid(iota_network_interface_id_, ssid) == A_ERROR) {
+  if (qcom_set_ssid(g_iota_network_interface_id, ssid) == A_ERROR) {
     QC_IOTA_LOG("Error on setting ssid to: %s", ssid);
     return A_ERROR;
   }
 
-  if (qcom_set_connect_callback(iota_network_interface_id_,
+  if (qcom_set_connect_callback(g_iota_network_interface_id,
                                 wifi_connect_callback_) == A_ERROR) {
     QC_IOTA_LOG("Connect callback registration failed");
     return A_ERROR;
@@ -67,7 +110,7 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
 
   if (argc > 2) {
     QC_IOTA_LOG("Trying to connect w/WPA2");
-    if (qcom_sec_set_passphrase(iota_network_interface_id_, argv[2]) ==
+    if (qcom_sec_set_passphrase(g_iota_network_interface_id, argv[2]) ==
         A_ERROR) {
       QC_IOTA_LOG("Unable to set passphrase");
       return A_ERROR;
@@ -75,7 +118,7 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   QC_IOTA_LOG("connecting to : %s", ssid);
-  if ((qcom_commit(iota_network_interface_id_) == A_ERROR)) {
+  if ((qcom_commit(g_iota_network_interface_id) == A_ERROR)) {
     QC_IOTA_LOG("Could not connect to: %s", ssid);
     return A_ERROR;
   }
@@ -91,7 +134,7 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   QC_IOTA_LOG("Registering with ticket %s", argv[1]);
-  IotaStatus status = call_iota_register(argv[1]);
+  IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
   QC_IOTA_LOG("Registration success=%d status_code=%d",
               is_iota_status_success(status), status);
 
@@ -100,7 +143,7 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
 
 static console_cmd_t dev_cli_commands[] = {
     {.name = (A_CHAR*)"iota-connect",
-     .description = (A_CHAR*)"iota-connect <ssid>",
+     .description = (A_CHAR*)"iota-connect <ssid> <passphrase>",
      .execute = cli_connect_},
     {.name = (A_CHAR*)"iota-register",
      .description = (A_CHAR*)"iota-register <ticket_id>",
@@ -121,7 +164,7 @@ void iota_console_setup(ULONG which_thread) {
 
   QC_IOTA_LOG("Iota dev framework initialized");
 
-  start_iota_daemon();
+  qc_iota_daemon_create_and_run(build_daemon);
   task_execute_cli_cmd(); /* Never returns */
 }
 

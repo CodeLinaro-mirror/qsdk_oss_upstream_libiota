@@ -1,6 +1,18 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "examples/mw302/common/dev_framework.h"
 
@@ -145,12 +157,24 @@ void cli_register_(int argc, char** argv) {
         is_iota_status_success(status), status);
 }
 
+void cli_wipeout_(int argc, char** argv) {
+  if (g_iota_daemon == NULL) {
+    wmlog_e(kDevLogger, "Daemon not initialized");
+    return;
+  }
+
+  wmlog(kDevLogger, "Wiping out all settings");
+  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
+  wmlog(kDevLogger, "Cloud settings cleared");
+}
+
 // Statically declared struct to ensure it is alive for cli interaction.
 static struct cli_command dev_cli_commands[] = {
     {.name = "iota-register", .help = "<ticket_id>", .function = cli_register_},
     {.name = "iota-connect",
      .help = "<SSID> [pass phrase]",
      .function = cli_wifi_connect_},
+    {.name = "iota-wipeout", .function = cli_wipeout_},
 };
 
 /** Registers the iota-* cli commands. */

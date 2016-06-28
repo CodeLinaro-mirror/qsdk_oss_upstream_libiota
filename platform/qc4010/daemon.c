@@ -1,10 +1,24 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "platform/qc4010/daemon.h"
 
 #include "base.h"
+#include "qcom_timer.h"
+
 #include "threadx/tx_api.h"
 
 #include "iota/alloc.h"
@@ -77,6 +91,7 @@ static TX_BYTE_POOL iota_daemon_pool_;
 
 static void process_queue_(IotaDaemon* daemon) {
   DaemonEvent event;
+
   QC_IOTA_LOG("Waiting for next job");
   int rv = tx_queue_receive(&daemon_queue_, &event, TX_WAIT_FOREVER);
   if (rv != TX_SUCCESS) {
@@ -123,8 +138,7 @@ static void daemon_event_main_(ULONG arg) {
     process_queue_(daemon);
 
     if (!qc_daemon->is_connected) {
-      // TODO(borthakur): map this to seconds instead of ticks.
-      tx_thread_sleep(5000);
+      qcom_thread_msleep(5000);
       continue;
     }
 

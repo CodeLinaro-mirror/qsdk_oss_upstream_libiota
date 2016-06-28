@@ -1,6 +1,18 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef LIBIOTA_SRC_CLOUD_GCM_H_
 #define LIBIOTA_SRC_CLOUD_GCM_H_
@@ -11,6 +23,16 @@ extern "C" {
 
 #include "iota/cloud/weave.h"
 #include "iota/status.h"
+
+static const char kGcmRootUrl[] = IOTA_GCM_URL;
+static const char kGcmAckPath[] = "ack";
+
+// The GCM field key for the GCM registration ID in the registration response
+// and the ack request.
+static const char kGcmTokenName[] = "token";
+
+// The GCM field key for the message ID in the ack request.
+static const char kGcmMessageIdName[] = "message_id";
 
 static const char kChannelSupportedTypeName[] = "supportedType";
 static const char kChannelSupportedTypePull[] = "pull";

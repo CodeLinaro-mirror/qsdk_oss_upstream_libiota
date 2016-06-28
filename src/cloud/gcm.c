@@ -1,6 +1,18 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "src/cloud/gcm.h"
 
@@ -14,6 +26,7 @@
 #include "iota/json_parser.h"
 #include "iota/provider/httpc.h"
 #include "iota/settings.h"
+#include "src/cloud/gcm_ack_queue.h"
 #include "src/cloud/gcm_state_machine.h"
 #include "src/cloud/weave.h"
 #include "src/cloud/weave_command.h"
@@ -24,20 +37,11 @@
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
 
-static const char kGcmRootUrl[] = IOTA_GCM_URL;
 static const char kGcmRegisterPath[] = "subscribe";
 static const char kGcmConnectPath[] = "bind";
-static const char kGcmAckPath[] = "ack";
 
 // The GCM field key for authorized entities in the register request.
 static const char kGcmAuthorizedEntityName[] = "authorizedEntity";
-
-// The GCM field key for the GCM registration ID in the registration response
-// and the ack request.
-static const char kGcmTokenName[] = "token";
-
-// The GCM field key for the message ID in the ack request.
-static const char kGcmMessageIdName[] = "message_id";
 
 // The GCM field key for the data array with the Weave notification.
 static const char kGcmDataName[] = "data";
@@ -67,6 +71,12 @@ static const char kGcmCommandCreated[] = "COMMAND_CREATED";
 // The GCM field key for the command.
 static const char kGcmCommandName[] = "command";
 
+// The GCM value that specifies this is a notification for deleting a device.
+static const char kGcmDeviceDeleted[] = "DEVICE_DELETED";
+
+// The GCM field key for the device's ID.
+static const char kGcmDeviceId[] = "deviceId";
+
 typedef enum {
   kIotaGcmPayloadTypeUnknown = 0,
   // GCM periodically sends empty payloads to keep the connection alive.
@@ -87,6 +97,8 @@ typedef enum {
   kIotaGcmNotificationTypeUnknown = 0,
   // "type": "COMMAND_CREATED"
   kIotaGcmNotificationTypeCommandCreated = 1,
+  // "type": "DEVICE_DELETED"
+  kIotaGcmNotificationTypeDeviceDeleted = 2,
 } IotaGcmNotificationType;
 
 static bool iota_gcm_get_gcm_registration_id_(
@@ -203,39 +215,6 @@ static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context,
   return message_id_buf;
 }
 
-static ssize_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
-                                             void* user_data) {
-  IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
-                 response->status_code);
-  return iota_buffer_get_length(&response->data_buf);
-}
-
-static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
-                                  IotaWeaveCloud* cloud) {
-  IotaConstBuffer url_parts[] = {iota_const_buffer_from_string(kGcmRootUrl),
-                                 iota_const_buffer_from_string(kGcmAckPath)};
-
-  IotaHttpFormValue values[] = {
-      iota_http_form_buffer_value(kGcmMessageIdName, gcm_message_id),
-      iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id),
-  };
-
-  iota_buffer_reset(&cloud->scratch_buf);
-  if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
-                             &cloud->scratch_buf)) {
-    IOTA_LOG_ERROR(
-        "GCM register: Failed to encode ack request for message_id %s and "
-        "gcm_registration_id %s",
-        gcm_message_id->bytes, cloud->settings->gcm_registration_id);
-    return;
-  }
-
-  iota_weave_cloud_send_without_oauth(
-      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
-      true /* status_only */, iota_gcm_handle_ack_complete_);
-}
-
 static int iota_gcm_scan_data_field_(IotaJsonContext* json_context,
                                      int payload_id) {
   int data_index = -1;
@@ -291,7 +270,8 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
 }
 
 static IotaGcmNotificationType iota_gcm_determine_notification_type_(
-    IotaJsonContext* json_context) {
+    IotaJsonContext* json_context,
+    IotaWeaveCloud* cloud) {
   IotaConstBuffer kind_buf = {};
   IotaConstBuffer type_buf = {};
   IotaField type_fields[] = {
@@ -308,6 +288,32 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
   if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
       iota_const_buffer_strcmp(&type_buf, kGcmCommandCreated) == 0) {
     return kIotaGcmNotificationTypeCommandCreated;
+  }
+  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
+      iota_const_buffer_strcmp(&type_buf, kGcmDeviceDeleted) == 0) {
+    IotaConstBuffer device_id_buf = {};
+    IotaField device_id_fields[] = {
+        iota_field_byte_array(kGcmDeviceId, &device_id_buf, kIotaFieldOptional),
+    };
+    scan_status = iota_scan_json(json_context, device_id_fields,
+                                 iota_field_count(sizeof(device_id_fields)), 0);
+    if (!is_iota_status_success(scan_status)) {
+      IOTA_LOG_ERROR(
+          "GCM connect: Failed to find device ID in Weave notification:");
+      IOTA_LOG_LINES_ERROR(json_context->json);
+      return kIotaGcmNotificationTypeUnknown;
+    }
+    if (iota_const_buffer_strcmp(&device_id_buf, cloud->settings->device_id) !=
+        0) {
+      IOTA_LOG_ERROR(
+          "GCM connect: Device ID mismatch in Weave notification. Received "
+          "deviceId:");
+      IOTA_LOG_LINES_ERROR(device_id_buf);
+      IOTA_LOG_ERROR("but cloud->settings->device_id is: %s",
+                     cloud->settings->device_id);
+      return kIotaGcmNotificationTypeUnknown;
+    }
+    return kIotaGcmNotificationTypeDeviceDeleted;
   }
   return kIotaGcmNotificationTypeUnknown;
 }
@@ -396,7 +402,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
       IotaConstBuffer gcm_message_id_buffer =
           iota_gcm_get_message_id_(json_context, payload_id);
       if (gcm_message_id_buffer.length > 0) {
-        iota_gcm_ack_message_(&gcm_message_id_buffer, cloud);
+        iota_gcm_ack_enqueue(&gcm_message_id_buffer, cloud);
       }
       break;
     }
@@ -415,7 +421,7 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
     case kIotaGcmPayloadTypeWeaveNotification: {
       IotaConstBuffer gcm_message_id_buffer =
           iota_gcm_get_message_id_(json_context, payload_id);
-      iota_gcm_ack_message_(&gcm_message_id_buffer, cloud);
+      iota_gcm_ack_enqueue(&gcm_message_id_buffer, cloud);
 
       iota_buffer_reset(&cloud->scratch_buf);
       IotaBuffer* weave_notification_buf = &cloud->scratch_buf;
@@ -448,7 +454,8 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
       }
 
       IotaGcmNotificationType gcm_notification_type =
-          iota_gcm_determine_notification_type_(notification_json_context);
+          iota_gcm_determine_notification_type_(notification_json_context,
+                                                cloud);
 
       switch (gcm_notification_type) {
         case kIotaGcmNotificationTypeCommandCreated: {
@@ -494,11 +501,15 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
           }
           break;
         }
+        case kIotaGcmNotificationTypeDeviceDeleted: {
+          iota_weave_cloud_wipeout(cloud);
+          break;
+        }
         case kIotaGcmNotificationTypeUnknown:
         default: {
           IOTA_LOG_ERROR(
               "GCM connect: Could not determine notification type for: ");
-          IOTA_LOG_LINES_ERROR(json_context->json);
+          IOTA_LOG_LINES_ERROR(notification_json_context->json);
           break;
         }
       }

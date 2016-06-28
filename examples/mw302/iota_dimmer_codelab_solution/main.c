@@ -1,6 +1,18 @@
-// Copyright 2016 The Weave Authors. All rights reserved.
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 /**
  * This file is meant to be used in conjuction with the MW302 codelab.
@@ -21,6 +33,22 @@
 #include "iota/trait/gen/goog_on_off.h"
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
+
+#ifndef DEVICE_NAME
+#define DEVICE_NAME "SAL"
+#endif
+
+#ifndef OAUTH2_API_KEY
+#define OAUTH2_API_KEY "your_oauth2_api_key"
+#endif
+
+#ifndef OAUTH2_CLIENT_ID
+#define OAUTH2_CLIENT_ID "your_oauth2_client_id"
+#endif
+
+#ifndef OAUTH2_CLIENT_SECRET
+#define OAUTH2_CLIENT_SECRET "your_oauth2_client_secret"
+#endif
 
 static const char kLightLogger[] = "iota_light";
 
@@ -56,8 +84,10 @@ static void update_state() {
 
 /** Sets the on off trait state and the led state. */
 static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
+  wmlog(kLightLogger, "turning light %s",
+        (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
   wmlog(kLightLogger, " _");
-  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '.' : '*'));
+  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
   wmlog(kLightLogger, " =");
 
   /**
@@ -201,9 +231,9 @@ IotaDaemon* build_daemon_() {
    * ## CODELAB Step 8 -- Add your own API keys
    */
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = "your_oauth2_api_key",
-      .oauth2_client_id = "your_oauth2_client_id",
-      .oauth2_client_secret = "your_oauth2_client_secret",
+      .oauth2_api_key = OAUTH2_API_KEY,
+      .oauth2_client_id = OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = OAUTH2_CLIENT_SECRET,
   };
 
   g_iota_daemon = mw_iota_daemon_create(
@@ -221,7 +251,7 @@ IotaDaemon* build_daemon_() {
   if (!is_iota_status_success(
           iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
     // Set defaults if the read failed.
-    strcpy(device_state.name, "SAL");
+    strcpy(device_state.name, DEVICE_NAME);
     strcpy(device_state.description, "SAL 9000");
   }
   // Set fixed hardware values.
