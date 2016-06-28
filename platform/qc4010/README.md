@@ -8,12 +8,12 @@
 
 ## Tensilica Compiler Tool Chain
 
-Refer to QC SDK release notes for setting up the tool chain to compile libiota
+Refer to QC SDK release notes for setting up the toolchain to compile libiota
 code and to install images onto the QC 4010 board.
 
 ## QC SDK Environment Variables
 
-`QC_SDK_ROOT` refers to installed qcom sdk root directory. Setup appropriate
+`QC_SDK_ROOT` refers to installed qcom sdk root directory. Set up appropriate
 environment variables by executing the following shell script.
 
 ```
