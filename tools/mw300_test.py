@@ -15,6 +15,7 @@
 # limitations under the License.
 
 import argparse
+from os import path
 import re
 import subprocess
 import sys
@@ -26,7 +27,7 @@ import serial
 
 
 SERIAL_DEVICE = '/dev/ttyUSB1'
-SERIAL_TIMEOUT_SECS = 5
+SERIAL_TIMEOUT_SECS = 10
 
 WIFI_SSID = 'GoogleGuest'
 WIFI_PASSWORD = None
@@ -34,13 +35,71 @@ WLAN_CONNECT_TIMEOUT_SECS = 30
 COMMAND_TIMEOUT_SECS = 10
 REGISTRATION_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
+WAIT_AFTER_FLASH_SECS = 10
 
 WEAVE_CLIENT = 'weave_client.sh'
 TICKET_COMMAND = ['device', '-n']
 ON_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=on', '-d']
 OFF_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=off', '-d']
 
+SOURCE_SYNC_COMMAND = ['git', 'pull']
+
+CLEAN_COMMAND = ['make', '-j', 'clean']
+DEVICE_NAME = 'device_under_test'
+
+# Keys taken from the light example.
+# Keys owners:
+#   avakulenko@google.com
+#   gene@chromium.org
+#   vitalybuka@chromium.org
+OAUTH2_API_KEY = 'AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ'
+OAUTH2_CLIENT_ID = (
+    '338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com')
+OAUTH2_CLIENT_SECRET = 'LS_iPYo_WIOE0m2VnLdduhnx'
+EXTRA_CFLAGS = (
+    'EXTRA_CFLAGS="'
+    '-DDEVICE_NAME=\\"%s\\" -DOAUTH2_API_KEY=\\"%s\\" '
+    '-DOAUTH2_CLIENT_ID=\\"%s\\" -DOAUTH2_CLIENT_SECRET=\\"%s\\""'
+    % (DEVICE_NAME, OAUTH2_API_KEY, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET))
+BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
+                 EXTRA_CFLAGS]
+
+FLASH_PROG = 'sdk/tools/OpenOCD/flashprog.py'
+FLASH_COMMAND = [
+    FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/common/layout.txt',
+    '--boot2', 'bin/mw300_defconfig/mw300_rd/boot2.bin',
+    '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz',
+    '--mcufw', 'bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab_solution.bin',
+    '-r']
+
 WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
+
+
+def sync_source():
+  subprocess.check_call(SOURCE_SYNC_COMMAND)
+
+
+def build_and_flash(args):
+  sdk_dir = args.marvell_sdk_root
+  # make sure the sdk_directory exists
+  if not sdk_dir:
+    print 'must define the marvell_sdk_root'
+    sys.exit(1)
+
+  sdk_dir = path.expanduser(sdk_dir)
+
+  if not path.isdir(sdk_dir):
+    print '%s is not a directory' % sdk_dir
+    sys.exit(1)
+
+  if args.build_source:
+    # Always clean the source
+    subprocess.check_call(CLEAN_COMMAND, cwd=sdk_dir)
+    subprocess.check_call(BUILD_COMMAND, cwd=sdk_dir)
+
+  print 'flashing the device... (okay not really)'
+  subprocess.check_call(FLASH_COMMAND, cwd=sdk_dir)
+  time.sleep(WAIT_AFTER_FLASH_SECS)
 
 
 def open_serial(serial_device):
@@ -72,7 +131,7 @@ def connect_to_wifi(device):
   except pexpect.TIMEOUT:
     print ('Complete "MW300 Integration Test Design" document setup '
            'before running this script. \n')
-    print(traceback.format_exc())
+    print traceback.format_exc()
     sys.exit(1)
 
   # Drop the previous WLAN connection
@@ -91,6 +150,12 @@ def main(args):
   weave_client = args.weave_client
   serial_device = args.usb_port
   log_file = args.log_file
+
+  if args.sync_source:
+    sync_source()
+
+  if args.build_source or args.flash_device:
+    build_and_flash(args)
 
   # Open a connection to the mw302
   print 'Connecting to mw302'
@@ -159,6 +224,28 @@ def parse_args():
       '-l', '--log_file',
       help='interaction log file (defaults to /tmp/mw302-log.txt)',
       type=str, default='/tmp/mw302-log.txt')
+  parser.add_argument('--sync_source', dest='sync_source', action='store_true')
+  parser.add_argument(
+      '--no_sync_source', dest='sync_source', action='store_false')
+  parser.set_defaults(sync_source=False)
+
+  parser.add_argument(
+      '--marvell_sdk_root', help='Directory holding the Marvell SDK (required'
+      ' if building or flashing)',
+      type=str)
+
+  parser.add_argument(
+      '--build_source', dest='build_source', action='store_true')
+  parser.add_argument(
+      '--no_build_source', dest='build_source', action='store_false')
+  parser.set_defaults(build_source=False)
+
+  parser.add_argument(
+      '--flash_device', dest='flash_device', action='store_true')
+  parser.add_argument(
+      '--no_flash_device', dest='flash_device', action='store_false')
+  parser.set_defaults(flash_device=False)
+
   return parser.parse_args()
 
 
