@@ -49,6 +49,12 @@ IotaTimeProvider* mw_iota_time_provider_create() {
     return NULL;
   }
 
+  if (wmtime_time_get_posix() < IOTA_BUILD_TIME) {
+    wmlog(logger,
+          "WARNING: Time not set.  Forcing system time to build time.");
+    wmtime_time_set_posix(IOTA_BUILD_TIME);
+  }
+
   *provider = (MwTimeProvider){
       .iota_provider =
           (IotaTimeProvider){

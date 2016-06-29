@@ -24,6 +24,7 @@
 #include <httpc.h>
 
 #include "iota/alloc.h"
+#include "iota/root_certs_pem.h"
 #include "iota/status.h"
 
 static const char kLogger[] = "iota-httpc";
@@ -34,7 +35,7 @@ typedef struct {
   IotaHttpClientProvider iota_provider;
   IotaMwRequest* first_request;
   bool is_connected;
-  httpc_cfg_t cfg;
+  httpc_cfg_t httpc_config;
 } MwHttpClientProvider;
 
 struct IotaMwRequest_ {
@@ -172,12 +173,11 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .next = mw_httpc->first_request,
   };
 
-  mw_httpc->cfg.socket_timeout = iota_request->timeout;
+  mw_httpc->httpc_config.socket_timeout = iota_request->timeout;
 
   // TODO(jmccullough): Cache sessions?
-  // TODO(jmccullough): stopship -- certs.
   int ret = http_open_session(&request->handle, iota_request->url,
-                              &mw_httpc->cfg);
+                              &mw_httpc->httpc_config);
   if (ret < 0) {
     // Truncated url to cope with wmlogs max output length.
     wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret,
@@ -267,14 +267,15 @@ static void destroy_(IotaHttpClientProvider* provider) {
     req = req->next;
     release_request_(provider, cur);
   }
+  tls_purge_client_context(mw_httpc->httpc_config.ctx);
   IOTA_FREE(mw_httpc);
 }
 
 IotaHttpClientProvider* mw_iota_httpc_create() {
-  MwHttpClientProvider* provider =
+  MwHttpClientProvider* mw_httpc =
       (MwHttpClientProvider*)IOTA_ALLOC(sizeof(MwHttpClientProvider));
 
-  *provider = (MwHttpClientProvider){
+  *mw_httpc = (MwHttpClientProvider){
       .iota_provider =
           (IotaHttpClientProvider){
               .send_request = &send_request_,
@@ -283,7 +284,21 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
           },
   };
 
-  return (IotaHttpClientProvider*)provider;
+  mw_httpc->httpc_config.retry_cnt = 3;
+
+  // Set up the cert database.
+  tls_client_t tls_client = {};
+  tls_client.ca_cert = (void*)kIotaRootCertsPem;
+  tls_client.ca_cert_size = kIotaRootCertsPemSize;
+  SSL_CTX* ssl_ctx = tls_create_client_context(&tls_client);
+  if (!ssl_ctx) {
+    wmlog_e(kLogger, "TLS cert loading failed!");
+    return NULL;
+  }
+  mw_httpc->httpc_config.ctx = ssl_ctx;
+  wmlog(kLogger, "SSL context initialized with %dK of root certificate data",
+          kIotaRootCertsPemSize / 1024);
+  return (IotaHttpClientProvider*)mw_httpc;
 }
 
 void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {

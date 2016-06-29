@@ -28,6 +28,11 @@ LIBIOTA_OBJECTS := $(addprefix $(LIBIOTA_OUT_DIR)/,$(notdir $(LIBIOTA_SOURCES:.c
 
 LIBIOTA_STATIC_LIB := $(LIBIOTA_OUT_DIR)/libiota.a
 
+# IOTA_BUILD_TIME gets its own := variable so it's not expanded each time CFLAGS
+# is referenced.
+IOTA_BUILD_TIME:=$(shell date +%s)
+COMMON_FLAGS += -DIOTA_BUILD_TIME=$(IOTA_BUILD_TIME)
+
 $(LIBIOTA_OUT_DIR):
 	@mkdir -p $@
 
