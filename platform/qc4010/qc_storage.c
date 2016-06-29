@@ -19,25 +19,103 @@
 #include "iota/alloc.h"
 #include "platform/qc4010/qc_log.h"
 
+#include "qcom_dset.h"
+
 typedef struct { IotaStorageProvider iota_provider; } QcStorageProvider;
+
+// Start offset for Iota data set ids.
+static const int kIotaDsetStart = DSETID_VENDOR_START;
 
 IotaStatus qc_iota_storage_get_(IotaStorageProvider* provider,
                                 IotaStorageFileName name,
                                 uint8_t buf[],
                                 size_t buf_len,
                                 size_t* result_len) {
-  return kIotaStatusStorageError;
+  DSET_HANDLE handle;
+  int dataset_id = kIotaDsetStart + name;
+
+  A_STATUS status =
+      qcom_dset_open(&handle, dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
+  if (status != A_OK) {
+    QC_IOTA_LOG("dataset:%d not found error code:%d", dataset_id, status);
+    return kIotaStatusStorageNotFound;
+  }
+
+  *result_len = qcom_dset_size(handle);
+  if (*result_len > buf_len) {
+    QC_IOTA_LOG("Buffer too small, required size %d", *result_len);
+    qcom_dset_close(handle, NULL, NULL);
+    return kIotaStatusStorageBufferTooSmall;
+  }
+
+  status = qcom_dset_read(handle, buf, *result_len, 0, NULL, NULL);
+  if (status != A_OK) {
+    QC_IOTA_LOG("Read failed from dataset:%d error code:%d", dataset_id,
+                status);
+    qcom_dset_close(handle, NULL, NULL);
+    return kIotaStatusStorageError;
+  }
+
+  qcom_dset_close(handle, NULL, NULL);
+  return kIotaStatusSuccess;
 }
 
 IotaStatus qc_iota_storage_put_(IotaStorageProvider* provider,
                                 IotaStorageFileName name,
                                 const uint8_t buf[],
                                 size_t buf_len) {
+  DSET_HANDLE handle;
+  int dataset_id = kIotaDsetStart + name;
+
+  A_STATUS status = qcom_dset_delete(dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
+  if (status != A_OK && status != A_ENOENT) {
+    QC_IOTA_LOG("Replace failed dataset:%d error code:%d", dataset_id, status);
+    return kIotaStatusStorageError;
+  }
+
+  status = qcom_dset_create(&handle, dataset_id, buf_len, DSET_MEDIA_NVRAM,
+                            NULL, NULL);
+  if (status != A_OK) {
+    QC_IOTA_LOG("Create failed dataset:%d error code:%d", dataset_id, status);
+    return kIotaStatusStorageError;
+  }
+
+  status = qcom_dset_write(handle, (uint8_t*)buf, buf_len, 0, 0, NULL, NULL);
+  if (status != A_OK) {
+    QC_IOTA_LOG("Write failed dataset:%d error code:%d", dataset_id, status);
+    qcom_dset_close(handle, NULL, NULL);
+    return kIotaStatusStorageError;
+  }
+
+  status = qcom_dset_commit(handle, NULL, NULL);
+  if (status != A_OK) {
+    QC_IOTA_LOG("Commit failed dataset:%d error code:%d", dataset_id, status);
+    qcom_dset_close(handle, NULL, NULL);
+    return kIotaStatusStorageError;
+  }
+
+  qcom_dset_close(handle, NULL, NULL);
+
+  QC_IOTA_LOG("Data stored to dataset:%d", dataset_id);
   return kIotaStatusSuccess;
 }
 
 IotaStatus qc_iota_storage_clear_(IotaStorageProvider* provider) {
-  return kIotaStatusSuccess;
+  IotaStatus result = kIotaStatusSuccess;
+
+  // TODO(borthakur): Figure out a way to not hardcode the last id.
+  int last_dset_id = kIotaStorageFileNameGoogDeviceState;
+  for (int dataset_id = kIotaDsetStart;
+       dataset_id <= kIotaDsetStart + last_dset_id; ++dataset_id) {
+    A_STATUS status =
+        qcom_dset_delete(dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
+    if (status != A_OK && status != A_ENOENT) {
+      QC_IOTA_LOG("Clear failed dataset:%d error code:%d", dataset_id, status);
+      result = kIotaStatusStorageError;
+    }
+  }
+
+  return result;
 }
 
 IotaStorageProvider* qc_iota_storage_provider_create() {
