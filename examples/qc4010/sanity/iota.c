@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include <time.h>
+
 #include "qcom_common.h"
 #include "threadx/tx_api.h"
 #include "qcom_cli.h"

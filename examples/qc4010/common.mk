@@ -56,6 +56,10 @@ COMMON_LIBS += $(LIBDIR)/libwhalpatches.a
 COMMON_LIBS += $(LIBDIR)/libjson.a
 COMMON_LIBS += $(LIBDIR)/lib_ezxml.a
 COMMON_LIBS += $(LIBDIR)/libssdp.a
+ifneq (,$(wildcard $(LIBDIR)/libbtcoex.a))
+COMMON_LIBS += $(LIBDIR)/libbtcoex.a
+COMMON_LIBS += $(LIBDIR)/libcustpatches.a
+endif
 
 LDFLAGS += -g
 LDFLAGS += -nostdlib
