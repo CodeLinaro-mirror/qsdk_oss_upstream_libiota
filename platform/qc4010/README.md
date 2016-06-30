@@ -122,6 +122,8 @@ connect to a open wifi network. `iota-connect <SSID>`
 In a few seconds the following logs can be seen indicating that the iota_light
 device is connected to wifi.
 
+**Note** that only open networks with no password are supported.
+
 ```
 [dev_framework.c:120] connecting to : <SSID>
 [dev_framework.c:82] Acquiring DHCP IP address
