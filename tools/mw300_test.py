@@ -41,6 +41,8 @@ WEAVE_CLIENT = 'weave_client.sh'
 TICKET_COMMAND = ['device', '-n']
 ON_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=on', '-d']
 OFF_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=off', '-d']
+BRIGHTNESS_COMMAND = ['command', '-n', 'brightness.setConfig',
+                      'brightness=0.88', '-d']
 
 SOURCE_SYNC_COMMAND = ['git', 'pull']
 
@@ -204,6 +206,13 @@ def main(args):
   device.expect(r'\[iota_light\] turning light off',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'Off command succeeded'
+
+  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
+  print 'Sending brightness command %s' % brightness_command
+  subprocess.check_output(brightness_command)
+  device.expect(r'\[iota_light\] Bright',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print 'Brightness command succeeded'
 
   device.close()
 
