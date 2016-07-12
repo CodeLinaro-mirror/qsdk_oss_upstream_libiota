@@ -21,6 +21,8 @@
 extern "C" {
 #endif
 
+#include "iota/log_levels.h"
+
 /**
  * IOTA_LOG_LEVEL is used to configure the verbosity of logging.
  * Set this to a number between 0 and 4.  Zero turns off logging.  One through
@@ -30,10 +32,10 @@ extern "C" {
 #ifndef IOTA_LOG_LEVEL
 #ifdef NDEBUG
 // By default, no logging in production builds.
-#define IOTA_LOG_LEVEL 0
+#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
 #else
 // Info level logging in debug builds.
-#define IOTA_LOG_LEVEL 3
+#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_INFO
 #endif
 #endif
 

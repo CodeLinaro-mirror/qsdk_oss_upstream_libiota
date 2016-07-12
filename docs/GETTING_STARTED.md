@@ -205,7 +205,7 @@ main library:
 
 ```
 make clean
-make -j EXTRA_COMMON_FLAGS="-DIOTA_LOG_LEVEL=0"
+make -j EXTRA_COMMON_FLAGS="-DIOTA_LOG_LEVEL=IOTA_LOG_LEVEL_NONE"
 make -j -C examples/host/light
 ./out/host/examples/light/light
 ```

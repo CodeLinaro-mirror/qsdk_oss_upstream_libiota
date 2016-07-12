@@ -19,6 +19,7 @@
 #include <string.h>
 #include <iota/provider/log.h>
 
+#include "iota/log_levels.h"
 #include "src/log.h"
 
 IotaLog g_iota_log = &vprintf;
@@ -60,6 +61,10 @@ void iota_log_append_(const char* source_path,
 
     case IOTA_LOG_LEVEL_INFO:
       level_name = 'I';
+      break;
+
+    case IOTA_LOG_LEVEL_TEST:
+      level_name = 'T';
       break;
 
     case IOTA_LOG_LEVEL_DEBUG:
