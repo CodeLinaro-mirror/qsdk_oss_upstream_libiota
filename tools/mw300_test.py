@@ -59,20 +59,16 @@ OAUTH2_CLIENT_ID = (
     '338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com')
 OAUTH2_CLIENT_SECRET = 'LS_iPYo_WIOE0m2VnLdduhnx'
 EXTRA_CFLAGS = (
-    'EXTRA_CFLAGS="'
+    'EXTRA_CFLAGS= '
     '-DDEVICE_NAME=\\"%s\\" -DOAUTH2_API_KEY=\\"%s\\" '
-    '-DOAUTH2_CLIENT_ID=\\"%s\\" -DOAUTH2_CLIENT_SECRET=\\"%s\\""'
+    '-DOAUTH2_CLIENT_ID=\\"%s\\" -DOAUTH2_CLIENT_SECRET=\\"%s\\"'
     % (DEVICE_NAME, OAUTH2_API_KEY, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET))
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
                  EXTRA_CFLAGS]
 
 FLASH_PROG = 'sdk/tools/OpenOCD/flashprog.py'
-FLASH_COMMAND = [
-    FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/common/layout.txt',
-    '--boot2', 'bin/mw300_defconfig/mw300_rd/boot2.bin',
-    '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz',
-    '--mcufw', 'bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab_solution.bin',
-    '-r']
+FLASH_BOOT2_PATHS = ['bin/mw300_defconfig/mw300_rd/boot2.bin',
+                     'bin/mw300_defconfig/boot2.bin']
 
 WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
 
@@ -100,7 +96,28 @@ def build_and_flash(args):
     subprocess.check_call(BUILD_COMMAND, cwd=sdk_dir)
 
   print 'flashing the device... (okay not really)'
-  subprocess.check_call(FLASH_COMMAND, cwd=sdk_dir)
+
+  boot2_loc = None
+  # discover the location of boot2.bin
+  for boot2_path in FLASH_BOOT2_PATHS:
+    if path.isfile(path.join(sdk_dir, boot2_path)):
+      boot2_loc = boot2_path
+      break
+
+  if boot2_loc is None:
+    print 'unable to find boot2.bin required to flash device'
+    sys.exit(1)
+
+  flash_command = [
+      FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/common/layout.txt',
+      '--boot2', boot2_loc,
+      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz',
+      '--mcufw',
+      'bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab_solution.bin',
+      '-r']
+  print flash_command
+
+  subprocess.check_call(flash_command, cwd=sdk_dir)
   time.sleep(WAIT_AFTER_FLASH_SECS)
 
 
