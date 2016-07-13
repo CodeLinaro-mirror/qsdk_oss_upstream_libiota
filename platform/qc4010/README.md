@@ -1,7 +1,8 @@
 ## Prerequisites
 
 -   Download and install tensilica tool chain version RE-2013.3
--   Download and install QCOM SDK bundle version 1.1 or 2.0
+-   Download and install QCOM SDK bundle version 2.0
+    (qca4010-tx-2-0_qca_oem_ext-b6ad81fc0e32e83b9289e0fc62ecb29953d364e4)
 -   Install a serial terminal for logs like minicom, putty or screen
 -   Review QC SDK Release Notes
     (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
@@ -47,6 +48,9 @@ platform and ties the main entry point with iota daemon.
 This directory contains a simple iota light example.
 
 ## Compile Iota Samples
+
+This sample acts as a simple light device with support for on/off commands from
+the server.
 
 Ensure that tensilica compiler tools xt-xcc and xt-ar are added to the path
 environment variable.
@@ -133,6 +137,20 @@ _dhc_setip Got IP address x.x.x.x
 [daemon.c:284] Daemon connected
 ```
 
+### Register as a Weave device
+
+To register the device, you must generate a registration ticket, using the
+mechanism in the [toplevel README](/README.md).
+
+Then, in the shell, use:
+
+```
+iota-register $TICKET
+```
+
+Once registration is successful, you can see the device listed on Weave
+Developer Console and can send on/off commands to it.
+
 ## Missing Features
 
-Connection to weave cloud is still under development.
+*   No support for command push from server. Commands are pulled periodically.
