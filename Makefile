@@ -21,10 +21,12 @@ MAKEFLAGS += --no-builtin-rules
 DEPTH := .
 
 include $(DEPTH)/build/common.mk
+include $(DEPTH)/integration_tests/common.mk
 include $(DEPTH)/test/common.mk
 
-all: lib tests
+all: lib tests integration_tests
 
+integration_tests: lib tests autotest
 lib: $(LIBIOTA_STATIC_LIB)
 tests: $(TEST_RUNNER_BIN)
 
@@ -66,5 +68,5 @@ clang-format-all:
 	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
-.PHONY: all check clean dist install lib test tests uninstall
+.PHONY: all check clean dist install integration_tests lib test tests uninstall
 .DEFAULT_GOAL := all
