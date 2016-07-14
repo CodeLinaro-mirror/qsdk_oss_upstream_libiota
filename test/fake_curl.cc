@@ -225,6 +225,23 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
       // TODO(jmccullough): Do something.
       break;
     }
+    case CURLOPT_CAINFO: {
+      v = va_arg(ap, void*);
+      IOTA_ASSERT(v, "CA root cert file location not set\n");
+      IOTA_ASSERT(strcmp((const char*)v, "fake_cacert.pem") == 0,
+                  "CA root cert filename doesn't match expected value\n");
+      break;
+    }
+    case CURLOPT_CAPATH: {
+      v = va_arg(ap, void*);
+      IOTA_ASSERT(!v, "CA root cert path should not be set\n");
+      break;
+    }
+    case CURLOPT_SSL_VERIFYPEER: {
+      i = va_arg(ap, long);
+      IOTA_ASSERT(i == 1L, "Curl disabled peer verification\n");
+      break;
+    }
     default: {
       IOTA_ASSERT(false, "Unhandled fake curl option %d\n", option);
       break;

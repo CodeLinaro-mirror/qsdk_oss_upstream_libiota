@@ -140,12 +140,17 @@ int main(int argc, char** argv) {
   IOTA_LOG_INFO("Starting light example.");
 
   char* registration_ticket = NULL;
+  char* cacert_file = NULL;
 
   int opt;
-  while ((opt = getopt(argc, argv, "r:")) != -1) {
+  while ((opt = getopt(argc, argv, "r:c:")) != -1) {
     switch (opt) {
       case 'r': {
         registration_ticket = strdup(optarg);
+        break;
+      }
+      case 'c': {
+        cacert_file = strdup(optarg);
         break;
       }
     }
@@ -181,7 +186,7 @@ int main(int argc, char** argv) {
 
   iota_daemon = host_iota_daemon_create(
       traits, iota_traits_count(sizeof(traits)), "light", kIotaDeviceKindLight,
-      (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
+      (IotaModelManifestId){"AIAAA"}, &oauth2_keys, cacert_file);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(iota_daemon);
   GoogDevice_set_callbacks(
@@ -215,6 +220,9 @@ int main(int argc, char** argv) {
 
   if (registration_ticket != NULL) {
     free(registration_ticket);
+  }
+  if (cacert_file != NULL) {
+    free(cacert_file);
   }
 
   return 0;

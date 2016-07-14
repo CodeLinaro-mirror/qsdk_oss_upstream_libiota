@@ -33,6 +33,7 @@ typedef struct {
   IotaHttpClientProvider iota_provider;
   CURLM* curl;
   IotaCurlRequest* first_request;
+  char* cacert_file;
 } CurlHttpClientProvider;
 
 typedef struct IotaCurlRequest_ {
@@ -250,6 +251,12 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     }
   }
 
+  if (provider->cacert_file) {
+    curl_easy_setopt(request->curl_handle, CURLOPT_CAINFO, provider->cacert_file);
+    curl_easy_setopt(request->curl_handle, CURLOPT_CAPATH, NULL);
+  }
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_VERIFYPEER, 1L);
+
   CURLMcode res = curl_multi_add_handle(provider->curl, request->curl_handle);
   if (res != CURLM_OK) {
     // TODO(mcolagrosso): Handle errors and populate error struct.
@@ -282,10 +289,11 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
   }
 
   curl_multi_cleanup(provider->curl);
+  IOTA_FREE(provider->cacert_file);
   IOTA_FREE(provider);
 }
 
-IotaHttpClientProvider* curl_iota_httpc_create() {
+IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
   curl_global_init(CURL_GLOBAL_ALL);
 
   CurlHttpClientProvider* provider =
@@ -299,6 +307,10 @@ IotaHttpClientProvider* curl_iota_httpc_create() {
               .set_connected = &set_connected_,
               .destroy = &destroy_,
           },
+      // File location is dup'ed so as to avoid trusting the caller to not
+      // delete the filename before the daemon starts, and also enables us
+      // to clean this variable from the provider struct ourselves.
+      .cacert_file = (cacert_file) ? strdup(cacert_file) : NULL,
   };
 
   assert(provider->curl != NULL);
@@ -325,9 +337,14 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
     if (m && (m->msg == CURLMSG_DONE)) {
       CURL* e = m->easy_handle;
       IotaCurlRequest* request;
+
       // TODO(jmccullough): what to do in case of failures?
       curl_easy_getinfo(e, CURLINFO_PRIVATE, (char**)&request);
       curl_multi_remove_handle(curl_provider->curl, e);
+
+      if (m->data.result != CURLE_OK) {
+        fprintf(stderr, "curl error: %s\n", curl_easy_strerror(m->data.result));
+      }
       complete_request_(provider, request);
     }
   } while (m != NULL);
