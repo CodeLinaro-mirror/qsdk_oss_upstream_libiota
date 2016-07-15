@@ -6,6 +6,8 @@
 -   Install a serial terminal for logs like minicom, putty or screen
 -   Review QC SDK Release Notes
     (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
+-   Review [mw302 codelabs](/platform/mw302/CODELAB.md) to get an understanding
+    of tools and schemas.
 
 ## Tensilica Compiler Tool Chain
 
@@ -121,7 +123,11 @@ following logs on the serial prompt window
 ### Connect to Wifi
 
 On the serial terminal command prompt window type the following command to
-connect to a open wifi network. `iota-connect <SSID>`
+connect to an open wifi network.
+
+```
+iota-connect <SSID>
+```
 
 In a few seconds the following logs can be seen indicating that the iota_light
 device is connected to wifi.
@@ -151,6 +157,16 @@ iota-register $TICKET
 Once registration is successful, you can see the device listed on Weave
 Developer Console and can send on/off commands to it.
 
+When a `on` command is processed by the device, you will see the following logs
+on the serial terminal.
+
+```
+[iota_light.c:35]  _
+[iota_light.c:36] (1)
+[iota_light.c:37]  =
+```
+
 ## Missing Features
 
 *   No support for command push from server. Commands are pulled periodically.
+*   Supports connecting to only open wifi networks.
