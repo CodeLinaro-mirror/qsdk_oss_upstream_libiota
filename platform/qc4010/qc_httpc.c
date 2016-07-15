@@ -24,6 +24,7 @@
 #include "malloc_api.h"
 
 #include "iota/alloc.h"
+#include "iota/config.h"
 #include "iota/status.h"
 #include "platform/qc4010/qc_log.h"
 
@@ -34,6 +35,8 @@ static A_UINT8* qc_iota_http_port = (A_UINT8*)"443";
 // back to back connects start to work.
 time_t g_last_disconnect_ts = 0;
 
+typedef struct IotaQcRequest_ IotaQcRequest;
+
 struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
   void* user_data;
@@ -41,23 +44,24 @@ struct IotaQcRequest_ {
   IotaHttpClientResponseCallback final_callback;
   char hostname[128];  // TODO(borthakur): Check whether 128 bytes are
                        // sufficient for hostname.
-  A_UINT8* path;
-  bool is_response_ready;
-};
 
-typedef struct IotaQcRequest_ IotaQcRequest;
-
-typedef struct {
-  IotaHttpClientProvider iota_provider;
-  bool is_wifi_connected;
-  bool is_http_connected;
-  SSL_CTX* ssl_ctx;
-  IotaQcRequest request;
   // TODO(borthakur): Investigate how to remove this double buffer usage.
   // QC SDK uses the buffer that is passed to it for storing data in a special
   // format and hence cannot be directly passed back to the iota code as
   // response.
   A_UINT8 response_buffer[IOTA_HTTP_MAX_DATA_LENGTH];
+
+  A_UINT8* path;
+  bool is_http_connected;
+
+  IotaQcRequest* next;
+};
+
+typedef struct {
+  IotaHttpClientProvider iota_provider;
+  bool is_wifi_connected;
+  SSL_CTX* ssl_ctx;
+  IotaQcRequest* request;
 
 } QcHttpClientProvider;
 
@@ -70,12 +74,51 @@ typedef struct http_rsp_cont {
   A_UINT8 data[1];
 } QcHttpResponse;
 
+// Removes a particular request from the ongoing request list.
+// TODO(borthakur): A seperate list struct/file could be written to remove this
+// duplicate code of list management and cleanup between httpc providers across
+// platforms.
+static void remove_request_from_list_(QcHttpClientProvider* qc_httpc,
+                                      IotaQcRequest* request) {
+  if (qc_httpc->request == request) {
+    qc_httpc->request = request->next;
+  } else {
+    for (IotaQcRequest* r = qc_httpc->request; r != NULL; r = r->next) {
+      if (r->next == request) {
+        r->next = request->next;
+        break;
+      }
+    }
+  }
+}
+
+static void append_request_to_list_(QcHttpClientProvider* qc_httpc,
+                                    IotaQcRequest* request) {
+  if (qc_httpc->request == NULL) {
+    qc_httpc->request = request;
+  } else {
+    IotaQcRequest* r = qc_httpc->request;
+    while (r->next) {
+      r = r->next;
+    }
+    r->next = request;
+  }
+}
+
+// Releases resources from a request, removes the request from pending request
+// list and frees the request.
+void release_request_(QcHttpClientProvider* qc_httpc, IotaQcRequest* request) {
+  iota_httpc_response_destroy(request->response);
+  remove_request_from_list_(qc_httpc, request);
+  IOTA_FREE(request);
+}
+
 // Extracts the hostname from url and start index of the path.
 // Size provides the length in bytes of the hostname buffer.
 static bool extract_hostname_path_(const char* url,
                                    char* hostname,
                                    size_t size,
-                                   int* path_start_index) {
+                                   size_t* path_start_index) {
   int scheme_length = 0;
   int hostname_length = 0;
 
@@ -114,11 +157,14 @@ static bool extract_hostname_path_(const char* url,
 
 // Parses the http response buffer and fills in the iota response structure.
 // TODO(borthakur): Response parsing code to be deciphered and cleaned up.
-static bool handle_response_(QcHttpClientProvider* qc_httpc) {
-  HTTPC_RESPONSE* response = (HTTPC_RESPONSE*)qc_httpc->response_buffer;
-  qc_httpc->request.response->status_code = response->resp_code;
+static bool handle_response_(QcHttpClientProvider* qc_httpc,
+                             IotaQcRequest* qc_request) {
+  HTTPC_RESPONSE* response = (HTTPC_RESPONSE*)qc_request->response_buffer;
   QC_IOTA_LOG("Response length:%d code:%d ", response->length,
               response->resp_code);
+
+  IotaHttpClientResponse* iota_response = qc_request->response;
+  iota_response->status_code = response->resp_code;
 
   if (response->more) {
     QC_IOTA_LOG("Processing more response payloads");
@@ -137,7 +183,7 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc) {
       if (current->data) {
         // TODO(borthakur): move this result buffer to httpc->request.response
         // to avoid double buffering and copy.
-        iota_buffer_append(&qc_httpc->request.response->data_buf, current->data,
+        iota_buffer_append(&iota_response->data_buf, current->data,
                            current->length);
 
         for (int i = 0; i < current->length; i++) {
@@ -156,7 +202,7 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc) {
     if (response->length) {
       // TODO(borthakur): Move this result buffer to httpc->request.response to
       // avoid double buffering and copy.
-      iota_buffer_append(&qc_httpc->request.response->data_buf, response->data,
+      iota_buffer_append(&iota_response->data_buf, response->data,
                          response->length);
       for (int i = 0; i < response->length; i++) {
         A_PRINTF("%c", response->data[i]);
@@ -164,24 +210,35 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc) {
     }
   }
 
-  qc_httpc->request.is_response_ready = true;
   return true;
 }
 
 // Establishes a https connection to destination host provided in iota_request.
 static bool connect_(QcHttpClientProvider* qc_httpc,
+                     IotaQcRequest* qc_request,
                      IotaHttpClientRequest* iota_request,
                      SSL_CTX* ssl_ctx) {
   const char* url = iota_request->url;
-  int path_start_index;
-  if (extract_hostname_path_(url, qc_httpc->request.hostname,
-                             sizeof(qc_httpc->request.hostname),
-                             &path_start_index) == false) {
+
+  // TODO(borthakur): Remove this code once hanging get is available.
+  if (strncmp(url, IOTA_GCM_URL, strlen(IOTA_GCM_URL)) == 0) {
+    QC_IOTA_LOG("Abort GCM request");
     return false;
   }
 
-  qc_httpc->request.path = (A_UINT8*)url + path_start_index;
-  QC_IOTA_LOG("Connecting to: %s path: %s", qc_httpc->request.hostname,
+  if (qc_request == NULL) {
+    return false;
+  }
+
+  size_t path_start_index;
+  if (!extract_hostname_path_(url, qc_request->hostname,
+                              sizeof(qc_request->hostname),
+                              &path_start_index)) {
+    return false;
+  }
+  qc_request->path = (A_UINT8*)url + path_start_index;
+
+  QC_IOTA_LOG("Connecting to: %s path: %s", qc_request->hostname,
               url + path_start_index);
 
   // TODO(borthakur): Investigate removing this artificial delay in establishing
@@ -193,19 +250,20 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
 
   // Connect to weave server.
   if (qcom_http_client_method(HTTPC_CONNECT_SSL_CMD,
-                              (A_UINT8*)qc_httpc->request.hostname,
-                              qc_iota_http_port, NULL, ssl_ctx) == A_ERROR) {
-    QC_IOTA_LOG("Error connecting to %s", qc_httpc->request.hostname);
+                              (A_UINT8*)qc_request->hostname, qc_iota_http_port,
+                              NULL, ssl_ctx) == A_ERROR) {
+    QC_IOTA_LOG("Error connecting to %s", qc_request->hostname);
     return false;
   }
-  qc_httpc->is_http_connected = true;
+  qc_request->is_http_connected = true;
   return true;
 }
 
-// Adds headers and the payload to http request and sends it out to the
-// destination host.
+// Adds headers and the payload to first http request in the outgoing request
+// list and sends it out to the destination host.
 // This function assumes that connection has already been established.
 static bool send_(QcHttpClientProvider* qc_httpc,
+                  IotaQcRequest* qc_request,
                   IotaHttpClientRequest* iota_request,
                   SSL_CTX* ssl_ctx) {
   // Clear and Set headers.
@@ -251,12 +309,11 @@ static bool send_(QcHttpClientProvider* qc_httpc,
       return false;
   }
 
-  if (qcom_http_client_method(request_type, qc_httpc->request.path,
-                              (A_UINT8*)"", qc_httpc->response_buffer,
-                              ssl_ctx) == A_OK) {
-    handle_response_(qc_httpc);
+  if (qcom_http_client_method(request_type, qc_request->path, (A_UINT8*)"",
+                              qc_request->response_buffer, ssl_ctx) == A_OK) {
+    handle_response_(qc_httpc, qc_request);
   } else {
-    QC_IOTA_LOG("Request failed for %s", qc_httpc->request.path);
+    QC_IOTA_LOG("Request failed for %s", qc_request->path);
     return false;
   }
 
@@ -300,44 +357,48 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   }  // End of debug logging.
 #endif
 
-  // TODO(borthakur): Queue incoming requests once hanging GET is available.
-  if (qc_httpc->request.is_response_ready == true) {
-    QC_IOTA_LOG("Another request in progress, failing this one");
-    return status;
-  }
-
   SSL_CTX* ssl_ctx = qc_httpc->ssl_ctx;
 
-  qc_httpc->request = (IotaQcRequest){
+  if (qc_httpc->request != NULL) {
+    QC_IOTA_LOG("Concurrent request");
+  }
+
+  IotaQcRequest* request = IOTA_ALLOC(sizeof(IotaQcRequest));
+
+  *request = (IotaQcRequest){
       .response = iota_httpc_response_create(IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
       .final_callback = iota_request->response_callback,
       .stream_response_callback = iota_request->stream_response_callback,
+      .is_http_connected = false,
+      .next = NULL,
   };
 
+  append_request_to_list_(qc_httpc, request);
+
   if (request_id != NULL) {
-    *request_id = qc_httpc->request.response->request_id;
+    *request_id = request->response->request_id;
   }
 
-  if (connect_(qc_httpc, iota_request, ssl_ctx) == true) {
-    if (send_(qc_httpc, iota_request, ssl_ctx) == true) {
+  if (connect_(qc_httpc, request, iota_request, ssl_ctx) == true) {
+    if (send_(qc_httpc, request, iota_request, ssl_ctx) == true) {
       status = kIotaStatusSuccess;
     }
   }
 
-  if (status != kIotaStatusSuccess) {
-    iota_httpc_response_destroy(qc_httpc->request.response);
-  }
-  if (qc_httpc->is_http_connected) {
+  if (request->is_http_connected) {
     if (qcom_http_client_method(HTTPC_DISCONNECT_CMD,
-                                (A_UINT8*)qc_httpc->request.hostname,
-                                qc_iota_http_port, NULL, ssl_ctx) == A_ERROR) {
-      QC_IOTA_LOG("Error disconnecting from %s", qc_httpc->request.hostname);
-      qc_httpc->is_http_connected = false;
+                                (A_UINT8*)request->hostname, qc_iota_http_port,
+                                NULL, ssl_ctx) == A_ERROR) {
+      QC_IOTA_LOG("Error disconnecting from %s", request->hostname);
+      request->is_http_connected = false;
     }
+    g_last_disconnect_ts = tx_time_get() / XT_TICK_PER_SEC;
   }
 
-  g_last_disconnect_ts = tx_time_get() / XT_TICK_PER_SEC;
+  if (status != kIotaStatusSuccess) {
+    release_request_(qc_httpc, request);
+  }
 
   return status;
 }
@@ -365,8 +426,6 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
               .destroy = &destroy_,
           },
       .is_wifi_connected = false,
-      .is_http_connected = false,
-      .request.is_response_ready = false,
   };
 
   // TODO(borthakur): STOPSHIP certs.
@@ -383,15 +442,14 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
                             int wait_ms) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)iota_provider;
 
-  if (qc_httpc->request.is_response_ready == false) {
+  IotaQcRequest* request = qc_httpc->request;
+  if (request == NULL) {
     // Avoid busy-spinning if no work is present.
     // All requests are initiated from elsewhere in the daemon loop.
     qcom_thread_msleep(wait_ms);
     return;
   }
 
-  IotaQcRequest* req = &qc_httpc->request;
-  qc_httpc->request.is_response_ready = false;
-  req->final_callback(req->response, req->user_data);
-  iota_httpc_response_destroy(qc_httpc->request.response);
+  request->final_callback(request->response, request->user_data);
+  release_request_(qc_httpc, request);
 }
