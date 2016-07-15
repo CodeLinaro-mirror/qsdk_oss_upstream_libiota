@@ -25,6 +25,7 @@ extern "C" {
 
 #include "iota/const_buffer.h"
 #include "iota/config.h"
+#include "iota/log_levels.h"
 #include "src/macro.h"
 
 #ifdef __GNUC__
@@ -52,18 +53,14 @@ extern "C" {
   }                                                      \
   IOTA_MACRO_END
 
-#define IOTA_LOG_LEVEL_NONE 0
-#define IOTA_LOG_LEVEL_ERROR 1
-#define IOTA_LOG_LEVEL_WARN 2
-#define IOTA_LOG_LEVEL_INFO 3
-#define IOTA_LOG_LEVEL_DEBUG 4
-
 #define IOTA_LOG_ERROR(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_ERROR, (format_), ##__VA_ARGS__)
 #define IOTA_LOG_WARN(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (format_), ##__VA_ARGS__)
 #define IOTA_LOG_INFO(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (format_), ##__VA_ARGS__)
+#define IOTA_LOG_TEST(format_, ...) \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_TEST, (format_), ##__VA_ARGS__)
 #define IOTA_LOG_DEBUG(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__)
 
@@ -73,10 +70,12 @@ extern "C" {
   IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (buf_));
 #define IOTA_LOG_LINES_INFO(buf_) \
   IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (buf_));
+#define IOTA_LOG_LINES_TEST(buf_) \
+  IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_TEST, (buf_));
 #define IOTA_LOG_LINES_DEBUG(buf_) \
   IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (buf_));
 
-/** Logs the origin of a status value and returns the status. */
+/** Logs the origin of a status value and returns an IotaStatus (status.h). */
 #define IOTA_STATUS_AND_LOG_DEBUG(status_, format_, ...)                   \
   IOTA_STATUS_AND_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (status_), \
                       (format_), ##__VA_ARGS__)

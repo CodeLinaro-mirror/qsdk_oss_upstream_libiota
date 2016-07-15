@@ -78,6 +78,11 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
 
   bool is_connected = (value == 0) ? false : true;
 
+  if (g_is_qc_iota_dev_connected == is_connected) {
+    // No change in state.
+    return;
+  }
+
   if (is_connected) {
     QC_IOTA_LOG("Acquiring DHCP IP address");
     A_UINT32 ip_address, subnet_mask, gateway_ip;
@@ -87,6 +92,8 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
   } else {
     qc_iota_daemon_set_connected(g_iota_daemon, is_connected);
   }
+
+  g_is_qc_iota_dev_connected = is_connected;
 }
 
 // Attempt connection to a specified wifi AP.
@@ -141,13 +148,34 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
   return A_OK;
 }
 
+// Wipeout state and settings.
+A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
+  if (g_iota_daemon == NULL) {
+    QC_IOTA_LOG("Daemon not initialized");
+    return A_ERROR;
+  }
+
+  QC_IOTA_LOG("Wiping out state and settings");
+  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
+
+  if (g_iota_daemon->providers.storage) {
+    g_iota_daemon->providers.storage->clear(g_iota_daemon->providers.storage);
+  }
+  QC_IOTA_LOG("Wipeout complete");
+}
+
 static console_cmd_t dev_cli_commands[] = {
     {.name = (A_CHAR*)"iota-connect",
-     .description = (A_CHAR*)"iota-connect <ssid> <passphrase>",
+     .description =
+         (A_CHAR*)"iota-connect <ssid> <passphrase>: connect to wifi AP",
      .execute = cli_connect_},
     {.name = (A_CHAR*)"iota-register",
-     .description = (A_CHAR*)"iota-register <ticket_id>",
+     .description =
+         (A_CHAR*)"iota-register <ticket_id>: register with weave server",
      .execute = cli_register_},
+    {.name = (A_CHAR*)"iota-wipeout",
+     .description = (A_CHAR*)"iota-wipeout: wipeout all settings and keys",
+     .execute = cli_wipeout_},
     {.name = (A_CHAR*)"wmiconfig",
      .description = (A_CHAR*)"wmiconfig <cmd> <args>",
      .execute = swat_wmiconfig_handle},
