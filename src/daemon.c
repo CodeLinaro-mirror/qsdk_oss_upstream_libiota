@@ -104,8 +104,6 @@ IotaStatus iota_daemon_write_device_state(IotaDaemon* daemon,
   size_t capacity;
   iota_buffer_get_bytes(&daemon->cloud.scratch_buf, &bytes, &length, &capacity);
 
-  IOTA_LOG_DEBUG("Device State: %.*s", (int)length, bytes);
-
   return daemon->providers.storage->put(daemon->providers.storage,
                                         kIotaStorageFileNameGoogDeviceState,
                                         bytes, length);
