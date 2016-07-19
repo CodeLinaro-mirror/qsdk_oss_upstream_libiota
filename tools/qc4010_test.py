@@ -18,7 +18,10 @@
 from __future__ import print_function
 
 import argparse
+import re
+import subprocess
 import sys
+import time
 import traceback
 
 import pexpect.fdpexpect
@@ -28,12 +31,38 @@ import serial
 SERIAL_DEVICE = '/dev/ttyUSB1'
 SERIAL_TIMEOUT_SECS = 10
 
+WIFI_SSID = 'GoogleGuest'
+WIFI_PASSWORD = None
 WLAN_CONNECT_TIMEOUT_SECS = 30
+COMMAND_TIMEOUT_SECS = 10
+REGISTRATION_TIMEOUT_SECS = 30
+WAIT_AFTER_REGISTRATION_SECS = 10
+WAIT_AFTER_FLASH_SECS = 10
+
+WEAVE_CLIENT = 'weave_client.sh'
+TICKET_COMMAND = ['device', '-n']
+
+WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
 
 
 def open_serial(serial_device):
   ser = serial.Serial(serial_device, 115200, timeout=SERIAL_TIMEOUT_SECS)
   return ser
+
+
+def get_ticket(weave_client):
+  ticket_command = [weave_client]
+  ticket_command.extend(TICKET_COMMAND)
+  print(ticket_command)
+
+  weave_output = subprocess.check_output(ticket_command)
+  print(weave_output)
+
+  m = re.match('.*Ticket ID: *([-0-9a-f]+)', weave_output)
+  if m:
+    return m.group(1)
+
+  raise Exception('Failed to get registration ticket')
 
 
 def connect_to_wifi(device):
@@ -55,6 +84,7 @@ def connect_to_wifi(device):
 
 
 def main(args):
+  weave_client = args.weave_client
   serial_device = args.usb_port
   log_file = args.log_file
 
@@ -65,6 +95,30 @@ def main(args):
   device.logfile = file(log_file, 'w')
 
   connect_to_wifi(device)
+
+  # Get a registration ticket
+  ticket = get_ticket(weave_client)
+
+  print('Attempting to register device')
+
+  device.send('iota-register %s\r' % ticket)
+
+  # Look for the a request to the server with the device id
+  device.expect([WEAVE_ROOT + r'commands/queue\?deviceId=([-a-f0-9]{10,})',
+                 WEAVE_ROOT + r'commands/([-a-f0-9]{10,})',
+                 WEAVE_ROOT + r'devices/([-a-f0-9]{10,})'],
+                timeout=WLAN_CONNECT_TIMEOUT_SECS)
+
+  device_id = ''
+  if device.match:
+    device_id = device.match.group(1)
+    print('Registration successful.  The device id is %s' % device_id)
+  else:
+    print('Device id not found in ' + device.before)
+    device.close()
+    return -1
+
+  time.sleep(WAIT_AFTER_REGISTRATION_SECS)
 
   device.close()
 
@@ -81,6 +135,10 @@ def parse_args():
       '-l', '--log_file',
       help='interaction log file (defaults to /tmp/qc4010-log.txt)',
       type=str, default='/tmp/qc4010-log.txt')
+  parser.add_argument(
+      '-w', '--weave_client',
+      help='path to weave_client.sh if it is not in $PATH',
+      type=str, default=WEAVE_CLIENT)
 
   return parser.parse_args()
 
