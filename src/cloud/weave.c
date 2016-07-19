@@ -410,6 +410,8 @@ static ssize_t get_command_queue_callback_(IotaHttpClientResponse* response,
       IOTA_LOG_ERROR(
           "Error fetching command queue.  status_code=%d, response=%s",
           response->status_code, iota_buffer_str_ptr(&response->data_buf));
+      iota_http_backoff_state_add_failure(&cloud->weave_backoff,
+                                          cloud->providers->time);
     }
     return iota_buffer_get_length(&response->data_buf);
   }
