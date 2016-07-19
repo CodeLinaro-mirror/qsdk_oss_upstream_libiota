@@ -21,6 +21,7 @@
 #include "qcom_common.h"
 #include "qcom_cli.h"
 #include "qcom_sntp.h"
+#include "qcom_timer.h"
 #include "threadxdmn_api.h"
 #include "qcom_wps.h"
 
@@ -36,6 +37,10 @@ static const ULONG kConsolePoolSize = 4 * 1024 + 256;
 static const ULONG kConsoleStackSize = 4 * 1024;
 static TX_THREAD iota_console_thread_;
 static TX_BYTE_POOL iota_console_pool_;
+
+// Timer for logging debug information like memory stats.
+static qcom_timer_t debug_timer_;
+static bool is_debug_timer_active_ = false;
 
 // Redefine dhcp constant here as inlcuding qcom_internal.h causes compilation
 // errors.
@@ -94,6 +99,14 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
   }
 
   g_is_qc_iota_dev_connected = is_connected;
+}
+
+void report_mem_stats_(const char* message) {
+  QC_IOTA_LOG("Free Mem:\t%d\t%s", qcom_mem_heap_get_free_size(), message);
+}
+
+void debug_timer_callback_(unsigned int unknown, void* context) {
+  report_mem_stats_("");
 }
 
 // Attempt connection to a specified wifi AP.
@@ -164,6 +177,42 @@ A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
   QC_IOTA_LOG("Wipeout complete");
 }
 
+// Display debug stats. argv[1] contains the periodicity of debug stats
+// output. A periodicity of 0 means stop stats display.
+A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
+  if (argc != 2) {
+    QC_IOTA_LOG("Expected periodicity in milliseconds");
+    return A_ERROR;
+  }
+
+  int periodicity = atoi(argv[1]);
+
+  if (is_debug_timer_active_) {
+    qcom_timer_stop(&debug_timer_);
+    qcom_timer_delete(&debug_timer_);
+    is_debug_timer_active_ = false;
+  }
+
+  if (periodicity == 0) {
+    QC_IOTA_LOG("Stopped debug stats");
+    return A_OK;
+  }
+
+  if (qcom_timer_init(&debug_timer_, debug_timer_callback_, NULL, periodicity,
+                      PERIODIC) != 0) {
+    QC_IOTA_LOG("Failed to create debug timer");
+    return A_ERROR;
+  }
+  if (qcom_timer_start(&debug_timer_) != 0) {
+    QC_IOTA_LOG("Failed to start debug timer");
+    return A_ERROR;
+  }
+  is_debug_timer_active_ = true;
+
+  QC_IOTA_LOG("Enabled debug stats with periodicity %d ms", periodicity);
+  report_mem_stats_("");
+}
+
 static console_cmd_t dev_cli_commands[] = {
     {.name = (A_CHAR*)"iota-connect",
      .description =
@@ -176,6 +225,10 @@ static console_cmd_t dev_cli_commands[] = {
     {.name = (A_CHAR*)"iota-wipeout",
      .description = (A_CHAR*)"iota-wipeout: wipeout all settings and keys",
      .execute = cli_wipeout_},
+    {.name = (A_CHAR*)"iota-debug-stats",
+     .description = (A_CHAR*)"iota-debug-stats <periodicity in ms>: print RAM "
+                             "stats. Periodicity of 0 implies stop.",
+     .execute = cli_debug_stats_},
     {.name = (A_CHAR*)"wmiconfig",
      .description = (A_CHAR*)"wmiconfig <cmd> <args>",
      .execute = swat_wmiconfig_handle},
@@ -186,11 +239,15 @@ void iota_console_setup(ULONG which_thread) {
   user_pre_init();
   qcom_enable_print(1);
 
+  report_mem_stats_("iota app start");
+
   console_setup();
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
 
   QC_IOTA_LOG("Iota dev framework initialized");
+
+  report_mem_stats_("dev framework initialized");
 
   qc_iota_daemon_create_and_run(build_daemon);
   task_execute_cli_cmd(); /* Never returns */
