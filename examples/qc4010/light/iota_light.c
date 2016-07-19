@@ -36,6 +36,9 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
   QC_IOTA_LOG("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   QC_IOTA_LOG(" =");
 
+  QC_IOTA_LOG("turning light %s",
+              (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+
   GoogOnOff_State on_off_state = {.state = state};
   GoogOnOff_set_state(on_off, &on_off_state);
 }
