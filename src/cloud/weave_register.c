@@ -33,7 +33,8 @@ static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
 
 /** Declaration for the registration state machine. */
-static ssize_t advance_registration_(IotaHttpClientResponse* response,
+static ssize_t advance_registration_(IotaStatus status,
+                                     IotaHttpClientResponse* response,
                                      void* user_data);
 
 IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
@@ -170,7 +171,8 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   }
 }
 
-ssize_t advance_registration_(IotaHttpClientResponse* response,
+ssize_t advance_registration_(IotaStatus status,
+                              IotaHttpClientResponse* response,
                               void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =

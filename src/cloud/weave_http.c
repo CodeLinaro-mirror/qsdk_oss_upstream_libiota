@@ -34,7 +34,7 @@ static IotaStatus send_(IotaHttpMethod method,
                         IotaBuffer* data,
                         bool use_oauth,
                         bool status_only,
-                        IotaHttpClientResponseCallback callback) {
+                        IotaHttpClientCallback callback) {
   char url_bytes[URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0
   IotaBuffer url_buf =
@@ -90,7 +90,7 @@ static IotaStatus send_(IotaHttpMethod method,
                               .header_count = header_count,
                               .post_data = (const char*)bytes,
                               .status_only = status_only,
-                              .response_callback = callback,
+                              .final_callback = callback,
                               .user_data = cloud};
 
   IOTA_LOG_INFO("Sending %s Request %s", iota_http_method_name(method),
@@ -109,7 +109,7 @@ IotaStatus iota_weave_cloud_send_without_oauth(
     size_t get_param_count,
     IotaBuffer* data,
     bool status_only,
-    IotaHttpClientResponseCallback callback) {
+    IotaHttpClientCallback callback) {
   return send_(method, content_type, cloud, url_parts, url_parts_len,
                get_params, get_param_count, data, false /* use_oauth */,
                status_only, callback);
@@ -121,7 +121,7 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     size_t url_parts_len,
     IotaHttpFormValue* get_params,
     size_t get_param_count,
-    IotaHttpClientResponseCallback callback) {
+    IotaHttpClientCallback callback) {
   return send_(kIotaHttpMethodGet, kIotaHttpContentTypeNone, cloud, url_parts,
                url_parts_len, get_params, get_param_count, NULL,
                true /* use_oauth */, false /* status_only */, callback);
@@ -134,7 +134,7 @@ IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
     IotaBuffer* data,
-    IotaHttpClientResponseCallback callback,
+    IotaHttpClientCallback callback,
     bool status_only) {
   return send_(method, content_type, cloud, url_parts, url_parts_len, NULL, 0,
                data, true /* use_oauth */, status_only, callback);

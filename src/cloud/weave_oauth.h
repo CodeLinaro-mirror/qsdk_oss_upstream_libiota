@@ -30,7 +30,7 @@ extern "C" {
 IotaStatus iota_weave_oauth_send_initial_request(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* auth_code,
-    IotaHttpClientResponseCallback callback);
+    IotaHttpClientCallback callback);
 
 /**
  * Extracts the access_token, expiration_time, and refresh_token from
@@ -46,9 +46,8 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
 /**
  * Constructs the body of the oauth refresh request.
  */
-bool iota_weave_oauth_send_refresh_request(
-    IotaWeaveCloud* cloud,
-    IotaHttpClientResponseCallback callback);
+bool iota_weave_oauth_send_refresh_request(IotaWeaveCloud* cloud,
+                                           IotaHttpClientCallback callback);
 
 /**
  * Extracts the access_token and expiration_time from result_json.

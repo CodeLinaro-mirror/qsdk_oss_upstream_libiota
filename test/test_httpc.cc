@@ -90,8 +90,8 @@ bool TestHttpcActiveRequest::Run() {
 
   if (request_ != nullptr) {
     if (request_->stream_callback() != nullptr) {
-      ssize_t len =
-          request_->stream_callback()(chunk.get(), request_->user_data());
+      ssize_t len = request_->stream_callback()(kIotaStatusSuccess, chunk.get(),
+                                                request_->user_data());
       if (len > 0) {
         response_->ConsumeData(len);
       } else if (len < 0) {
@@ -100,9 +100,10 @@ bool TestHttpcActiveRequest::Run() {
         response_->Close();
       }
     }
-    if (request_->response_callback() != nullptr &&
+    if (request_->final_callback() != nullptr &&
         (response_ == nullptr || response_->is_complete())) {
-      request_->response_callback()(chunk.get(), request_->user_data());
+      request_->final_callback()(kIotaStatusSuccess, chunk.get(),
+                                 request_->user_data());
     }
   }
 
@@ -195,7 +196,7 @@ TestHttpcRequest::TestHttpcRequest(IotaHttpClientRequest* request)
   set_method(request->method);
   set_url(request->url == nullptr ? "" : request->url);
   set_post_data(request->post_data == nullptr ? "" : request->post_data);
-  set_callback(request->response_callback);
+  set_callback(request->final_callback);
   set_stream_callback(request->stream_response_callback);
   set_user_data(request->user_data);
 }
@@ -223,14 +224,14 @@ TestHttpcRequest& TestHttpcRequest::set_post_data(std::string data) {
 }
 
 TestHttpcRequest& TestHttpcRequest::set_callback(
-    IotaHttpClientResponseCallback callback) {
-  response_callback_ = callback;
-  mirror_request_.response_callback = callback;
+    IotaHttpClientCallback callback) {
+  final_callback_ = callback;
+  mirror_request_.final_callback = callback;
   return *this;
 }
 
 TestHttpcRequest& TestHttpcRequest::set_stream_callback(
-    IotaHttpClientResponseCallback stream_callback) {
+    IotaHttpClientCallback stream_callback) {
   stream_callback_ = stream_callback;
   mirror_request_.stream_response_callback = stream_callback;
   return *this;

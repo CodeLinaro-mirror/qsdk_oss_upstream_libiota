@@ -232,7 +232,8 @@ bool is_iota_weave_cloud_access_expired(IotaWeaveCloud* cloud) {
           cloud->providers->time->get(cloud->providers->time));
 }
 
-static ssize_t oauth_refresh_callback_(IotaHttpClientResponse* response,
+static ssize_t oauth_refresh_callback_(IotaStatus status,
+                                       IotaHttpClientResponse* response,
                                        void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =
@@ -291,7 +292,8 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
   return iota_weave_oauth_send_refresh_request(cloud, oauth_refresh_callback_);
 }
 
-static ssize_t patch_command_state_callback_(IotaHttpClientResponse* response,
+static ssize_t patch_command_state_callback_(IotaStatus status,
+                                             IotaHttpClientResponse* response,
                                              void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   // TODO(mcolagrosso): Find command via response->request_id.
@@ -386,7 +388,8 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   return kIotaStatusSuccess;
 }
 
-static ssize_t get_command_queue_callback_(IotaHttpClientResponse* response,
+static ssize_t get_command_queue_callback_(IotaStatus status,
+                                           IotaHttpClientResponse* response,
                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
@@ -492,7 +495,8 @@ IotaStatus iota_weave_cloud_encode_partial_device_state(
   return kIotaStatusSuccess;
 }
 
-static ssize_t patch_device_state_callback_(IotaHttpClientResponse* response,
+static ssize_t patch_device_state_callback_(IotaStatus status,
+                                            IotaHttpClientResponse* response,
                                             void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 

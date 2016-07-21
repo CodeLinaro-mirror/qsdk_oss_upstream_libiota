@@ -69,7 +69,8 @@ struct FakeCurlEasy {
 using ::iota::testing::FakeCurlEasy;
 using ::iota::testing::FakeCurlMulti;
 
-static ssize_t data_callback_(IotaHttpClientResponse* response,
+static ssize_t data_callback_(IotaStatus status,
+                              IotaHttpClientResponse* response,
                               void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
@@ -85,7 +86,8 @@ static ssize_t data_callback_(IotaHttpClientResponse* response,
   return 0;
 }
 
-static ssize_t stream_callback_(IotaHttpClientResponse* response,
+static ssize_t stream_callback_(IotaStatus status,
+                                IotaHttpClientResponse* response,
                                 void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
@@ -294,7 +296,7 @@ CURLMcode curl_multi_add_handle(CURLM* multi_handle, CURL* curl_handle) {
   request.method = fake_easy->method;
   request.url = fake_easy->url.c_str();
   request.post_data = fake_easy->post_data.c_str();
-  request.response_callback = data_callback_;
+  request.final_callback = data_callback_;
   request.stream_response_callback = stream_callback_;
   request.user_data = static_cast<void*>(fake_easy);
 

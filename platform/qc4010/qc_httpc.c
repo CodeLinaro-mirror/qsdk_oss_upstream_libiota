@@ -36,8 +36,8 @@ typedef struct IotaQcRequest_ IotaQcRequest;
 struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
   void* user_data;
-  IotaHttpClientResponseCallback stream_response_callback;
-  IotaHttpClientResponseCallback final_callback;
+  IotaHttpClientCallback stream_response_callback;
+  IotaHttpClientCallback final_callback;
   char hostname[128];  // TODO(borthakur): Check whether 128 bytes are
                        // sufficient for hostname.
 
@@ -336,7 +336,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       QC_IOTA_LOG("No request payload");
     }
 
-    if (iota_request->response_callback == NULL) {
+    if (iota_request->final_callback == NULL) {
       QC_IOTA_LOG("Null response CB");
     }
 
@@ -357,7 +357,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   *request = (IotaQcRequest){
       .response = iota_httpc_response_create(IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
-      .final_callback = iota_request->response_callback,
+      .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .is_http_connected = false,
       .next = NULL,
@@ -438,6 +438,7 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
     return;
   }
 
-  request->final_callback(request->response, request->user_data);
+  request->final_callback(kIotaStatusSuccess, request->response,
+                          request->user_data);
   release_request_(qc_httpc, request);
 }

@@ -46,8 +46,8 @@ struct IotaMwRequest_ {
 
   IotaHttpClientResponse* response;
   void* user_data;
-  IotaHttpClientResponseCallback stream_response_callback;
-  IotaHttpClientResponseCallback final_callback;
+  IotaHttpClientCallback stream_response_callback;
+  IotaHttpClientCallback final_callback;
   IotaMwRequest* next;
 };
 
@@ -118,8 +118,8 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
     iota_buffer_set_length(&response->data_buf,
                            iota_buffer_get_length(&response->data_buf) + ret);
     if (request->stream_response_callback != NULL) {
-      ssize_t consumed =
-          request->stream_response_callback(response, request->user_data);
+      ssize_t consumed = request->stream_response_callback(
+          kIotaStatusSuccess, response, request->user_data);
       if (consumed > 0) {
         iota_buffer_consume(&response->data_buf, consumed);
       } else if (consumed < 0) {
@@ -161,7 +161,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .response = iota_httpc_response_create(
           iota_request->status_only ? 0 : IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
-      .final_callback = iota_request->response_callback,
+      .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .next = mw_httpc->first_request,
   };
@@ -331,7 +331,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     if (is_request_complete_(req)) {
       release_sdk_handles_from_request_(req);
       if (req->final_callback != NULL) {
-        req->final_callback(req->response, req->user_data);
+        req->final_callback(kIotaStatusSuccess, req->response, req->user_data);
       }
       release_request_(provider, req);
     }

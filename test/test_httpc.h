@@ -47,9 +47,8 @@ class TestHttpcRequest {
   TestHttpcRequest& set_method(IotaHttpMethod method);
   TestHttpcRequest& set_url(std::string url);
   TestHttpcRequest& set_post_data(std::string data);
-  TestHttpcRequest& set_callback(IotaHttpClientResponseCallback callback);
-  TestHttpcRequest& set_stream_callback(
-      IotaHttpClientResponseCallback stream_callback);
+  TestHttpcRequest& set_callback(IotaHttpClientCallback callback);
+  TestHttpcRequest& set_stream_callback(IotaHttpClientCallback stream_callback);
   TestHttpcRequest& set_user_data(void* user_data);
 
   // Returns a IotaHttpClientRequest pointer that references the internal state
@@ -64,10 +63,8 @@ class TestHttpcRequest {
 
   std::string ToString() const;
 
-  IotaHttpClientResponseCallback response_callback() {
-    return response_callback_;
-  }
-  IotaHttpClientResponseCallback stream_callback() { return stream_callback_; }
+  IotaHttpClientCallback final_callback() { return final_callback_; }
+  IotaHttpClientCallback stream_callback() { return stream_callback_; }
 
   void* user_data() { return user_data_; }
 
@@ -79,8 +76,8 @@ class TestHttpcRequest {
   IotaHttpMethod method_;
   std::string url_;
   std::string post_data_;
-  IotaHttpClientResponseCallback response_callback_;
-  IotaHttpClientResponseCallback stream_callback_;
+  IotaHttpClientCallback final_callback_;
+  IotaHttpClientCallback stream_callback_;
   void* user_data_;
 
   bool is_canceled_ = false;

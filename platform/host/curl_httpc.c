@@ -43,8 +43,8 @@ typedef struct IotaCurlRequest_ {
   // A copy of the post-data.
   char* post_data;
   void* user_data;
-  IotaHttpClientResponseCallback response_callback;
-  IotaHttpClientResponseCallback stream_response_callback;
+  IotaHttpClientCallback final_callback;
+  IotaHttpClientCallback stream_response_callback;
   IotaCurlRequest* next;
 } IotaCurlRequest;
 
@@ -101,8 +101,8 @@ static size_t write_response_data_(void* contents,
   }
 
   if (request->stream_response_callback != NULL) {
-    ssize_t bytes_processed =
-        request->stream_response_callback(response, request->user_data);
+    ssize_t bytes_processed = request->stream_response_callback(
+        kIotaStatusSuccess, response, request->user_data);
     if (bytes_processed > 0) {
       if (bytes_processed > iota_buffer_get_length(&response->data_buf)) {
         fprintf(stderr,
@@ -180,8 +180,9 @@ static void complete_request_(IotaHttpClientProvider* iota_provider,
                     &curl_response_status_code);
   request->response->status_code = curl_response_status_code;
 
-  if (request->response_callback != NULL) {
-    request->response_callback(request->response, request->user_data);
+  if (request->final_callback != NULL) {
+    request->final_callback(kIotaStatusSuccess, request->response,
+                            request->user_data);
   }
   release_request_(iota_provider, request);
 }
@@ -202,7 +203,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
           (iota_request->post_data != NULL ? strdup(iota_request->post_data)
                                            : NULL),
       .user_data = iota_request->user_data,
-      .response_callback = iota_request->response_callback,
+      .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .next = provider->first_request,
   };

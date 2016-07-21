@@ -127,7 +127,8 @@ static bool iota_gcm_get_gcm_registration_id_(
   return is_iota_status_success(scan_status);
 }
 
-static ssize_t iota_gcm_handle_register_(IotaHttpClientResponse* response,
+static ssize_t iota_gcm_handle_register_(IotaStatus status,
+                                         IotaHttpClientResponse* response,
                                          void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
@@ -622,7 +623,8 @@ static bool iota_gcm_extract_and_process_json_payloads_(
   return true;
 }
 
-static ssize_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
+static ssize_t iota_gcm_handle_connect_stream_(IotaStatus status,
+                                               IotaHttpClientResponse* response,
                                                void* user_data) {
   // Fail fast if the response has been truncated. Returning -1 will cause a GCM
   // reconnect (which wil cause a command queue poll).
@@ -651,6 +653,7 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaHttpClientResponse* response,
 }
 
 static ssize_t iota_gcm_handle_connect_complete_(
+    IotaStatus status,
     IotaHttpClientResponse* response,
     void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
@@ -708,7 +711,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IotaHttpClientRequest request = (IotaHttpClientRequest){
       .method = kIotaHttpMethodGet,
       .url = url_bytes,
-      .response_callback = iota_gcm_handle_connect_complete_,
+      .final_callback = iota_gcm_handle_connect_complete_,
       .stream_response_callback = iota_gcm_handle_connect_stream_,
       .user_data = cloud};
 

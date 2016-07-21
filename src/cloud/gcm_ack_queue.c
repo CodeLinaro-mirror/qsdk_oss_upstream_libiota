@@ -42,7 +42,8 @@ bool iota_gcm_ack_state_should_ack(IotaGcmAckQueue* q) {
   return q->ack_set[q->out_index].state == kIotaGcmAckEnqueued;
 }
 
-static ssize_t iota_gcm_handle_ack_complete_(IotaHttpClientResponse* response,
+static ssize_t iota_gcm_handle_ack_complete_(IotaStatus status,
+                                             IotaHttpClientResponse* response,
                                              void* user_data) {
   IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
                  response->status_code);
