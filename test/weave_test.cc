@@ -19,6 +19,7 @@
 #include "gtest/gtest.h"
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
+#include "src/cloud/gcm_state_machine.h"
 #include "src/cloud/weave.h"
 #include "src/cloud/weave_register.h"
 #include "src/cloud/weave_oauth.h"
@@ -94,6 +95,130 @@ TEST(WeaveTest, GcmConnectionDraining) {
       GetResponse(kIotaHttpMethodGet,
                   BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
       .WillOnce(Return(&gcm_connect_response));
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveTest, GcmRegisterRequestError) {
+  TestDaemon daemon;
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue))
+      .RetiresOnSaturation();
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state))
+      .RetiresOnSaturation();
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, _, _))
+      .WillOnce(Return(&error_response));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_TRUE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
+}
+
+TEST(WeaveTest, GcmConnectionRequestError) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&error_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_TRUE(iota_gcm_state_should_connect(&daemon.cloud()->gcm_fsm,
+                                            daemon.cloud()->providers->time));
+}
+
+TEST(WeaveTest, GcmWeaveNotificationToAckRequestError) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+
+  // GCM has an initial response ready for the device.
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // Force queue synchronization.
+  daemon.FakeGcmSynchronization();
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  // Add a Weave notification message from GCM.
+  gcm_connect_response.AddChunk(
+      BuildGcmCommandChunk(TestCommand("TEST_COMMAND_ID_FROM_GCM").ToString(),
+                           "0:1462829773509639%00000d49f9fd7ecd"));
+
+  TestHttpcRequestErrorResponse error_response;
+  // Error response to a gcm ack request.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                          "message_id=0%3A1462829773509639%2500000d49f9fd7ecd&"
+                          "token=TEST_GCM_REGISTRATION_ID"))
+      .WillOnce(Return(&error_response));
+
+  // Update the command that we were notified about.
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                          "https://www.googleapis.com/weave/v1/"
+                                          "commands/TEST_COMMAND_ID_FROM_GCM",
+                                          _))
+      .WillOnce(Return(&patch_result));
+  daemon.RunUntilInactive();
+
+  // Set a success response for ack which is attempted on a retry.
+  TestHttpcJsonResponse ack_success("{}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                          "message_id=0%3A1462829773509639%2500000d49f9fd7ecd&"
+                          "token=TEST_GCM_REGISTRATION_ID"))
+      .WillOnce(Return(&ack_success));
+  // Force a retry.
+  daemon.time().AdvanceTime(1);
+
   daemon.RunUntilInactive();
 }
 

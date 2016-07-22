@@ -79,7 +79,7 @@ bool TestHttpcActiveRequest::Run() {
           &chunk->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
           rdata.size());
       assert(append_success);
-      chunk->status_code = response_->status();
+      chunk->status_code = response_->http_status();
     } else {
       printf("Cancelling request to %s\n", request_->url().c_str());
       chunk->status_code = 408 /* Request Timeout */;
@@ -90,8 +90,8 @@ bool TestHttpcActiveRequest::Run() {
 
   if (request_ != nullptr) {
     if (request_->stream_callback() != nullptr) {
-      ssize_t len = request_->stream_callback()(kIotaStatusSuccess, chunk.get(),
-                                                request_->user_data());
+      ssize_t len = request_->stream_callback()(
+          response_->request_status(), chunk.get(), request_->user_data());
       if (len > 0) {
         response_->ConsumeData(len);
       } else if (len < 0) {
@@ -102,7 +102,7 @@ bool TestHttpcActiveRequest::Run() {
     }
     if (request_->final_callback() != nullptr &&
         (response_ == nullptr || response_->is_complete())) {
-      request_->final_callback()(kIotaStatusSuccess, chunk.get(),
+      request_->final_callback()(response_->request_status(), chunk.get(),
                                  request_->user_data());
     }
   }

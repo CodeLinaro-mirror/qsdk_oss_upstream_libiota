@@ -41,6 +41,12 @@ bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
                                    IotaTimeProvider* time_provider);
 
 /**
+ * Sets the state machine to denote that the GCM registration
+ * state is unknown.
+ */
+void iota_gcm_state_set_unknown(IotaGcmStateMachine* gcm_fsm);
+
+/**
  * Sets the state machine to denote that the GCM registration request is
  * pending.
  */

@@ -87,6 +87,7 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
       .device = device,
       .providers = providers,
       .command_queue = iota_weave_local_command_queue_create(),
+      // TODO(borthakur): Remove create call from non create methods.
       .gcm_ack_queue = iota_gcm_ack_queue_create(),
       .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
@@ -236,6 +237,15 @@ static ssize_t oauth_refresh_callback_(IotaStatus status,
                                        IotaHttpClientResponse* response,
                                        void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_ERROR("OAuth refresh request error status_code=%d", status);
+    iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
+                                        cloud->providers->time);
+    initiate_oauth_refresh_(cloud);
+    return 0;
+  }
+
   IotaConstBuffer result_bytes =
       iota_const_buffer_from_buffer(&response->data_buf);
 
@@ -296,6 +306,19 @@ static ssize_t patch_command_state_callback_(IotaStatus status,
                                              IotaHttpClientResponse* response,
                                              void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_ERROR("Command State Change request error status_code=%d", status);
+    IotaWeaveCommand* pending_command =
+        iota_weave_local_command_queue_pending_sync_command(
+            cloud->command_queue);
+    iota_weave_local_command_state_set_failure_and_force_sync(
+        pending_command, cloud->providers->time);
+    iota_http_backoff_state_add_failure(&cloud->weave_backoff,
+                                        cloud->providers->time);
+    return 0;
+  }
+
   // TODO(mcolagrosso): Find command via response->request_id.
   IotaWeaveCommand* pending_command =
       iota_weave_local_command_queue_pending_sync_command(cloud->command_queue);
@@ -393,6 +416,14 @@ static ssize_t get_command_queue_callback_(IotaStatus status,
                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_ERROR("Command queue fetch request error status_code=%d", status);
+    iota_http_backoff_state_add_failure(&cloud->weave_backoff,
+                                        cloud->providers->time);
+    iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
+    return 0;
+  }
+
   if (!is_iota_http_success(response)) {
     iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
         &cloud->cmdq_fsm, cloud->providers->time);
@@ -451,7 +482,6 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
       iota_http_form_value("maxResults", "3"),
   };
 
-  // TODO(jmccullough): Should be predicated on actually sending the request.
   iota_weave_cloud_command_queue_state_set_pending(&cloud->cmdq_fsm,
                                                    cloud->providers->time);
 
@@ -499,6 +529,14 @@ static ssize_t patch_device_state_callback_(IotaStatus status,
                                             IotaHttpClientResponse* response,
                                             void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_ERROR("Command state patch error status_code=%d", status);
+    iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
+                                        cloud->providers->time);
+    iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
+    return 0;
+  }
 
   if (is_iota_http_success_ignore_truncation(response)) {
     iota_http_backoff_state_set_success(&cloud->device_state_backoff);
@@ -703,5 +741,5 @@ void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
                  &cloud->scratch_buf);
 
   cloud->state = kIotaWeaveCloudStateUnknown;
-  cloud->gcm_fsm.state = kIotaGcmUnknown;
+  iota_gcm_state_set_unknown(&cloud->gcm_fsm);
 }

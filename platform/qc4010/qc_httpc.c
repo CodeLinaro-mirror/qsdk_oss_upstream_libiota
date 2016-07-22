@@ -36,6 +36,7 @@ typedef struct IotaQcRequest_ IotaQcRequest;
 struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
   void* user_data;
+  IotaStatus status;
   IotaHttpClientCallback stream_response_callback;
   IotaHttpClientCallback final_callback;
   char hostname[128];  // TODO(borthakur): Check whether 128 bytes are
@@ -315,7 +316,6 @@ static bool send_(QcHttpClientProvider* qc_httpc,
 static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                                 IotaHttpClientRequest* iota_request,
                                 IotaHttpClientRequestId* request_id) {
-  IotaStatus status = kIotaStatusHttpRequestFailure;
 
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)iota_provider;
 
@@ -357,6 +357,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   *request = (IotaQcRequest){
       .response = iota_httpc_response_create(IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
+      .status = kIotaStatusHttpRequestFailure,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .is_http_connected = false,
@@ -371,7 +372,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
   if (connect_(qc_httpc, request, iota_request, ssl_ctx) == true) {
     if (send_(qc_httpc, request, iota_request, ssl_ctx) == true) {
-      status = kIotaStatusSuccess;
+      request->status = kIotaStatusSuccess;
     }
   }
 
@@ -384,11 +385,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     }
   }
 
-  if (status != kIotaStatusSuccess) {
-    release_request_(qc_httpc, request);
-  }
-
-  return status;
+  return kIotaStatusSuccess;
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
@@ -438,7 +435,7 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
     return;
   }
 
-  request->final_callback(kIotaStatusSuccess, request->response,
+  request->final_callback(request->status, request->response,
                           request->user_data);
   release_request_(qc_httpc, request);
 }

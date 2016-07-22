@@ -22,6 +22,7 @@
 #include "iota/const_buffer.h"
 #include "src/cloud/weave.h"
 #include "src/cloud/weave_dispatch.h"
+#include "src/cloud/weave_state_machine.h"
 #include "src/trait/command_context.h"
 #include "test/buffer_util.h"
 #include "test/command_util.h"
@@ -582,6 +583,94 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
   EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();
   EXPECT_EQ(0U, cmdq.CountActiveCommands());
+}
+
+TEST(WeaveCommandTest, CommandQueueDispatchRequestErrorResponse) {
+  TestDaemon daemon;
+  // This test uses polling to deliver the same command twice.
+  daemon.FakeGcmDisable();
+
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestCommand cmd("SOME_COMMAND_ID");
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&error_response));
+
+  std::string expected = CompactJson(R"'({
+                                     "id" : "SOME_COMMAND_ID",
+                                     "state" : "done"
+  })'");
+
+  // Patch request should not be called since the previous request returned an
+  // error.
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), expected))
+      .Times(0);
+
+  // The device polls the queue, dispatches the command, and patches the command
+  // status.
+  daemon.RunUntilInactive();
+
+  // Command queue poll should back off.
+  EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
+
+  // Advance time by 1 second past the backoff interval.
+  daemon.time().AdvanceTime(2);
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&error_response));
+  daemon.RunOnce();
+}
+
+TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+      .WillOnce(Return(&error_response));
+
+  daemon.RunUntilInactive();
+
+  // Advance time to test retry of the failed patch command.
+  daemon.time().AdvanceTime(5);
+
+  TestHttpcJsonResponse patch_result("");
+  std::string expected = CompactJson(R"'({
+                                     "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+                                     "state" : "done"
+})'");
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
+      .WillOnce(Return(&patch_result));
+
+  daemon.RunUntilInactive();
 }
 
 }  //  namespace
