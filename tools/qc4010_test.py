@@ -34,13 +34,15 @@ SERIAL_TIMEOUT_SECS = 10
 WIFI_SSID = 'GoogleGuest'
 WIFI_PASSWORD = None
 WLAN_CONNECT_TIMEOUT_SECS = 30
-COMMAND_TIMEOUT_SECS = 10
+COMMAND_TIMEOUT_SECS = 30
 REGISTRATION_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 WAIT_AFTER_FLASH_SECS = 10
 
 WEAVE_CLIENT = 'weave_client.sh'
 TICKET_COMMAND = ['device', '-n']
+ON_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=on', '-d']
+OFF_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=off', '-d']
 
 WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
 
@@ -119,6 +121,20 @@ def main(args):
     return -1
 
   time.sleep(WAIT_AFTER_REGISTRATION_SECS)
+
+  on_command = [weave_client] + ON_COMMAND + [device_id]
+  print('Sending on command %s' % on_command)
+  subprocess.check_output(on_command)
+  device.expect(r'\[iota_light.c:\d+\] turning light on',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print('On command succeeded')
+
+  off_command = [weave_client] + OFF_COMMAND + [device_id]
+  print('Sending off command %s' % off_command)
+  subprocess.check_output(off_command)
+  device.expect(r'\[iota_light.c:\d+\] turning light off',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print('Off command succeeded')
 
   device.close()
 
