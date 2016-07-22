@@ -439,7 +439,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   daemon.FakeGcmRegister();
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  const int kCommandCount = 3.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
+  const unsigned kCommandCount = 3.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
   TestCommandQueue cmdq = TestCommandQueue::BuildWithSize(kCommandCount);
 
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
@@ -498,7 +498,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   // Only verify the sequence of the command results.
   {
     InSequence seq;
-    for (int i = 0; i < kCommandCount; ++i) {
+    for (unsigned i = 0; i < kCommandCount; ++i) {
       const TestCommand& cmd = cmdq.commands()[i];
       // When the test_httpc receives the response, we pass the state update to
       // the test command queue to record the ack, and then return the desired
@@ -516,7 +516,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();
 
-  for (int i = kGcmBorder; i < kCommandCount; ++i) {
+  for (unsigned i = kGcmBorder; i < kCommandCount; ++i) {
     const TestCommand& cmd = cmdq.commands()[i];
     std::string msg_id = std::string("msg_") + cmd.id();
     gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
@@ -530,7 +530,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
   paused_patch_success.Resume();
   daemon.RunUntilInactive();
 
-  EXPECT_EQ(0, cmdq.CountActiveCommands());
+  EXPECT_EQ(0U, cmdq.CountActiveCommands());
 }
 
 TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
@@ -540,7 +540,7 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
   daemon.FakeGcmRegister();
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  const int kCommandCount = 2.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
+  const unsigned kCommandCount = 2.0 * IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT;
   TestCommandQueue cmdq = TestCommandQueue::BuildWithSize(kCommandCount);
 
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
@@ -581,7 +581,7 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
   }
   EXPECT_EQ(kCommandCount, cmdq.CountActiveCommands());
   daemon.RunUntilInactive();
-  EXPECT_EQ(0, cmdq.CountActiveCommands());
+  EXPECT_EQ(0U, cmdq.CountActiveCommands());
 }
 
 }  //  namespace
