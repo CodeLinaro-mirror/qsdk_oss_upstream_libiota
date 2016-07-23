@@ -26,6 +26,8 @@ IOTA_COPTS += -mlongcalls
 IOTA_COPTS += -ffunction-sections
 IOTA_COPTS += -std=gnu99
 
+IOTA_OUT := out/qc4010
+
 # TODO(borthakur): Cleanup defines not necessary for libiota.
 IOTA_DEFINES := -DJSMN_PARENT_LINKS
 IOTA_DEFINES += -DJSMN_SHORT_TOKENS
