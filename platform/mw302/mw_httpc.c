@@ -34,6 +34,7 @@ typedef struct {
   IotaHttpClientProvider iota_provider;
   IotaMwRequest* first_request;
   bool is_connected;
+  httpc_cfg_t cfg;
 } MwHttpClientProvider;
 
 struct IotaMwRequest_ {
@@ -171,9 +172,12 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .next = mw_httpc->first_request,
   };
 
+  mw_httpc->cfg.socket_timeout = iota_request->timeout;
+
   // TODO(jmccullough): Cache sessions?
   // TODO(jmccullough): stopship -- certs.
-  int ret = http_open_session(&request->handle, iota_request->url, NULL);
+  int ret = http_open_session(&request->handle, iota_request->url,
+                              &mw_httpc->cfg);
   if (ret < 0) {
     // Truncated url to cope with wmlogs max output length.
     wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret,

@@ -17,6 +17,7 @@
 #include "test/test_httpc.h"
 
 #include "iota/provider/httpc.h"
+#include "iota/config.h"
 #include "test/json_util.h"
 
 extern "C" {
@@ -55,6 +56,12 @@ bool TestHttpcActiveRequest::Run() {
   if (response_ != nullptr && !response_->is_active() &&
       !response_->is_complete() && !request_->is_canceled()) {
     return true;
+  }
+
+  if (response_->is_timed_out()) {
+    request_->final_callback()(kIotaStatusHttpRequestTimeout, NULL,
+                               request_->user_data());
+    return false;
   }
 
   // Create a buffer with space for the whole response and a \0.
@@ -128,7 +135,6 @@ void TestHttpcProvider::SendRequestInternal(
     IotaHttpClientRequest* request,
     IotaHttpClientRequestId* request_id) {
   std::lock_guard<std::mutex> l(requests_mutex_);
-
   std::unique_ptr<TestHttpcRequest> test_request(
       new ::testing::NiceMock<TestHttpcRequest>(request));
   // Drop disconnected requests.

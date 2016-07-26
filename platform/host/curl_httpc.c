@@ -172,7 +172,8 @@ static void release_request_(IotaHttpClientProvider* iota_provider,
   IOTA_FREE(request);
 }
 
-static void complete_request_(IotaHttpClientProvider* iota_provider,
+static void complete_request_(IotaStatus request_status,
+                              IotaHttpClientProvider* iota_provider,
                               IotaCurlRequest* request) {
   long curl_response_status_code;
 
@@ -181,7 +182,7 @@ static void complete_request_(IotaHttpClientProvider* iota_provider,
   request->response->http_status_code = curl_response_status_code;
 
   if (request->final_callback != NULL) {
-    request->final_callback(kIotaStatusSuccess, request->response,
+    request->final_callback(request_status, request->response,
                             request->user_data);
   }
   release_request_(iota_provider, request);
@@ -243,6 +244,9 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
   curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
 
+  curl_easy_setopt(request->curl_handle, CURLOPT_TIMEOUT_MS,
+                   iota_request->timeout);
+
   for (size_t i = 0; i < iota_request->header_count; ++i) {
     IotaStatus header_status = add_request_header_(
         request, iota_request->headers[i].name, iota_request->headers[i].value);
@@ -253,7 +257,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   }
 
   if (provider->cacert_file) {
-    curl_easy_setopt(request->curl_handle, CURLOPT_CAINFO, provider->cacert_file);
+    curl_easy_setopt(request->curl_handle, CURLOPT_CAINFO,
+                     provider->cacert_file);
     curl_easy_setopt(request->curl_handle, CURLOPT_CAPATH, NULL);
   }
   curl_easy_setopt(request->curl_handle, CURLOPT_SSL_VERIFYPEER, 1L);
@@ -343,10 +348,23 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
       curl_easy_getinfo(e, CURLINFO_PRIVATE, (char**)&request);
       curl_multi_remove_handle(curl_provider->curl, e);
 
+      IotaStatus status;
+      switch(m->data.result) {
+        case CURLE_OK:
+          status = kIotaStatusSuccess;
+          break;
+        case CURLE_OPERATION_TIMEDOUT:
+          status = kIotaStatusHttpRequestTimeout;
+          break;
+        default:
+          status = kIotaStatusHttpRequestFailure;
+          break;
+      }
+
       if (m->data.result != CURLE_OK) {
         fprintf(stderr, "curl error: %s\n", curl_easy_strerror(m->data.result));
       }
-      complete_request_(provider, request);
+      complete_request_(status, provider, request);
     }
   } while (m != NULL);
 }

@@ -68,6 +68,14 @@ static ssize_t status_saver_(IotaStatus request_status,
   return iota_buffer_get_length(&response->data_buf);
 }
 
+static ssize_t request_status_saver_(IotaStatus status,
+                                     IotaHttpClientResponse* response,
+                                     void* user_data) {
+  IotaStatus* iota_status_ptr = reinterpret_cast<IotaStatus*>(user_data);
+  *iota_status_ptr = status;
+  return iota_buffer_get_length(&response->data_buf);
+}
+
 TEST_F(CurlHttpcTest, BasicGet) {
   TestHttpcJsonResponse response("\"hello\"");
   EXPECT_CALL(*test_httpc_,
@@ -206,6 +214,82 @@ TEST_F(CurlHttpcTest, LargeResponse) {
   Run();
 
   EXPECT_EQ(200U, status);
+}
+
+TEST_F(CurlHttpcTest, RequestTimeout) {
+  TestHttpcJsonResponse response("\"hello\"");
+  EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
+      .WillOnce(Return(&response));
+
+  IotaStatus status = kIotaStatusSuccess;
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(request_status_saver_)
+                                   .set_user_data(&status)
+                                   .request(),
+                       nullptr);
+
+  response.Timeout();
+  Run();
+
+  EXPECT_EQ(kIotaStatusHttpRequestTimeout, status);
+}
+
+TEST_F(CurlHttpcTest, MultiRequestTimeout) {
+  TestHttpcJsonResponse response1("\"hello\"");
+  TestHttpcJsonResponse response2("\"hello\"");
+
+  EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
+      .WillOnce(Return(&response1))
+      .WillOnce(Return(&response2))
+      .WillOnce(Return(&response1))
+      .WillOnce(Return(&response2));
+
+  uint32_t status1 = 0;
+  uint32_t status2 = 0;
+  IotaStatus iotaStatus1 = kIotaStatusSuccess;
+  IotaStatus iotaStatus2 = kIotaStatusSuccess;
+
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status1)
+                                   .request(),
+                       nullptr);
+
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(request_status_saver_)
+                                   .set_user_data(&iotaStatus1)
+                                   .request(),
+                       nullptr);
+
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status2)
+                                   .request(),
+                       nullptr);
+
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_callback(request_status_saver_)
+                                   .set_user_data(&iotaStatus2)
+                                   .request(),
+                       nullptr);
+
+  response2.Timeout();
+  Run();
+
+  EXPECT_EQ(200U, status1);
+  EXPECT_EQ(kIotaStatusHttpRequestTimeout, iotaStatus1);
+  EXPECT_EQ(200U, status2);
+  EXPECT_EQ(kIotaStatusHttpRequestTimeout, iotaStatus2);
 }
 
 }  //  namespace

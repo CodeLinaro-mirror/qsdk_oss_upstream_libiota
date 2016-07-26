@@ -91,7 +91,8 @@ static IotaStatus send_(IotaHttpMethod method,
                               .post_data = (const char*)bytes,
                               .status_only = status_only,
                               .final_callback = callback,
-                              .user_data = cloud};
+                              .user_data = cloud,
+                              .timeout = IOTA_DEFAULT_HTTP_TIMEOUT_MS};
 
   IOTA_LOG_INFO("Sending %s Request %s", iota_http_method_name(method),
                 url_bytes);

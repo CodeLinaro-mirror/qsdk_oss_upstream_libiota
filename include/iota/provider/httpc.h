@@ -133,6 +133,8 @@ typedef struct {
   IotaHttpClientCallback final_callback;
   IotaHttpClientCallback stream_response_callback;
   void* user_data;
+  // A timeout value of zero means that the request will never timeout.
+  unsigned int timeout;
 } IotaHttpClientRequest;
 
 /**

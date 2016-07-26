@@ -117,6 +117,11 @@ class TestHttpcResponse {
   virtual bool is_truncated() = 0;
 
   /**
+   * Returns whether this response timed out.
+   */
+  virtual bool is_timed_out() = 0;
+
+  /**
    * Returns whether there was a overall failure.
    */
   virtual IotaStatus request_status() = 0;
@@ -133,6 +138,9 @@ class TestHttpcResponse {
 
   /** Resume any response generation for this request. */
   virtual void Resume() = 0;
+
+  /** Force a timeout for this request. */
+  virtual void Timeout() = 0;
 };
 
 class StaticTestHttpcResponse : public TestHttpcResponse {
@@ -154,6 +162,8 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   bool is_truncated() override { return truncated_; }
 
+  bool is_timed_out() override { return timeout_; }
+
   void ConsumeData(size_t len) override {}
 
   void Truncate() override { truncated_ = true; }
@@ -164,6 +174,8 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   void Resume() override { paused_ = false; }
 
+  void Timeout() override { timeout_ = true; }
+
  protected:
   std::string content_type_;
   std::string data_;
@@ -171,6 +183,7 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
   uint16_t http_status_ = 200;
   bool paused_ = false;
   bool truncated_ = false;
+  bool timeout_ = false;
   IotaStatus request_status_ = kIotaStatusSuccess;
 };
 
@@ -198,6 +211,8 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   bool is_truncated() override { return truncated_; }
 
+  bool is_timed_out() override { return timeout_; }
+
   /**
    * Sends a chunk of data to the client, activating the request.
    *
@@ -219,6 +234,8 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   void Resume() override { paused_ = false; }
 
+  void Timeout() override { timeout_ = true; }
+
  protected:
   std::string content_type_;
   std::string data_;
@@ -230,6 +247,7 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
   bool complete_ = false;
   bool paused_ = false;
   bool truncated_ = false;
+  bool timeout_ = false;
   IotaStatus request_status_ = kIotaStatusSuccess;
 };
 

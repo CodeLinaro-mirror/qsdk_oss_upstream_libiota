@@ -742,7 +742,8 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
       .url = url_bytes,
       .final_callback = iota_gcm_handle_connect_complete_,
       .stream_response_callback = iota_gcm_handle_connect_stream_,
-      .user_data = cloud};
+      .user_data = cloud,
+      .timeout = 0};
 
   iota_gcm_state_set_connection_pending(&cloud->gcm_fsm);
   return cloud->providers->httpc->send_request(
