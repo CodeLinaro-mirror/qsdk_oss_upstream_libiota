@@ -169,4 +169,5 @@ on the serial terminal.
 ## Missing Features
 
 *   No support for command push from server. Commands are pulled periodically.
-*   Supports connecting to only open wifi networks.
+*   Only the following authentication schemes: WPA2 w/PSK, WPA w/PSK, WEP and
+    following encryption schemes: AES, TKIP are supported for a secured AP.

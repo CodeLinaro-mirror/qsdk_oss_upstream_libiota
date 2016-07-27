@@ -45,6 +45,12 @@ static bool is_debug_timer_active_ = false;
 // Redefine dhcp constant here as inlcuding qcom_internal.h causes compilation
 // errors.
 static const A_INT32 IP_CONFIG_DHCP = 2;
+static const A_UINT8 QCOM_WLAN_LINK_STATE_CONNECTED_STATE = 4;
+
+static const A_INT32 ATH_CIPHER_TYPE_TKIP = 0x04;
+static const A_INT32 ATH_CIPHER_TYPE_CCMP = 0x08;
+static const A_INT32 ATH_CIPHER_TYPE_WEP = 0x02;
+static const A_INT32 ATH_CIPHER_TYPE_NONE = 0x00;
 
 // Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
@@ -84,7 +90,13 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
     return;
   }
 
-  bool is_connected = (value == 0) ? false : true;
+  A_UINT8 conn_state;
+  if (qcom_get_state(g_iota_network_interface_id, &conn_state) == A_ERROR) {
+    QC_IOTA_LOG("unable to get connection state");
+    return;
+  }
+
+  bool is_connected = (conn_state == QCOM_WLAN_LINK_STATE_CONNECTED_STATE);
 
   if (g_is_qc_iota_dev_connected == is_connected) {
     // No change in state.
@@ -124,19 +136,92 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
     return A_ERROR;
   }
 
+  A_INT32 wlan_crypt = WLAN_CRYPT_NONE;
+  A_INT32 wlan_auth = WLAN_AUTH_NONE;
+
+  qcom_start_scan_params_t params;
+  params.forceFgScan = 1;
+  params.scanType = WMI_LONG_SCAN;
+  params.numChannels = 0;
+  params.homeDwellTimeInMs = 0;
+  params.forceScanIntervalInMs = 1;
+
+  if (qcom_set_scan(g_iota_network_interface_id, &params) == A_ERROR) {
+    QC_IOTA_LOG("Set scan failure");
+    return A_ERROR;
+  }
+
+  QCOM_BSS_SCAN_INFO* scanList = NULL;
+  uint16_t count;
+
+  if (qcom_get_scan(g_iota_network_interface_id, &scanList, &count) ==
+      A_ERROR) {
+    QC_IOTA_LOG("Get scan failure");
+    return A_ERROR;
+  }
+
+  if (count <= 0) {
+    QC_IOTA_LOG("No APs with this SSID were found.");
+    return A_ERROR;
+  } else {
+    QCOM_BSS_SCAN_INFO info = scanList[0];
+    QC_IOTA_LOG("Found AP with ssid:%s, rssi:%d", info.ssid, info.rssi);
+
+    if (info.security_enabled) {
+      if (argc <= 2) {
+        QC_IOTA_LOG("AP is secured, passphrase is required.");
+        return A_ERROR;
+      } else if (info.rsn_auth) {
+        wlan_auth = WLAN_AUTH_WPA2_PSK;
+        if (info.rsn_cipher & ATH_CIPHER_TYPE_CCMP) {
+          wlan_crypt = WLAN_CRYPT_AES_CRYPT;
+        } else if (info.rsn_cipher & ATH_CIPHER_TYPE_TKIP) {
+          wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
+        }
+      } else if (info.wpa_auth) {
+        wlan_auth = WLAN_AUTH_WPA_PSK;
+        if (info.wpa_cipher & ATH_CIPHER_TYPE_CCMP) {
+          wlan_crypt = WLAN_CRYPT_AES_CRYPT;
+        } else if (info.wpa_cipher & ATH_CIPHER_TYPE_TKIP) {
+          wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
+        }
+      } else {
+        wlan_auth = WLAN_AUTH_NONE;
+        wlan_crypt = WLAN_CRYPT_WEP_CRYPT;
+      }
+    }
+  }
+
+  if (argc > 2 &&
+      qcom_sec_set_passphrase(g_iota_network_interface_id, argv[2]) ==
+          A_ERROR) {
+    QC_IOTA_LOG("Unable to set passphrase");
+    return A_ERROR;
+  }
+
+  if (qcom_sec_set_auth_mode(g_iota_network_interface_id, wlan_auth) ==
+      A_ERROR) {
+    QC_IOTA_LOG("Unable to set authentication mode");
+    return A_ERROR;
+  }
+
+  if (wlan_crypt == WLAN_CRYPT_WEP_CRYPT &&
+      (qcom_sec_set_wepkey(g_iota_network_interface_id, 1, argv[2]) ==
+           A_ERROR ||
+       qcom_sec_set_wepkey_index(g_iota_network_interface_id, 1) == A_ERROR ||
+       qcom_sec_set_wep_mode(g_iota_network_interface_id, 2) == A_ERROR)) {
+    QC_IOTA_LOG("Unable to set WEP encryption mode and parameters");
+    return A_ERROR;
+  } else if (qcom_sec_set_encrypt_mode(g_iota_network_interface_id,
+                                       wlan_crypt) == A_ERROR) {
+    QC_IOTA_LOG("Unable to set encryption mode");
+    return A_ERROR;
+  }
+
   if (qcom_set_connect_callback(g_iota_network_interface_id,
                                 wifi_connect_callback_) == A_ERROR) {
     QC_IOTA_LOG("Connect callback registration failed");
     return A_ERROR;
-  }
-
-  if (argc > 2) {
-    QC_IOTA_LOG("Trying to connect w/WPA2");
-    if (qcom_sec_set_passphrase(g_iota_network_interface_id, argv[2]) ==
-        A_ERROR) {
-      QC_IOTA_LOG("Unable to set passphrase");
-      return A_ERROR;
-    }
   }
 
   QC_IOTA_LOG("connecting to : %s", ssid);
