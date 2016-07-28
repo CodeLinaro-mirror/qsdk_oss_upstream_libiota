@@ -339,7 +339,7 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
       IOTA_LOG_ERROR(
           "Fatal error handling command state change: status_code=%d "
           "response=%s",
-          response->status_code, iota_buffer_str_ptr(&response->data_buf));
+          response->http_status_code, iota_buffer_str_ptr(&response->data_buf));
       pending_command->state = kIotaWeaveCommandStateComplete;
       return iota_buffer_get_length(&response->data_buf);
     }
@@ -430,7 +430,7 @@ static ssize_t get_command_queue_callback_(IotaStatus request_status,
   if (!is_iota_http_success(response)) {
     iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
         &cloud->cmdq_fsm, cloud->providers->time);
-    IOTA_LOG_DEBUG("Command Queue Status: %d", response->status_code);
+    IOTA_LOG_DEBUG("Command Queue Status: %d", response->http_status_code);
 
     if (is_iota_http_success_ignore_truncation(response)) {
       // TODO(jmccullough): Fallback to abbreviated interaction mode.
@@ -446,7 +446,7 @@ static ssize_t get_command_queue_callback_(IotaStatus request_status,
       // Try again later after a fatal error.
       IOTA_LOG_ERROR(
           "Error fetching command queue.  status_code=%d, response=%s",
-          response->status_code, iota_buffer_str_ptr(&response->data_buf));
+          response->http_status_code, iota_buffer_str_ptr(&response->data_buf));
       iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                           cloud->providers->time);
     }
@@ -551,7 +551,7 @@ static ssize_t patch_device_state_callback_(IotaStatus request_status,
                                           cloud->providers->time);
     } else {
       IOTA_LOG_ERROR("Device state fatal error, status_code=%d",
-                     response->status_code);
+                     response->http_status_code);
       // Try again with a full sync next time.
       iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
       // Record as a failure to back-off.

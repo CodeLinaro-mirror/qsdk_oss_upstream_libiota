@@ -178,7 +178,7 @@ static void complete_request_(IotaHttpClientProvider* iota_provider,
 
   curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
                     &curl_response_status_code);
-  request->response->status_code = curl_response_status_code;
+  request->response->http_status_code = curl_response_status_code;
 
   if (request->final_callback != NULL) {
     request->final_callback(kIotaStatusSuccess, request->response,

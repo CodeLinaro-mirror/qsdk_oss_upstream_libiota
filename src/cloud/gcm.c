@@ -143,7 +143,7 @@ static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
 
   if (!is_iota_http_success(response)) {
     IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d response=%s",
-                   response->status_code,
+                   response->http_status_code,
                    iota_buffer_str_ptr(&response->data_buf));
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
@@ -676,11 +676,11 @@ static ssize_t iota_gcm_handle_connect_complete_(
   }
 
   IOTA_LOG_DEBUG("GCM connect: Response completed with status code: %d",
-                 response->status_code);
+                 response->http_status_code);
 
   if (!is_iota_http_success(response)) {
     IOTA_LOG_ERROR("GCM connect response error: status_code=%d response=%s",
-                   response->status_code,
+                   response->http_status_code,
                    iota_buffer_str_ptr(&response->data_buf));
   }
 

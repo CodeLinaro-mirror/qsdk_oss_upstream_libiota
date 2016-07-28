@@ -63,11 +63,11 @@ typedef struct {
  */
 typedef struct {
   IotaBuffer data_buf;
-  uint16_t status_code;
+  uint16_t http_status_code;
   // A short identifier to associate a response with the original request.
   uint16_t request_id;
   // True if the response overflowed the data_buffer, independent of the
-  // status_code of the overall response.
+  // http_status_code of the overall response.
   bool truncated;
   // TODO(mcolagrosso): Add a field for response content type.
 } IotaHttpClientResponse;
@@ -164,7 +164,7 @@ void iota_httpc_response_destroy(IotaHttpClientResponse* response);
  */
 static inline bool is_iota_http_success_ignore_truncation(
     const IotaHttpClientResponse* response) {
-  return response->status_code >= 100 && response->status_code < 400;
+  return response->http_status_code >= 100 && response->http_status_code < 400;
 }
 
 /**
@@ -183,7 +183,7 @@ static inline bool is_iota_http_success(
  */
 static inline bool is_iota_http_auth_failure(
     const IotaHttpClientResponse* response) {
-  return response->status_code == 401;
+  return response->http_status_code == 401;
 }
 
 /**
@@ -192,7 +192,7 @@ static inline bool is_iota_http_auth_failure(
  */
 static inline bool is_iota_transport_failure(
     const IotaHttpClientResponse* response) {
-  return response->status_code >= 500 && response->status_code < 600;
+  return response->http_status_code >= 500 && response->http_status_code < 600;
 }
 
 /**

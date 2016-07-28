@@ -79,10 +79,10 @@ bool TestHttpcActiveRequest::Run() {
           &chunk->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
           rdata.size());
       assert(append_success);
-      chunk->status_code = response_->http_status();
+      chunk->http_status_code = response_->http_status();
     } else {
       printf("Cancelling request to %s\n", request_->url().c_str());
-      chunk->status_code = 408 /* Request Timeout */;
+      chunk->http_status_code = 408 /* Request Timeout */;
       // Force close.
       response_->Close();
     }

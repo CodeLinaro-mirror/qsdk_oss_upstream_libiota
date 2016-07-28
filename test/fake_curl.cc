@@ -58,7 +58,7 @@ struct FakeCurlEasy {
   void* priv = nullptr;
   // whether the final callback was invoked.
   bool done = false;
-  long status_code = 0;
+  long http_status_code = 0;
   // struct passed back as the result of curl_multi_info_read.
   struct CURLMsg msg = {};
 };
@@ -91,7 +91,7 @@ static ssize_t stream_callback_(IotaStatus request_status,
                                 void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
-  fake_easy->status_code = response->status_code;
+  fake_easy->http_status_code = response->http_status_code;
 
   size_t len = iota_buffer_get_length(&response->data_buf);
 
@@ -266,7 +266,7 @@ CURLcode curl_easy_getinfo(CURL* curl, CURLINFO info, ...) {
   switch (info) {
     case CURLINFO_RESPONSE_CODE: {
       i = va_arg(ap, long*);
-      *i = fake_easy->status_code;
+      *i = fake_easy->http_status_code;
       break;
     }
     case CURLINFO_PRIVATE: {

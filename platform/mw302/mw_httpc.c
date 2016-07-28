@@ -89,7 +89,7 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
       // TODO(jmccullough): Fail the request.
       return;
     }
-    request->response->status_code = request->resp->status_code;
+    request->response->http_status_code = request->resp->status_code;
     // TODO(jmccullough): stopship headers.
   }
 
@@ -173,7 +173,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     // Truncated url to cope with wmlogs max output length.
     wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret,
             iota_request->url);
-    request->response->status_code = 504;
+    request->response->http_status_code = 504;
     request->is_error = true;
   }
 
@@ -205,13 +205,13 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     // TODO(jmccullough): use custom json flag here?
     ret = http_prepare_req(request->handle, &request->req, 0);
     if (ret < 0) {
-      request->response->status_code = 504;
+      request->response->http_status_code = 504;
       request->is_error = true;
     }
   }
 
   if (!mw_httpc->is_connected) {
-    request->response->status_code = 504;
+    request->response->http_status_code = 504;
     request->is_error = true;
   }
 

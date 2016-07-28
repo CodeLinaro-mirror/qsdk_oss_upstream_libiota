@@ -58,7 +58,7 @@ static ssize_t iota_gcm_handle_ack_complete_(IotaStatus request_status,
   }
 
   IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
-                 response->status_code);
+                 response->http_status_code);
   iota_http_backoff_state_set_success(&cloud->gcm_backoff);
 
   if (out->state != kIotaGcmAckPending) {

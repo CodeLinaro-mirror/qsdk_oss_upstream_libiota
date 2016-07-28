@@ -64,7 +64,7 @@ static ssize_t status_saver_(IotaStatus request_status,
                              IotaHttpClientResponse* response,
                              void* user_data) {
   uint32_t* status_ptr = reinterpret_cast<uint32_t*>(user_data);
-  *status_ptr = response->status_code;
+  *status_ptr = response->http_status_code;
   return iota_buffer_get_length(&response->data_buf);
 }
 

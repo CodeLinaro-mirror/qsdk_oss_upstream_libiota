@@ -161,7 +161,7 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
               response->resp_code);
 
   IotaHttpClientResponse* iota_response = qc_request->response;
-  iota_response->status_code = response->resp_code;
+  iota_response->http_status_code = response->resp_code;
 
   if (response->more) {
     QC_IOTA_LOG("Processing more response payloads");
