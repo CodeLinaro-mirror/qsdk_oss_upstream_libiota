@@ -65,12 +65,15 @@ extern IotaDaemon* build_daemon(void);
 void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   QC_IOTA_LOG("Acquired dhcp");
 
-  // TODO(borthakur): Need to  investigate this ntp solution in terms of
-  // security and accuracy.
-  QC_IOTA_LOG("Starting SNTP client");
-  qcom_enable_sntp_client(1);
+  if (!g_is_qc_iota_dev_connected) {
+    // TODO(borthakur): Need to investigate this ntp solution in terms of
+    // security and accuracy.
+    QC_IOTA_LOG("Starting SNTP client");
+    qcom_enable_sntp_client(1);
 
-  qc_iota_daemon_set_connected(g_iota_daemon, true);
+    qc_iota_daemon_set_connected(g_iota_daemon, true);
+    g_is_qc_iota_dev_connected = true;
+  }
 }
 
 // Callback method registered with qcom sdk for wifi connect/disconnect
@@ -95,10 +98,9 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
     qcom_ipconfig(device_id, IP_CONFIG_DHCP, &ip_address, &subnet_mask,
                   &gateway_ip);
   } else {
-    qc_iota_daemon_set_connected(g_iota_daemon, is_connected);
+    qc_iota_daemon_set_connected(g_iota_daemon, false);
+    g_is_qc_iota_dev_connected = false;
   }
-
-  g_is_qc_iota_dev_connected = is_connected;
 }
 
 void report_mem_stats_(const char* message) {
