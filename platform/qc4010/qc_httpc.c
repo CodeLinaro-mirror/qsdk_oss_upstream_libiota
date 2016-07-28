@@ -31,10 +31,6 @@
 // SSL port.
 static A_UINT8* qc_iota_http_port = (A_UINT8*)"443";
 
-//TODO(borthakur): Remove this global variable once artificial delay between
-// back to back connects start to work.
-time_t g_last_disconnect_ts = 0;
-
 typedef struct IotaQcRequest_ IotaQcRequest;
 
 struct IotaQcRequest_ {
@@ -241,13 +237,6 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
   QC_IOTA_LOG("Connecting to: %s path: %s", qc_request->hostname,
               url + path_start_index);
 
-  // TODO(borthakur): Investigate removing this artificial delay in establishing
-  // connections.
-  time_t delta_ts = tx_time_get() / XT_TICK_PER_SEC - g_last_disconnect_ts;
-  if (delta_ts <= 3) {
-    qcom_thread_msleep( (3-delta_ts) * 1000);
-  }
-
   // Connect to weave server.
   if (qcom_http_client_method(HTTPC_CONNECT_SSL_CMD,
                               (A_UINT8*)qc_request->hostname, qc_iota_http_port,
@@ -393,7 +382,6 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       QC_IOTA_LOG("Error disconnecting from %s", request->hostname);
       request->is_http_connected = false;
     }
-    g_last_disconnect_ts = tx_time_get() / XT_TICK_PER_SEC;
   }
 
   if (status != kIotaStatusSuccess) {
