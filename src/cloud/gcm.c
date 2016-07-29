@@ -632,18 +632,33 @@ static bool iota_gcm_extract_and_process_json_payloads_(
   return true;
 }
 
+static void iota_gcm_handle_connect_failure_(IotaWeaveCloud* cloud) {
+  iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
+                                      cloud->providers->time);
+  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+}
+
 static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
                                                IotaHttpClientResponse* response,
                                                void* user_data) {
-  // Fail fast if the response has been truncated. Returning -1 will cause a GCM
-  // reconnect (which wil cause a command queue poll).
-  if (response->truncated) {
-    IOTA_LOG_ERROR("GCM connect error: response has been truncated.");
-    IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+
+  // Fail fast if the there are any errors.
+  // Returning -1 will cause a GCM reconnect (which will cause a command queue
+  // poll).
+
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("GCM connect request error: status_code=%d", request_status);
+    iota_gcm_handle_connect_failure_(cloud);
     return -1;
   }
 
-  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  if (response->truncated) {
+    IOTA_LOG_ERROR("GCM connect error: response has been truncated.");
+    IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
+    iota_gcm_handle_connect_failure_(cloud);
+    return -1;
+  }
 
   // Keep the connection marked as healthy.
   if (response->request_id == cloud->gcm_fsm.current_request_id) {
@@ -669,9 +684,7 @@ static ssize_t iota_gcm_handle_connect_complete_(
 
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("GCM connect request error: status_code=%d", request_status);
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
-    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+    iota_gcm_handle_connect_failure_(cloud);
     return 0;
   }
 
@@ -693,9 +706,7 @@ static ssize_t iota_gcm_handle_connect_complete_(
     if (is_iota_http_success(response)) {
       IOTA_LOG_WARN("GCM disconnect without drain");
     }
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
-    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+    iota_gcm_handle_connect_failure_(cloud);
   }
 
   return iota_buffer_get_length(&response->data_buf);

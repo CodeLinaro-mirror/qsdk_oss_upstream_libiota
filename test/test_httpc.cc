@@ -98,6 +98,7 @@ bool TestHttpcActiveRequest::Run() {
         printf("stream_callback returned %d, closing request to %s\n", len,
                request_->url().c_str());
         response_->Close();
+        return !response_->is_complete();
       }
     }
     if (request_->final_callback() != nullptr &&
