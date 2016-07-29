@@ -30,7 +30,7 @@ namespace iota {
 namespace testing {
 namespace {
 
-static ssize_t unreachable_callback_(IotaStatus status,
+static ssize_t unreachable_callback_(IotaStatus request_status,
                                      IotaHttpClientResponse* response,
                                      void* user_data) {
   assert(false);

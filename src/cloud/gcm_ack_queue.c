@@ -42,15 +42,15 @@ bool iota_gcm_ack_state_should_ack(IotaGcmAckQueue* q) {
   return q->ack_set[q->out_index].state == kIotaGcmAckEnqueued;
 }
 
-static ssize_t iota_gcm_handle_ack_complete_(IotaStatus status,
+static ssize_t iota_gcm_handle_ack_complete_(IotaStatus request_status,
                                              IotaHttpClientResponse* response,
                                              void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaGcmAckQueue* q = cloud->gcm_ack_queue;
   IotaGcmAck* out = &q->ack_set[q->out_index];
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("GCM Ack error: status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("GCM Ack error: status_code=%d", request_status);
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
     out->state = kIotaGcmAckEnqueued;

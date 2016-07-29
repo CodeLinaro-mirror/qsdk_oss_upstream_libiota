@@ -127,13 +127,14 @@ static bool iota_gcm_get_gcm_registration_id_(
   return is_iota_status_success(scan_status);
 }
 
-static ssize_t iota_gcm_handle_register_(IotaStatus status,
+static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
                                          IotaHttpClientResponse* response,
                                          void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("Error regisitering with GCM: status_code=%d",
+                   request_status);
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
     iota_gcm_state_set_unknown(&cloud->gcm_fsm);
@@ -631,7 +632,7 @@ static bool iota_gcm_extract_and_process_json_payloads_(
   return true;
 }
 
-static ssize_t iota_gcm_handle_connect_stream_(IotaStatus status,
+static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
                                                IotaHttpClientResponse* response,
                                                void* user_data) {
   // Fail fast if the response has been truncated. Returning -1 will cause a GCM
@@ -661,13 +662,13 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus status,
 }
 
 static ssize_t iota_gcm_handle_connect_complete_(
-    IotaStatus status,
+    IotaStatus request_status,
     IotaHttpClientResponse* response,
     void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("GCM connect request error: status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("GCM connect request error: status_code=%d", request_status);
     iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
                                         cloud->providers->time);
     iota_gcm_state_set_disconnected(&cloud->gcm_fsm);

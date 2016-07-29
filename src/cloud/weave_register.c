@@ -33,7 +33,7 @@ static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
 
 /** Declaration for the registration state machine. */
-static ssize_t advance_registration_(IotaStatus status,
+static ssize_t advance_registration_(IotaStatus request_status,
                                      IotaHttpClientResponse* response,
                                      void* user_data);
 
@@ -171,7 +171,7 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   }
 }
 
-ssize_t advance_registration_(IotaStatus status,
+ssize_t advance_registration_(IotaStatus request_status,
                               IotaHttpClientResponse* response,
                               void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
@@ -181,7 +181,7 @@ ssize_t advance_registration_(IotaStatus status,
   switch (cloud->state) {
     case kIotaWeaveCloudStateRegistrationStarted: {
       IotaConstBuffer registration_ticket;
-      if (!is_iota_status_success(status) ||
+      if (!is_iota_status_success(request_status) ||
           !iota_weave_get_registration_results(&result_bytes,
                                                &registration_ticket)) {
         IOTA_LOG_WARN("Registration Ticket Failed:");
@@ -210,7 +210,7 @@ ssize_t advance_registration_(IotaStatus status,
     case kIotaWeaveCloudStateRegistrationFinalizing: {
       IotaConstBuffer auth_code;
       IotaConstBuffer device_id;
-      if (!is_iota_status_success(status) ||
+      if (!is_iota_status_success(request_status) ||
           !iota_weave_get_finalize_results(&result_bytes, &auth_code,
                                            &device_id)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
@@ -240,7 +240,7 @@ ssize_t advance_registration_(IotaStatus status,
       int32_t expires_in;
       IotaConstBuffer refresh_token;
 
-      if (!is_iota_status_success(status) ||
+      if (!is_iota_status_success(request_status) ||
           !iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
                                                 &expires_in, &refresh_token)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedOAuth);

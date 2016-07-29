@@ -75,11 +75,11 @@ typedef struct {
 /**
  * Handles the response to an HTTP request. Clients register a callback of this
  * type with IotaHttpClientSendRequest below.
- * @param status - indicates whether the request was successful
- * (kIotaStatusSuccess). Note that a successful request could
- * still carry a http error indicated within the response
- * structure. An error status here indicates that the request
- * itself was not sent out or response timed out.
+ * @param request_status - indicates whether the request was
+ * successful (kIotaStatusSuccess). Note that a successful
+ * request could still carry a http error indicated within the
+ * response structure. An error status here indicates that the
+ * request itself was not sent out.
  * @param reponse - details of the http response. The request id
  * within the response is always valid but the buffer may not be
  * if the overall status was not kIotaStatusSuccess.
@@ -96,7 +96,7 @@ typedef struct {
  * indicate an error, e.g., the client can't handle a truncated
  * response.
  */
-typedef ssize_t (*IotaHttpClientCallback)(IotaStatus status,
+typedef ssize_t (*IotaHttpClientCallback)(IotaStatus request_status,
                                           IotaHttpClientResponse* response,
                                           void* user_data);
 

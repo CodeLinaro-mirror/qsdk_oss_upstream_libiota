@@ -233,13 +233,14 @@ bool is_iota_weave_cloud_access_expired(IotaWeaveCloud* cloud) {
           cloud->providers->time->get(cloud->providers->time));
 }
 
-static ssize_t oauth_refresh_callback_(IotaStatus status,
+static ssize_t oauth_refresh_callback_(IotaStatus request_status,
                                        IotaHttpClientResponse* response,
                                        void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("OAuth refresh request error status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("OAuth refresh request error status_code=%d",
+                   request_status);
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                         cloud->providers->time);
     initiate_oauth_refresh_(cloud);
@@ -302,13 +303,14 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud) {
   return iota_weave_oauth_send_refresh_request(cloud, oauth_refresh_callback_);
 }
 
-static ssize_t patch_command_state_callback_(IotaStatus status,
+static ssize_t patch_command_state_callback_(IotaStatus request_status,
                                              IotaHttpClientResponse* response,
                                              void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Command State Change request error status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("Command State Change request error status_code=%d",
+                   request_status);
     IotaWeaveCommand* pending_command =
         iota_weave_local_command_queue_pending_sync_command(
             cloud->command_queue);
@@ -411,13 +413,14 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   return kIotaStatusSuccess;
 }
 
-static ssize_t get_command_queue_callback_(IotaStatus status,
+static ssize_t get_command_queue_callback_(IotaStatus request_status,
                                            IotaHttpClientResponse* response,
                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Command queue fetch request error status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("Command queue fetch request error status_code=%d",
+                   request_status);
     iota_http_backoff_state_add_failure(&cloud->weave_backoff,
                                         cloud->providers->time);
     iota_weave_cloud_command_queue_state_request_fetch(&cloud->cmdq_fsm);
@@ -525,13 +528,13 @@ IotaStatus iota_weave_cloud_encode_partial_device_state(
   return kIotaStatusSuccess;
 }
 
-static ssize_t patch_device_state_callback_(IotaStatus status,
+static ssize_t patch_device_state_callback_(IotaStatus request_status,
                                             IotaHttpClientResponse* response,
                                             void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Command state patch error status_code=%d", status);
+  if (!is_iota_status_success(request_status)) {
+    IOTA_LOG_ERROR("Command state patch error status_code=%d", request_status);
     iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                         cloud->providers->time);
     iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
