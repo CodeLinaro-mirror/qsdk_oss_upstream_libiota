@@ -18,10 +18,10 @@
 
 from __future__ import print_function
 
+import argparse
 import datetime
 import errno
 import os
-import requests
 import stat
 import subprocess
 import sys
@@ -31,10 +31,19 @@ import sys
 IOTA_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), '../'))
 sys.path.append(os.path.join(IOTA_ROOT, 'tools/lib'))
 
+# Locate the QC SDK root directory and grab the default location of the SharkSSL
+# binary tool. The tool is a 64-bit executable, so this script must be run on a
+# 64-bit machine; the current file path assumes you have an sshfs directory
+# called iota-home pointing to the QC virtual machine.
+QC_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__),
+                                        '../../iota-home/4010.tx.2.0_sdk'))
+SHARKSSL_TOOL = os.path.join(QC_ROOT, 'target/tool/linux/SharkSslParseCAList')
+
 # pylint: disable=g-import-not-at-top
 from iota_certs import CertificateList
 from jinja2 import Environment
 from jinja2 import PackageLoader
+import requests
 
 
 def get_root_certs():
@@ -74,23 +83,41 @@ def clang_format(files):
                          files) == 0
 
 
-def write_file(filename, data):
+def write_file(filename, data, clang=True):
   """Write |data| to |filename| and clean up the C file in the process."""
   enable_write(filename)
   with open(filename, 'wb') as fh:
     fh.write(data + '\n')
-  clang_format([filename])
+  if clang:
+    clang_format([filename])
   disable_write(filename)
 
 
-def main(_argv):
+def get_binary_cert(filename, data, shark_path):
+  write_file(filename, data, False)
+  p1 = subprocess.Popen([shark_path, filename], stdout=subprocess.PIPE)
+  p2 = subprocess.Popen(['grep', ','], stdin=p1.stdout, stdout=subprocess.PIPE)
+  p1.stdout.close()
+  output = p2.communicate()[0]
+  os.remove(filename)
+  return output
+
+
+def main(args):
   jinja_env = Environment(
       loader=PackageLoader('iota_certs', 'templates'),
       trim_blocks=True, lstrip_blocks=True,
       line_statement_prefix='%%',
       line_comment_prefix='##')
 
-  cert_list = CertificateList(get_root_certs())
+  if not args.force and not os.path.isfile(args.sharkssl_tool):
+    print('Unable to find SharkSSL tool at: %s' % args.sharkssl_tool)
+    print('Root certificate files will not be updated.')
+    print('To force pem certificate file to build, use --force.')
+    return
+
+  root_certs = get_root_certs()
+  cert_list = CertificateList(root_certs)
   utcnow = datetime.datetime.utcnow()
 
   data = {
@@ -121,6 +148,37 @@ def main(_argv):
   print('  Date: %s' % data['deadpool_cert']['not_after'])
   print('  Subject: %s' % data['deadpool_cert']['subject'])
 
+  if not os.path.isfile(args.sharkssl_tool):
+    print('SharkSSL binary certificate file was not updated.')
+    return
+
+  binary_certs = get_binary_cert('/tmp/roots.pem', root_certs,
+                                 args.sharkssl_tool)
+  lines = [line.rstrip() for line in binary_certs.splitlines()]
+  binary_certs = '\n'.join(lines)
+
+  binary_data = {
+      'binary_certs': binary_certs
+  }
+
+  bin_dot_c = jinja_env.get_template('root_certs_bin.template.c')
+  bin_output_filename = os.path.join(IOTA_ROOT, 'src', 'root_certs_bin.c')
+  write_file(bin_output_filename, bin_dot_c.render(binary_data))
+
+
+def parse_args():
+  """Parsing args to set SharkSSL tool location and force build options."""
+  parser = argparse.ArgumentParser()
+  parser.add_argument(
+      '-s', '--sharkssl_tool',
+      help='set location of SharkSSL tool if not in default location',
+      type=str, default=SHARKSSL_TOOL)
+  parser.add_argument(
+      '-f', '--force',
+      help="""if enabled, the PEM cert file will build even if the SharkSSL
+              tool cannot be found""",
+      action='store_true')
+  return parser.parse_args()
 
 if __name__ == '__main__':
-  sys.exit(main(sys.argv[1:]))
+  sys.exit(main(parse_args()))

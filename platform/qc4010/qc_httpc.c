@@ -26,6 +26,7 @@
 #include "iota/alloc.h"
 #include "iota/config.h"
 #include "iota/status.h"
+#include "iota/root_certs.h"
 #include "platform/qc4010/qc_log.h"
 
 // SSL port.
@@ -58,8 +59,8 @@ typedef struct {
   IotaHttpClientProvider iota_provider;
   bool is_wifi_connected;
   SSL_CTX* ssl_ctx;
+  SSL_CONFIG ssl_config;
   IotaQcRequest* request;
-
 } QcHttpClientProvider;
 
 // Structure of the QC HTTP response body.
@@ -216,6 +217,7 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
                      IotaHttpClientRequest* iota_request,
                      SSL_CTX* ssl_ctx) {
   const char* url = iota_request->url;
+  SSL_CONFIG* ssl_config = &qc_httpc->ssl_config;
 
   // TODO(borthakur): Remove this code once hanging get is available.
   if (strncmp(url, IOTA_GCM_URL, strlen(IOTA_GCM_URL)) == 0) {
@@ -237,6 +239,14 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
 
   QC_IOTA_LOG("Connecting to: %s path: %s", qc_request->hostname,
               url + path_start_index);
+
+  strncpy(ssl_config->matchName, qc_request->hostname,
+          sizeof(ssl_config->matchName));
+
+  if (qcom_SSL_context_configure(ssl_ctx, ssl_config) != 1) {
+    QC_IOTA_LOG("Failed to configure ssl context");
+    return false;
+  }
 
   // Connect to weave server.
   if (qcom_http_client_method(HTTPC_CONNECT_SSL_CMD,
@@ -316,7 +326,6 @@ static bool send_(QcHttpClientProvider* qc_httpc,
 static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                                 IotaHttpClientRequest* iota_request,
                                 IotaHttpClientRequestId* request_id) {
-
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)iota_provider;
 
 #if 0
@@ -411,6 +420,22 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
               .destroy = &destroy_,
           },
       .is_wifi_connected = false,
+      .ssl_config =
+          (SSL_CONFIG){
+              .protocol = SSL_PROTOCOL_TLS_1_2,
+              .cipher = {TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+                         TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+                         TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+                         TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+                         TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+                         TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+                         TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+                         TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384},
+              .verify =
+                  (SSL_VERIFY_POLICY){
+                      .domain = true, .timeValidity = true, .sendAlert = true,
+                  },
+          },
   };
 
   // TODO(borthakur): STOPSHIP certs.
@@ -418,6 +443,15 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
       qcom_SSL_ctx_new(SSL_CLIENT, 6000 /*input buf*/, 3500 /*output buf*/, 0);
   if (provider->ssl_ctx == NULL) {
     QC_IOTA_LOG("Failed to create ssl context");
+    destroy_((IotaHttpClientProvider*)provider);
+    return NULL;
+  }
+
+  if (qcom_SSL_setCaList(provider->ssl_ctx, (A_UINT8*)kIotaRootCertsSharkBin,
+                         kIotaRootCertsSharkBinSize) != 1) {
+    QC_IOTA_LOG("Failed to set CA list of ssl context");
+    destroy_((IotaHttpClientProvider*)provider);
+    return NULL;
   }
 
   return (IotaHttpClientProvider*)provider;
