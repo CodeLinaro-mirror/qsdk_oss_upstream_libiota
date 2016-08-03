@@ -24,6 +24,7 @@
 #include "qcom_timer.h"
 #include "threadxdmn_api.h"
 #include "qcom_wps.h"
+#include "dsetid.h"
 
 #include "threadx/tx_api.h"
 
@@ -52,6 +53,11 @@ static const A_INT32 ATH_CIPHER_TYPE_CCMP = 0x08;
 static const A_INT32 ATH_CIPHER_TYPE_WEP = 0x02;
 static const A_INT32 ATH_CIPHER_TYPE_NONE = 0x00;
 
+// Preserve connection info for quick reconnect after reset.
+static const int kIotaStorageFileNameWifiConfig =
+    DSETID_VENDOR_START + kIotaStorageFileNameVendorStart + 1;
+A_CHAR last_connect_config[MAX_SSID_LEN + MAX_PASSPHRASE_SIZE + 1];
+
 // Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
@@ -67,6 +73,9 @@ extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
 
 // Method implemented by the component to build its traits.
 extern IotaDaemon* build_daemon(void);
+
+// Forward declarations.
+static A_INT32 iota_store_wifi_credentials_(void);
 
 void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   QC_IOTA_LOG("Acquired dhcp");
@@ -109,6 +118,7 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
     qcom_dhcpc_register_cb(device_id, dhcp_success_callback_);
     qcom_ipconfig(device_id, IP_CONFIG_DHCP, &ip_address, &subnet_mask,
                   &gateway_ip);
+    iota_store_wifi_credentials_();
   } else {
     qc_iota_daemon_set_connected(g_iota_daemon, false);
     g_is_qc_iota_dev_connected = false;
@@ -123,14 +133,7 @@ void debug_timer_callback_(unsigned int unknown, void* context) {
   report_mem_stats_("");
 }
 
-// Attempt connection to a specified wifi AP.
-A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
-  if (argc < 2) {
-    QC_IOTA_LOG("Expected ssid");
-    return A_ERROR;
-  }
-  A_CHAR* ssid = argv[1];
-
+A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
   if (qcom_set_ssid(g_iota_network_interface_id, ssid) == A_ERROR) {
     QC_IOTA_LOG("Error on setting ssid to: %s", ssid);
     return A_ERROR;
@@ -168,7 +171,7 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
     QC_IOTA_LOG("Found AP with ssid:%s, rssi:%d", info.ssid, info.rssi);
 
     if (info.security_enabled) {
-      if (argc <= 2) {
+      if (!password) {
         QC_IOTA_LOG("AP is secured, passphrase is required.");
         return A_ERROR;
       } else if (info.rsn_auth) {
@@ -192,8 +195,8 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
     }
   }
 
-  if (argc > 2 &&
-      qcom_sec_set_passphrase(g_iota_network_interface_id, argv[2]) ==
+  if (password &&
+      qcom_sec_set_passphrase(g_iota_network_interface_id, password) ==
           A_ERROR) {
     QC_IOTA_LOG("Unable to set passphrase");
     return A_ERROR;
@@ -206,7 +209,7 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   if (wlan_crypt == WLAN_CRYPT_WEP_CRYPT &&
-      (qcom_sec_set_wepkey(g_iota_network_interface_id, 1, argv[2]) ==
+      (qcom_sec_set_wepkey(g_iota_network_interface_id, 1, password) ==
            A_ERROR ||
        qcom_sec_set_wepkey_index(g_iota_network_interface_id, 1) == A_ERROR ||
        qcom_sec_set_wep_mode(g_iota_network_interface_id, 2) == A_ERROR)) {
@@ -224,6 +227,13 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
     return A_ERROR;
   }
 
+  size_t password_length = (password) ? strlen(password) : 0;
+  strncpy(last_connect_config, ssid, MAX_SSID_LEN);
+  last_connect_config[MAX_SSID_LEN] = 0;
+  strncpy(last_connect_config + MAX_SSID_LEN + 1, (password) ? password : "",
+          password_length);
+  last_connect_config[MAX_SSID_LEN + 1 + password_length] = 0;
+
   QC_IOTA_LOG("connecting to : %s", ssid);
   if ((qcom_commit(g_iota_network_interface_id) == A_ERROR)) {
     QC_IOTA_LOG("Could not connect to: %s", ssid);
@@ -231,6 +241,16 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   return A_OK;
+}
+
+A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
+  if (argc < 2) {
+    QC_IOTA_LOG("Expected ssid");
+    return A_ERROR;
+  }
+  A_CHAR* ssid = argv[1];
+  A_CHAR* password = (argc > 2) ? argv[2] : NULL;
+  return iota_attempt_connect(ssid, password);
 }
 
 // Register with weave server.
@@ -321,6 +341,49 @@ static console_cmd_t dev_cli_commands[] = {
      .execute = swat_wmiconfig_handle},
 };
 
+A_INT32 iota_attempt_reconnect_(void) {
+  if (g_iota_daemon == NULL) {
+    QC_IOTA_LOG("Daemon not initialized");
+    return A_ERROR;
+  }
+
+  size_t length;
+
+  if (g_iota_daemon->providers.storage) {
+    if (g_iota_daemon->providers.storage->get(
+            g_iota_daemon->providers.storage, kIotaStorageFileNameWifiConfig,
+            (uint8_t*)last_connect_config, sizeof(last_connect_config),
+            &length) != kIotaStatusSuccess) {
+      QC_IOTA_LOG("Unable to load previous wifi configuration");
+      return A_ERROR;
+    }
+    return iota_attempt_connect(last_connect_config,
+                                last_connect_config + MAX_SSID_LEN + 1);
+  }
+
+  return A_ERROR;
+}
+
+A_INT32 iota_store_wifi_credentials_(void) {
+  if (g_iota_daemon == NULL) {
+    QC_IOTA_LOG("Daemon not initialized");
+    return A_ERROR;
+  }
+
+  if (g_iota_daemon->providers.storage) {
+    QC_IOTA_LOG("Saving connection info");
+    if (g_iota_daemon->providers.storage->put(
+            g_iota_daemon->providers.storage, kIotaStorageFileNameWifiConfig,
+            (uint8_t*)last_connect_config,
+            sizeof(last_connect_config)) != kIotaStatusSuccess) {
+      QC_IOTA_LOG("Connection info could not be saved");
+      return A_ERROR;
+    }
+  }
+
+  return A_OK;
+}
+
 // Set up Iota console.
 void iota_console_setup(ULONG which_thread) {
   user_pre_init();
@@ -337,6 +400,7 @@ void iota_console_setup(ULONG which_thread) {
   report_mem_stats_("dev framework initialized");
 
   qc_iota_daemon_create_and_run(build_daemon);
+  iota_attempt_reconnect_();
   task_execute_cli_cmd(); /* Never returns */
 }
 
