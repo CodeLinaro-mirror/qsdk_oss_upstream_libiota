@@ -83,9 +83,14 @@ static ssize_t data_callback_(IotaStatus request_status,
   fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
                          fake_easy->header_arg);
 
-  fake_easy->final_status = request_status;
-  fake_easy->done = true;
+  // Update the final_status if an error has not already been set in the
+  // stream callback. Test http provider always calls fake curl stream callback
+  // before calling final callback.
+  if (fake_easy->final_status == kIotaStatusSuccess) {
+    fake_easy->final_status = request_status;
+  }
 
+  fake_easy->done = true;
   return 0;
 }
 
@@ -101,7 +106,12 @@ static ssize_t stream_callback_(IotaStatus request_status,
   size_t processed = fake_easy->data_func(
       iota_buffer_str_ptr(&response->data_buf), 1, len, fake_easy->data_arg);
 
-  IOTA_ASSERT(len == processed, "Not all data processed");
+  if (processed != len) {
+    fake_easy->final_status = kIotaStatusBufferTooSmall;
+    // From test http provider's point of view this should not be an error. So
+    // not returning -1 here. Fake Curl will provide a CURLE_WRITE_ERROR to the
+    // curl_provider instead.
+  }
 
   return len;
 }
@@ -366,11 +376,13 @@ CURLMsg* curl_multi_info_read(CURLM* multi_handle, int* msgs_in_queue) {
         case kIotaStatusHttpRequestTimeout:
           result = CURLE_OPERATION_TIMEDOUT;
           break;
+        case kIotaStatusBufferTooSmall:
+          result = CURLE_WRITE_ERROR;
+          break;
         default:
           result = CURLE_OK;
           break;
       }
-
       easy->msg.data.result = result;
       return &easy->msg;
     }

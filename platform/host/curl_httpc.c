@@ -45,6 +45,7 @@ typedef struct IotaCurlRequest_ {
   void* user_data;
   IotaHttpClientCallback final_callback;
   IotaHttpClientCallback stream_response_callback;
+  bool is_error;
   IotaCurlRequest* next;
 } IotaCurlRequest;
 
@@ -101,6 +102,8 @@ static size_t write_response_data_(void* contents,
   }
 
   if (request->stream_response_callback != NULL) {
+    // Request status is always success here as stream callbacks are possible
+    // only if the request has been sent out successfully.
     ssize_t bytes_processed = request->stream_response_callback(
         kIotaStatusSuccess, response, request->user_data);
     if (bytes_processed > 0) {
@@ -206,6 +209,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .user_data = iota_request->user_data,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
+      .is_error = false,
       .next = provider->first_request,
   };
 
@@ -251,8 +255,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     IotaStatus header_status = add_request_header_(
         request, iota_request->headers[i].name, iota_request->headers[i].value);
     if (!is_iota_status_success(header_status)) {
-      release_request_(iota_provider, request);
-      return header_status;
+      request->is_error = true;
     }
   }
 
@@ -267,7 +270,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   if (res != CURLM_OK) {
     // TODO(mcolagrosso): Handle errors and populate error struct.
     fprintf(stderr, "curl error: %s", curl_easy_strerror(res));
-    release_request_(iota_provider, request);
+    request->is_error = true;
   }
 
   if (request_id != NULL) {
@@ -327,6 +330,20 @@ IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
 void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
   CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
 
+  // Test if there was a send failure and if so, make a final callback with
+  // error request_status.
+  IotaCurlRequest* next_request = curl_provider->first_request;
+  while (next_request != NULL) {
+    IotaCurlRequest* current_request = next_request;
+    // Keep a pointer to the next request so that if the current request is
+    // deleted looping through the remaining requests would be possible.
+    next_request = next_request->next;
+    if (current_request->is_error) {
+      complete_request_(kIotaStatusHttpRequestFailure, provider,
+                        current_request);
+    }
+  }
+
   int numfds = 0;
 
   // TODO(jmccullough): What to do with wait failures?
@@ -356,6 +373,11 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
         case CURLE_OPERATION_TIMEDOUT:
           status = kIotaStatusHttpRequestTimeout;
           break;
+        case CURLE_WRITE_ERROR:
+          // Indicates that stream or final callback returned error, so
+          // skip this request.
+          release_request_(provider, request);
+          continue;
         default:
           status = kIotaStatusHttpRequestFailure;
           break;

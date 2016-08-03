@@ -76,6 +76,12 @@ static ssize_t request_status_saver_(IotaStatus status,
   return iota_buffer_get_length(&response->data_buf);
 }
 
+static ssize_t stream_error_(IotaStatus request_status,
+                             IotaHttpClientResponse* response,
+                             void* user_data) {
+  return -1;
+}
+
 TEST_F(CurlHttpcTest, BasicGet) {
   TestHttpcJsonResponse response("\"hello\"");
   EXPECT_CALL(*test_httpc_,
@@ -290,6 +296,33 @@ TEST_F(CurlHttpcTest, MultiRequestTimeout) {
   EXPECT_EQ(kIotaStatusHttpRequestTimeout, iotaStatus1);
   EXPECT_EQ(200U, status2);
   EXPECT_EQ(kIotaStatusHttpRequestTimeout, iotaStatus2);
+}
+
+TEST_F(CurlHttpcTest, StreamCallbackError) {
+  TestHttpcStreamingTextHtmlResponse stream_response;
+  EXPECT_CALL(*test_httpc_, GetResponse(_, "http://foo.bar", _))
+      .WillOnce(Return(&stream_response));
+
+  uint32_t status = 0;
+  httpc_->send_request(httpc_, TestHttpcRequest()
+                                   .set_method(kIotaHttpMethodGet)
+                                   .set_url("http://foo.bar")
+                                   .set_stream_callback(stream_error_)
+                                   .set_callback(status_saver_)
+                                   .set_user_data(&status)
+                                   .request(),
+                       nullptr);
+
+  stream_response.AddChunk("abc");
+  Run();
+
+  // Run another job which will trigger the error code CURLE_WRITE_ERROR
+  // from fake curl.
+  stream_response.Close();
+  Run();
+
+  // The final callback should not be called.
+  EXPECT_EQ(0U, status);
 }
 
 }  //  namespace
