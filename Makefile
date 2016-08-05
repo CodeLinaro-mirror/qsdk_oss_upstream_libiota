@@ -57,9 +57,7 @@ test: $(TEST_RUNNER_BIN)
 # Common alias in the open source build world.
 check: test
 
-# Clang-Format changes in the code.
-# https://llvm.org/svn/llvm-project/cfe/trunk/tools/clang-format/
-# git-clang-format
+# Clang-Format changes in the code.  https://google.com/?q=git-clang-format
 clang-format:
 	git clang-format --style=file
 

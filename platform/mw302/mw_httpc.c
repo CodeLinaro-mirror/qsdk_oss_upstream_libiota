@@ -297,7 +297,7 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
   }
   mw_httpc->httpc_config.ctx = ssl_ctx;
   wmlog(kLogger, "SSL context initialized with %dK of root certificate data",
-          kIotaRootCertsPemSize / 1024);
+        kIotaRootCertsPemSize / 1024);
   return (IotaHttpClientProvider*)mw_httpc;
 }
 
