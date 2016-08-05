@@ -76,6 +76,7 @@ static IotaTraitCallbackStatus device_setconfig_(
       iota_daemon_write_device_state(g_iota_daemon, &device_state);
   if (!is_iota_status_success(status)) {
     wmlog_e(kLightLogger, "Error saving device state: %d\n", status);
+    return kIotaTraitCallbackStatusFailure;
   }
   GoogDevice_set_state(self, &device_state);
 
