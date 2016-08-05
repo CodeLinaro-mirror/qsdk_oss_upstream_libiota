@@ -390,8 +390,11 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                                 (A_UINT8*)request->hostname, qc_iota_http_port,
                                 NULL, ssl_ctx) == A_ERROR) {
       QC_IOTA_LOG("Error disconnecting from %s", request->hostname);
-      request->is_http_connected = false;
     }
+    // Irrespective of the disconect success or failure, set state to failure
+    // to ensure that this flag can be correctly used for the next
+    // connect/disconnect operations.
+    request->is_http_connected = false;
   }
 
   return kIotaStatusSuccess;
