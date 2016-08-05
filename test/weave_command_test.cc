@@ -333,7 +333,7 @@ TEST(WeaveCommandTest, DispatchComponentNotPresent) {
   EXPECT_EQ(kIotaStatusCommandComponentNotFound, command_result.status);
 }
 
-TEST(WeaveTest, DispatchCommandNameMissing) {
+TEST(WeaveCommandTest, DispatchCommandNameMissing) {
   TestBuffer command_json(R"'({
     "component": "powerSwitch",
     "parameters": {"state": "on"},

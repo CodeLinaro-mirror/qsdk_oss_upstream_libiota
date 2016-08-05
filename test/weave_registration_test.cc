@@ -300,7 +300,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationRequestErrorResponse) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, RegistrationFlow_FinalizeFailureFatal) {
+TEST(WeaveRegistrationTest, RegistrationFlow_FinalizeFailureFatal) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
@@ -339,7 +339,7 @@ TEST(WeaveTest, RegistrationFlow_FinalizeFailureFatal) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, RegistrationFlow_FinalizeRequestErrorResponse) {
+TEST(WeaveRegistrationTest, RegistrationFlow_FinalizeRequestErrorResponse) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,

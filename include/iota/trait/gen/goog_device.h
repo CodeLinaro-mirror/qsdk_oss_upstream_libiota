@@ -38,11 +38,20 @@ typedef struct GoogDevice_ GoogDevice;
 
 typedef enum {
   GoogDevice_ERROR_UNKNOWN = 0,
+  GoogDevice_ERROR_UNEXPECTED_ERROR = 1,
+  GoogDevice_ERROR_VALUE_OUT_OF_RANGE = 2,
+  GoogDevice_ERROR_INVALID_VALUE = 3,
 } GoogDevice_Errors;
 
 /** State data for the GoogDevice trait. */
 #ifndef GoogDevice_State_SIZEOF_NAME
 #define GoogDevice_State_SIZEOF_NAME 256
+#endif
+#ifndef GoogDevice_State_SIZEOF_LOCATION
+#define GoogDevice_State_SIZEOF_LOCATION 256
+#endif
+#ifndef GoogDevice_State_SIZEOF_DESCRIPTION
+#define GoogDevice_State_SIZEOF_DESCRIPTION 256
 #endif
 #ifndef GoogDevice_State_SIZEOF_SERIAL_NUMBER
 #define GoogDevice_State_SIZEOF_SERIAL_NUMBER 256
@@ -50,37 +59,31 @@ typedef enum {
 #ifndef GoogDevice_State_SIZEOF_HARDWARE_ID
 #define GoogDevice_State_SIZEOF_HARDWARE_ID 256
 #endif
-#ifndef GoogDevice_State_SIZEOF_LOCATION
-#define GoogDevice_State_SIZEOF_LOCATION 256
-#endif
 #ifndef GoogDevice_State_SIZEOF_FIRMWARE_VERSION
 #define GoogDevice_State_SIZEOF_FIRMWARE_VERSION 256
 #endif
-#ifndef GoogDevice_State_SIZEOF_DESCRIPTION
-#define GoogDevice_State_SIZEOF_DESCRIPTION 256
-#endif
 typedef struct {
   char name[GoogDevice_State_SIZEOF_NAME];
+  char location[GoogDevice_State_SIZEOF_LOCATION];
+  char description[GoogDevice_State_SIZEOF_DESCRIPTION];
   char serial_number[GoogDevice_State_SIZEOF_SERIAL_NUMBER];
   char hardware_id[GoogDevice_State_SIZEOF_HARDWARE_ID];
-  char location[GoogDevice_State_SIZEOF_LOCATION];
   char firmware_version[GoogDevice_State_SIZEOF_FIRMWARE_VERSION];
-  char description[GoogDevice_State_SIZEOF_DESCRIPTION];
 } GoogDevice_State;
 
 /** Parameters struct for the SetConfig command. */
-#ifndef GoogDevice_SetConfig_Params_SIZEOF_LOCATION
-#define GoogDevice_SetConfig_Params_SIZEOF_LOCATION 256
-#endif
 #ifndef GoogDevice_SetConfig_Params_SIZEOF_NAME
 #define GoogDevice_SetConfig_Params_SIZEOF_NAME 256
+#endif
+#ifndef GoogDevice_SetConfig_Params_SIZEOF_LOCATION
+#define GoogDevice_SetConfig_Params_SIZEOF_LOCATION 256
 #endif
 #ifndef GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION
 #define GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION 256
 #endif
 typedef struct {
-  char location[GoogDevice_SetConfig_Params_SIZEOF_LOCATION];
   char name[GoogDevice_SetConfig_Params_SIZEOF_NAME];
+  char location[GoogDevice_SetConfig_Params_SIZEOF_LOCATION];
   char description[GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION];
 } GoogDevice_SetConfig_Params;
 

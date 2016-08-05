@@ -71,7 +71,11 @@ def generate_code(schema_root):
 
   generated_files = []
 
-  for trait in traits.values():
+  for trait in traits:
+    if trait.subtraits:
+      print 'INFO: Skipping subtraits container: ' + trait.local_name;
+      continue
+
     basename = os.path.basename(trait.file_desc.name)
     basename = re.sub(r'\.proto$', '', basename)
     basename = trait.vendor_mnemonic + '_' + basename
