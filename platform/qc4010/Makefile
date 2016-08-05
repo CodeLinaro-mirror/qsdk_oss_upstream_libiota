@@ -15,70 +15,90 @@
 
 default: all
 
-LIBIOTA_ROOT_DIR := ../..
-LIBIOTA_QC_DIR := platform/qc4010
+DEPTH := ../..
 
-include qc_common.mk
+include $(DEPTH)/build/qc_common.mk
 
-LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
-PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
+# Platform-specific objects
+PLATFORM_OUT_DIR := $(ARCH_OUT_DIR)/platform/qc4010
+PLATFORM_SRC_DIR := $(IOTA_ROOT)/platform/qc4010
 
-LIBIOTA_LIB = $(LIBDIR)/libiota.a
+PLATFORM_SOURCES := $(wildcard $(PLATFORM_SRC_DIR)/*.c)
+PLATFORM_OBJECTS := $(addprefix $(PLATFORM_OUT_DIR)/,$(notdir $(PLATFORM_SOURCES:.c=.o)))
+PLATFORM_DEPENDS := $(addprefix $(PLATFORM_OUT_DIR)/,$(notdir $(PLATFORM_SOURCES:.c=.d)))
 
-CFLAGS = $(IOTA_COPTS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
+$(PLATFORM_OUT_DIR):
+	@mkdir -p $@
 
-CC = xt-xcc
-AR = xt-ar
-RM = rm -f
-RMDIR = $(RM) -r
+$(PLATFORM_OUT_DIR)/%.o : $(PLATFORM_SRC_DIR)/%.c | $(PLATFORM_OUT_DIR)
+	$(COMPILE.cc)
 
-LIBIOTA_SRC_DIRS := src
-LIBIOTA_SRC_DIRS += src/trait
-LIBIOTA_SRC_DIRS += src/trait/gen
-LIBIOTA_SRC_DIRS += src/cloud
-LIBIOTA_SRC_DIRS += src/provider
-LIBIOTA_SRC_DIRS += third_party/jsmn
+# Third-party objects
+THIRD_PARTY_OUT_DIR := $(ARCH_OUT_DIR)/third_party
+THIRD_PARTY_SRC_DIR := $(IOTA_ROOT)/third_party
 
-CSRCS := $(wildcard *.c) \
-         $(foreach dir, $(LIBIOTA_SRC_DIRS), \
-           $(wildcard $(LIBIOTA_ROOT_DIR)/$(dir)/*.c))
+JSMN_OUT_DIR := $(THIRD_PARTY_OUT_DIR)/jsmn
+JSMN_SRC_DIR := $(THIRD_PARTY_SRC_DIR)/jsmn
 
-OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
-DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
+JSMN_SOURCES := $(JSMN_SRC_DIR)/jsmn.c
+JSMN_OBJECTS := $(addprefix $(JSMN_OUT_DIR)/,$(notdir $(JSMN_SOURCES:.c=.o)))
+JSMN_DEPENDS := $(addprefix $(JSMN_OUT_DIR)/,$(notdir $(JSMN_SOURCES:.c=.d)))
 
-ifneq ($(MAKECMDGOALS),clean)
-ifneq ($(MAKECMDGOALS),mkdbg)
-ifdef DEPS
--include $(DEPS)
-endif
-endif
-endif
+$(JSMN_OUT_DIR):
+	@mkdir -p $@
 
-$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
-	$(CC) $(CFLAGS) -c $< -o $@
+$(JSMN_OUT_DIR)/%.o: $(JSMN_SRC_DIR)/%.c | $(JSMN_OUT_DIR)
+	$(COMPILE.cc) -I$(JSMN_SRC_DIR)
 
-$(LIBIOTA_LIB): $(OBJS)
-	@mkdir -p $(LIBDIR)
-	$(AR) ru $@ $^
+# Platform-independent objects
+LIBIOTA_OUT_DIR := $(ARCH_OUT_DIR)/libiota
+LIBIOTA_SRC_DIR := $(IOTA_ROOT)/src
 
-dirs:
-	@mkdir -p $(dir $(OBJS))
+LIBIOTA_SOURCES := $(wildcard $(LIBIOTA_SRC_DIR)/*.c)
+LIBIOTA_OBJECTS := $(addprefix $(LIBIOTA_OUT_DIR)/,$(notdir $(LIBIOTA_SOURCES:.c=.o)))
+LIBIOTA_DEPENDS := $(addprefix $(LIBIOTA_OUT_DIR)/,$(notdir $(LIBIOTA_SOURCES:.c=.d)))
 
-all: $(OBJS) $(LIBIOTA_LIB)
+$(LIBIOTA_OUT_DIR):
+	@mkdir -p $@
+
+$(LIBIOTA_OUT_DIR)/%.o : $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
+	$(COMPILE.cc)
+
+# Libiota library build
+$(LIBIOTA_LIB): $(PLATFORM_OBJECTS) \
+	$(LIBIOTA_OBJECTS) \
+	$(LIBIOTA_TRAIT_OBJECTS) \
+	$(LIBIOTA_TRAIT_GEN_OBJECTS) \
+	$(CLOUD_COMMON_OBJECTS) \
+	$(PROVIDER_COMMON_OBJECTS) \
+	$(JSMN_OBJECTS) \
+	| $(LIBDIR)
+	$(LINK.a)
+
+all: $(PLATFORM_OBJECTS) $(LIBIOTA_OBJECTS) $(LIBIOTA_TRAIT_OBJECTS) \
+	$(LIBIOTA_TRAIT_GEN_OBJECTS) $(CLOUD_COMMON_OBJECTS) \
+	$(PROVIDER_COMMON_OBJECTS) $(JSMN_OBJECTS) $(LIBIOTA_LIB)
 
 clean:
-	$(RMDIR) $(LIBIOTA_OUT_DIR)
+	$(RMDIR) $(ARCH_OUT_DIR)
 	$(RM) $(LIBIOTA_LIB)
 
 mkdbg:
 	@echo pwd=`pwd`
-	@echo TARGET = $(TARGET)
-	@echo AR6002_REV = $(AR6002_REV)
-	@echo ROMDIR = $(ROMDIR)
-	@echo LIBIOTA_LIB = $(LIBIOTA_LIB)
-	@echo SUBDIRS = $(SUBDIRS)
-	@echo CSRCS = $(CSRCS)
-	@echo OBJS = $(OBJS)
-	@echo DEPS = $(DEPS)
-	@echo CC = $(CC) at `which $(CC)`
-	@echo CFLAGS = $(CFLAGS)
+	@echo PLATFORM_SRC_DIR = $(PLATFORM_SRC_DIR)
+	@echo PLATFORM_OUT_DIR = $(PLATFORM_OUT_DIR)
+	@echo PLATFORM_SOURCES = $(PLATFORM_SOURCES)
+	@echo LIBIOTA_SRC_DIR = $(LIBIOTA_SRC_DIR)
+	@echo LIBIOTA_OUT_DIR = $(LIBIOTA_OUT_DIR)
+	@echo LIBIOTA_SOURCES = $(LIBIOTA_SOURCES)
+	@echo JSMN_SRC_DIR = $(JSMN_SRC_DIR)
+	@echo JSMN_OUT_DIR = $(JSMN_OUT_DIR)
+	@echo JSMN_SOURCES = $(JSMN_SOURCES)
+	@echo COMPILE.cc = $(COMPILE.cc)
+	@echo LINK.a = $(LINK.a)
+
+.PHONY: all clean mkdbg
+
+-include $(PLATFORM_DEPENDS)
+-include $(JSMN_DEPENDS)
+-include $(LIBIOTA_DEPENDS)

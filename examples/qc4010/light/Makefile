@@ -15,58 +15,51 @@
 
 default: all
 
-LIBIOTA_ROOT_DIR := ../../..
-LIBIOTA_QC_DIR := examples/qc4010/light
+DEPTH := ../../..
 
-include $(LIBIOTA_ROOT_DIR)/platform/qc4010/qc_common.mk
-include $(LIBIOTA_ROOT_DIR)/examples/qc4010/common.mk
-
-LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
-PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
+include $(DEPTH)/build/qc_common.mk
+include $(DEPTH)/examples/qc4010/common.mk
 
 LIGHT_OUT = $(IMAGEDIR)/iota_light.out
 LIGHT_LIB = $(LIBDIR)/libiota_light.a
 
-CFLAGS += $(IOTA_COPTS)
-CFLAGS += $(IOTA_DEFINES)
-CFLAGS += $(IOTA_INCLUDES)
+LIGHT_OUT_DIR := $(ARCH_OUT_DIR)/examples/light
+LIGHT_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/light
 
-CSRCS := $(wildcard *.c)
-OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
-DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
+LIGHT_SOURCES := $(wildcard $(LIGHT_SRC_DIR)/*.c)
+LIGHT_OBJECTS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.o)))
+LIGHT_DEPENDS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.d)))
 
-$(LIGHT_LIB): $(OBJS)
-	@mkdir -p $(LIBDIR)
-	$(AR) ru $@ $^
+$(LIGHT_OUT_DIR):
+	@mkdir -p $@
 
-$(LIGHT_OUT): iotalibs $(COMMON_LIBS) $(LDS)
-	@mkdir -p $(IMAGEDIR)
+$(LIGHT_OUT_DIR)/%.o : $(LIGHT_SRC_DIR)/%.c | $(LIGHT_OUT_DIR)
+	$(COMPILE.cc)
+
+$(LIGHT_LIB): $(LIGHT_OBJECTS) | $(LIBDIR)
+	$(LINK.a)
+
+$(LIGHT_OUT): $(COMMON_LIBS) | $(IMAGEDIR)
 	$(CC) -Wl,--start-group $(LIGHT_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
 
-$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
-	$(CC) $(CFLAGS) -c $< -o $@
-
-dirs:
-	@mkdir -p $(dir $(OBJS))
-
-all: iotalibs $(OBJS) $(LIGHT_LIB) $(LIGHT_OUT)
+all: iotalibs $(LIGHT_OBJECTS) $(LIGHT_LIB) $(LIGHT_OUT)
 
 clean:
-	$(RMDIR) $(LIBIOTA_OUT_DIR)
+	$(RMDIR) $(LIGHT_OUT_DIR)
 	$(RM) $(LIGHT_LIB)
 	$(RM) $(LIGHT_OUT)
 
+.PHONY: all clean
+
 mkdbg:
 	@echo pwd=`pwd`
-	@echo TARGET = $(TARGET)
-	@echo AR6002_REV = $(AR6002_REV)
-	@echo ROMDIR = $(ROMDIR)
 	@echo LIGHT_OUT = $(LIGHT_OUT)
 	@echo LIGHT_LIB = $(LIGHT_LIB)
-	@echo CSRCS = $(CSRCS)
-	@echo OBJS = $(OBJS)
-	@echo DEPS = $(DEPS)
-	@echo LIBS = $(LIBS)
-	@echo CC = $(CC) at `which $(CC)`
-	@echo CFLAGS = $(CFLAGS)
+	@echo LIGHT_SRC_DIR = $(LIGHT_SRC_DIR)
+	@echo LIGHT_OUT_DIR = $(LIGHT_OUT_DIR)
+	@echo LIGHT_SOURCES = $(LIGHT_SOURCES)
+	@echo COMPILE.cc = $(COMPILE.cc)
+	@echo LINK.a = $(LINK.a)
 	@echo LDFLAGS = $(LDFLAGS)
+
+-include $(LIGHT_DEPENDS)

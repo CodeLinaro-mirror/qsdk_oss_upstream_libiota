@@ -15,58 +15,48 @@
 
 default: all
 
-LIBIOTA_ROOT_DIR := ../../..
-LIBIOTA_QC_DIR := examples/qc4010/sanity
+DEPTH := ../../..
 
-include $(LIBIOTA_ROOT_DIR)/platform/qc4010/qc_common.mk
-include $(LIBIOTA_ROOT_DIR)/examples/qc4010/common.mk
-
-LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
-PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
+include $(DEPTH)/build/qc_common.mk
+include $(DEPTH)/examples/qc4010/common.mk
 
 SANITY_OUT = $(IMAGEDIR)/iota_sanity.out
 SANITY_LIB = $(LIBDIR)/libiota_sanity.a
 
-CFLAGS = $(IOTA_COPTS)
-CFLAGS += $(IOTA_DEFINES)
-CFLAGS += $(IOTA_INCLUDES)
+SANITY_OUT_DIR := $(ARCH_OUT_DIR)/examples/sanity
+SANITY_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/sanity
 
-CSRCS := $(wildcard *.c)
-OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
-DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
+SANITY_SOURCES := $(wildcard $(LIGHT_SRC_DIR)/*.c)
+SANITY_OBJECTS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.o)))
+SANITY_DEPENDS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.d)))
 
-$(SANITY_LIB): $(OBJS)
-	@mkdir -p $(LIBDIR)
-	$(AR) ru $@ $^
+$(SANITY_OUT_DIR):
+	@mkdir -p $@
 
-$(SANITY_OUT): iotalibs $(LIBS) $(LDS)
-	@mkdir -p $(IMAGEDIR)
+$(SANITY_LIB): $(SANITY_OBJECTS) | $(SANITY_OUT_DIR)
+	$(LINK.a)
+
+$(SANITY_OUT): iotalibs $(COMMON_LIBS) | $(IMAGEDIR)
 	$(CC) $(LDFLAGS) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@
 
-$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
-	$(CC) $(CFLAGS) -c $< -o $@
-
-dirs:
-	@mkdir -p $(dir $(OBJS))
-
-all: $(OBJS) $(SANITY_LIB) iotalibs $(SANITY_OUT)
+all: iotalibs $(SANITY_OBJECTS) $(SANITY_LIB) $(SANITY_OUT)
 
 clean:
-	$(RMDIR) $(LIBIOTA_OUT_DIR)
+	$(RMDIR) $(SANITY_OUT_DIR)
 	$(RM) $(SANITY_LIB)
 	$(RM) $(SANITY_OUT)
 
 mkdbg:
 	@echo pwd=`pwd`
-	@echo TARGET = $(TARGET)
-	@echo AR6002_REV = $(AR6002_REV)
-	@echo ROMDIR = $(ROMDIR)
-	@echo SANITY_OUT = $(SANITY_OUT)
-	@echo SANITY_LIB = $(SANITY_LIB)
-	@echo CSRCS = $(CSRCS)
-	@echo OBJS = $(OBJS)
-	@echo DEPS = $(DEPS)
-	@echo LIBS = $(LIBS)
-	@echo CC = $(CC) at `which $(CC)`
-	@echo CFLAGS = $(CFLAGS)
+	@echo SANITY_OUT = $(LIGHT_OUT)
+	@echo SANITY_LIB = $(LIGHT_LIB)
+	@echo SANITY_SRC_DIR = $(LIGHT_SRC_DIR)
+	@echo SANITY_OUT_DIR = $(LIGHT_OUT_DIR)
+	@echo SANITY_SOURCES = $(LIGHT_SOURCES)
+	@echo COMPILE.cc = $(COMPILE.cc)
+	@echo LINK.a = $(LINK.a)
 	@echo LDFLAGS = $(LDFLAGS)
+
+.PHONY: all clean mkdbg
+
+-include $(SANITY_DEPENDS)

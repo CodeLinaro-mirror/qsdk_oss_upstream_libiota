@@ -15,60 +15,41 @@
 
 default: all
 
-LIBIOTA_ROOT_DIR := ../../..
-LIBIOTA_QC_DIR := examples/qc4010/common
+DEPTH := ../../..
 
-include $(LIBIOTA_ROOT_DIR)/platform/qc4010/qc_common.mk
+include $(DEPTH)/build/qc_common.mk
+include $(DEPTH)/examples/qc4010/common.mk
 
-LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
-PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
+DEVFW_OUT_DIR := $(ARCH_OUT_DIR)/examples/common
+DEVFW_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/common
 
-IOTA_DEVFW_LIB = $(LIBDIR)/iotadevfw.a
+DEVFW_SOURCES := $(wildcard $(DEVFW_SRC_DIR)/*.c)
+DEVFW_OBJECTS := $(addprefix $(DEVFW_OUT_DIR)/,$(notdir $(DEVFW_SOURCES:.c=.o)))
+DEVFW_DEPENDS := $(addprefix $(DEVFW_OUT_DIR)/,$(notdir $(DEVFW_SOURCES:.c=.d)))
 
-CFLAGS = $(IOTA_COPTS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
+$(DEVFW_OUT_DIR):
+	@mkdir -p $@
 
-CC = xt-xcc
-AR = xt-ar
-RM = rm -f
-RMDIR = rm -rf
+$(DEVFW_OUT_DIR)/%.o : $(DEVFW_SRC_DIR)/%.c | $(DEVFW_OUT_DIR)
+	$(COMPILE.cc)
 
-CSRCS := $(wildcard *.c)
-OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
-DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
+$(IOTA_DEVFW_LIB): $(DEVFW_OBJECTS)
+	$(LINK.a)
 
-ifneq ($(MAKECMDGOALS),clean)
-ifneq ($(MAKECMDGOALS),mkdbg)
-ifdef DEPS
--include $(DEPS)
-endif
-endif
-endif
-
-$(IOTA_DEVFW_LIB): $(OBJS)
-	@mkdir -p $(LIBDIR)
-	$(AR) ru $@ $^
-
-$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
-	$(CC) $(CFLAGS) -c $< -o $@
-
-dirs:
-	@mkdir -p $(dir $(OBJS))
-
-all: $(OBJS) $(IOTA_DEVFW_LIB)
+all: $(DEVFW_OBJECTS) $(IOTA_DEVFW_LIB)
 
 clean:
-	$(RMDIR) $(LIBIOTA_OUT_DIR)
+	$(RMDIR) $(DEVFW_OUT_DIR)
 	$(RM) $(IOTA_DEVFW_LIB)
 
 mkdbg:
 	@echo pwd=`pwd`
-	@echo TARGET = $(TARGET)
-	@echo AR6002_REV = $(AR6002_REV)
-	@echo ROMDIR = $(ROMDIR)
-	@echo IOTA_DEVFW_LIB = $(IOTA_DEVFW_LIB)
-	@echo SUBDIRS = $(SUBDIRS)
-	@echo CSRCS = $(CSRCS)
-	@echo OBJS = $(OBJS)
-	@echo DEPS = $(DEPS)
-	@echo CC = $(CC) at `which $(CC)`
-	@echo CFLAGS = $(CFLAGS)
+	@echo DEVFW_SRC_DIR = $(DEVFW_SRC_DIR)
+	@echo DEVFW_OUT_DIR = $(DEVFW_OUT_DIR)
+	@echo DEVFW_SOURCES = $(DEVFW_SOURCES)
+	@echo COMPILE.cc = $(COMPILE.cc)
+	@echo LINK.a = $(LINK.a)
+
+.PHONY: all clean mkdbg
+
+-include $(DEVFW_DEPENDS)
