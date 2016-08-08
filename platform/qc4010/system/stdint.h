@@ -21,6 +21,12 @@
 extern "C" {
 #endif
 
+#define INT32_MAX 2147483647L
+#define INT32_MIN (-INT32_MAX - 1)
+
+#define UINT32_MAX 4294967295U
+#define UINT32_MIN 0
+
 #include_next <stdint.h>
 #include "basetypes.h"
 typedef A_UINT64 uint64_t;
