@@ -1,8 +1,7 @@
 ## Prerequisites
 
 -   Download and install tensilica tool chain version RE-2013.3
--   Download and install QCOM SDK bundle version 2.0
-    (qca4010-tx-2-0_qca_oem_ext-b6ad81fc0e32e83b9289e0fc62ecb29953d364e4)
+-   Download and install QCOM SDK 2.0 bundle version 00038.1
 -   Install a serial terminal for logs like minicom, putty or screen
 -   Review QC SDK Release Notes
     (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
