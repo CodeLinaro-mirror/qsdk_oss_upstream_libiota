@@ -45,6 +45,10 @@ struct GoogOnOff_ {
 /** Convert a GoogOnOff_Errors enum value to a string. */
 const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value) {
   switch (value) {
+    case 1:
+      return "unexpectedError";
+    case 3:
+      return "invalidValue";
     default:
       return "unknown";
   }
@@ -52,6 +56,12 @@ const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value) {
 
 /** Convert a GoogOnOff_Errors enum string to a value. */
 GoogOnOff_Errors GoogOnOff_Errors_str_to_value(const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
+    return GoogOnOff_ERROR_UNEXPECTED_ERROR;
+  }
+  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
+    return GoogOnOff_ERROR_INVALID_VALUE;
+  }
   return (GoogOnOff_Errors)0;
 }
 

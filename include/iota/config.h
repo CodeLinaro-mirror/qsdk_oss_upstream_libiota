@@ -77,6 +77,10 @@ extern "C" {
 #define IOTA_WEAVE_COMMAND_RESULT_SIZE 32
 #endif
 
+#ifndef IOTA_DEFAULT_HTTP_TIMEOUT_MS
+#define IOTA_DEFAULT_HTTP_TIMEOUT_MS 30000
+#endif
+
 #ifdef __cplusplus
 }
 #endif

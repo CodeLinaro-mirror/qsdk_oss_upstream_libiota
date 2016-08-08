@@ -46,6 +46,7 @@ typedef enum {
   kIotaStatusHttpClientAddHeaderSetFailed = 302,
   kIotaStatusHttpUrlTooLong = 303,
   kIotaStatusHttpRequestFailure = 304,
+  kIotaStatusHttpRequestTimeout = 305,
 
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,

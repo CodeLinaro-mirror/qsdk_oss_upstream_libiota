@@ -17,6 +17,7 @@
 #include "test/test_httpc.h"
 
 #include "iota/provider/httpc.h"
+#include "iota/config.h"
 #include "test/json_util.h"
 
 extern "C" {
@@ -57,6 +58,12 @@ bool TestHttpcActiveRequest::Run() {
     return true;
   }
 
+  if (response_->is_timed_out()) {
+    request_->final_callback()(kIotaStatusHttpRequestTimeout, NULL,
+                               request_->user_data());
+    return false;
+  }
+
   // Create a buffer with space for the whole response and a \0.
   size_t response_buffer_size = IOTA_HTTP_MAX_DATA_LENGTH;
   if (response_ != nullptr) {
@@ -79,10 +86,10 @@ bool TestHttpcActiveRequest::Run() {
           &chunk->data_buf, reinterpret_cast<const uint8_t*>(rdata.c_str()),
           rdata.size());
       assert(append_success);
-      chunk->status_code = response_->status();
+      chunk->http_status_code = response_->http_status();
     } else {
       printf("Cancelling request to %s\n", request_->url().c_str());
-      chunk->status_code = 408 /* Request Timeout */;
+      chunk->http_status_code = 408 /* Request Timeout */;
       // Force close.
       response_->Close();
     }
@@ -90,19 +97,21 @@ bool TestHttpcActiveRequest::Run() {
 
   if (request_ != nullptr) {
     if (request_->stream_callback() != nullptr) {
-      ssize_t len =
-          request_->stream_callback()(chunk.get(), request_->user_data());
+      ssize_t len = request_->stream_callback()(
+          response_->request_status(), chunk.get(), request_->user_data());
       if (len > 0) {
         response_->ConsumeData(len);
       } else if (len < 0) {
         printf("stream_callback returned %d, closing request to %s\n", len,
                request_->url().c_str());
         response_->Close();
+        return !response_->is_complete();
       }
     }
-    if (request_->response_callback() != nullptr &&
+    if (request_->final_callback() != nullptr &&
         (response_ == nullptr || response_->is_complete())) {
-      request_->response_callback()(chunk.get(), request_->user_data());
+      request_->final_callback()(response_->request_status(), chunk.get(),
+                                 request_->user_data());
     }
   }
 
@@ -126,7 +135,6 @@ void TestHttpcProvider::SendRequestInternal(
     IotaHttpClientRequest* request,
     IotaHttpClientRequestId* request_id) {
   std::lock_guard<std::mutex> l(requests_mutex_);
-
   std::unique_ptr<TestHttpcRequest> test_request(
       new ::testing::NiceMock<TestHttpcRequest>(request));
   // Drop disconnected requests.
@@ -195,7 +203,7 @@ TestHttpcRequest::TestHttpcRequest(IotaHttpClientRequest* request)
   set_method(request->method);
   set_url(request->url == nullptr ? "" : request->url);
   set_post_data(request->post_data == nullptr ? "" : request->post_data);
-  set_callback(request->response_callback);
+  set_callback(request->final_callback);
   set_stream_callback(request->stream_response_callback);
   set_user_data(request->user_data);
 }
@@ -223,14 +231,14 @@ TestHttpcRequest& TestHttpcRequest::set_post_data(std::string data) {
 }
 
 TestHttpcRequest& TestHttpcRequest::set_callback(
-    IotaHttpClientResponseCallback callback) {
-  response_callback_ = callback;
-  mirror_request_.response_callback = callback;
+    IotaHttpClientCallback callback) {
+  final_callback_ = callback;
+  mirror_request_.final_callback = callback;
   return *this;
 }
 
 TestHttpcRequest& TestHttpcRequest::set_stream_callback(
-    IotaHttpClientResponseCallback stream_callback) {
+    IotaHttpClientCallback stream_callback) {
   stream_callback_ = stream_callback;
   mirror_request_.stream_response_callback = stream_callback;
   return *this;

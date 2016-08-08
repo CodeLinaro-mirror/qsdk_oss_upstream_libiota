@@ -22,6 +22,10 @@ bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
          gcm_fsm->state == kIotaGcmConnectionDraining;
 }
 
+void iota_gcm_state_set_unknown(IotaGcmStateMachine* gcm_fsm) {
+  gcm_fsm->state = kIotaGcmUnknown;
+}
+
 void iota_gcm_state_set_registration_pending(IotaGcmStateMachine* gcm_fsm) {
   gcm_fsm->state = kIotaGcmRegistrationPending;
 }

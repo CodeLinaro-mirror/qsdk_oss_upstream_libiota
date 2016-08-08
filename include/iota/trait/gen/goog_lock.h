@@ -45,8 +45,11 @@ typedef enum {
 
 typedef enum {
   GoogLock_ERROR_UNKNOWN = 0,
-  GoogLock_ERROR_JAMMED = 1,
-  GoogLock_ERROR_LOCKING_NOT_SUPPORTED = 2,
+  GoogLock_ERROR_UNEXPECTED_ERROR = 1,
+  GoogLock_ERROR_VALUE_OUT_OF_RANGE = 2,
+  GoogLock_ERROR_INVALID_VALUE = 3,
+  GoogLock_ERROR_JAMMED = 1001,
+  GoogLock_ERROR_LOCKING_NOT_SUPPORTED = 1002,
 } GoogLock_Errors;
 
 /** State data for the GoogLock trait. */

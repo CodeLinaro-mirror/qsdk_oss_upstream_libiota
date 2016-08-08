@@ -75,7 +75,7 @@ typedef struct {
 
 static const char kLogger[] = "iota_daemon";
 
-static os_thread_stack_define(daemon_event_thread_stack_, 16384);
+static os_thread_stack_define(daemon_event_thread_stack_, 24576);
 static os_thread_t daemon_event_thread_;
 
 static os_queue_pool_define(daemon_queue_pool_, 2 * sizeof(DaemonEvent));

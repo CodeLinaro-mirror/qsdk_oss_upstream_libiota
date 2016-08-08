@@ -19,6 +19,7 @@
 #include <app_framework.h>
 #include <psm.h>
 #include <cli.h>
+#include <wmsysinfo.h>
 
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_compat.h"
@@ -113,6 +114,8 @@ static int app_framework_init_() {
 
   /** Blocks for wifi initialization. */
   rv = os_semaphore_get(&wlan_sem, os_msec_to_ticks(5000));
+
+  sysinfo_init();
   return rv;
 }
 

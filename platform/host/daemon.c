@@ -36,7 +36,8 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
                                     const char* name,
                                     const IotaDeviceKind device_kind,
                                     const IotaModelManifestId model_manifest_id,
-                                    const IotaOauth2Keys* oauth2_keys) {
+                                    const IotaOauth2Keys* oauth2_keys,
+                                    const char* cacert_file) {
   IotaProviders providers = {};
 
   const char* home = getenv("HOME");
@@ -59,7 +60,7 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
   }
 
   providers.time = posix_iota_time_provider_create();
-  providers.httpc = curl_iota_httpc_create();
+  providers.httpc = curl_iota_httpc_create(cacert_file);
 
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)host_iota_daemon_create_with_providers(

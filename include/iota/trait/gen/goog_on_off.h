@@ -38,6 +38,8 @@ typedef struct GoogOnOff_ GoogOnOff;
 
 typedef enum {
   GoogOnOff_ERROR_UNKNOWN = 0,
+  GoogOnOff_ERROR_UNEXPECTED_ERROR = 1,
+  GoogOnOff_ERROR_INVALID_VALUE = 3,
 } GoogOnOff_Errors;
 
 typedef enum {

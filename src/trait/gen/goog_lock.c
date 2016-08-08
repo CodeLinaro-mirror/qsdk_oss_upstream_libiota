@@ -75,8 +75,14 @@ GoogLock_LockedState GoogLock_LockedState_str_to_value(
 const char* GoogLock_Errors_value_to_str(GoogLock_Errors value) {
   switch (value) {
     case 1:
-      return "jammed";
+      return "unexpectedError";
     case 2:
+      return "valueOutOfRange";
+    case 3:
+      return "invalidValue";
+    case 1001:
+      return "jammed";
+    case 1002:
       return "lockingNotSupported";
     default:
       return "unknown";
@@ -85,6 +91,15 @@ const char* GoogLock_Errors_value_to_str(GoogLock_Errors value) {
 
 /** Convert a GoogLock_Errors enum string to a value. */
 GoogLock_Errors GoogLock_Errors_str_to_value(const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
+    return GoogLock_ERROR_UNEXPECTED_ERROR;
+  }
+  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
+    return GoogLock_ERROR_VALUE_OUT_OF_RANGE;
+  }
+  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
+    return GoogLock_ERROR_INVALID_VALUE;
+  }
   if (iota_const_buffer_strcmp(buffer, "jammed") == 0) {
     return GoogLock_ERROR_JAMMED;
   }

@@ -37,11 +37,9 @@ void call_vprintf_(const char* format, ...) {
   va_end(ap);
 }
 
-void iota_log_append_(const char* source_path,
+void iota_log_header_(const char* source_path,
                       int line,
-                      int level,
-                      const char* format,
-                      ...) {
+                      int level) {
   const char* basename = strrchr(source_path, '/');
   if (basename != NULL) {
     basename = basename + sizeof(char);
@@ -76,6 +74,14 @@ void iota_log_append_(const char* source_path,
   }
 
   call_vprintf_("[%c %s:%i] ", level_name, basename, line);
+}
+
+void iota_log_append_(const char* source_path,
+                      int line,
+                      int level,
+                      const char* format,
+                      ...) {
+  iota_log_header_(source_path, line, level);
 
   va_list ap;
   va_start(ap, format);
@@ -95,20 +101,23 @@ void iota_log_lines_(const char* source_path,
   size_t length;
   iota_const_buffer_get_bytes(&buffer, (const uint8_t**)&bytes, &length);
 
-  int last_index = 0;
+  if (length > 0) {
+    iota_log_header_(source_path, line, level);
+  }
+
   for (int i = 0; i < length; ++i) {
     if (bytes[i] == '\n') {
-      // print up to the \n character.
-      iota_log_append_(source_path, line, level, "%.*s", (int)(i - last_index),
-                       bytes + last_index);
-      last_index = i + 1;
+      if (i == (length - 1)) {
+        continue;
+      }
+      call_vprintf_("\r\n");
+      iota_log_header_(source_path, line, level);
+    } else {
+      call_vprintf_("%c", bytes[i]);
     }
   }
-  // If there was not a trailing newline, print the last chunk of the string.
-  if (length > 0 && (last_index != length)) {
-    iota_log_append_(source_path, line, level, "%.*s",
-                     (int)(length - last_index), bytes + last_index);
-  }
+
+  call_vprintf_("\r\n");
 }
 
 void iota_log_simple_(const char* format, ...) {

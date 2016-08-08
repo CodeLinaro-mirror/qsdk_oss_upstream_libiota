@@ -56,19 +56,19 @@ std::string TestDaemon::FullDeviceRegistration() {
           "commands":{
             "setConfig":{
               "parameters":{
-                "location":{"type":"string"},
                 "name":{"type":"string"},
+                "location":{"type":"string"},
                 "description":{"type":"string"}
               }
             }
           },
           "state":{
             "name":{"type":"string","isRequired":true},
+            "location":{"type":"string"},
+            "description":{"type":"string","isRequired":true},
             "serialNumber":{"type":"string","isRequired":true},
             "hardwareId":{"type":"string","isRequired":true},
-            "location":{"type":"string"},
-            "firmwareVersion":{"type":"string","isRequired":true},
-            "description":{"type":"string","isRequired":true}
+            "firmwareVersion":{"type":"string","isRequired":true}
           }
         },
         "onOff": {
@@ -120,11 +120,11 @@ std::string TestDaemon::FullDeviceRegistration() {
           "state":{
             "device":{
               "name":"test_device",
+              "location":"test_location",
+              "description":"test_desc",
               "serialNumber":"test_serial",
               "hardwareId":"test_id",
-              "location":"test_location",
-              "firmwareVersion":"test_ver",
-              "description":"test_desc"
+              "firmwareVersion":"test_ver"
             }
           }
         },
@@ -161,19 +161,19 @@ std::string TestDaemon::FullDeviceUpdate() {
         "commands":{
           "setConfig":{
             "parameters":{
-              "location":{"type":"string"},
               "name":{"type":"string"},
+              "location":{"type":"string"},
               "description":{"type":"string"}
             }
           }
         },
         "state":{
           "name":{"type":"string","isRequired":true},
+          "location":{"type":"string"},
+          "description":{"type":"string","isRequired":true},
           "serialNumber":{"type":"string","isRequired":true},
           "hardwareId":{"type":"string","isRequired":true},
-          "location":{"type":"string"},
-          "firmwareVersion":{"type":"string","isRequired":true},
-          "description":{"type":"string","isRequired":true}
+          "firmwareVersion":{"type":"string","isRequired":true}
         }
       },
       "onOff": {
@@ -224,11 +224,11 @@ std::string TestDaemon::FullDeviceUpdate() {
         "state":{
           "device":{
             "name":"test_device",
+            "location":"test_location",
+            "description":"test_desc",
             "serialNumber":"test_serial",
             "hardwareId":"test_id",
-            "location":"test_location",
-            "firmwareVersion":"test_ver",
-            "description":"test_desc"
+            "firmwareVersion":"test_ver"
            }
         }
       },
@@ -331,8 +331,8 @@ void TestDaemon::Reset() {
       (IotaModelManifestId){"AIAAA"}, &oauth2_keys, providers);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
-  GoogDevice_State device_state{"test_device",   "test_serial", "test_id",
-                                "test_location", "test_ver",    "test_desc"};
+  GoogDevice_State device_state{"test_device", "test_location",
+        "test_desc",  "test_serial", "test_id", "test_ver" };
   GoogDevice_set_state(goog_device, &device_state);
 
   // TODO(jmccullough): Settings loader hook.

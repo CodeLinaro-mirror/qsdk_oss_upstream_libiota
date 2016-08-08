@@ -47,8 +47,8 @@ static constexpr char kDeviceCommand[] = R"'({
     "component": "dev",
     "name": "device.setConfig",
     "parameters": {
-      "location": "ether",
       "name": "bob",
+      "location": "ether",
       "description": "owl"
     },
     "state": "queued",
@@ -226,11 +226,11 @@ TEST_F(GoogDeviceTest, Device_PartialUpdate) {
 
   GoogDevice_State original_state =
       (GoogDevice_State){/* .name */ "name",
+                         /* .location */ "location",
+                         /* .description */ "description",
                          /* .serial_number */ "42",
                          /* .hardware_id */ "hardware_id",
-                         /* .location */ "location",
-                         /* .firmware_version */ "1234",
-                         /* .description */ "description"};
+                         /* .firmware_version */ "1234"};
 
   GoogDevice_set_state(device, &original_state);
 

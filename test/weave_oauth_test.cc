@@ -135,6 +135,29 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
             daemon.settings()->oauth2_expiration_time);
 }
 
+TEST(WeaveOAuthTest, OAuth2RefreshRequestErrorResponse) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  time_t expiration_time = daemon.time().now() - 1000;
+
+  daemon.FakeOAuthRegister(expiration_time);
+  // Set a custom refresh token to verify it comes through.  Must follow
+  // FakeOAuthRegister.
+  daemon.set_refresh_token("hyperspace sequence initiated");
+
+  EXPECT_TRUE(is_iota_weave_cloud_registered(daemon.cloud()));
+  EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&error_response));
+
+  // Expect the weave cloud will refresh itself.
+  daemon.RunUntilInactive();
+  EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+}
+
 TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
@@ -199,6 +222,42 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
       .RetiresOnSaturation();
 
   daemon.RunUntilInactive();
+}
+
+TEST(WeaveOAuthTest, DeviceStateUpdateRequestErrorResponse) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  // Verify calls happen in specified order.
+  InSequence seq;
+
+  // Initial state update with failure.
+  TestHttpcAuthFailureResponse auth_failure;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&auth_failure))
+      .RetiresOnSaturation();
+  daemon.RunOnce();
+
+  // OAuth refresh.
+  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&token_response));
+  daemon.RunOnce();
+
+  // Error status on state update.
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&error_response))
+      .RetiresOnSaturation();
+  daemon.RunOnce();
+
+  EXPECT_EQ(daemon.cloud()->device_fsm.device_state,
+            kIotaWeaveCloudDeviceStateFullSyncPending);
 }
 
 TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandQueue) {

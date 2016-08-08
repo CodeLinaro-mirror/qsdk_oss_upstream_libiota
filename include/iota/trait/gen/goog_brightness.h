@@ -38,6 +38,8 @@ typedef struct GoogBrightness_ GoogBrightness;
 
 typedef enum {
   GoogBrightness_ERROR_UNKNOWN = 0,
+  GoogBrightness_ERROR_UNEXPECTED_ERROR = 1,
+  GoogBrightness_ERROR_VALUE_OUT_OF_RANGE = 2,
 } GoogBrightness_Errors;
 
 /** State data for the GoogBrightness trait. */

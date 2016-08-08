@@ -16,9 +16,13 @@
 default: all
 
 LIBIOTA_ROOT_DIR := ../../..
+LIBIOTA_QC_DIR := examples/qc4010/light
 
 include $(LIBIOTA_ROOT_DIR)/platform/qc4010/qc_common.mk
 include $(LIBIOTA_ROOT_DIR)/examples/qc4010/common.mk
+
+LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
+PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
 
 LIGHT_OUT = $(IMAGEDIR)/iota_light.out
 LIGHT_LIB = $(LIBDIR)/libiota_light.a
@@ -28,8 +32,8 @@ CFLAGS += $(IOTA_DEFINES)
 CFLAGS += $(IOTA_INCLUDES)
 
 CSRCS := $(wildcard *.c)
-OBJS := $(CSRCS:%.c=%.o)
-DEPS := $(CSRCS:%.c=%.d)
+OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
+DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
 
 $(LIGHT_LIB): $(OBJS)
 	@mkdir -p $(LIBDIR)
@@ -39,12 +43,16 @@ $(LIGHT_OUT): iotalibs $(COMMON_LIBS) $(LDS)
 	@mkdir -p $(IMAGEDIR)
 	$(CC) -Wl,--start-group $(LIGHT_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
 
+$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
+	$(CC) $(CFLAGS) -c $< -o $@
+
+dirs:
+	@mkdir -p $(dir $(OBJS))
+
 all: iotalibs $(OBJS) $(LIGHT_LIB) $(LIGHT_OUT)
 
 clean:
-	$(RM) *.o ../common/*.o
-	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/platform/qc4010 clean
-	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/examples/qc4010/common clean
+	$(RMDIR) $(LIBIOTA_OUT_DIR)
 	$(RM) $(LIGHT_LIB)
 	$(RM) $(LIGHT_OUT)
 
