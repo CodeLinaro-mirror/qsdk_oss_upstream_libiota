@@ -59,15 +59,15 @@ typedef struct {
 
 /**
  * A struct for provider implemenations to populate and return in the response
- * callback, IotaHttpClientResponseCallback.
+ * callback, IotaHttpClientCallback.
  */
 typedef struct {
   IotaBuffer data_buf;
-  uint16_t status_code;
+  uint16_t http_status_code;
   // A short identifier to associate a response with the original request.
   uint16_t request_id;
   // True if the response overflowed the data_buffer, independent of the
-  // status_code of the overall response.
+  // http_status_code of the overall response.
   bool truncated;
   // TODO(mcolagrosso): Add a field for response content type.
 } IotaHttpClientResponse;
@@ -75,18 +75,30 @@ typedef struct {
 /**
  * Handles the response to an HTTP request. Clients register a callback of this
  * type with IotaHttpClientSendRequest below.
+ * @param request_status - indicates whether the request was
+ * successful (kIotaStatusSuccess). Note that a successful
+ * request could still carry a http error indicated within the
+ * response structure. An error status here indicates that the
+ * request itself was not sent out.
+ * @param reponse - details of the http response. The request id
+ * within the response is always valid but the buffer may not be
+ * if the overall status was not kIotaStatusSuccess.
+ * @param user_data - the context passed by the caller in the
+ * IotaHttpClientRequest structure
  *
- * The return value is the number of bytes of the response data that the client
- * processed. Normally, clients should return
- * iota_buffer_get_length(&response->&data_buf). In advanced usage, if this
- * callback is a stream callback, the client should return the number of bytes
- * that it actually processed. The provider implementation will remove those
- * bytes from the response data. The client can return a negative number to
- * indicate an error, e.g., the client can't handle a truncated response.
+ * The return value is the number of bytes of the response data
+ * that the client processed. Normally, clients should return
+ * iota_buffer_get_length(&response->&data_buf). In advanced
+ * usage, if this callback is a stream callback, the client
+ * should return the number of bytes that it actually processed.
+ * The provider implementation will remove those bytes from the
+ * response data. The client can return a negative number to
+ * indicate an error, e.g., the client can't handle a truncated
+ * response.
  */
-typedef ssize_t (*IotaHttpClientResponseCallback)(
-    IotaHttpClientResponse* response,
-    void* user_data);
+typedef ssize_t (*IotaHttpClientCallback)(IotaStatus request_status,
+                                          IotaHttpClientResponse* response,
+                                          void* user_data);
 
 /**
  * Represents the parameters to build an http client request.
@@ -98,7 +110,7 @@ typedef ssize_t (*IotaHttpClientResponseCallback)(
  * @param post_data - data to send as part of the request.
  * @param status_only - the body of the result will be ignored and no buffer
  *   space will be allocated.
- * @param response_callback - a callback that is invoked when the request
+ * @param final_callback - a callback that is invoked when the request
  *   completes.
  * @param stream_response_callback - a callback that is invoked whenever
  *   new data is received.  Useful for "chunked" transfer encoding requests that
@@ -106,7 +118,7 @@ typedef ssize_t (*IotaHttpClientResponseCallback)(
  *   the number of bytes consumed and the provider will buffer the remainder
  *   until the next chunk is delivered or the connection closes.
  * @param user_data - the context pointer that will be provided to both the
- *   response_callback and the stream_response_callback.
+ *   final_callback and the stream_response_callback.
  *
  * When used to invoke send_request, all pointer parameters are owned by the
  * caller.  Each will be either used immediately or copied.
@@ -118,9 +130,11 @@ typedef struct {
   const char* url;
   const char* post_data;
   bool status_only;
-  IotaHttpClientResponseCallback response_callback;
-  IotaHttpClientResponseCallback stream_response_callback;
+  IotaHttpClientCallback final_callback;
+  IotaHttpClientCallback stream_response_callback;
   void* user_data;
+  // A timeout value of zero means that the request will never timeout.
+  unsigned int timeout;
 } IotaHttpClientRequest;
 
 /**
@@ -152,7 +166,7 @@ void iota_httpc_response_destroy(IotaHttpClientResponse* response);
  */
 static inline bool is_iota_http_success_ignore_truncation(
     const IotaHttpClientResponse* response) {
-  return response->status_code >= 100 && response->status_code < 400;
+  return response->http_status_code >= 100 && response->http_status_code < 400;
 }
 
 /**
@@ -171,7 +185,7 @@ static inline bool is_iota_http_success(
  */
 static inline bool is_iota_http_auth_failure(
     const IotaHttpClientResponse* response) {
-  return response->status_code == 401;
+  return response->http_status_code == 401;
 }
 
 /**
@@ -180,7 +194,7 @@ static inline bool is_iota_http_auth_failure(
  */
 static inline bool is_iota_transport_failure(
     const IotaHttpClientResponse* response) {
-  return response->status_code >= 500 && response->status_code < 600;
+  return response->http_status_code >= 500 && response->http_status_code < 600;
 }
 
 /**

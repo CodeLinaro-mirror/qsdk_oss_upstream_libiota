@@ -30,10 +30,14 @@ libs-y += libiota libiota-platform libiota-thirdparty-jsmn
 
 LIBIOTA_ROOT_DIR_REL := ../..
 
+# IOTA_BUILD_TIME gets its own := variable so it's not expanded each time CFLAGS
+# is referenced.
+IOTA_BUILD_TIME:=$(shell date +%s)
 global-cflags-y += \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL)/include \
                    -I $(d)/$(LIBIOTA_ROOT_DIR_REL) \
                    -D__FREERTOS \
+                   -DIOTA_BUILD_TIME=$(IOTA_BUILD_TIME) \
                    -DMWSDK_API_VERSION=$(MWSDK_API_VERSION) \
                    $(IOTA_DEBUG_FLAG)
 

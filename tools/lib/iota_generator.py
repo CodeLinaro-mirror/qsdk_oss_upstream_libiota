@@ -41,6 +41,8 @@ class SchemaVisitor:
       return 'uint64_t'
     if t == field.desc.TYPE_INT64:
       return 'int64_t'
+    if t == field.desc.TYPE_INT32:
+      return 'int32_t'
     if t == field.desc.TYPE_UINT32:
       return 'uint32_t'
     if t == field.desc.TYPE_STRING:
@@ -72,6 +74,16 @@ class SchemaVisitor:
         'type_name': self.prefix(enum.name),
         'values': []
     }
+
+    enum_name = enum.name if enum.name != 'Errors' else 'Error'
+    unknown_name = name_utils.class_to_macro(enum_name) + '_UNKNOWN'
+
+    rv['values'].append({
+        'name': unknown_name,
+        'json_name': 'unknown',
+        'type_name': self.prefix(unknown_name),
+        'number': 0
+    })
 
     for value in enum.desc.value:
       rv['values'].append({

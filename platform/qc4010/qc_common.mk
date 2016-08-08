@@ -26,6 +26,12 @@ IOTA_COPTS += -mlongcalls
 IOTA_COPTS += -ffunction-sections
 IOTA_COPTS += -std=gnu99
 
+IOTA_OUT := out/qc4010
+
+# IOTA_BUILD_TIME gets its own := variable so it's not expanded each time
+# IOTA_DEFINES is referenced.
+IOTA_BUILD_TIME := $(shell date +%s)
+
 # TODO(borthakur): Cleanup defines not necessary for libiota.
 IOTA_DEFINES := -DJSMN_PARENT_LINKS
 IOTA_DEFINES += -DJSMN_SHORT_TOKENS
@@ -61,6 +67,7 @@ IOTA_DEFINES += -DSSL_ENABLED
 IOTA_DEFINES += -DSWAT_CRYPTO
 IOTA_DEFINES += -DSWAT_BENCH_RAW
 IOTA_DEFINES += -DSSDP_ENABL
+IOTA_DEFINES += -DIOTA_BUILD_TIME=$(IOTA_BUILD_TIME)
 
 ifeq ($(AR6002_REV7_VER), 5)
   IOTA_DEFINES += -DNUM_OF_VDEVS=2

@@ -44,7 +44,7 @@ static const char kInvalidGrantValue[] = "invalid_grant";
 IotaStatus iota_weave_oauth_send_initial_request(
     IotaWeaveCloud* cloud,
     const IotaConstBuffer* auth_code,
-    IotaHttpClientResponseCallback callback) {
+    IotaHttpClientCallback callback) {
   if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
     return kIotaStatusOAuthCredentialsMissing;
   }
@@ -106,9 +106,8 @@ bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
   return is_iota_status_success(scan_status);
 }
 
-bool iota_weave_oauth_send_refresh_request(
-    IotaWeaveCloud* cloud,
-    IotaHttpClientResponseCallback callback) {
+bool iota_weave_oauth_send_refresh_request(IotaWeaveCloud* cloud,
+                                           IotaHttpClientCallback callback) {
   if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
     return false;
   }

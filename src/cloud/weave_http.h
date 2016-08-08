@@ -26,17 +26,16 @@ extern "C" {
 
 /** Helper functions for preparing http requests. */
 
-IotaStatus iota_weave_cloud_send_without_oauth(
-    IotaHttpMethod method,
-    IotaHttpContentType content_type,
-    IotaWeaveCloud* cloud,
-    IotaConstBuffer url_parts[],
-    size_t url_parts_len,
-    IotaHttpFormValue* get_params,
-    size_t get_param_count,
-    IotaBuffer* data,
-    bool status_only,
-    IotaHttpClientResponseCallback callback);
+IotaStatus iota_weave_cloud_send_without_oauth(IotaHttpMethod method,
+                                               IotaHttpContentType content_type,
+                                               IotaWeaveCloud* cloud,
+                                               IotaConstBuffer url_parts[],
+                                               size_t url_parts_len,
+                                               IotaHttpFormValue* get_params,
+                                               size_t get_param_count,
+                                               IotaBuffer* data,
+                                               bool status_only,
+                                               IotaHttpClientCallback callback);
 
 IotaStatus iota_weave_cloud_send_get_with_oauth_(
     IotaWeaveCloud* cloud,
@@ -44,7 +43,7 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     size_t url_parts_len,
     IotaHttpFormValue* get_params,
     size_t get_param_count,
-    IotaHttpClientResponseCallback callback);
+    IotaHttpClientCallback callback);
 
 IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaHttpMethod method,
@@ -53,7 +52,7 @@ IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
     IotaBuffer* data_buffer,
-    IotaHttpClientResponseCallback callback,
+    IotaHttpClientCallback callback,
     bool status_only);
 
 #ifdef __cplusplus

@@ -21,6 +21,7 @@ IOTA_DEVFW_LIB := $(LIBDIR)/iotadevfw.a
 CC = xt-xcc
 AR = xt-ar
 RM = rm -f
+RMDIR = rm -rf
 
 # TODO(borthakur): Remove unncessary libraries once
 # providers are in place.

@@ -16,8 +16,12 @@
 default: all
 
 LIBIOTA_ROOT_DIR := ../../..
+LIBIOTA_QC_DIR := examples/qc4010/common
 
 include $(LIBIOTA_ROOT_DIR)/platform/qc4010/qc_common.mk
+
+LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
+PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
 
 IOTA_DEVFW_LIB = $(LIBDIR)/iotadevfw.a
 
@@ -26,10 +30,11 @@ CFLAGS = $(IOTA_COPTS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
 CC = xt-xcc
 AR = xt-ar
 RM = rm -f
+RMDIR = rm -rf
 
 CSRCS := $(wildcard *.c)
-OBJS := $(CSRCS:%.c=%.o)
-DEPS := $(CSRCS:%.c=%.d)
+OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
+DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
 
 ifneq ($(MAKECMDGOALS),clean)
 ifneq ($(MAKECMDGOALS),mkdbg)
@@ -43,10 +48,16 @@ $(IOTA_DEVFW_LIB): $(OBJS)
 	@mkdir -p $(LIBDIR)
 	$(AR) ru $@ $^
 
+$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
+	$(CC) $(CFLAGS) -c $< -o $@
+
+dirs:
+	@mkdir -p $(dir $(OBJS))
+
 all: $(OBJS) $(IOTA_DEVFW_LIB)
 
 clean:
-	$(RM) *.o
+	$(RMDIR) $(LIBIOTA_OUT_DIR)
 	$(RM) $(IOTA_DEVFW_LIB)
 
 mkdbg:

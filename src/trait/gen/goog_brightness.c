@@ -45,6 +45,10 @@ struct GoogBrightness_ {
 /** Convert a GoogBrightness_Errors enum value to a string. */
 const char* GoogBrightness_Errors_value_to_str(GoogBrightness_Errors value) {
   switch (value) {
+    case 1:
+      return "unexpectedError";
+    case 2:
+      return "valueOutOfRange";
     default:
       return "unknown";
   }
@@ -53,6 +57,12 @@ const char* GoogBrightness_Errors_value_to_str(GoogBrightness_Errors value) {
 /** Convert a GoogBrightness_Errors enum string to a value. */
 GoogBrightness_Errors GoogBrightness_Errors_str_to_value(
     const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
+    return GoogBrightness_ERROR_UNEXPECTED_ERROR;
+  }
+  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
+    return GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
+  }
   return (GoogBrightness_Errors)0;
 }
 

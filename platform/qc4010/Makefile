@@ -16,8 +16,12 @@
 default: all
 
 LIBIOTA_ROOT_DIR := ../..
+LIBIOTA_QC_DIR := platform/qc4010
 
 include qc_common.mk
+
+LIBIOTA_OUT_DIR := $(LIBIOTA_ROOT_DIR)/$(IOTA_OUT)
+PLATFORM_OUT_DIR := $(LIBIOTA_OUT_DIR)/$(LIBIOTA_QC_DIR)
 
 LIBIOTA_LIB = $(LIBDIR)/libiota.a
 
@@ -26,6 +30,7 @@ CFLAGS = $(IOTA_COPTS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
 CC = xt-xcc
 AR = xt-ar
 RM = rm -f
+RMDIR = $(RM) -r
 
 LIBIOTA_SRC_DIRS := src
 LIBIOTA_SRC_DIRS += src/trait
@@ -38,8 +43,8 @@ CSRCS := $(wildcard *.c) \
          $(foreach dir, $(LIBIOTA_SRC_DIRS), \
            $(wildcard $(LIBIOTA_ROOT_DIR)/$(dir)/*.c))
 
-OBJS := $(CSRCS:%.c=%.o)
-DEPS := $(CSRCS:%.c=%.d)
+OBJS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.o)
+DEPS := $(CSRCS:%.c=$(PLATFORM_OUT_DIR)/%.d)
 
 ifneq ($(MAKECMDGOALS),clean)
 ifneq ($(MAKECMDGOALS),mkdbg)
@@ -49,17 +54,20 @@ endif
 endif
 endif
 
+$(OBJS): $(PLATFORM_OUT_DIR)/%.o : %.c | dirs
+	$(CC) $(CFLAGS) -c $< -o $@
+
 $(LIBIOTA_LIB): $(OBJS)
 	@mkdir -p $(LIBDIR)
 	$(AR) ru $@ $^
 
+dirs:
+	@mkdir -p $(dir $(OBJS))
+
 all: $(OBJS) $(LIBIOTA_LIB)
 
 clean:
-	$(foreach d, $(SUBDIRS), make -C $(d) clean;)
-	$(RM) *.o
-	$(RM) $(foreach dir, $(LIBIOTA_SRC_DIRS), \
-		$(wildcard $(LIBIOTA_ROOT_DIR)/$(dir)/*.o))
+	$(RMDIR) $(LIBIOTA_OUT_DIR)
 	$(RM) $(LIBIOTA_LIB)
 
 mkdbg:

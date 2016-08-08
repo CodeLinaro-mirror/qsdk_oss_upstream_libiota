@@ -48,6 +48,7 @@ struct FakeCurlEasy {
   IotaHttpMethod method;
   std::string url;
   std::string post_data;
+  unsigned int timeout;
   // curl data callback.
   FakeCallback data_func = nullptr;
   void* data_arg = nullptr;
@@ -58,7 +59,8 @@ struct FakeCurlEasy {
   void* priv = nullptr;
   // whether the final callback was invoked.
   bool done = false;
-  long status_code = 0;
+  long http_status_code = 0;
+  IotaStatus final_status = kIotaStatusSuccess;
   // struct passed back as the result of curl_multi_info_read.
   struct CURLMsg msg = {};
 };
@@ -69,7 +71,8 @@ struct FakeCurlEasy {
 using ::iota::testing::FakeCurlEasy;
 using ::iota::testing::FakeCurlMulti;
 
-static ssize_t data_callback_(IotaHttpClientResponse* response,
+static ssize_t data_callback_(IotaStatus request_status,
+                              IotaHttpClientResponse* response,
                               void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
@@ -80,23 +83,35 @@ static ssize_t data_callback_(IotaHttpClientResponse* response,
   fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
                          fake_easy->header_arg);
 
-  fake_easy->done = true;
+  // Update the final_status if an error has not already been set in the
+  // stream callback. Test http provider always calls fake curl stream callback
+  // before calling final callback.
+  if (fake_easy->final_status == kIotaStatusSuccess) {
+    fake_easy->final_status = request_status;
+  }
 
+  fake_easy->done = true;
   return 0;
 }
 
-static ssize_t stream_callback_(IotaHttpClientResponse* response,
+static ssize_t stream_callback_(IotaStatus request_status,
+                                IotaHttpClientResponse* response,
                                 void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
-  fake_easy->status_code = response->status_code;
+  fake_easy->http_status_code = response->http_status_code;
 
   size_t len = iota_buffer_get_length(&response->data_buf);
 
   size_t processed = fake_easy->data_func(
       iota_buffer_str_ptr(&response->data_buf), 1, len, fake_easy->data_arg);
 
-  IOTA_ASSERT(len == processed, "Not all data processed");
+  if (processed != len) {
+    fake_easy->final_status = kIotaStatusBufferTooSmall;
+    // From test http provider's point of view this should not be an error. So
+    // not returning -1 here. Fake Curl will provide a CURLE_WRITE_ERROR to the
+    // curl_provider instead.
+  }
 
   return len;
 }
@@ -154,6 +169,7 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
   va_start(ap, option);
 
   long i;
+  unsigned int t;
   const char* s;
   FakeCallback f;
   void* v;
@@ -225,6 +241,28 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
       // TODO(jmccullough): Do something.
       break;
     }
+    case CURLOPT_CAINFO: {
+      v = va_arg(ap, void*);
+      IOTA_ASSERT(v, "CA root cert file location not set\n");
+      IOTA_ASSERT(strcmp((const char*)v, "fake_cacert.pem") == 0,
+                  "CA root cert filename doesn't match expected value\n");
+      break;
+    }
+    case CURLOPT_CAPATH: {
+      v = va_arg(ap, void*);
+      IOTA_ASSERT(!v, "CA root cert path should not be set\n");
+      break;
+    }
+    case CURLOPT_SSL_VERIFYPEER: {
+      i = va_arg(ap, long);
+      IOTA_ASSERT(i == 1L, "Curl disabled peer verification\n");
+      break;
+    }
+    case CURLOPT_TIMEOUT_MS: {
+      t = va_arg(ap, unsigned int);
+      fake_easy->timeout = t;
+      break;
+    }
     default: {
       IOTA_ASSERT(false, "Unhandled fake curl option %d\n", option);
       break;
@@ -247,7 +285,7 @@ CURLcode curl_easy_getinfo(CURL* curl, CURLINFO info, ...) {
   switch (info) {
     case CURLINFO_RESPONSE_CODE: {
       i = va_arg(ap, long*);
-      *i = fake_easy->status_code;
+      *i = fake_easy->http_status_code;
       break;
     }
     case CURLINFO_PRIVATE: {
@@ -277,9 +315,10 @@ CURLMcode curl_multi_add_handle(CURLM* multi_handle, CURL* curl_handle) {
   request.method = fake_easy->method;
   request.url = fake_easy->url.c_str();
   request.post_data = fake_easy->post_data.c_str();
-  request.response_callback = data_callback_;
+  request.final_callback = data_callback_;
   request.stream_response_callback = stream_callback_;
   request.user_data = static_cast<void*>(fake_easy);
+  request.timeout = fake_easy->timeout;
 
   fake_multi->active.push_back(fake_easy);
 
@@ -328,6 +367,23 @@ CURLMsg* curl_multi_info_read(CURLM* multi_handle, int* msgs_in_queue) {
 
       easy->msg.easy_handle = fake_multi->active[i];
       easy->msg.msg = CURLMSG_DONE;
+
+      CURLcode result;
+      switch (easy->final_status) {
+        case kIotaStatusSuccess:
+          result = CURLE_OK;
+          break;
+        case kIotaStatusHttpRequestTimeout:
+          result = CURLE_OPERATION_TIMEDOUT;
+          break;
+        case kIotaStatusBufferTooSmall:
+          result = CURLE_WRITE_ERROR;
+          break;
+        default:
+          result = CURLE_OK;
+          break;
+      }
+      easy->msg.data.result = result;
       return &easy->msg;
     }
   }

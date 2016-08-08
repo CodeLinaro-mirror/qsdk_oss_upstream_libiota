@@ -34,42 +34,47 @@
 #include "src/trait/command_context.h"
 #include "third_party/jsmn/jsmn.h"
 
-/** Root struct for the GoogColorXY trait. */
-struct GoogColorXY_ {
+/** Root struct for the GoogColorXy trait. */
+struct GoogColorXy_ {
   IotaTrait base;
-  GoogColorXY_State state;
-  GoogColorXY_Handlers handlers;
-  GoogColorXY_Subtraits subtraits;
+  GoogColorXy_State state;
+  GoogColorXy_Handlers handlers;
+  GoogColorXy_Subtraits subtraits;
 };
 
-/** Convert a GoogColorXY_Errors enum value to a string. */
-const char* GoogColorXY_Errors_value_to_str(GoogColorXY_Errors value) {
+/** Convert a GoogColorXy_Errors enum value to a string. */
+const char* GoogColorXy_Errors_value_to_str(GoogColorXy_Errors value) {
   switch (value) {
     case 1:
-      return "colorOutOfRange";
+      return "unexpectedError";
+    case 2:
+      return "valueOutOfRange";
     default:
       return "unknown";
   }
 }
 
-/** Convert a GoogColorXY_Errors enum string to a value. */
-GoogColorXY_Errors GoogColorXY_Errors_str_to_value(
+/** Convert a GoogColorXy_Errors enum string to a value. */
+GoogColorXy_Errors GoogColorXy_Errors_str_to_value(
     const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "colorOutOfRange") == 0) {
-    return GoogColorXY_ERROR_COLOR_OUT_OF_RANGE;
+  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
+    return GoogColorXy_ERROR_UNEXPECTED_ERROR;
   }
-  return (GoogColorXY_Errors)0;
+  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
+    return GoogColorXy_ERROR_VALUE_OUT_OF_RANGE;
+  }
+  return (GoogColorXy_Errors)0;
 }
 
 /**
- * Iota JSON Encoder callback for the GoogColorXY_ColorCoordinate object.
+ * Iota JSON Encoder callback for the GoogColorXy_ColorCoordinate object.
  */
-bool GoogColorXY_ColorCoordinate_json_encode_callback_(
+bool GoogColorXy_ColorCoordinate_json_encode_callback_(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogColorXY_ColorCoordinate* obj =
-      (const GoogColorXY_ColorCoordinate*)data;
+  const GoogColorXy_ColorCoordinate* obj =
+      (const GoogColorXy_ColorCoordinate*)data;
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair("colorY", iota_json_float(obj->colorY));
@@ -86,12 +91,12 @@ bool GoogColorXY_ColorCoordinate_json_encode_callback_(
 }
 
 /**
- * Decode a GoogColorXY_ColorCoordinate object from a tokenized JSON buffer.
+ * Decode a GoogColorXy_ColorCoordinate object from a tokenized JSON buffer.
  */
-IotaStatus GoogColorXY_ColorCoordinate_jsmn_decode_(
+IotaStatus GoogColorXy_ColorCoordinate_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogColorXY_ColorCoordinate* obj) {
+    GoogColorXy_ColorCoordinate* obj) {
   IotaField config_params_table[] = {
       iota_field_float("colorY", &obj->colorY, kIotaFieldRequired, 0, 1),
       iota_field_float("colorX", &obj->colorX, kIotaFieldRequired, 0, 1),
@@ -103,13 +108,13 @@ IotaStatus GoogColorXY_ColorCoordinate_jsmn_decode_(
 }
 
 /**
- * Decode a GoogColorXY_SetConfig_Params object from a tokenized JSON
+ * Decode a GoogColorXy_SetConfig_Params object from a tokenized JSON
  * buffer.
  */
-IotaStatus GoogColorXY_SetConfig_Params_jsmn_decode_(
+IotaStatus GoogColorXy_SetConfig_Params_jsmn_decode_(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogColorXY_SetConfig_Params* obj) {
+    GoogColorXy_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
 
   };
@@ -119,15 +124,15 @@ IotaStatus GoogColorXY_SetConfig_Params_jsmn_decode_(
                         parent_token);
 }
 
-/** GoogColorXY specific dispatch method. */
-IotaStatus GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
+/** GoogColorXy specific dispatch method. */
+IotaStatus GoogColorXy_SetConfig_dispatch_(GoogColorXy* self,
                                            IotaTraitCommandContext* command,
                                            IotaBuffer* result_buffer) {
-  GoogColorXY_SetConfig_Params params = {};
-  GoogColorXY_SetConfig_Results results = {};
-  GoogColorXY_Errors error;
+  GoogColorXy_SetConfig_Params params = {};
+  GoogColorXy_SetConfig_Results results = {};
+  GoogColorXy_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogColorXY_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogColorXy_SetConfig_Params_jsmn_decode_(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -140,7 +145,7 @@ IotaStatus GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
     if (callback_status != kIotaTraitCallbackStatusSuccess) {
       IotaJsonObjectPair values[] = {
           iota_json_object_pair(
-              "code", iota_json_string(GoogColorXY_Errors_value_to_str(error))),
+              "code", iota_json_string(GoogColorXy_Errors_value_to_str(error))),
       };
 
       IotaJsonObject object =
@@ -161,17 +166,17 @@ IotaStatus GoogColorXY_SetConfig_dispatch_(GoogColorXY* self,
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogColorXY_State. */
-bool GoogColorXY_State_json_encode_callback_(
+/** Iota JSON Encoder callback for GoogColorXy_State. */
+bool GoogColorXy_State_json_encode_callback_(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogColorXY_State* obj = (const GoogColorXY_State*)data;
+  const GoogColorXy_State* obj = (const GoogColorXy_State*)data;
   IotaJsonObjectPair pair = {};
 
   pair = iota_json_object_pair(
       "colorCapRed", iota_json_object_callback(
-                         GoogColorXY_ColorCoordinate_json_encode_callback_,
+                         GoogColorXy_ColorCoordinate_json_encode_callback_,
                          &obj->color_cap_red));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
@@ -179,7 +184,7 @@ bool GoogColorXY_State_json_encode_callback_(
 
   pair = iota_json_object_pair(
       "colorCapGreen", iota_json_object_callback(
-                           GoogColorXY_ColorCoordinate_json_encode_callback_,
+                           GoogColorXy_ColorCoordinate_json_encode_callback_,
                            &obj->color_cap_green));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
@@ -187,7 +192,7 @@ bool GoogColorXY_State_json_encode_callback_(
 
   pair = iota_json_object_pair(
       "colorCapBlue", iota_json_object_callback(
-                          GoogColorXY_ColorCoordinate_json_encode_callback_,
+                          GoogColorXy_ColorCoordinate_json_encode_callback_,
                           &obj->color_cap_blue));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
@@ -195,7 +200,7 @@ bool GoogColorXY_State_json_encode_callback_(
 
   pair = iota_json_object_pair(
       "colorSetting", iota_json_object_callback(
-                          GoogColorXY_ColorCoordinate_json_encode_callback_,
+                          GoogColorXy_ColorCoordinate_json_encode_callback_,
                           &obj->color_setting));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
@@ -205,11 +210,11 @@ bool GoogColorXY_State_json_encode_callback_(
 }
 
 /**
- * Decode a GoogColorXY_State object from a tokenized JSON buffer.
+ * Decode a GoogColorXy_State object from a tokenized JSON buffer.
  */
-IotaStatus GoogColorXY_State_jsmn_decode_(const IotaJsonContext* json_context,
+IotaStatus GoogColorXy_State_jsmn_decode_(const IotaJsonContext* json_context,
                                           size_t parent_token,
-                                          GoogColorXY_State* obj) {
+                                          GoogColorXy_State* obj) {
   IotaField config_params_table[] = {
 
   };
@@ -220,66 +225,66 @@ IotaStatus GoogColorXY_State_jsmn_decode_(const IotaJsonContext* json_context,
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */
-static void GoogColorXY_destroy_(IotaTrait* self) {
-  GoogColorXY_destroy((GoogColorXY*)self);
+static void GoogColorXy_destroy_(IotaTrait* self) {
+  GoogColorXy_destroy((GoogColorXy*)self);
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static IotaStatus GoogColorXY_dispatch_(IotaTrait* self,
+static IotaStatus GoogColorXy_dispatch_(IotaTrait* self,
                                         IotaTraitCommandContext* command,
                                         IotaBuffer* result) {
-  return GoogColorXY_dispatch((GoogColorXY*)self, command, result);
+  return GoogColorXy_dispatch((GoogColorXy*)self, command, result);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogColorXY_encode_state_(const IotaTrait* self,
+static bool GoogColorXy_encode_state_(const IotaTrait* self,
                                       IotaJsonObjectCallbackContext* context) {
-  GoogColorXY* trait = (GoogColorXY*)self;
-  return GoogColorXY_State_json_encode_callback_(context,
+  GoogColorXy* trait = (GoogColorXy*)self;
+  return GoogColorXy_State_json_encode_callback_(context,
                                                  (void*)(&trait->state));
 }
 
 /** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogColorXY_get_subtrait_(const IotaTrait* self,
+static IotaTrait* GoogColorXy_get_subtrait_(const IotaTrait* self,
                                             size_t index) {
   return NULL;
 }
 
-/** IotaTrait vtable for the GoogColorXY trait. */
-static const IotaTraitVtable kGoogColorXY_vtable = {
-    .destroy = GoogColorXY_destroy_,
-    .dispatch = GoogColorXY_dispatch_,
-    .get_subtrait = GoogColorXY_get_subtrait_,
-    .encode_state = GoogColorXY_encode_state_,
+/** IotaTrait vtable for the GoogColorXy trait. */
+static const IotaTraitVtable kGoogColorXy_vtable = {
+    .destroy = GoogColorXy_destroy_,
+    .dispatch = GoogColorXy_dispatch_,
+    .get_subtrait = GoogColorXy_get_subtrait_,
+    .encode_state = GoogColorXy_encode_state_,
 };
 
-/** GoogColorXY specific create method. */
-GoogColorXY* GoogColorXY_create(const char* name, void* user_data) {
-  GoogColorXY* self = (GoogColorXY*)IOTA_ALLOC(sizeof(GoogColorXY));
+/** GoogColorXy specific create method. */
+GoogColorXy* GoogColorXy_create(const char* name, void* user_data) {
+  GoogColorXy* self = (GoogColorXy*)IOTA_ALLOC(sizeof(GoogColorXy));
   assert(self != NULL);
 
-  *self = (GoogColorXY){.base = iota_trait_create(
-                            &kGoogColorXY_vtable, name, "colorXY",
-                            iota_json_raw(kGoogColorXY_JsonSchema), user_data)};
+  *self = (GoogColorXy){.base = iota_trait_create(
+                            &kGoogColorXy_vtable, name, "colorXy",
+                            iota_json_raw(kGoogColorXy_JsonSchema), user_data)};
 
   return self;
 }
 
-/** GoogColorXY specific destroy method. */
-void GoogColorXY_destroy(GoogColorXY* self) {
+/** GoogColorXy specific destroy method. */
+void GoogColorXy_destroy(GoogColorXy* self) {
   IOTA_FREE(self);
 }
 
-/** GoogColorXY specific callback setter. */
-void GoogColorXY_set_callbacks(GoogColorXY* self,
-                               GoogColorXY_Handlers handlers) {
+/** GoogColorXy specific callback setter. */
+void GoogColorXy_set_callbacks(GoogColorXy* self,
+                               GoogColorXy_Handlers handlers) {
   self->handlers = handlers;
 }
 
-/** State change detector for GoogColorXY_ColorCoordinate. */
-static bool GoogColorXY_ColorCoordinate_eq_(
-    const GoogColorXY_ColorCoordinate* a,
-    const GoogColorXY_ColorCoordinate* b) {
+/** State change detector for GoogColorXy_ColorCoordinate. */
+static bool GoogColorXy_ColorCoordinate_eq_(
+    const GoogColorXy_ColorCoordinate* a,
+    const GoogColorXy_ColorCoordinate* b) {
   if (a->colorY != b->colorY) {
     return false;
   }
@@ -289,37 +294,37 @@ static bool GoogColorXY_ColorCoordinate_eq_(
   return true;
 }
 /** State change detector. */
-static bool state_eq_(const GoogColorXY_State* a, const GoogColorXY_State* b) {
-  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_cap_red, &b->color_cap_red)) {
+static bool state_eq_(const GoogColorXy_State* a, const GoogColorXy_State* b) {
+  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_cap_red, &b->color_cap_red)) {
     return false;
   }
-  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_cap_green,
+  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_cap_green,
                                        &b->color_cap_green)) {
     return false;
   }
-  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_cap_blue,
+  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_cap_blue,
                                        &b->color_cap_blue)) {
     return false;
   }
-  if (!GoogColorXY_ColorCoordinate_eq_(&a->color_setting, &b->color_setting)) {
+  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_setting, &b->color_setting)) {
     return false;
   }
   return true;
 }
 
-void GoogColorXY_set_state(GoogColorXY* self, const GoogColorXY_State* state) {
+void GoogColorXy_set_state(GoogColorXy* self, const GoogColorXy_State* state) {
   if (!state_eq_(&self->state, state)) {
     self->state = *state;
     iota_trait_notify_state_change(&self->base);
   }
 }
 
-void GoogColorXY_get_state(GoogColorXY* self, GoogColorXY_State* state) {
+void GoogColorXy_get_state(GoogColorXy* self, GoogColorXy_State* state) {
   *state = self->state;
 }
 
-/** GoogColorXY specific dispatch method. */
-IotaStatus GoogColorXY_dispatch(GoogColorXY* self,
+/** GoogColorXy specific dispatch method. */
+IotaStatus GoogColorXy_dispatch(GoogColorXy* self,
                                 IotaTraitCommandContext* command,
                                 IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
@@ -327,14 +332,14 @@ IotaStatus GoogColorXY_dispatch(GoogColorXY* self,
     return kIotaStatusTraitComponentNotFound;
   }
 
-  if (iota_const_buffer_strcmp(&command->command_name, "colorXY.setConfig") ==
+  if (iota_const_buffer_strcmp(&command->command_name, "colorXy.setConfig") ==
       0) {
-    return GoogColorXY_SetConfig_dispatch_(self, command, result);
+    return GoogColorXy_SetConfig_dispatch_(self, command, result);
   }
   return kIotaStatusTraitCommandNotFound;
 }
 
-const char kGoogColorXY_JsonSchema[] =
+const char kGoogColorXy_JsonSchema[] =
     "{\"commands\": {\"setConfig\": {\"parameters\": {\"colorSetting\": "
     "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
     "{\"colorY\": {\"type\": \"number\", \"maximum\": 1.0, \"minimum\": 0.0, "

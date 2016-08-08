@@ -272,7 +272,35 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, RegistrationFlow_FinalizeFailureFatal) {
+TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationRequestErrorResponse) {
+  TestDaemon daemon;
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  RegistrationCallbackData callback_data;
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch,
+                          BuildRegistrationUrl(kRegistrationTicket,
+                                               TestDaemon::kApiKey),
+                          TestDaemon::FullDeviceRegistration()))
+      .WillOnce(Return(&error_response));
+
+  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+                            &registration_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusRegistrationFailedInitResponse,
+            callback_data.registration_status);
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
+            iota_weave_cloud_get_state(daemon.cloud()));
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_FinalizeFailureFatal) {
   TestDaemon daemon;
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
@@ -298,6 +326,43 @@ TEST(WeaveTest, RegistrationFlow_FinalizeFailureFatal) {
                                                        TestDaemon::kApiKey),
                           _))
       .WillOnce(Return(&fatal_response));
+
+  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+                            &registration_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusRegistrationFailedFinalize,
+            callback_data.registration_status);
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
+            iota_weave_cloud_get_state(daemon.cloud()));
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_FinalizeRequestErrorResponse) {
+  TestDaemon daemon;
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  RegistrationCallbackData callback_data;
+
+  TestHttpcJsonResponse register_response(std::string("{\"id\":\"") +
+                                          kRegistrationTicket + "\"}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch,
+                          BuildRegistrationUrl(kRegistrationTicket,
+                                               TestDaemon::kApiKey),
+                          TestDaemon::FullDeviceRegistration()))
+      .WillOnce(Return(&register_response));
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          BuildRegistrationFinalizeUrl(kRegistrationTicket,
+                                                       TestDaemon::kApiKey),
+                          _))
+      .WillOnce(Return(&error_response));
 
   host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
                             &registration_callback_,
@@ -339,6 +404,47 @@ TEST(WeaveRegistrationTest, RegistrationFlow_OAuthFailureFatal) {
   TestHttpcFatalResponse fatal_response;
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&fatal_response));
+
+  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+                            &registration_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusRegistrationFailedOAuth,
+            callback_data.registration_status);
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
+            iota_weave_cloud_get_state(daemon.cloud()));
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_OAuthRequestErrorResponse) {
+  TestDaemon daemon;
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  RegistrationCallbackData callback_data;
+
+  TestHttpcJsonResponse register_response(std::string("{\"id\":\"") +
+                                          kRegistrationTicket + "\"}");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch,
+                          BuildRegistrationUrl(kRegistrationTicket,
+                                               TestDaemon::kApiKey),
+                          TestDaemon::FullDeviceRegistration()))
+      .WillOnce(Return(&register_response));
+
+  TestHttpcJsonResponse finalize_response(kFinalizeResponse);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          BuildRegistrationFinalizeUrl(kRegistrationTicket,
+                                                       TestDaemon::kApiKey),
+                          _))
+      .WillOnce(Return(&finalize_response));
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&error_response));
 
   host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
                             &registration_callback_,

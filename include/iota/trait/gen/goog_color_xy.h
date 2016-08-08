@@ -34,81 +34,82 @@ extern "C" {
 #endif
 
 // Forward declaration of main trait struct.
-typedef struct GoogColorXY_ GoogColorXY;
+typedef struct GoogColorXy_ GoogColorXy;
 
 typedef enum {
-  GoogColorXY_ERROR_UNKNOWN = 0,
-  GoogColorXY_ERROR_COLOR_OUT_OF_RANGE = 1,
-} GoogColorXY_Errors;
+  GoogColorXy_ERROR_UNKNOWN = 0,
+  GoogColorXy_ERROR_UNEXPECTED_ERROR = 1,
+  GoogColorXy_ERROR_VALUE_OUT_OF_RANGE = 2,
+} GoogColorXy_Errors;
 
-/** ColorCoordinate object for the GoogColorXY trait. */
+/** ColorCoordinate object for the GoogColorXy trait. */
 typedef struct {
   float colorY;
   float colorX;
-} GoogColorXY_ColorCoordinate;
+} GoogColorXy_ColorCoordinate;
 
-/** State data for the GoogColorXY trait. */
+/** State data for the GoogColorXy trait. */
 typedef struct {
-  GoogColorXY_ColorCoordinate color_cap_red;
-  GoogColorXY_ColorCoordinate color_cap_green;
-  GoogColorXY_ColorCoordinate color_cap_blue;
-  GoogColorXY_ColorCoordinate color_setting;
-} GoogColorXY_State;
+  GoogColorXy_ColorCoordinate color_cap_red;
+  GoogColorXy_ColorCoordinate color_cap_green;
+  GoogColorXy_ColorCoordinate color_cap_blue;
+  GoogColorXy_ColorCoordinate color_setting;
+} GoogColorXy_State;
 
 /** Parameters struct for the SetConfig command. */
 typedef struct {
-  GoogColorXY_ColorCoordinate color_setting;
-} GoogColorXY_SetConfig_Params;
+  GoogColorXy_ColorCoordinate color_setting;
+} GoogColorXy_SetConfig_Params;
 
 /** Results struct for the SetConfig command. */
 typedef struct {
   char _empty;  // No fields.
-} GoogColorXY_SetConfig_Results;
+} GoogColorXy_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
-typedef IotaTraitCallbackStatus (*GoogColorXY_SetConfig_Handler)(
-    GoogColorXY* self,
-    GoogColorXY_SetConfig_Params* params,
-    GoogColorXY_SetConfig_Results* result,
-    GoogColorXY_Errors* errors,
+typedef IotaTraitCallbackStatus (*GoogColorXy_SetConfig_Handler)(
+    GoogColorXy* self,
+    GoogColorXy_SetConfig_Params* params,
+    GoogColorXy_SetConfig_Results* result,
+    GoogColorXy_Errors* errors,
     void* user_data);
 
-/** Command handlers for the GoogColorXY trait. */
+/** Command handlers for the GoogColorXy trait. */
 typedef struct {
-  GoogColorXY_SetConfig_Handler set_config;
-} GoogColorXY_Handlers;
+  GoogColorXy_SetConfig_Handler set_config;
+} GoogColorXy_Handlers;
 
-/** Nested traits for the GoogColorXY trait. */
-typedef struct { char _empty; } GoogColorXY_Subtraits;
+/** Nested traits for the GoogColorXy trait. */
+typedef struct { char _empty; } GoogColorXy_Subtraits;
 
-/** Allocate and initialize a new GoogColorXY trait. */
-GoogColorXY* GoogColorXY_create(const char* name, void* user_data);
+/** Allocate and initialize a new GoogColorXy trait. */
+GoogColorXy* GoogColorXy_create(const char* name, void* user_data);
 
 /**
  * Copies the callback handlers to this trait.
  */
-void GoogColorXY_set_callbacks(GoogColorXY* self,
-                               GoogColorXY_Handlers handlers);
+void GoogColorXy_set_callbacks(GoogColorXy* self,
+                               GoogColorXy_Handlers handlers);
 
-/** Teardown and deallocate a GoogColorXY trait. */
-void GoogColorXY_destroy(GoogColorXY* self);
+/** Teardown and deallocate a GoogColorXy trait. */
+void GoogColorXy_destroy(GoogColorXy* self);
 
-/** Dispatch a command targeted at this GoogColorXY trait. */
-IotaStatus GoogColorXY_dispatch(GoogColorXY* self,
+/** Dispatch a command targeted at this GoogColorXy trait. */
+IotaStatus GoogColorXy_dispatch(GoogColorXy* self,
                                 IotaTraitCommandContext* command_context,
                                 IotaBuffer* result);
 
-/** Set the current state of this GoogColorXY trait. */
-void GoogColorXY_set_state(GoogColorXY* self, const GoogColorXY_State* state);
+/** Set the current state of this GoogColorXy trait. */
+void GoogColorXy_set_state(GoogColorXy* self, const GoogColorXy_State* state);
 
 /**
- * Copies the current state of this GoogColorXY trait into the
+ * Copies the current state of this GoogColorXy trait into the
  * given pointer.
  */
-void GoogColorXY_get_state(GoogColorXY* self, GoogColorXY_State* state);
+void GoogColorXy_get_state(GoogColorXy* self, GoogColorXy_State* state);
 
-/** JSON Schema descriptor for the GoogColorXY trait. */
-extern const char kGoogColorXY_JsonSchema[];
+/** JSON Schema descriptor for the GoogColorXy trait. */
+extern const char kGoogColorXy_JsonSchema[];
 
 #ifdef __cplusplus
 }

@@ -46,7 +46,8 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
                                     const char* name,
                                     const IotaDeviceKind device_kind,
                                     const IotaModelManifestId model_manifest_id,
-                                    const IotaOauth2Keys* oauth2_keys);
+                                    const IotaOauth2Keys* oauth2_keys,
+                                    const char* cacert_file);
 
 /**
  * Mallocs and initializes the daemon like host_iota_daemon_create, but uses the

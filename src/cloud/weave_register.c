@@ -33,7 +33,8 @@ static const char kOauthClientId[] = "oauthClientId";
 static const char kDeviceDraft[] = "deviceDraft";
 
 /** Declaration for the registration state machine. */
-static ssize_t advance_registration_(IotaHttpClientResponse* response,
+static ssize_t advance_registration_(IotaStatus request_status,
+                                     IotaHttpClientResponse* response,
                                      void* user_data);
 
 IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
@@ -170,7 +171,8 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   }
 }
 
-ssize_t advance_registration_(IotaHttpClientResponse* response,
+ssize_t advance_registration_(IotaStatus request_status,
+                              IotaHttpClientResponse* response,
                               void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =
@@ -179,7 +181,8 @@ ssize_t advance_registration_(IotaHttpClientResponse* response,
   switch (cloud->state) {
     case kIotaWeaveCloudStateRegistrationStarted: {
       IotaConstBuffer registration_ticket;
-      if (!iota_weave_get_registration_results(&result_bytes,
+      if (!is_iota_status_success(request_status) ||
+          !iota_weave_get_registration_results(&result_bytes,
                                                &registration_ticket)) {
         IOTA_LOG_WARN("Registration Ticket Failed:");
         IOTA_LOG_LINES_WARN(result_bytes);
@@ -207,7 +210,8 @@ ssize_t advance_registration_(IotaHttpClientResponse* response,
     case kIotaWeaveCloudStateRegistrationFinalizing: {
       IotaConstBuffer auth_code;
       IotaConstBuffer device_id;
-      if (!iota_weave_get_finalize_results(&result_bytes, &auth_code,
+      if (!is_iota_status_success(request_status) ||
+          !iota_weave_get_finalize_results(&result_bytes, &auth_code,
                                            &device_id)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
         break;
@@ -236,7 +240,8 @@ ssize_t advance_registration_(IotaHttpClientResponse* response,
       int32_t expires_in;
       IotaConstBuffer refresh_token;
 
-      if (!iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
+      if (!is_iota_status_success(request_status) ||
+          !iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
                                                 &expires_in, &refresh_token)) {
         register_failure_(cloud, kIotaStatusRegistrationFailedOAuth);
         break;

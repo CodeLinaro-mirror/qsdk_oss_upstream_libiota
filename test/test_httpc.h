@@ -47,9 +47,8 @@ class TestHttpcRequest {
   TestHttpcRequest& set_method(IotaHttpMethod method);
   TestHttpcRequest& set_url(std::string url);
   TestHttpcRequest& set_post_data(std::string data);
-  TestHttpcRequest& set_callback(IotaHttpClientResponseCallback callback);
-  TestHttpcRequest& set_stream_callback(
-      IotaHttpClientResponseCallback stream_callback);
+  TestHttpcRequest& set_callback(IotaHttpClientCallback callback);
+  TestHttpcRequest& set_stream_callback(IotaHttpClientCallback stream_callback);
   TestHttpcRequest& set_user_data(void* user_data);
 
   // Returns a IotaHttpClientRequest pointer that references the internal state
@@ -64,10 +63,8 @@ class TestHttpcRequest {
 
   std::string ToString() const;
 
-  IotaHttpClientResponseCallback response_callback() {
-    return response_callback_;
-  }
-  IotaHttpClientResponseCallback stream_callback() { return stream_callback_; }
+  IotaHttpClientCallback final_callback() { return final_callback_; }
+  IotaHttpClientCallback stream_callback() { return stream_callback_; }
 
   void* user_data() { return user_data_; }
 
@@ -79,8 +76,8 @@ class TestHttpcRequest {
   IotaHttpMethod method_;
   std::string url_;
   std::string post_data_;
-  IotaHttpClientResponseCallback response_callback_;
-  IotaHttpClientResponseCallback stream_callback_;
+  IotaHttpClientCallback final_callback_;
+  IotaHttpClientCallback stream_callback_;
   void* user_data_;
 
   bool is_canceled_ = false;
@@ -102,7 +99,7 @@ class TestHttpcResponse {
 
   virtual std::string data() = 0;
 
-  virtual uint32_t status() = 0;
+  virtual uint32_t http_status() = 0;
 
   /** Returns whether this request should be processed in an iteration. */
   virtual bool is_active() = 0;
@@ -119,6 +116,16 @@ class TestHttpcResponse {
    */
   virtual bool is_truncated() = 0;
 
+  /**
+   * Returns whether this response timed out.
+   */
+  virtual bool is_timed_out() = 0;
+
+  /**
+   * Returns whether there was a overall failure.
+   */
+  virtual IotaStatus request_status() = 0;
+
   /** Applied to streaming responses. */
   virtual void ConsumeData(size_t len) = 0;
 
@@ -131,6 +138,9 @@ class TestHttpcResponse {
 
   /** Resume any response generation for this request. */
   virtual void Resume() = 0;
+
+  /** Force a timeout for this request. */
+  virtual void Timeout() = 0;
 };
 
 class StaticTestHttpcResponse : public TestHttpcResponse {
@@ -142,13 +152,17 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   std::string data() override { return data_; }
 
-  uint32_t status() override { return status_; }
+  uint32_t http_status() override { return http_status_; }
+
+  IotaStatus request_status() override { return request_status_; }
 
   bool is_active() override { return !paused_; }
 
   bool is_complete() override { return !paused_; }
 
   bool is_truncated() override { return truncated_; }
+
+  bool is_timed_out() override { return timeout_; }
 
   void ConsumeData(size_t len) override {}
 
@@ -160,13 +174,17 @@ class StaticTestHttpcResponse : public TestHttpcResponse {
 
   void Resume() override { paused_ = false; }
 
+  void Timeout() override { timeout_ = true; }
+
  protected:
   std::string content_type_;
   std::string data_;
 
-  uint16_t status_ = 200;
+  uint16_t http_status_ = 200;
   bool paused_ = false;
   bool truncated_ = false;
+  bool timeout_ = false;
+  IotaStatus request_status_ = kIotaStatusSuccess;
 };
 
 /**
@@ -183,13 +201,17 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   std::string data() override { return data_; }
 
-  uint32_t status() override { return status_; }
+  uint32_t http_status() override { return http_status_; }
+
+  IotaStatus request_status() override { return request_status_; }
 
   bool is_active() override { return !paused_ && active_; }
 
   bool is_complete() override { return !paused_ && complete_; }
 
   bool is_truncated() override { return truncated_; }
+
+  bool is_timed_out() override { return timeout_; }
 
   /**
    * Sends a chunk of data to the client, activating the request.
@@ -212,17 +234,21 @@ class StreamingTestHttpcResponse : public TestHttpcResponse {
 
   void Resume() override { paused_ = false; }
 
+  void Timeout() override { timeout_ = true; }
+
  protected:
   std::string content_type_;
   std::string data_;
 
-  uint16_t status_ = 200;
+  uint16_t http_status_ = 200;
 
   // Remain in the queue until data is added or the connection is closed.
   bool active_ = false;
   bool complete_ = false;
   bool paused_ = false;
   bool truncated_ = false;
+  bool timeout_ = false;
+  IotaStatus request_status_ = kIotaStatusSuccess;
 };
 
 /** Returns a fixed JSON payload in an HttpcResponse. */
@@ -251,7 +277,15 @@ class TestHttpcJsonErrorResponse : public TestHttpcJsonResponse {
  public:
   TestHttpcJsonErrorResponse(std::string data)
       : TestHttpcJsonResponse(std::move(data)) {
-    status_ = 400;
+    http_status_ = 400;
+  }
+};
+
+/** Returns a fixed overall error status in an HttpcResponse. */
+class TestHttpcRequestErrorResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcRequestErrorResponse() : StaticTestHttpcResponse("", "") {
+    request_status_ = kIotaStatusHttpRequestFailure;
   }
 };
 
@@ -259,7 +293,7 @@ class TestHttpcJsonErrorResponse : public TestHttpcJsonResponse {
 class TestHttpcFatalResponse : public StaticTestHttpcResponse {
  public:
   TestHttpcFatalResponse() : StaticTestHttpcResponse("text/html", "") {
-    status_ = 400;
+    http_status_ = 400;
   }
 };
 
@@ -267,7 +301,7 @@ class TestHttpcFatalResponse : public StaticTestHttpcResponse {
 class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
  public:
   TestHttpcAuthFailureResponse() : StaticTestHttpcResponse("text/html", "") {
-    status_ = 401;
+    http_status_ = 401;
   }
 };
 
@@ -275,7 +309,7 @@ class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
 class TestHttpcTransportErrorResponse : public StaticTestHttpcResponse {
  public:
   TestHttpcTransportErrorResponse() : StaticTestHttpcResponse("text/html", "") {
-    status_ = 500;
+    http_status_ = 500;
   }
 };
 
