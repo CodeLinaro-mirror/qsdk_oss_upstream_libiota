@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_sensor.proto
+// SOURCE: gwv/goog/traits/temp_sensor.proto
 
 #ifndef GOOG_TEMP_SENSOR_H_
 #define GOOG_TEMP_SENSOR_H_
@@ -41,9 +41,6 @@ typedef struct { float degrees_celsius; } GoogTempSensor_State;
 
 /** Command handlers for the GoogTempSensor trait. */
 typedef struct { char _empty; } GoogTempSensor_Handlers;
-
-/** Nested traits for the GoogTempSensor trait. */
-typedef struct { char _empty; } GoogTempSensor_Subtraits;
 
 /** Allocate and initialize a new GoogTempSensor trait. */
 GoogTempSensor* GoogTempSensor_create(const char* name, void* user_data);

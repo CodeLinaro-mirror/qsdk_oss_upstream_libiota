@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_setting.proto
+// SOURCE: gwv/goog/traits/temp_setting.proto
 
 #ifndef GOOG_TEMP_SETTING_H_
 #define GOOG_TEMP_SETTING_H_
@@ -70,9 +70,6 @@ typedef IotaTraitCallbackStatus (*GoogTempSetting_SetConfig_Handler)(
 typedef struct {
   GoogTempSetting_SetConfig_Handler set_config;
 } GoogTempSetting_Handlers;
-
-/** Nested traits for the GoogTempSetting trait. */
-typedef struct { char _empty; } GoogTempSetting_Subtraits;
 
 /** Allocate and initialize a new GoogTempSetting trait. */
 GoogTempSetting* GoogTempSetting_create(const char* name, void* user_data);

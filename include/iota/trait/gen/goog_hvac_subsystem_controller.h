@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/hvac_subsystem_controller.proto
+// SOURCE: gwv/goog/traits/hvac_subsystem_controller.proto
 
 #ifndef GOOG_HVAC_SUBSYSTEM_CONTROLLER_H_
 #define GOOG_HVAC_SUBSYSTEM_CONTROLLER_H_
@@ -88,9 +88,6 @@ typedef IotaTraitCallbackStatus (
 typedef struct {
   GoogHvacSubsystemController_SetConfig_Handler set_config;
 } GoogHvacSubsystemController_Handlers;
-
-/** Nested traits for the GoogHvacSubsystemController trait. */
-typedef struct { char _empty; } GoogHvacSubsystemController_Subtraits;
 
 /** Allocate and initialize a new GoogHvacSubsystemController trait. */
 GoogHvacSubsystemController* GoogHvacSubsystemController_create(

@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/lock.proto
+// SOURCE: gwv/goog/traits/lock.proto
 
 #include "iota/trait/gen/goog_lock.h"
 
@@ -39,7 +39,6 @@ struct GoogLock_ {
   IotaTrait base;
   GoogLock_State state;
   GoogLock_Handlers handlers;
-  GoogLock_Subtraits subtraits;
 };
 
 /** Convert a GoogLock_LockedState enum value to a string. */
@@ -232,16 +231,10 @@ static bool GoogLock_encode_state_(const IotaTrait* self,
   return GoogLock_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogLock_get_subtrait_(const IotaTrait* self, size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogLock trait. */
 static const IotaTraitVtable kGoogLock_vtable = {
     .destroy = GoogLock_destroy_,
     .dispatch = GoogLock_dispatch_,
-    .get_subtrait = GoogLock_get_subtrait_,
     .encode_state = GoogLock_encode_state_,
 };
 

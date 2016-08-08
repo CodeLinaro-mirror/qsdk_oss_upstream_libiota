@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/humidity_sensor.proto
+// SOURCE: gwv/goog/traits/humidity_sensor.proto
 
 #include "iota/trait/gen/goog_humidity_sensor.h"
 
@@ -39,7 +39,6 @@ struct GoogHumiditySensor_ {
   IotaTrait base;
   GoogHumiditySensor_State state;
   GoogHumiditySensor_Handlers handlers;
-  GoogHumiditySensor_Subtraits subtraits;
 };
 
 /** Iota JSON Encoder callback for GoogHumiditySensor_State. */
@@ -96,17 +95,10 @@ static bool GoogHumiditySensor_encode_state_(
                                                         (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogHumiditySensor_get_subtrait_(const IotaTrait* self,
-                                                   size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogHumiditySensor trait. */
 static const IotaTraitVtable kGoogHumiditySensor_vtable = {
     .destroy = GoogHumiditySensor_destroy_,
     .dispatch = GoogHumiditySensor_dispatch_,
-    .get_subtrait = GoogHumiditySensor_get_subtrait_,
     .encode_state = GoogHumiditySensor_encode_state_,
 };
 

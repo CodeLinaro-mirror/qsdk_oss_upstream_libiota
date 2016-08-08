@@ -70,16 +70,6 @@ IotaJsonValue iota_trait_get_schema(const IotaTrait* trait);
 IotaStateVersion iota_trait_get_state_version(const IotaTrait* trait);
 
 /**
- * Returns the number of subtraits on this trait.
- */
-uint32_t iota_trait_get_subtrait_count(const IotaTrait* trait);
-
-/**
- * Returns the subtrait at the given index, or NULL if none exists.
- */
-IotaTrait* iota_trait_get_subtrait(const IotaTrait* trait, uint32_t index);
-
-/**
  * Encodes the state into the provided object callback. Suitable for an
  * iota_json_object_callback call.
  */

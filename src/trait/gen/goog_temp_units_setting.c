@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_units_setting.proto
+// SOURCE: gwv/goog/traits/temp_units_setting.proto
 
 #include "iota/trait/gen/goog_temp_units_setting.h"
 
@@ -39,7 +39,6 @@ struct GoogTempUnitsSetting_ {
   IotaTrait base;
   GoogTempUnitsSetting_State state;
   GoogTempUnitsSetting_Handlers handlers;
-  GoogTempUnitsSetting_Subtraits subtraits;
 };
 
 /** Convert a GoogTempUnitsSetting_Errors enum value to a string. */
@@ -217,17 +216,10 @@ static bool GoogTempUnitsSetting_encode_state_(
       context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogTempUnitsSetting_get_subtrait_(const IotaTrait* self,
-                                                     size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogTempUnitsSetting trait. */
 static const IotaTraitVtable kGoogTempUnitsSetting_vtable = {
     .destroy = GoogTempUnitsSetting_destroy_,
     .dispatch = GoogTempUnitsSetting_dispatch_,
-    .get_subtrait = GoogTempUnitsSetting_get_subtrait_,
     .encode_state = GoogTempUnitsSetting_encode_state_,
 };
 

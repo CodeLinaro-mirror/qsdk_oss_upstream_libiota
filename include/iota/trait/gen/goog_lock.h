@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/lock.proto
+// SOURCE: gwv/goog/traits/lock.proto
 
 #ifndef GOOG_LOCK_H_
 #define GOOG_LOCK_H_
@@ -76,9 +76,6 @@ typedef IotaTraitCallbackStatus (*GoogLock_SetConfig_Handler)(
 
 /** Command handlers for the GoogLock trait. */
 typedef struct { GoogLock_SetConfig_Handler set_config; } GoogLock_Handlers;
-
-/** Nested traits for the GoogLock trait. */
-typedef struct { char _empty; } GoogLock_Subtraits;
 
 /** Allocate and initialize a new GoogLock trait. */
 GoogLock* GoogLock_create(const char* name, void* user_data);

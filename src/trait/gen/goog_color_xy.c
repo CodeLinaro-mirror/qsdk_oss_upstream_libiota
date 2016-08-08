@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/color_xy.proto
+// SOURCE: gwv/goog/traits/color_xy.proto
 
 #include "iota/trait/gen/goog_color_xy.h"
 
@@ -39,7 +39,6 @@ struct GoogColorXy_ {
   IotaTrait base;
   GoogColorXy_State state;
   GoogColorXy_Handlers handlers;
-  GoogColorXy_Subtraits subtraits;
 };
 
 /** Convert a GoogColorXy_Errors enum value to a string. */
@@ -244,17 +243,10 @@ static bool GoogColorXy_encode_state_(const IotaTrait* self,
                                                  (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogColorXy_get_subtrait_(const IotaTrait* self,
-                                            size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogColorXy trait. */
 static const IotaTraitVtable kGoogColorXy_vtable = {
     .destroy = GoogColorXy_destroy_,
     .dispatch = GoogColorXy_dispatch_,
-    .get_subtrait = GoogColorXy_get_subtrait_,
     .encode_state = GoogColorXy_encode_state_,
 };
 

@@ -63,19 +63,6 @@ bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
   return trait_ptr->vtable->encode_state(trait_ptr, context);
 }
 
-uint32_t iota_trait_get_subtrait_count(const IotaTrait* trait) {
-  uint32_t index = 0;
-  while (iota_trait_get_subtrait(trait, index)) {
-    index++;
-  }
-
-  return index;
-}
-
-IotaTrait* iota_trait_get_subtrait(const IotaTrait* trait, uint32_t index) {
-  return trait->vtable->get_subtrait(trait, index);
-}
-
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command,
                                        IotaBuffer* result_buffer) {

@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/color_xy.proto
+// SOURCE: gwv/goog/traits/color_xy.proto
 
 #ifndef GOOG_COLOR_XY_H_
 #define GOOG_COLOR_XY_H_
@@ -78,9 +78,6 @@ typedef IotaTraitCallbackStatus (*GoogColorXy_SetConfig_Handler)(
 typedef struct {
   GoogColorXy_SetConfig_Handler set_config;
 } GoogColorXy_Handlers;
-
-/** Nested traits for the GoogColorXy trait. */
-typedef struct { char _empty; } GoogColorXy_Subtraits;
 
 /** Allocate and initialize a new GoogColorXy trait. */
 GoogColorXy* GoogColorXy_create(const char* name, void* user_data);

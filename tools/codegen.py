@@ -67,15 +67,12 @@ def generate_code(schema_root):
   from iota_generator import IotaGenerator
 
   filenames = compiler.glob_r(os.path.join(schema_root, 'gen/pb/'), '*.pb')
-  traits = compiler.validate_schema(filenames)
+  schema = compiler.validate_schema(filenames)
+  traits = schema.traits
 
   generated_files = []
 
   for trait in traits:
-    if trait.subtraits:
-      print 'INFO: Skipping subtraits container: ' + trait.local_name;
-      continue
-
     basename = os.path.basename(trait.file_desc.name)
     basename = re.sub(r'\.proto$', '', basename)
     basename = trait.vendor_mnemonic + '_' + basename

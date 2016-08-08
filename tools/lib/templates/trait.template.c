@@ -151,7 +151,6 @@ struct {{ trait_type() }}_ {
   IotaTrait base;
   {{ trait_type('State') }} state;
   {{ trait_type('Handlers') }} handlers;
-  {{ trait_type('Subtraits') }} subtraits;
 };
 
 ## START ENUMS
@@ -317,30 +316,10 @@ static bool {{ trait_type('encode_state_') }}(
       context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* {{ trait_type('get_subtrait_') }}(
-    const IotaTrait* self,
-    size_t index) {
-%% if trait.subtraits
-  {{ trait_type() }}* trait = ({{ trait_type() }}*)self;
-  switch (index) {
-%%   for subtrait in trait.subtraits
-    case {{ subtrait.index }}:
-      return (IotaTrait*)trait->subtraits.{{ subtrait.name }};
-%%   endfor
-    default:
-      return NULL;
-  }
-%% else
-  return NULL;
-%% endif
-}
-
 /** IotaTrait vtable for the {{ trait_type() }} trait. */
 static const IotaTraitVtable {{ trait_const('vtable') }} = {
     .destroy = {{ trait_type('destroy_') }},
     .dispatch = {{ trait_type('dispatch_') }},
-    .get_subtrait = {{ trait_type('get_subtrait_') }},
     .encode_state = {{ trait_type('encode_state_') }},
 };
 
@@ -351,11 +330,6 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
   {{ trait_type() }}* self = ({{ trait_type() }}*)IOTA_ALLOC(
       sizeof({{ trait_type() }}));
   assert(self != NULL);
-
-%% for subtrait in trait.subtraits
-  self->subtraits.{{ subtrait.name }} = {{ trait_type(subtrait, 'create') }}(
-    {{ quote(subtrait.name) }}, user_data);
-%% endfor
 
   *self = ({{ trait_type() }}){
     .base = iota_trait_create(&{{ trait_const('vtable') }}, name,
@@ -369,10 +343,6 @@ static const IotaTraitVtable {{ trait_const('vtable') }} = {
 
 /** {{ trait_type() }} specific destroy method. */
 void {{ trait_type('destroy') }}({{ trait_type() }}* self) {
-%% for subtrait in trait.subtraits
-  {{ trait_type(subtrait, 'destroy') }}(self->subtraits.{{ subtrait.name }});
-%% endfor
-
   IOTA_FREE(self);
 }
 
@@ -457,15 +427,6 @@ IotaStatus {{ trait_type('dispatch') }}(
     IotaBuffer* result) {
   if (iota_const_buffer_strcmp(&command->component_name,
                                self->base.name) != 0) {
-%% for subtrait in trait.subtraits
-    if (iota_const_buffer_strcmp(
-            &command->component_name,
-            iota_trait_get_name(
-                (IotaTrait*)self->subtraits.{{ subtrait.name }})) == 0) {
-      return {{ trait_type(subtrait, 'dispatch') }}(
-        self->subtraits.{{ subtrait.name }}, command, result);
-    }
-%% endfor
     return kIotaStatusTraitComponentNotFound;
   }
 

@@ -29,10 +29,6 @@
 #include "iota/status.h"
 #include "src/trait/trait.h"
 
-%% for subtrait_type in trait.local_subtrait_types
-#include "{{ trait_header(subtrait_type) }}"
-%% endfor
-
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -122,18 +118,6 @@ typedef struct {
   char _empty;
 %% endif
 } {{ trait_type('Handlers') }};
-
-/** Nested traits for the {{ trait_type() }} trait. */
-typedef struct {
-%% if trait.subtraits
-%%   for subtrait in trait.subtraits
-  {{ trait_type(subtrait) }}* {{ subtrait.name }};
-%%   endfor
-%% else
-  char _empty;
-%% endif
-} {{ trait_type('Subtraits') }};
-
 
 /** Allocate and initialize a new {{ trait_type() }} trait. */
 {{ trait_type() }}* {{ trait_type('create') }}(const char* name,

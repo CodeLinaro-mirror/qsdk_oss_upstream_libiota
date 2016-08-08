@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_sensor.proto
+// SOURCE: gwv/goog/traits/temp_sensor.proto
 
 #include "iota/trait/gen/goog_temp_sensor.h"
 
@@ -39,7 +39,6 @@ struct GoogTempSensor_ {
   IotaTrait base;
   GoogTempSensor_State state;
   GoogTempSensor_Handlers handlers;
-  GoogTempSensor_Subtraits subtraits;
 };
 
 /** Iota JSON Encoder callback for GoogTempSensor_State. */
@@ -97,17 +96,10 @@ static bool GoogTempSensor_encode_state_(
                                                     (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogTempSensor_get_subtrait_(const IotaTrait* self,
-                                               size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogTempSensor trait. */
 static const IotaTraitVtable kGoogTempSensor_vtable = {
     .destroy = GoogTempSensor_destroy_,
     .dispatch = GoogTempSensor_dispatch_,
-    .get_subtrait = GoogTempSensor_get_subtrait_,
     .encode_state = GoogTempSensor_encode_state_,
 };
 

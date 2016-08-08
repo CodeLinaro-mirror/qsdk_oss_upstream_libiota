@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/hvac_subsystem_controller.proto
+// SOURCE: gwv/goog/traits/hvac_subsystem_controller.proto
 
 #include "iota/trait/gen/goog_hvac_subsystem_controller.h"
 
@@ -39,7 +39,6 @@ struct GoogHvacSubsystemController_ {
   IotaTrait base;
   GoogHvacSubsystemController_State state;
   GoogHvacSubsystemController_Handlers handlers;
-  GoogHvacSubsystemController_Subtraits subtraits;
 };
 
 /** Convert a GoogHvacSubsystemController_SubsystemState enum value to a string.
@@ -299,18 +298,10 @@ static bool GoogHvacSubsystemController_encode_state_(
       context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogHvacSubsystemController_get_subtrait_(
-    const IotaTrait* self,
-    size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogHvacSubsystemController trait. */
 static const IotaTraitVtable kGoogHvacSubsystemController_vtable = {
     .destroy = GoogHvacSubsystemController_destroy_,
     .dispatch = GoogHvacSubsystemController_dispatch_,
-    .get_subtrait = GoogHvacSubsystemController_get_subtrait_,
     .encode_state = GoogHvacSubsystemController_encode_state_,
 };
 

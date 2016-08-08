@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/brightness.proto
+// SOURCE: gwv/goog/traits/brightness.proto
 
 #include "iota/trait/gen/goog_brightness.h"
 
@@ -39,7 +39,6 @@ struct GoogBrightness_ {
   IotaTrait base;
   GoogBrightness_State state;
   GoogBrightness_Handlers handlers;
-  GoogBrightness_Subtraits subtraits;
 };
 
 /** Convert a GoogBrightness_Errors enum value to a string. */
@@ -181,17 +180,10 @@ static bool GoogBrightness_encode_state_(
                                                     (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogBrightness_get_subtrait_(const IotaTrait* self,
-                                               size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogBrightness trait. */
 static const IotaTraitVtable kGoogBrightness_vtable = {
     .destroy = GoogBrightness_destroy_,
     .dispatch = GoogBrightness_dispatch_,
-    .get_subtrait = GoogBrightness_get_subtrait_,
     .encode_state = GoogBrightness_encode_state_,
 };
 
