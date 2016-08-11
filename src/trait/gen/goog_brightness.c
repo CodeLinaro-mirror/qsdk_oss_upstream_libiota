@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -74,8 +75,8 @@ IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogBrightness_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0,
-                       1),
+      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0.0,
+                       1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -150,8 +151,8 @@ IotaStatus GoogBrightness_State_jsmn_decode_(
     size_t parent_token,
     GoogBrightness_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0,
-                       1),
+      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0.0,
+                       1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,

@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -114,7 +115,18 @@ IotaStatus {{ struct_name}}_jsmn_decode_(
             (EnumParserCallback){{ (field.c_type + '_str_to_value') }}),
 %%    elif field.c_type == 'float'
         iota_field_float(
-          {{ quote(field.camel_name) }}, &obj->{{ field.name }}, kIotaFieldRequired, 0, 1),
+          {{ quote(field.camel_name) }}, &obj->{{ field.name }}, kIotaFieldRequired,
+%%      if field.min_value != None
+           {{ field.min_value }},
+%%      else
+           -FLT_MAX,
+%%      endif
+
+%%      if field.max_value != None
+           {{ field.max_value }}),
+%%      else
+           FLT_MAX),
+%%      endif
 %%    elif field.c_type == 'char'
         iota_field_string(
           {{ quote(field.camel_name) }}, obj->{{ field.name }}, kIotaFieldRequired,
@@ -122,11 +134,31 @@ IotaStatus {{ struct_name}}_jsmn_decode_(
 %%    elif field.c_type == 'int32_t'
         iota_field_integer(
           {{ quote(field.camel_name) }}, &obj->{{ field.name }}, kIotaFieldRequired,
-          INT32_MIN, INT32_MAX),
+%%      if field.min_value != None
+           {{ field.min_value }},
+%%      else
+           INT32_MIN,
+%%      endif
+
+%%      if field.max_value != None
+           {{ field.max_value }}),
+%%      else
+           INT32_MAX),
+%%      endif
 %%    elif field.c_type == 'int64_t'
         iota_field_integer64(
           {{ quote(field.camel_name) }}, &obj->{{ field.name }}, kIotaFieldRequired,
-          INT64_MIN, INT64_MAX),
+%%      if field.min_value != None
+           {{ field.min_value }},
+%%      else
+           INT64_MIN,
+%%      endif
+
+%%      if field.max_value != None
+           {{ field.max_value }}),
+%%      else
+           INT64_MAX),
+%%      endif
 %%    elif field.c_type == 'bool'
         iota_field_boolean(
           {{ quote(field.camel_name) }}, &obj->{{ field.name }}, kIotaFieldRequired),

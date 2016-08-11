@@ -57,6 +57,15 @@ class SchemaVisitor:
     raise Exception("Can't convert proto type to C: %s" % t)
 
   def visit_field(self, field):
+    min_value = None
+    max_value = None
+
+    c = field.type_constraints
+    if c and hasattr(c, 'min_value'):
+      min_value = c.min_value
+    if c and hasattr(c, 'max_value'):
+      max_value = c.max_value
+
     return {
       'name': field.name,
       'underscore_name': field.name,
@@ -66,6 +75,8 @@ class SchemaVisitor:
       'camel_name': name_utils.underscore_to_camel(field.name),
       'is_enum': field.desc.type == field.desc.TYPE_ENUM,
       'is_object': field.desc.type == field.desc.TYPE_MESSAGE,
+      'min_value': min_value,
+      'max_value': max_value
     }
 
   def visit_enum(self, enum):

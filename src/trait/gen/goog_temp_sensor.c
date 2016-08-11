@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -67,7 +68,7 @@ IotaStatus GoogTempSensor_State_jsmn_decode_(
     GoogTempSensor_State* obj) {
   IotaField config_params_table[] = {
       iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, 0, 1),
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
   };
 
   return iota_scan_json(json_context, config_params_table,
