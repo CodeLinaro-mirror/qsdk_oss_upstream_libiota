@@ -44,7 +44,7 @@ typedef enum {
 
 typedef enum {
   GoogTempUnitsSetting_TEMPERATURE_UNITS_UNKNOWN = 0,
-  GoogTempUnitsSetting_TEMPERATURE_UNITS_FARENHEIT = 1,
+  GoogTempUnitsSetting_TEMPERATURE_UNITS_FAHRENHEIT = 1,
   GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS = 2,
 } GoogTempUnitsSetting_TemperatureUnits;
 

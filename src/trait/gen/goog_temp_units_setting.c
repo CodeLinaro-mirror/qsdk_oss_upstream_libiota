@@ -71,7 +71,7 @@ const char* GoogTempUnitsSetting_TemperatureUnits_value_to_str(
     GoogTempUnitsSetting_TemperatureUnits value) {
   switch (value) {
     case 1:
-      return "farenheit";
+      return "fahrenheit";
     case 2:
       return "celsius";
     default:
@@ -83,8 +83,8 @@ const char* GoogTempUnitsSetting_TemperatureUnits_value_to_str(
 GoogTempUnitsSetting_TemperatureUnits
 GoogTempUnitsSetting_TemperatureUnits_str_to_value(
     const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "farenheit") == 0) {
-    return GoogTempUnitsSetting_TEMPERATURE_UNITS_FARENHEIT;
+  if (iota_const_buffer_strcmp(buffer, "fahrenheit") == 0) {
+    return GoogTempUnitsSetting_TEMPERATURE_UNITS_FAHRENHEIT;
   }
   if (iota_const_buffer_strcmp(buffer, "celsius") == 0) {
     return GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS;
@@ -290,6 +290,6 @@ IotaStatus GoogTempUnitsSetting_dispatch(GoogTempUnitsSetting* self,
 
 const char kGoogTempUnitsSetting_JsonSchema[] =
     "{\"commands\": {\"setConfig\": {\"parameters\": {\"units\": {\"type\": "
-    "\"string\", \"enum\": [\"farenheit\", \"celsius\"]}}}}, \"state\": "
-    "{\"units\": {\"type\": \"string\", \"enum\": [\"farenheit\", "
+    "\"string\", \"enum\": [\"fahrenheit\", \"celsius\"]}}}}, \"state\": "
+    "{\"units\": {\"type\": \"string\", \"enum\": [\"fahrenheit\", "
     "\"celsius\"], \"isRequired\": true}}}";
