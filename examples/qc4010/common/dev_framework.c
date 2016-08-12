@@ -86,6 +86,19 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
     QC_IOTA_LOG("Starting SNTP client");
     qcom_enable_sntp_client(1);
 
+    QC_IOTA_LOG("Waiting for time sync");
+    tSntpTM now;
+    while (true) {
+      qcom_sntp_get_time_of_day(g_iota_network_interface_id, &now);
+      if (now.tv_sec > IOTA_BUILD_TIME) {
+        A_PRINTF("\n");
+        QC_IOTA_LOG("Time acquired %d", now.tv_sec);
+        break;
+      }
+      A_PRINTF(" .");
+      qcom_thread_msleep(1000);
+    }
+
     qc_iota_daemon_set_connected(g_iota_daemon, true);
     g_is_qc_iota_dev_connected = true;
   }
@@ -354,7 +367,7 @@ A_INT32 iota_attempt_reconnect_(void) {
             g_iota_daemon->providers.storage, kIotaStorageFileNameWifiConfig,
             (uint8_t*)last_connect_config, sizeof(last_connect_config),
             &length) != kIotaStatusSuccess) {
-      QC_IOTA_LOG("Unable to load previous wifi configuration");
+      QC_IOTA_LOG("Previous wifi configuration not present");
       return A_ERROR;
     }
     return iota_attempt_connect(last_connect_config,
