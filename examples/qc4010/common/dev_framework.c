@@ -58,6 +58,9 @@ static const int kIotaStorageFileNameWifiConfig =
     DSETID_VENDOR_START + kIotaStorageFileNameVendorStart + 1;
 A_CHAR last_connect_config[MAX_SSID_LEN + MAX_PASSPHRASE_SIZE + 1];
 
+// Maximum number of retries to connect to APs.
+static const int maxScanRetryCount = 5;
+
 // Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
@@ -162,49 +165,57 @@ A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
   params.homeDwellTimeInMs = 0;
   params.forceScanIntervalInMs = 1;
 
-  if (qcom_set_scan(g_iota_network_interface_id, &params) == A_ERROR) {
-    QC_IOTA_LOG("Set scan failure");
-    return A_ERROR;
-  }
-
   QCOM_BSS_SCAN_INFO* scanList = NULL;
-  uint16_t count;
+  uint16_t count = 0;
 
-  if (qcom_get_scan(g_iota_network_interface_id, &scanList, &count) ==
-      A_ERROR) {
-    QC_IOTA_LOG("Get scan failure");
-    return A_ERROR;
+  int attempt = 0;
+  while (attempt++ < maxScanRetryCount) {
+    if (qcom_set_scan(g_iota_network_interface_id, &params) == A_ERROR) {
+      QC_IOTA_LOG("Set scan failure");
+      return A_ERROR;
+    }
+    if (qcom_get_scan(g_iota_network_interface_id, &scanList, &count) ==
+        A_ERROR) {
+      QC_IOTA_LOG("Get scan failure");
+      return A_ERROR;
+    }
+    if (count > 0) {
+      break;
+    }
+    QC_IOTA_LOG("Unable to find AP, retrying (%d/%d)", attempt,
+                maxScanRetryCount);
+    qcom_thread_msleep(1000);
   }
 
   if (count <= 0) {
-    QC_IOTA_LOG("No APs with this SSID were found.");
+    QC_IOTA_LOG("Unable to find AP with ssid: %s", ssid);
     return A_ERROR;
-  } else {
-    QCOM_BSS_SCAN_INFO info = scanList[0];
-    QC_IOTA_LOG("Found AP with ssid:%s, rssi:%d", info.ssid, info.rssi);
+  }
 
-    if (info.security_enabled) {
-      if (!password) {
-        QC_IOTA_LOG("AP is secured, passphrase is required.");
-        return A_ERROR;
-      } else if (info.rsn_auth) {
-        wlan_auth = WLAN_AUTH_WPA2_PSK;
-        if (info.rsn_cipher & ATH_CIPHER_TYPE_CCMP) {
-          wlan_crypt = WLAN_CRYPT_AES_CRYPT;
-        } else if (info.rsn_cipher & ATH_CIPHER_TYPE_TKIP) {
-          wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
-        }
-      } else if (info.wpa_auth) {
-        wlan_auth = WLAN_AUTH_WPA_PSK;
-        if (info.wpa_cipher & ATH_CIPHER_TYPE_CCMP) {
-          wlan_crypt = WLAN_CRYPT_AES_CRYPT;
-        } else if (info.wpa_cipher & ATH_CIPHER_TYPE_TKIP) {
-          wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
-        }
-      } else {
-        wlan_auth = WLAN_AUTH_NONE;
-        wlan_crypt = WLAN_CRYPT_WEP_CRYPT;
+  QCOM_BSS_SCAN_INFO info = scanList[0];
+  QC_IOTA_LOG("Found AP with ssid: %s, rssi: %d", info.ssid, info.rssi);
+
+  if (info.security_enabled) {
+    if (!password) {
+      QC_IOTA_LOG("AP is secured, passphrase is required.");
+      return A_ERROR;
+    } else if (info.rsn_auth) {
+      wlan_auth = WLAN_AUTH_WPA2_PSK;
+      if (info.rsn_cipher & ATH_CIPHER_TYPE_CCMP) {
+        wlan_crypt = WLAN_CRYPT_AES_CRYPT;
+      } else if (info.rsn_cipher & ATH_CIPHER_TYPE_TKIP) {
+        wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
       }
+    } else if (info.wpa_auth) {
+      wlan_auth = WLAN_AUTH_WPA_PSK;
+      if (info.wpa_cipher & ATH_CIPHER_TYPE_CCMP) {
+        wlan_crypt = WLAN_CRYPT_AES_CRYPT;
+      } else if (info.wpa_cipher & ATH_CIPHER_TYPE_TKIP) {
+        wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
+      }
+    } else {
+      wlan_auth = WLAN_AUTH_NONE;
+      wlan_crypt = WLAN_CRYPT_WEP_CRYPT;
     }
   }
 
