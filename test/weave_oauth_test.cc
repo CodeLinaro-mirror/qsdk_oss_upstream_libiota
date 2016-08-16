@@ -153,9 +153,101 @@ TEST(WeaveOAuthTest, OAuth2RefreshRequestErrorResponse) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&error_response));
 
+  // Send error response and check that access is still expired.
+  daemon.RunOnce();
+  EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+
+  // Run daemon to make sure retry time gets set, then advance time.
+  daemon.RunOnce();
+  daemon.time().AdvanceTime(1);
+
+  // Send good oauth refresh when retry occurs.
+  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&token_response));
+
+  // Once the oauth is refreshed, the device will fetch its command queue.
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // And it will update the device state.
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
+                          TestDaemon::FullDeviceUpdate()))
+      .WillOnce(Return(&server_state));
+
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
+  EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+}
+
+TEST(WeaveOAuthTest, OAuth2RefreshJsonErrorResponse) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  time_t expiration_time = daemon.time().now() - 1000;
+
+  daemon.FakeOAuthRegister(expiration_time);
+  // Set a custom refresh token to verify it comes through.  Must follow
+  // FakeOAuthRegister.
+  daemon.set_refresh_token("hyperspace sequence initiated");
+
+  EXPECT_TRUE(is_iota_weave_cloud_registered(daemon.cloud()));
   EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+
+  TestHttpcJsonResponse empty_response(R"()");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&empty_response));
+
+  // Send response with no tokens and check that access is still expired.
+  daemon.RunOnce();
+  EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+
+  // Run daemon to make sure retry time gets set, then advance time.
+  daemon.RunOnce();
+  daemon.time().AdvanceTime(1);
+
+  TestHttpcJsonResponse top_level_error_response(R"'(
+    "access_token": "daisy daisy",
+    "expires_in": 3523,
+    "token_type": "Bearer",
+    "refresh_token": "hyperspace sequence initiated")'");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&empty_response));
+
+  // Send JSON where top-level token is not an object or array,  and check that
+  // access is still expired.
+  daemon.RunOnce();
+  EXPECT_TRUE(is_iota_weave_cloud_access_expired(daemon.cloud()));
+
+  // Run daemon to make sure retry time gets set, then advance time.
+  daemon.RunOnce();
+  daemon.time().AdvanceTime(1);
+
+  // Send good oauth refresh when retry occurs.
+  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
+      .WillOnce(Return(&token_response));
+
+  // Once the oauth is refreshed, the device will fetch its command queue.
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&empty_command_queue));
+
+  // And it will update the device state.
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
+                          TestDaemon::FullDeviceUpdate()))
+      .WillOnce(Return(&server_state));
+
+  // Expect the weave cloud will refresh itself.
+  daemon.RunUntilInactive();
+  EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
 }
 
 TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {

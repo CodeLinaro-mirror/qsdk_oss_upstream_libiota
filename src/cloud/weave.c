@@ -277,6 +277,7 @@ static ssize_t oauth_refresh_callback_(IotaStatus request_status,
                                             &expires_in)) {
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                         cloud->providers->time);
+    initiate_oauth_refresh_(cloud);
     return iota_buffer_get_length(&response->data_buf);
   }
 
