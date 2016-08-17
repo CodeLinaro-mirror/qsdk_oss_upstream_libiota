@@ -26,17 +26,20 @@ SANITY_LIB = $(LIBDIR)/libiota_sanity.a
 SANITY_OUT_DIR := $(ARCH_OUT_DIR)/examples/sanity
 SANITY_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/sanity
 
-SANITY_SOURCES := $(wildcard $(LIGHT_SRC_DIR)/*.c)
-SANITY_OBJECTS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.o)))
-SANITY_DEPENDS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.d)))
+SANITY_SOURCES := $(wildcard $(SANITY_SRC_DIR)/*.c)
+SANITY_OBJECTS := $(addprefix $(SANITY_OUT_DIR)/,$(notdir $(SANITY_SOURCES:.c=.o)))
+SANITY_DEPENDS := $(addprefix $(SANITY_OUT_DIR)/,$(notdir $(SANITY_SOURCES:.c=.d)))
 
 $(SANITY_OUT_DIR):
 	@mkdir -p $@
 
+$(SANITY_OUT_DIR)/%.o : $(SANITY_SRC_DIR)/%.c | $(SANITY_OUT_DIR)
+	$(COMPILE.cc)
+
 $(SANITY_LIB): $(SANITY_OBJECTS) | $(SANITY_OUT_DIR)
 	$(LINK.a)
 
-$(SANITY_OUT): iotalibs $(COMMON_LIBS) | $(IMAGEDIR)
+$(SANITY_OUT): iotalibs $(COMMON_LIBS) | $(SANITY_LIB) $(IMAGEDIR)
 	$(CC) $(LDFLAGS) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@
 
 all: iotalibs $(SANITY_OBJECTS) $(SANITY_LIB) $(SANITY_OUT)
@@ -48,11 +51,11 @@ clean:
 
 mkdbg:
 	@echo pwd=`pwd`
-	@echo SANITY_OUT = $(LIGHT_OUT)
-	@echo SANITY_LIB = $(LIGHT_LIB)
-	@echo SANITY_SRC_DIR = $(LIGHT_SRC_DIR)
-	@echo SANITY_OUT_DIR = $(LIGHT_OUT_DIR)
-	@echo SANITY_SOURCES = $(LIGHT_SOURCES)
+	@echo SANITY_OUT = $(SANITY_OUT)
+	@echo SANITY_LIB = $(SANITY_LIB)
+	@echo SANITY_SRC_DIR = $(SANITY_SRC_DIR)
+	@echo SANITY_OUT_DIR = $(SANITY_OUT_DIR)
+	@echo SANITY_SOURCES = $(SANITY_SOURCES)
 	@echo COMPILE.cc = $(COMPILE.cc)
 	@echo LINK.a = $(LINK.a)
 	@echo LDFLAGS = $(LDFLAGS)
