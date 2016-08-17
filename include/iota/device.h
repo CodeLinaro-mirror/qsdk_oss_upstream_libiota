@@ -44,6 +44,7 @@ typedef enum {
   kIotaDeviceKindUnknown = 0,
   kIotaDeviceKindLight,
   kIotaDeviceKindOutlet,
+  kIotaDeviceKindLock,
   kIotaDeviceKindVendor
 } IotaDeviceKind;
 

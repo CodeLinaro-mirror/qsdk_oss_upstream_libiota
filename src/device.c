@@ -109,6 +109,9 @@ const char* iota_device_get_kind_string(const IotaDevice* device) {
     case kIotaDeviceKindOutlet:
       return "outlet";
 
+    case kIotaDeviceKindLock:
+      return "lock";
+
     case kIotaDeviceKindVendor:
       return "vendor";
 
