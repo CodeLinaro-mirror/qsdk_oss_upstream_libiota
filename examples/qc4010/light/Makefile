@@ -39,17 +39,17 @@ $(LIGHT_OUT_DIR)/%.o : $(LIGHT_SRC_DIR)/%.c | $(LIGHT_OUT_DIR)
 $(LIGHT_LIB): $(LIGHT_OBJECTS) | $(LIBDIR)
 	$(LINK.a)
 
-$(LIGHT_OUT): $(COMMON_LIBS) | $(LIGHT_LIB) $(IMAGEDIR)
+$(LIGHT_OUT): $(LIGHT_LIB) iotalibs | $(IMAGEDIR)
 	$(CC) -Wl,--start-group $(LIGHT_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
 
-all: iotalibs $(LIGHT_OBJECTS) $(LIGHT_LIB) $(LIGHT_OUT)
+all: $(LIGHT_OBJECTS) $(LIGHT_LIB) $(LIGHT_OUT)
 
-clean:
+clean: iotalibs
 	$(RMDIR) $(LIGHT_OUT_DIR)
 	$(RM) $(LIGHT_LIB)
 	$(RM) $(LIGHT_OUT)
 
-.PHONY: all clean
+.PHONY: all clean mkdbg
 
 mkdbg:
 	@echo pwd=`pwd`

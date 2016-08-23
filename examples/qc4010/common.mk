@@ -73,7 +73,7 @@ LDFLAGS += $(IMAGEDIR)/rom.addrs.ld
 LDFLAGS += -lgcc
 
 iotalibs:
-	$(MAKE) -C $(DEPTH)/platform/qc4010
-	$(MAKE) -C $(DEPTH)/examples/qc4010/common
+	$(MAKE) -C $(DEPTH)/platform/qc4010 $(MAKECMDGOALS)
+	$(MAKE) -C $(DEPTH)/examples/qc4010/common $(MAKECMDGOALS)
 
 .PHONY: iotalibs
