@@ -43,7 +43,7 @@ typedef struct IotaSslContext_ IotaSslContext;
 struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
   void* user_data;
-  bool is_error;
+  IotaStatus request_status;
   bool is_complete;
   IotaHttpClientCallback stream_response_callback;
   IotaHttpClientCallback final_callback;
@@ -201,7 +201,7 @@ void release_request_(QcHttpClientProvider* qc_httpc, IotaQcRequest* request) {
 
 // Tests whether a request is complete to make a final callback.
 static bool is_request_complete_(IotaQcRequest* request) {
-  return request->is_complete || request->is_error;
+  return request->is_complete || (request->request_status != kIotaStatusSuccess);
 }
 
 // Extracts the hostname from url and start index of the path.
@@ -257,8 +257,20 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
       iota_qc_request->response->request_id, iota_qc_response->length,
       iota_qc_response->http_status_code, iota_qc_response->state);
 
+  switch (iota_qc_response->state) {
+    case -4:
+      QC_IOTA_LOG("Request %d timed out", iota_qc_request->response->request_id);
+      iota_qc_request->request_status = kIotaStatusHttpRequestTimeout;
+      break;
+    case 0:
+    case 1:
+      break;
+    default:
+      QC_IOTA_LOG("Request %d encountered an error", iota_qc_request->response->request_id);
+      iota_qc_request->request_status = kIotaStatusHttpRequestFailure;
+  }
+
   if (iota_qc_response->state < 0) {
-    iota_qc_request->is_error = true;
     return false;
   }
 
@@ -504,7 +516,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   *request = (IotaQcRequest){
       .response = iota_httpc_response_create(IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
-      .is_error = false,
+      .request_status = kIotaStatusSuccess,
       .is_complete = false,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
@@ -523,15 +535,13 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     QC_IOTA_LOG("All ssl contexts are currently in use, will try again later");
     // We notify through the callback that there was an error. The request is
     // flagged by the daemon loop checking to see that the ssl ctx is unset.
-    request->is_error = true;
+    request->request_status = kIotaStatusHttpTooManyConnections;
     return kIotaStatusSuccess;
   }
 
-  request->is_error = true;
-  if (connect_(qc_httpc, request, iota_request)) {
-    if (send_(qc_httpc, request, iota_request)) {
-      request->is_error = false;
-    }
+  if (!(connect_(qc_httpc, request, iota_request) &&
+        send_(qc_httpc, request, iota_request))) {
+    request->request_status = kIotaStatusHttpRequestFailure;
   }
 
   return kIotaStatusSuccess;
@@ -676,16 +686,10 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
     if (is_request_complete_(request)) {
       QC_IOTA_LOG("Request id: %d complete", request->response->request_id);
 
-      IotaStatus request_status = kIotaStatusSuccess;
-      if (request->is_error) {
-        request_status = (request->ssl_ctx != NULL)
-                             ? kIotaStatusHttpRequestFailure
-                             : kIotaStatusHttpTooManyConnections;
-      }
       // Disconnect so that other requests originating from the final callback
       // can proceed.
       disconnect_(qc_httpc, request);
-      request->final_callback(request_status, request->response,
+      request->final_callback(request->request_status, request->response,
                               request->user_data);
 
       IotaQcRequest* next = request->next;
