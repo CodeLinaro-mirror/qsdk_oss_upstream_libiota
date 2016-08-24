@@ -292,14 +292,33 @@ IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
   return result.status;
 }
 
-void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
-  QC_IOTA_LOG("Daemon %sconnected", is_connected ? "" : "dis");
-  qc_daemon->is_connected = is_connected;
-
+static void qc_iota_daemon_connect_callback_(void* user_data) {
+  IotaDaemon* daemon = (IotaDaemon*)user_data;
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)user_data;
   if (daemon->providers.httpc->set_connected != NULL) {
-    daemon->providers.httpc->set_connected(daemon->providers.httpc,
-                                           is_connected);
+    daemon->providers.httpc->set_connected(daemon->providers.httpc, true);
+  }
+  qc_daemon->is_connected = true;
+}
+
+static void qc_iota_daemon_disconnect_callback_(void* user_data) {
+  IotaDaemon* daemon = (IotaDaemon*)user_data;
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)user_data;
+  if (daemon->providers.httpc->set_connected != NULL) {
+    daemon->providers.httpc->set_connected(daemon->providers.httpc, false);
+    qc_iota_httpc_run_once(daemon->providers.httpc, 0);
+  }
+  qc_daemon->is_connected = false;
+}
+
+void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
+  QC_IOTA_LOG("Daemon %sconnected", is_connected ? "" : "dis");
+  if (is_connected) {
+    qc_iota_daemon_queue_application_job(
+        daemon, qc_iota_daemon_connect_callback_, (void*)daemon);
+  } else {
+    qc_iota_daemon_queue_application_job(
+        daemon, qc_iota_daemon_disconnect_callback_, (void*)daemon);
   }
 }
 

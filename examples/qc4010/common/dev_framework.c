@@ -66,6 +66,9 @@ static const int maxScanRetryCount = 5;
 // a time fix
 static const int maxSntpWaitSeconds = 9;
 
+// IP assigned by DHCP.
+static A_INT32 g_iota_ip_address_ = 0;
+
 // Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
@@ -113,7 +116,13 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
 
     qc_iota_daemon_set_connected(g_iota_daemon, true);
     g_is_qc_iota_dev_connected = true;
+  } else if (g_iota_ip_address_ != ip) {
+    // If we are connected but got a new IP address, reset the connectivity of
+    // the daemon, this will force close all connections in the http provider.
+    qc_iota_daemon_set_connected(g_iota_daemon, false);
+    qc_iota_daemon_set_connected(g_iota_daemon, true);
   }
+  g_iota_ip_address_ = ip;
 }
 
 // Callback method registered with qcom sdk for wifi connect/disconnect

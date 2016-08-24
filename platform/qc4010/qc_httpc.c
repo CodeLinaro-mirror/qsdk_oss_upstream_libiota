@@ -577,7 +577,10 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc) {
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
-                           bool is_connected) {}
+                           bool is_connected) {
+  QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
+  qc_httpc->is_wifi_connected = is_connected;
+}
 
 static void destroy_(IotaHttpClientProvider* provider) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
@@ -683,9 +686,14 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
   bool no_request_processed = true;
   IotaQcRequest* request = qc_httpc->request;
   while (request != NULL) {
-    if (is_request_complete_(request)) {
+    bool request_complete = is_request_complete_(request);
+    if (request_complete || !qc_httpc->is_wifi_connected) {
       QC_IOTA_LOG("Request id: %d complete", request->response->request_id);
-
+      // If request is not complete, the above condition implies that the wifi
+      // connection has been lost. As such, we mark the status as wifi loss.
+      if (!request_complete) {
+        request->request_status = kIotaStatusHttpWifiLoss;
+      }
       // Disconnect so that other requests originating from the final callback
       // can proceed.
       disconnect_(qc_httpc, request);

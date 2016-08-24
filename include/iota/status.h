@@ -48,6 +48,7 @@ typedef enum {
   kIotaStatusHttpRequestFailure = 304,
   kIotaStatusHttpRequestTimeout = 305,
   kIotaStatusHttpTooManyConnections = 306,
+  kIotaStatusHttpWifiLoss = 307,
 
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
