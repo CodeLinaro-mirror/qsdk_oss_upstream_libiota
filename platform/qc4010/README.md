@@ -165,8 +165,16 @@ on the serial terminal.
 [iota_light.c:37]  =
 ```
 
+## Increasing Maximum Concurrent Connections
+
+The platform code will use a maximum of two concurrent connections at any given
+time. This may introduce minor delay as pending connections wait for existing
+connections to close. You can increase this limit by building as follows: `make
+clean && make EXTRA_COMMON_FLAGS="-DQC_IOTA_MAX_CONCURRENT_CONNECTIONS=3"`. This
+will speed up the weave protocol, but will leave only one available http client
+for non-libiota connections, and will take an additional 75K more heap space.
+
 ## Missing Features
 
-*   No support for command push from server. Commands are pulled periodically.
 *   Only the following authentication schemes: WPA2 w/PSK, WPA w/PSK, WEP and
     following encryption schemes: AES, TKIP are supported for a secured AP.
