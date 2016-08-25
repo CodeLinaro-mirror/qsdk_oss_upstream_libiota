@@ -42,35 +42,6 @@ struct GoogLock_ {
   GoogLock_Handlers handlers;
 };
 
-/** Convert a GoogLock_LockedState enum value to a string. */
-const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value) {
-  switch (value) {
-    case 1:
-      return "locked";
-    case 2:
-      return "unlocked";
-    case 3:
-      return "partiallyLocked";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogLock_LockedState enum string to a value. */
-GoogLock_LockedState GoogLock_LockedState_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "locked") == 0) {
-    return GoogLock_LOCKED_STATE_LOCKED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "unlocked") == 0) {
-    return GoogLock_LOCKED_STATE_UNLOCKED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "partiallyLocked") == 0) {
-    return GoogLock_LOCKED_STATE_PARTIALLY_LOCKED;
-  }
-  return (GoogLock_LockedState)0;
-}
-
 /** Convert a GoogLock_Errors enum value to a string. */
 const char* GoogLock_Errors_value_to_str(GoogLock_Errors value) {
   switch (value) {
@@ -107,6 +78,35 @@ GoogLock_Errors GoogLock_Errors_str_to_value(const IotaConstBuffer* buffer) {
     return GoogLock_ERROR_LOCKING_NOT_SUPPORTED;
   }
   return (GoogLock_Errors)0;
+}
+
+/** Convert a GoogLock_LockedState enum value to a string. */
+const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value) {
+  switch (value) {
+    case 1:
+      return "locked";
+    case 2:
+      return "unlocked";
+    case 3:
+      return "partiallyLocked";
+    default:
+      return "unknown";
+  }
+}
+
+/** Convert a GoogLock_LockedState enum string to a value. */
+GoogLock_LockedState GoogLock_LockedState_str_to_value(
+    const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "locked") == 0) {
+    return GoogLock_LOCKED_STATE_LOCKED;
+  }
+  if (iota_const_buffer_strcmp(buffer, "unlocked") == 0) {
+    return GoogLock_LOCKED_STATE_UNLOCKED;
+  }
+  if (iota_const_buffer_strcmp(buffer, "partiallyLocked") == 0) {
+    return GoogLock_LOCKED_STATE_PARTIALLY_LOCKED;
+  }
+  return (GoogLock_LockedState)0;
 }
 
 /**

@@ -37,13 +37,6 @@ extern "C" {
 typedef struct GoogLock_ GoogLock;
 
 typedef enum {
-  GoogLock_LOCKED_STATE_UNKNOWN = 0,
-  GoogLock_LOCKED_STATE_LOCKED = 1,
-  GoogLock_LOCKED_STATE_UNLOCKED = 2,
-  GoogLock_LOCKED_STATE_PARTIALLY_LOCKED = 3,
-} GoogLock_LockedState;
-
-typedef enum {
   GoogLock_ERROR_UNKNOWN = 0,
   GoogLock_ERROR_UNEXPECTED_ERROR = 1,
   GoogLock_ERROR_VALUE_OUT_OF_RANGE = 2,
@@ -51,6 +44,13 @@ typedef enum {
   GoogLock_ERROR_JAMMED = 1001,
   GoogLock_ERROR_LOCKING_NOT_SUPPORTED = 1002,
 } GoogLock_Errors;
+
+typedef enum {
+  GoogLock_LOCKED_STATE_UNKNOWN = 0,
+  GoogLock_LOCKED_STATE_LOCKED = 1,
+  GoogLock_LOCKED_STATE_UNLOCKED = 2,
+  GoogLock_LOCKED_STATE_PARTIALLY_LOCKED = 3,
+} GoogLock_LockedState;
 
 /** State data for the GoogLock trait. */
 typedef struct {

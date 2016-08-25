@@ -116,6 +116,8 @@ IotaStatus GoogColorXy_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogColorXy_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
+      // TODO(rginda): Decode nested struct color_setting as
+      // GoogColorXy_ColorCoordinate.
 
   };
 
@@ -216,6 +218,17 @@ IotaStatus GoogColorXy_State_jsmn_decode_(const IotaJsonContext* json_context,
                                           size_t parent_token,
                                           GoogColorXy_State* obj) {
   IotaField config_params_table[] = {
+      // TODO(rginda): Decode nested struct color_cap_red as
+      // GoogColorXy_ColorCoordinate.
+
+      // TODO(rginda): Decode nested struct color_cap_green as
+      // GoogColorXy_ColorCoordinate.
+
+      // TODO(rginda): Decode nested struct color_cap_blue as
+      // GoogColorXy_ColorCoordinate.
+
+      // TODO(rginda): Decode nested struct color_setting as
+      // GoogColorXy_ColorCoordinate.
 
   };
 

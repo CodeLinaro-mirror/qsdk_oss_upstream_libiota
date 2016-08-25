@@ -42,7 +42,7 @@ typedef enum {
   GoogColorXy_ERROR_VALUE_OUT_OF_RANGE = 2,
 } GoogColorXy_Errors;
 
-/** ColorCoordinate object for the GoogColorXy trait. */
+/** ColorCoordinate struct for the GoogColorXy trait. */
 typedef struct {
   float colorY;
   float colorX;

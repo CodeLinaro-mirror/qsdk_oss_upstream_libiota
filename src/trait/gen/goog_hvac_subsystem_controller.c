@@ -42,34 +42,6 @@ struct GoogHvacSubsystemController_ {
   GoogHvacSubsystemController_Handlers handlers;
 };
 
-/** Convert a GoogHvacSubsystemController_SubsystemState enum value to a string.
- */
-const char* GoogHvacSubsystemController_SubsystemState_value_to_str(
-    GoogHvacSubsystemController_SubsystemState value) {
-  switch (value) {
-    case 1:
-      return "off";
-    case 2:
-      return "on";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogHvacSubsystemController_SubsystemState enum string to a value.
- */
-GoogHvacSubsystemController_SubsystemState
-GoogHvacSubsystemController_SubsystemState_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "off") == 0) {
-    return GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF;
-  }
-  if (iota_const_buffer_strcmp(buffer, "on") == 0) {
-    return GoogHvacSubsystemController_SUBSYSTEM_STATE_ON;
-  }
-  return (GoogHvacSubsystemController_SubsystemState)0;
-}
-
 /** Convert a GoogHvacSubsystemController_Errors enum value to a string. */
 const char* GoogHvacSubsystemController_Errors_value_to_str(
     GoogHvacSubsystemController_Errors value) {
@@ -131,6 +103,34 @@ GoogHvacSubsystemController_ControllerMode_str_to_value(
     return GoogHvacSubsystemController_CONTROLLER_MODE_AUTO;
   }
   return (GoogHvacSubsystemController_ControllerMode)0;
+}
+
+/** Convert a GoogHvacSubsystemController_SubsystemState enum value to a string.
+ */
+const char* GoogHvacSubsystemController_SubsystemState_value_to_str(
+    GoogHvacSubsystemController_SubsystemState value) {
+  switch (value) {
+    case 1:
+      return "off";
+    case 2:
+      return "on";
+    default:
+      return "unknown";
+  }
+}
+
+/** Convert a GoogHvacSubsystemController_SubsystemState enum string to a value.
+ */
+GoogHvacSubsystemController_SubsystemState
+GoogHvacSubsystemController_SubsystemState_str_to_value(
+    const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "off") == 0) {
+    return GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF;
+  }
+  if (iota_const_buffer_strcmp(buffer, "on") == 0) {
+    return GoogHvacSubsystemController_SUBSYSTEM_STATE_ON;
+  }
+  return (GoogHvacSubsystemController_SubsystemState)0;
 }
 
 /**

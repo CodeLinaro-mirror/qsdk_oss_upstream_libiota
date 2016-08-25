@@ -37,12 +37,6 @@ extern "C" {
 typedef struct GoogHvacSubsystemController_ GoogHvacSubsystemController;
 
 typedef enum {
-  GoogHvacSubsystemController_SUBSYSTEM_STATE_UNKNOWN = 0,
-  GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF = 1,
-  GoogHvacSubsystemController_SUBSYSTEM_STATE_ON = 2,
-} GoogHvacSubsystemController_SubsystemState;
-
-typedef enum {
   GoogHvacSubsystemController_ERROR_UNKNOWN = 0,
   GoogHvacSubsystemController_ERROR_UNEXPECTED_ERROR = 1,
   GoogHvacSubsystemController_ERROR_INVALID_VALUE = 3,
@@ -55,6 +49,12 @@ typedef enum {
   GoogHvacSubsystemController_CONTROLLER_MODE_ALWAYS_ON = 2,
   GoogHvacSubsystemController_CONTROLLER_MODE_AUTO = 3,
 } GoogHvacSubsystemController_ControllerMode;
+
+typedef enum {
+  GoogHvacSubsystemController_SUBSYSTEM_STATE_UNKNOWN = 0,
+  GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF = 1,
+  GoogHvacSubsystemController_SUBSYSTEM_STATE_ON = 2,
+} GoogHvacSubsystemController_SubsystemState;
 
 /** State data for the GoogHvacSubsystemController trait. */
 typedef struct {
