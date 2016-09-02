@@ -209,17 +209,13 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
   QC_IOTA_LOG("Console thread returning from daemon create and run");
 }
 
-IotaDaemon* qc_iota_daemon_create(IotaTrait** traits,
-                                  size_t trait_count,
+IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
                                   const char* name,
-                                  const IotaDeviceKind device_kind,
-                                  const IotaModelManifestId model_manifest_id,
                                   const IotaOauth2Keys* oauth2_keys) {
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)IOTA_ALLOC(sizeof(QcIotaDaemon));
   *qc_daemon = (QcIotaDaemon){
       .base = (IotaDaemon){
-          .device = iota_device_create(traits, trait_count, device_kind,
-                                       model_manifest_id),
+          .device = device,
           .providers =
               (IotaProviders){
                   .time = qc_iota_time_provider_create(),

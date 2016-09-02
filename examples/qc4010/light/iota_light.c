@@ -19,7 +19,7 @@
 #include "iota/alloc.h"
 #include "iota/provider/log.h"
 #include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_on_off.h"
+#include "iota/trait/gen/goog_light_device.h"
 
 #include "platform/qc4010/daemon.h"
 #include "platform/qc4010/qc_log.h"
@@ -107,15 +107,19 @@ static IotaTraitCallbackStatus onoff_setconfig_(
 IotaDaemon* build_daemon(void) {
   QC_IOTA_LOG("Inside build_daemon_");
 
-  GoogOnOff* on_off = GoogOnOff_create("powerSwitch", NULL);
+  GoogLightDevice* light =
+      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice_set_callbacks(
+      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
 
   GoogOnOff_set_callbacks(
       on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
 
-  IotaTrait* traits[] = {
-      (IotaTrait*)on_off,
-  };
+  IotaDevice* iota_device = iota_device_create_from_interface(
+      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
 
   // TODO(jmccullough): Read keys from somewhere.
   // Keys owners:
@@ -130,15 +134,7 @@ IotaDaemon* build_daemon(void) {
       .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx",
   };
 
-  g_iota_daemon = qc_iota_daemon_create(
-      traits, iota_traits_count(sizeof(traits)), "light", kIotaDeviceKindLight,
-      (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
-
-  GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
-
-  // Set the GoogDevice callbacks.
-  GoogDevice_set_callbacks(
-      goog_device, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+  g_iota_daemon = qc_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
@@ -154,7 +150,7 @@ IotaDaemon* build_daemon(void) {
   strcpy(device_state.hardware_id, "QAL 9000 v1.0");
   strcpy(device_state.serial_number, "1");
   strcpy(device_state.firmware_version, "v0.91beta");
-  GoogDevice_set_state(goog_device, &device_state);
+  GoogDevice_set_state(device_trait, &device_state);
 
   qc_iota_daemon_set_connected(g_iota_daemon, g_is_qc_iota_dev_connected);
   return g_iota_daemon;
