@@ -112,7 +112,8 @@ GoogHumiditySensor* GoogHumiditySensor_create(const char* name,
 
   *self = (GoogHumiditySensor){
       .base = iota_trait_create(
-          &kGoogHumiditySensor_vtable, name, "humiditySensor",
+          &kGoogHumiditySensor_vtable, kGoogHumiditySensor_Id,
+          kGoogHumiditySensor_Name, name,
           iota_json_raw(kGoogHumiditySensor_JsonSchema), user_data)};
 
   return self;

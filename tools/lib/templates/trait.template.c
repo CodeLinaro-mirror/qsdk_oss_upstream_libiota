@@ -358,8 +358,10 @@ static const IotaTraitVtable {{ c_const(trait, 'vtable') }} = {
   assert(self != NULL);
 
   *self = ({{ c_type(trait) }}){
-    .base = iota_trait_create(&{{ c_const(trait, 'vtable') }}, name,
-                              {{ quote(trait.camel_name) }},
+    .base = iota_trait_create(&{{ c_const(trait, 'vtable') }},
+                              {{ c_const(trait, 'Id') }},
+                              {{ c_const(trait, 'Name') }},
+                              name,
                               iota_json_raw({{ c_const(trait, 'JsonSchema') }}),
                               user_data)
   };

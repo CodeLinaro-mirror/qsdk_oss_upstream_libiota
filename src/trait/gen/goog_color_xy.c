@@ -270,7 +270,8 @@ GoogColorXy* GoogColorXy_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogColorXy){.base = iota_trait_create(
-                            &kGoogColorXy_vtable, name, "colorXy",
+                            &kGoogColorXy_vtable, kGoogColorXy_Id,
+                            kGoogColorXy_Name, name,
                             iota_json_raw(kGoogColorXy_JsonSchema), user_data)};
 
   return self;

@@ -233,7 +233,8 @@ GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name,
 
   *self = (GoogTempUnitsSetting){
       .base = iota_trait_create(
-          &kGoogTempUnitsSetting_vtable, name, "tempUnitsSetting",
+          &kGoogTempUnitsSetting_vtable, kGoogTempUnitsSetting_Id,
+          kGoogTempUnitsSetting_Name, name,
           iota_json_raw(kGoogTempUnitsSetting_JsonSchema), user_data)};
 
   return self;

@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogColorXy_Id = 0x00010007;
+static const char kGoogColorXy_Name[] = "colorXy";
+
 // Forward declaration of main trait struct.
 typedef struct GoogColorXy_ GoogColorXy;
 

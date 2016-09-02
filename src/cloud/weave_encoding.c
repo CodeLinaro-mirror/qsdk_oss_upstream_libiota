@@ -40,7 +40,7 @@ static bool device_definition_trait_callback_(
 
     // TODO(rginda): Trait definition?
     IotaJsonObjectPair trait_pair = iota_json_object_pair(
-        iota_trait_get_type_name(trait), iota_trait_get_schema(trait));
+        iota_trait_get_trait_name(trait), iota_trait_get_schema(trait));
     if (!iota_json_object_callback_append(context, &trait_pair)) {
       return false;
     }
@@ -80,10 +80,10 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
     }
 
     IotaJsonValue trait_names[] = {
-        iota_json_string(iota_trait_get_type_name(trait))};
+        iota_json_string(iota_trait_get_trait_name(trait))};
 
     IotaJsonObjectPair state_data[] = {
-        iota_json_object_pair(iota_trait_get_type_name(trait),
+        iota_json_object_pair(iota_trait_get_trait_name(trait),
                               iota_json_object_callback(iota_trait_encode_state,
                                                         (const void*)trait)),
     };
@@ -176,7 +176,7 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
 
   if (!encoder_context->partial) {
     IotaJsonObjectPair ui_device_kind = iota_json_object_pair(
-        kUiDeviceKind, iota_json_string(iota_device_get_kind_string(device)));
+        kUiDeviceKind, iota_json_string(iota_device_get_kind_name(device)));
     if (!iota_json_object_callback_append(context, &ui_device_kind)) {
       return false;
     }

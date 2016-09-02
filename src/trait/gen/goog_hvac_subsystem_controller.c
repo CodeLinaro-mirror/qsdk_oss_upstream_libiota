@@ -316,7 +316,8 @@ GoogHvacSubsystemController* GoogHvacSubsystemController_create(
 
   *self = (GoogHvacSubsystemController){
       .base = iota_trait_create(
-          &kGoogHvacSubsystemController_vtable, name, "hvacSubsystemController",
+          &kGoogHvacSubsystemController_vtable, kGoogHvacSubsystemController_Id,
+          kGoogHvacSubsystemController_Name, name,
           iota_json_raw(kGoogHvacSubsystemController_JsonSchema), user_data)};
 
   return self;

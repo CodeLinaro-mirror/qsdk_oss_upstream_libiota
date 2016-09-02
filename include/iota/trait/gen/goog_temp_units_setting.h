@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogTempUnitsSetting_Id = 0x0001000c;
+static const char kGoogTempUnitsSetting_Name[] = "tempUnitsSetting";
+
 // Forward declaration of main trait struct.
 typedef struct GoogTempUnitsSetting_ GoogTempUnitsSetting;
 

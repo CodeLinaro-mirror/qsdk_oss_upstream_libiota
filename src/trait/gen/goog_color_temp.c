@@ -208,10 +208,10 @@ GoogColorTemp* GoogColorTemp_create(const char* name, void* user_data) {
   GoogColorTemp* self = (GoogColorTemp*)IOTA_ALLOC(sizeof(GoogColorTemp));
   assert(self != NULL);
 
-  *self =
-      (GoogColorTemp){.base = iota_trait_create(
-                          &kGoogColorTemp_vtable, name, "colorTemp",
-                          iota_json_raw(kGoogColorTemp_JsonSchema), user_data)};
+  *self = (GoogColorTemp){
+      .base = iota_trait_create(
+          &kGoogColorTemp_vtable, kGoogColorTemp_Id, kGoogColorTemp_Name, name,
+          iota_json_raw(kGoogColorTemp_JsonSchema), user_data)};
 
   return self;
 }

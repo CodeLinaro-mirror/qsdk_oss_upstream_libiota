@@ -216,9 +216,9 @@ GoogTempSetting* GoogTempSetting_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogTempSetting){
-      .base = iota_trait_create(&kGoogTempSetting_vtable, name, "tempSetting",
-                                iota_json_raw(kGoogTempSetting_JsonSchema),
-                                user_data)};
+      .base = iota_trait_create(
+          &kGoogTempSetting_vtable, kGoogTempSetting_Id, kGoogTempSetting_Name,
+          name, iota_json_raw(kGoogTempSetting_JsonSchema), user_data)};
 
   return self;
 }

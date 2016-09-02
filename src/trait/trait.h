@@ -46,7 +46,8 @@ typedef struct IotaTraitVtable {
 struct IotaTrait_ {
   const IotaTraitVtable* vtable;
   const char* name;
-  const char* type_name;
+  uint32_t trait_id;
+  const char* trait_name;
   IotaJsonValue schema;
   // Back-pointer for state change notifications.
   IotaDevice* parent_device;
@@ -57,8 +58,9 @@ struct IotaTrait_ {
 };
 
 IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
+                            uint32_t trait_id,
+                            const char* trait_name,
                             const char* name,
-                            const char* type_name,
                             IotaJsonValue schema,
                             void* user_data);
 

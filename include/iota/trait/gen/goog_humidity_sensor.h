@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogHumiditySensor_Id = 0x0001000e;
+static const char kGoogHumiditySensor_Name[] = "humiditySensor";
+
 // Forward declaration of main trait struct.
 typedef struct GoogHumiditySensor_ GoogHumiditySensor;
 

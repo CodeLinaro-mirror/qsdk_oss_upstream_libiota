@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogLock_Id = 0x00010004;
+static const char kGoogLock_Name[] = "lock";
+
 // Forward declaration of main trait struct.
 typedef struct GoogLock_ GoogLock;
 

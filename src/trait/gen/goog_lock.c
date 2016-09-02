@@ -245,7 +245,7 @@ GoogLock* GoogLock_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogLock){.base = iota_trait_create(
-                         &kGoogLock_vtable, name, "lock",
+                         &kGoogLock_vtable, kGoogLock_Id, kGoogLock_Name, name,
                          iota_json_raw(kGoogLock_JsonSchema), user_data)};
 
   return self;

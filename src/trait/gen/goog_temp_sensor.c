@@ -110,9 +110,9 @@ GoogTempSensor* GoogTempSensor_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogTempSensor){
-      .base = iota_trait_create(&kGoogTempSensor_vtable, name, "tempSensor",
-                                iota_json_raw(kGoogTempSensor_JsonSchema),
-                                user_data)};
+      .base = iota_trait_create(
+          &kGoogTempSensor_vtable, kGoogTempSensor_Id, kGoogTempSensor_Name,
+          name, iota_json_raw(kGoogTempSensor_JsonSchema), user_data)};
 
   return self;
 }

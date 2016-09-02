@@ -26,6 +26,7 @@ extern "C" {
 #include "iota/provider/storage.h"
 #include "iota/settings.h"
 #include "iota/trait/trait.h"
+#include "iota/trait/interface.h"
 
 typedef struct IotaDevice_ IotaDevice;
 
@@ -62,6 +63,16 @@ IotaDevice* iota_device_create(IotaTrait** traits,
                                const IotaModelManifestId model_manifest_id);
 
 /**
+ * Mallocs and initializes an IotaDevice, based on the given interface.
+ *
+ * Takes ownership of the interface object, which will be deleted from
+ * iota_device_destroy.
+ */
+IotaDevice* iota_device_create_from_interface(
+    IotaInterface* interface,
+    const IotaModelManifestId model_manifest_id);
+
+/**
  * Destroys the device and associated traits.
  */
 void iota_device_destroy(IotaDevice* device);
@@ -76,14 +87,11 @@ IotaTrait* iota_device_get_trait(IotaDevice* device, size_t i);
 /** Returns the count of top-level traits. */
 size_t iota_device_get_trait_count(const IotaDevice* device);
 
-/** Returns the device kind. */
-IotaDeviceKind iota_device_get_kind(const IotaDevice* device);
-
 /**
  * Returns a string representation of the device kind, suitable for use in
  * a device draft.
  */
-const char* iota_device_get_kind_string(const IotaDevice* device);
+const char* iota_device_get_kind_name(const IotaDevice* device);
 
 /**
  * Returns the version number representing the current device trait state.

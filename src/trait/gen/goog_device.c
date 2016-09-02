@@ -238,9 +238,10 @@ GoogDevice* GoogDevice_create(const char* name, void* user_data) {
   GoogDevice* self = (GoogDevice*)IOTA_ALLOC(sizeof(GoogDevice));
   assert(self != NULL);
 
-  *self = (GoogDevice){.base = iota_trait_create(
-                           &kGoogDevice_vtable, name, "device",
-                           iota_json_raw(kGoogDevice_JsonSchema), user_data)};
+  *self =
+      (GoogDevice){.base = iota_trait_create(
+                       &kGoogDevice_vtable, kGoogDevice_Id, kGoogDevice_Name,
+                       name, iota_json_raw(kGoogDevice_JsonSchema), user_data)};
 
   return self;
 }

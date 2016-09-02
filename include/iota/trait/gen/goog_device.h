@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogDevice_Id = 0x00010002;
+static const char kGoogDevice_Name[] = "device";
+
 // Forward declaration of main trait struct.
 typedef struct GoogDevice_ GoogDevice;
 

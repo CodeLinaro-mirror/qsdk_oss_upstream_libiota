@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogOnOff_Id = 0x00010005;
+static const char kGoogOnOff_Name[] = "onOff";
+
 // Forward declaration of main trait struct.
 typedef struct GoogOnOff_ GoogOnOff;
 

@@ -194,9 +194,9 @@ GoogBrightness* GoogBrightness_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogBrightness){
-      .base = iota_trait_create(&kGoogBrightness_vtable, name, "brightness",
-                                iota_json_raw(kGoogBrightness_JsonSchema),
-                                user_data)};
+      .base = iota_trait_create(
+          &kGoogBrightness_vtable, kGoogBrightness_Id, kGoogBrightness_Name,
+          name, iota_json_raw(kGoogBrightness_JsonSchema), user_data)};
 
   return self;
 }

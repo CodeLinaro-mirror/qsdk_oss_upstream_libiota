@@ -33,6 +33,10 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogHvacSubsystemController_Id = 0x0001000d;
+static const char kGoogHvacSubsystemController_Name[] =
+    "hvacSubsystemController";
+
 // Forward declaration of main trait struct.
 typedef struct GoogHvacSubsystemController_ GoogHvacSubsystemController;
 

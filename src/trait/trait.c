@@ -19,14 +19,16 @@
 #include "src/device.h"
 
 IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
+                            uint32_t trait_id,
+                            const char* trait_name,
                             const char* name,
-                            const char* type_name,
                             IotaJsonValue schema,
                             void* user_data) {
   return (IotaTrait){
       .vtable = vtable,
+      .trait_id = trait_id,
+      .trait_name = trait_name,
       .name = name,
-      .type_name = type_name,
       .schema = schema,
       .user_data = user_data,
   };
@@ -45,8 +47,12 @@ const char* iota_trait_get_name(const IotaTrait* trait) {
   return trait->name;
 }
 
-const char* iota_trait_get_type_name(const IotaTrait* trait) {
-  return trait->type_name;
+uint32_t iota_trait_get_trait_id(const IotaTrait* trait) {
+  return trait->trait_id;
+}
+
+const char* iota_trait_get_trait_name(const IotaTrait* trait) {
+  return trait->trait_name;
 }
 
 IotaJsonValue iota_trait_get_schema(const IotaTrait* trait) {

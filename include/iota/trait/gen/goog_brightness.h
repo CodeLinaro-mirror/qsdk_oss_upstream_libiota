@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogBrightness_Id = 0x00010006;
+static const char kGoogBrightness_Name[] = "brightness";
+
 // Forward declaration of main trait struct.
 typedef struct GoogBrightness_ GoogBrightness;
 

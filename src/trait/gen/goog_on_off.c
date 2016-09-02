@@ -213,9 +213,10 @@ GoogOnOff* GoogOnOff_create(const char* name, void* user_data) {
   GoogOnOff* self = (GoogOnOff*)IOTA_ALLOC(sizeof(GoogOnOff));
   assert(self != NULL);
 
-  *self = (GoogOnOff){.base = iota_trait_create(
-                          &kGoogOnOff_vtable, name, "onOff",
-                          iota_json_raw(kGoogOnOff_JsonSchema), user_data)};
+  *self =
+      (GoogOnOff){.base = iota_trait_create(
+                      &kGoogOnOff_vtable, kGoogOnOff_Id, kGoogOnOff_Name, name,
+                      iota_json_raw(kGoogOnOff_JsonSchema), user_data)};
 
   return self;
 }

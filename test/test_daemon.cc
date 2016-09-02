@@ -326,9 +326,13 @@ void TestDaemon::Reset() {
 
   IotaOauth2Keys oauth2_keys = {};
 
-  daemon_ = host_iota_daemon_create_with_providers(
-      traits, iota_traits_count(sizeof(traits)), kIotaDeviceKindLight,
-      (IotaModelManifestId){"AIAAA"}, &oauth2_keys, providers);
+  // The daemon will take ownership of this device.
+  IotaDevice* device =
+      iota_device_create(traits, iota_traits_count(sizeof(traits)),
+                         kIotaDeviceKindLight, (IotaModelManifestId){"AIAAA"});
+
+  daemon_ =
+      host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
   GoogDevice_State device_state{"test_device", "test_location",
