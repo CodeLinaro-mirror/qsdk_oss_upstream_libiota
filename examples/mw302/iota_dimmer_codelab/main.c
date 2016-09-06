@@ -29,8 +29,7 @@
 #include "examples/mw302/common/dev_framework.h"
 #include "iota/provider/log.h"
 #include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_brightness.h"
-#include "iota/trait/gen/goog_on_off.h"
+#include "iota/trait/gen/goog_light_device.h"
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
 
@@ -135,22 +134,25 @@ static IotaTraitCallbackStatus onoff_setconfig_(
  */
 
 IotaDaemon* build_daemon_() {
-  GoogOnOff* on_off = GoogOnOff_create("powerSwitch", NULL);
+  /**
+   * ## CODELAB Step 6 -- Change the device to include a dimmer trait
+   */
+  GoogLightDevice* light = GoogLightDevice_create(
+      GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
 
+  // Register the callback for the power switch trait
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
   GoogOnOff_set_callbacks(
       on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
 
   /**
-   * ## CODELAB Step 6 -- Create dimmer trait
+   * ## CODELAB Step 7 -- Setup the callback and initial value
+   * of the dimmer trait
    */
 
-  /**
-   * ## CODELAB Step 7 -- Register dimmer trait
-   */
-  IotaTrait* traits[] = {
-      (IotaTrait*)on_off,
-  };
+  IotaDevice* iota_device = iota_device_create_from_interface(
+      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
 
   /**
    * ## CODELAB Step 8 -- Add your own API keys
@@ -161,14 +163,12 @@ IotaDaemon* build_daemon_() {
       .oauth2_client_secret = "your_oauth2_client_secret",
   };
 
-  g_iota_daemon = mw_iota_daemon_create(
-      traits, iota_traits_count(sizeof(traits)), "light", kIotaDeviceKindLight,
-      (IotaModelManifestId){"AIAAA"}, &oauth2_keys);
+  g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
-  GoogDevice* goog_device = iota_daemon_get_goog_device(g_iota_daemon);
   // Set the GoogDevice callbacks.
+  GoogDevice* device_trait = GoogLightDevice_get_device(light);
   GoogDevice_set_callbacks(
-      goog_device, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
@@ -183,7 +183,7 @@ IotaDaemon* build_daemon_() {
   strcpy(device_state.hardware_id, "SAL 9000 v1.0");
   strcpy(device_state.serial_number, "1");
   strcpy(device_state.firmware_version, "v0.91beta");
-  GoogDevice_set_state(goog_device, &device_state);
+  GoogDevice_set_state(device_trait, &device_state);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;

@@ -43,17 +43,14 @@ void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder);
 /**
  * Mallocs and initalizes the daemon.
  *
- * Copies the provided array and takes ownership of the contained traits.
- * The traits will be alive until iota_daemon_destroy is invoked.
+ * Takes ownership of the provided IotaDevice, which will remain alive until
+ * iota_daemon_destroy is invoked.
  *
  * Caller maintains ownership of the traits array.
  * Both the name and the oauth2_keys are copied to internal structures.
  */
-IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
-                                  size_t trait_count,
+IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
                                   const char* name,
-                                  const IotaDeviceKind device_kind,
-                                  const IotaModelManifestId model_manifest_id,
                                   const IotaOauth2Keys* oauth2_keys);
 
 /**
