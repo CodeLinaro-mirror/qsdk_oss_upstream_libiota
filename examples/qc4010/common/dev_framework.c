@@ -61,6 +61,10 @@ A_CHAR last_connect_config[MAX_SSID_LEN + MAX_PASSPHRASE_SIZE + 1];
 // Maximum number of retries to connect to APs.
 static const int maxScanRetryCount = 5;
 
+// Number of seconds to wait for SNTP acquisition before proceeding without
+// a time fix
+static const int maxSntpWaitSeconds = 9;
+
 // Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
@@ -91,7 +95,7 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
 
     QC_IOTA_LOG("Waiting for time sync");
     tSntpTM now;
-    while (true) {
+    for (int i = 0; i < maxSntpWaitSeconds + 1; ++i) {
       qcom_sntp_get_time_of_day(g_iota_network_interface_id, &now);
       if (now.tv_sec > IOTA_BUILD_TIME) {
         A_PRINTF("\n");
@@ -99,6 +103,10 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
         break;
       }
       A_PRINTF(" .");
+      if (i == maxSntpWaitSeconds) {
+        QC_IOTA_LOG("Proceeding without SNTP acquisition...");
+        break;
+      }
       qcom_thread_msleep(1000);
     }
 
