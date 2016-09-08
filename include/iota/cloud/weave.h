@@ -105,7 +105,7 @@ static inline bool is_iota_weave_cloud_registered(IotaWeaveCloud* cloud) {
 }
 
 /**
- * Clears the device registration.
+ * Clears the device registration.  Does not tear down existing connections.
  */
 void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud);
 

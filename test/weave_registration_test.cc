@@ -187,12 +187,14 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
   daemon.Reset();
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(daemon.cloud()));
+  EXPECT_NE(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
 
-  // Wiping storage and restarting should wipe registration.
-  daemon.storage().Clear();
-  daemon.Reset();
+  // Verify that the wipeout function wipes registration.
+  iota_weave_cloud_wipeout(daemon.cloud());
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
             iota_weave_cloud_get_state(daemon.cloud()));
+  EXPECT_EQ(kIotaWeaveCloudOAuthStateUnknown, daemon.cloud()->oauth_state);
+  EXPECT_EQ(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
 }
 
 TEST(WeaveRegistrationTest, RegisterInProgress) {

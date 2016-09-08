@@ -76,12 +76,38 @@ static void save_settings_(IotaSettings* settings,
   iota_buffer_reset(scratch_buf);
 }
 
+static void reset_state_(IotaWeaveCloud* cloud) {
+  // Reset internal state, preserving pointer values.
+  *cloud = (IotaWeaveCloud){
+      .settings = cloud->settings,
+      .device = cloud->device,
+      .providers = cloud->providers,
+      .command_queue = cloud->command_queue,
+      .gcm_ack_queue = cloud->gcm_ack_queue,
+      .scratch_buf = cloud->scratch_buf,
+  };
+
+  if (strlen(cloud->settings->oauth2_refresh_token) > 0) {
+    cloud->state = kIotaWeaveCloudStateRegistrationComplete;
+    cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
+  }
+
+  if (strlen(cloud->settings->gcm_registration_id) > 0) {
+    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+    cloud->device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
+  }
+  // Initially consider the gcm notification channel and the command queue as
+  // desynchronized.
+  cloud->gcm_fsm.queue_desynchronized = true;
+}
+
 IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
                                 IotaDevice* device,
                                 IotaProviders* providers) {
   uint8_t* scratch_buf = (uint8_t*)IOTA_ALLOC(IOTA_WEAVE_SCRATCH_LEN);
   memset(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN);
 
+  // Any pointers initialized here must also be preserved by reset_state_.
   IotaWeaveCloud cloud = (IotaWeaveCloud){
       .settings = settings,
       .device = device,
@@ -91,22 +117,8 @@ IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
       .gcm_ack_queue = iota_gcm_ack_queue_create(),
       .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
-
   load_settings_(settings, providers->storage, &cloud.scratch_buf);
-
-  if (strlen(settings->oauth2_refresh_token) > 0) {
-    cloud.state = kIotaWeaveCloudStateRegistrationComplete;
-    cloud.oauth_state = kIotaWeaveCloudOAuthStateReady;
-  }
-
-  if (strlen(settings->gcm_registration_id) > 0) {
-    iota_gcm_state_set_disconnected(&cloud.gcm_fsm);
-    cloud.device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
-  }
-  // Initially consider the gcm notification channel and the command queue as
-  // desynchronized.
-  cloud.gcm_fsm.queue_desynchronized = true;
-
+  reset_state_(&cloud);
   return cloud;
 }
 
@@ -743,7 +755,6 @@ void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
   // Force saving the settings
   save_settings_(cloud->settings, cloud->providers->storage,
                  &cloud->scratch_buf);
-
-  cloud->state = kIotaWeaveCloudStateUnknown;
-  iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+  // Reset the entire state machine and start fresh.
+  reset_state_(cloud);
 }
