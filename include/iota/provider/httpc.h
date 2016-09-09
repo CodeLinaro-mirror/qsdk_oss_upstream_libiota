@@ -69,7 +69,8 @@ typedef struct {
   // True if the response overflowed the data_buffer, independent of the
   // http_status_code of the overall response.
   bool truncated;
-  // TODO(mcolagrosso): Add a field for response content type.
+  // We currently ignore content-type on the receiving end and proceed if it
+  // parses as json.
 } IotaHttpClientResponse;
 
 /**

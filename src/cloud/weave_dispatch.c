@@ -50,3 +50,18 @@ IotaStatus iota_weave_dispatch(IotaDevice* device,
   return command->status =
              iota_weave_dispatch_internal_(device, command_context, command);
 }
+
+IotaStatus iota_weave_abort(IotaDevice* device,
+                            IotaTraitCommandContext* command_context,
+                            IotaWeaveCommand* command) {
+  IotaStatus command_reset_status =
+      iota_weave_command_reset(command, &command_context->command_id);
+  if (!is_iota_status_success(command_reset_status)) {
+    return command_reset_status;
+  }
+  // Set an error status to abort the command.
+  command->status = kIotaStatusWeaveLocalCommandInvalidState;
+  // Set the status to executed to update in the cloud.
+  command->state = kIotaWeaveCommandStateExecuted;
+  return kIotaStatusSuccess;
+}

@@ -84,6 +84,7 @@ typedef enum {
   // Weave Command Codes.
   kIotaStatusWeaveLocalCommandQueueCommandExists = 1500,
   kIotaStatusWeaveLocalCommandQueueFull = 1501,
+  kIotaStatusWeaveLocalCommandInvalidState = 1502,
 
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,

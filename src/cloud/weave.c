@@ -298,8 +298,6 @@ static ssize_t oauth_refresh_callback_(IotaStatus request_status,
       cloud->settings, &access_token, now + expires_in);
 
   if (!is_iota_status_success(access_status)) {
-    // TODO(jmccullough): Error pathway for a failure to write down the access
-    // token.
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                         cloud->providers->time);
     initiate_oauth_refresh_(cloud);
@@ -348,7 +346,6 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
                                           cloud->providers->time);
     } else {
       // Fatal error
-      // TODO(jmccullough): notify something about fatal errors?
       IOTA_LOG_ERROR(
           "Fatal error handling command state change: status_code=%d "
           "response=%s",
@@ -379,7 +376,7 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kWeaveServiceUrl),
       iota_const_buffer_from_string(kCommandsPiece),
-      iota_const_buffer_from_string(pending_command->id_bytes),
+      iota_const_buffer_from_buffer(&pending_command->id_buf),
   };
 
   IotaJsonObjectPair object_bits[3];
@@ -665,7 +662,22 @@ static IotaStatus iota_weave_cloud_dispatch_helper_(
     return iota_weave_dispatch(cloud->device, next_command_context,
                                next_command);
   }
-  // TODO(mcolagrosso): Handle errors.
+  return insert_status;
+}
+
+static IotaStatus iota_weave_cloud_abort_helper_(
+    IotaWeaveCloud* cloud,
+    IotaTraitCommandContext* next_command_context) {
+  IotaWeaveCommand* next_command;
+  IotaStatus insert_status =
+      iota_weave_local_command_queue_insert_by_command_id(
+          cloud->command_queue, &next_command_context->command_id,
+          &next_command);
+  if (is_iota_status_success(insert_status)) {
+    IOTA_LOG_WARN("Aborting command %s",
+                  iota_buffer_str_ptr(&next_command->id_buf));
+    return iota_weave_abort(cloud->device, next_command_context, next_command);
+  }
   return insert_status;
 }
 
@@ -720,13 +732,12 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     IotaStatus parse_status = iota_weave_cloud_command_queue_parse_ith(
         &json_context, i, commands_index, &next_command_context);
     if (!is_iota_status_success(parse_status)) {
-      // TODO(jmccullough): Abort the command if we could extract an id.
       return parse_status;
     }
-    // Skip non-"queued" commands.
+    // Abort non-"queued" commands.
     if (iota_const_buffer_strcmp(&next_command_context.queue_state, "queued") !=
         0) {
-      // TODO(jmccullough): Abort the command
+      iota_weave_cloud_abort_helper_(cloud, &next_command_context);
       continue;
     }
     iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);

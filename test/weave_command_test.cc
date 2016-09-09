@@ -77,7 +77,7 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
   daemon.RunUntilInactive();
 }
 
-TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
+TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
   // Start a daemon with a long-lived oauth token.
@@ -100,7 +100,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
 
   TestHttpcJsonResponse patch_result("");
 
-  std::string expected = CompactJson(R"'({
+  std::string good_expected = CompactJson(R"'({
       "id" : "TEST_DEVICE_ID_good",
       "state" : "done"
     })'");
@@ -108,7 +108,17 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
   const char kGoodCommandUrl[] =
       "https://www.googleapis.com/weave/v1/commands/TEST_DEVICE_ID_good";
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kGoodCommandUrl, expected))
+              GetResponse(kIotaHttpMethodPatch, kGoodCommandUrl, good_expected))
+      .WillOnce(Return(&patch_result));
+
+  std::string error_expected = CompactJson(R"'({
+      "id" : "TEST_DEVICE_ID_error",
+      "state" : "aborted"
+    })'");
+  const char kErrorCommandUrl[] =
+      "https://www.googleapis.com/weave/v1/commands/TEST_DEVICE_ID_error";
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                          kErrorCommandUrl, error_expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();

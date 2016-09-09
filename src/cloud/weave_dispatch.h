@@ -31,6 +31,11 @@ IotaStatus iota_weave_dispatch(IotaDevice* device,
                                IotaTraitCommandContext* command_context,
                                IotaWeaveCommand* command);
 
+/** Aborts a command without executing it. */
+IotaStatus iota_weave_abort(IotaDevice* device,
+                            IotaTraitCommandContext* command_context,
+                            IotaWeaveCommand* command);
+
 #ifdef __cplusplus
 }
 #endif
