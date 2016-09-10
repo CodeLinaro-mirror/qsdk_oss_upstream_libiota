@@ -32,6 +32,7 @@ extern "C" {
 #include "threadx/tx_api.h"
 
 typedef IotaDaemon* (*QcIotaDaemonBuilderCallback)(void);
+typedef void (*QcIotaDaemonApplicationCallback)(void* context);
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -65,6 +66,17 @@ IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
  * Notify the daemon when connectivity changes.
  */
 void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+
+/**
+ * Make a callback to a application callback function in the
+ * context of the daemon thread. Applications can use this
+ * mechanism to update device state within that callback. The
+ * callback is fired only once.
+ */
+void qc_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    QcIotaDaemonApplicationCallback callback,
+    void* context);
 
 #ifdef __cplusplus
 }

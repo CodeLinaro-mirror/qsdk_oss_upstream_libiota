@@ -34,6 +34,7 @@
 typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
+  kDaemonEventTypeApplicationJob = 2,
 } DaemonEventType;
 
 typedef struct {
@@ -44,6 +45,10 @@ typedef struct {
       IotaWeaveCloudRegistrationComplete callback;
       void* user_data;
     } registration;
+    struct {
+      QcIotaDaemonApplicationCallback callback;
+      void* user_data;
+    } application_job;
   } u;
 } DaemonEvent;
 
@@ -113,6 +118,13 @@ static void process_queue_(IotaDaemon* daemon) {
       // Finished sending registration request, unblock calling thread.
       tx_semaphore_put(&result->semaphore);
       break;
+
+    case kDaemonEventTypeApplicationJob:
+      if (event.u.application_job.callback != NULL) {
+        event.u.application_job.callback(event.u.application_job.user_data);
+      }
+      break;
+
     default:
       QC_IOTA_LOG("unknown event type %d", event.type);
       break;
@@ -214,15 +226,18 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
                                   const IotaOauth2Keys* oauth2_keys) {
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)IOTA_ALLOC(sizeof(QcIotaDaemon));
   *qc_daemon = (QcIotaDaemon){
-      .base = (IotaDaemon){
-          .device = device,
-          .providers =
-              (IotaProviders){
-                  .time = qc_iota_time_provider_create(),
-                  .storage = qc_iota_storage_provider_create(),
-                  .httpc = qc_iota_httpc_create(),
-              },
-      }};
+      .base =
+          (IotaDaemon){
+              .device = device,
+              .providers =
+                  (IotaProviders){
+                      .time = qc_iota_time_provider_create(),
+                      .storage = qc_iota_storage_provider_create(),
+                      .httpc = qc_iota_httpc_create(),
+                  },
+          },
+      .is_connected = false,
+  };
 
   IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;
@@ -286,4 +301,19 @@ void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
     daemon->providers.httpc->set_connected(daemon->providers.httpc,
                                            is_connected);
   }
+}
+
+void qc_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    QcIotaDaemonApplicationCallback callback,
+    void* context) {
+  DaemonEvent application_job_event = {
+      .type = kDaemonEventTypeApplicationJob,
+      .u.application_job =
+          {
+              .callback = callback, .user_data = context,
+          },
+  };
+
+  tx_queue_send(&daemon_queue_, &application_job_event, TX_WAIT_FOREVER);
 }
