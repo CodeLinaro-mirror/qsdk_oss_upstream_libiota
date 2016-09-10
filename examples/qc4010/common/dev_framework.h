@@ -23,6 +23,8 @@ extern "C" {
 
 #include "platform/qc4010/daemon.h"
 
+#include "qcom_cli.h"
+
 #include <stdbool.h>
 
 /*
@@ -55,10 +57,25 @@ extern bool g_is_qc_iota_dev_connected;
 extern IotaDaemon* g_iota_daemon;
 
 /**
+ * Application configuration parameters and callback functions
+ * registered with the dev framework.
+ */
+typedef struct {
+  console_cmd_t*
+      cli_commands;  // Array of application specific cli commands and handlers
+  size_t num_commands;  // Number of commands in the cli_commands list.
+  QcIotaDaemonBuilderCallback create_daemon;  // Callback function to create a
+                                              // daemon with component specific
+                                              // traits.
+} QcIotaAppConfig;
+
+/**
  * Initializes the qc app framework and blocks for network
  * initialization.
+ * @param config contains the application specific configuration
+ *               parameters and function callbacks.
  */
-void qc_iota_dev_framework_init();
+void qc_iota_dev_framework_init(QcIotaAppConfig* config);
 
 #ifdef __cplusplus
 }

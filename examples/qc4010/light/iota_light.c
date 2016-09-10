@@ -25,13 +25,27 @@
 #include "platform/qc4010/qc_log.h"
 
 #include "base.h"
+#include "qcom_cli.h"
 #include "qcom_system.h"
 #include "targaddrs.h"
 
 #include "threadx/tx_api.h"
 
-/** Sets the on off trait state and the led state. */
-static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
+static GoogLightDevice* g_light_ = NULL;
+
+// Iota light specific CLI commands and handlers.
+static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]);
+
+console_cmd_t iota_light_cli_commands[] = {
+    {.name = (A_CHAR*)"iota-update-power-switch",
+     .description =
+         (A_CHAR*)"iota-update-power_switch <\"on\"/\"off\">: change the "
+                  "power switch state to on or off",
+     .execute = cli_update_power_switch_},
+};
+
+/** Sets the on off trait state. */
+static void set_power_switch_(GoogOnOff_OnOffState state) {
   QC_IOTA_LOG(" _");
   QC_IOTA_LOG("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   QC_IOTA_LOG(" =");
@@ -39,8 +53,9 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
   QC_IOTA_LOG("turning light %s",
               (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
 
+  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_State on_off_state = {.state = state};
-  GoogOnOff_set_state(on_off, &on_off_state);
+  GoogOnOff_set_state(power_switch, &on_off_state);
 }
 
 /**
@@ -100,26 +115,26 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  light_set_state_(self, params->state);
+  set_power_switch_(params->state);
   return kIotaTraitCallbackStatusSuccess;
 }
 
-IotaDaemon* build_daemon(void) {
-  QC_IOTA_LOG("Inside build_daemon_");
+static IotaDaemon* create_daemon_(void) {
+  QC_IOTA_LOG("Inside create_daemon_");
 
-  GoogLightDevice* light =
-      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  g_light_ = GoogLightDevice_create(
+      GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
   GoogOnOff_set_callbacks(
       on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
-  light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
 
   // TODO(jmccullough): Read keys from somewhere.
   // Keys owners:
@@ -154,4 +169,57 @@ IotaDaemon* build_daemon(void) {
 
   qc_iota_daemon_set_connected(g_iota_daemon, g_is_qc_iota_dev_connected);
   return g_iota_daemon;
+}
+
+/**
+ * Update the power switch state to on. This method should be
+ * called from the daemon thread context.
+ */
+static void set_power_switch_on_(void* context) {
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_ON);
+}
+
+/**
+ * Update the power switch state to off. This method should be
+ * called from the daemon thread context.
+ */
+static void set_power_switch_off_(void* context) {
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
+}
+
+/**
+ * CLI function to handle power switch on off toggle.
+ */
+static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]) {
+  if (argc != 2) {
+    QC_IOTA_LOG("Expected on/off state");
+    return A_ERROR;
+  }
+
+  if (!stricmp(argv[1], "on")) {
+    qc_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_on_,
+                                         NULL);
+  } else if (!stricmp(argv[1], "off")) {
+    qc_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_off_,
+                                         NULL);
+  } else {
+    QC_IOTA_LOG("Invalid power switch state");
+  }
+
+  return A_OK;
+}
+
+/**
+ * Entry point to iota light application. This function is
+ * called from app_start.
+ */
+void qc_iota_app_main(void) {
+  QcIotaAppConfig config = (QcIotaAppConfig){
+      .cli_commands = iota_light_cli_commands,
+      .num_commands =
+          sizeof(iota_light_cli_commands) / sizeof(iota_light_cli_commands[0]),
+      .create_daemon = create_daemon_,
+  };
+
+  qc_iota_dev_framework_init(&config);
 }

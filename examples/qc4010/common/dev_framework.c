@@ -28,6 +28,7 @@
 
 #include "threadx/tx_api.h"
 
+#include "iota/alloc.h"
 #include "iota/status.h"
 #include "platform/qc4010/qc_log.h"
 
@@ -72,14 +73,14 @@ const A_UINT8 g_iota_network_interface_id = 0;
 // An internal pointer to communicate with the daemon across callbacks.
 IotaDaemon* g_iota_daemon = NULL;
 
+// Application configuration parameters and functions.
+static QcIotaAppConfig app_config;
+
 // Methods from sdk shell library.
 extern void user_pre_init(void);
 extern void task_execute_cli_cmd();
 extern A_INT32 swat_iwconfig_scan_handle(A_INT32 argc, A_CHAR*);
 extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
-
-// Method implemented by the component to build its traits.
-extern IotaDaemon* build_daemon(void);
 
 // Forward declarations.
 static A_INT32 iota_store_wifi_credentials_(void);
@@ -417,26 +418,30 @@ A_INT32 iota_store_wifi_credentials_(void) {
 }
 
 // Set up Iota console.
-void iota_console_setup(ULONG which_thread) {
+void iota_console_setup(ULONG thread_context) {
   user_pre_init();
   qcom_enable_print(1);
 
   report_mem_stats_("iota app start");
 
   console_setup();
+
+  QcIotaAppConfig* app_config = (QcIotaAppConfig*)thread_context;
+
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
+  if (app_config->num_commands) {
+    console_reg_cmds(app_config->cli_commands, app_config->num_commands);
+  }
 
-  QC_IOTA_LOG("Iota dev framework initialized");
+  report_mem_stats_("Iota dev framework initialized");
 
-  report_mem_stats_("dev framework initialized");
-
-  qc_iota_daemon_create_and_run(build_daemon);
+  qc_iota_daemon_create_and_run(app_config->create_daemon);
   iota_attempt_reconnect_();
   task_execute_cli_cmd(); /* Never returns */
 }
 
-void qc_iota_dev_framework_init(void) {
+void qc_iota_dev_framework_init(QcIotaAppConfig* config) {
   if (tx_byte_pool_create(&iota_console_pool_, "iota console pool",
                           TX_POOL_CREATE_DYNAMIC,
                           kConsolePoolSize) != TX_SUCCESS) {
@@ -452,9 +457,23 @@ void qc_iota_dev_framework_init(void) {
       return;
     }
 
+    // deep copy the application configuration.
+    app_config.create_daemon = config->create_daemon;
+    app_config.num_commands = config->num_commands;
+    int cli_command_size_in_bytes =
+        sizeof(console_cmd_t) * config->num_commands;
+    app_config.cli_commands = IOTA_ALLOC(cli_command_size_in_bytes);
+    if (app_config.cli_commands == NULL) {
+      QC_IOTA_LOG("Failed to allocate application configuration");
+      return;
+    }
+    A_MEMCPY(app_config.cli_commands, config->cli_commands,
+             cli_command_size_in_bytes);
+
     if (tx_thread_create(&iota_console_thread_, "iota console thread",
-                         iota_console_setup, 0, thread_stack, kConsoleStackSize,
-                         16, 16, 4, TX_AUTO_START) != TX_SUCCESS) {
+                         iota_console_setup, (ULONG)(&app_config), thread_stack,
+                         kConsoleStackSize, 16, 16, 4,
+                         TX_AUTO_START) != TX_SUCCESS) {
       QC_IOTA_LOG("Error creating console thread");
       return;
     }
