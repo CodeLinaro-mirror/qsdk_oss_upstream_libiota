@@ -370,6 +370,10 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
     QC_IOTA_LOG("Error connecting to %s, request id: %d", qc_request->hostname,
                 request_id);
     return false;
+  } else if (http_client_handle == A_NO_HTTP_SESSION) {
+    QC_IOTA_LOG("No http session available to connect to %s, request id: %d",
+                qc_request->hostname, request_id);
+    return false;
   }
   qc_request->http_client_handle = http_client_handle;
   qc_request->is_http_connected = true;
