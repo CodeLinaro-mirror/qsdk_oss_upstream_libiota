@@ -60,11 +60,11 @@ static const int kIotaStorageFileNameWifiConfig =
 A_CHAR last_connect_config[MAX_SSID_LEN + MAX_PASSPHRASE_SIZE + 1];
 
 // Maximum number of retries to connect to APs.
-static const int maxScanRetryCount = 5;
+static const int kMaxScanRetryCount = 5;
 
 // Number of seconds to wait for SNTP acquisition before proceeding without
 // a time fix
-static const int maxSntpWaitSeconds = 9;
+static const int kMaxSntpWaitSeconds = 9;
 
 // IP assigned by DHCP.
 static A_INT32 g_iota_ip_address_ = 0;
@@ -99,7 +99,7 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
 
     QC_IOTA_LOG("Waiting for time sync");
     tSntpTM now;
-    for (int i = 0; i < maxSntpWaitSeconds + 1; ++i) {
+    for (int i = 0; i < kMaxSntpWaitSeconds + 1; ++i) {
       qcom_sntp_get_time_of_day(g_iota_network_interface_id, &now);
       if (now.tv_sec > IOTA_BUILD_TIME) {
         A_PRINTF("\n");
@@ -107,7 +107,7 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
         break;
       }
       A_PRINTF(" .");
-      if (i == maxSntpWaitSeconds) {
+      if (i == kMaxSntpWaitSeconds) {
         QC_IOTA_LOG("Proceeding without SNTP acquisition...");
         break;
       }
@@ -187,7 +187,7 @@ A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
   uint16_t count = 0;
 
   int attempt = 0;
-  while (attempt++ < maxScanRetryCount) {
+  while (attempt++ < kMaxScanRetryCount) {
     if (qcom_set_scan(g_iota_network_interface_id, &params) == A_ERROR) {
       QC_IOTA_LOG("Set scan failure");
       return A_ERROR;
@@ -201,7 +201,7 @@ A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
       break;
     }
     QC_IOTA_LOG("Unable to find AP, retrying (%d/%d)", attempt,
-                maxScanRetryCount);
+                kMaxScanRetryCount);
     qcom_thread_msleep(1000);
   }
 
