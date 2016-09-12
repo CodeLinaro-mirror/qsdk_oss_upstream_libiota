@@ -94,6 +94,7 @@ void GoogWallSwitchDevice_destroy(GoogWallSwitchDevice* self) {
   if (self->dimmer) {
     GoogBrightness_destroy(self->dimmer);
   }
+  IOTA_FREE(self);
 }
 
 uint16_t GoogWallSwitchDevice_get_trait_count(GoogWallSwitchDevice* self) {

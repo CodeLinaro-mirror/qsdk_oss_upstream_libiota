@@ -108,6 +108,7 @@ void {{ c_type(iface, 'destroy') }}({{ c_type(iface) }}* self)
       self->{{ component.name }});
   }
 %% endfor
+  IOTA_FREE(self);
 }
 
 uint16_t {{ c_type(iface, 'get_trait_count') }}({{ c_type(iface) }}* self) {

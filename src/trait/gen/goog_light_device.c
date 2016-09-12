@@ -109,6 +109,7 @@ void GoogLightDevice_destroy(GoogLightDevice* self) {
   if (self->color_temp) {
     GoogColorTemp_destroy(self->color_temp);
   }
+  IOTA_FREE(self);
 }
 
 uint16_t GoogLightDevice_get_trait_count(GoogLightDevice* self) {

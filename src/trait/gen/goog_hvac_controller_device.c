@@ -156,6 +156,7 @@ void GoogHvacControllerDevice_destroy(GoogHvacControllerDevice* self) {
   if (self->display_units) {
     GoogTempUnitsSetting_destroy(self->display_units);
   }
+  IOTA_FREE(self);
 }
 
 uint16_t GoogHvacControllerDevice_get_trait_count(
