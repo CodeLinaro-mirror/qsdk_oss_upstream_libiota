@@ -55,6 +55,10 @@ typedef struct {
 typedef struct {
   IotaDaemon base;
   volatile bool is_connected;
+  TX_SEMAPHORE* exit_semaphore;  // Semaphore that when set signals the main
+                                 // event loop to exit. It also notifies the CLI
+                                 // thread when it has cleaned up its resources
+                                 // and exited.
 } QcIotaDaemon;
 
 /**
@@ -90,6 +94,7 @@ static const ULONG kIotaDaemonPriority = 16;
 static const ULONG kIotaDaemonPreemptThreshold = 16;
 static const ULONG kIotaDaemonTimeSlice = 4;
 static char daemon_queue_pool_[2 * sizeof(DaemonEvent)];
+static void* daemon_pool_memory_;
 static TX_QUEUE daemon_queue_;
 static TX_THREAD daemon_event_thread_;
 static TX_BYTE_POOL iota_daemon_pool_;
@@ -147,7 +152,7 @@ static void daemon_event_main_(ULONG arg) {
     QC_IOTA_LOG("Daemon not connected, try iota-connect");
   }
 
-  while (1) {
+  while (!qc_daemon->exit_semaphore) {
     // Process any events.
     process_queue_(daemon);
 
@@ -164,6 +169,26 @@ static void daemon_event_main_(ULONG arg) {
       qc_iota_httpc_run_once(daemon->providers.httpc, 1000);
     }
   }
+
+  // Destroy the providers.
+  if (daemon->providers.httpc != NULL) {
+    daemon->providers.httpc->destroy(daemon->providers.httpc);
+  }
+  if (daemon->providers.storage != NULL) {
+    qc_iota_storage_provider_destroy(daemon->providers.storage);
+  }
+  if (daemon->providers.time != NULL) {
+    qc_iota_time_provider_destroy(daemon->providers.time);
+  }
+
+  // Save the semaphore pointer for signaling the CLI thread
+  TX_SEMAPHORE* daemon_exit_semaphore = qc_daemon->exit_semaphore;
+
+  // Destroy the daemon.
+  iota_daemon_destroy(daemon);
+
+  tx_semaphore_put(daemon_exit_semaphore);
+  QC_IOTA_LOG("Daemon thread terminated");
 }
 
 void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
@@ -185,8 +210,13 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
     return;
   }
 
-  rv = tx_byte_pool_create(&iota_daemon_pool_, "iota_pool",
-                           TX_POOL_CREATE_DYNAMIC, kIotaDaemonPoolSize);
+  daemon_pool_memory_ = IOTA_ALLOC(kIotaDaemonPoolSize);
+  if (daemon_pool_memory_ == NULL) {
+    QC_IOTA_LOG("Error allocating the daemon pool");
+    return;
+  }
+  rv = tx_byte_pool_create(&iota_daemon_pool_, "iota_pool", daemon_pool_memory_,
+                           kIotaDaemonPoolSize);
   if (rv != TX_SUCCESS) {
     QC_IOTA_LOG("Error creating byte pool with code: %d", rv);
     return;
@@ -237,6 +267,7 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
                   },
           },
       .is_connected = false,
+      .exit_semaphore = NULL,
   };
 
   IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
@@ -335,4 +366,32 @@ void qc_iota_daemon_queue_application_job(
   };
 
   tx_queue_send(&daemon_queue_, &application_job_event, TX_WAIT_FOREVER);
+}
+
+void qc_iota_daemon_destroy(IotaDaemon* daemon) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+  if (qc_daemon->exit_semaphore != NULL) {
+    return;
+  }
+
+  TX_SEMAPHORE daemon_exit_semaphore;
+  UINT rv = tx_semaphore_create(&daemon_exit_semaphore,
+                                "iota_daemon_destroy_semaphore", 0);
+  if (rv != TX_SUCCESS) {
+    QC_IOTA_LOG("semaphore create failed with code: %d", rv);
+    return;
+  }
+  qc_daemon->exit_semaphore = &daemon_exit_semaphore;
+
+  // Wait for daemon to destroy exit event loop and destroy its resources.
+  tx_semaphore_get(&daemon_exit_semaphore, TX_WAIT_FOREVER);
+  tx_semaphore_delete(&daemon_exit_semaphore);
+
+  tx_thread_delete(&daemon_event_thread_);
+  tx_byte_release(&iota_daemon_pool_);
+  tx_byte_pool_delete(&iota_daemon_pool_);
+  IOTA_FREE(daemon_pool_memory_);
+  daemon_pool_memory_ = NULL;
+  tx_queue_delete(&daemon_queue_);
+  QC_IOTA_LOG("Daemon destroyed");
 }

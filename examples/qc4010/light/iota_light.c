@@ -202,6 +202,9 @@ static IotaDaemon* create_daemon_(void) {
       .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx",
   };
 
+  // TODO(awolter): OEM code should not directly assign the daemon.
+  // Instead, the daemon thread should callback to the main thread
+  // once it is finished initializing.
   g_iota_daemon = qc_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // In a fully integrated application, the user can read the device state from

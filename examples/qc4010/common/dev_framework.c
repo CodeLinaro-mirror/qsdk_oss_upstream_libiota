@@ -87,6 +87,7 @@ extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
 
 // Forward declarations.
 static A_INT32 iota_store_wifi_credentials_(void);
+static A_INT32 iota_attempt_reconnect_(void);
 
 void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   QC_IOTA_LOG("Acquired dhcp");
@@ -165,6 +166,11 @@ void report_mem_stats_(const char* message) {
 
 void debug_timer_callback_(unsigned int unknown, void* context) {
   report_mem_stats_("");
+}
+
+void iota_daemon_create_and_connect_(void) {
+  qc_iota_daemon_create_and_run(app_config.create_daemon);
+  iota_attempt_reconnect_();
 }
 
 A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
@@ -362,6 +368,29 @@ A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
   report_mem_stats_("");
 }
 
+A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
+  if (g_iota_daemon == NULL) {
+    QC_IOTA_LOG("Creating the Iota daemon");
+    iota_daemon_create_and_connect_();
+  } else {
+    QC_IOTA_LOG("Iota daemon is already running");
+    return A_ERROR;
+  }
+  return A_OK;
+}
+
+A_INT32 cli_daemon_destroy_(A_INT32 argc, A_CHAR* argv[]) {
+  if (g_iota_daemon != NULL) {
+    QC_IOTA_LOG("Destroying the Iota daemon");
+    qc_iota_daemon_destroy(g_iota_daemon);
+    g_iota_daemon = NULL;
+  } else {
+    QC_IOTA_LOG("Iota daemon is not running");
+    return A_ERROR;
+  }
+  return A_OK;
+}
+
 static console_cmd_t dev_cli_commands[] = {
     {.name = (A_CHAR*)"iota-connect",
      .description =
@@ -378,6 +407,14 @@ static console_cmd_t dev_cli_commands[] = {
      .description = (A_CHAR*)"iota-debug-stats <periodicity in ms>: print RAM "
                              "stats. Periodicity of 0 implies stop.",
      .execute = cli_debug_stats_},
+    {.name = (A_CHAR*)"iota-daemon-create",
+     .description = (A_CHAR*)"iota-daemon-create: initialize and start the "
+                             "daemon.",
+     .execute = cli_daemon_create_},
+    {.name = (A_CHAR*)"iota-daemon-destroy",
+     .description = (A_CHAR*)"iota-daemon-destroy: kill the daemon and "
+                             "deallocate its resources.",
+     .execute = cli_daemon_destroy_},
     {.name = (A_CHAR*)"wmiconfig",
      .description = (A_CHAR*)"wmiconfig <cmd> <args>",
      .execute = swat_wmiconfig_handle},
@@ -435,18 +472,15 @@ void iota_console_setup(ULONG thread_context) {
 
   console_setup();
 
-  QcIotaAppConfig* app_config = (QcIotaAppConfig*)thread_context;
-
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
-  if (app_config->num_commands) {
-    console_reg_cmds(app_config->cli_commands, app_config->num_commands);
+  if (app_config.num_commands) {
+    console_reg_cmds(app_config.cli_commands, app_config.num_commands);
   }
 
   report_mem_stats_("Iota dev framework initialized");
 
-  qc_iota_daemon_create_and_run(app_config->create_daemon);
-  iota_attempt_reconnect_();
+  iota_daemon_create_and_connect_();
   task_execute_cli_cmd(); /* Never returns */
 }
 
@@ -467,11 +501,13 @@ void qc_iota_dev_framework_init(QcIotaAppConfig* config) {
     }
 
     // deep copy the application configuration.
-    app_config.create_daemon = config->create_daemon;
-    app_config.num_commands = config->num_commands;
     int cli_command_size_in_bytes =
         sizeof(console_cmd_t) * config->num_commands;
-    app_config.cli_commands = IOTA_ALLOC(cli_command_size_in_bytes);
+    app_config = (QcIotaAppConfig){
+        .create_daemon = config->create_daemon,
+        .num_commands = config->num_commands,
+        .cli_commands = IOTA_ALLOC(cli_command_size_in_bytes),
+    };
     if (app_config.cli_commands == NULL) {
       QC_IOTA_LOG("Failed to allocate application configuration");
       return;
@@ -480,9 +516,8 @@ void qc_iota_dev_framework_init(QcIotaAppConfig* config) {
              cli_command_size_in_bytes);
 
     if (tx_thread_create(&iota_console_thread_, "iota console thread",
-                         iota_console_setup, (ULONG)(&app_config), thread_stack,
-                         kConsoleStackSize, 16, 16, 4,
-                         TX_AUTO_START) != TX_SUCCESS) {
+                         iota_console_setup, 0, thread_stack, kConsoleStackSize,
+                         16, 16, 4, TX_AUTO_START) != TX_SUCCESS) {
       QC_IOTA_LOG("Error creating console thread");
       return;
     }

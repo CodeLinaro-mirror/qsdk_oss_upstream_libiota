@@ -78,6 +78,11 @@ void qc_iota_daemon_queue_application_job(
     QcIotaDaemonApplicationCallback callback,
     void* context);
 
+/**
+ * Destroy the daemon and associated traits.
+ */
+void qc_iota_daemon_destroy(IotaDaemon* daemon);
+
 #ifdef __cplusplus
 }
 #endif
