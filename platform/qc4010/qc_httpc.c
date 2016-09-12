@@ -567,8 +567,15 @@ static void set_connected_(IotaHttpClientProvider* provider,
 
 static void destroy_(IotaHttpClientProvider* provider) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
-  // TODO(borthakur): extract each message from the queue and delete the buffer
-  // inside.
+
+  IotaQcResponse iota_qc_response;
+  int result =
+      tx_queue_receive(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
+  while (result != TX_QUEUE_EMPTY) {
+    iota_qc_response_destroy(iota_qc_response);
+    result =
+        tx_queue_receive(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
+  }
   tx_queue_delete(&qc_response_queue_);
 
   IotaQcRequest* current = qc_httpc->request;
