@@ -31,6 +31,7 @@
 #include "test/string_util.h"
 #include "test/test_command.h"
 #include "test/test_daemon.h"
+#include "test/test_trait.h"
 #include "test/weave_util.h"
 
 using ::testing::DoAll;
@@ -682,6 +683,49 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
               GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
       .WillOnce(Return(&patch_result));
 
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandResponseSerializationError) {
+  auto empty_state = [](IotaJsonObjectCallbackContext*) { return true; };
+  auto dispatch = [](IotaTraitCommandContext*, IotaBuffer* result) {
+    std::string long_str(
+        IOTA_WEAVE_COMMAND_RESULT_SIZE - 3 /* space for json quotes and \0. */,
+        'a');
+    IotaJsonValue long_json_str = iota_json_string(long_str.c_str());
+    assert(iota_json_encode_value(&long_json_str, result));
+    return kIotaStatusSuccess;
+  };
+  LambdaTestTrait tt("foo", empty_state, dispatch);
+  TestDaemon daemon(
+      [&tt]() { return std::vector<IotaTrait*>{tt.CreateTrait()}; });
+  daemon.FakeGcmConnect();
+
+  // Set the scratch capacity to slightly lower than the length of the encoded
+  // command result (command result len = 31 bytes, error message is 21 bytes).
+  daemon.SetWeaveScratchBufferCapacity(67);
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse non_empty_command_queue(
+      TestCommandQueue({TestCommand("cmd1", "foo", "dont.Care", {}, "queued")})
+          .ToString());
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  // State encoding will fail because of the small scratch buffer.
+
+  // Update the command that we were notified about.
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch,
+                          "https://www.googleapis.com/weave/v1/"
+                          "commands/cmd1",
+                          ::testing::HasSubstr("Result_encoding_error")))
+      .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 }
 

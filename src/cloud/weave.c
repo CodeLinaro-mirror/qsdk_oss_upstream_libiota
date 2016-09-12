@@ -367,18 +367,9 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
   return iota_buffer_get_length(&response->data_buf);
 }
 
-IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
-  // TODO(jmccullough): check for valid id.
-  IotaWeaveCommand* pending_command =
-      iota_weave_local_command_queue_pending_sync_command(cloud->command_queue);
-  IOTA_LOG_INFO("Updating Command Status %s", pending_command->id_bytes);
-
-  IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(kWeaveServiceUrl),
-      iota_const_buffer_from_string(kCommandsPiece),
-      iota_const_buffer_from_buffer(&pending_command->id_buf),
-  };
-
+// Encode the command as json into the provided buffer.
+static inline bool encode_command_(IotaWeaveCommand* pending_command,
+                                   IotaBuffer* buf) {
   IotaJsonObjectPair object_bits[3];
   int pairs = 0;
   object_bits[pairs++] = iota_json_object_pair(
@@ -398,11 +389,40 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   }
 
   IotaJsonObject command_object = iota_json_object(object_bits, pairs);
-  iota_buffer_reset(&cloud->scratch_buf);
+  iota_buffer_reset(buf);
+  return iota_json_encode_object(&command_object, buf);
+}
 
-  if (!iota_json_encode_object(&command_object, &cloud->scratch_buf)) {
-    // TODO(jmccullough): kick into error state.
-    return kIotaStatusBufferTooSmall;
+IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
+  IotaWeaveCommand* pending_command =
+      iota_weave_local_command_queue_pending_sync_command(cloud->command_queue);
+  IOTA_LOG_INFO("Updating Command Status %s", pending_command->id_bytes);
+
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kWeaveServiceUrl),
+      iota_const_buffer_from_string(kCommandsPiece),
+      iota_const_buffer_from_buffer(&pending_command->id_buf),
+  };
+
+  if (!encode_command_(pending_command, &cloud->scratch_buf)) {
+    // If we failed to encode the first time, put the command into an error
+    // state and re-encode.
+    pending_command->status = kIotaStatusBufferTooSmall;
+    iota_buffer_reset(&pending_command->result_buf);
+
+    IotaJsonValue err_str = iota_json_string("Result_encoding_error.");
+
+    if (!iota_json_encode_value(&err_str, &pending_command->result_buf) ||
+        !encode_command_(pending_command, &cloud->scratch_buf)) {
+      // This will allow us to continue against gcm, but if we ever poll, we
+      // will re-execute the command whenever it falls off the recently executed
+      // queue until it is expired on the server.  It is hard to imagine how we
+      // would get here.
+      iota_weave_local_command_state_set_sync_complete(pending_command,
+                                                       cloud->providers->time);
+      return kIotaStatusBufferTooSmall;
+    }
+    // Otherwise, upload the error to the server.
   }
 
   iota_weave_local_command_state_set_pending(pending_command,
