@@ -54,6 +54,11 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
                                   const IotaOauth2Keys* oauth2_keys);
 
 /**
+ * Destroys the daemon and associated traits.
+ */
+void mw_iota_daemon_destroy(IotaDaemon* daemon);
+
+/**
  * Initiates device registration with the provided registration ticket and
  * blocks until completion.
  */

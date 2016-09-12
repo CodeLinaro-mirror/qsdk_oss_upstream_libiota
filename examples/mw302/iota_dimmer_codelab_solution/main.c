@@ -201,7 +201,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-IotaDaemon* build_daemon_() {
+IotaDaemon* create_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
@@ -282,7 +282,7 @@ int main(void) {
     return rv;
   }
 
-  mw_iota_daemon_create_and_run(build_daemon_);
+  mw_iota_daemon_create_and_run(create_daemon_);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.

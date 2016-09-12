@@ -34,6 +34,8 @@ IotaDaemon* g_iota_daemon = NULL;
 /** Synchronizes application framework and device startup. */
 static os_semaphore_t wlan_sem;
 
+extern IotaDaemon* create_daemon_(void);
+
 /**
  * Handles app framework events for early development.
  *
@@ -167,8 +169,27 @@ void cli_wipeout_(int argc, char** argv) {
   }
 
   wmlog(kDevLogger, "Wiping out all settings");
-  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
+  iota_weave_cloud_wipeout(g_iota_daemon->cloud);
   wmlog(kDevLogger, "Cloud settings cleared");
+}
+
+void cli_daemon_create_(int argc, char** argv) {
+  if (g_iota_daemon == NULL) {
+    wmlog(kDevLogger, "Creating the Iota daemon");
+    mw_iota_daemon_create_and_run(create_daemon_);
+  } else {
+    wmlog(kDevLogger, "Iota daemon is already running");
+  }
+}
+
+void cli_daemon_destroy_(int argc, char** argv) {
+  if (g_iota_daemon != NULL) {
+    wmlog(kDevLogger, "Destroying the Iota daemon");
+    mw_iota_daemon_destroy(g_iota_daemon);
+    g_iota_daemon = NULL;
+  } else {
+    wmlog(kDevLogger, "Iota daemon is not running");
+  }
 }
 
 // Statically declared struct to ensure it is alive for cli interaction.
@@ -178,6 +199,8 @@ static struct cli_command dev_cli_commands[] = {
      .help = "<SSID> [pass phrase]",
      .function = cli_wifi_connect_},
     {.name = "iota-wipeout", .function = cli_wipeout_},
+    {.name = "iota-daemon-create", .function = cli_daemon_create_},
+    {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
 };
 
 /** Registers the iota-* cli commands. */
