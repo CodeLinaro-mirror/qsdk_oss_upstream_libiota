@@ -90,7 +90,7 @@ static void process_queue_(IotaDaemon* daemon) {
 
   switch (event.type) {
     case kDaemonEventTypeRegister:
-      iota_weave_cloud_register(&daemon->cloud, event.registration.ticket,
+      iota_weave_cloud_register(daemon->cloud, event.registration.ticket,
                                 event.registration.callback,
                                 event.registration.user_data);
       break;
@@ -110,8 +110,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   os_semaphore_put(&create_args->sem);
 
   wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
-        is_iota_weave_cloud_registered(&daemon->cloud),
-        mw_daemon->is_connected);
+        is_iota_weave_cloud_registered(daemon->cloud), mw_daemon->is_connected);
   if (!mw_daemon->is_connected) {
     wmlog(kLogger, "Daemon not connected, try iota-connect");
   }
@@ -126,7 +125,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
     }
 
     // Run active work from the cloud.
-    while (iota_weave_cloud_run_once(&daemon->cloud)) {
+    while (iota_weave_cloud_run_once(daemon->cloud)) {
     }
 
     if (daemon->providers.httpc) {
@@ -184,8 +183,8 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
 
   IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;
-  daemon->cloud =
-      iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
+  daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
+                                          &daemon->providers);
 
   return daemon;
 }

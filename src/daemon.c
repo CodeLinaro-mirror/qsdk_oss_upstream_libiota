@@ -30,7 +30,7 @@ IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon) {
 }
 
 IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon) {
-  return &daemon->cloud;
+  return daemon->cloud;
 }
 
 void iota_daemon_destroy(IotaDaemon* daemon) {
@@ -38,7 +38,7 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
     return;
   }
 
-  iota_weave_cloud_destroy(&daemon->cloud);
+  iota_weave_cloud_destroy(daemon->cloud);
   iota_device_destroy(daemon->device);
 
   IOTA_FREE(daemon);
@@ -61,11 +61,12 @@ IotaStatus iota_daemon_read_device_state(IotaDaemon* daemon,
   if (daemon->providers.storage == NULL) {
     return kIotaStatusStorageError;
   }
-  iota_buffer_reset(&daemon->cloud.scratch_buf);
+  iota_buffer_reset(&daemon->cloud->scratch_buf);
   uint8_t* bytes;
   size_t length;
   size_t capacity;
-  iota_buffer_get_bytes(&daemon->cloud.scratch_buf, &bytes, &length, &capacity);
+  iota_buffer_get_bytes(&daemon->cloud->scratch_buf, &bytes, &length,
+                        &capacity);
 
   size_t result_len = 0;
   IotaStatus status = daemon->providers.storage->get(
@@ -91,18 +92,19 @@ IotaStatus iota_daemon_write_device_state(IotaDaemon* daemon,
   if (daemon->providers.storage == NULL) {
     return kIotaStatusStorageError;
   }
-  iota_buffer_reset(&daemon->cloud.scratch_buf);
+  iota_buffer_reset(&daemon->cloud->scratch_buf);
   IotaJsonValue state_obj = iota_json_object_callback(
       GoogDevice_State_json_encode_callback_, (void*)state);
 
-  if (!iota_json_encode_value(&state_obj, &daemon->cloud.scratch_buf)) {
+  if (!iota_json_encode_value(&state_obj, &daemon->cloud->scratch_buf)) {
     return kIotaStatusJsonSerializationFailed;
   }
 
   uint8_t* bytes;
   size_t length;
   size_t capacity;
-  iota_buffer_get_bytes(&daemon->cloud.scratch_buf, &bytes, &length, &capacity);
+  iota_buffer_get_bytes(&daemon->cloud->scratch_buf, &bytes, &length,
+                        &capacity);
 
   return daemon->providers.storage->put(daemon->providers.storage,
                                         kIotaStorageFileNameGoogDeviceState,

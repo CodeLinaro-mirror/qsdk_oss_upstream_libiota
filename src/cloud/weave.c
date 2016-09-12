@@ -101,24 +101,25 @@ static void reset_state_(IotaWeaveCloud* cloud) {
   cloud->gcm_fsm.queue_desynchronized = true;
 }
 
-IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
-                                IotaDevice* device,
-                                IotaProviders* providers) {
+IotaWeaveCloud* iota_weave_cloud_create(IotaSettings* settings,
+                                        IotaDevice* device,
+                                        IotaProviders* providers) {
   uint8_t* scratch_buf = (uint8_t*)IOTA_ALLOC(IOTA_WEAVE_SCRATCH_LEN);
   memset(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN);
 
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)IOTA_ALLOC(sizeof(IotaWeaveCloud));
+
   // Any pointers initialized here must also be preserved by reset_state_.
-  IotaWeaveCloud cloud = (IotaWeaveCloud){
+  *cloud = (IotaWeaveCloud){
       .settings = settings,
       .device = device,
       .providers = providers,
       .command_queue = iota_weave_local_command_queue_create(),
-      // TODO(borthakur): Remove create call from non create methods.
       .gcm_ack_queue = iota_gcm_ack_queue_create(),
       .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
-  load_settings_(settings, providers->storage, &cloud.scratch_buf);
-  reset_state_(&cloud);
+  load_settings_(settings, providers->storage, &cloud->scratch_buf);
+  reset_state_(cloud);
   return cloud;
 }
 
@@ -131,9 +132,8 @@ void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
     iota_gcm_ack_queue_destroy(cloud->gcm_ack_queue);
     cloud->gcm_ack_queue = NULL;
   }
-
-  free(cloud->scratch_buf.bytes);
-  cloud->scratch_buf = iota_buffer(NULL, 0, 0);
+  IOTA_FREE(cloud->scratch_buf.bytes);
+  IOTA_FREE(cloud);
 }
 
 bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {

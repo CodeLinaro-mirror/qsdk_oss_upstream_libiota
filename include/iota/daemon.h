@@ -30,7 +30,7 @@ extern "C" {
 typedef struct {
   IotaDevice* device;
   IotaSettings settings;
-  IotaWeaveCloud cloud;
+  IotaWeaveCloud* cloud;
   IotaProviders providers;
 } IotaDaemon;
 

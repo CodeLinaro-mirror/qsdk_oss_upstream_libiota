@@ -104,7 +104,7 @@ static void process_queue_(IotaDaemon* daemon) {
   QC_IOTA_LOG("Starting job execution");
   switch (event.type) {
     case kDaemonEventTypeRegister:
-      iota_weave_cloud_register(&daemon->cloud, event.u.registration.ticket,
+      iota_weave_cloud_register(daemon->cloud, event.u.registration.ticket,
                                 event.u.registration.callback,
                                 event.u.registration.user_data);
 
@@ -129,7 +129,7 @@ static void daemon_event_main_(ULONG arg) {
   tx_semaphore_put(&create_args->semaphore);
 
   QC_IOTA_LOG("Running iota_daemon, registration=%d, is_connected=%d",
-              is_iota_weave_cloud_registered(&daemon->cloud),
+              is_iota_weave_cloud_registered(daemon->cloud),
               qc_daemon->is_connected);
   if (!qc_daemon->is_connected) {
     QC_IOTA_LOG("Daemon not connected, try iota-connect");
@@ -145,7 +145,7 @@ static void daemon_event_main_(ULONG arg) {
     }
 
     // Run active work from the cloud.
-    while (iota_weave_cloud_run_once(&daemon->cloud)) {
+    while (iota_weave_cloud_run_once(daemon->cloud)) {
     }
 
     if (daemon->providers.httpc) {
