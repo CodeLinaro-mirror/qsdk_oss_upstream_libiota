@@ -308,7 +308,7 @@ A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   QC_IOTA_LOG("Wiping out state and settings");
-  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
+  iota_weave_cloud_wipeout(g_iota_daemon->cloud);
 
   if (g_iota_daemon->providers.storage) {
     g_iota_daemon->providers.storage->clear(g_iota_daemon->providers.storage);

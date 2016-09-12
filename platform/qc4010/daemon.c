@@ -227,8 +227,8 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
   IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;
 
-  daemon->cloud =
-      iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
+  daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
+                                          &daemon->providers);
 
   return daemon;
 }
