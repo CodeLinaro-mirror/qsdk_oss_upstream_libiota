@@ -58,6 +58,32 @@ static void set_power_switch_(GoogOnOff_OnOffState state) {
   GoogOnOff_set_state(power_switch, &on_off_state);
 }
 
+/** Shows brightness value as a historgram with 10 levels */
+static void show_brightness_histogram_(float brightness) {
+  static const int kSteps = 10;
+  char histogram[kSteps + 1];
+
+  size_t max_step = brightness * (kSteps + 1);
+  if (max_step > kSteps) {
+    max_step = kSteps;
+  }
+  for (int i = 0; i < kSteps; ++i) {
+    histogram[i] = (i < max_step ? '*' : ' ');
+  }
+  histogram[kSteps] = '\0';
+
+  QC_IOTA_LOG("Bright: |%s|", histogram);
+}
+
+/** Sets the brightness level */
+static void dimmer_set_state_(float brightness) {
+  show_brightness_histogram_(brightness);
+
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
+  GoogBrightness_State brightness_state = {.brightness = brightness};
+  GoogBrightness_set_state(dimmer, &brightness_state);
+}
+
 /**
  * Handles the GoogDevice.SetConfig trait callback. The libiota framework
  * handles all serialization and deserialization.
@@ -119,19 +145,46 @@ static IotaTraitCallbackStatus onoff_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
+/**
+ * Handles the GoogBrightness.SetConfig trait callback.  The
+ * libiota framework handles all serialization and
+ * deserialization.
+ *
+ * @param params specifies the received parameters.
+ * @param result allows for a (currently empty) result to be populated.
+ * @param errors allows for a (currently empty) error message to be populated.
+ *
+ * If the return value is kIotaTraitCallbackStatusSuccess, the handler is deemed
+ * a success.  If the return value is kIotaTraitCallbackStatusFailure, the
+ * handler is deemed a failure.
+ */
+static IotaTraitCallbackStatus dimmer_setconfig_(
+    GoogBrightness* self,
+    GoogBrightness_SetConfig_Params* params,
+    GoogBrightness_SetConfig_Results* result,
+    GoogBrightness_Errors* errors,
+    void* user_data) {
+  dimmer_set_state_(params->brightness);
+  return kIotaTraitCallbackStatusSuccess;
+}
+
 static IotaDaemon* create_daemon_(void) {
   QC_IOTA_LOG("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(
-      GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+  g_light_ = GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
       on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
+
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
+  GoogBrightness_set_callbacks(
+      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+  dimmer_set_state_(0.5);  // Set default brightness to 0.5.
 
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
