@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/color_temp.proto
+// SOURCE: gwv/goog/traits/color_temp.proto
 
 #ifndef GOOG_COLOR_TEMP_H_
 #define GOOG_COLOR_TEMP_H_
@@ -32,6 +32,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+static const uint32_t kGoogColorTemp_Id = 0x00010009;
+static const char kGoogColorTemp_Name[] = "colorTemp";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorTemp_ GoogColorTemp;
@@ -69,9 +72,6 @@ typedef IotaTraitCallbackStatus (*GoogColorTemp_SetConfig_Handler)(
 typedef struct {
   GoogColorTemp_SetConfig_Handler set_config;
 } GoogColorTemp_Handlers;
-
-/** Nested traits for the GoogColorTemp trait. */
-typedef struct { char _empty; } GoogColorTemp_Subtraits;
 
 /** Allocate and initialize a new GoogColorTemp trait. */
 GoogColorTemp* GoogColorTemp_create(const char* name, void* user_data);

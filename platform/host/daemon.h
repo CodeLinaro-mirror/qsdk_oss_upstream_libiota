@@ -33,19 +33,15 @@ extern "C" {
 /**
  * Mallocs and initalizes the host daemon.
  *
- * Copies the provided array and takes ownership of the contained traits.
- * The traits will be alive until iota_daemon_destroy is invoked.
+ * Takes ownership of the provided IotaDevice, which will remain alive until
+ * iota_daemon_destroy is invoked.
  *
  * The name parameter is used to identify the device settings.
  *
- * Caller maintains ownership of the traits array.
  * Both the name and the oauth2_keys are copied to internal structures.
  */
-IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
-                                    size_t trait_count,
+IotaDaemon* host_iota_daemon_create(IotaDevice* device,
                                     const char* name,
-                                    const IotaDeviceKind device_kind,
-                                    const IotaModelManifestId model_manifest_id,
                                     const IotaOauth2Keys* oauth2_keys,
                                     const char* cacert_file);
 
@@ -57,10 +53,7 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
  * The oauth2_keys are copied to an internal structure.
  */
 IotaDaemon* host_iota_daemon_create_with_providers(
-    IotaTrait** traits,
-    size_t trait_count,
-    const IotaDeviceKind device_kind,
-    const IotaModelManifestId model_manifest_id,
+    IotaDevice* device,
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
 

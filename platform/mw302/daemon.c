@@ -90,7 +90,7 @@ static void process_queue_(IotaDaemon* daemon) {
 
   switch (event.type) {
     case kDaemonEventTypeRegister:
-      iota_weave_cloud_register(&daemon->cloud, event.registration.ticket,
+      iota_weave_cloud_register(daemon->cloud, event.registration.ticket,
                                 event.registration.callback,
                                 event.registration.user_data);
       break;
@@ -110,8 +110,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   os_semaphore_put(&create_args->sem);
 
   wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
-        is_iota_weave_cloud_registered(&daemon->cloud),
-        mw_daemon->is_connected);
+        is_iota_weave_cloud_registered(daemon->cloud), mw_daemon->is_connected);
   if (!mw_daemon->is_connected) {
     wmlog(kLogger, "Daemon not connected, try iota-connect");
   }
@@ -126,7 +125,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
     }
 
     // Run active work from the cloud.
-    while (iota_weave_cloud_run_once(&daemon->cloud)) {
+    while (iota_weave_cloud_run_once(daemon->cloud)) {
     }
 
     if (daemon->providers.httpc) {
@@ -166,17 +165,13 @@ void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
   os_semaphore_delete(&create_args.sem);
 }
 
-IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
-                                  size_t trait_count,
+IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
                                   const char* name,
-                                  const IotaDeviceKind device_kind,
-                                  const IotaModelManifestId model_manifest_id,
                                   const IotaOauth2Keys* oauth2_keys) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)IOTA_ALLOC(sizeof(MwIotaDaemon));
   *mw_daemon = (MwIotaDaemon){
       .base = (IotaDaemon){
-          .device = iota_device_create(traits, trait_count, device_kind,
-                                       model_manifest_id),
+          .device = device,
           .providers =
               (IotaProviders){
                   .time = mw_iota_time_provider_create(),
@@ -188,8 +183,8 @@ IotaDaemon* mw_iota_daemon_create(IotaTrait** traits,
 
   IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;
-  daemon->cloud =
-      iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
+  daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
+                                          &daemon->providers);
 
   return daemon;
 }

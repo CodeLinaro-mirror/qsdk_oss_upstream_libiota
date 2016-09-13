@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/humidity_sensor.proto
+// SOURCE: gwv/goog/traits/humidity_sensor.proto
 
 #include "iota/trait/gen/goog_humidity_sensor.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogHumiditySensor_ {
   IotaTrait base;
   GoogHumiditySensor_State state;
   GoogHumiditySensor_Handlers handlers;
-  GoogHumiditySensor_Subtraits subtraits;
 };
 
 /** Iota JSON Encoder callback for GoogHumiditySensor_State. */
@@ -66,7 +66,7 @@ IotaStatus GoogHumiditySensor_State_jsmn_decode_(
     size_t parent_token,
     GoogHumiditySensor_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("value", &obj->value, kIotaFieldRequired, 0, 1),
+      iota_field_float("value", &obj->value, kIotaFieldRequired, 0.0, 1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -96,17 +96,10 @@ static bool GoogHumiditySensor_encode_state_(
                                                         (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogHumiditySensor_get_subtrait_(const IotaTrait* self,
-                                                   size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogHumiditySensor trait. */
 static const IotaTraitVtable kGoogHumiditySensor_vtable = {
     .destroy = GoogHumiditySensor_destroy_,
     .dispatch = GoogHumiditySensor_dispatch_,
-    .get_subtrait = GoogHumiditySensor_get_subtrait_,
     .encode_state = GoogHumiditySensor_encode_state_,
 };
 
@@ -119,7 +112,8 @@ GoogHumiditySensor* GoogHumiditySensor_create(const char* name,
 
   *self = (GoogHumiditySensor){
       .base = iota_trait_create(
-          &kGoogHumiditySensor_vtable, name, "humiditySensor",
+          &kGoogHumiditySensor_vtable, kGoogHumiditySensor_Id,
+          kGoogHumiditySensor_Name, name,
           iota_json_raw(kGoogHumiditySensor_JsonSchema), user_data)};
 
   return self;

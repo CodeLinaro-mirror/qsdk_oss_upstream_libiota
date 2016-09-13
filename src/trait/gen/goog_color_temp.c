@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/color_temp.proto
+// SOURCE: gwv/goog/traits/color_temp.proto
 
 #include "iota/trait/gen/goog_color_temp.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogColorTemp_ {
   IotaTrait base;
   GoogColorTemp_State state;
   GoogColorTemp_Handlers handlers;
-  GoogColorTemp_Subtraits subtraits;
 };
 
 /** Convert a GoogColorTemp_Errors enum value to a string. */
@@ -196,17 +196,10 @@ static bool GoogColorTemp_encode_state_(
                                                    (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogColorTemp_get_subtrait_(const IotaTrait* self,
-                                              size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogColorTemp trait. */
 static const IotaTraitVtable kGoogColorTemp_vtable = {
     .destroy = GoogColorTemp_destroy_,
     .dispatch = GoogColorTemp_dispatch_,
-    .get_subtrait = GoogColorTemp_get_subtrait_,
     .encode_state = GoogColorTemp_encode_state_,
 };
 
@@ -215,10 +208,10 @@ GoogColorTemp* GoogColorTemp_create(const char* name, void* user_data) {
   GoogColorTemp* self = (GoogColorTemp*)IOTA_ALLOC(sizeof(GoogColorTemp));
   assert(self != NULL);
 
-  *self =
-      (GoogColorTemp){.base = iota_trait_create(
-                          &kGoogColorTemp_vtable, name, "colorTemp",
-                          iota_json_raw(kGoogColorTemp_JsonSchema), user_data)};
+  *self = (GoogColorTemp){
+      .base = iota_trait_create(
+          &kGoogColorTemp_vtable, kGoogColorTemp_Id, kGoogColorTemp_Name, name,
+          iota_json_raw(kGoogColorTemp_JsonSchema), user_data)};
 
   return self;
 }

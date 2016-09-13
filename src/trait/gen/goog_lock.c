@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/lock.proto
+// SOURCE: gwv/goog/traits/lock.proto
 
 #include "iota/trait/gen/goog_lock.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,37 +40,7 @@ struct GoogLock_ {
   IotaTrait base;
   GoogLock_State state;
   GoogLock_Handlers handlers;
-  GoogLock_Subtraits subtraits;
 };
-
-/** Convert a GoogLock_LockedState enum value to a string. */
-const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value) {
-  switch (value) {
-    case 1:
-      return "locked";
-    case 2:
-      return "unlocked";
-    case 3:
-      return "partiallyLocked";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogLock_LockedState enum string to a value. */
-GoogLock_LockedState GoogLock_LockedState_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "locked") == 0) {
-    return GoogLock_LOCKED_STATE_LOCKED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "unlocked") == 0) {
-    return GoogLock_LOCKED_STATE_UNLOCKED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "partiallyLocked") == 0) {
-    return GoogLock_LOCKED_STATE_PARTIALLY_LOCKED;
-  }
-  return (GoogLock_LockedState)0;
-}
 
 /** Convert a GoogLock_Errors enum value to a string. */
 const char* GoogLock_Errors_value_to_str(GoogLock_Errors value) {
@@ -107,6 +78,35 @@ GoogLock_Errors GoogLock_Errors_str_to_value(const IotaConstBuffer* buffer) {
     return GoogLock_ERROR_LOCKING_NOT_SUPPORTED;
   }
   return (GoogLock_Errors)0;
+}
+
+/** Convert a GoogLock_LockedState enum value to a string. */
+const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value) {
+  switch (value) {
+    case 1:
+      return "locked";
+    case 2:
+      return "unlocked";
+    case 3:
+      return "partiallyLocked";
+    default:
+      return "unknown";
+  }
+}
+
+/** Convert a GoogLock_LockedState enum string to a value. */
+GoogLock_LockedState GoogLock_LockedState_str_to_value(
+    const IotaConstBuffer* buffer) {
+  if (iota_const_buffer_strcmp(buffer, "locked") == 0) {
+    return GoogLock_LOCKED_STATE_LOCKED;
+  }
+  if (iota_const_buffer_strcmp(buffer, "unlocked") == 0) {
+    return GoogLock_LOCKED_STATE_UNLOCKED;
+  }
+  if (iota_const_buffer_strcmp(buffer, "partiallyLocked") == 0) {
+    return GoogLock_LOCKED_STATE_PARTIALLY_LOCKED;
+  }
+  return (GoogLock_LockedState)0;
 }
 
 /**
@@ -232,16 +232,10 @@ static bool GoogLock_encode_state_(const IotaTrait* self,
   return GoogLock_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogLock_get_subtrait_(const IotaTrait* self, size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogLock trait. */
 static const IotaTraitVtable kGoogLock_vtable = {
     .destroy = GoogLock_destroy_,
     .dispatch = GoogLock_dispatch_,
-    .get_subtrait = GoogLock_get_subtrait_,
     .encode_state = GoogLock_encode_state_,
 };
 
@@ -251,7 +245,7 @@ GoogLock* GoogLock_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogLock){.base = iota_trait_create(
-                         &kGoogLock_vtable, name, "lock",
+                         &kGoogLock_vtable, kGoogLock_Id, kGoogLock_Name, name,
                          iota_json_raw(kGoogLock_JsonSchema), user_data)};
 
   return self;

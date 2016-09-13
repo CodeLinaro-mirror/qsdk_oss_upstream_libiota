@@ -93,7 +93,6 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
       return;
     }
     request->response->http_status_code = request->resp->status_code;
-    // TODO(jmccullough): stopship headers.
   }
 
   IotaHttpClientResponse* response = request->response;
@@ -175,7 +174,6 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
   mw_httpc->httpc_config.socket_timeout = iota_request->timeout;
 
-  // TODO(jmccullough): Cache sessions?
   int ret = http_open_session(&request->handle, iota_request->url,
                               &mw_httpc->httpc_config);
   if (ret < 0) {
@@ -212,7 +210,6 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     request->req.content_len =
         (iota_request->post_data != NULL ? strlen(iota_request->post_data) : 0);
 
-    // TODO(jmccullough): use custom json flag here?
     ret = http_prepare_req(request->handle, &request->req, 0);
     if (ret < 0) {
       request->response->http_status_code = 504;
@@ -332,7 +329,6 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   int rv = select(max_fd + 1, &read_fds, NULL, NULL, &timeout);
 
   if (rv < 0) {
-    // TODO(jmccullough): Error behavior for < 0?
     return;
   }
 

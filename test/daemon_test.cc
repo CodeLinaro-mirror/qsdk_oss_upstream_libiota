@@ -37,9 +37,11 @@ TEST(DaemonTest, Constructor) {
 
   IotaOauth2Keys oauth2_keys = {};
 
-  IotaDaemon* daemon = host_iota_daemon_create_with_providers(
-      NULL, 0, kIotaDeviceKindLight, (IotaModelManifestId){"AIAAA"},
-      &oauth2_keys, providers);
+  IotaDevice* device = iota_device_create(NULL, 0, kIotaDeviceKindLight,
+                                          (IotaModelManifestId){"AIAAA"});
+
+  IotaDaemon* daemon =
+      host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
 
   iota_daemon_destroy(daemon);
 }

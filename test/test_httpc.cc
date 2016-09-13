@@ -272,8 +272,6 @@ std::string TestHttpcRequest::ToString() const {
 
   result.append(", url=");
   result.append(url_);
-
-  // TODO(jmccullough): Add Headers.
   result.append(")");
 
   return result;

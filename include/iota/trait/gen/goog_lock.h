@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/lock.proto
+// SOURCE: gwv/goog/traits/lock.proto
 
 #ifndef GOOG_LOCK_H_
 #define GOOG_LOCK_H_
@@ -33,15 +33,11 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogLock_Id = 0x00010004;
+static const char kGoogLock_Name[] = "lock";
+
 // Forward declaration of main trait struct.
 typedef struct GoogLock_ GoogLock;
-
-typedef enum {
-  GoogLock_LOCKED_STATE_UNKNOWN = 0,
-  GoogLock_LOCKED_STATE_LOCKED = 1,
-  GoogLock_LOCKED_STATE_UNLOCKED = 2,
-  GoogLock_LOCKED_STATE_PARTIALLY_LOCKED = 3,
-} GoogLock_LockedState;
 
 typedef enum {
   GoogLock_ERROR_UNKNOWN = 0,
@@ -51,6 +47,13 @@ typedef enum {
   GoogLock_ERROR_JAMMED = 1001,
   GoogLock_ERROR_LOCKING_NOT_SUPPORTED = 1002,
 } GoogLock_Errors;
+
+typedef enum {
+  GoogLock_LOCKED_STATE_UNKNOWN = 0,
+  GoogLock_LOCKED_STATE_LOCKED = 1,
+  GoogLock_LOCKED_STATE_UNLOCKED = 2,
+  GoogLock_LOCKED_STATE_PARTIALLY_LOCKED = 3,
+} GoogLock_LockedState;
 
 /** State data for the GoogLock trait. */
 typedef struct {
@@ -76,9 +79,6 @@ typedef IotaTraitCallbackStatus (*GoogLock_SetConfig_Handler)(
 
 /** Command handlers for the GoogLock trait. */
 typedef struct { GoogLock_SetConfig_Handler set_config; } GoogLock_Handlers;
-
-/** Nested traits for the GoogLock trait. */
-typedef struct { char _empty; } GoogLock_Subtraits;
 
 /** Allocate and initialize a new GoogLock trait. */
 GoogLock* GoogLock_create(const char* name, void* user_data);

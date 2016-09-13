@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/brightness.proto
+// SOURCE: gwv/goog/traits/brightness.proto
 
 #include "iota/trait/gen/goog_brightness.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogBrightness_ {
   IotaTrait base;
   GoogBrightness_State state;
   GoogBrightness_Handlers handlers;
-  GoogBrightness_Subtraits subtraits;
 };
 
 /** Convert a GoogBrightness_Errors enum value to a string. */
@@ -75,8 +75,8 @@ IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogBrightness_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0,
-                       1),
+      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0.0,
+                       1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -151,8 +151,8 @@ IotaStatus GoogBrightness_State_jsmn_decode_(
     size_t parent_token,
     GoogBrightness_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0,
-                       1),
+      iota_field_float("brightness", &obj->brightness, kIotaFieldRequired, 0.0,
+                       1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -181,17 +181,10 @@ static bool GoogBrightness_encode_state_(
                                                     (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogBrightness_get_subtrait_(const IotaTrait* self,
-                                               size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogBrightness trait. */
 static const IotaTraitVtable kGoogBrightness_vtable = {
     .destroy = GoogBrightness_destroy_,
     .dispatch = GoogBrightness_dispatch_,
-    .get_subtrait = GoogBrightness_get_subtrait_,
     .encode_state = GoogBrightness_encode_state_,
 };
 
@@ -201,9 +194,9 @@ GoogBrightness* GoogBrightness_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogBrightness){
-      .base = iota_trait_create(&kGoogBrightness_vtable, name, "brightness",
-                                iota_json_raw(kGoogBrightness_JsonSchema),
-                                user_data)};
+      .base = iota_trait_create(
+          &kGoogBrightness_vtable, kGoogBrightness_Id, kGoogBrightness_Name,
+          name, iota_json_raw(kGoogBrightness_JsonSchema), user_data)};
 
   return self;
 }

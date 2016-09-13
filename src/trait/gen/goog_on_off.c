@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/on_off.proto
+// SOURCE: gwv/goog/traits/on_off.proto
 
 #include "iota/trait/gen/goog_on_off.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogOnOff_ {
   IotaTrait base;
   GoogOnOff_State state;
   GoogOnOff_Handlers handlers;
-  GoogOnOff_Subtraits subtraits;
 };
 
 /** Convert a GoogOnOff_Errors enum value to a string. */
@@ -201,16 +201,10 @@ static bool GoogOnOff_encode_state_(const IotaTrait* self,
   return GoogOnOff_State_json_encode_callback_(context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogOnOff_get_subtrait_(const IotaTrait* self, size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogOnOff trait. */
 static const IotaTraitVtable kGoogOnOff_vtable = {
     .destroy = GoogOnOff_destroy_,
     .dispatch = GoogOnOff_dispatch_,
-    .get_subtrait = GoogOnOff_get_subtrait_,
     .encode_state = GoogOnOff_encode_state_,
 };
 
@@ -219,9 +213,10 @@ GoogOnOff* GoogOnOff_create(const char* name, void* user_data) {
   GoogOnOff* self = (GoogOnOff*)IOTA_ALLOC(sizeof(GoogOnOff));
   assert(self != NULL);
 
-  *self = (GoogOnOff){.base = iota_trait_create(
-                          &kGoogOnOff_vtable, name, "onOff",
-                          iota_json_raw(kGoogOnOff_JsonSchema), user_data)};
+  *self =
+      (GoogOnOff){.base = iota_trait_create(
+                      &kGoogOnOff_vtable, kGoogOnOff_Id, kGoogOnOff_Name, name,
+                      iota_json_raw(kGoogOnOff_JsonSchema), user_data)};
 
   return self;
 }

@@ -288,7 +288,10 @@ std::string TestDaemon::DeviceChannelUpdate(
   })'");
 }
 
-TestDaemon::TestDaemon() {
+TestDaemon::TestDaemon() : TestDaemon(nullptr) {}
+
+TestDaemon::TestDaemon(TraitCreationFunction trait_creator)
+    : trait_creator_(std::move(trait_creator)) {
   Reset();
   ON_CALL(on_off_handler(), SetConfig(_, _, _, _))
       .WillByDefault(::testing::Return(kIotaTraitCallbackStatusSuccess));
@@ -305,19 +308,9 @@ void TestDaemon::Reset() {
     host_iota_daemon_destroy(daemon_);
   }
 
-  onoff_ = GoogOnOff_create("powerSwitch", this);
-
-  GoogOnOff_State on_off_state{GoogOnOff_ON_OFF_STATE_ON};
-  GoogOnOff_set_state(onoff_, &on_off_state);
-
-  brightness_ = GoogBrightness_create("dimmer", this);
-
-  GoogOnOff_set_callbacks(
-      onoff_, (GoogOnOff_Handlers){.set_config = on_off_set_config_handler});
-
-  IotaTrait* traits[] = {
-      (IotaTrait*)onoff_, (IotaTrait*)brightness_,
-  };
+  std::vector<IotaTrait*> traits = trait_creator_ != nullptr
+                                       ? trait_creator_()
+                                       : CreateOnOffAndBrightnessTraits();
 
   IotaProviders providers = {};
   providers.time = time_.provider();
@@ -326,9 +319,13 @@ void TestDaemon::Reset() {
 
   IotaOauth2Keys oauth2_keys = {};
 
-  daemon_ = host_iota_daemon_create_with_providers(
-      traits, iota_traits_count(sizeof(traits)), kIotaDeviceKindLight,
-      (IotaModelManifestId){"AIAAA"}, &oauth2_keys, providers);
+  // The daemon will take ownership of this device.
+  IotaDevice* device =
+      iota_device_create(traits.data(), traits.size(), kIotaDeviceKindLight,
+                         (IotaModelManifestId){"AIAAA"});
+
+  daemon_ =
+      host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
   GoogDevice_State device_state{"test_device", "test_location",
@@ -426,6 +423,22 @@ void TestDaemon::SetMaximalGoogDeviceState() {
 void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
   assert(capacity <= iota_buffer_get_capacity(&cloud()->scratch_buf));
   cloud()->scratch_buf = iota_buffer(cloud()->scratch_buf.bytes, 0, capacity);
+}
+
+std::vector<IotaTrait*> TestDaemon::CreateOnOffAndBrightnessTraits() {
+  onoff_ = GoogOnOff_create("powerSwitch", this);
+
+  GoogOnOff_State on_off_state{GoogOnOff_ON_OFF_STATE_ON};
+  GoogOnOff_set_state(onoff_, &on_off_state);
+
+  brightness_ = GoogBrightness_create("dimmer", this);
+
+  GoogOnOff_set_callbacks(
+      onoff_, (GoogOnOff_Handlers){.set_config = on_off_set_config_handler});
+
+  return {
+      (IotaTrait*)onoff_, (IotaTrait*)brightness_,
+  };
 }
 
 }  // namespace testing

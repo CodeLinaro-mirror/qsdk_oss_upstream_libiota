@@ -15,10 +15,10 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: {{trait.proto_filename}}
+// SOURCE: {{trait.source_file}}
 
-#ifndef {{trait.macro_name}}_H_
-#define {{trait.macro_name}}_H_
+#ifndef {{ c_macro(trait, '_H_') }}
+#define {{ c_macro(trait, '_H_') }}
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -28,10 +28,6 @@
 #include "iota/const_buffer.h"
 #include "iota/status.h"
 #include "src/trait/trait.h"
-
-%% for subtrait_type in trait.local_subtrait_types
-#include "{{ trait_header(subtrait_type) }}"
-%% endfor
 
 #ifdef __cplusplus
 extern "C" {
@@ -45,135 +41,135 @@ extern "C" {
 %% endmacro
 
 ## Declare a struct and all of its default sizeof defines.
-%% macro define_struct(name, fields)
-%% for field in fields
-%%   if field.c_type == 'char'
+%% macro define_struct(name, field_list)
+%% for field in field_list
+%%   if c_type(field) == 'char'
 {{ define_default(name + '_SIZEOF_' + field.macro_name, 256) }}
 %%-   endif
 %% endfor
 
 typedef struct {
-%% if not fields
-   char _empty;  // No fields.
+%% if not field_list
+  char _empty;  // No fields.
 %% else
-%%   for field in fields
-%%     if field.c_type == 'char'
+%%   for field in field_list
+%%     if c_type(field) == 'char'
   char {{ field.name }}[{{ name + '_SIZEOF_' + field.macro_name }}];
 %%     else
-  {{ field.c_type }} {{ field.name }};
+  {{ c_type(field) }} {{ field.name }};
 %%     endif
 %%   endfor
 %% endif
 } {{ name }};
 %% endmacro
+
+%% macro define_enum(name, pair_list)
+typedef enum {
+%% for enum_pair in pair_list
+  {{ c_type(enum_pair) }} = {{ enum_pair.number }},
+%%   endfor
+} {{ name }};
+
+%% endmacro
 ## END MACROS
 
+static const uint32_t {{ c_const(trait, 'Id') }} = {{ full_id(trait) }};
+static const char {{ c_const(trait, 'Name') }}[] = {{
+  quote(trait.camel_name) }};
+
 // Forward declaration of main trait struct.
-typedef struct {{ trait_type() }}_ {{ trait_type() }};
+typedef struct {{ c_type(trait) }}_ {{ c_type(trait) }};
 
 ## START ENUMS
-%% for enum in trait.enums
-typedef enum {
-%%   for value in enum['values']
-  {{ trait_type(value.name) }} = {{ value.number }},
-%%   endfor
-} {{ trait_type(enum) }};
+%% if trait.command_list
+{{ define_enum(c_type(trait.error_list), trait.error_list) }}
+%% endif
 
+%% for enum in trait.enum_list
+{{ define_enum(c_type(enum), enum.pair_list) }}
 %% endfor
 ## END ENUMS
 
-## START OBJECTS
-%% for obj in trait.objects
-/** {{ obj.name }} object for the {{ trait_type() }} trait. */
-{{ define_struct(trait_type(obj), obj.fields) }}
+## START STRUCTS
+%% for struct in trait.struct_list
+/** {{ struct.name }} struct for the {{ c_type(trait) }} trait. */
+{{ define_struct(c_type(struct), struct.field_list) }}
 %% endfor
-## END OBJECTS
+## END STRUCTS
 
-/** State data for the {{ trait_type() }} trait. */
-{{ define_struct(trait_type('State'), trait.state) }}
+/** State data for the {{ c_type(trait) }} trait. */
+{{ define_struct(c_type(trait.state_list), trait.state_list) }}
 
 ## START COMMANDS
-%% for command in trait.commands
+%% for command in trait.command_list
 /** Parameters struct for the {{ command.name }} command. */
-{{ define_struct(trait_type(command, 'Params'), command.parameters) }}
+{{ define_struct(c_type(command, 'Params'), command.parameter_list) }}
 
 /** Results struct for the {{ command.name }} command. */
-{{ define_struct(trait_type(command, 'Results'), command.results) }}
+{{ define_struct(c_type(command, 'Results'), command.result_list) }}
 
 /** Callback for the {{ command.name }} command. */
-typedef IotaTraitCallbackStatus (*{{ trait_type(command, 'Handler') }})(
-        {{ trait_type() }}* self,
-        {{ trait_type(command, 'Params') }}* params,
-        {{ trait_type(command, 'Results') }}* result,
-        {{ trait_type('Errors') }}* errors,
+typedef IotaTraitCallbackStatus (*{{ c_type(command, 'Handler') }})(
+        {{ c_type(trait) }}* self,
+        {{ c_type(command.parameter_list) }}* params,
+        {{ c_type(command.result_list) }}* result,
+        {{ c_type(trait.error_list) }}* errors,
         void* user_data);
 
 %% endfor
 ## END COMMANDS
 
 ## START OF TRAIT CORE
-/** Command handlers for the {{ trait_type() }} trait. */
+/** Command handlers for the {{ c_type(trait) }} trait. */
 typedef struct {
-%% if trait.commands
-%%   for command in trait.commands
-  {{ trait_type(command, 'Handler') }} {{ command.underscore_name }};
+%% if trait.command_list
+%%   for command in trait.command_list
+  {{ c_type(command, 'Handler') }} {{ command.underscore_name }};
 %%   endfor
 %% else
   char _empty;
 %% endif
-} {{ trait_type('Handlers') }};
+} {{ c_type(trait, 'Handlers') }};
 
-/** Nested traits for the {{ trait_type() }} trait. */
-typedef struct {
-%% if trait.subtraits
-%%   for subtrait in trait.subtraits
-  {{ trait_type(subtrait) }}* {{ subtrait.name }};
-%%   endfor
-%% else
-  char _empty;
-%% endif
-} {{ trait_type('Subtraits') }};
-
-
-/** Allocate and initialize a new {{ trait_type() }} trait. */
-{{ trait_type() }}* {{ trait_type('create') }}(const char* name,
-                                               void* user_data);
+/** Allocate and initialize a new {{ c_type(trait) }} trait. */
+{{ c_type(trait) }}* {{ c_type(trait, 'create') }}(const char* name,
+                                                   void* user_data);
 
 /**
  * Copies the callback handlers to this trait.
  */
-void {{ trait_type('set_callbacks') }}(
-    {{ trait_type() }}* self,
-    {{ trait_type('Handlers') }} handlers);
+void {{ c_type(trait, 'set_callbacks') }}(
+    {{ c_type(trait) }}* self,
+    {{ c_type(trait, 'Handlers') }} handlers);
 
-/** Teardown and deallocate a {{ trait_type() }} trait. */
-void {{ trait_type('destroy') }}({{ trait_type() }}* self);
+/** Teardown and deallocate a {{ c_type(trait) }} trait. */
+void {{ c_type(trait, 'destroy') }}({{ c_type(trait) }}* self);
 
-/** Dispatch a command targeted at this {{ trait_type() }} trait. */
-IotaStatus {{ trait_type('dispatch') }}(
-  {{ trait_type() }}* self,
+/** Dispatch a command targeted at this {{ c_type(trait) }} trait. */
+IotaStatus {{ c_type(trait, 'dispatch') }}(
+  {{ c_type(trait) }}* self,
   IotaTraitCommandContext* command_context,
   IotaBuffer* result);
 
-/** Set the current state of this {{ trait_type() }} trait. */
-void {{trait_type('set_state')}}(
-    {{trait_type()}} * self,
-    const {{trait_type('State')}} * state);
+/** Set the current state of this {{ c_type(trait) }} trait. */
+void {{c_type(trait, 'set_state')}}(
+    {{c_type(trait)}} * self,
+    const {{c_type(trait.state_list)}} * state);
 
 /**
- * Copies the current state of this {{ trait_type() }} trait into the
+ * Copies the current state of this {{ c_type(trait) }} trait into the
  * given pointer.
  */
-void {{ trait_type('get_state') }}(
-    {{ trait_type() }}* self,
-    {{ trait_type('State') }}* state);
+void {{ c_type(trait, 'get_state') }}(
+    {{ c_type(trait) }}* self,
+    {{ c_type(trait.state_list) }}* state);
 
-/** JSON Schema descriptor for the {{ trait_type() }} trait. */
-extern const char {{ trait_const('JsonSchema') }}[];
+/** JSON Schema descriptor for the {{ c_type(trait) }} trait. */
+extern const char {{ c_const(trait, 'JsonSchema') }}[];
 
 #ifdef __cplusplus
 }
 #endif
 ## END OF TRAIT CORE
 
-#endif  // {{trait.macro_name}}_H_
+#endif  // {{ c_macro(trait, '_H_') }}

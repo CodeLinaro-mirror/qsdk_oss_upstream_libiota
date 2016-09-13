@@ -15,18 +15,16 @@
 
 IMAGEDIR := $(SRC_IOE)/image
 
-LIBIOTA_LIB := $(LIBDIR)/libiota.a
-IOTA_DEVFW_LIB := $(LIBDIR)/iotadevfw.a
+$(IMAGEDIR):
+	mkdir -p $@
 
-CC = xt-xcc
-AR = xt-ar
-RM = rm -f
-RMDIR = rm -rf
+IOTA_DEVFW_LIB := $(LIBDIR)/iotadevfw.a
 
 # TODO(borthakur): Remove unncessary libraries once
 # providers are in place.
 COMMON_LIBS := $(IOTA_DEVFW_LIB)
 COMMON_LIBS += $(LIBIOTA_LIB)
+
 COMMON_LIBS += $(LIBDIR)/libsdk_shell.a
 COMMON_LIBS += $(LIBDIR)/libadc.a
 COMMON_LIBS += $(LIBDIR)/libramcust.a
@@ -68,26 +66,14 @@ LDFLAGS += -Wl,-EL
 LDFLAGS += -Wl,--gc-sections
 LDFLAGS += -L$(IMAGEDIR)
 LDFLAGS += -L.
-LDFLAGS += -T$(LIBIOTA_ROOT_DIR)/examples/qc4010/common/iota.ld
+LDFLAGS += -T$(DEPTH)/examples/qc4010/common/iota.ld
 LDFLAGS += -u app_start
 LDFLAGS += -Wl,-static
 LDFLAGS += $(IMAGEDIR)/rom.addrs.ld
 LDFLAGS += -lgcc
 
-ifneq ($(MAKECMDGOALS),clean)
-ifneq ($(MAKECMDGOALS),mkdbg)
-ifdef DEPS
--include $(DEPS)
-endif
-endif
-endif
+iotalibs:
+	$(MAKE) -C $(DEPTH)/platform/qc4010 $(MAKECMDGOALS)
+	$(MAKE) -C $(DEPTH)/examples/qc4010/common $(MAKECMDGOALS)
 
-$(LIBIOTA_LIB):
-	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/platform/qc4010
-
-$(IOTA_DEVFW_LIB):
-	$(MAKE) -C $(LIBIOTA_ROOT_DIR)/examples/qc4010/common
-
-iotalibs: $(LIBIOTA_LIB) $(IOTA_DEVFW_LIB)
-
-.PHONY: iotalibs $(IOTA_DEVFW_LIB) $(LIBIOTA_LIB)
+.PHONY: iotalibs

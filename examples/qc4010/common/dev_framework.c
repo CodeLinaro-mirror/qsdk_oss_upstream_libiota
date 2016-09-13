@@ -28,6 +28,7 @@
 
 #include "threadx/tx_api.h"
 
+#include "iota/alloc.h"
 #include "iota/status.h"
 #include "platform/qc4010/qc_log.h"
 
@@ -58,6 +59,16 @@ static const int kIotaStorageFileNameWifiConfig =
     DSETID_VENDOR_START + kIotaStorageFileNameVendorStart + 1;
 A_CHAR last_connect_config[MAX_SSID_LEN + MAX_PASSPHRASE_SIZE + 1];
 
+// Maximum number of retries to connect to APs.
+static const int kMaxScanRetryCount = 5;
+
+// Number of seconds to wait for SNTP acquisition before proceeding without
+// a time fix
+static const int kMaxSntpWaitSeconds = 9;
+
+// IP assigned by DHCP.
+static A_INT32 g_iota_ip_address_ = 0;
+
 // Flag indicating network connectivity state.
 bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
@@ -65,14 +76,14 @@ const A_UINT8 g_iota_network_interface_id = 0;
 // An internal pointer to communicate with the daemon across callbacks.
 IotaDaemon* g_iota_daemon = NULL;
 
+// Application configuration parameters and functions.
+static QcIotaAppConfig app_config;
+
 // Methods from sdk shell library.
 extern void user_pre_init(void);
 extern void task_execute_cli_cmd();
 extern A_INT32 swat_iwconfig_scan_handle(A_INT32 argc, A_CHAR*);
 extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
-
-// Method implemented by the component to build its traits.
-extern IotaDaemon* build_daemon(void);
 
 // Forward declarations.
 static A_INT32 iota_store_wifi_credentials_(void);
@@ -86,9 +97,32 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
     QC_IOTA_LOG("Starting SNTP client");
     qcom_enable_sntp_client(1);
 
+    QC_IOTA_LOG("Waiting for time sync");
+    tSntpTM now;
+    for (int i = 0; i < kMaxSntpWaitSeconds + 1; ++i) {
+      qcom_sntp_get_time_of_day(g_iota_network_interface_id, &now);
+      if (now.tv_sec > IOTA_BUILD_TIME) {
+        A_PRINTF("\n");
+        QC_IOTA_LOG("Time acquired %d", now.tv_sec);
+        break;
+      }
+      A_PRINTF(" .");
+      if (i == kMaxSntpWaitSeconds) {
+        QC_IOTA_LOG("Proceeding without SNTP acquisition...");
+        break;
+      }
+      qcom_thread_msleep(1000);
+    }
+
     qc_iota_daemon_set_connected(g_iota_daemon, true);
     g_is_qc_iota_dev_connected = true;
+  } else if (g_iota_ip_address_ != ip) {
+    // If we are connected but got a new IP address, reset the connectivity of
+    // the daemon, this will force close all connections in the http provider.
+    qc_iota_daemon_set_connected(g_iota_daemon, false);
+    qc_iota_daemon_set_connected(g_iota_daemon, true);
   }
+  g_iota_ip_address_ = ip;
 }
 
 // Callback method registered with qcom sdk for wifi connect/disconnect
@@ -149,49 +183,57 @@ A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
   params.homeDwellTimeInMs = 0;
   params.forceScanIntervalInMs = 1;
 
-  if (qcom_set_scan(g_iota_network_interface_id, &params) == A_ERROR) {
-    QC_IOTA_LOG("Set scan failure");
-    return A_ERROR;
-  }
-
   QCOM_BSS_SCAN_INFO* scanList = NULL;
-  uint16_t count;
+  uint16_t count = 0;
 
-  if (qcom_get_scan(g_iota_network_interface_id, &scanList, &count) ==
-      A_ERROR) {
-    QC_IOTA_LOG("Get scan failure");
-    return A_ERROR;
+  int attempt = 0;
+  while (attempt++ < kMaxScanRetryCount) {
+    if (qcom_set_scan(g_iota_network_interface_id, &params) == A_ERROR) {
+      QC_IOTA_LOG("Set scan failure");
+      return A_ERROR;
+    }
+    if (qcom_get_scan(g_iota_network_interface_id, &scanList, &count) ==
+        A_ERROR) {
+      QC_IOTA_LOG("Get scan failure");
+      return A_ERROR;
+    }
+    if (count > 0) {
+      break;
+    }
+    QC_IOTA_LOG("Unable to find AP, retrying (%d/%d)", attempt,
+                kMaxScanRetryCount);
+    qcom_thread_msleep(1000);
   }
 
   if (count <= 0) {
-    QC_IOTA_LOG("No APs with this SSID were found.");
+    QC_IOTA_LOG("Unable to find AP with ssid: %s", ssid);
     return A_ERROR;
-  } else {
-    QCOM_BSS_SCAN_INFO info = scanList[0];
-    QC_IOTA_LOG("Found AP with ssid:%s, rssi:%d", info.ssid, info.rssi);
+  }
 
-    if (info.security_enabled) {
-      if (!password) {
-        QC_IOTA_LOG("AP is secured, passphrase is required.");
-        return A_ERROR;
-      } else if (info.rsn_auth) {
-        wlan_auth = WLAN_AUTH_WPA2_PSK;
-        if (info.rsn_cipher & ATH_CIPHER_TYPE_CCMP) {
-          wlan_crypt = WLAN_CRYPT_AES_CRYPT;
-        } else if (info.rsn_cipher & ATH_CIPHER_TYPE_TKIP) {
-          wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
-        }
-      } else if (info.wpa_auth) {
-        wlan_auth = WLAN_AUTH_WPA_PSK;
-        if (info.wpa_cipher & ATH_CIPHER_TYPE_CCMP) {
-          wlan_crypt = WLAN_CRYPT_AES_CRYPT;
-        } else if (info.wpa_cipher & ATH_CIPHER_TYPE_TKIP) {
-          wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
-        }
-      } else {
-        wlan_auth = WLAN_AUTH_NONE;
-        wlan_crypt = WLAN_CRYPT_WEP_CRYPT;
+  QCOM_BSS_SCAN_INFO info = scanList[0];
+  QC_IOTA_LOG("Found AP with ssid: %s, rssi: %d", info.ssid, info.rssi);
+
+  if (info.security_enabled) {
+    if (!password) {
+      QC_IOTA_LOG("AP is secured, passphrase is required.");
+      return A_ERROR;
+    } else if (info.rsn_auth) {
+      wlan_auth = WLAN_AUTH_WPA2_PSK;
+      if (info.rsn_cipher & ATH_CIPHER_TYPE_CCMP) {
+        wlan_crypt = WLAN_CRYPT_AES_CRYPT;
+      } else if (info.rsn_cipher & ATH_CIPHER_TYPE_TKIP) {
+        wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
       }
+    } else if (info.wpa_auth) {
+      wlan_auth = WLAN_AUTH_WPA_PSK;
+      if (info.wpa_cipher & ATH_CIPHER_TYPE_CCMP) {
+        wlan_crypt = WLAN_CRYPT_AES_CRYPT;
+      } else if (info.wpa_cipher & ATH_CIPHER_TYPE_TKIP) {
+        wlan_crypt = WLAN_CRYPT_TKIP_CRYPT;
+      }
+    } else {
+      wlan_auth = WLAN_AUTH_NONE;
+      wlan_crypt = WLAN_CRYPT_WEP_CRYPT;
     }
   }
 
@@ -276,7 +318,7 @@ A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   QC_IOTA_LOG("Wiping out state and settings");
-  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
+  iota_weave_cloud_wipeout(g_iota_daemon->cloud);
 
   if (g_iota_daemon->providers.storage) {
     g_iota_daemon->providers.storage->clear(g_iota_daemon->providers.storage);
@@ -354,7 +396,7 @@ A_INT32 iota_attempt_reconnect_(void) {
             g_iota_daemon->providers.storage, kIotaStorageFileNameWifiConfig,
             (uint8_t*)last_connect_config, sizeof(last_connect_config),
             &length) != kIotaStatusSuccess) {
-      QC_IOTA_LOG("Unable to load previous wifi configuration");
+      QC_IOTA_LOG("Previous wifi configuration not present");
       return A_ERROR;
     }
     return iota_attempt_connect(last_connect_config,
@@ -385,26 +427,30 @@ A_INT32 iota_store_wifi_credentials_(void) {
 }
 
 // Set up Iota console.
-void iota_console_setup(ULONG which_thread) {
+void iota_console_setup(ULONG thread_context) {
   user_pre_init();
   qcom_enable_print(1);
 
   report_mem_stats_("iota app start");
 
   console_setup();
+
+  QcIotaAppConfig* app_config = (QcIotaAppConfig*)thread_context;
+
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
+  if (app_config->num_commands) {
+    console_reg_cmds(app_config->cli_commands, app_config->num_commands);
+  }
 
-  QC_IOTA_LOG("Iota dev framework initialized");
+  report_mem_stats_("Iota dev framework initialized");
 
-  report_mem_stats_("dev framework initialized");
-
-  qc_iota_daemon_create_and_run(build_daemon);
+  qc_iota_daemon_create_and_run(app_config->create_daemon);
   iota_attempt_reconnect_();
   task_execute_cli_cmd(); /* Never returns */
 }
 
-void qc_iota_dev_framework_init(void) {
+void qc_iota_dev_framework_init(QcIotaAppConfig* config) {
   if (tx_byte_pool_create(&iota_console_pool_, "iota console pool",
                           TX_POOL_CREATE_DYNAMIC,
                           kConsolePoolSize) != TX_SUCCESS) {
@@ -420,9 +466,23 @@ void qc_iota_dev_framework_init(void) {
       return;
     }
 
+    // deep copy the application configuration.
+    app_config.create_daemon = config->create_daemon;
+    app_config.num_commands = config->num_commands;
+    int cli_command_size_in_bytes =
+        sizeof(console_cmd_t) * config->num_commands;
+    app_config.cli_commands = IOTA_ALLOC(cli_command_size_in_bytes);
+    if (app_config.cli_commands == NULL) {
+      QC_IOTA_LOG("Failed to allocate application configuration");
+      return;
+    }
+    A_MEMCPY(app_config.cli_commands, config->cli_commands,
+             cli_command_size_in_bytes);
+
     if (tx_thread_create(&iota_console_thread_, "iota console thread",
-                         iota_console_setup, 0, thread_stack, kConsoleStackSize,
-                         16, 16, 4, TX_AUTO_START) != TX_SUCCESS) {
+                         iota_console_setup, (ULONG)(&app_config), thread_stack,
+                         kConsoleStackSize, 16, 16, 4,
+                         TX_AUTO_START) != TX_SUCCESS) {
       QC_IOTA_LOG("Error creating console thread");
       return;
     }

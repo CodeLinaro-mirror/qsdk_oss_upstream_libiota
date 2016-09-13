@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_sensor.proto
+// SOURCE: gwv/goog/traits/temp_sensor.proto
 
 #include "iota/trait/gen/goog_temp_sensor.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogTempSensor_ {
   IotaTrait base;
   GoogTempSensor_State state;
   GoogTempSensor_Handlers handlers;
-  GoogTempSensor_Subtraits subtraits;
 };
 
 /** Iota JSON Encoder callback for GoogTempSensor_State. */
@@ -68,7 +68,7 @@ IotaStatus GoogTempSensor_State_jsmn_decode_(
     GoogTempSensor_State* obj) {
   IotaField config_params_table[] = {
       iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, 0, 1),
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -97,17 +97,10 @@ static bool GoogTempSensor_encode_state_(
                                                     (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogTempSensor_get_subtrait_(const IotaTrait* self,
-                                               size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogTempSensor trait. */
 static const IotaTraitVtable kGoogTempSensor_vtable = {
     .destroy = GoogTempSensor_destroy_,
     .dispatch = GoogTempSensor_dispatch_,
-    .get_subtrait = GoogTempSensor_get_subtrait_,
     .encode_state = GoogTempSensor_encode_state_,
 };
 
@@ -117,9 +110,9 @@ GoogTempSensor* GoogTempSensor_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogTempSensor){
-      .base = iota_trait_create(&kGoogTempSensor_vtable, name, "tempSensor",
-                                iota_json_raw(kGoogTempSensor_JsonSchema),
-                                user_data)};
+      .base = iota_trait_create(
+          &kGoogTempSensor_vtable, kGoogTempSensor_Id, kGoogTempSensor_Name,
+          name, iota_json_raw(kGoogTempSensor_JsonSchema), user_data)};
 
   return self;
 }

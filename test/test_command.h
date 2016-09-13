@@ -26,20 +26,35 @@ namespace testing {
 /** A fake on-off command generator. */
 class TestCommand {
  public:
+  using Parameters = std::vector<std::pair<std::string, std::string>>;
+
+  static TestCommand BuildOnOff(std::string id,
+                                std::string on_off_state,
+                                std::string command_state) {
+    return TestCommand(std::move(id), "powerSwitch", "onOff.setConfig",
+                       {{"state", on_off_state}}, std::move(command_state));
+  }
+
+  static TestCommand BuildOnOff(std::string id, std::string on_off_state) {
+    return BuildOnOff(std::move(id), std::move(on_off_state), "queued");
+  }
+
+  static TestCommand BuildOnOff(std::string id) {
+    return BuildOnOff(std::move(id), "on", "queued");
+  }
+
   TestCommand(std::string id,
-              std::string on_off_state,
+              std::string component,
+              std::string name,
+              Parameters parameters,
               std::string command_state)
       : id_(std::move(id)),
-        on_off_state_(std::move(on_off_state)),
+        component_(std::move(component)),
+        name_(std::move(name)),
+        parameters_(std::move(parameters)),
         command_state_(std::move(command_state)) {}
 
-  TestCommand(std::string id, std::string onOffState)
-      : TestCommand(std::move(id), std::move(onOffState), "queued") {}
-
-  TestCommand(std::string id) : TestCommand(std::move(id), "on") {}
-
   const std::string& id() const { return id_; }
-  const std::string& on_off_state() const { return on_off_state_; }
   const std::string& command_state() const { return command_state_; }
 
   bool IsTerminated() const;
@@ -52,7 +67,9 @@ class TestCommand {
 
  private:
   std::string id_;
-  std::string on_off_state_;
+  std::string component_;
+  std::string name_;
+  Parameters parameters_;
   std::string command_state_;
 };
 

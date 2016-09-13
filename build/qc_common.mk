@@ -13,6 +13,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+HEAPCHECK ?= normal
+
+# Compliation and cleanup tools
+CC = xt-xcc
+AR = xt-ar
+RM = rm -f
+RMDIR = rm -rf
+
+# Output directory variables
+ARCH ?= qc4010
+
+IOTA_ROOT := $(abspath $(DEPTH))
+OUT_DIR := $(IOTA_ROOT)/out
+ARCH_OUT_DIR := $(OUT_DIR)/$(ARCH)
+
+LIBIOTA_LIB = $(LIBDIR)/libiota.a
+
 # TODO(borthakur): Investigate c99 flag option.
 IOTA_COPTS := -g3
 IOTA_COPTS += -Os
@@ -25,8 +42,6 @@ IOTA_COPTS += -fno-inline-functions
 IOTA_COPTS += -mlongcalls
 IOTA_COPTS += -ffunction-sections
 IOTA_COPTS += -std=gnu99
-
-IOTA_OUT := out/qc4010
 
 # IOTA_BUILD_TIME gets its own := variable so it's not expanded each time
 # IOTA_DEFINES is referenced.
@@ -84,10 +99,10 @@ ifeq ($(FPGA_FLAG),1)
 endif
 
 IOTA_INCLUDES := -I$(FW)/include/AR6002/hw/include
-IOTA_INCLUDES += -I.
-IOTA_INCLUDES += -I$(LIBIOTA_ROOT_DIR)/platform/qc4010/system
-IOTA_INCLUDES += -I$(LIBIOTA_ROOT_DIR)/include
-IOTA_INCLUDES += -I$(LIBIOTA_ROOT_DIR)
+IOTA_INCLUDES += -I$(IOTA_ROOT)/platform/qc4010
+IOTA_INCLUDES += -I$(IOTA_ROOT)/platform/qc4010/system
+IOTA_INCLUDES += -I$(IOTA_ROOT)/include
+IOTA_INCLUDES += -I$(IOTA_ROOT)
 IOTA_INCLUDES += -I$(FW)/include/qcom
 IOTA_INCLUDES += -I$(FW)/include
 IOTA_INCLUDES += -I$(FW)/include/AR6002/
@@ -96,3 +111,15 @@ IOTA_INCLUDES += -I$(THREADXDIR)/include/
 IOTA_INCLUDES += -I$(INTERNALDIR)/include
 IOTA_INCLUDES += -I$(INTERNALDIR)/include/os
 IOTA_INCLUDES += -I$(INTERNALDIR)/include/wh
+
+# Generic compilation behaviors
+CFLAGS = $(IOTA_COPTS) $(EXTRA_COMMON_FLAGS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
+COMPILE.cc = $(CC) $(CFLAGS) -MD -MF $(patsubst %.o,%.d,$@) -c $< -o $@
+LINK.a = $(AR) r $@ $^
+
+$(LIBDIR):
+	@mkdir -p $@
+
+include $(DEPTH)/src/cloud/common.mk
+include $(DEPTH)/src/trait/common.mk
+include $(DEPTH)/src/provider/common.mk

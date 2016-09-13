@@ -57,6 +57,15 @@ class SchemaVisitor:
     raise Exception("Can't convert proto type to C: %s" % t)
 
   def visit_field(self, field):
+    min_value = None
+    max_value = None
+
+    c = field.type_constraints
+    if c and hasattr(c, 'min_value'):
+      min_value = c.min_value
+    if c and hasattr(c, 'max_value'):
+      max_value = c.max_value
+
     return {
       'name': field.name,
       'underscore_name': field.name,
@@ -66,6 +75,8 @@ class SchemaVisitor:
       'camel_name': name_utils.underscore_to_camel(field.name),
       'is_enum': field.desc.type == field.desc.TYPE_ENUM,
       'is_object': field.desc.type == field.desc.TYPE_MESSAGE,
+      'min_value': min_value,
+      'max_value': max_value
     }
 
   def visit_enum(self, enum):
@@ -109,24 +120,6 @@ class SchemaVisitor:
                        re.sub(r'.proto$', '', basename))
     macro_name = underscore_name.upper()
 
-    # Local subtrait types are the unique set of trait types directly parented
-    # by this trait.  Some day we may add transitive_subtrait_types.
-    local_subtrait_types = {}
-    subtraits = []
-    index = 0
-    for subtrait in children['subtraits']:
-      local_subtrait_types[subtrait['trait'].vendor_trait_id] = (
-          subtrait['trait'].visit(self))
-
-      # The type_name is added to the subtrait dict to allow
-      # trait_type(subtrait) as a shortcut for trait_type(subtrait.trait)
-      # in templates.
-      subtrait['type_name'] = name_utils.camel_to_class(
-              subtrait['trait'].vendor_mnemonic + subtrait['trait'].local_name)
-      subtrait['camel_name'] = name_utils.underscore_to_camel(subtrait['name'])
-      subtrait['index'] = index
-      index += 1
-
     rv = {
         'name': trait.local_name,
         'vendor_mnemonic': trait.vendor_mnemonic,
@@ -136,8 +129,7 @@ class SchemaVisitor:
         'underscore_name': underscore_name,
         'macro_name': macro_name,
         'proto_filename': trait.file_desc.name,
-        'json_schema': json.dumps(trait.as_json_schema(compat=True)),
-        'local_subtrait_types': local_subtrait_types.values(),
+        'json_schema': json.dumps(trait.as_json_schema(compat=True))
     }
 
     rv.update(children)

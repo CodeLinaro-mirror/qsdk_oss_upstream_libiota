@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/brightness.proto
+// SOURCE: gwv/goog/traits/brightness.proto
 
 #ifndef GOOG_BRIGHTNESS_H_
 #define GOOG_BRIGHTNESS_H_
@@ -32,6 +32,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+static const uint32_t kGoogBrightness_Id = 0x00010006;
+static const char kGoogBrightness_Name[] = "brightness";
 
 // Forward declaration of main trait struct.
 typedef struct GoogBrightness_ GoogBrightness;
@@ -65,9 +68,6 @@ typedef IotaTraitCallbackStatus (*GoogBrightness_SetConfig_Handler)(
 typedef struct {
   GoogBrightness_SetConfig_Handler set_config;
 } GoogBrightness_Handlers;
-
-/** Nested traits for the GoogBrightness trait. */
-typedef struct { char _empty; } GoogBrightness_Subtraits;
 
 /** Allocate and initialize a new GoogBrightness trait. */
 GoogBrightness* GoogBrightness_create(const char* name, void* user_data);

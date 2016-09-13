@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/device.proto
+// SOURCE: gwv/goog/traits/device.proto
 
 #include "iota/trait/gen/goog_device.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogDevice_ {
   IotaTrait base;
   GoogDevice_State state;
   GoogDevice_Handlers handlers;
-  GoogDevice_Subtraits subtraits;
 };
 
 /** Convert a GoogDevice_Errors enum value to a string. */
@@ -226,17 +226,10 @@ static bool GoogDevice_encode_state_(const IotaTrait* self,
                                                 (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogDevice_get_subtrait_(const IotaTrait* self,
-                                           size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogDevice trait. */
 static const IotaTraitVtable kGoogDevice_vtable = {
     .destroy = GoogDevice_destroy_,
     .dispatch = GoogDevice_dispatch_,
-    .get_subtrait = GoogDevice_get_subtrait_,
     .encode_state = GoogDevice_encode_state_,
 };
 
@@ -245,9 +238,10 @@ GoogDevice* GoogDevice_create(const char* name, void* user_data) {
   GoogDevice* self = (GoogDevice*)IOTA_ALLOC(sizeof(GoogDevice));
   assert(self != NULL);
 
-  *self = (GoogDevice){.base = iota_trait_create(
-                           &kGoogDevice_vtable, name, "device",
-                           iota_json_raw(kGoogDevice_JsonSchema), user_data)};
+  *self =
+      (GoogDevice){.base = iota_trait_create(
+                       &kGoogDevice_vtable, kGoogDevice_Id, kGoogDevice_Name,
+                       name, iota_json_raw(kGoogDevice_JsonSchema), user_data)};
 
   return self;
 }

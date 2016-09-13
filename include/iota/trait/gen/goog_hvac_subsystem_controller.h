@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/hvac_subsystem_controller.proto
+// SOURCE: gwv/goog/traits/hvac_subsystem_controller.proto
 
 #ifndef GOOG_HVAC_SUBSYSTEM_CONTROLLER_H_
 #define GOOG_HVAC_SUBSYSTEM_CONTROLLER_H_
@@ -33,14 +33,12 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogHvacSubsystemController_Id = 0x0001000d;
+static const char kGoogHvacSubsystemController_Name[] =
+    "hvacSubsystemController";
+
 // Forward declaration of main trait struct.
 typedef struct GoogHvacSubsystemController_ GoogHvacSubsystemController;
-
-typedef enum {
-  GoogHvacSubsystemController_SUBSYSTEM_STATE_UNKNOWN = 0,
-  GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF = 1,
-  GoogHvacSubsystemController_SUBSYSTEM_STATE_ON = 2,
-} GoogHvacSubsystemController_SubsystemState;
 
 typedef enum {
   GoogHvacSubsystemController_ERROR_UNKNOWN = 0,
@@ -55,6 +53,12 @@ typedef enum {
   GoogHvacSubsystemController_CONTROLLER_MODE_ALWAYS_ON = 2,
   GoogHvacSubsystemController_CONTROLLER_MODE_AUTO = 3,
 } GoogHvacSubsystemController_ControllerMode;
+
+typedef enum {
+  GoogHvacSubsystemController_SUBSYSTEM_STATE_UNKNOWN = 0,
+  GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF = 1,
+  GoogHvacSubsystemController_SUBSYSTEM_STATE_ON = 2,
+} GoogHvacSubsystemController_SubsystemState;
 
 /** State data for the GoogHvacSubsystemController trait. */
 typedef struct {
@@ -88,9 +92,6 @@ typedef IotaTraitCallbackStatus (
 typedef struct {
   GoogHvacSubsystemController_SetConfig_Handler set_config;
 } GoogHvacSubsystemController_Handlers;
-
-/** Nested traits for the GoogHvacSubsystemController trait. */
-typedef struct { char _empty; } GoogHvacSubsystemController_Subtraits;
 
 /** Allocate and initialize a new GoogHvacSubsystemController trait. */
 GoogHvacSubsystemController* GoogHvacSubsystemController_create(

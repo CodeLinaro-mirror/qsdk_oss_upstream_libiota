@@ -14,29 +14,18 @@
  * limitations under the License.
  */
 
-#include "base.h"
-#include "qcom_utils.h"
+#include "iota/string_utils.h"
 
 char* strrchr(const char* str, int c) {
-  char* ret = 0;
-  do {
-    if (*str == (char)c) {
-      ret = (char*)str;
-    }
-  } while (*str++);
-  return ret;
+  return iota_strrchr(str, c);
 }
 
 size_t strnlen(const char* s, size_t maxlen) {
-  size_t len = 0;
-  for (const char *iter = s; *iter && (len < maxlen); ++iter, ++len) {
-  }
-
-  return len;
+  return iota_strnlen(s, maxlen);
 }
 
-float strtof(const char* nptr, char** endptr) {
-  return 1.0;
+float strtof(const char* float_str, char** endptr) {
+  return iota_strtof(float_str, endptr);
 }
 
 long long int strtoll(const char* nptr, char** endptr, int base) {

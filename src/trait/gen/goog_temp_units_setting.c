@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_units_setting.proto
+// SOURCE: gwv/goog/traits/temp_units_setting.proto
 
 #include "iota/trait/gen/goog_temp_units_setting.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogTempUnitsSetting_ {
   IotaTrait base;
   GoogTempUnitsSetting_State state;
   GoogTempUnitsSetting_Handlers handlers;
-  GoogTempUnitsSetting_Subtraits subtraits;
 };
 
 /** Convert a GoogTempUnitsSetting_Errors enum value to a string. */
@@ -72,7 +72,7 @@ const char* GoogTempUnitsSetting_TemperatureUnits_value_to_str(
     GoogTempUnitsSetting_TemperatureUnits value) {
   switch (value) {
     case 1:
-      return "farenheit";
+      return "fahrenheit";
     case 2:
       return "celsius";
     default:
@@ -84,8 +84,8 @@ const char* GoogTempUnitsSetting_TemperatureUnits_value_to_str(
 GoogTempUnitsSetting_TemperatureUnits
 GoogTempUnitsSetting_TemperatureUnits_str_to_value(
     const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "farenheit") == 0) {
-    return GoogTempUnitsSetting_TEMPERATURE_UNITS_FARENHEIT;
+  if (iota_const_buffer_strcmp(buffer, "fahrenheit") == 0) {
+    return GoogTempUnitsSetting_TEMPERATURE_UNITS_FAHRENHEIT;
   }
   if (iota_const_buffer_strcmp(buffer, "celsius") == 0) {
     return GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS;
@@ -217,17 +217,10 @@ static bool GoogTempUnitsSetting_encode_state_(
       context, (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogTempUnitsSetting_get_subtrait_(const IotaTrait* self,
-                                                     size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogTempUnitsSetting trait. */
 static const IotaTraitVtable kGoogTempUnitsSetting_vtable = {
     .destroy = GoogTempUnitsSetting_destroy_,
     .dispatch = GoogTempUnitsSetting_dispatch_,
-    .get_subtrait = GoogTempUnitsSetting_get_subtrait_,
     .encode_state = GoogTempUnitsSetting_encode_state_,
 };
 
@@ -240,7 +233,8 @@ GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name,
 
   *self = (GoogTempUnitsSetting){
       .base = iota_trait_create(
-          &kGoogTempUnitsSetting_vtable, name, "tempUnitsSetting",
+          &kGoogTempUnitsSetting_vtable, kGoogTempUnitsSetting_Id,
+          kGoogTempUnitsSetting_Name, name,
           iota_json_raw(kGoogTempUnitsSetting_JsonSchema), user_data)};
 
   return self;
@@ -298,6 +292,6 @@ IotaStatus GoogTempUnitsSetting_dispatch(GoogTempUnitsSetting* self,
 
 const char kGoogTempUnitsSetting_JsonSchema[] =
     "{\"commands\": {\"setConfig\": {\"parameters\": {\"units\": {\"type\": "
-    "\"string\", \"enum\": [\"farenheit\", \"celsius\"]}}}}, \"state\": "
-    "{\"units\": {\"type\": \"string\", \"enum\": [\"farenheit\", "
+    "\"string\", \"enum\": [\"fahrenheit\", \"celsius\"]}}}}, \"state\": "
+    "{\"units\": {\"type\": \"string\", \"enum\": [\"fahrenheit\", "
     "\"celsius\"], \"isRequired\": true}}}";

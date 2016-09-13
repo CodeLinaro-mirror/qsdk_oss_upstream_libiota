@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_units_setting.proto
+// SOURCE: gwv/goog/traits/temp_units_setting.proto
 
 #ifndef GOOG_TEMP_UNITS_SETTING_H_
 #define GOOG_TEMP_UNITS_SETTING_H_
@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogTempUnitsSetting_Id = 0x0001000c;
+static const char kGoogTempUnitsSetting_Name[] = "tempUnitsSetting";
+
 // Forward declaration of main trait struct.
 typedef struct GoogTempUnitsSetting_ GoogTempUnitsSetting;
 
@@ -44,7 +47,7 @@ typedef enum {
 
 typedef enum {
   GoogTempUnitsSetting_TEMPERATURE_UNITS_UNKNOWN = 0,
-  GoogTempUnitsSetting_TEMPERATURE_UNITS_FARENHEIT = 1,
+  GoogTempUnitsSetting_TEMPERATURE_UNITS_FAHRENHEIT = 1,
   GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS = 2,
 } GoogTempUnitsSetting_TemperatureUnits;
 
@@ -75,9 +78,6 @@ typedef IotaTraitCallbackStatus (*GoogTempUnitsSetting_SetConfig_Handler)(
 typedef struct {
   GoogTempUnitsSetting_SetConfig_Handler set_config;
 } GoogTempUnitsSetting_Handlers;
-
-/** Nested traits for the GoogTempUnitsSetting trait. */
-typedef struct { char _empty; } GoogTempUnitsSetting_Subtraits;
 
 /** Allocate and initialize a new GoogTempUnitsSetting trait. */
 GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name,

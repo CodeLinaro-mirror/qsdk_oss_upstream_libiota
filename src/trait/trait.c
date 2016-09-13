@@ -19,14 +19,16 @@
 #include "src/device.h"
 
 IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
+                            uint32_t trait_id,
+                            const char* trait_name,
                             const char* name,
-                            const char* type_name,
                             IotaJsonValue schema,
                             void* user_data) {
   return (IotaTrait){
       .vtable = vtable,
+      .trait_id = trait_id,
+      .trait_name = trait_name,
       .name = name,
-      .type_name = type_name,
       .schema = schema,
       .user_data = user_data,
   };
@@ -45,8 +47,12 @@ const char* iota_trait_get_name(const IotaTrait* trait) {
   return trait->name;
 }
 
-const char* iota_trait_get_type_name(const IotaTrait* trait) {
-  return trait->type_name;
+uint32_t iota_trait_get_trait_id(const IotaTrait* trait) {
+  return trait->trait_id;
+}
+
+const char* iota_trait_get_trait_name(const IotaTrait* trait) {
+  return trait->trait_name;
 }
 
 IotaJsonValue iota_trait_get_schema(const IotaTrait* trait) {
@@ -61,19 +67,6 @@ bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
                              const void* trait) {
   const IotaTrait* trait_ptr = (const IotaTrait*)trait;
   return trait_ptr->vtable->encode_state(trait_ptr, context);
-}
-
-uint32_t iota_trait_get_subtrait_count(const IotaTrait* trait) {
-  uint32_t index = 0;
-  while (iota_trait_get_subtrait(trait, index)) {
-    index++;
-  }
-
-  return index;
-}
-
-IotaTrait* iota_trait_get_subtrait(const IotaTrait* trait, uint32_t index) {
-  return trait->vtable->get_subtrait(trait, index);
 }
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,

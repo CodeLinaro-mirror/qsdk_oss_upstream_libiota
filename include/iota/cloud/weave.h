@@ -69,12 +69,12 @@ struct IotaWeaveCloud_ {
   void* registration_data;
 };
 
-/** Returns an initialized cloud weave instance. */
-IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
-                                IotaDevice* device,
-                                IotaProviders* providers);
+/** Returns an initialized cloud weave pointer. */
+IotaWeaveCloud* iota_weave_cloud_create(IotaSettings* settings,
+                                        IotaDevice* device,
+                                        IotaProviders* providers);
 
-/** Destroys any allocated objects in the instance. */
+/** Destroys any allocated objects in the instance and the instance itself. */
 void iota_weave_cloud_destroy(IotaWeaveCloud* cloud);
 
 /**
@@ -105,7 +105,7 @@ static inline bool is_iota_weave_cloud_registered(IotaWeaveCloud* cloud) {
 }
 
 /**
- * Clears the device registration.
+ * Clears the device registration.  Does not tear down existing connections.
  */
 void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud);
 

@@ -76,37 +76,50 @@ static void save_settings_(IotaSettings* settings,
   iota_buffer_reset(scratch_buf);
 }
 
-IotaWeaveCloud iota_weave_cloud(IotaSettings* settings,
-                                IotaDevice* device,
-                                IotaProviders* providers) {
+static void reset_state_(IotaWeaveCloud* cloud) {
+  // Reset internal state, preserving pointer values.
+  *cloud = (IotaWeaveCloud){
+      .settings = cloud->settings,
+      .device = cloud->device,
+      .providers = cloud->providers,
+      .command_queue = cloud->command_queue,
+      .gcm_ack_queue = cloud->gcm_ack_queue,
+      .scratch_buf = cloud->scratch_buf,
+  };
+
+  if (strlen(cloud->settings->oauth2_refresh_token) > 0) {
+    cloud->state = kIotaWeaveCloudStateRegistrationComplete;
+    cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
+  }
+
+  if (strlen(cloud->settings->gcm_registration_id) > 0) {
+    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+    cloud->device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
+  }
+  // Initially consider the gcm notification channel and the command queue as
+  // desynchronized.
+  cloud->gcm_fsm.queue_desynchronized = true;
+}
+
+IotaWeaveCloud* iota_weave_cloud_create(IotaSettings* settings,
+                                        IotaDevice* device,
+                                        IotaProviders* providers) {
   uint8_t* scratch_buf = (uint8_t*)IOTA_ALLOC(IOTA_WEAVE_SCRATCH_LEN);
   memset(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN);
 
-  IotaWeaveCloud cloud = (IotaWeaveCloud){
+  IotaWeaveCloud* cloud = (IotaWeaveCloud*)IOTA_ALLOC(sizeof(IotaWeaveCloud));
+
+  // Any pointers initialized here must also be preserved by reset_state_.
+  *cloud = (IotaWeaveCloud){
       .settings = settings,
       .device = device,
       .providers = providers,
       .command_queue = iota_weave_local_command_queue_create(),
-      // TODO(borthakur): Remove create call from non create methods.
       .gcm_ack_queue = iota_gcm_ack_queue_create(),
       .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
-
-  load_settings_(settings, providers->storage, &cloud.scratch_buf);
-
-  if (strlen(settings->oauth2_refresh_token) > 0) {
-    cloud.state = kIotaWeaveCloudStateRegistrationComplete;
-    cloud.oauth_state = kIotaWeaveCloudOAuthStateReady;
-  }
-
-  if (strlen(settings->gcm_registration_id) > 0) {
-    iota_gcm_state_set_disconnected(&cloud.gcm_fsm);
-    cloud.device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
-  }
-  // Initially consider the gcm notification channel and the command queue as
-  // desynchronized.
-  cloud.gcm_fsm.queue_desynchronized = true;
-
+  load_settings_(settings, providers->storage, &cloud->scratch_buf);
+  reset_state_(cloud);
   return cloud;
 }
 
@@ -119,9 +132,8 @@ void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
     iota_gcm_ack_queue_destroy(cloud->gcm_ack_queue);
     cloud->gcm_ack_queue = NULL;
   }
-
-  free(cloud->scratch_buf.bytes);
-  cloud->scratch_buf = iota_buffer(NULL, 0, 0);
+  IOTA_FREE(cloud->scratch_buf.bytes);
+  IOTA_FREE(cloud);
 }
 
 bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
@@ -277,6 +289,7 @@ static ssize_t oauth_refresh_callback_(IotaStatus request_status,
                                             &expires_in)) {
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                         cloud->providers->time);
+    initiate_oauth_refresh_(cloud);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -285,8 +298,6 @@ static ssize_t oauth_refresh_callback_(IotaStatus request_status,
       cloud->settings, &access_token, now + expires_in);
 
   if (!is_iota_status_success(access_status)) {
-    // TODO(jmccullough): Error pathway for a failure to write down the access
-    // token.
     iota_http_backoff_state_add_failure(&cloud->oauth_backoff,
                                         cloud->providers->time);
     initiate_oauth_refresh_(cloud);
@@ -335,7 +346,6 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
                                           cloud->providers->time);
     } else {
       // Fatal error
-      // TODO(jmccullough): notify something about fatal errors?
       IOTA_LOG_ERROR(
           "Fatal error handling command state change: status_code=%d "
           "response=%s",
@@ -357,18 +367,9 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
   return iota_buffer_get_length(&response->data_buf);
 }
 
-IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
-  // TODO(jmccullough): check for valid id.
-  IotaWeaveCommand* pending_command =
-      iota_weave_local_command_queue_pending_sync_command(cloud->command_queue);
-  IOTA_LOG_INFO("Updating Command Status %s", pending_command->id_bytes);
-
-  IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(kWeaveServiceUrl),
-      iota_const_buffer_from_string(kCommandsPiece),
-      iota_const_buffer_from_string(pending_command->id_bytes),
-  };
-
+// Encode the command as json into the provided buffer.
+static inline bool encode_command_(IotaWeaveCommand* pending_command,
+                                   IotaBuffer* buf) {
   IotaJsonObjectPair object_bits[3];
   int pairs = 0;
   object_bits[pairs++] = iota_json_object_pair(
@@ -388,11 +389,40 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   }
 
   IotaJsonObject command_object = iota_json_object(object_bits, pairs);
-  iota_buffer_reset(&cloud->scratch_buf);
+  iota_buffer_reset(buf);
+  return iota_json_encode_object(&command_object, buf);
+}
 
-  if (!iota_json_encode_object(&command_object, &cloud->scratch_buf)) {
-    // TODO(jmccullough): kick into error state.
-    return kIotaStatusBufferTooSmall;
+IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
+  IotaWeaveCommand* pending_command =
+      iota_weave_local_command_queue_pending_sync_command(cloud->command_queue);
+  IOTA_LOG_INFO("Updating Command Status %s", pending_command->id_bytes);
+
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(kWeaveServiceUrl),
+      iota_const_buffer_from_string(kCommandsPiece),
+      iota_const_buffer_from_buffer(&pending_command->id_buf),
+  };
+
+  if (!encode_command_(pending_command, &cloud->scratch_buf)) {
+    // If we failed to encode the first time, put the command into an error
+    // state and re-encode.
+    pending_command->status = kIotaStatusBufferTooSmall;
+    iota_buffer_reset(&pending_command->result_buf);
+
+    IotaJsonValue err_str = iota_json_string("Result_encoding_error.");
+
+    if (!iota_json_encode_value(&err_str, &pending_command->result_buf) ||
+        !encode_command_(pending_command, &cloud->scratch_buf)) {
+      // This will allow us to continue against gcm, but if we ever poll, we
+      // will re-execute the command whenever it falls off the recently executed
+      // queue until it is expired on the server.  It is hard to imagine how we
+      // would get here.
+      iota_weave_local_command_state_set_sync_complete(pending_command,
+                                                       cloud->providers->time);
+      return kIotaStatusBufferTooSmall;
+    }
+    // Otherwise, upload the error to the server.
   }
 
   iota_weave_local_command_state_set_pending(pending_command,
@@ -652,7 +682,22 @@ static IotaStatus iota_weave_cloud_dispatch_helper_(
     return iota_weave_dispatch(cloud->device, next_command_context,
                                next_command);
   }
-  // TODO(mcolagrosso): Handle errors.
+  return insert_status;
+}
+
+static IotaStatus iota_weave_cloud_abort_helper_(
+    IotaWeaveCloud* cloud,
+    IotaTraitCommandContext* next_command_context) {
+  IotaWeaveCommand* next_command;
+  IotaStatus insert_status =
+      iota_weave_local_command_queue_insert_by_command_id(
+          cloud->command_queue, &next_command_context->command_id,
+          &next_command);
+  if (is_iota_status_success(insert_status)) {
+    IOTA_LOG_WARN("Aborting command %s",
+                  iota_buffer_str_ptr(&next_command->id_buf));
+    return iota_weave_abort(cloud->device, next_command_context, next_command);
+  }
   return insert_status;
 }
 
@@ -707,13 +752,12 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     IotaStatus parse_status = iota_weave_cloud_command_queue_parse_ith(
         &json_context, i, commands_index, &next_command_context);
     if (!is_iota_status_success(parse_status)) {
-      // TODO(jmccullough): Abort the command if we could extract an id.
       return parse_status;
     }
-    // Skip non-"queued" commands.
+    // Abort non-"queued" commands.
     if (iota_const_buffer_strcmp(&next_command_context.queue_state, "queued") !=
         0) {
-      // TODO(jmccullough): Abort the command
+      iota_weave_cloud_abort_helper_(cloud, &next_command_context);
       continue;
     }
     iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
@@ -736,13 +780,12 @@ IotaStatus iota_weave_cloud_dispatch_from_gcm(
 }
 
 void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
-  IOTA_LOG_INFO("Wipout registration for deviceID: %s",
+  IOTA_LOG_INFO("Wipeout registration for deviceID: %s",
                 cloud->settings->device_id);
   iota_settings_clear_registration(cloud->settings);
   // Force saving the settings
   save_settings_(cloud->settings, cloud->providers->storage,
                  &cloud->scratch_buf);
-
-  cloud->state = kIotaWeaveCloudStateUnknown;
-  iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+  // Reset the entire state machine and start fresh.
+  reset_state_(cloud);
 }

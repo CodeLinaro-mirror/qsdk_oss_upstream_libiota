@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/temp_setting.proto
+// SOURCE: gwv/goog/traits/temp_setting.proto
 
 #include "iota/trait/gen/goog_temp_setting.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogTempSetting_ {
   IotaTrait base;
   GoogTempSetting_State state;
   GoogTempSetting_Handlers handlers;
-  GoogTempSetting_Subtraits subtraits;
 };
 
 /** Convert a GoogTempSetting_Errors enum value to a string. */
@@ -81,7 +81,7 @@ IotaStatus GoogTempSetting_SetConfig_Params_jsmn_decode_(
     GoogTempSetting_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
       iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, 0, 1),
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -170,11 +170,11 @@ IotaStatus GoogTempSetting_State_jsmn_decode_(
     GoogTempSetting_State* obj) {
   IotaField config_params_table[] = {
       iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, 0, 1),
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
       iota_field_float("minimumDegreesCelsius", &obj->minimum_degrees_celsius,
-                       kIotaFieldRequired, 0, 1),
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
       iota_field_float("maximumDegreesCelsius", &obj->maximum_degrees_celsius,
-                       kIotaFieldRequired, 0, 1),
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -203,17 +203,10 @@ static bool GoogTempSetting_encode_state_(
                                                      (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogTempSetting_get_subtrait_(const IotaTrait* self,
-                                                size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogTempSetting trait. */
 static const IotaTraitVtable kGoogTempSetting_vtable = {
     .destroy = GoogTempSetting_destroy_,
     .dispatch = GoogTempSetting_dispatch_,
-    .get_subtrait = GoogTempSetting_get_subtrait_,
     .encode_state = GoogTempSetting_encode_state_,
 };
 
@@ -223,9 +216,9 @@ GoogTempSetting* GoogTempSetting_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogTempSetting){
-      .base = iota_trait_create(&kGoogTempSetting_vtable, name, "tempSetting",
-                                iota_json_raw(kGoogTempSetting_JsonSchema),
-                                user_data)};
+      .base = iota_trait_create(
+          &kGoogTempSetting_vtable, kGoogTempSetting_Id, kGoogTempSetting_Name,
+          name, iota_json_raw(kGoogTempSetting_JsonSchema), user_data)};
 
   return self;
 }

@@ -18,6 +18,7 @@
 #define LIBIOTA_TEST_TEST_DAEMON_H_
 
 #include <memory>
+#include <vector>
 
 #include "iota/cloud/weave.h"
 #include "iota/cloud/weave_state_machine.h"
@@ -54,6 +55,11 @@ class TestDaemon {
   static constexpr const char kTestGcmRegistrationId[] =
       "TEST_GCM_REGISTRATION_ID";
 
+  // Function to create the daemon traits.  The default behavior initializes the
+  // onoff and brightess traits.  Ownership of the returned pointers is
+  // transferred to the IotaDaemon.
+  using TraitCreationFunction = std::function<std::vector<IotaTrait*>(void)>;
+
   /**
    * Returns a hard-coded full registration string corresponding to the default
    * traits in the TestDaemon.
@@ -81,6 +87,9 @@ class TestDaemon {
       std::string gcm_registration_id);
 
   TestDaemon();
+
+  /** Initializes the test daemon with a specific trait creation function. */
+  explicit TestDaemon(TraitCreationFunction trait_creator);
 
   ~TestDaemon();
 
@@ -142,6 +151,10 @@ class TestDaemon {
   void SetWeaveScratchBufferCapacity(size_t capacity);
 
  private:
+  std::vector<IotaTrait*> CreateOnOffAndBrightnessTraits();
+
+  TraitCreationFunction trait_creator_;
+
   GoogOnOff* onoff_ = nullptr;
   GoogBrightness* brightness_ = nullptr;
 

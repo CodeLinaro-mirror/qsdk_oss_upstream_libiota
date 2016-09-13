@@ -47,6 +47,8 @@ typedef enum {
   kIotaStatusHttpUrlTooLong = 303,
   kIotaStatusHttpRequestFailure = 304,
   kIotaStatusHttpRequestTimeout = 305,
+  kIotaStatusHttpTooManyConnections = 306,
+  kIotaStatusHttpWifiLoss = 307,
 
   // Registration Status Codes.
   kIotaStatusRegistrationInProgress = 1000,
@@ -84,6 +86,7 @@ typedef enum {
   // Weave Command Codes.
   kIotaStatusWeaveLocalCommandQueueCommandExists = 1500,
   kIotaStatusWeaveLocalCommandQueueFull = 1501,
+  kIotaStatusWeaveLocalCommandInvalidState = 1502,
 
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,

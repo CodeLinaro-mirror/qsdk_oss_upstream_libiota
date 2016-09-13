@@ -121,29 +121,26 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 }
 ```
 
-## CODELAB Step 6 -- Create dimmer trait
+## CODELAB Step 6 -- Specify the dimmer trait in the device
 
-Create a new brightness trait called "dimmer".
+Change the device initialization so that it is created with a dimmer trait.
 
 ```c
-  GoogBrightness* dimmer = GoogBrightness_create("dimmer", NULL);
+  GoogLightDevice* light =
+      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
+```
+
+## CODELAB Step 7 -- Register dimmer trait
+
+Register the callback for the dimmer trait. Set the initial value.
+
+```c
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(light);
   GoogBrightness_set_callbacks(
       dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   // Initialize the dimmer to be at half brightness
   dimmer_set_state_(dimmer, 0.5);
-```
-
-## CODELAB Step 7 -- Register dimmer trait
-
-Add the dimmer to the array of traits.  Replace, the current array of traits
-with this instead:
-
-```c
-  IotaTrait* traits[] = {
-      (IotaTrait*)on_off,
-      (IotaTrait*)dimmer,
-  };
 ```
 
 ## CODELAB Step 8 -- Add your own API keys

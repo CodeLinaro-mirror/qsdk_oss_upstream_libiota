@@ -18,9 +18,10 @@
 #include "base.h"
 #include "targaddrs.h"
 
-#include "examples/qc4010/common/dev_framework.h"
+// Entry point to the iota application.
+extern void qc_iota_app_main(void);
 
-// Entry point to application.
+// Entry point to an application invoked by the platform.
 void app_start(void) {
   QCOM_SYS_START_PARA_t sysStartPara;
 
@@ -51,7 +52,7 @@ void app_start(void) {
 #endif
 #endif
 
-  qcom_sys_start(qc_iota_dev_framework_init, &sysStartPara);
+  qcom_sys_start(qc_iota_app_main, &sysStartPara);
 
   return;
 }

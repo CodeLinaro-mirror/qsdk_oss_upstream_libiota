@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/humidity_sensor.proto
+// SOURCE: gwv/goog/traits/humidity_sensor.proto
 
 #ifndef GOOG_HUMIDITY_SENSOR_H_
 #define GOOG_HUMIDITY_SENSOR_H_
@@ -33,6 +33,9 @@
 extern "C" {
 #endif
 
+static const uint32_t kGoogHumiditySensor_Id = 0x0001000e;
+static const char kGoogHumiditySensor_Name[] = "humiditySensor";
+
 // Forward declaration of main trait struct.
 typedef struct GoogHumiditySensor_ GoogHumiditySensor;
 
@@ -41,9 +44,6 @@ typedef struct { float value; } GoogHumiditySensor_State;
 
 /** Command handlers for the GoogHumiditySensor trait. */
 typedef struct { char _empty; } GoogHumiditySensor_Handlers;
-
-/** Nested traits for the GoogHumiditySensor trait. */
-typedef struct { char _empty; } GoogHumiditySensor_Subtraits;
 
 /** Allocate and initialize a new GoogHumiditySensor trait. */
 GoogHumiditySensor* GoogHumiditySensor_create(const char* name,

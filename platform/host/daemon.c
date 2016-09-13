@@ -31,11 +31,8 @@ typedef struct {
   volatile bool active;
 } HostIotaDaemon;
 
-IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
-                                    size_t trait_count,
+IotaDaemon* host_iota_daemon_create(IotaDevice* device,
                                     const char* name,
-                                    const IotaDeviceKind device_kind,
-                                    const IotaModelManifestId model_manifest_id,
                                     const IotaOauth2Keys* oauth2_keys,
                                     const char* cacert_file) {
   IotaProviders providers = {};
@@ -64,34 +61,27 @@ IotaDaemon* host_iota_daemon_create(IotaTrait** traits,
 
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)host_iota_daemon_create_with_providers(
-          traits, trait_count, device_kind, model_manifest_id, oauth2_keys,
-          providers);
+          device, oauth2_keys, providers);
   host_daemon->provider_ownership = true;
 
   return (IotaDaemon*)host_daemon;
 }
 
 IotaDaemon* host_iota_daemon_create_with_providers(
-    IotaTrait** traits,
-    size_t trait_count,
-    const IotaDeviceKind device_kind,
-    const IotaModelManifestId model_manifest_id,
+    IotaDevice* device,
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers) {
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)IOTA_ALLOC(sizeof(HostIotaDaemon));
   *host_daemon = (HostIotaDaemon){
-      .base =
-          (IotaDaemon){.device = iota_device_create(
-                           traits, trait_count, device_kind, model_manifest_id),
-                       .providers = providers}};
+      .base = (IotaDaemon){.device = device, .providers = providers}};
 
   IotaDaemon* daemon = (IotaDaemon*)host_daemon;
 
   daemon->settings.oauth2_keys = *oauth2_keys;
 
-  daemon->cloud =
-      iota_weave_cloud(&daemon->settings, daemon->device, &daemon->providers);
+  daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
+                                          &daemon->providers);
 
   return daemon;
 }
@@ -101,7 +91,7 @@ void host_iota_daemon_register(
     const char* registration_ticket,
     IotaWeaveCloudRegistrationComplete complete_callback,
     void* user_data) {
-  iota_weave_cloud_register(&daemon->cloud, registration_ticket,
+  iota_weave_cloud_register(daemon->cloud, registration_ticket,
                             complete_callback, user_data);
 }
 
@@ -120,7 +110,7 @@ void host_iota_daemon_shutdown(IotaDaemon* daemon) {
 }
 
 bool host_iota_daemon_run_once(IotaDaemon* daemon) {
-  return iota_weave_cloud_run_once(&daemon->cloud);
+  return iota_weave_cloud_run_once(daemon->cloud);
 }
 
 static void provider_destroy_(IotaProviders* providers) {

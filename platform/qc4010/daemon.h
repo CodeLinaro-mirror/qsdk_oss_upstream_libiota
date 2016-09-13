@@ -32,6 +32,7 @@ extern "C" {
 #include "threadx/tx_api.h"
 
 typedef IotaDaemon* (*QcIotaDaemonBuilderCallback)(void);
+typedef void (*QcIotaDaemonApplicationCallback)(void* context);
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -45,19 +46,15 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
 /**
  * Mallocs and initalizes the daemon.
  *
- * Copies the provided array and takes ownership of the contained traits.
- * The traits will be alive until iota_daemon_destroy is invoked.
+ * Takes ownership of the provided IotaDevice, which will remain alive until
+ * iota_daemon_destroy is invoked.
  *
  * Caller maintains ownership of the traits array.
  * Both the name and the oauth2_keys are copied to internal structures.
  */
-IotaDaemon* qc_iota_daemon_create(IotaTrait **traits,
-                                  size_t trait_count,
-                                  const char *name,
-                                  const IotaDeviceKind device_kind,
-                                  const IotaModelManifestId model_manifest_id,
-                                  const IotaOauth2Keys *oauth2_keys);
-
+IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
+                                  const char* name,
+                                  const IotaOauth2Keys* oauth2_keys);
 /**
  * Initiates device registration with the provided registration ticket and
  * blocks until completion.
@@ -69,6 +66,17 @@ IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
  * Notify the daemon when connectivity changes.
  */
 void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+
+/**
+ * Make a callback to a application callback function in the
+ * context of the daemon thread. Applications can use this
+ * mechanism to update device state within that callback. The
+ * callback is fired only once.
+ */
+void qc_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    QcIotaDaemonApplicationCallback callback,
+    void* context);
 
 #ifdef __cplusplus
 }

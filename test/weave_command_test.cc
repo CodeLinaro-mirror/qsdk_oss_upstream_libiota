@@ -31,6 +31,7 @@
 #include "test/string_util.h"
 #include "test/test_command.h"
 #include "test/test_daemon.h"
+#include "test/test_trait.h"
 #include "test/weave_util.h"
 
 using ::testing::DoAll;
@@ -77,7 +78,7 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
   daemon.RunUntilInactive();
 }
 
-TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
+TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
   // Start a daemon with a long-lived oauth token.
@@ -86,8 +87,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
   // A command queue where the first element is in an unexpected state.
   TestHttpcJsonResponse error_queue(
       TestCommandQueue(
-          {TestCommand("TEST_DEVICE_ID_error", "on", "error"),
-           TestCommand("TEST_DEVICE_ID_good", "on", "queued")})
+          {TestCommand::BuildOnOff("TEST_DEVICE_ID_error", "on", "error"),
+           TestCommand::BuildOnOff("TEST_DEVICE_ID_good", "on", "queued")})
           .ToString());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
@@ -100,7 +101,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
 
   TestHttpcJsonResponse patch_result("");
 
-  std::string expected = CompactJson(R"'({
+  std::string good_expected = CompactJson(R"'({
       "id" : "TEST_DEVICE_ID_good",
       "state" : "done"
     })'");
@@ -108,7 +109,17 @@ TEST(WeaveCommandTest, CommandQueueDispatchSkipErrors) {
   const char kGoodCommandUrl[] =
       "https://www.googleapis.com/weave/v1/commands/TEST_DEVICE_ID_good";
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kGoodCommandUrl, expected))
+              GetResponse(kIotaHttpMethodPatch, kGoodCommandUrl, good_expected))
+      .WillOnce(Return(&patch_result));
+
+  std::string error_expected = CompactJson(R"'({
+      "id" : "TEST_DEVICE_ID_error",
+      "state" : "aborted"
+    })'");
+  const char kErrorCommandUrl[] =
+      "https://www.googleapis.com/weave/v1/commands/TEST_DEVICE_ID_error";
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                          kErrorCommandUrl, error_expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
@@ -159,8 +170,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  TestCommand first_command = TestCommand("a");
-  TestCommand second_command = TestCommand("b");
+  TestCommand first_command = TestCommand::BuildOnOff("a");
+  TestCommand second_command = TestCommand::BuildOnOff("b");
 
   TestHttpcJsonResponse multi_cmdq(
       TestCommandQueue({first_command, second_command}).ToString());
@@ -216,7 +227,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
 
   for (int i = 0; i < 3; ++i) {
     std::string id = StringPrintf("command%02d", i);
-    TestCommand cmd(id, (i % 2 == 1 ? "on" : "off"));
+    TestCommand cmd = TestCommand::BuildOnOff(id, (i % 2 == 1 ? "on" : "off"));
 
     // Set up the command queue to return an on/off command.
     TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
@@ -359,7 +370,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
 
-  TestCommand cmd("THE_ONE_COMMAND_ID");
+  TestCommand cmd = TestCommand::BuildOnOff("THE_ONE_COMMAND_ID");
 
   TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
   EXPECT_CALL(daemon.httpc(),
@@ -395,8 +406,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
 
 TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommandsFromGcm) {
   TestDaemon daemon;
-  TestBuffer command0_json(TestCommand("command0").ToString());
-  TestBuffer command1_json(TestCommand("command1").ToString());
+  TestBuffer command0_json(TestCommand::BuildOnOff("command0").ToString());
+  TestBuffer command1_json(TestCommand::BuildOnOff("command1").ToString());
 
   EXPECT_EQ(kIotaStatusSuccess,
             iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
@@ -412,21 +423,23 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommandsFromGcm) {
   // Fill up the local command queue's dispatched set.
   for (size_t i = 2; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; ++i) {
     TestBuffer next_command_json(
-        TestCommand(StringPrintf("command%02d", (int)i)).ToString());
+        TestCommand::BuildOnOff(StringPrintf("command%02d", (int)i))
+            .ToString());
     EXPECT_EQ(kIotaStatusSuccess,
               iota_weave_cloud_dispatch_from_gcm(
                   daemon.cloud(), &next_command_json.const_buf()));
   }
 
   // One too many.
-  TestBuffer command10_json(TestCommand("command20sadfdsafdsa").ToString());
+  TestBuffer command10_json(
+      TestCommand::BuildOnOff("command20sadfdsafdsa").ToString());
   EXPECT_EQ(kIotaStatusWeaveLocalCommandQueueFull,
             iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
                                                &command10_json.const_buf()));
 }
 
 TEST(WeaveCommandTest, TestCommandQueueCompletion) {
-  TestCommandQueue cmdq({TestCommand("one")});
+  TestCommandQueue cmdq({TestCommand::BuildOnOff("one")});
 
   EXPECT_NE("{}", cmdq.ToString());
 
@@ -597,7 +610,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchRequestErrorResponse) {
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
 
-  TestCommand cmd("SOME_COMMAND_ID");
+  TestCommand cmd = TestCommand::BuildOnOff("SOME_COMMAND_ID");
 
   TestHttpcRequestErrorResponse error_response;
   EXPECT_CALL(daemon.httpc(),
@@ -670,6 +683,49 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
               GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
       .WillOnce(Return(&patch_result));
 
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandResponseSerializationError) {
+  auto empty_state = [](IotaJsonObjectCallbackContext*) { return true; };
+  auto dispatch = [](IotaTraitCommandContext*, IotaBuffer* result) {
+    std::string long_str(
+        IOTA_WEAVE_COMMAND_RESULT_SIZE - 3 /* space for json quotes and \0. */,
+        'a');
+    IotaJsonValue long_json_str = iota_json_string(long_str.c_str());
+    assert(iota_json_encode_value(&long_json_str, result));
+    return kIotaStatusSuccess;
+  };
+  LambdaTestTrait tt("foo", empty_state, dispatch);
+  TestDaemon daemon(
+      [&tt]() { return std::vector<IotaTrait*>{tt.CreateTrait()}; });
+  daemon.FakeGcmConnect();
+
+  // Set the scratch capacity to slightly lower than the length of the encoded
+  // command result (command result len = 31 bytes, error message is 21 bytes).
+  daemon.SetWeaveScratchBufferCapacity(67);
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcJsonResponse non_empty_command_queue(
+      TestCommandQueue({TestCommand("cmd1", "foo", "dont.Care", {}, "queued")})
+          .ToString());
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+      .WillOnce(Return(&non_empty_command_queue));
+
+  // State encoding will fail because of the small scratch buffer.
+
+  // Update the command that we were notified about.
+  TestHttpcJsonResponse patch_result("");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch,
+                          "https://www.googleapis.com/weave/v1/"
+                          "commands/cmd1",
+                          ::testing::HasSubstr("Result_encoding_error")))
+      .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 }
 

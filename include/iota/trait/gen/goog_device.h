@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/device.proto
+// SOURCE: gwv/goog/traits/device.proto
 
 #ifndef GOOG_DEVICE_H_
 #define GOOG_DEVICE_H_
@@ -32,6 +32,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+static const uint32_t kGoogDevice_Id = 0x00010002;
+static const char kGoogDevice_Name[] = "device";
 
 // Forward declaration of main trait struct.
 typedef struct GoogDevice_ GoogDevice;
@@ -102,9 +105,6 @@ typedef IotaTraitCallbackStatus (*GoogDevice_SetConfig_Handler)(
 
 /** Command handlers for the GoogDevice trait. */
 typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
-
-/** Nested traits for the GoogDevice trait. */
-typedef struct { char _empty; } GoogDevice_Subtraits;
 
 /** Allocate and initialize a new GoogDevice trait. */
 GoogDevice* GoogDevice_create(const char* name, void* user_data);

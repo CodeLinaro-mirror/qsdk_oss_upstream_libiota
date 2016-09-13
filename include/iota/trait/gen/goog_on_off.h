@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/on_off.proto
+// SOURCE: gwv/goog/traits/on_off.proto
 
 #ifndef GOOG_ON_OFF_H_
 #define GOOG_ON_OFF_H_
@@ -32,6 +32,9 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+static const uint32_t kGoogOnOff_Id = 0x00010005;
+static const char kGoogOnOff_Name[] = "onOff";
 
 // Forward declaration of main trait struct.
 typedef struct GoogOnOff_ GoogOnOff;
@@ -69,9 +72,6 @@ typedef IotaTraitCallbackStatus (*GoogOnOff_SetConfig_Handler)(
 
 /** Command handlers for the GoogOnOff trait. */
 typedef struct { GoogOnOff_SetConfig_Handler set_config; } GoogOnOff_Handlers;
-
-/** Nested traits for the GoogOnOff trait. */
-typedef struct { char _empty; } GoogOnOff_Subtraits;
 
 /** Allocate and initialize a new GoogOnOff trait. */
 GoogOnOff* GoogOnOff_create(const char* name, void* user_data);

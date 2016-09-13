@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/goog/component/color_xy.proto
+// SOURCE: gwv/goog/traits/color_xy.proto
 
 #include "iota/trait/gen/goog_color_xy.h"
 
@@ -25,6 +25,7 @@
 #include "iota/status.h"
 
 #include <assert.h>
+#include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -39,7 +40,6 @@ struct GoogColorXy_ {
   IotaTrait base;
   GoogColorXy_State state;
   GoogColorXy_Handlers handlers;
-  GoogColorXy_Subtraits subtraits;
 };
 
 /** Convert a GoogColorXy_Errors enum value to a string. */
@@ -98,8 +98,8 @@ IotaStatus GoogColorXy_ColorCoordinate_jsmn_decode_(
     size_t parent_token,
     GoogColorXy_ColorCoordinate* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("colorY", &obj->colorY, kIotaFieldRequired, 0, 1),
-      iota_field_float("colorX", &obj->colorX, kIotaFieldRequired, 0, 1),
+      iota_field_float("colorY", &obj->colorY, kIotaFieldRequired, 0.0, 1.0),
+      iota_field_float("colorX", &obj->colorX, kIotaFieldRequired, 0.0, 1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -116,6 +116,8 @@ IotaStatus GoogColorXy_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogColorXy_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
+      // TODO(rginda): Decode nested struct color_setting as
+      // GoogColorXy_ColorCoordinate.
 
   };
 
@@ -216,6 +218,17 @@ IotaStatus GoogColorXy_State_jsmn_decode_(const IotaJsonContext* json_context,
                                           size_t parent_token,
                                           GoogColorXy_State* obj) {
   IotaField config_params_table[] = {
+      // TODO(rginda): Decode nested struct color_cap_red as
+      // GoogColorXy_ColorCoordinate.
+
+      // TODO(rginda): Decode nested struct color_cap_green as
+      // GoogColorXy_ColorCoordinate.
+
+      // TODO(rginda): Decode nested struct color_cap_blue as
+      // GoogColorXy_ColorCoordinate.
+
+      // TODO(rginda): Decode nested struct color_setting as
+      // GoogColorXy_ColorCoordinate.
 
   };
 
@@ -244,17 +257,10 @@ static bool GoogColorXy_encode_state_(const IotaTrait* self,
                                                  (void*)(&trait->state));
 }
 
-/** Generic get_subtrait callback for the IotaTrait vtable. */
-static IotaTrait* GoogColorXy_get_subtrait_(const IotaTrait* self,
-                                            size_t index) {
-  return NULL;
-}
-
 /** IotaTrait vtable for the GoogColorXy trait. */
 static const IotaTraitVtable kGoogColorXy_vtable = {
     .destroy = GoogColorXy_destroy_,
     .dispatch = GoogColorXy_dispatch_,
-    .get_subtrait = GoogColorXy_get_subtrait_,
     .encode_state = GoogColorXy_encode_state_,
 };
 
@@ -264,7 +270,8 @@ GoogColorXy* GoogColorXy_create(const char* name, void* user_data) {
   assert(self != NULL);
 
   *self = (GoogColorXy){.base = iota_trait_create(
-                            &kGoogColorXy_vtable, name, "colorXy",
+                            &kGoogColorXy_vtable, kGoogColorXy_Id,
+                            kGoogColorXy_Name, name,
                             iota_json_raw(kGoogColorXy_JsonSchema), user_data)};
 
   return self;
