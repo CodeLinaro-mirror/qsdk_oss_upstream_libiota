@@ -113,7 +113,7 @@ IOTA_INCLUDES += -I$(INTERNALDIR)/include/os
 IOTA_INCLUDES += -I$(INTERNALDIR)/include/wh
 
 # Generic compilation behaviors
-CFLAGS = $(IOTA_COPTS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
+CFLAGS = $(IOTA_COPTS) $(EXTRA_COMMON_FLAGS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
 COMPILE.cc = $(CC) $(CFLAGS) -MD -MF $(patsubst %.o,%.d,$@) -c $< -o $@
 LINK.a = $(AR) r $@ $^
 
