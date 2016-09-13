@@ -29,16 +29,29 @@ bool TestCommand::IsTerminated() const {
 }
 
 std::string TestCommand::ToString() const {
+  std::string parameters;
+  bool first_param_done = false;
+  for (const auto& param : parameters_) {
+    if (first_param_done) {
+      parameters.append(",");
+    }
+    parameters.append("\"");
+    parameters.append(param.first);
+    parameters.append("\": \"");
+    parameters.append(param.second);
+    parameters.append("\"");
+  }
+
   static const char fmt[] = R"'({
       "id": "%s",
       "deviceId": "TEST_DEVICE_ID",
-      "component": "powerSwitch",
-      "name": "onOff.setConfig",
-      "parameters": {"state": "%s"},
+      "component": "%s",
+      "name": "%s",
+      "parameters": {%s},
       "state": "%s",
       })'";
-  return StringPrintf(fmt, id_.c_str(), on_off_state_.c_str(),
-                      command_state_.c_str());
+  return StringPrintf(fmt, id_.c_str(), component_.c_str(), name_.c_str(),
+                      parameters.c_str(), command_state_.c_str());
 }
 
 std::string TestCommand::GetUrl() const {
@@ -53,7 +66,7 @@ void TestCommand::set_command_state(std::string command_state) {
 TestCommandQueue TestCommandQueue::BuildWithSize(int count) {
   std::vector<TestCommand> commands;
   for (int i = 0; i < count; ++i) {
-    commands.emplace_back(TestCommand(StringPrintf("cmd_%02d", i)));
+    commands.emplace_back(TestCommand::BuildOnOff(StringPrintf("cmd_%02d", i)));
   }
   return TestCommandQueue(std::move(commands));
 }

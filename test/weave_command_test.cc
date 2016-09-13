@@ -86,8 +86,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
   // A command queue where the first element is in an unexpected state.
   TestHttpcJsonResponse error_queue(
       TestCommandQueue(
-          {TestCommand("TEST_DEVICE_ID_error", "on", "error"),
-           TestCommand("TEST_DEVICE_ID_good", "on", "queued")})
+          {TestCommand::BuildOnOff("TEST_DEVICE_ID_error", "on", "error"),
+           TestCommand::BuildOnOff("TEST_DEVICE_ID_good", "on", "queued")})
           .ToString());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
@@ -169,8 +169,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  TestCommand first_command = TestCommand("a");
-  TestCommand second_command = TestCommand("b");
+  TestCommand first_command = TestCommand::BuildOnOff("a");
+  TestCommand second_command = TestCommand::BuildOnOff("b");
 
   TestHttpcJsonResponse multi_cmdq(
       TestCommandQueue({first_command, second_command}).ToString());
@@ -226,7 +226,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
 
   for (int i = 0; i < 3; ++i) {
     std::string id = StringPrintf("command%02d", i);
-    TestCommand cmd(id, (i % 2 == 1 ? "on" : "off"));
+    TestCommand cmd = TestCommand::BuildOnOff(id, (i % 2 == 1 ? "on" : "off"));
 
     // Set up the command queue to return an on/off command.
     TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
@@ -369,7 +369,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
 
-  TestCommand cmd("THE_ONE_COMMAND_ID");
+  TestCommand cmd = TestCommand::BuildOnOff("THE_ONE_COMMAND_ID");
 
   TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
   EXPECT_CALL(daemon.httpc(),
@@ -405,8 +405,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
 
 TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommandsFromGcm) {
   TestDaemon daemon;
-  TestBuffer command0_json(TestCommand("command0").ToString());
-  TestBuffer command1_json(TestCommand("command1").ToString());
+  TestBuffer command0_json(TestCommand::BuildOnOff("command0").ToString());
+  TestBuffer command1_json(TestCommand::BuildOnOff("command1").ToString());
 
   EXPECT_EQ(kIotaStatusSuccess,
             iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
@@ -422,21 +422,23 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommandsFromGcm) {
   // Fill up the local command queue's dispatched set.
   for (size_t i = 2; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; ++i) {
     TestBuffer next_command_json(
-        TestCommand(StringPrintf("command%02d", (int)i)).ToString());
+        TestCommand::BuildOnOff(StringPrintf("command%02d", (int)i))
+            .ToString());
     EXPECT_EQ(kIotaStatusSuccess,
               iota_weave_cloud_dispatch_from_gcm(
                   daemon.cloud(), &next_command_json.const_buf()));
   }
 
   // One too many.
-  TestBuffer command10_json(TestCommand("command20sadfdsafdsa").ToString());
+  TestBuffer command10_json(
+      TestCommand::BuildOnOff("command20sadfdsafdsa").ToString());
   EXPECT_EQ(kIotaStatusWeaveLocalCommandQueueFull,
             iota_weave_cloud_dispatch_from_gcm(daemon.cloud(),
                                                &command10_json.const_buf()));
 }
 
 TEST(WeaveCommandTest, TestCommandQueueCompletion) {
-  TestCommandQueue cmdq({TestCommand("one")});
+  TestCommandQueue cmdq({TestCommand::BuildOnOff("one")});
 
   EXPECT_NE("{}", cmdq.ToString());
 
@@ -607,7 +609,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchRequestErrorResponse) {
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
 
-  TestCommand cmd("SOME_COMMAND_ID");
+  TestCommand cmd = TestCommand::BuildOnOff("SOME_COMMAND_ID");
 
   TestHttpcRequestErrorResponse error_response;
   EXPECT_CALL(daemon.httpc(),

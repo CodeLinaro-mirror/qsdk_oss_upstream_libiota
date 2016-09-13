@@ -188,9 +188,9 @@ TEST(WeaveTest, GcmWeaveNotificationToAckRequestError) {
   daemon.RunUntilInactive();
 
   // Add a Weave notification message from GCM.
-  gcm_connect_response.AddChunk(
-      BuildGcmCommandChunk(TestCommand("TEST_COMMAND_ID_FROM_GCM").ToString(),
-                           "0:1462829773509639%00000d49f9fd7ecd"));
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand::BuildOnOff("TEST_COMMAND_ID_FROM_GCM").ToString(),
+      "0:1462829773509639%00000d49f9fd7ecd"));
 
   TestHttpcRequestErrorResponse error_response;
   // Error response to a gcm ack request.
@@ -257,9 +257,9 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   daemon.RunUntilInactive();
 
   // Add a Weave notification message from GCM.
-  gcm_connect_response.AddChunk(
-      BuildGcmCommandChunk(TestCommand("TEST_COMMAND_ID_FROM_GCM").ToString(),
-                           "0:1462829773509639%00000d49f9fd7ecd"));
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand::BuildOnOff("TEST_COMMAND_ID_FROM_GCM").ToString(),
+      "0:1462829773509639%00000d49f9fd7ecd"));
 
   // The device will ack the GCM message.
   EXPECT_CALL(daemon.httpc(),
@@ -402,12 +402,13 @@ TEST(WeaveTest, SplitNotification) {
   const int kSplitOffset1 = 12;
   const std::string kGcmId1 = "gcm_message_id1";
   const std::string kNotification1 = BuildGcmCommandChunk(
-      TestCommand("TEST_COMMAND_ID_FROM_GCM").ToString(), kGcmId1);
+      TestCommand::BuildOnOff("TEST_COMMAND_ID_FROM_GCM").ToString(), kGcmId1);
 
   const int kSplitOffset2 = 1;
   const std::string kGcmId2 = "gcm_message_id2";
   const std::string kNotification2 = BuildGcmCommandChunk(
-      TestCommand("ANOTHER_TEST_COMMAND_ID_FROM_GCM").ToString(), kGcmId2);
+      TestCommand::BuildOnOff("ANOTHER_TEST_COMMAND_ID_FROM_GCM").ToString(),
+      kGcmId2);
 
   EXPECT_CALL(
       daemon.httpc(),
@@ -1156,7 +1157,7 @@ TEST(WeaveTest, GcmQueueSynchronization) {
 
   EXPECT_TRUE(daemon.cloud()->gcm_fsm.queue_desynchronized);
 
-  TestCommandQueue cmdq1({TestCommand("one")});
+  TestCommandQueue cmdq1({TestCommand::BuildOnOff("one")});
 
   TestHttpcCommandQueueResponse queue_response(&cmdq1);
   EXPECT_CALL(daemon.httpc(),
@@ -1191,7 +1192,7 @@ TEST(WeaveTest, GcmQueueSynchronization) {
   // When the second command is notified, it should observe the queue is
   // synchronized and dispatch from the notification.
   // Note: we do not add a new command queue query expectation.
-  for (const TestCommand& cmd : {TestCommand("two")}) {
+  for (const TestCommand& cmd : {TestCommand::BuildOnOff("two")}) {
     std::string msg_id = std::string("msg_") + cmd.id();
     gcm_connect_response.AddChunk(BuildGcmCommandChunk(cmd.ToString(), msg_id));
     EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
