@@ -76,12 +76,14 @@ static ssize_t data_callback_(IotaStatus request_status,
                               void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
-  std::string fake_header_value("FAKE_HEADERS");
-  std::vector<char> fake_header(fake_header_value.begin(),
-                                fake_header_value.end());
+  if (fake_easy->header_func != nullptr) {
+    std::string fake_header_value("FAKE_HEADERS");
+    std::vector<char> fake_header(fake_header_value.begin(),
+                                  fake_header_value.end());
 
-  fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
-                         fake_easy->header_arg);
+    fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
+                           fake_easy->header_arg);
+  }
 
   // Update the final_status if an error has not already been set in the
   // stream callback. Test http provider always calls fake curl stream callback

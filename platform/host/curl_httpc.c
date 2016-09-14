@@ -63,16 +63,6 @@ static void remove_request_from_list_(CurlHttpClientProvider* provider,
   }
 }
 
-static size_t write_header_data_(char* contents,
-                                 size_t size,
-                                 size_t nmemb,
-                                 void* userp) {
-  size_t realsize = size * nmemb;
-  // TODO(mcolagrosso): Parse what we need out of the header, e.g.,
-  // Content-Type.
-  return realsize;
-}
-
 static size_t write_response_data_(void* contents,
                                    size_t size,
                                    size_t nmemb,
@@ -241,10 +231,6 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
                    &write_response_data_);
   curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
-
-  curl_easy_setopt(request->curl_handle, CURLOPT_HEADERFUNCTION,
-                   &write_header_data_);
-  curl_easy_setopt(request->curl_handle, CURLOPT_HEADERDATA, request->response);
 
   curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
 
