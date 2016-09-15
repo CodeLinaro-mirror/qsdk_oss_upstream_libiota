@@ -52,14 +52,14 @@ typedef struct {
   } u;
 } DaemonEvent;
 
-typedef struct {
+struct QcIotaDaemon_ {
   IotaDaemon base;
   volatile bool is_connected;
   TX_SEMAPHORE* exit_semaphore;  // Semaphore that when set signals the main
                                  // event loop to exit. It also notifies the CLI
                                  // thread when it has cleaned up its resources
                                  // and exited.
-} QcIotaDaemon;
+};
 
 /**
  * Arguments used when creating the daemon.
@@ -136,12 +136,12 @@ static void process_queue_(IotaDaemon* daemon) {
   }
 }
 
-static void daemon_event_main_(ULONG arg) {
+static void qc_daemon_event_main_(ULONG arg) {
   QC_IOTA_LOG("Daemon thread started");
 
   CreateArgs_* create_args = (CreateArgs_*)arg;
-  IotaDaemon* daemon = create_args->builder();
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)create_args->builder();
+  IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
 
   tx_semaphore_put(&create_args->semaphore);
 
@@ -232,11 +232,11 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
   }
   QC_IOTA_LOG("%d Bytes allocated for stack", kIotaDaemonStackSize);
 
-  rv =
-      tx_thread_create(&daemon_event_thread_, "iota_daemon", daemon_event_main_,
-                       (ULONG)&create_args, daemon_stack, kIotaDaemonStackSize,
-                       kIotaDaemonPriority, kIotaDaemonPreemptThreshold,
-                       kIotaDaemonTimeSlice, TX_AUTO_START);
+  rv = tx_thread_create(&daemon_event_thread_, "iota_daemon",
+                        qc_daemon_event_main_, (ULONG)&create_args,
+                        daemon_stack, kIotaDaemonStackSize, kIotaDaemonPriority,
+                        kIotaDaemonPreemptThreshold, kIotaDaemonTimeSlice,
+                        TX_AUTO_START);
   if (rv != TX_SUCCESS) {
     QC_IOTA_LOG("Thread Creation Failed with code: %d", rv);
     return;
@@ -251,10 +251,11 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
   QC_IOTA_LOG("Console thread returning from daemon create and run");
 }
 
-IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
-                                  const char* name,
-                                  const IotaOauth2Keys* oauth2_keys) {
+QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
+                                    const char* name,
+                                    const IotaOauth2Keys* oauth2_keys) {
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)IOTA_ALLOC(sizeof(QcIotaDaemon));
+  IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
   *qc_daemon = (QcIotaDaemon){
       .base =
           (IotaDaemon){
@@ -270,13 +271,12 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
       .exit_semaphore = NULL,
   };
 
-  IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;
 
-  daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
-                                          &daemon->providers);
+  daemon->cloud =
+      iota_weave_cloud_create(&daemon->settings, device, &daemon->providers);
 
-  return daemon;
+  return qc_daemon;
 }
 
 static void register_callback_(IotaWeaveCloud* cloud,
@@ -293,9 +293,8 @@ static void register_callback_(IotaWeaveCloud* cloud,
   result->status = status;
 }
 
-IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
+IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
                                    const char* registration_ticket) {
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
   if (!qc_daemon->is_connected) {
     QC_IOTA_LOG("refusing to register without wifi connection");
     return kIotaStatusRegistrationFailedInit;
@@ -342,19 +341,19 @@ static void qc_iota_daemon_disconnect_callback_(void* user_data) {
   qc_daemon->is_connected = false;
 }
 
-void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
+void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected) {
   QC_IOTA_LOG("Daemon %sconnected", is_connected ? "" : "dis");
   if (is_connected) {
     qc_iota_daemon_queue_application_job(
-        daemon, qc_iota_daemon_connect_callback_, (void*)daemon);
+        qc_daemon, qc_iota_daemon_connect_callback_, (void*)qc_daemon);
   } else {
     qc_iota_daemon_queue_application_job(
-        daemon, qc_iota_daemon_disconnect_callback_, (void*)daemon);
+        qc_daemon, qc_iota_daemon_disconnect_callback_, (void*)qc_daemon);
   }
 }
 
 void qc_iota_daemon_queue_application_job(
-    IotaDaemon* daemon,
+    QcIotaDaemon* qc_daemon,
     QcIotaDaemonApplicationCallback callback,
     void* context) {
   DaemonEvent application_job_event = {
@@ -368,8 +367,7 @@ void qc_iota_daemon_queue_application_job(
   tx_queue_send(&daemon_queue_, &application_job_event, TX_WAIT_FOREVER);
 }
 
-void qc_iota_daemon_destroy(IotaDaemon* daemon) {
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+void qc_iota_daemon_destroy(QcIotaDaemon* qc_daemon) {
   if (qc_daemon->exit_semaphore != NULL) {
     return;
   }

@@ -112,8 +112,8 @@ static IotaTraitCallbackStatus device_setconfig_(
   strncpy(device_state.description, params->description,
           sizeof(device_state.description));
 
-  IotaStatus status =
-      iota_daemon_write_device_state(g_iota_daemon, &device_state);
+  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
+  IotaStatus status = iota_daemon_write_device_state(daemon, &device_state);
   if (!is_iota_status_success(status)) {
     QC_IOTA_LOG("Error saving device state: %d\n", status);
     return kIotaTraitCallbackStatusFailure;
@@ -168,7 +168,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaDaemon* create_daemon_(void) {
+static QcIotaDaemon* create_daemon_(void) {
   QC_IOTA_LOG("Inside create_daemon_");
 
   g_light_ = GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
@@ -205,13 +205,14 @@ static IotaDaemon* create_daemon_(void) {
   // TODO(awolter): OEM code should not directly assign the daemon.
   // Instead, the daemon thread should callback to the main thread
   // once it is finished initializing.
-  g_iota_daemon = qc_iota_daemon_create(iota_device, "light", &oauth2_keys);
+  g_qc_iota_daemon = qc_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
   GoogDevice_State device_state = {};
+  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
   if (!is_iota_status_success(
-          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
+          iota_daemon_read_device_state(daemon, &device_state))) {
     // Set defaults if the read failed.
     strcpy(device_state.name, "QAL");
     strcpy(device_state.description, "QAL 9000");
@@ -223,8 +224,9 @@ static IotaDaemon* create_daemon_(void) {
   strcpy(device_state.firmware_version, "v0.91beta");
   GoogDevice_set_state(device_trait, &device_state);
 
-  qc_iota_daemon_set_connected(g_iota_daemon, g_is_qc_iota_dev_connected);
-  return g_iota_daemon;
+  qc_iota_daemon_set_connected(g_qc_iota_daemon, g_is_qc_iota_dev_connected);
+
+  return g_qc_iota_daemon;
 }
 
 /**
@@ -253,11 +255,11 @@ static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   if (!stricmp(argv[1], "on")) {
-    qc_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_on_,
+    qc_iota_daemon_queue_application_job(g_qc_iota_daemon, set_power_switch_on_,
                                          NULL);
   } else if (!stricmp(argv[1], "off")) {
-    qc_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_off_,
-                                         NULL);
+    qc_iota_daemon_queue_application_job(g_qc_iota_daemon,
+                                         set_power_switch_off_, NULL);
   } else {
     QC_IOTA_LOG("Invalid power switch state");
   }

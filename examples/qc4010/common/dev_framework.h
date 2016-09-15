@@ -72,7 +72,7 @@ extern bool g_is_qc_iota_dev_connected;
 /**
  * Global IotaDaemon pointer for use in the dev framework callbacks.
  */
-extern IotaDaemon* g_iota_daemon;
+extern QcIotaDaemon* g_qc_iota_daemon;
 
 /**
  * Application configuration parameters and callback functions

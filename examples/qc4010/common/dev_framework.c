@@ -74,7 +74,7 @@ bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
 const A_UINT8 g_iota_network_interface_id = 0;
 // An internal pointer to communicate with the daemon across callbacks.
-IotaDaemon* g_iota_daemon = NULL;
+QcIotaDaemon* g_qc_iota_daemon = NULL;
 
 // Application configuration parameters and functions.
 static QcIotaAppConfig app_config;
@@ -86,8 +86,8 @@ extern A_INT32 swat_iwconfig_scan_handle(A_INT32 argc, A_CHAR*);
 extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
 
 // Forward declarations.
-static A_INT32 iota_store_wifi_credentials_(void);
-static A_INT32 iota_attempt_reconnect_(void);
+static A_INT32 store_wifi_credentials_(void);
+static A_INT32 attempt_wifi_reconnect_(void);
 
 void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   QC_IOTA_LOG("Acquired dhcp");
@@ -115,13 +115,13 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
       qcom_thread_msleep(1000);
     }
 
-    qc_iota_daemon_set_connected(g_iota_daemon, true);
+    qc_iota_daemon_set_connected(g_qc_iota_daemon, true);
     g_is_qc_iota_dev_connected = true;
   } else if (g_iota_ip_address_ != ip) {
     // If we are connected but got a new IP address, reset the connectivity of
     // the daemon, this will force close all connections in the http provider.
-    qc_iota_daemon_set_connected(g_iota_daemon, false);
-    qc_iota_daemon_set_connected(g_iota_daemon, true);
+    qc_iota_daemon_set_connected(g_qc_iota_daemon, false);
+    qc_iota_daemon_set_connected(g_qc_iota_daemon, true);
   }
   g_iota_ip_address_ = ip;
 }
@@ -153,9 +153,9 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
     qcom_dhcpc_register_cb(device_id, dhcp_success_callback_);
     qcom_ipconfig(device_id, IP_CONFIG_DHCP, &ip_address, &subnet_mask,
                   &gateway_ip);
-    iota_store_wifi_credentials_();
+    store_wifi_credentials_();
   } else {
-    qc_iota_daemon_set_connected(g_iota_daemon, false);
+    qc_iota_daemon_set_connected(g_qc_iota_daemon, false);
     g_is_qc_iota_dev_connected = false;
   }
 }
@@ -168,12 +168,12 @@ void debug_timer_callback_(unsigned int unknown, void* context) {
   report_mem_stats_("");
 }
 
-void iota_daemon_create_and_connect_(void) {
+void daemon_create_and_connect_(void) {
   qc_iota_daemon_create_and_run(app_config.create_daemon);
-  iota_attempt_reconnect_();
+  attempt_wifi_reconnect_();
 }
 
-A_INT32 iota_attempt_connect(A_CHAR* ssid, A_CHAR* password) {
+A_INT32 attempt_wifi_connect_(A_CHAR* ssid, A_CHAR* password) {
   if (qcom_set_ssid(g_iota_network_interface_id, ssid) == A_ERROR) {
     QC_IOTA_LOG("Error on setting ssid to: %s", ssid);
     return A_ERROR;
@@ -298,7 +298,7 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   }
   A_CHAR* ssid = argv[1];
   A_CHAR* password = (argc > 2) ? argv[2] : NULL;
-  return iota_attempt_connect(ssid, password);
+  return attempt_wifi_connect_(ssid, password);
 }
 
 // Register with weave server.
@@ -309,7 +309,7 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   QC_IOTA_LOG("Registering with ticket %s", argv[1]);
-  IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
+  IotaStatus status = qc_iota_daemon_register(g_qc_iota_daemon, argv[1]);
   QC_IOTA_LOG("Registration success=%d status_code=%d",
               is_iota_status_success(status), status);
 
@@ -318,16 +318,18 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
 
 // Wipeout state and settings.
 A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
-  if (g_iota_daemon == NULL) {
+  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
+
+  if (g_qc_iota_daemon == NULL) {
     QC_IOTA_LOG("Daemon not initialized");
     return A_ERROR;
   }
 
   QC_IOTA_LOG("Wiping out state and settings");
-  iota_weave_cloud_wipeout(g_iota_daemon->cloud);
+  iota_weave_cloud_wipeout(daemon->cloud);
 
-  if (g_iota_daemon->providers.storage) {
-    g_iota_daemon->providers.storage->clear(g_iota_daemon->providers.storage);
+  if (daemon->providers.storage) {
+    daemon->providers.storage->clear(daemon->providers.storage);
   }
   QC_IOTA_LOG("Wipeout complete");
 }
@@ -369,9 +371,9 @@ A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
 }
 
 A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
-  if (g_iota_daemon == NULL) {
+  if (g_qc_iota_daemon == NULL) {
     QC_IOTA_LOG("Creating the Iota daemon");
-    iota_daemon_create_and_connect_();
+    daemon_create_and_connect_();
   } else {
     QC_IOTA_LOG("Iota daemon is already running");
     return A_ERROR;
@@ -380,10 +382,10 @@ A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
 }
 
 A_INT32 cli_daemon_destroy_(A_INT32 argc, A_CHAR* argv[]) {
-  if (g_iota_daemon != NULL) {
+  if (g_qc_iota_daemon != NULL) {
     QC_IOTA_LOG("Destroying the Iota daemon");
-    qc_iota_daemon_destroy(g_iota_daemon);
-    g_iota_daemon = NULL;
+    qc_iota_daemon_destroy(g_qc_iota_daemon);
+    g_qc_iota_daemon = NULL;
   } else {
     QC_IOTA_LOG("Iota daemon is not running");
     return A_ERROR;
@@ -420,39 +422,42 @@ static console_cmd_t dev_cli_commands[] = {
      .execute = swat_wmiconfig_handle},
 };
 
-A_INT32 iota_attempt_reconnect_(void) {
-  if (g_iota_daemon == NULL) {
+A_INT32 attempt_wifi_reconnect_(void) {
+  if (g_qc_iota_daemon == NULL) {
     QC_IOTA_LOG("Daemon not initialized");
     return A_ERROR;
   }
 
+  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
   size_t length;
 
-  if (g_iota_daemon->providers.storage) {
-    if (g_iota_daemon->providers.storage->get(
-            g_iota_daemon->providers.storage, kIotaStorageFileNameWifiConfig,
+  if (daemon->providers.storage) {
+    if (daemon->providers.storage->get(
+            daemon->providers.storage, kIotaStorageFileNameWifiConfig,
             (uint8_t*)last_connect_config, sizeof(last_connect_config),
             &length) != kIotaStatusSuccess) {
       QC_IOTA_LOG("Previous wifi configuration not present");
       return A_ERROR;
     }
-    return iota_attempt_connect(last_connect_config,
-                                last_connect_config + MAX_SSID_LEN + 1);
+    return attempt_wifi_connect_(last_connect_config,
+                                 last_connect_config + MAX_SSID_LEN + 1);
   }
 
   return A_ERROR;
 }
 
-A_INT32 iota_store_wifi_credentials_(void) {
-  if (g_iota_daemon == NULL) {
+A_INT32 store_wifi_credentials_(void) {
+  if (g_qc_iota_daemon == NULL) {
     QC_IOTA_LOG("Daemon not initialized");
     return A_ERROR;
   }
 
-  if (g_iota_daemon->providers.storage) {
+  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
+
+  if (daemon->providers.storage) {
     QC_IOTA_LOG("Saving connection info");
-    if (g_iota_daemon->providers.storage->put(
-            g_iota_daemon->providers.storage, kIotaStorageFileNameWifiConfig,
+    if (daemon->providers.storage->put(
+            daemon->providers.storage, kIotaStorageFileNameWifiConfig,
             (uint8_t*)last_connect_config,
             sizeof(last_connect_config)) != kIotaStatusSuccess) {
       QC_IOTA_LOG("Connection info could not be saved");
@@ -480,7 +485,7 @@ void iota_console_setup(ULONG thread_context) {
 
   report_mem_stats_("Iota dev framework initialized");
 
-  iota_daemon_create_and_connect_();
+  daemon_create_and_connect_();
   task_execute_cli_cmd(); /* Never returns */
 }
 
