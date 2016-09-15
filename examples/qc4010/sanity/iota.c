@@ -66,7 +66,7 @@ void iota_host_entry(ULONG which_thread) {
 
   call_iota_test_function();
 
-/* Enable WPS and register event handler */
+/* Enables WPS and register event handler */
 #if defined(AR6002_REV74)
   qcom_wps_register_event_handler(qcom_wps_event_process_cb, NULL);
 #endif

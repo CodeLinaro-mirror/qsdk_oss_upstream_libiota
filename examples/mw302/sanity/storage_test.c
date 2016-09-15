@@ -39,8 +39,10 @@ bool test_write(IotaStorageProvider* provider,
   return true;
 }
 
-// Returns true if all tests within this function passes.
-// false indicates that at least one test has failed.
+/**
+ * Returns true if all tests within this function passes.
+ * false indicates that at least one test has failed.
+ */
 bool test_read(IotaStorageProvider* provider,
                IotaStorageFileName name,
                const char* expected_bytes,

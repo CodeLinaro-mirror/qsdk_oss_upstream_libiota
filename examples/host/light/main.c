@@ -26,7 +26,9 @@
 
 IotaDaemon* iota_daemon;
 
-// Signal handler to gracefully shut down the daemon.
+/**
+ * Signals the handler to gracefully shut down the daemon.
+ */
 void signal_handler(int sig) {
   fprintf(stderr, "Shutting down daemon\n");
   host_iota_daemon_shutdown(iota_daemon);

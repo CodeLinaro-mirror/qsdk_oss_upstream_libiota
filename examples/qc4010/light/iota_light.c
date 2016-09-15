@@ -230,7 +230,7 @@ static QcIotaDaemon* create_daemon_(void) {
 }
 
 /**
- * Update the power switch state to on. This method should be
+ * Updates the power switch state to on. This method should be
  * called from the daemon thread context.
  */
 static void set_power_switch_on_(void* context) {
@@ -238,7 +238,7 @@ static void set_power_switch_on_(void* context) {
 }
 
 /**
- * Update the power switch state to off. This method should be
+ * Updates the power switch state to off. This method should be
  * called from the daemon thread context.
  */
 static void set_power_switch_off_(void* context) {

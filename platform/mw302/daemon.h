@@ -66,7 +66,7 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket);
 
 /**
- * Notify the daemon when connectivity changes.
+ * Notifies the daemon when connectivity changes.
  */
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
 

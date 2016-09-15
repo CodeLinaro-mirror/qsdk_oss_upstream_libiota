@@ -65,12 +65,12 @@ IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
                                    const char* registration_ticket);
 
 /**
- * Notify the daemon when connectivity changes.
+ * Notifies the daemon when connectivity changes.
  */
 void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected);
 
 /**
- * Make a callback to a application callback function in the
+ * Makes a callback to an application callback function in the
  * context of the daemon thread. Applications can use this
  * mechanism to update device state within that callback. The
  * callback is fired only once.
@@ -81,7 +81,7 @@ void qc_iota_daemon_queue_application_job(
     void* context);
 
 /**
- * Destroy the daemon and associated traits.
+ * Destroys the daemon and associated traits.
  */
 void qc_iota_daemon_destroy(QcIotaDaemon* qc_daemon);
 
