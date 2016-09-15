@@ -13,9 +13,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-include $(IOTA_ROOT)/build/common.mk
-include $(IOTA_ROOT)/integration_tests/host/host_Dummy/Makefile
-
 AUTOTEST_ROOT := $(IOTA_ROOT)/../autotest
 AUTOTEST_OUT_DIR := $(OUT_DIR)/autotest
 AUTOTEST_TEST_DIR := $(IOTA_ROOT)/autotest

@@ -45,12 +45,12 @@ IotaStatus iota_json_copy_and_unescape(const IotaConstBuffer* json,
       iota_const_buffer_slice(json, token->start, token->end - token->start);
 
   // The output string length will be less than or equal to the input length.
-  int len = token->end - token->start;
+  size_t len = token->end - token->start;
   if (len + 1 > dst_len) {
     return kIotaStatusBufferTooSmall;
   }
 
-  for (int i = 0; i < len; i++) {
+  for (size_t i = 0; i < len; i++) {
     // STOPSHIP(dkhawk): handle more escape sequences
     // Strip escaped quotes
     if (i + 1 < len) {

@@ -46,7 +46,9 @@ $(LIBIOTA_STATIC_LIB): \
   | $(LIBIOTA_OUT_DIR)
 	$(LINK.a)
 
+ifneq (no,$(CHECK_STACK_USAGE))
 $(LIBIOTA_OUT_DIR)/%.o: CPPFLAGS += -Wstack-usage=$(LIBIOTA_STACK_LIMIT)
+endif
 $(LIBIOTA_OUT_DIR)/%.o: $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
 	$(COMPILE.cc)
 

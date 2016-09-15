@@ -13,7 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-include $(IOTA_ROOT)/build/common.mk
+DEPTH := ../../..
+
+include $(DEPTH)/build/common.mk
 include $(IOTA_ROOT)/platform/host/common.mk
 
 TEST := host_Dummy

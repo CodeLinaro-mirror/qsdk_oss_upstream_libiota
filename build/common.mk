@@ -50,7 +50,9 @@ COMMON_FLAGS += -Os
 COMMON_FLAGS += -fno-builtin
 COMMON_FLAGS += -ffunction-sections
 COMMON_FLAGS += -fdata-sections
+ifneq (no,$(CHECK_STACK_USAGE))
 COMMON_FLAGS += -fstack-usage
+endif
 COMMON_FLAGS += $(EXTRA_COMMON_FLAGS)
 
 CFLAGS += $(COMMON_FLAGS)

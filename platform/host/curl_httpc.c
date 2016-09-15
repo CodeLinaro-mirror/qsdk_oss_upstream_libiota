@@ -36,7 +36,7 @@ typedef struct {
   char* cacert_file;
 } CurlHttpClientProvider;
 
-typedef struct IotaCurlRequest_ {
+struct IotaCurlRequest_ {
   CURL* curl_handle;
   struct curl_slist* slist;
   IotaHttpClientResponse* response;
@@ -47,7 +47,7 @@ typedef struct IotaCurlRequest_ {
   IotaHttpClientCallback stream_response_callback;
   bool is_error;
   IotaCurlRequest* next;
-} IotaCurlRequest;
+};
 
 static void remove_request_from_list_(CurlHttpClientProvider* provider,
                                       IotaCurlRequest* request) {
