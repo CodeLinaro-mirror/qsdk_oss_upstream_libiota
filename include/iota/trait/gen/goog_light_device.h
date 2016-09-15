@@ -24,11 +24,16 @@
 
 #include "iota/trait/gen/goog_device.h"
 
-#include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_color_temp.h"
+#include "iota/trait/gen/goog_device.h"
+#include "iota/trait/gen/goog_on_off.h"
 #include "iota/trait/gen/goog_color_xy.h"
 #include "iota/trait/gen/goog_brightness.h"
-#include "iota/trait/gen/goog_on_off.h"
+#include "iota/trait/gen/goog_color_mode.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 static const uint32_t kGoogLightDevice_Id = 0x00018001;
 
@@ -39,6 +44,7 @@ typedef struct GoogLightDevice_ GoogLightDevice;
 #define GOOG_LIGHT_DEVICE_WITH_DIMMER (1 << 0)
 #define GOOG_LIGHT_DEVICE_WITH_COLOR_XY (1 << 1)
 #define GOOG_LIGHT_DEVICE_WITH_COLOR_TEMP (1 << 2)
+#define GOOG_LIGHT_DEVICE_WITH_COLOR_MODE (1 << 3)
 
 /**
  * Create a new GoogLightDevice interface.
@@ -121,5 +127,17 @@ GoogColorXy* GoogLightDevice_get_color_xy(GoogLightDevice* self);
  * have been released.
  */
 GoogColorTemp* GoogLightDevice_get_color_temp(GoogLightDevice* self);
+
+/**
+ * Returns a pointer to the color_mode component from this interface.
+ *
+ * May return NULL if this optional component is not enabled, or if the traits
+ * have been released.
+ */
+GoogColorMode* GoogLightDevice_get_color_mode(GoogLightDevice* self);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_LIGHT_DEVICE_H_

@@ -24,9 +24,13 @@
 
 #include "iota/trait/gen/goog_device.h"
 
-#include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_brightness.h"
+#include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_on_off.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 static const uint32_t kGoogWallSwitchDevice_Id = 0x00018004;
 
@@ -101,5 +105,9 @@ GoogOnOff* GoogWallSwitchDevice_get_power_switch(GoogWallSwitchDevice* self);
  * have been released.
  */
 GoogBrightness* GoogWallSwitchDevice_get_dimmer(GoogWallSwitchDevice* self);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_WALL_SWITCH_DEVICE_H_

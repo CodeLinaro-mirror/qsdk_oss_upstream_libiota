@@ -28,6 +28,7 @@ struct GoogLightDevice_ {
   GoogBrightness* dimmer;
   GoogColorXy* color_xy;
   GoogColorTemp* color_temp;
+  GoogColorMode* color_mode;
 };
 
 /** Base IotaInterface* version of the destroy method. */
@@ -90,6 +91,10 @@ GoogLightDevice* GoogLightDevice_create(uint32_t optional_components,
     self->color_temp = GoogColorTemp_create("colorTemp", user_data);
   }
 
+  if (optional_components & GOOG_LIGHT_DEVICE_WITH_COLOR_MODE) {
+    self->color_mode = GoogColorMode_create("colorMode", user_data);
+  }
+
   return self;
 }
 
@@ -108,6 +113,9 @@ void GoogLightDevice_destroy(GoogLightDevice* self) {
   }
   if (self->color_temp) {
     GoogColorTemp_destroy(self->color_temp);
+  }
+  if (self->color_mode) {
+    GoogColorMode_destroy(self->color_mode);
   }
   IOTA_FREE(self);
 }
@@ -128,6 +136,9 @@ uint16_t GoogLightDevice_get_trait_count(GoogLightDevice* self) {
     trait_count++;
   }
   if (self->color_temp) {
+    trait_count++;
+  }
+  if (self->color_mode) {
     trait_count++;
   }
   return trait_count;
@@ -182,6 +193,15 @@ void GoogLightDevice_get_traits(GoogLightDevice* self,
     traits[trait_count] = (IotaTrait*)self->color_temp;
     trait_count++;
   }
+  if (self->color_mode) {
+    IOTA_ASSERT(trait_count < expected_trait_count, "Unexpected trait");
+    if (trait_count >= expected_trait_count) {
+      return;
+    }
+
+    traits[trait_count] = (IotaTrait*)self->color_mode;
+    trait_count++;
+  }
 }
 
 void GoogLightDevice_release_traits(GoogLightDevice* self) {
@@ -190,6 +210,7 @@ void GoogLightDevice_release_traits(GoogLightDevice* self) {
   self->dimmer = NULL;
   self->color_xy = NULL;
   self->color_temp = NULL;
+  self->color_mode = NULL;
 }
 
 GoogDevice* GoogLightDevice_get_device(GoogLightDevice* self) {
@@ -210,4 +231,8 @@ GoogColorXy* GoogLightDevice_get_color_xy(GoogLightDevice* self) {
 
 GoogColorTemp* GoogLightDevice_get_color_temp(GoogLightDevice* self) {
   return self->color_temp;
+}
+
+GoogColorMode* GoogLightDevice_get_color_mode(GoogLightDevice* self) {
+  return self->color_mode;
 }

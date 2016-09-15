@@ -24,12 +24,17 @@
 
 #include "iota/trait/gen/goog_device.h"
 
-#include "iota/trait/gen/goog_temp_setting.h"
+#include "iota/trait/gen/goog_temp_sensor.h"
 #include "iota/trait/gen/goog_humidity_sensor.h"
 #include "iota/trait/gen/goog_device.h"
+#include "iota/trait/gen/goog_temp_setting.h"
 #include "iota/trait/gen/goog_hvac_subsystem_controller.h"
 #include "iota/trait/gen/goog_temp_units_setting.h"
-#include "iota/trait/gen/goog_temp_sensor.h"
+#include "iota/trait/gen/goog_temp_range_setting.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 static const uint32_t kGoogHvacControllerDevice_Id = 0x00018003;
 
@@ -37,14 +42,16 @@ typedef struct GoogHvacControllerDevice_ GoogHvacControllerDevice;
 
 // Definitions for optional components.
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITHOUT_OPTIONAL_COMPONENTS 0
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SUBSYSTEM (1 << 0)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HVAC_SUBSYSTEM (1 << 0)
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SETTING (1 << 1)
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SUBSYSTEM (1 << 2)
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SETTING (1 << 3)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_FAN_SUBSYSTEM (1 << 4)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_TEMPERATURE (1 << 5)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_HUMIDITY (1 << 6)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_DISPLAY_UNITS (1 << 7)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_COOL_SUBSYSTEM (1 << 4)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_COOL_SETTING (1 << 5)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_FAN_SUBSYSTEM (1 << 6)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_TEMPERATURE (1 << 7)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_HUMIDITY (1 << 8)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_DISPLAY_UNITS (1 << 9)
 
 /**
  * Create a new GoogHvacControllerDevice interface.
@@ -101,12 +108,12 @@ void GoogHvacControllerDevice_release_traits(GoogHvacControllerDevice* self);
 GoogDevice* GoogHvacControllerDevice_get_device(GoogHvacControllerDevice* self);
 
 /**
- * Returns a pointer to the heat_subsystem component from this interface.
+ * Returns a pointer to the hvac_subsystem component from this interface.
  *
  * May return NULL if this optional component is not enabled, or if the traits
  * have been released.
  */
-GoogHvacSubsystemController* GoogHvacControllerDevice_get_heat_subsystem(
+GoogHvacSubsystemController* GoogHvacControllerDevice_get_hvac_subsystem(
     GoogHvacControllerDevice* self);
 
 /**
@@ -134,6 +141,24 @@ GoogHvacSubsystemController* GoogHvacControllerDevice_get_cool_subsystem(
  * have been released.
  */
 GoogTempSetting* GoogHvacControllerDevice_get_cool_setting(
+    GoogHvacControllerDevice* self);
+
+/**
+ * Returns a pointer to the heat_cool_subsystem component from this interface.
+ *
+ * May return NULL if this optional component is not enabled, or if the traits
+ * have been released.
+ */
+GoogHvacSubsystemController* GoogHvacControllerDevice_get_heat_cool_subsystem(
+    GoogHvacControllerDevice* self);
+
+/**
+ * Returns a pointer to the heat_cool_setting component from this interface.
+ *
+ * May return NULL if this optional component is not enabled, or if the traits
+ * have been released.
+ */
+GoogTempRangeSetting* GoogHvacControllerDevice_get_heat_cool_setting(
     GoogHvacControllerDevice* self);
 
 /**
@@ -172,5 +197,9 @@ GoogHumiditySensor* GoogHvacControllerDevice_get_ambient_air_humidity(
  */
 GoogTempUnitsSetting* GoogHvacControllerDevice_get_display_units(
     GoogHvacControllerDevice* self);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // GOOG_HVAC_CONTROLLER_DEVICE_H_

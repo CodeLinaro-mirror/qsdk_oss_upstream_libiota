@@ -30,6 +30,12 @@
 
 ##
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+##
+
 static const uint32_t {{ c_const(iface, 'Id') }} = {{ full_id(iface) }};
 
 typedef struct {{ c_type(iface) }}_ {{ c_type(iface) }};
@@ -116,5 +122,9 @@ void {{ c_type(iface, 'release_traits') }}({{ c_type(iface) }}* self);
   {{ c_type(iface) }}* self);
 
 %% endfor
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif  // {{ c_macro(iface, '_H_') }}
