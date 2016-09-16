@@ -16,6 +16,8 @@
 
 #include <stdio.h>
 #include <stdarg.h>
+#include <string.h>
+
 #include "base.h"
 #include "qcom_utils.h"
 
@@ -29,4 +31,14 @@ int vprintf(const char* format, va_list args) {
 
 int vsnprintf(char* str, size_t size, const char* format, va_list args) {
   return qcom_vsnprintf(str, size, format, args);
+}
+
+const char* qc_iota_extract_file_name(const char* source_path) {
+  const char* filename = strrchr(source_path, '/');
+  if (filename != NULL) {
+    filename = filename + sizeof(char);
+  } else {
+    filename = source_path;
+  }
+  return filename;
 }
