@@ -122,7 +122,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   static const int kSteps = 10;
   char histogram[kSteps + 1];
 
-  size_t max_step = params->brightness * (kSteps + 1);
+  int max_step = params->brightness * (kSteps + 1);
   if (max_step > kSteps) {
     max_step = kSteps;
   }
@@ -188,8 +188,10 @@ int main(int argc, char** argv) {
           "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps."
           "googleusercontent.com",
       .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx"};
-  iota_daemon =
-      host_iota_daemon_create(iota_device, "light", &oauth2_keys, cacert_file);
+  iota_daemon = host_iota_daemon_create(
+      iota_device, "light",
+      (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys,
+                              .cacert_file = cacert_file});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.

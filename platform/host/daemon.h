@@ -31,6 +31,22 @@ extern "C" {
 #include "iota/trait/trait.h"
 
 /**
+ * Specifies behavior for the host daemon.
+ *
+ * Both the name and the oauth2_keys are copied to internal structures.
+ *
+ * By default, the daemon uses $HOME/.iota/$NAME to for the storage provider.
+ * If storage_base_path is provided, storage_base_path/$NAME is used.
+ *
+ * Caller maintains ownership of all pointers.
+ */
+typedef struct {
+  const IotaOauth2Keys* oauth2_keys;
+  const char* cacert_file;
+  const char* storage_base_path;
+} HostIotaDaemonOptions;
+
+/**
  * Mallocs and initalizes the host daemon.
  *
  * Takes ownership of the provided IotaDevice, which will remain alive until
@@ -38,12 +54,11 @@ extern "C" {
  *
  * The name parameter is used to identify the device settings.
  *
- * Both the name and the oauth2_keys are copied to internal structures.
+ * See HostIotaDaemonOptions for options semantics.
  */
 IotaDaemon* host_iota_daemon_create(IotaDevice* device,
                                     const char* name,
-                                    const IotaOauth2Keys* oauth2_keys,
-                                    const char* cacert_file);
+                                    HostIotaDaemonOptions options);
 
 /**
  * Mallocs and initializes the daemon like host_iota_daemon_create, but uses the

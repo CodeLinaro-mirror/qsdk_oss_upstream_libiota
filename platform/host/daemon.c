@@ -33,19 +33,28 @@ typedef struct {
 
 IotaDaemon* host_iota_daemon_create(IotaDevice* device,
                                     const char* name,
-                                    const IotaOauth2Keys* oauth2_keys,
-                                    const char* cacert_file) {
+                                    HostIotaDaemonOptions options) {
   IotaProviders providers = {};
 
-  const char* home = getenv("HOME");
-
-  if (strlen(home) == 0 || strlen(name) == 0) {
-    fprintf(stderr, "homedir missing or name empty\n");
+  if (strlen(name) == 0) {
+    fprintf(stderr, "name empty, the device must specify a name\n");
     exit(-1);
   }
 
   char storage_root[512] = {};
-  snprintf(storage_root, sizeof(storage_root), "%s/.iota/%s", home, name);
+  if (options.storage_base_path == NULL) {
+    const char* home = getenv("HOME");
+    if (home == NULL || strlen(home) == 0) {
+      fprintf(stderr,
+              "HOME var not found or empty.  Use storage_base_path in host "
+              "options.\n");
+      exit(-1);
+    }
+    snprintf(storage_root, sizeof(storage_root), "%s/.iota/%s", home, name);
+  } else {
+    snprintf(storage_root, sizeof(storage_root), "%s/%s",
+             options.storage_base_path, name);
+  }
 
   providers.storage = posix_iota_storage_provider_create(storage_root);
   if (providers.storage == NULL) {
@@ -57,11 +66,11 @@ IotaDaemon* host_iota_daemon_create(IotaDevice* device,
   }
 
   providers.time = posix_iota_time_provider_create();
-  providers.httpc = curl_iota_httpc_create(cacert_file);
+  providers.httpc = curl_iota_httpc_create(options.cacert_file);
 
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)host_iota_daemon_create_with_providers(
-          device, oauth2_keys, providers);
+          device, options.oauth2_keys, providers);
   host_daemon->provider_ownership = true;
 
   return (IotaDaemon*)host_daemon;
