@@ -22,6 +22,7 @@
 #include "threadx/tx_api.h"
 
 #include "iota/alloc.h"
+#include "iota/version.h"
 #include "platform/qc4010/qc_httpc.h"
 #include "platform/qc4010/qc_log.h"
 #include "platform/qc4010/qc_storage.h"
@@ -241,7 +242,6 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
     QC_IOTA_LOG("Thread Creation Failed with code: %d", rv);
     return;
   }
-  QC_IOTA_LOG("Daemon thread created");
 
   // Block for daemon creation.
   tx_semaphore_get(&create_args.semaphore, TX_WAIT_FOREVER);
@@ -276,6 +276,7 @@ QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
   daemon->cloud =
       iota_weave_cloud_create(&daemon->settings, device, &daemon->providers);
 
+  QC_IOTA_LOG("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
   return qc_daemon;
 }
 

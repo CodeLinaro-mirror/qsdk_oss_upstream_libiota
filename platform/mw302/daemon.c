@@ -22,6 +22,7 @@
 #include <wm_os.h>
 
 #include "iota/alloc.h"
+#include "iota/version.h"
 #include "platform/mw302/mw_compat.h"
 #include "platform/mw302/mw_httpc.h"
 #include "platform/mw302/mw_time.h"
@@ -212,6 +213,7 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
   daemon->settings.oauth2_keys = *oauth2_keys;
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
+  wmlog(kLogger, "Iota Daemon created, version: %s", IOTA_VERSION_STRING);
 
   return daemon;
 }

@@ -20,9 +20,11 @@
 #include <unistd.h>
 
 #include "iota/alloc.h"
+#include "iota/version.h"
 #include "platform/host/curl_httpc.h"
 #include "platform/host/posix_storage.h"
 #include "platform/host/posix_time.h"
+#include "src/log.h"
 
 typedef struct {
   IotaDaemon base;
@@ -37,7 +39,7 @@ IotaDaemon* host_iota_daemon_create(IotaDevice* device,
   IotaProviders providers = {};
 
   if (strlen(name) == 0) {
-    fprintf(stderr, "name empty, the device must specify a name\n");
+    IOTA_LOG_ERROR("name empty, the device must specify a name");
     exit(-1);
   }
 
@@ -45,9 +47,9 @@ IotaDaemon* host_iota_daemon_create(IotaDevice* device,
   if (options.storage_base_path == NULL) {
     const char* home = getenv("HOME");
     if (home == NULL || strlen(home) == 0) {
-      fprintf(stderr,
-              "HOME var not found or empty.  Use storage_base_path in host "
-              "options.\n");
+      IOTA_LOG_ERROR(
+          "HOME var not found or empty.  Use storage_base_path in host "
+          "options.");
       exit(-1);
     }
     snprintf(storage_root, sizeof(storage_root), "%s/.iota/%s", home, name);
@@ -58,10 +60,10 @@ IotaDaemon* host_iota_daemon_create(IotaDevice* device,
 
   providers.storage = posix_iota_storage_provider_create(storage_root);
   if (providers.storage == NULL) {
-    fprintf(stderr,
-            "Failed to initialize storage.  Attempting to use directory %s\n",
-            storage_root);
-    fprintf(stderr, "Try mkdir -p %s -m 0700\n", storage_root);
+    IOTA_LOG_ERROR(
+        "Failed to initialize storage.  Attempting to use directory %s",
+        storage_root);
+    IOTA_LOG_ERROR("Try mkdir -p %s -m 0700", storage_root);
     exit(-1);
   }
 
@@ -92,6 +94,7 @@ IotaDaemon* host_iota_daemon_create_with_providers(
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
 
+  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
   return daemon;
 }
 
