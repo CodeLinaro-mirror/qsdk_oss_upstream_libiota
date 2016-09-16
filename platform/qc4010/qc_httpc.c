@@ -361,8 +361,9 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
   }
   qc_request->path = (A_UINT8*)url + path_start_index;
 
-  QC_IOTA_LOG("Connecting to: %s path: %s", qc_request->hostname,
-              url + path_start_index);
+  int request_id = qc_request->response->request_id;
+  QC_IOTA_LOG("request: %d Connecting to: %s path: %s", request_id,
+              qc_request->hostname, url + path_start_index);
 
   strncpy(ssl_config->matchName, qc_request->hostname,
           sizeof(ssl_config->matchName));
@@ -373,7 +374,6 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
   }
 
   // Connect to gcm/weave server.
-  int request_id = qc_request->response->request_id;
   A_INT32 http_client_handle = qcom_http_client_connect(
       (A_CHAR*)qc_request->hostname, qc_iota_http_port, iota_request->timeout,
       ssl_ctx, http_response_callback_, (int*)request_id);

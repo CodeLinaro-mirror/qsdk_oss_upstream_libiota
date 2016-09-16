@@ -22,9 +22,12 @@ extern "C" {
 #endif
 
 #include "qcom/base.h"
+#include "threadx/tx_api.h"
 
-#define QC_IOTA_LOG(format_, ...) \
-  A_PRINTF("[%s:%d] " format_ "\n", __FILE__, __LINE__, ##__VA_ARGS__)
+#define QC_IOTA_LOG(format_, ...)                                        \
+  A_PRINTF("[%d %s:%d] " format_ "\n",                                   \
+           (tx_time_get() * 1000) / XT_TICK_PER_SEC, __FILE__, __LINE__, \
+           ##__VA_ARGS__)
 
 #ifdef __cplusplus
 }
