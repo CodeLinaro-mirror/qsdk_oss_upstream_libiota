@@ -24,7 +24,7 @@ include $(DEPTH)/build/common.mk
 include $(DEPTH)/integration_tests/common.mk
 include $(DEPTH)/test/common.mk
 
-all: lib tests integration_tests
+all: lib tests
 
 integration_tests: lib tests autotest
 lib: $(LIBIOTA_STATIC_LIB)
