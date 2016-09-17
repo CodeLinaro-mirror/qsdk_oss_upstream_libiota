@@ -564,7 +564,7 @@ static ssize_t patch_device_state_callback_(IotaStatus request_status,
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   if (!is_iota_status_success(request_status)) {
-    IOTA_LOG_ERROR("Command state patch error status_code=%d", request_status);
+    IOTA_LOG_ERROR("Device state patch error status_code=%d", request_status);
     iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                         cloud->providers->time);
     iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
