@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+%% do set_dest_file(env.include_dir, c_header(iface))
+
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ iface.source_file }}
 

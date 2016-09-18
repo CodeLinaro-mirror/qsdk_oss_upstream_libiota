@@ -24,13 +24,13 @@
 
 #include "iota/trait/gen/goog_device.h"
 
-#include "iota/trait/gen/goog_temp_sensor.h"
-#include "iota/trait/gen/goog_humidity_sensor.h"
 #include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_temp_setting.h"
+#include "iota/trait/gen/goog_humidity_sensor.h"
 #include "iota/trait/gen/goog_hvac_subsystem_controller.h"
-#include "iota/trait/gen/goog_temp_units_setting.h"
 #include "iota/trait/gen/goog_temp_range_setting.h"
+#include "iota/trait/gen/goog_temp_sensor.h"
+#include "iota/trait/gen/goog_temp_setting.h"
+#include "iota/trait/gen/goog_temp_units_setting.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -42,7 +42,7 @@ typedef struct GoogHvacControllerDevice_ GoogHvacControllerDevice;
 
 // Definitions for optional components.
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITHOUT_OPTIONAL_COMPONENTS 0
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HVAC_SUBSYSTEM (1 << 0)
+#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SUBSYSTEM (1 << 0)
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SETTING (1 << 1)
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SUBSYSTEM (1 << 2)
 #define GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SETTING (1 << 3)
@@ -108,12 +108,12 @@ void GoogHvacControllerDevice_release_traits(GoogHvacControllerDevice* self);
 GoogDevice* GoogHvacControllerDevice_get_device(GoogHvacControllerDevice* self);
 
 /**
- * Returns a pointer to the hvac_subsystem component from this interface.
+ * Returns a pointer to the heat_subsystem component from this interface.
  *
  * May return NULL if this optional component is not enabled, or if the traits
  * have been released.
  */
-GoogHvacSubsystemController* GoogHvacControllerDevice_get_hvac_subsystem(
+GoogHvacSubsystemController* GoogHvacControllerDevice_get_heat_subsystem(
     GoogHvacControllerDevice* self);
 
 /**

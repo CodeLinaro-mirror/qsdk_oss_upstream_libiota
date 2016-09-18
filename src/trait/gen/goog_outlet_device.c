@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/interfaces/outlet_device.proto
+
 #include "include/iota/trait/gen/goog_outlet_device.h"
 
 #include "iota/alloc.h"

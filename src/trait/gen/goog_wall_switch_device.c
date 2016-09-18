@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/interfaces/wall_switch_device.proto
+
 #include "include/iota/trait/gen/goog_wall_switch_device.h"
 
 #include "iota/alloc.h"

@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+%% do set_dest_file(env.include_dir, c_header(trait))
+
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{trait.source_file}}
 

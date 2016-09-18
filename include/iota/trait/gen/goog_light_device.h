@@ -24,12 +24,12 @@
 
 #include "iota/trait/gen/goog_device.h"
 
-#include "iota/trait/gen/goog_color_temp.h"
-#include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_on_off.h"
-#include "iota/trait/gen/goog_color_xy.h"
 #include "iota/trait/gen/goog_brightness.h"
 #include "iota/trait/gen/goog_color_mode.h"
+#include "iota/trait/gen/goog_color_temp.h"
+#include "iota/trait/gen/goog_color_xy.h"
+#include "iota/trait/gen/goog_device.h"
+#include "iota/trait/gen/goog_on_off.h"
 
 #ifdef __cplusplus
 extern "C" {

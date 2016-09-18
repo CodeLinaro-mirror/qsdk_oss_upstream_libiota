@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/interfaces/hvac_controller_device.proto
+
 #include "include/iota/trait/gen/goog_hvac_controller_device.h"
 
 #include "iota/alloc.h"
@@ -24,7 +27,7 @@
 struct GoogHvacControllerDevice_ {
   IotaInterface base;
   GoogDevice* device;
-  GoogHvacSubsystemController* hvac_subsystem;
+  GoogHvacSubsystemController* heat_subsystem;
   GoogTempSetting* heat_setting;
   GoogHvacSubsystemController* cool_subsystem;
   GoogTempSetting* cool_setting;
@@ -87,9 +90,9 @@ GoogHvacControllerDevice* GoogHvacControllerDevice_create(
 
   self->device = GoogDevice_create("device", user_data);
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_HVAC_SUBSYSTEM) {
-    self->hvac_subsystem =
-        GoogHvacSubsystemController_create("hvacSubsystem", user_data);
+  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SUBSYSTEM) {
+    self->heat_subsystem =
+        GoogHvacSubsystemController_create("heatSubsystem", user_data);
   }
 
   if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SETTING) {
@@ -146,8 +149,8 @@ void GoogHvacControllerDevice_destroy(GoogHvacControllerDevice* self) {
   if (self->device) {
     GoogDevice_destroy(self->device);
   }
-  if (self->hvac_subsystem) {
-    GoogHvacSubsystemController_destroy(self->hvac_subsystem);
+  if (self->heat_subsystem) {
+    GoogHvacSubsystemController_destroy(self->heat_subsystem);
   }
   if (self->heat_setting) {
     GoogTempSetting_destroy(self->heat_setting);
@@ -186,7 +189,7 @@ uint16_t GoogHvacControllerDevice_get_trait_count(
   if (self->device) {
     trait_count++;
   }
-  if (self->hvac_subsystem) {
+  if (self->heat_subsystem) {
     trait_count++;
   }
   if (self->heat_setting) {
@@ -232,13 +235,13 @@ void GoogHvacControllerDevice_get_traits(GoogHvacControllerDevice* self,
     traits[trait_count] = (IotaTrait*)self->device;
     trait_count++;
   }
-  if (self->hvac_subsystem) {
+  if (self->heat_subsystem) {
     IOTA_ASSERT(trait_count < expected_trait_count, "Unexpected trait");
     if (trait_count >= expected_trait_count) {
       return;
     }
 
-    traits[trait_count] = (IotaTrait*)self->hvac_subsystem;
+    traits[trait_count] = (IotaTrait*)self->heat_subsystem;
     trait_count++;
   }
   if (self->heat_setting) {
@@ -326,7 +329,7 @@ void GoogHvacControllerDevice_get_traits(GoogHvacControllerDevice* self,
 
 void GoogHvacControllerDevice_release_traits(GoogHvacControllerDevice* self) {
   self->device = NULL;
-  self->hvac_subsystem = NULL;
+  self->heat_subsystem = NULL;
   self->heat_setting = NULL;
   self->cool_subsystem = NULL;
   self->cool_setting = NULL;
@@ -343,9 +346,9 @@ GoogDevice* GoogHvacControllerDevice_get_device(
   return self->device;
 }
 
-GoogHvacSubsystemController* GoogHvacControllerDevice_get_hvac_subsystem(
+GoogHvacSubsystemController* GoogHvacControllerDevice_get_heat_subsystem(
     GoogHvacControllerDevice* self) {
-  return self->hvac_subsystem;
+  return self->heat_subsystem;
 }
 
 GoogTempSetting* GoogHvacControllerDevice_get_heat_setting(

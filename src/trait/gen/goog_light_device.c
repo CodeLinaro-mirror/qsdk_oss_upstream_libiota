@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/interfaces/light_device.proto
+
 #include "include/iota/trait/gen/goog_light_device.h"
 
 #include "iota/alloc.h"
