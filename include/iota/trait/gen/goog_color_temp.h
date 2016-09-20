@@ -17,8 +17,8 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/color_temp.proto
 
-#ifndef GOOG_COLOR_TEMP_H_
-#define GOOG_COLOR_TEMP_H_
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_H_
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -27,7 +27,7 @@
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
-#include "src/trait/trait.h"
+#include "iota/trait/trait.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -107,4 +107,4 @@ extern const char kGoogColorTemp_JsonSchema[];
 }
 #endif
 
-#endif  // GOOG_COLOR_TEMP_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_H_

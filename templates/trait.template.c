@@ -35,6 +35,7 @@
 #include "src/json_encoder.h"
 #include "src/log.h"
 #include "src/trait/command_context.h"
+#include "src/trait/trait.h"
 #include "third_party/jsmn/jsmn.h"
 
 ## START MACROS

@@ -1,0 +1,70 @@
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/traits/humidity_sensor.proto
+
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_HUMIDITY_SENSOR_MAPS_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_HUMIDITY_SENSOR_MAPS_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "include/iota/trait/gen/goog_humidity_sensor_enums.h"
+#include "iota/map.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct GoogHumiditySensor_State_Map_ GoogHumiditySensor_State_Map;
+
+typedef void (*GoogHumiditySensor_State_Map_OnChange)(
+    GoogHumiditySensor_State_Map* self,
+    void* data);
+
+void GoogHumiditySensor_State_Map_init(
+    GoogHumiditySensor_State_Map* self,
+    GoogHumiditySensor_State_Map_OnChange on_change,
+    void* on_change_data);
+
+// The GoogHumiditySensor_State_Data and GoogHumiditySensor_State_Map structs
+// should only be accessed through the macros defined in include/iota/map.h.
+
+typedef struct {
+  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // IOTA_MAP_SET, and IOTA_MAP_DEL.
+  float value;
+  unsigned int has_value : 1;
+} GoogHumiditySensor_State_Data;
+
+struct GoogHumiditySensor_State_Map_ {
+  GoogHumiditySensor_State_Data data_;
+  GoogHumiditySensor_State_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_value_)(GoogHumiditySensor_State_Map* self, const float value);
+
+  void (*del_value_)(GoogHumiditySensor_State_Map* self);
+};
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_HUMIDITY_SENSOR_MAPS_H_

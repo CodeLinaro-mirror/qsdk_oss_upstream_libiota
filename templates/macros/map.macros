@@ -1,0 +1,276 @@
+## Copyright 2016 Google Inc.  All rights reserved.
+##
+## Licensed under the Apache License, Version 2.0 (the "License");
+## you may not use this file except in compliance with the License.
+## You may obtain a copy of the License at
+##
+##      http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+
+%% macro define_default(name, default)
+#ifndef {{ name }}
+#define {{ name }} {{ default }}
+#endif
+%% endmacro
+
+%% macro field_data(identifier, field)
+{{- identifier + '->data_.' + field.underscore_name -}}
+%% endmacro
+
+%% macro field_has_data(identifier, field)
+{{- identifier + '->data_.has_' + field.underscore_name -}}
+%% endmacro
+
+%% macro map_on_change_t(struct_name)
+{{- map_type(struct_name) + '_OnChange' -}}
+%% endmacro
+
+%% macro map_method_name(map_operation, field)
+{{- map_operation + '_' + field.underscore_name + '_' -}}
+%% endmacro
+
+%% macro map_type(struct_name)
+{{- struct_name + '_Map' -}}
+%% endmacro
+
+%% macro map_data_type(struct_name)
+{{- struct_name + '_Data' -}}
+%% endmacro
+
+%% macro map_ptr(struct_name)
+{{- map_type(struct_name) + '*' -}}
+%% endmacro
+
+%% macro self_ptr(struct_name)
+{{- map_ptr(struct_name) + ' self' -}}
+%% endmacro
+
+%% macro field_type(field)
+%% if is_field(field, 'STRING')
+char*
+%% elif is_field(field, 'STRUCT')
+{{- map_ptr(c_type(field.metadata)) -}}
+%% elif is_field(field, 'ENUM')
+{{- c_type(field.metadata) -}}
+%% else
+{{- c_type(field) -}}
+%% endif
+%% endmacro
+
+%% macro declare_set(struct_name, field, is_typedef)
+## Emit the signature for a map set.  Structs sets take no parameter, they
+## only mark the struct as present.  String take a value parameter and return
+## the strlen we were able to accomodate.  All others take a value and return
+## void.
+##
+## If is_typedef is true, the signature will be suitable for use as a type,
+## either in a typedef or anywhere else a type name is expected.
+%% if is_field(field, 'STRUCT')
+  void {{ '(*' if is_typedef else (map_type(struct_name) + '_') -}}
+  {{ map_method_name('set', field) }}
+  {{- ')' if is_typedef else '' -}}
+  ({{ self_ptr(struct_name) }})
+%% else
+  {{ 'size_t' if is_field(field, 'STRING') else 'void' }}
+  {{ '(*' if is_typedef else (map_type(struct_name) + '_') -}}
+  {{ map_method_name('set', field) }}
+  {{- ')' if is_typedef else '' -}}
+  ({{ self_ptr(struct_name) }}, const {{ field_type(field) }} value)
+%% endif
+%% endmacro
+
+%% macro declare_del(struct_name, field, is_typedef)
+## Emit the signature for a map delete.
+  void {{ '(*' if is_typedef else (map_type(struct_name) + '_') -}}
+  {{ map_method_name('del', field) }}
+  {{- ')' if is_typedef else '' -}}
+  ({{ self_ptr(struct_name) }})
+%% endmacro
+
+%% macro declare_map_init(struct_name)
+## Emit the signature for a map initializer.
+void {{ map_type(struct_name) }}_init(
+  {{ self_ptr(struct_name) }},
+  {{ map_on_change_t(struct_name) }} on_change, void* on_change_data)
+%% endmacro
+
+%% macro declare_map(struct_name, field_list)
+## Declare the public portions of a single map, for the public header file.
+typedef struct {{ map_type(struct_name) }}_ {{ map_type(struct_name) }};
+
+typedef void (*{{ map_on_change_t(struct_name) }})(
+  {{ self_ptr(struct_name) }}, void* data);
+
+{{ declare_map_init(struct_name) }};
+
+%% for field in field_list
+## Declare default storage capacity for the strings in this map.
+%%   if is_field(field, 'STRING')
+{{ define_default(struct_name + '_SIZEOF_' + field.macro_name, 256) }}
+%%-   endif
+%% endfor
+
+##
+
+## Odd concatenation below is used to get the entire comment on a single line,
+## so that clang will format it properly.
+// {{ 'The ' + map_data_type(struct_name) + ' and ' + map_type(struct_name) +
+' structs should only be accessed through the macros defined in ' +
+'include/iota/map.h.' }}
+## Declare the map storage struct.
+typedef struct {
+%% if not field_list
+  char _empty;  // No fields.
+%% else
+%%   if field_list|length == 1
+  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // IOTA_MAP_SET, and IOTA_MAP_DEL.
+%%   else
+  // These {{ field_list|length }} field names can be passed to IOTA_MAP_HAS,
+  // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
+%%   endif
+%%   for field in field_list
+%%     if is_field(field,  'STRING')
+  char {{ field.underscore_name }}[
+    {{ struct_name + '_SIZEOF_' + field.macro_name }}];
+%%     elif is_field(field, 'STRUCT')
+  {{ map_type(c_type(field.metadata)) }} {{ field.underscore_name }};
+%%     else
+  {{ c_type(field) }} {{ field.name }};
+%%     endif
+%%   endfor
+%% endif
+
+%% for field in field_list
+  unsigned int has_{{ field.underscore_name }} : 1;
+%% endfor
+} {{ map_data_type(struct_name) }};
+
+## Declare the map struct itself, which includes the storage struct, the
+## on_change handlers, and the set/has callbacks.
+struct {{ map_type(struct_name) }}_ {
+  {{ map_data_type(struct_name) }} data_;
+  {{ map_on_change_t(struct_name) }} on_change_;
+  void* on_change_data_;
+%% for field in field_list
+{{ declare_set(struct_name, field, is_typedef=true) }};
+{{ declare_del(struct_name, field, is_typedef=true) }};
+%% endfor
+};
+
+%% endmacro
+## ENDMACRO: declare_map
+
+%% macro implement_map(struct_name, field_list)
+## Implement a single map, for use in the source file.
+void {{ map_type(struct_name) }}_on_change_(
+  {{ self_ptr(struct_name) }}) {
+  if (self->on_change_) {
+    self->on_change_(self, self->on_change_data_);
+  }
+}
+
+%% for field in field_list
+{{ declare_set(struct_name, field, is_typedef=false) }} {
+%% if is_field(field, 'STRING')
+## String SET operation combines the string copy with the did_change detection.
+  size_t capacity = sizeof({{ field_data('self', field) }});
+  size_t value_len = strlen(value);
+  bool did_change = false;
+
+  // Include the trailing NULL of the new value in the comparisons to catch
+  // changes from "aaa" to "aa".
+  for (int i = 0; i < capacity - 1 && i <= value_len; i++) {
+    if ({{ field_data('self', field) }}[i] != value[i]) {
+      {{ field_data('self', field) }}[i] = value[i];
+      did_change = true;
+    }
+  }
+
+  if (!{{ field_has_data('self', field) }} || did_change) {
+    {{ field_has_data('self', field) }} = 1;
+    {{ map_type(struct_name) }}_on_change_(self);
+  }
+
+  return value_len < capacity ? value_len : capacity - 1;
+%% elif is_field(field, 'STRUCT')
+## Struct SET operations don't take a struct value.  Instead they just mark
+## that the struct exists in the container.
+  if (!{{ field_has_data('self', field) }}) {
+    {{ field_has_data('self', field) }} = 1;
+    {{ map_type(struct_name) }}_on_change_(self);
+  }
+%% else
+  bool did_change = (!{{ field_has_data('self', field) }} ||
+                     {{ field_data('self', field) }} != value);
+  if (did_change) {
+    {{ field_has_data('self', field) }} = 1;
+    {{ field_data('self', field) }} = value;
+    {{ map_type(struct_name) }}_on_change_(self);
+  }
+%% endif
+}
+
+{{ declare_del(struct_name, field, is_typedef=false) }} {
+  if (!{{ field_has_data('self', field) }}) {
+    return;
+  }
+
+  {{ field_has_data('self', field) }} = 0;
+%% if is_field(field, 'STRUCT')
+  {{ field_data('self', field) }}.data_ =
+    ({{ map_data_type(c_type(field.metadata)) }}){};
+%% elif is_field(field, 'STRING')
+  memset(&{{ field_data('self', field) }}, 0,
+         sizeof({{ field_data('self', field) }}));
+%% else
+  {{ field_data('self', field) }} = ({{ c_type(field) }})0;
+%% endif
+  {{ map_type(struct_name) }}_on_change_(self);
+}
+
+%% if is_field(field, 'STRUCT')
+## If the field is a nested struct, we need to define an on_change handler
+## for it which marks the struct as present and forwards the change event
+## up to its parent.
+## TODO(rginda): Handle deep nesting.
+void {{ map_type(struct_name) }}_on_{{ field.underscore_name }}_change_(
+  {{ map_type(c_type(field)) }}* nested_map, void* data) {
+  {{ map_type(struct_name) }}* outer_map = data;
+  {{ field_has_data('outer_map', field) }} = 1;
+  {{ map_type(struct_name) }}_on_change_(outer_map);
+}
+%% endif
+%% endfor
+## ENDFOR: for field in field_list
+
+{{ declare_map_init(struct_name) }} {
+  *self = ({{ map_type(struct_name) }}) {
+    .data_ = ({{ map_data_type(struct_name) }}){},
+    .on_change_ = on_change,
+    .on_change_data_ = on_change_data,
+%% for field in field_list
+    .{{ map_method_name('set', field) }} =
+      {{ map_type(struct_name) }}_{{ map_method_name('set', field) }},
+    .{{ map_method_name('del', field) }} =
+      {{ map_type(struct_name) }}_{{ map_method_name('del', field) }},
+%% endfor
+  };
+
+%% for field in field_list
+%% if is_field(field, 'STRUCT')
+    {{ map_type(c_type(field)) }}_init(
+      &{{ field_data('self', field) }},
+      {{ map_type(struct_name) }}_on_{{ field.underscore_name }}_change_,
+      self);
+%% endif
+%% endfor
+}
+
+%% endmacro
+## ENDMACRO: implement_map

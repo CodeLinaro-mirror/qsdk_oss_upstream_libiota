@@ -38,15 +38,12 @@ def get_schema_root():
 
 def main():
   schema_root = get_schema_root()
-
-  if subprocess.call(
+  subprocess.check_call(
       [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
        '-D', 'src_dir=src/trait/gen',
        '-D', 'include_dir=include/iota/trait/gen',
-       '-t', 'tools/lib/templates/',
-       '-o', './']) != 0:
-    print "Error generating code."
-    return
+       '-t', os.path.join(IOTA_ROOT, 'templates'),
+       '-o', IOTA_ROOT])
 
 
 if __name__ == '__main__':

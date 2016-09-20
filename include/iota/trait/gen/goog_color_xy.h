@@ -17,8 +17,8 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/color_xy.proto
 
-#ifndef GOOG_COLOR_XY_H_
-#define GOOG_COLOR_XY_H_
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_H_
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -27,7 +27,7 @@
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
-#include "src/trait/trait.h"
+#include "iota/trait/trait.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,8 +47,8 @@ typedef enum {
 
 /** ColorCoordinate struct for the GoogColorXy trait. */
 typedef struct {
-  float colorY;
-  float colorX;
+  float color_y;
+  float color_x;
 } GoogColorXy_ColorCoordinate;
 
 /** State data for the GoogColorXy trait. */
@@ -115,4 +115,4 @@ extern const char kGoogColorXy_JsonSchema[];
 }
 #endif
 
-#endif  // GOOG_COLOR_XY_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_H_

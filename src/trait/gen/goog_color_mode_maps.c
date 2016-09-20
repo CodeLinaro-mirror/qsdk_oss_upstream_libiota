@@ -1,0 +1,59 @@
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/traits/color_mode.proto
+
+#include "include/iota/trait/gen/goog_color_mode_maps.h"
+
+void GoogColorMode_State_Map_on_change_(GoogColorMode_State_Map* self) {
+  if (self->on_change_) {
+    self->on_change_(self, self->on_change_data_);
+  }
+}
+
+void GoogColorMode_State_Map_set_mode_(
+    GoogColorMode_State_Map* self,
+    const GoogColorMode_ColorModeEnum value) {
+  bool did_change = (!self->data_.has_mode || self->data_.mode != value);
+  if (did_change) {
+    self->data_.has_mode = 1;
+    self->data_.mode = value;
+    GoogColorMode_State_Map_on_change_(self);
+  }
+}
+
+void GoogColorMode_State_Map_del_mode_(GoogColorMode_State_Map* self) {
+  if (!self->data_.has_mode) {
+    return;
+  }
+
+  self->data_.has_mode = 0;
+  self->data_.mode = (GoogColorMode_ColorModeEnum)0;
+  GoogColorMode_State_Map_on_change_(self);
+}
+
+void GoogColorMode_State_Map_init(GoogColorMode_State_Map* self,
+                                  GoogColorMode_State_Map_OnChange on_change,
+                                  void* on_change_data) {
+  *self = (GoogColorMode_State_Map){
+      .data_ = (GoogColorMode_State_Data){},
+      .on_change_ = on_change,
+      .on_change_data_ = on_change_data,
+      .set_mode_ = GoogColorMode_State_Map_set_mode_,
+      .del_mode_ = GoogColorMode_State_Map_del_mode_,
+  };
+}

@@ -17,8 +17,8 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/temp_setting.proto
 
-#ifndef GOOG_TEMP_SETTING_H_
-#define GOOG_TEMP_SETTING_H_
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SETTING_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SETTING_H_
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -27,7 +27,7 @@
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
-#include "src/trait/trait.h"
+#include "iota/trait/trait.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -109,4 +109,4 @@ extern const char kGoogTempSetting_JsonSchema[];
 }
 #endif
 
-#endif  // GOOG_TEMP_SETTING_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SETTING_H_

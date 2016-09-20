@@ -1,0 +1,69 @@
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/traits/color_mode.proto
+
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_MODE_MAPS_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_MODE_MAPS_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "include/iota/trait/gen/goog_color_mode_enums.h"
+#include "iota/map.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct GoogColorMode_State_Map_ GoogColorMode_State_Map;
+
+typedef void (*GoogColorMode_State_Map_OnChange)(GoogColorMode_State_Map* self,
+                                                 void* data);
+
+void GoogColorMode_State_Map_init(GoogColorMode_State_Map* self,
+                                  GoogColorMode_State_Map_OnChange on_change,
+                                  void* on_change_data);
+
+// The GoogColorMode_State_Data and GoogColorMode_State_Map structs should only
+// be accessed through the macros defined in include/iota/map.h.
+
+typedef struct {
+  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // IOTA_MAP_SET, and IOTA_MAP_DEL.
+  GoogColorMode_ColorModeEnum mode;
+  unsigned int has_mode : 1;
+} GoogColorMode_State_Data;
+
+struct GoogColorMode_State_Map_ {
+  GoogColorMode_State_Data data_;
+  GoogColorMode_State_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_mode_)(GoogColorMode_State_Map* self,
+                    const GoogColorMode_ColorModeEnum value);
+
+  void (*del_mode_)(GoogColorMode_State_Map* self);
+};
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_MODE_MAPS_H_

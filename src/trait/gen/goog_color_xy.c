@@ -33,6 +33,7 @@
 #include "src/json_encoder.h"
 #include "src/log.h"
 #include "src/trait/command_context.h"
+#include "src/trait/trait.h"
 #include "third_party/jsmn/jsmn.h"
 
 /** Root struct for the GoogColorXy trait. */
@@ -77,12 +78,12 @@ bool GoogColorXy_ColorCoordinate_json_encode_callback_(
       (const GoogColorXy_ColorCoordinate*)data;
   IotaJsonObjectPair pair = {};
 
-  pair = iota_json_object_pair("colorY", iota_json_float(obj->colorY));
+  pair = iota_json_object_pair("colorY", iota_json_float(obj->color_y));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
 
-  pair = iota_json_object_pair("colorX", iota_json_float(obj->colorX));
+  pair = iota_json_object_pair("colorX", iota_json_float(obj->color_x));
   if (!iota_json_object_callback_append(context, &pair)) {
     return false;
   }
@@ -98,8 +99,8 @@ IotaStatus GoogColorXy_ColorCoordinate_jsmn_decode_(
     size_t parent_token,
     GoogColorXy_ColorCoordinate* obj) {
   IotaField config_params_table[] = {
-      iota_field_float("colorY", &obj->colorY, kIotaFieldRequired, 0.0, 1.0),
-      iota_field_float("colorX", &obj->colorX, kIotaFieldRequired, 0.0, 1.0),
+      iota_field_float("colorY", &obj->color_y, kIotaFieldRequired, 0.0, 1.0),
+      iota_field_float("colorX", &obj->color_x, kIotaFieldRequired, 0.0, 1.0),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -292,10 +293,10 @@ void GoogColorXy_set_callbacks(GoogColorXy* self,
 static bool GoogColorXy_ColorCoordinate_eq_(
     const GoogColorXy_ColorCoordinate* a,
     const GoogColorXy_ColorCoordinate* b) {
-  if (a->colorY != b->colorY) {
+  if (a->color_y != b->color_y) {
     return false;
   }
-  if (a->colorX != b->colorX) {
+  if (a->color_x != b->color_x) {
     return false;
   }
   return true;

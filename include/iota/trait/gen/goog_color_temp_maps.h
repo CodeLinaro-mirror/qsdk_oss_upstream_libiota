@@ -1,0 +1,142 @@
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/traits/color_temp.proto
+
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_MAPS_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_MAPS_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "include/iota/trait/gen/goog_color_temp_enums.h"
+#include "iota/map.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct GoogColorTemp_SetConfig_Params_Map_
+    GoogColorTemp_SetConfig_Params_Map;
+
+typedef void (*GoogColorTemp_SetConfig_Params_Map_OnChange)(
+    GoogColorTemp_SetConfig_Params_Map* self,
+    void* data);
+
+void GoogColorTemp_SetConfig_Params_Map_init(
+    GoogColorTemp_SetConfig_Params_Map* self,
+    GoogColorTemp_SetConfig_Params_Map_OnChange on_change,
+    void* on_change_data);
+
+// The GoogColorTemp_SetConfig_Params_Data and
+// GoogColorTemp_SetConfig_Params_Map structs should only be accessed through
+// the macros defined in include/iota/map.h.
+
+typedef struct {
+  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // IOTA_MAP_SET, and IOTA_MAP_DEL.
+  int32_t color_temp;
+  unsigned int has_color_temp : 1;
+} GoogColorTemp_SetConfig_Params_Data;
+
+struct GoogColorTemp_SetConfig_Params_Map_ {
+  GoogColorTemp_SetConfig_Params_Data data_;
+  GoogColorTemp_SetConfig_Params_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_color_temp_)(GoogColorTemp_SetConfig_Params_Map* self,
+                          const int32_t value);
+
+  void (*del_color_temp_)(GoogColorTemp_SetConfig_Params_Map* self);
+};
+
+typedef struct GoogColorTemp_SetConfig_Results_Map_
+    GoogColorTemp_SetConfig_Results_Map;
+
+typedef void (*GoogColorTemp_SetConfig_Results_Map_OnChange)(
+    GoogColorTemp_SetConfig_Results_Map* self,
+    void* data);
+
+void GoogColorTemp_SetConfig_Results_Map_init(
+    GoogColorTemp_SetConfig_Results_Map* self,
+    GoogColorTemp_SetConfig_Results_Map_OnChange on_change,
+    void* on_change_data);
+
+// The GoogColorTemp_SetConfig_Results_Data and
+// GoogColorTemp_SetConfig_Results_Map structs should only be accessed through
+// the macros defined in include/iota/map.h.
+
+typedef struct {
+  char _empty;  // No fields.
+} GoogColorTemp_SetConfig_Results_Data;
+
+struct GoogColorTemp_SetConfig_Results_Map_ {
+  GoogColorTemp_SetConfig_Results_Data data_;
+  GoogColorTemp_SetConfig_Results_Map_OnChange on_change_;
+  void* on_change_data_;
+};
+
+typedef struct GoogColorTemp_State_Map_ GoogColorTemp_State_Map;
+
+typedef void (*GoogColorTemp_State_Map_OnChange)(GoogColorTemp_State_Map* self,
+                                                 void* data);
+
+void GoogColorTemp_State_Map_init(GoogColorTemp_State_Map* self,
+                                  GoogColorTemp_State_Map_OnChange on_change,
+                                  void* on_change_data);
+
+// The GoogColorTemp_State_Data and GoogColorTemp_State_Map structs should only
+// be accessed through the macros defined in include/iota/map.h.
+
+typedef struct {
+  // These 3 field names can be passed to IOTA_MAP_HAS,
+  // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
+  int32_t color_temp;
+  int32_t min_color_temp;
+  int32_t max_color_temp;
+  unsigned int has_color_temp : 1;
+  unsigned int has_min_color_temp : 1;
+  unsigned int has_max_color_temp : 1;
+} GoogColorTemp_State_Data;
+
+struct GoogColorTemp_State_Map_ {
+  GoogColorTemp_State_Data data_;
+  GoogColorTemp_State_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_color_temp_)(GoogColorTemp_State_Map* self, const int32_t value);
+
+  void (*del_color_temp_)(GoogColorTemp_State_Map* self);
+
+  void (*set_min_color_temp_)(GoogColorTemp_State_Map* self,
+                              const int32_t value);
+
+  void (*del_min_color_temp_)(GoogColorTemp_State_Map* self);
+
+  void (*set_max_color_temp_)(GoogColorTemp_State_Map* self,
+                              const int32_t value);
+
+  void (*del_max_color_temp_)(GoogColorTemp_State_Map* self);
+};
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_MAPS_H_

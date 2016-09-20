@@ -19,8 +19,8 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{trait.source_file}}
 
-#ifndef {{ c_macro(trait, '_H_') }}
-#define {{ c_macro(trait, '_H_') }}
+#ifndef LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, '_H_') }}
+#define LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, '_H_') }}
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -29,7 +29,7 @@
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
-#include "src/trait/trait.h"
+#include "iota/trait/trait.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -174,4 +174,4 @@ extern const char {{ c_const(trait, 'JsonSchema') }}[];
 #endif
 ## END OF TRAIT CORE
 
-#endif  // {{ c_macro(trait, '_H_') }}
+#endif  // LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, '_H_') }}

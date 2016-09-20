@@ -1,0 +1,185 @@
+/*
+ * Copyright 2016 Google Inc.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// GENERATED FILE, DO NOT EDIT.
+// SOURCE: gwv/goog/traits/color_xy.proto
+
+#ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_MAPS_H_
+#define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_MAPS_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#include "include/iota/trait/gen/goog_color_xy_enums.h"
+#include "iota/map.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct GoogColorXy_ColorCoordinate_Map_ GoogColorXy_ColorCoordinate_Map;
+
+typedef void (*GoogColorXy_ColorCoordinate_Map_OnChange)(
+    GoogColorXy_ColorCoordinate_Map* self,
+    void* data);
+
+void GoogColorXy_ColorCoordinate_Map_init(
+    GoogColorXy_ColorCoordinate_Map* self,
+    GoogColorXy_ColorCoordinate_Map_OnChange on_change,
+    void* on_change_data);
+
+// The GoogColorXy_ColorCoordinate_Data and GoogColorXy_ColorCoordinate_Map
+// structs should only be accessed through the macros defined in
+// include/iota/map.h.
+
+typedef struct {
+  // These 2 field names can be passed to IOTA_MAP_HAS,
+  // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
+  float color_y;
+  float color_x;
+  unsigned int has_color_y : 1;
+  unsigned int has_color_x : 1;
+} GoogColorXy_ColorCoordinate_Data;
+
+struct GoogColorXy_ColorCoordinate_Map_ {
+  GoogColorXy_ColorCoordinate_Data data_;
+  GoogColorXy_ColorCoordinate_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_color_y_)(GoogColorXy_ColorCoordinate_Map* self,
+                       const float value);
+
+  void (*del_color_y_)(GoogColorXy_ColorCoordinate_Map* self);
+
+  void (*set_color_x_)(GoogColorXy_ColorCoordinate_Map* self,
+                       const float value);
+
+  void (*del_color_x_)(GoogColorXy_ColorCoordinate_Map* self);
+};
+
+typedef struct GoogColorXy_SetConfig_Params_Map_
+    GoogColorXy_SetConfig_Params_Map;
+
+typedef void (*GoogColorXy_SetConfig_Params_Map_OnChange)(
+    GoogColorXy_SetConfig_Params_Map* self,
+    void* data);
+
+void GoogColorXy_SetConfig_Params_Map_init(
+    GoogColorXy_SetConfig_Params_Map* self,
+    GoogColorXy_SetConfig_Params_Map_OnChange on_change,
+    void* on_change_data);
+
+// The GoogColorXy_SetConfig_Params_Data and GoogColorXy_SetConfig_Params_Map
+// structs should only be accessed through the macros defined in
+// include/iota/map.h.
+
+typedef struct {
+  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // IOTA_MAP_SET, and IOTA_MAP_DEL.
+  GoogColorXy_ColorCoordinate_Map color_setting;
+  unsigned int has_color_setting : 1;
+} GoogColorXy_SetConfig_Params_Data;
+
+struct GoogColorXy_SetConfig_Params_Map_ {
+  GoogColorXy_SetConfig_Params_Data data_;
+  GoogColorXy_SetConfig_Params_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_color_setting_)(GoogColorXy_SetConfig_Params_Map* self);
+
+  void (*del_color_setting_)(GoogColorXy_SetConfig_Params_Map* self);
+};
+
+typedef struct GoogColorXy_SetConfig_Results_Map_
+    GoogColorXy_SetConfig_Results_Map;
+
+typedef void (*GoogColorXy_SetConfig_Results_Map_OnChange)(
+    GoogColorXy_SetConfig_Results_Map* self,
+    void* data);
+
+void GoogColorXy_SetConfig_Results_Map_init(
+    GoogColorXy_SetConfig_Results_Map* self,
+    GoogColorXy_SetConfig_Results_Map_OnChange on_change,
+    void* on_change_data);
+
+// The GoogColorXy_SetConfig_Results_Data and GoogColorXy_SetConfig_Results_Map
+// structs should only be accessed through the macros defined in
+// include/iota/map.h.
+
+typedef struct {
+  char _empty;  // No fields.
+} GoogColorXy_SetConfig_Results_Data;
+
+struct GoogColorXy_SetConfig_Results_Map_ {
+  GoogColorXy_SetConfig_Results_Data data_;
+  GoogColorXy_SetConfig_Results_Map_OnChange on_change_;
+  void* on_change_data_;
+};
+
+typedef struct GoogColorXy_State_Map_ GoogColorXy_State_Map;
+
+typedef void (*GoogColorXy_State_Map_OnChange)(GoogColorXy_State_Map* self,
+                                               void* data);
+
+void GoogColorXy_State_Map_init(GoogColorXy_State_Map* self,
+                                GoogColorXy_State_Map_OnChange on_change,
+                                void* on_change_data);
+
+// The GoogColorXy_State_Data and GoogColorXy_State_Map structs should only be
+// accessed through the macros defined in include/iota/map.h.
+
+typedef struct {
+  // These 4 field names can be passed to IOTA_MAP_HAS,
+  // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
+  GoogColorXy_ColorCoordinate_Map color_cap_red;
+  GoogColorXy_ColorCoordinate_Map color_cap_green;
+  GoogColorXy_ColorCoordinate_Map color_cap_blue;
+  GoogColorXy_ColorCoordinate_Map color_setting;
+  unsigned int has_color_cap_red : 1;
+  unsigned int has_color_cap_green : 1;
+  unsigned int has_color_cap_blue : 1;
+  unsigned int has_color_setting : 1;
+} GoogColorXy_State_Data;
+
+struct GoogColorXy_State_Map_ {
+  GoogColorXy_State_Data data_;
+  GoogColorXy_State_Map_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_color_cap_red_)(GoogColorXy_State_Map* self);
+
+  void (*del_color_cap_red_)(GoogColorXy_State_Map* self);
+
+  void (*set_color_cap_green_)(GoogColorXy_State_Map* self);
+
+  void (*del_color_cap_green_)(GoogColorXy_State_Map* self);
+
+  void (*set_color_cap_blue_)(GoogColorXy_State_Map* self);
+
+  void (*del_color_cap_blue_)(GoogColorXy_State_Map* self);
+
+  void (*set_color_setting_)(GoogColorXy_State_Map* self);
+
+  void (*del_color_setting_)(GoogColorXy_State_Map* self);
+};
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif  // LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_MAPS_H_
