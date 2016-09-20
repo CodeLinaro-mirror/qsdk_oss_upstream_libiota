@@ -549,12 +549,14 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
 // Extract any job posted on the response message queue and process it. Jobs are
 // posted when responses are available via the callback registered with the sdk.
-void process_response_queue_(QcHttpClientProvider* qc_httpc) {
+// timeout denotes the number of timer ticks to wait if the response queue is
+// empty.
+void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
   IotaQcResponse iota_qc_response;
 
   while (true) {
     int result =
-        tx_queue_receive(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
+        tx_queue_receive(&qc_response_queue_, &iota_qc_response, timeout);
     if (result != TX_SUCCESS) {
       if (result != TX_QUEUE_EMPTY) {
         QC_IOTA_LOG("Error receiving from queue %d", result);
@@ -681,10 +683,16 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
 void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
                             int wait_ms) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)iota_provider;
-  process_response_queue_(qc_httpc);
+  process_response_queue_(qc_httpc, TX_NO_WAIT);
 
   bool no_request_processed = true;
   IotaQcRequest* request = qc_httpc->request;
+  if (request == NULL) {
+    // Avoid busy-spinning if no work is present. All requests are initiated
+    // from elsewhere in the daemon loop or response queue
+    qcom_thread_msleep(wait_ms);
+  }
+
   while (request != NULL) {
     bool request_complete = is_request_complete_(request);
     if (request_complete || !qc_httpc->is_wifi_connected) {
@@ -711,9 +719,8 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
   }
 
   if (no_request_processed) {
-    // Avoid busy-spinning if no work is present.
-    // All requests are initiated from elsewhere in the daemon loop or response
-    // queue
-    qcom_thread_msleep(wait_ms);
+    // If no requests are complete, then wait for a few milliseconds instead of
+    // a busy loop. If within that period, a response is received, process it.
+    process_response_queue_(qc_httpc, 150);
   }
 }

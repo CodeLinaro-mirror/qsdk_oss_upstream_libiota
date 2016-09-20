@@ -183,12 +183,6 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
-  if (iota_weave_local_command_queue_has_results_to_send(
-          cloud->command_queue)) {
-    iota_weave_cloud_dispatch_command_results(cloud);
-    return true;
-  }
-
   if (iota_weave_cloud_should_update_device_state(cloud)) {
     const time_t next_device_state =
         iota_http_backoff_state_next_retry(&cloud->device_state_backoff);
@@ -196,6 +190,12 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
       iota_weave_cloud_update_device_state(cloud);
       return true;
     }
+  }
+
+  if (iota_weave_local_command_queue_has_results_to_send(
+          cloud->command_queue)) {
+    iota_weave_cloud_dispatch_command_results(cloud);
+    return true;
   }
 
   // Bootup command queue query.
