@@ -134,7 +134,7 @@ to `~/.iota/light/settings`. Once successfully registered, the `-r` parameter is
 no longer needed and host mode light example can be started simply by running:
 
 ```
-./out/host/examples/light/light -r xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+./out/host/examples/light/light
 ```
 
 # Send commands to the device
