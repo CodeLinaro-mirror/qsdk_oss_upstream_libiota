@@ -43,7 +43,6 @@ Add the `sdk/libiota/platform/mw302` subdirectory to the `subdir-y` variable in
 `$MARVELL_SDK_ROOT/Makefile`. The change in the Makefile should show as follows:
 
 ```
-git diff "$MARVELL_SDK_ROOT/Makefile"
 diff --git a/wmsdk_bundle-3.3.33/Makefile b/wmsdk_bundle-3.3.33/Makefile
 index 841f593..2427da7 100644
 --- a/wmsdk_bundle-3.3.33/Makefile
