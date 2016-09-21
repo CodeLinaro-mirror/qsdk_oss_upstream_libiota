@@ -48,6 +48,11 @@ platform and ties the main entry point with iota daemon.
 
 This directory contains a simple iota light example.
 
+## Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
+
 ## Compile Iota Samples
 
 This sample acts as a simple light device with support for on/off commands from

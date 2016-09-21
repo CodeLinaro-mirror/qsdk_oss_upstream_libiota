@@ -145,8 +145,8 @@ Register the callback for the dimmer trait. Set the initial value.
 
 ## CODELAB Step 8 -- Add your own API keys
 
-The final step is to [provision your own set of API keys](/docs/API_KEYS.md) and
-add them to the code.
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
 
 # Build and install the dimmer enhanced light
 

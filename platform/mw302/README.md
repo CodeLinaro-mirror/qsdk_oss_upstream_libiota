@@ -62,6 +62,11 @@ echo CONFIG_ENABLE_HTTPC_SECURE=y >> sdk/config/mw300_defconfig
 make mw300_defconfig
 ```
 
+## Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
+
 ## Compilation
 
 ### Compile SDK and Iota samples

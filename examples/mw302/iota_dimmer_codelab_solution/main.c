@@ -28,6 +28,7 @@
 
 #include "examples/mw302/common/dev_framework.h"
 #include "iota/provider/log.h"
+#include "iota/oauth_keys.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_light_device.h"
 #include "platform/mw302/daemon.h"
@@ -35,18 +36,6 @@
 
 #ifndef DEVICE_NAME
 #define DEVICE_NAME "SAL"
-#endif
-
-#ifndef OAUTH2_API_KEY
-#define OAUTH2_API_KEY "your_oauth2_api_key"
-#endif
-
-#ifndef OAUTH2_CLIENT_ID
-#define OAUTH2_CLIENT_ID "your_oauth2_client_id"
-#endif
-
-#ifndef OAUTH2_CLIENT_SECRET
-#define OAUTH2_CLIENT_SECRET "your_oauth2_client_secret"
 #endif
 
 static const char kLightLogger[] = "iota_light";
@@ -232,9 +221,9 @@ IotaDaemon* create_daemon_() {
    * ## CODELAB Step 8 -- Add your own API keys
    */
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = OAUTH2_API_KEY,
-      .oauth2_client_id = OAUTH2_CLIENT_ID,
-      .oauth2_client_secret = OAUTH2_CLIENT_SECRET,
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
   };
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);

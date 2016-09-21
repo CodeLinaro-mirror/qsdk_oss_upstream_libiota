@@ -60,6 +60,10 @@ COMMON_LIBS += $(LIBDIR)/libbtcoex.a
 COMMON_LIBS += $(LIBDIR)/libcustpatches.a
 endif
 
+ifdef IOTA_OAUTH2_KEYS_HEADER
+IOTA_DEFINES += -DIOTA_OAUTH2_KEYS_HEADER='"$(IOTA_OAUTH2_KEYS_HEADER)"'
+endif
+
 LDFLAGS += -g
 LDFLAGS += -nostdlib
 LDFLAGS += -Wl,-EL

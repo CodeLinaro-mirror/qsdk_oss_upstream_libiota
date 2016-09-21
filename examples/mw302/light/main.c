@@ -22,6 +22,7 @@
 
 #include "examples/mw302/common/dev_framework.h"
 #include "iota/provider/log.h"
+#include "iota/oauth_keys.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_light_device.h"
 #include "platform/mw302/daemon.h"
@@ -122,17 +123,10 @@ IotaDaemon* create_daemon_() {
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
 
-  // TODO(jmccullough): Read keys from somewhere.
-  // Keys owners:
-  //   avakulenko@google.com
-  //   gene@chromium.org
-  //   vitalybuka@chromium.org
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ",
-      .oauth2_client_id =
-          "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps."
-          "googleusercontent.com",
-      .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx",
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
   };
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);

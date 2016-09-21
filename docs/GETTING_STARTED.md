@@ -54,6 +54,11 @@ required), you will need to checkout the weave-scheme source:
 $ git clone https://weave.googlesource.com/weave/schema
 ```
 
+# Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
+
 # Build the core library
 
 The core library for the host platform will be built in a single step.

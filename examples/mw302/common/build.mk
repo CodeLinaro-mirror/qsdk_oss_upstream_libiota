@@ -13,8 +13,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-
 libs-y += libiota-example-framework
 
 libiota-example-framework-cflags-y += $(libiota-cflags-y)
 libiota-example-framework-objs-y += dev_framework.c
+
+ifdef IOTA_OAUTH2_KEYS_HEADER
+global-cflags-y += -DIOTA_OAUTH2_KEYS_HEADER='"$(IOTA_OAUTH2_KEYS_HEADER)"'
+endif
+

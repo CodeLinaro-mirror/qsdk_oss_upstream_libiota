@@ -49,20 +49,7 @@ SOURCE_SYNC_COMMAND = ['git', 'pull']
 CLEAN_COMMAND = ['make', '-j', 'clean']
 DEVICE_NAME = 'device_under_test'
 
-# Keys taken from the light example.
-# Keys owners:
-#   avakulenko@google.com
-#   gene@chromium.org
-#   vitalybuka@chromium.org
-OAUTH2_API_KEY = 'AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ'
-OAUTH2_CLIENT_ID = (
-    '338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com')
-OAUTH2_CLIENT_SECRET = 'LS_iPYo_WIOE0m2VnLdduhnx'
-EXTRA_CFLAGS = (
-    'EXTRA_CFLAGS= '
-    '-DDEVICE_NAME=\\"%s\\" -DOAUTH2_API_KEY=\\"%s\\" '
-    '-DOAUTH2_CLIENT_ID=\\"%s\\" -DOAUTH2_CLIENT_SECRET=\\"%s\\"'
-    % (DEVICE_NAME, OAUTH2_API_KEY, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET))
+EXTRA_CFLAGS = ('EXTRA_CFLAGS=-DDEVICE_NAME=\\"%s\\"' % (DEVICE_NAME))
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
                  EXTRA_CFLAGS]
 
