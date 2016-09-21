@@ -78,6 +78,9 @@ directory.
 
 ### One time installation of layout and secondary boot image
 
+**Note** you must connect the JTAG UART mini USB port (not the micro USB OTG port) on
+the dev kit to the host machine.
+
 ```
 ./sdk/tools/OpenOCD/flashprog.py \
   -l sdk/libiota/examples/mw302/common/layout.txt \
@@ -100,9 +103,6 @@ automatically reset the device after programming, use:
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin -r
 ```
 
-**Note** that you have to connect the JTAG UART port (not the micro USB port) on
-the dev kit to the host machine.
-
 ### Logs
 
 You can use any serial input terminal for logs.
@@ -115,10 +115,10 @@ Launch minicom in setup mode.
 minicom -s
 ```
 
-Change the settings as follows
+Change the `Serial port setup` as follows
 
 ```
-  | A - Serial Device : */dev/ttyUSB1*
+  | A - Serial Device : /dev/ttyUSB1
   | B – Lockfile Location : /var/lock
   | C - Callin Program :
   | D - Callout Program :
