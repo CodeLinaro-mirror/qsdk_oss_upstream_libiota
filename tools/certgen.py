@@ -39,6 +39,8 @@ QC_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__),
                                         '../../iota-home/4010.tx.2.0_sdk'))
 SHARKSSL_TOOL = os.path.join(QC_ROOT, 'target/tool/linux/SharkSslParseCAList')
 
+SELFSIGNED_CA = os.path.join(IOTA_ROOT, 'tools/selfsigned.cert.pem')
+
 # pylint: disable=g-import-not-at-top
 from iota_certs import CertificateList
 from jinja2 import Environment
@@ -117,6 +119,13 @@ def main(args):
     return
 
   root_certs = get_root_certs()
+
+  # Add self signed CA if running TLS MITM test
+  if args.tls_mitm_test:
+    selfsigned_CA_file = open(SELFSIGNED_CA, 'r')
+    selfsigned_CA_cert = selfsigned_CA_file.read()
+    root_certs += selfsigned_CA_cert
+
   cert_list = CertificateList(root_certs)
   utcnow = datetime.datetime.utcnow()
 
@@ -177,6 +186,13 @@ def parse_args():
       '-f', '--force',
       help="""if enabled, the PEM cert file will build even if the SharkSSL
               tool cannot be found""",
+      action='store_true')
+  parser.add_argument(
+      '--tls_mitm_test',
+      help="""if enabled, a self signed CA certificate will be added to the PEM
+              cert file. The self signed CA issues a certificate used to test
+              hostname checking. Do NOT set this flag if building for
+              release.""",
       action='store_true')
   return parser.parse_args()
 
