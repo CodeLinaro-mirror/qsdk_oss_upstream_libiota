@@ -29,9 +29,13 @@
 #include "platform/mw302/mw_log.h"
 
 static const char kLightLogger[] = "iota_light";
+static GoogLightDevice* g_light_ = NULL;
 
 /** Sets the on off trait state and the led state. */
-static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
+static void set_power_switch_(GoogOnOff_OnOffState state) {
+  wmlog(kLightLogger, "turning light %s",
+        (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+
   wmlog(kLightLogger, " _");
   wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
   wmlog(kLightLogger, " =");
@@ -42,8 +46,9 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
     led_off(board_led_2());
   }
 
+  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_State on_off_state = {.state = state};
-  GoogOnOff_set_state(on_off, &on_off_state);
+  GoogOnOff_set_state(power_switch, &on_off_state);
 }
 
 /**
@@ -102,26 +107,26 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  light_set_state_(self, params->state);
+  set_power_switch_(params->state);
   return kIotaTraitCallbackStatusSuccess;
 }
 
 IotaDaemon* create_daemon_() {
-  GoogLightDevice* light = GoogLightDevice_create(
+  g_light_ = GoogLightDevice_create(
       GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
 
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
   GoogOnOff_set_callbacks(
       on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
-  light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
 
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
       .oauth2_api_key = IOTA_OAUTH2_API_KEY,
@@ -154,6 +159,52 @@ IotaDaemon* create_daemon_() {
   return g_iota_daemon;
 }
 
+/**
+ * Update the power switch state to on. This method should be
+ * called from the daemon thread context.
+ */
+static void set_power_switch_on_(void* context) {
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_ON);
+}
+
+/**
+ * Update the power switch state to off. This method should be
+ * called from the daemon thread context.
+ */
+static void set_power_switch_off_(void* context) {
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
+}
+
+/**
+ * CLI function to handle power switch on off toggle.
+ */
+static void cli_update_power_switch_(int argc, char** argv) {
+  if (argc != 2) {
+    wmlog(kLightLogger, "Expected on / off state");
+    return;
+  }
+
+  if (!strcasecmp(argv[1], "on")) {
+    mw_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_on_,
+                                         NULL);
+  } else if (!strcasecmp(argv[1], "off")) {
+    mw_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_off_,
+                                         NULL);
+  } else {
+    wmlog(kLightLogger, "Invalid power switch state");
+  }
+
+  return;
+}
+
+// Statically declared struct containing application specific CLI commands to
+// ensure it is alive for cli interaction.
+static struct cli_command app_cli_commands[] = {
+    {.name = "iota-update-power-switch",
+     .help = "<on/off>",
+     .function = cli_update_power_switch_},
+};
+
 int main(void) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
@@ -165,13 +216,16 @@ int main(void) {
   cli_init();
   mw_iota_dev_framework_init();
 
-  wmlog(kLightLogger, "Iota Light: application started");
+  cli_register_commands(app_cli_commands,
+                        sizeof(app_cli_commands) / sizeof(app_cli_commands[0]));
 
   rv = wmtime_init();
   if (rv < 0) {
     wmlog_e(kLightLogger, "wmtime_init failed: %d", rv);
     return rv;
   }
+
+  wmlog(kLightLogger, "Iota Light: application started");
 
   mw_iota_daemon_create_and_run(create_daemon_);
 
