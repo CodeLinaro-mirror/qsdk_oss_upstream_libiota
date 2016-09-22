@@ -30,6 +30,7 @@ extern "C" {
 #include "iota/trait/trait.h"
 
 typedef IotaDaemon* (*MwIotaDaemonBuilderCallback)(void);
+typedef void (*MwIotaDaemonApplicationCallback)(void* context);
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -69,6 +70,17 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
  * Notifies the daemon when connectivity changes.
  */
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+
+/**
+ * Makes a callback to an application callback function in the
+ * context of the daemon thread. Applications can use this
+ * mechanism to update device state within that callback. The
+ * callback is fired only once.
+ */
+void mw_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    MwIotaDaemonApplicationCallback callback,
+    void* context);
 
 #ifdef __cplusplus
 }

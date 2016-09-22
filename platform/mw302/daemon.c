@@ -35,6 +35,7 @@
 typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
+  kDaemonEventTypeApplicationJob = 2,
 } DaemonEventType;
 
 typedef struct {
@@ -45,6 +46,10 @@ typedef struct {
       IotaWeaveCloudRegistrationComplete callback;
       void* user_data;
     } registration;
+    struct {
+      MwIotaDaemonApplicationCallback callback;
+      void* user_data;
+    } application_job;
   };
 } DaemonEvent;
 
@@ -99,6 +104,12 @@ static void process_queue_(IotaDaemon* daemon) {
                                 event.registration.callback,
                                 event.registration.user_data);
       break;
+    case kDaemonEventTypeApplicationJob:
+      if (event.application_job.callback != NULL) {
+        event.application_job.callback(event.application_job.user_data);
+      }
+      break;
+
     default:
       wmlog_e(kLogger, "unknown event type %d", event.type);
       break;
@@ -272,6 +283,21 @@ void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
     daemon->providers.httpc->set_connected(daemon->providers.httpc,
                                            is_connected);
   }
+}
+
+void mw_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    MwIotaDaemonApplicationCallback callback,
+    void* context) {
+  DaemonEvent application_job_event = {
+      .type = kDaemonEventTypeApplicationJob,
+      .application_job =
+          {
+              .callback = callback, .user_data = context,
+          },
+  };
+
+  os_queue_send(&daemon_queue_, &application_job_event, OS_WAIT_FOREVER);
 }
 
 void mw_iota_daemon_destroy(IotaDaemon* daemon) {
