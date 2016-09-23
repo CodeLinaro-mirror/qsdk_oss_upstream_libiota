@@ -394,6 +394,9 @@ A_INT32 cli_daemon_destroy_(A_INT32 argc, A_CHAR* argv[]) {
 }
 
 static console_cmd_t dev_cli_commands[] = {
+    {.name = (A_CHAR*)"wmiconfig",
+     .description = (A_CHAR*)"wmiconfig <cmd> <args>",
+     .execute = swat_wmiconfig_handle},
     {.name = (A_CHAR*)"iota-connect",
      .description =
          (A_CHAR*)"iota-connect <ssid> <passphrase>: connect to wifi AP",
@@ -417,9 +420,6 @@ static console_cmd_t dev_cli_commands[] = {
      .description = (A_CHAR*)"iota-daemon-destroy: kill the daemon and "
                              "deallocate its resources.",
      .execute = cli_daemon_destroy_},
-    {.name = (A_CHAR*)"wmiconfig",
-     .description = (A_CHAR*)"wmiconfig <cmd> <args>",
-     .execute = swat_wmiconfig_handle},
 };
 
 A_INT32 attempt_wifi_reconnect_(void) {
