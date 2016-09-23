@@ -17,12 +17,14 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include <iota/provider/log.h>
 
 #include "iota/log_levels.h"
+#include "iota/provider/log.h"
 #include "src/log.h"
 
 IotaLog g_iota_log = &vprintf;
+
+static IotaTimeProvider* iota_log_time_provider = NULL;
 
 /**
  * Helper to convert from vararg signature to vprintf.
@@ -73,7 +75,17 @@ void iota_log_header_(const char* source_path,
       level_name = 'L';
   }
 
-  call_vprintf_("[%c %s:%i] ", level_name, basename, line);
+  time_t time = 0;
+  int64_t ticks_ms = 0;
+  if (iota_log_time_provider) {
+    time = iota_log_time_provider->get(iota_log_time_provider);
+    ticks_ms = iota_log_time_provider->get_ticks_ms(iota_log_time_provider);
+  }
+
+  // Displays the time as the amount of seconds since Unix epoch rounded to 7
+  // digits (~115 days) and the current number of ticks in the current second.
+  call_vprintf_("[(%i.%i)%c %s:%i] ", (int)(time % 10000000),
+                (int)(ticks_ms % 1000), level_name, basename, line);
 }
 
 void iota_log_append_(const char* source_path,
@@ -131,4 +143,12 @@ void iota_log_simple_(const char* format, ...) {
 
 void iota_set_log_function(IotaLog log) {
   g_iota_log = log;
+}
+
+void iota_set_log_time_provider(IotaTimeProvider* provider) {
+  iota_log_time_provider = provider;
+}
+
+IotaTimeProvider* iota_get_log_time_provider(void) {
+  return iota_log_time_provider;
 }

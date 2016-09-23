@@ -22,6 +22,7 @@ extern "C" {
 #endif
 
 #include <stdarg.h>
+#include "iota/provider/time.h"
 
 /**
  * Prints variable argument list based on format.
@@ -30,6 +31,10 @@ extern "C" {
 typedef int (*IotaLog)(const char* format, va_list args);
 
 void iota_set_log_function(IotaLog log);
+
+void iota_set_log_time_provider(IotaTimeProvider* provider);
+
+IotaTimeProvider* iota_get_log_time_provider(void);
 
 #ifdef __cplusplus
 }
