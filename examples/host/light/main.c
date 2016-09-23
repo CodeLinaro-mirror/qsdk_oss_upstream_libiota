@@ -23,7 +23,7 @@
 #include "iota/trait/gen/goog_device.h"
 #include "iota/oauth_keys.h"
 #include "platform/host/daemon.h"
-#include "src/log.h"
+#include "iota/log.h"
 
 static IotaDaemon* g_iota_daemon_;
 static GoogLightDevice* g_light_;

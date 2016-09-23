@@ -17,13 +17,12 @@
 #include "examples/qc4010/common/dev_framework.h"
 
 #include "iota/alloc.h"
-#include "iota/provider/log.h"
+#include "iota/log.h"
 #include "iota/oauth_keys.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_light_device.h"
 
 #include "platform/qc4010/daemon.h"
-#include "platform/qc4010/qc_log.h"
 
 #include "base.h"
 #include "qcom_cli.h"
@@ -47,12 +46,12 @@ console_cmd_t iota_light_cli_commands[] = {
 
 /** Sets the on off trait state. */
 static void set_power_switch_(GoogOnOff_OnOffState state) {
-  QC_IOTA_LOG(" _");
-  QC_IOTA_LOG("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
-  QC_IOTA_LOG(" =");
+  IOTA_LOG_INFO(" _");
+  IOTA_LOG_INFO("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
+  IOTA_LOG_INFO(" =");
 
-  QC_IOTA_LOG("turning light %s",
-              (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+  IOTA_LOG_INFO("turning light %s",
+                (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
 
   GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_State on_off_state = {.state = state};
@@ -73,7 +72,7 @@ static void show_brightness_histogram_(float brightness) {
   }
   histogram[kSteps] = '\0';
 
-  QC_IOTA_LOG("Bright: |%s|", histogram);
+  IOTA_LOG_INFO("Bright: |%s|", histogram);
 }
 
 /** Sets the brightness level */
@@ -89,11 +88,11 @@ static void dimmer_set_state_(float brightness) {
 
   GoogOnOff_get_state(on_off, &on_off_state);
   if (brightness == 0 && on_off_state.state == GoogOnOff_ON_OFF_STATE_ON) {
-    QC_IOTA_LOG("Brightness is zero, turning light off.");
+    IOTA_LOG_INFO("Brightness is zero, turning light off.");
     set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
   } else if (brightness != 0 &&
              on_off_state.state == GoogOnOff_ON_OFF_STATE_OFF) {
-    QC_IOTA_LOG("Brightness is non-zero, turning light on.");
+    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
     set_power_switch_(GoogOnOff_ON_OFF_STATE_ON);
   }
 }
@@ -129,7 +128,7 @@ static IotaTraitCallbackStatus device_setconfig_(
   IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
   IotaStatus status = iota_daemon_write_device_state(daemon, &device_state);
   if (!is_iota_status_success(status)) {
-    QC_IOTA_LOG("Error saving device state: %d\n", status);
+    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
     return kIotaTraitCallbackStatusFailure;
   }
   GoogDevice_set_state(self, &device_state);
@@ -183,7 +182,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 }
 
 static QcIotaDaemon* create_daemon_(void) {
-  QC_IOTA_LOG("Inside create_daemon_");
+  IOTA_LOG_INFO("Inside create_daemon_");
 
   g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
@@ -257,7 +256,7 @@ static void set_power_switch_off_(void* context) {
  */
 static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]) {
   if (argc != 2) {
-    QC_IOTA_LOG("Expected on/off state");
+    IOTA_LOG_INFO("Expected on/off state");
     return A_ERROR;
   }
 
@@ -268,7 +267,7 @@ static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]) {
     qc_iota_daemon_queue_application_job(g_qc_iota_daemon,
                                          set_power_switch_off_, NULL);
   } else {
-    QC_IOTA_LOG("Invalid power switch state");
+    IOTA_LOG_INFO("Invalid power switch state");
   }
 
   return A_OK;

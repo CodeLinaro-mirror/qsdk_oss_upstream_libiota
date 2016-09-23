@@ -18,14 +18,10 @@
 
 #include <wmtime.h>
 #include <wm_os.h>
-#include <wmlog.h>
 #include <stdlib.h>
 
 #include "iota/alloc.h"
-#include "iota/provider/log.h"
-
-// TODO(borthakur): Move this to logger provider
-static const char* logger = "libiota";
+#include "iota/log.h"
 
 typedef struct { IotaTimeProvider iota_provider; } MwTimeProvider;
 
@@ -46,13 +42,12 @@ IotaTimeProvider* mw_iota_time_provider_create() {
       (MwTimeProvider*)IOTA_ALLOC(sizeof(MwTimeProvider));
 
   if (provider == NULL) {
-    wmlog_e(logger, "Provider allocation Failure");
+    IOTA_LOG_ERROR("Provider allocation Failure");
     return NULL;
   }
 
   if (wmtime_time_get_posix() < IOTA_BUILD_TIME) {
-    wmlog(logger,
-          "WARNING: Time not set.  Forcing system time to build time.");
+    IOTA_LOG_INFO("WARNING: Time not set.  Forcing system time to build time.");
     wmtime_time_set_posix(IOTA_BUILD_TIME);
   }
 

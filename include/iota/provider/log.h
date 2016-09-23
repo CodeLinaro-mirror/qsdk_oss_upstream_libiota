@@ -22,7 +22,6 @@ extern "C" {
 #endif
 
 #include <stdarg.h>
-#include "iota/provider/time.h"
 
 /**
  * Prints variable argument list based on format.
@@ -30,11 +29,12 @@ extern "C" {
  */
 typedef int (*IotaLog)(const char* format, va_list args);
 
+/**
+ * Assigns a platform specific log function to the weave logging function.
+ * Use this function when initializing the application to tell weave how to
+ * print messages to stdout.
+ */
 void iota_set_log_function(IotaLog log);
-
-void iota_set_log_time_provider(IotaTimeProvider* provider);
-
-IotaTimeProvider* iota_get_log_time_provider(void);
 
 #ifdef __cplusplus
 }

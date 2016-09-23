@@ -19,56 +19,54 @@
 #include <psm.h>
 #include <wm_os.h>
 #include <wmerrno.h>
-#include <wmlog.h>
 #include <wmstdio.h>
 #include <wmtime.h>
 
+#include "iota/log.h"
 #include "platform/mw302/mw_compat.h"
 
 extern bool time_test(void);
 extern bool storage_test(void);
 
-static const char* logger = "libiota_test";
-
-#define MW_IOTA_TEST(test_name)            \
-  if (test_name()) {                       \
-    wmlog(logger, #test_name " passed");   \
-  } else {                                 \
-    wmlog_e(logger, #test_name " failed"); \
+#define MW_IOTA_TEST(test_name)           \
+  if (test_name()) {                      \
+    IOTA_LOG_INFO(#test_name " passed");  \
+  } else {                                \
+    IOTA_LOG_ERROR(#test_name " failed"); \
   }
 
 int init_(void) {
   // Cli init is required to get the command prompt on serial terminal.
   int rv = cli_init();
   if (rv != WM_SUCCESS) {
-    wmlog_e(logger, "Cli init failed.");
+    IOTA_LOG_ERROR("Cli init failed.");
     return rv;
   }
 
   // For time apis.
   rv = wmtime_init();
   if (rv != WM_SUCCESS) {
-    wmlog_e(logger, "wmtime_init failed");
+    IOTA_LOG_ERROR("wmtime_init failed");
     return rv;
   }
 
   // For adding debug time apis like set time on serial command prompt.
   rv = wmtime_cli_init();
   if (rv != WM_SUCCESS) {
-    wmlog_e(logger, "wmtime cli init failed");
+    IOTA_LOG_ERROR("wmtime cli init failed");
     return rv;
   }
 
   rv = app_psm_init();
   if (rv != WM_SUCCESS) {
-    wmlog_e(logger, "psm init failed");
+    IOTA_LOG_ERROR("psm init failed");
     return rv;
   }
 
   // Allows user to check data in psm/ftfs partition.
   rv = mw_iota_psm_cli_init(sys_psm_get_handle(), NULL);
   if (rv != WM_SUCCESS) {
-    wmlog_e(logger, "Error: psm_cli_init failed");
+    IOTA_LOG_ERROR("Error: psm_cli_init failed");
   }
 
   return WM_SUCCESS;
@@ -76,10 +74,10 @@ int init_(void) {
 
 int main(void) {
   wmstdio_init(UART0_ID, 0);
-  wmlog(logger, "Application started");
+  IOTA_LOG_INFO("Application started");
 
   if (init_() != WM_SUCCESS) {
-    wmlog_e(logger, "Error initializing WM SDK");
+    IOTA_LOG_ERROR("Error initializing WM SDK");
     return -1;
   }
 

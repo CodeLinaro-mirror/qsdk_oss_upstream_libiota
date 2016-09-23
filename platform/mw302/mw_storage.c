@@ -15,14 +15,12 @@
  */
 
 #include "platform/mw302/mw_storage.h"
-#include "iota/alloc.h"
 
 #include <psm-v2.h>
 #include <wmerrno.h>
-#include <wmlog.h>
 
-// TODO(borthakur): Move this to MW logger provider.
-static const char* logger = "libiota";
+#include "iota/alloc.h"
+#include "iota/log.h"
 
 static const char kSettingsFileName[] = {"libiota.settings"};
 static const char kKeysFileName[] = {"libiota.name_keys"};
@@ -50,7 +48,7 @@ const char* get_psm_object_name_(IotaStorageFileName name) {
     case kIotaStorageFileNameGoogDeviceState:
       return kGoogDeviceStateFileName;
     default:
-      wmlog_e(logger, "Unsupported file type: %d", name);
+      IOTA_LOG_ERROR("Unsupported file type: %d", name);
       return NULL;
   }
 }
@@ -82,7 +80,7 @@ IotaStatus mw_iota_storage_get_(IotaStorageProvider* provider,
     *result_len = ret;
     return kIotaStatusSuccess;
   } else if (ret == -WM_E_NOSPC) {
-    wmlog_w(logger, "Input buffer too small");
+    IOTA_LOG_WARN("Input buffer too small");
     *result_len = psm_get_variable_size(psm_handle, psm_object_name);
     if (*result_len < 0) {
       return kIotaStatusStorageError;
@@ -132,7 +130,7 @@ IotaStorageProvider* mw_iota_storage_provider_create(psm_hnd_t psm_handle) {
       (MwStorageProvider*)IOTA_ALLOC(sizeof(MwStorageProvider));
 
   if ((provider == NULL)) {
-    wmlog_e(logger, "Provider allocation failed");
+    IOTA_LOG_ERROR("Provider allocation failed");
     return NULL;
   }
 

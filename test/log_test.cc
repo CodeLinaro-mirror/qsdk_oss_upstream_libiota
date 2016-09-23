@@ -15,7 +15,6 @@
  */
 
 #include "gtest/gtest.h"
-#include "iota/log_levels.h"
 #include "iota/status.h"
 #include "src/log.h"
 #include "test/buffer_util.h"

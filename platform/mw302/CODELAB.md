@@ -90,7 +90,7 @@ void show_histogram(float brightness) {
   }
   histogram[kSteps] = '\0';
 
-  wmlog(kLightLogger, "Bright: |%s|", histogram);
+  IOTA_LOG_INFO("Bright: |%s|", histogram);
 }
 
 void dimmer_set_state_(GoogBrightness* self, float brightness) {

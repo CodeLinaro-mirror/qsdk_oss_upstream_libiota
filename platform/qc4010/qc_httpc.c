@@ -16,6 +16,9 @@
 
 #include "platform/qc4010/qc_httpc.h"
 
+// This header must be included before qcom_common due to definition conflicts.
+#include "iota/provider/time.h"
+
 #include "qcom/basetypes.h"
 #include "qcom/qcom_common.h"
 #include "qcom/qcom_network.h"
@@ -27,7 +30,7 @@
 #include "iota/config.h"
 #include "iota/status.h"
 #include "iota/root_certs.h"
-#include "platform/qc4010/qc_log.h"
+#include "iota/log.h"
 
 #ifndef QC_IOTA_MAX_CONCURRENT_CONNECTIONS
 #define QC_IOTA_MAX_CONCURRENT_CONNECTIONS 2
@@ -219,7 +222,7 @@ static bool extract_hostname_path_(const char* url,
   } else if (strncmp(url, "https://", 8) == 0) {
     scheme_length = 8;
   } else {
-    QC_IOTA_LOG("Unsupported scheme");
+    IOTA_LOG_WARN("Unsupported scheme");
     return false;
   }
 
@@ -234,7 +237,7 @@ static bool extract_hostname_path_(const char* url,
   }
 
   if (hostname_length >= size) {
-    QC_IOTA_LOG("hostname too long");
+    IOTA_LOG_WARN("hostname too long");
     return false;
   }
 
@@ -252,21 +255,23 @@ static bool extract_hostname_path_(const char* url,
 static bool handle_response_(QcHttpClientProvider* qc_httpc,
                              IotaQcRequest* iota_qc_request,
                              IotaQcResponse* iota_qc_response) {
-  QC_IOTA_LOG(
+  IOTA_LOG_INFO(
       "Response for request:%d length:%d http_status_code:%d response_state:%d",
       iota_qc_request->response->request_id, iota_qc_response->length,
       iota_qc_response->http_status_code, iota_qc_response->state);
 
   switch (iota_qc_response->state) {
     case -4:
-      QC_IOTA_LOG("Request %d timed out", iota_qc_request->response->request_id);
+      IOTA_LOG_WARN("Request %d timed out",
+                    iota_qc_request->response->request_id);
       iota_qc_request->request_status = kIotaStatusHttpRequestTimeout;
       break;
     case 0:
     case 1:
       break;
     default:
-      QC_IOTA_LOG("Request %d encountered an error", iota_qc_request->response->request_id);
+      IOTA_LOG_WARN("Request %d encountered an error",
+                    iota_qc_request->response->request_id);
       iota_qc_request->request_status = kIotaStatusHttpRequestFailure;
   }
 
@@ -305,7 +310,7 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
     if (consumed > 0) {
       iota_buffer_consume(&response->data_buf, consumed);
     } else if (consumed < 0) {
-      QC_IOTA_LOG("stream_response_callback rv=%d, closing.", consumed);
+      IOTA_LOG_INFO("stream_response_callback rv=%d, closing.", consumed);
       release_request_(qc_httpc, iota_qc_request);
     }
   }
@@ -330,9 +335,9 @@ void http_response_callback_(void* context,
       tx_queue_send(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
   if (result == TX_QUEUE_FULL) {
     // TODO(borthakur): Handle this more gracefully.
-    QC_IOTA_LOG("No Space in response queue, dropping response");
+    IOTA_LOG_WARN("No Space in response queue, dropping response");
   } else if (result != TX_SUCCESS) {
-    QC_IOTA_LOG("Response could not be enqueued");
+    IOTA_LOG_WARN("Response could not be enqueued");
   }
 }
 
@@ -349,7 +354,7 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
   }
 
   if (qc_request->is_http_connected) {
-    QC_IOTA_LOG("Request already connected");
+    IOTA_LOG_INFO("Request already connected");
     return true;
   }
 
@@ -362,14 +367,14 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
   qc_request->path = (A_UINT8*)url + path_start_index;
 
   int request_id = qc_request->response->request_id;
-  QC_IOTA_LOG("request: %d Connecting to: %s path: %s", request_id,
-              qc_request->hostname, url + path_start_index);
+  IOTA_LOG_INFO("request: %d Connecting to: %s path: %s", request_id,
+                qc_request->hostname, url + path_start_index);
 
   strncpy(ssl_config->matchName, qc_request->hostname,
           sizeof(ssl_config->matchName));
 
   if (qcom_SSL_context_configure(ssl_ctx, ssl_config) != 1) {
-    QC_IOTA_LOG("Failed to configure ssl context");
+    IOTA_LOG_ERROR("Failed to configure ssl context");
     return false;
   }
 
@@ -379,12 +384,12 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
       ssl_ctx, http_response_callback_, (int*)request_id);
 
   if (http_client_handle == A_ERROR) {
-    QC_IOTA_LOG("Error connecting to %s, request id: %d", qc_request->hostname,
-                request_id);
+    IOTA_LOG_ERROR("Error connecting to %s, request id: %d",
+                   qc_request->hostname, request_id);
     return false;
   } else if (http_client_handle == A_NO_HTTP_SESSION) {
-    QC_IOTA_LOG("No http session available to connect to %s, request id: %d",
-                qc_request->hostname, request_id);
+    IOTA_LOG_ERROR("No http session available to connect to %s, request id: %d",
+                   qc_request->hostname, request_id);
     return false;
   }
   qc_request->http_client_handle = http_client_handle;
@@ -398,9 +403,9 @@ void disconnect_(QcHttpClientProvider* qc_httpc,
   if (iota_qc_request->is_http_connected) {
     if (qcom_http_client_disconnect(iota_qc_request->http_client_handle) ==
         A_ERROR) {
-      QC_IOTA_LOG("Error disconnecting from %s, request id: %d",
-                  iota_qc_request->hostname,
-                  iota_qc_request->response->request_id);
+      IOTA_LOG_ERROR("Error disconnecting from %s, request id: %d",
+                     iota_qc_request->hostname,
+                     iota_qc_request->response->request_id);
     }
     // Irrespective of the disconect success or failure, set state to failure
     // to ensure that this local flag can be correctly used for the next
@@ -417,7 +422,7 @@ static bool send_(QcHttpClientProvider* qc_httpc,
                   IotaHttpClientRequest* iota_request) {
   // Clear and Set headers.
   if (qcom_http_client_clear_header(qc_request->http_client_handle) != A_OK) {
-    QC_IOTA_LOG("Failed to clear previous headers");
+    IOTA_LOG_ERROR("Failed to clear previous headers");
     return false;
   }
   for (size_t i = 0; i < iota_request->header_count; ++i) {
@@ -425,7 +430,7 @@ static bool send_(QcHttpClientProvider* qc_httpc,
                                     (A_CHAR*)iota_request->headers[i].name,
                                     (A_CHAR*)iota_request->headers[i].value) !=
         A_OK) {
-      QC_IOTA_LOG("Failed to set header");
+      IOTA_LOG_ERROR("Failed to set header");
       return false;
     }
   }
@@ -437,7 +442,7 @@ static bool send_(QcHttpClientProvider* qc_httpc,
         qcom_http_client_set_body(qc_request->http_client_handle,
                                   (const A_CHAR*)iota_request->post_data,
                                   body_size) != A_OK) {
-      QC_IOTA_LOG("Failed to set body");
+      IOTA_LOG_ERROR("Failed to set body");
       return false;
     }
   }
@@ -457,15 +462,15 @@ static bool send_(QcHttpClientProvider* qc_httpc,
       request_type = HTTP_CLIENT_PATCH_CMD;
       break;
     default:
-      QC_IOTA_LOG("unknown method %d", iota_request->method);
+      IOTA_LOG_WARN("unknown method %d", iota_request->method);
       return false;
   }
 
   int request_id = qc_request->response->request_id;
   if (qcom_http_client_request(qc_request->http_client_handle, request_type,
                                (A_CHAR*)qc_request->path, NULL) == A_ERROR) {
-    QC_IOTA_LOG("Request failed for id:%d path:%s", request_id,
-                qc_request->path);
+    IOTA_LOG_ERROR("Request failed for id:%d path:%s", request_id,
+                   qc_request->path);
     return false;
   }
 
@@ -484,7 +489,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   {  // TODO(borthakur): Remove this commented debug logging portion.
     if (iota_request->post_data != NULL) {
       int total_len = strlen(iota_request->post_data);
-      QC_IOTA_LOG("Request Payload lenght:%d %s", total_len,
+      IOTA_LOG_INFO("Request Payload lenght:%d %s", total_len,
                   iota_request->post_data);
 
       for (int k = 0; k < total_len; ++k) {
@@ -494,21 +499,21 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
         }
       }
     } else {
-      QC_IOTA_LOG("No request payload");
+      IOTA_LOG_INFO("No request payload");
     }
 
     if (iota_request->final_callback == NULL) {
-      QC_IOTA_LOG("Null response CB");
+      IOTA_LOG_INFO("Null response CB");
     }
 
     if (iota_request->stream_response_callback == NULL) {
-      QC_IOTA_LOG("Null Stram CB");
+      IOTA_LOG_INFO("Null Stram CB");
     }
   }  // End of debug logging.
 #endif
 
   if (qc_httpc->request != NULL) {
-    QC_IOTA_LOG("Concurrent request");
+    IOTA_LOG_INFO("Concurrent request");
   }
 
   IotaQcRequest* request = IOTA_ALLOC(sizeof(IotaQcRequest));
@@ -532,7 +537,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   }
 
   if (request->ssl_ctx == NULL) {
-    QC_IOTA_LOG("All ssl contexts are currently in use, will try again later");
+    IOTA_LOG_WARN(
+        "All ssl contexts are currently in use, will try again later");
     // We notify through the callback that there was an error. The request is
     // flagged by the daemon loop checking to see that the ssl ctx is unset.
     request->request_status = kIotaStatusHttpTooManyConnections;
@@ -559,7 +565,7 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
         tx_queue_receive(&qc_response_queue_, &iota_qc_response, timeout);
     if (result != TX_SUCCESS) {
       if (result != TX_QUEUE_EMPTY) {
-        QC_IOTA_LOG("Error receiving from queue %d", result);
+        IOTA_LOG_ERROR("Error receiving from queue %d", result);
       }
       return;
     }
@@ -568,8 +574,8 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
     IotaQcRequest* iota_qc_request =
         find_request_in_list(qc_httpc, iota_qc_response.request_id);
     if (iota_qc_request == NULL) {
-      QC_IOTA_LOG("Request with id:%d not found, dropping response",
-                  iota_qc_response.request_id);
+      IOTA_LOG_WARN("Request with id:%d not found, dropping response",
+                    iota_qc_response.request_id);
     } else {
       handle_response_(qc_httpc, iota_qc_request, &iota_qc_response);
     }
@@ -619,7 +625,7 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
       &qc_response_queue_, "iota_qc_response_q", sizeof(IotaQcResponse) / 4,
       &qc_response_queue_pool_, sizeof(qc_response_queue_pool_));
   if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("Response queue creation failed with code: %d", rv);
+    IOTA_LOG_ERROR("Response queue creation failed with code: %d", rv);
     return NULL;
   }
 
@@ -663,14 +669,14 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
     IotaSslContext* iota_ssl_ctx = &provider->ssl_ctx_pool[i];
     iota_ssl_ctx->ssl_ctx = qcom_SSL_ctx_new(SSL_CLIENT, 6000, 3500, 0);
     if (iota_ssl_ctx->ssl_ctx == NULL) {
-      QC_IOTA_LOG("Unable to create new ssl context");
+      IOTA_LOG_ERROR("Unable to create new ssl context");
       destroy_((IotaHttpClientProvider*)provider);
       return NULL;
     }
     if (qcom_SSL_setCaList(iota_ssl_ctx->ssl_ctx,
                           (A_UINT8*)kIotaRootCertsSharkBin,
                           kIotaRootCertsSharkBinSize) < A_OK) {
-      QC_IOTA_LOG("Unable to set ca list for ssl context");
+      IOTA_LOG_ERROR("Unable to set ca list for ssl context");
       destroy_((IotaHttpClientProvider*)provider);
       return NULL;
     }
@@ -696,7 +702,7 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
   while (request != NULL) {
     bool request_complete = is_request_complete_(request);
     if (request_complete || !qc_httpc->is_wifi_connected) {
-      QC_IOTA_LOG("Request id: %d complete", request->response->request_id);
+      IOTA_LOG_INFO("Request id: %d complete", request->response->request_id);
       // If request is not complete, the above condition implies that the wifi
       // connection has been lost. As such, we mark the status as wifi loss.
       if (!request_complete) {

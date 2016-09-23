@@ -18,7 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "iota/log_levels.h"
 #include "iota/provider/log.h"
 #include "src/log.h"
 
@@ -88,11 +87,11 @@ void iota_log_header_(const char* source_path,
                 (int)(ticks_ms % 1000), level_name, basename, line);
 }
 
-void iota_log_append_(const char* source_path,
-                      int line,
-                      int level,
-                      const char* format,
-                      ...) {
+void iota_log_append(const char* source_path,
+                     int line,
+                     int level,
+                     const char* format,
+                     ...) {
   iota_log_header_(source_path, line, level);
 
   va_list ap;
@@ -105,10 +104,10 @@ void iota_log_append_(const char* source_path,
   call_vprintf_("\r\n");
 }
 
-void iota_log_lines_(const char* source_path,
-                     int line,
-                     int level,
-                     const IotaConstBuffer buffer) {
+void iota_log_lines(const char* source_path,
+                    int line,
+                    int level,
+                    const IotaConstBuffer buffer) {
   const char* bytes;
   size_t length;
   iota_const_buffer_get_bytes(&buffer, (const uint8_t**)&bytes, &length);

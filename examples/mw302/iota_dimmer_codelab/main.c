@@ -27,14 +27,11 @@
 #include <wmstdio.h>
 
 #include "examples/mw302/common/dev_framework.h"
-#include "iota/provider/log.h"
+#include "iota/log.h"
 #include "iota/oauth_keys.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_light_device.h"
 #include "platform/mw302/daemon.h"
-#include "platform/mw302/mw_log.h"
-
-static const char kLightLogger[] = "iota_light";
 
 /**
  * ## CODELAB Step 1 -- Add state variables
@@ -47,11 +44,11 @@ static const char kLightLogger[] = "iota_light";
 
 /** Sets the on off trait state and the led state. */
 static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
-  wmlog(kLightLogger, "turning light %s",
-        (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
-  wmlog(kLightLogger, " _");
-  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
-  wmlog(kLightLogger, " =");
+  IOTA_LOG_INFO("turning light %s",
+                (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+  IOTA_LOG_INFO(" _");
+  IOTA_LOG_INFO("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
+  IOTA_LOG_INFO(" =");
 
   if (state == GoogOnOff_ON_OFF_STATE_ON) {
     led_on(board_led_2());
@@ -101,7 +98,7 @@ static IotaTraitCallbackStatus device_setconfig_(
   IotaStatus status =
       iota_daemon_write_device_state(g_iota_daemon, &device_state);
   if (!is_iota_status_success(status)) {
-    wmlog_e(kLightLogger, "Error saving device state: %d\n", status);
+    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
   }
   GoogDevice_set_state(self, &device_state);
 
@@ -155,7 +152,7 @@ IotaDaemon* create_daemon_() {
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
   if (!iota_device) {
-    wmlog_e(kLightLogger, "Device create from interface failed");
+    IOTA_LOG_ERROR("Device create from interface failed");
     GoogLightDevice_destroy(light);
     return NULL;
   }
@@ -198,7 +195,7 @@ IotaDaemon* create_daemon_() {
 int main(void) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmstdio_init failed: %d", rv);
+    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
     return rv;
   }
   iota_set_log_function(&mw_iota_log);
@@ -206,11 +203,11 @@ int main(void) {
   cli_init();
   mw_iota_dev_framework_init();
 
-  wmlog(kLightLogger, "Iota Light: application started");
+  IOTA_LOG_INFO("Iota Light: application started");
 
   rv = wmtime_init();
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmtime_init failed: %d", rv);
+    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
     return rv;
   }
 
