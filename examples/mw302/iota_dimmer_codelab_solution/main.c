@@ -216,6 +216,11 @@ IotaDaemon* create_daemon_() {
 
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+  if (!iota_device) {
+    wmlog_e(kLightLogger, "Device create from interface failed");
+    GoogLightDevice_destroy(light);
+    return NULL;
+  }
 
   /**
    * ## CODELAB Step 8 -- Add your own API keys

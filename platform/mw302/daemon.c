@@ -122,8 +122,25 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   IotaDaemon* daemon = create_args->builder();
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
 
-  // All done.
+  // Indicate to caller thread to proceed.
   os_semaphore_put(&create_args->sem);
+
+  if (!daemon) {
+    wmlog_e(kLogger, "Daemon create failed, thread exiting.");
+    // Delete the current thread by passing NULL.
+    os_thread_delete(NULL);
+    return;
+  }
+
+  int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
+                           &daemon_queue_pool_);
+  if (rv) {
+    wmlog_e(kLogger, "Daemon queue creation failed: %d", rv);
+    iota_daemon_destroy(daemon);
+    // Delete the current thread by passing NULL.
+    os_thread_delete(NULL);
+    return;
+  }
 
   wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
         is_iota_weave_cloud_registered(daemon->cloud), mw_daemon->is_connected);
@@ -166,19 +183,20 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   // Destroy the daemon.
   iota_daemon_destroy(daemon);
 
+  os_queue_delete(&daemon_queue_);
+
+  // Indicate to the caller that Daemon thread cleanup is complete.
   os_semaphore_put(daemon_exit_semaphore);
+
+  wmlog(kLogger, "Daemon thread terminated");
+  // Delete the current thread by passing NULL.
+  os_thread_delete(NULL);
 }
 
 void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
-  int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
-                           &daemon_queue_pool_);
-  if (rv) {
-    wmlog_e(kLogger, "queue creation failed: %d", rv);
-    assert(false);
-  }
 
   CreateArgs_ create_args = {.builder = builder};
-  rv = os_semaphore_create(&create_args.sem, "iota_daemon_create");
+  int rv = os_semaphore_create(&create_args.sem, "iota_daemon_create");
   if (rv) {
     wmlog_e(kLogger, "creation semaphore failed: %d", rv);
     assert(false);
@@ -319,8 +337,4 @@ void mw_iota_daemon_destroy(IotaDaemon* daemon) {
   // Wait for daemon to destroy exit event loop and destroy its resources.
   os_semaphore_get(&daemon_exit_semaphore, OS_WAIT_FOREVER);
   os_semaphore_delete(&daemon_exit_semaphore);
-
-  os_queue_delete(&daemon_queue_);
-  os_thread_delete(&daemon_event_thread_);
-  wmlog(kLogger, "Daemon thread terminated");
 }
