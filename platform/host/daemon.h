@@ -30,6 +30,11 @@ extern "C" {
 #include "iota/provider/providers.h"
 #include "iota/trait/trait.h"
 
+typedef IotaDaemon* (*HostIotaDaemonBuilderCallback)(void);
+typedef void (*HostIotaDaemonApplicationCallback)(void* context);
+typedef void (*HostIotaDaemonRegistrationCallback)(IotaStatus status,
+                                                   void* context);
+
 /**
  * Specifies behavior for the host daemon.
  *
@@ -72,6 +77,9 @@ IotaDaemon* host_iota_daemon_create_with_providers(
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
 
+
+void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback callback);
+
 /**
  * Returns the daemon device.
  */
@@ -85,29 +93,21 @@ IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
 /**
  * Initiates device registration with the provided registration ticket.
  */
-void host_iota_daemon_register(
+IotaStatus host_iota_daemon_register(
     IotaDaemon* daemon,
     const char* registration_ticket,
-    IotaWeaveCloudRegistrationComplete complete_callback,
-    void* user_data);
+    HostIotaDaemonRegistrationCallback callback,
+    void* context);
 
 /**
- * Runs the daemon and blocks until the daemon is shutdown.
+ * Sets the network connection state of the daemon.
  */
-void host_iota_daemon_run(IotaDaemon* daemon);
-
-/** Terminates the run loop. */
-void host_iota_daemon_shutdown(IotaDaemon* daemon);
+void host_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
 
 /**
- * Executes any work that the daemon is aware of.
+ * Stops the daemon thread and destroys the providers and daemon.
  */
-bool host_iota_daemon_run_once(IotaDaemon* daemon);
-
-/**
- * Destroys the daemon and associated traits.
- */
-void host_iota_daemon_destroy(IotaDaemon* daemon);
+void host_iota_daemon_stop_and_destroy(IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

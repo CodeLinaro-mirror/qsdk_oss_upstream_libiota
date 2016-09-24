@@ -27,14 +27,12 @@
 
 static IotaDaemon* g_iota_daemon_;
 static GoogLightDevice* g_light_;
+static char* g_cacert_file_;
 
 /**
  * Signals the handler to gracefully shut down the daemon.
  */
 void signal_handler(int sig) {
-  fprintf(stderr, "Shutting down daemon\n");
-  host_iota_daemon_shutdown(g_iota_daemon_);
-
   // Reset the handler to default for this signal so that future attempts
   // kill the program.
   struct sigaction action;
@@ -63,16 +61,6 @@ void register_signal_handler() {
     perror("Setting signal failed\n");
     exit(1);
   }
-}
-
-static void registration_complete_(IotaWeaveCloud* cloud,
-                                   IotaStatus status,
-                                   void* data) {
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
-    exit(-1);
-  }
-  IOTA_LOG_INFO("Registration Succeeded.");
 }
 
 static IotaTraitCallbackStatus device_setconfig_(
@@ -163,25 +151,8 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-int main(int argc, char** argv) {
-  IOTA_LOG_INFO("Starting light example.");
-
-  char* registration_ticket = NULL;
-  char* cacert_file = NULL;
-
-  int opt;
-  while ((opt = getopt(argc, argv, "r:c:")) != -1) {
-    switch (opt) {
-      case 'r': {
-        registration_ticket = strdup(optarg);
-        break;
-      }
-      case 'c': {
-        cacert_file = strdup(optarg);
-        break;
-      }
-    }
-  }
+static IotaDaemon* create_daemon_(void) {
+  IOTA_LOG_INFO("Inside create_daemon_");
 
   g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
 
@@ -210,7 +181,7 @@ int main(int argc, char** argv) {
   g_iota_daemon_ = host_iota_daemon_create(
       iota_device, "light",
       (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys,
-                              .cacert_file = cacert_file});
+                              .cacert_file = g_cacert_file_});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
@@ -227,22 +198,65 @@ int main(int argc, char** argv) {
   strcpy(device_state.firmware_version, "v0.92beta");
   GoogDevice_set_state(device_trait, &device_state);
 
+  return g_iota_daemon_;
+}
+
+static void registration_complete_(IotaStatus status, void* context) {
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
+  } else {
+    IOTA_LOG_INFO("Registration Succeeded.");
+  }
+}
+
+int main(int argc, char** argv) {
+  IOTA_LOG_INFO("Starting light example.");
+
+  char* registration_ticket = NULL;
+  g_cacert_file_ = NULL;
+
+  int opt;
+  while ((opt = getopt(argc, argv, "r:c:")) != -1) {
+    switch (opt) {
+      case 'r': {
+        registration_ticket = strdup(optarg);
+        break;
+      }
+      case 'c': {
+        g_cacert_file_ = strdup(optarg);
+        break;
+      }
+    }
+  }
+
+  // Register signal handler to catch interrupt.
   register_signal_handler();
 
+  // Create the daemon and run it.
+  host_iota_daemon_create_and_run((void*)create_daemon_);
+
+  // TODO(prashanthsw): Investigate network manager libraries to change
+  // connection state on network events.
+
+  // Force the daemon to the connected state.
+  host_iota_daemon_set_connected(g_iota_daemon_, true);
+
+  // Register the device.
   if (registration_ticket != NULL) {
     host_iota_daemon_register(g_iota_daemon_, registration_ticket,
                               registration_complete_, NULL);
   }
 
-  host_iota_daemon_run(g_iota_daemon_);
+  // Wait until a handled signal arrives.
+  pause();
 
-  host_iota_daemon_destroy(g_iota_daemon_);
+  host_iota_daemon_stop_and_destroy(g_iota_daemon_);
 
   if (registration_ticket != NULL) {
     free(registration_ticket);
   }
-  if (cacert_file != NULL) {
-    free(cacert_file);
+  if (g_cacert_file_ != NULL) {
+    free(g_cacert_file_);
   }
 
   return 0;

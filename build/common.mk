@@ -71,6 +71,9 @@ CPPFLAGS += -MMD
 CPPFLAGS += -I$$IOTA_ROOT
 CPPFLAGS += -I$$IOTA_ROOT/include
 
+LDLIBS += -lrt
+LDLIBS += -lpthread
+
 COMPILE.cc = $(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 COMPILE.cxx = $(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
 

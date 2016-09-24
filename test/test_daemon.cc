@@ -299,13 +299,13 @@ TestDaemon::TestDaemon(TraitCreationFunction trait_creator)
 
 TestDaemon::~TestDaemon() {
   if (daemon_ != nullptr) {
-    host_iota_daemon_destroy(daemon_);
+    iota_daemon_destroy(daemon_);
   }
 }
 
 void TestDaemon::Reset() {
   if (daemon_ != nullptr) {
-    host_iota_daemon_destroy(daemon_);
+    iota_daemon_destroy(daemon_);
   }
 
   std::vector<IotaTrait*> traits = trait_creator_ != nullptr
@@ -376,7 +376,7 @@ void TestDaemon::RunUntilInactive() {
 }
 
 bool TestDaemon::RunOnce() {
-  return httpc_.RunOnce() || host_iota_daemon_run_once(daemon_);
+  return httpc_.RunOnce() || iota_weave_cloud_run_once(daemon_->cloud);
 }
 
 void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {

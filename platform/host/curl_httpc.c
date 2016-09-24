@@ -79,8 +79,7 @@ static size_t write_response_data_(void* contents,
 
   char* buf;
   size_t remaining_buf;
-  iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf,
-                                  &remaining_buf);
+  iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf, &remaining_buf);
 
   size_t realsize = size * nmemb;
   if (realsize > remaining_buf) {
@@ -235,9 +234,11 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                      request->post_data);
   }
 
-  curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
-                   &write_response_data_);
-  curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
+  if (!iota_request->status_only) {
+    curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
+                     &write_response_data_);
+    curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
+  }
 
   curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
 
