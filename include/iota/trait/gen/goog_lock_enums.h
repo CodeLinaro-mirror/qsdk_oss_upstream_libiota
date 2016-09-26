@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_LOCK_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_LOCK_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -33,12 +35,26 @@ typedef enum {
   GoogLock_ERROR_LOCKING_NOT_SUPPORTED = 1002,
 } GoogLock_Errors;
 
+/** Convert a GoogLock_Errors enum value to a string. */
+const char* GoogLock_Errors_value_to_str(GoogLock_Errors value);
+
+/** Convert a GoogLock_Errors enum string from an IotaConstBuffer to a value. */
+GoogLock_Errors GoogLock_Errors_buffer_to_value(const IotaConstBuffer* buffer);
+
 typedef enum {
   GoogLock_LOCKED_STATE_UNKNOWN = 0,
   GoogLock_LOCKED_STATE_LOCKED = 1,
   GoogLock_LOCKED_STATE_UNLOCKED = 2,
   GoogLock_LOCKED_STATE_PARTIALLY_LOCKED = 3,
 } GoogLock_LockedState;
+
+/** Convert a GoogLock_LockedState enum value to a string. */
+const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value);
+
+/** Convert a GoogLock_LockedState enum string from an IotaConstBuffer to a
+ * value. */
+GoogLock_LockedState GoogLock_LockedState_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

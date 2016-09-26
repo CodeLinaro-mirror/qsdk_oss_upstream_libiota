@@ -43,35 +43,6 @@ struct GoogTempSetting_ {
   GoogTempSetting_Handlers handlers;
 };
 
-/** Convert a GoogTempSetting_Errors enum value to a string. */
-const char* GoogTempSetting_Errors_value_to_str(GoogTempSetting_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 2:
-      return "valueOutOfRange";
-    case 4:
-      return "invalidState";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogTempSetting_Errors enum string to a value. */
-GoogTempSetting_Errors GoogTempSetting_Errors_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogTempSetting_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
-    return GoogTempSetting_ERROR_VALUE_OUT_OF_RANGE;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidState") == 0) {
-    return GoogTempSetting_ERROR_INVALID_STATE;
-  }
-  return (GoogTempSetting_Errors)0;
-}
-
 /**
  * Decode a GoogTempSetting_SetConfig_Params object from a tokenized JSON
  * buffer.

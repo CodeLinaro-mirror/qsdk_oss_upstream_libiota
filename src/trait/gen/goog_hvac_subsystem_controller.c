@@ -43,97 +43,6 @@ struct GoogHvacSubsystemController_ {
   GoogHvacSubsystemController_Handlers handlers;
 };
 
-/** Convert a GoogHvacSubsystemController_Errors enum value to a string. */
-const char* GoogHvacSubsystemController_Errors_value_to_str(
-    GoogHvacSubsystemController_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 3:
-      return "invalidValue";
-    case 4:
-      return "invalidState";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogHvacSubsystemController_Errors enum string to a value. */
-GoogHvacSubsystemController_Errors
-GoogHvacSubsystemController_Errors_str_to_value(const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogHvacSubsystemController_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
-    return GoogHvacSubsystemController_ERROR_INVALID_VALUE;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidState") == 0) {
-    return GoogHvacSubsystemController_ERROR_INVALID_STATE;
-  }
-  return (GoogHvacSubsystemController_Errors)0;
-}
-
-/** Convert a GoogHvacSubsystemController_ControllerMode enum value to a string.
- */
-const char* GoogHvacSubsystemController_ControllerMode_value_to_str(
-    GoogHvacSubsystemController_ControllerMode value) {
-  switch (value) {
-    case 1:
-      return "disabled";
-    case 2:
-      return "alwaysOn";
-    case 3:
-      return "auto";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogHvacSubsystemController_ControllerMode enum string to a value.
- */
-GoogHvacSubsystemController_ControllerMode
-GoogHvacSubsystemController_ControllerMode_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "disabled") == 0) {
-    return GoogHvacSubsystemController_CONTROLLER_MODE_DISABLED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "alwaysOn") == 0) {
-    return GoogHvacSubsystemController_CONTROLLER_MODE_ALWAYS_ON;
-  }
-  if (iota_const_buffer_strcmp(buffer, "auto") == 0) {
-    return GoogHvacSubsystemController_CONTROLLER_MODE_AUTO;
-  }
-  return (GoogHvacSubsystemController_ControllerMode)0;
-}
-
-/** Convert a GoogHvacSubsystemController_SubsystemState enum value to a string.
- */
-const char* GoogHvacSubsystemController_SubsystemState_value_to_str(
-    GoogHvacSubsystemController_SubsystemState value) {
-  switch (value) {
-    case 1:
-      return "off";
-    case 2:
-      return "on";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogHvacSubsystemController_SubsystemState enum string to a value.
- */
-GoogHvacSubsystemController_SubsystemState
-GoogHvacSubsystemController_SubsystemState_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "off") == 0) {
-    return GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF;
-  }
-  if (iota_const_buffer_strcmp(buffer, "on") == 0) {
-    return GoogHvacSubsystemController_SUBSYSTEM_STATE_ON;
-  }
-  return (GoogHvacSubsystemController_SubsystemState)0;
-}
-
 /**
  * Decode a GoogHvacSubsystemController_SetConfig_Params object from a tokenized
  * JSON
@@ -147,7 +56,7 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Params_jsmn_decode_(
       iota_field_enum(
           "controllerMode", (int*)(&obj->controller_mode), kIotaFieldRequired,
           (EnumParserCallback)
-              GoogHvacSubsystemController_ControllerMode_str_to_value),
+              GoogHvacSubsystemController_ControllerMode_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -259,11 +168,11 @@ IotaStatus GoogHvacSubsystemController_State_jsmn_decode_(
       iota_field_enum(
           "controllerMode", (int*)(&obj->controller_mode), kIotaFieldRequired,
           (EnumParserCallback)
-              GoogHvacSubsystemController_ControllerMode_str_to_value),
+              GoogHvacSubsystemController_ControllerMode_buffer_to_value),
       iota_field_enum(
           "subsystemState", (int*)(&obj->subsystem_state), kIotaFieldRequired,
           (EnumParserCallback)
-              GoogHvacSubsystemController_SubsystemState_str_to_value),
+              GoogHvacSubsystemController_SubsystemState_buffer_to_value),
       iota_field_boolean("supportsModeDisabled", &obj->supports_mode_disabled,
                          kIotaFieldRequired),
       iota_field_boolean("supportsModeAlwaysOn", &obj->supports_mode_always_on,

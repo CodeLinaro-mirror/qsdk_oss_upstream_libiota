@@ -119,7 +119,7 @@ IotaStatus {{ struct_name }}_jsmn_decode_(
         iota_field_enum(
           {{ quote(field.camel_name) }}, (int*)(&obj->{{ field.name }}),
             kIotaFieldRequired,
-            (EnumParserCallback){{ c_type(field, 'str_to_value') }}),
+            (EnumParserCallback){{ c_type(field, 'buffer_to_value') }}),
 %%    elif c_type(field) == 'float'
         iota_field_float(
           {{ quote(field.camel_name) }}, &obj->{{ field.name }},
@@ -170,38 +170,6 @@ IotaStatus {{ struct_name }}_jsmn_decode_(
 }
 %% endmacro
 
-%% macro declare_enum(enum_name, pair_list)
-/** Convert a {{ enum_name }} enum value to a string. */
-const char* {{ c_type(enum_name, 'value_to_str') }}(
-    {{ enum_name }} value) {
-  switch (value) {
-%% for enum_pair in pair_list
-%%   if enum_pair.number > 0
-    case {{ enum_pair.number }}:
-      return {{ quote(enum_pair.camel_name) }};
-%%   endif
-%% endfor
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a {{ enum_name }} enum string to a value. */
-{{ enum_name }} {{ c_type(enum_name, 'str_to_value') }}(
-    const IotaConstBuffer* buffer) {
-%% for enum_pair in pair_list
-%%   if enum_pair.number > 0
-    if (iota_const_buffer_strcmp(
-            buffer, {{ quote(enum_pair.camel_name) }}) == 0) {
-      return {{ c_type(enum_pair) }};
-    }
-%%   endif
-%% endfor
-
-  return ({{ enum_name }})0;
-}
-%% endmacro
-
 ## END MACROS
 
 /** Root struct for the {{ c_type(trait) }} trait. */
@@ -210,14 +178,6 @@ struct {{ c_type(trait) }}_ {
   {{ c_type(trait, 'State') }} state;
   {{ c_type(trait, 'Handlers') }} handlers;
 };
-
-%% if trait.command_list
-{{ declare_enum(c_type(trait.error_list), trait.error_list) }}
-%% endif
-
-%% for enum in trait.enum_list
-{{ declare_enum(c_type(enum), enum.pair_list) }}
-%% endfor
 
 ## START OBJECTS
 %% for struct in trait.struct_list

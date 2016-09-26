@@ -22,24 +22,20 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, 'ENUMS_H_') }}
 #define LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, 'ENUMS_H_') }}
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-%% macro define_enum(name, pair_list)
-typedef enum {
-%% for enum_pair in pair_list
-  {{ c_type(enum_pair) }} = {{ enum_pair.number }},
-%%   endfor
-} {{ name }};
-%% endmacro
+{% import "macros/enum.macros" as enum_macros %}
 
 %% if trait.command_list
-{{ define_enum(c_type(trait.error_list), trait.error_list) }}
+{{ enum_macros.declare_enum(c_type(trait.error_list), trait.error_list) }}
 %% endif
 
 %% for enum in trait.enum_list
-{{ define_enum(c_type(enum), enum.pair_list) }}
+{{ enum_macros.declare_enum(c_type(enum), enum.pair_list) }}
 %% endfor
 
 #ifdef __cplusplus

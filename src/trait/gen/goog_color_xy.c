@@ -43,30 +43,6 @@ struct GoogColorXy_ {
   GoogColorXy_Handlers handlers;
 };
 
-/** Convert a GoogColorXy_Errors enum value to a string. */
-const char* GoogColorXy_Errors_value_to_str(GoogColorXy_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 2:
-      return "valueOutOfRange";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogColorXy_Errors enum string to a value. */
-GoogColorXy_Errors GoogColorXy_Errors_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogColorXy_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
-    return GoogColorXy_ERROR_VALUE_OUT_OF_RANGE;
-  }
-  return (GoogColorXy_Errors)0;
-}
-
 /**
  * Iota JSON Encoder callback for the GoogColorXy_ColorCoordinate object.
  */

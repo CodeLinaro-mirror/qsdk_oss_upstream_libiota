@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_HUMIDITY_SENSOR_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_HUMIDITY_SENSOR_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif

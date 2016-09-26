@@ -43,35 +43,6 @@ struct GoogDevice_ {
   GoogDevice_Handlers handlers;
 };
 
-/** Convert a GoogDevice_Errors enum value to a string. */
-const char* GoogDevice_Errors_value_to_str(GoogDevice_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 2:
-      return "valueOutOfRange";
-    case 3:
-      return "invalidValue";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogDevice_Errors enum string to a value. */
-GoogDevice_Errors GoogDevice_Errors_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogDevice_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
-    return GoogDevice_ERROR_VALUE_OUT_OF_RANGE;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
-    return GoogDevice_ERROR_INVALID_VALUE;
-  }
-  return (GoogDevice_Errors)0;
-}
-
 /**
  * Decode a GoogDevice_SetConfig_Params object from a tokenized JSON
  * buffer.

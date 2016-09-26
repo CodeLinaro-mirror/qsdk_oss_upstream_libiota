@@ -26,6 +26,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "{{ env.include_dir }}/{{ c_header(trait, 'enums') }}"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -65,14 +67,6 @@ typedef struct {
 } {{ name }};
 %% endmacro
 
-%% macro define_enum(name, pair_list)
-typedef enum {
-%% for enum_pair in pair_list
-  {{ c_type(enum_pair) }} = {{ enum_pair.number }},
-%%   endfor
-} {{ name }};
-
-%% endmacro
 ## END MACROS
 
 static const uint32_t {{ c_const(trait, 'Id') }} = {{ full_id(trait) }};
@@ -81,16 +75,6 @@ static const char {{ c_const(trait, 'Name') }}[] = {{
 
 // Forward declaration of main trait struct.
 typedef struct {{ c_type(trait) }}_ {{ c_type(trait) }};
-
-## START ENUMS
-%% if trait.command_list
-{{ define_enum(c_type(trait.error_list), trait.error_list) }}
-%% endif
-
-%% for enum in trait.enum_list
-{{ define_enum(c_type(enum), enum.pair_list) }}
-%% endfor
-## END ENUMS
 
 ## START STRUCTS
 %% for struct in trait.struct_list

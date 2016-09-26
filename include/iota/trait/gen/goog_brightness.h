@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "include/iota/trait/gen/goog_brightness_enums.h"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -38,12 +40,6 @@ static const char kGoogBrightness_Name[] = "brightness";
 
 // Forward declaration of main trait struct.
 typedef struct GoogBrightness_ GoogBrightness;
-
-typedef enum {
-  GoogBrightness_ERROR_UNKNOWN = 0,
-  GoogBrightness_ERROR_UNEXPECTED_ERROR = 1,
-  GoogBrightness_ERROR_VALUE_OUT_OF_RANGE = 2,
-} GoogBrightness_Errors;
 
 /** State data for the GoogBrightness trait. */
 typedef struct { float brightness; } GoogBrightness_State;

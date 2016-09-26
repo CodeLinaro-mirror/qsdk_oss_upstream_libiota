@@ -43,31 +43,6 @@ struct GoogColorMode_ {
   GoogColorMode_Handlers handlers;
 };
 
-/** Convert a GoogColorMode_ColorModeEnum enum value to a string. */
-const char* GoogColorMode_ColorModeEnum_value_to_str(
-    GoogColorMode_ColorModeEnum value) {
-  switch (value) {
-    case 1:
-      return "colorXy";
-    case 2:
-      return "colorTemp";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogColorMode_ColorModeEnum enum string to a value. */
-GoogColorMode_ColorModeEnum GoogColorMode_ColorModeEnum_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "colorXy") == 0) {
-    return GoogColorMode_COLOR_MODE_ENUM_COLOR_XY;
-  }
-  if (iota_const_buffer_strcmp(buffer, "colorTemp") == 0) {
-    return GoogColorMode_COLOR_MODE_ENUM_COLOR_TEMP;
-  }
-  return (GoogColorMode_ColorModeEnum)0;
-}
-
 /** Iota JSON Encoder callback for GoogColorMode_State. */
 bool GoogColorMode_State_json_encode_callback_(
     IotaJsonObjectCallbackContext* context,
@@ -95,7 +70,7 @@ IotaStatus GoogColorMode_State_jsmn_decode_(const IotaJsonContext* json_context,
   IotaField config_params_table[] = {
       iota_field_enum(
           "mode", (int*)(&obj->mode), kIotaFieldRequired,
-          (EnumParserCallback)GoogColorMode_ColorModeEnum_str_to_value),
+          (EnumParserCallback)GoogColorMode_ColorModeEnum_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,

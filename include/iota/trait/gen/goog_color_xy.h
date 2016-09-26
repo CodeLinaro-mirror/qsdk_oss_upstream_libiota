@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "include/iota/trait/gen/goog_color_xy_enums.h"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -38,12 +40,6 @@ static const char kGoogColorXy_Name[] = "colorXy";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorXy_ GoogColorXy;
-
-typedef enum {
-  GoogColorXy_ERROR_UNKNOWN = 0,
-  GoogColorXy_ERROR_UNEXPECTED_ERROR = 1,
-  GoogColorXy_ERROR_VALUE_OUT_OF_RANGE = 2,
-} GoogColorXy_Errors;
 
 /** ColorCoordinate struct for the GoogColorXy trait. */
 typedef struct {

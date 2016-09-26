@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "include/iota/trait/gen/goog_on_off_enums.h"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -38,18 +40,6 @@ static const char kGoogOnOff_Name[] = "onOff";
 
 // Forward declaration of main trait struct.
 typedef struct GoogOnOff_ GoogOnOff;
-
-typedef enum {
-  GoogOnOff_ERROR_UNKNOWN = 0,
-  GoogOnOff_ERROR_UNEXPECTED_ERROR = 1,
-  GoogOnOff_ERROR_INVALID_VALUE = 3,
-} GoogOnOff_Errors;
-
-typedef enum {
-  GoogOnOff_ON_OFF_STATE_UNKNOWN = 0,
-  GoogOnOff_ON_OFF_STATE_ON = 1,
-  GoogOnOff_ON_OFF_STATE_OFF = 2,
-} GoogOnOff_OnOffState;
 
 /** State data for the GoogOnOff trait. */
 typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_State;

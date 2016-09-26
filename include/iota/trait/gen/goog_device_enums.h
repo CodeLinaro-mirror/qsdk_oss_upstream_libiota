@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_DEVICE_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_DEVICE_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,6 +32,14 @@ typedef enum {
   GoogDevice_ERROR_VALUE_OUT_OF_RANGE = 2,
   GoogDevice_ERROR_INVALID_VALUE = 3,
 } GoogDevice_Errors;
+
+/** Convert a GoogDevice_Errors enum value to a string. */
+const char* GoogDevice_Errors_value_to_str(GoogDevice_Errors value);
+
+/** Convert a GoogDevice_Errors enum string from an IotaConstBuffer to a value.
+ */
+GoogDevice_Errors GoogDevice_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

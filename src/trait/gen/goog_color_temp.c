@@ -43,30 +43,6 @@ struct GoogColorTemp_ {
   GoogColorTemp_Handlers handlers;
 };
 
-/** Convert a GoogColorTemp_Errors enum value to a string. */
-const char* GoogColorTemp_Errors_value_to_str(GoogColorTemp_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 2:
-      return "valueOutOfRange";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogColorTemp_Errors enum string to a value. */
-GoogColorTemp_Errors GoogColorTemp_Errors_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogColorTemp_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
-    return GoogColorTemp_ERROR_VALUE_OUT_OF_RANGE;
-  }
-  return (GoogColorTemp_Errors)0;
-}
-
 /**
  * Decode a GoogColorTemp_SetConfig_Params object from a tokenized JSON
  * buffer.

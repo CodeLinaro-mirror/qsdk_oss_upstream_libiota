@@ -43,53 +43,6 @@ struct GoogOnOff_ {
   GoogOnOff_Handlers handlers;
 };
 
-/** Convert a GoogOnOff_Errors enum value to a string. */
-const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 3:
-      return "invalidValue";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogOnOff_Errors enum string to a value. */
-GoogOnOff_Errors GoogOnOff_Errors_str_to_value(const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogOnOff_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
-    return GoogOnOff_ERROR_INVALID_VALUE;
-  }
-  return (GoogOnOff_Errors)0;
-}
-
-/** Convert a GoogOnOff_OnOffState enum value to a string. */
-const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value) {
-  switch (value) {
-    case 1:
-      return "on";
-    case 2:
-      return "off";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogOnOff_OnOffState enum string to a value. */
-GoogOnOff_OnOffState GoogOnOff_OnOffState_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "on") == 0) {
-    return GoogOnOff_ON_OFF_STATE_ON;
-  }
-  if (iota_const_buffer_strcmp(buffer, "off") == 0) {
-    return GoogOnOff_ON_OFF_STATE_OFF;
-  }
-  return (GoogOnOff_OnOffState)0;
-}
-
 /**
  * Decode a GoogOnOff_SetConfig_Params object from a tokenized JSON
  * buffer.
@@ -100,7 +53,7 @@ IotaStatus GoogOnOff_SetConfig_Params_jsmn_decode_(
     GoogOnOff_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
       iota_field_enum("state", (int*)(&obj->state), kIotaFieldRequired,
-                      (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
+                      (EnumParserCallback)GoogOnOff_OnOffState_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -175,7 +128,7 @@ IotaStatus GoogOnOff_State_jsmn_decode_(const IotaJsonContext* json_context,
                                         GoogOnOff_State* obj) {
   IotaField config_params_table[] = {
       iota_field_enum("state", (int*)(&obj->state), kIotaFieldRequired,
-                      (EnumParserCallback)GoogOnOff_OnOffState_str_to_value),
+                      (EnumParserCallback)GoogOnOff_OnOffState_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,

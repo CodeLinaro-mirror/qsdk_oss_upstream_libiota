@@ -43,73 +43,6 @@ struct GoogLock_ {
   GoogLock_Handlers handlers;
 };
 
-/** Convert a GoogLock_Errors enum value to a string. */
-const char* GoogLock_Errors_value_to_str(GoogLock_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 2:
-      return "valueOutOfRange";
-    case 3:
-      return "invalidValue";
-    case 1001:
-      return "jammed";
-    case 1002:
-      return "lockingNotSupported";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogLock_Errors enum string to a value. */
-GoogLock_Errors GoogLock_Errors_str_to_value(const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogLock_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "valueOutOfRange") == 0) {
-    return GoogLock_ERROR_VALUE_OUT_OF_RANGE;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
-    return GoogLock_ERROR_INVALID_VALUE;
-  }
-  if (iota_const_buffer_strcmp(buffer, "jammed") == 0) {
-    return GoogLock_ERROR_JAMMED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "lockingNotSupported") == 0) {
-    return GoogLock_ERROR_LOCKING_NOT_SUPPORTED;
-  }
-  return (GoogLock_Errors)0;
-}
-
-/** Convert a GoogLock_LockedState enum value to a string. */
-const char* GoogLock_LockedState_value_to_str(GoogLock_LockedState value) {
-  switch (value) {
-    case 1:
-      return "locked";
-    case 2:
-      return "unlocked";
-    case 3:
-      return "partiallyLocked";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogLock_LockedState enum string to a value. */
-GoogLock_LockedState GoogLock_LockedState_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "locked") == 0) {
-    return GoogLock_LOCKED_STATE_LOCKED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "unlocked") == 0) {
-    return GoogLock_LOCKED_STATE_UNLOCKED;
-  }
-  if (iota_const_buffer_strcmp(buffer, "partiallyLocked") == 0) {
-    return GoogLock_LOCKED_STATE_PARTIALLY_LOCKED;
-  }
-  return (GoogLock_LockedState)0;
-}
-
 /**
  * Decode a GoogLock_SetConfig_Params object from a tokenized JSON
  * buffer.
@@ -121,7 +54,7 @@ IotaStatus GoogLock_SetConfig_Params_jsmn_decode_(
   IotaField config_params_table[] = {
       iota_field_enum("lockedState", (int*)(&obj->locked_state),
                       kIotaFieldRequired,
-                      (EnumParserCallback)GoogLock_LockedState_str_to_value),
+                      (EnumParserCallback)GoogLock_LockedState_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -204,7 +137,7 @@ IotaStatus GoogLock_State_jsmn_decode_(const IotaJsonContext* json_context,
   IotaField config_params_table[] = {
       iota_field_enum("lockedState", (int*)(&obj->locked_state),
                       kIotaFieldRequired,
-                      (EnumParserCallback)GoogLock_LockedState_str_to_value),
+                      (EnumParserCallback)GoogLock_LockedState_buffer_to_value),
       iota_field_boolean("isLockingSupported", &obj->is_locking_supported,
                          kIotaFieldRequired),
   };

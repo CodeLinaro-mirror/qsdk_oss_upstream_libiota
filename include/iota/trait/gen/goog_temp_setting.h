@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "include/iota/trait/gen/goog_temp_setting_enums.h"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -38,13 +40,6 @@ static const char kGoogTempSetting_Name[] = "tempSetting";
 
 // Forward declaration of main trait struct.
 typedef struct GoogTempSetting_ GoogTempSetting;
-
-typedef enum {
-  GoogTempSetting_ERROR_UNKNOWN = 0,
-  GoogTempSetting_ERROR_UNEXPECTED_ERROR = 1,
-  GoogTempSetting_ERROR_VALUE_OUT_OF_RANGE = 2,
-  GoogTempSetting_ERROR_INVALID_STATE = 4,
-} GoogTempSetting_Errors;
 
 /** State data for the GoogTempSetting trait. */
 typedef struct {

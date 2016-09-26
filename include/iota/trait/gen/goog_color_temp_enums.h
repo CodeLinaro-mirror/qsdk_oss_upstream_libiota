@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_TEMP_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -29,6 +31,14 @@ typedef enum {
   GoogColorTemp_ERROR_UNEXPECTED_ERROR = 1,
   GoogColorTemp_ERROR_VALUE_OUT_OF_RANGE = 2,
 } GoogColorTemp_Errors;
+
+/** Convert a GoogColorTemp_Errors enum value to a string. */
+const char* GoogColorTemp_Errors_value_to_str(GoogColorTemp_Errors value);
+
+/** Convert a GoogColorTemp_Errors enum string from an IotaConstBuffer to a
+ * value. */
+GoogColorTemp_Errors GoogColorTemp_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

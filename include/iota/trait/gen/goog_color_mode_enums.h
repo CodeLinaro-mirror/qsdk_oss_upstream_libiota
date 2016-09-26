@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_MODE_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_MODE_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -29,6 +31,15 @@ typedef enum {
   GoogColorMode_COLOR_MODE_ENUM_COLOR_XY = 1,
   GoogColorMode_COLOR_MODE_ENUM_COLOR_TEMP = 2,
 } GoogColorMode_ColorModeEnum;
+
+/** Convert a GoogColorMode_ColorModeEnum enum value to a string. */
+const char* GoogColorMode_ColorModeEnum_value_to_str(
+    GoogColorMode_ColorModeEnum value);
+
+/** Convert a GoogColorMode_ColorModeEnum enum string from an IotaConstBuffer to
+ * a value. */
+GoogColorMode_ColorModeEnum GoogColorMode_ColorModeEnum_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

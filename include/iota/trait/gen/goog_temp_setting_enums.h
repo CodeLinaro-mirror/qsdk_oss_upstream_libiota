@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SETTING_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SETTING_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,6 +32,14 @@ typedef enum {
   GoogTempSetting_ERROR_VALUE_OUT_OF_RANGE = 2,
   GoogTempSetting_ERROR_INVALID_STATE = 4,
 } GoogTempSetting_Errors;
+
+/** Convert a GoogTempSetting_Errors enum value to a string. */
+const char* GoogTempSetting_Errors_value_to_str(GoogTempSetting_Errors value);
+
+/** Convert a GoogTempSetting_Errors enum string from an IotaConstBuffer to a
+ * value. */
+GoogTempSetting_Errors GoogTempSetting_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

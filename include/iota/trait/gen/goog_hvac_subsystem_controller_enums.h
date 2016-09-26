@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_HVAC_SUBSYSTEM_CONTROLLER_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_HVAC_SUBSYSTEM_CONTROLLER_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -31,6 +33,16 @@ typedef enum {
   GoogHvacSubsystemController_ERROR_INVALID_STATE = 4,
 } GoogHvacSubsystemController_Errors;
 
+/** Convert a GoogHvacSubsystemController_Errors enum value to a string. */
+const char* GoogHvacSubsystemController_Errors_value_to_str(
+    GoogHvacSubsystemController_Errors value);
+
+/** Convert a GoogHvacSubsystemController_Errors enum string from an
+ * IotaConstBuffer to a value. */
+GoogHvacSubsystemController_Errors
+GoogHvacSubsystemController_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
+
 typedef enum {
   GoogHvacSubsystemController_CONTROLLER_MODE_UNKNOWN = 0,
   GoogHvacSubsystemController_CONTROLLER_MODE_DISABLED = 1,
@@ -38,11 +50,33 @@ typedef enum {
   GoogHvacSubsystemController_CONTROLLER_MODE_AUTO = 3,
 } GoogHvacSubsystemController_ControllerMode;
 
+/** Convert a GoogHvacSubsystemController_ControllerMode enum value to a string.
+ */
+const char* GoogHvacSubsystemController_ControllerMode_value_to_str(
+    GoogHvacSubsystemController_ControllerMode value);
+
+/** Convert a GoogHvacSubsystemController_ControllerMode enum string from an
+ * IotaConstBuffer to a value. */
+GoogHvacSubsystemController_ControllerMode
+GoogHvacSubsystemController_ControllerMode_buffer_to_value(
+    const IotaConstBuffer* buffer);
+
 typedef enum {
   GoogHvacSubsystemController_SUBSYSTEM_STATE_UNKNOWN = 0,
   GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF = 1,
   GoogHvacSubsystemController_SUBSYSTEM_STATE_ON = 2,
 } GoogHvacSubsystemController_SubsystemState;
+
+/** Convert a GoogHvacSubsystemController_SubsystemState enum value to a string.
+ */
+const char* GoogHvacSubsystemController_SubsystemState_value_to_str(
+    GoogHvacSubsystemController_SubsystemState value);
+
+/** Convert a GoogHvacSubsystemController_SubsystemState enum string from an
+ * IotaConstBuffer to a value. */
+GoogHvacSubsystemController_SubsystemState
+GoogHvacSubsystemController_SubsystemState_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 
+// Test that the maps code generation produces correct code by exercising
+// some standard traits.
+
 #include "gmock/gmock.h"
 #include "gtest/gtest.h"
 
@@ -23,6 +26,9 @@
 #include "iota/trait/gen/goog_color_xy_maps.h"
 #include "iota/trait/gen/goog_device_maps.h"
 #include "iota/trait/gen/goog_on_off_maps.h"
+
+namespace iota {
+namespace testing {
 
 class MapsTest : public ::testing::Test {};
 
@@ -287,3 +293,6 @@ TEST_F(MapsTest, NestedMapOnChange) {
   IOTA_MAP_SET(color_setting, color_x, 1.0);
   ASSERT_TRUE(on_change_called);
 }
+
+}  // namespace testing
+}  // namespace iota

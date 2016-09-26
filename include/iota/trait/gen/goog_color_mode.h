@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "include/iota/trait/gen/goog_color_mode_enums.h"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -38,12 +40,6 @@ static const char kGoogColorMode_Name[] = "colorMode";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorMode_ GoogColorMode;
-
-typedef enum {
-  GoogColorMode_COLOR_MODE_ENUM_UNKNOWN = 0,
-  GoogColorMode_COLOR_MODE_ENUM_COLOR_XY = 1,
-  GoogColorMode_COLOR_MODE_ENUM_COLOR_TEMP = 2,
-} GoogColorMode_ColorModeEnum;
 
 /** State data for the GoogColorMode trait. */
 typedef struct { GoogColorMode_ColorModeEnum mode; } GoogColorMode_State;

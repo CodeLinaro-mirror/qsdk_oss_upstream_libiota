@@ -43,57 +43,6 @@ struct GoogTempUnitsSetting_ {
   GoogTempUnitsSetting_Handlers handlers;
 };
 
-/** Convert a GoogTempUnitsSetting_Errors enum value to a string. */
-const char* GoogTempUnitsSetting_Errors_value_to_str(
-    GoogTempUnitsSetting_Errors value) {
-  switch (value) {
-    case 1:
-      return "unexpectedError";
-    case 3:
-      return "invalidValue";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogTempUnitsSetting_Errors enum string to a value. */
-GoogTempUnitsSetting_Errors GoogTempUnitsSetting_Errors_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return GoogTempUnitsSetting_ERROR_UNEXPECTED_ERROR;
-  }
-  if (iota_const_buffer_strcmp(buffer, "invalidValue") == 0) {
-    return GoogTempUnitsSetting_ERROR_INVALID_VALUE;
-  }
-  return (GoogTempUnitsSetting_Errors)0;
-}
-
-/** Convert a GoogTempUnitsSetting_TemperatureUnits enum value to a string. */
-const char* GoogTempUnitsSetting_TemperatureUnits_value_to_str(
-    GoogTempUnitsSetting_TemperatureUnits value) {
-  switch (value) {
-    case 1:
-      return "fahrenheit";
-    case 2:
-      return "celsius";
-    default:
-      return "unknown";
-  }
-}
-
-/** Convert a GoogTempUnitsSetting_TemperatureUnits enum string to a value. */
-GoogTempUnitsSetting_TemperatureUnits
-GoogTempUnitsSetting_TemperatureUnits_str_to_value(
-    const IotaConstBuffer* buffer) {
-  if (iota_const_buffer_strcmp(buffer, "fahrenheit") == 0) {
-    return GoogTempUnitsSetting_TEMPERATURE_UNITS_FAHRENHEIT;
-  }
-  if (iota_const_buffer_strcmp(buffer, "celsius") == 0) {
-    return GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS;
-  }
-  return (GoogTempUnitsSetting_TemperatureUnits)0;
-}
-
 /**
  * Decode a GoogTempUnitsSetting_SetConfig_Params object from a tokenized JSON
  * buffer.
@@ -103,9 +52,10 @@ IotaStatus GoogTempUnitsSetting_SetConfig_Params_jsmn_decode_(
     size_t parent_token,
     GoogTempUnitsSetting_SetConfig_Params* obj) {
   IotaField config_params_table[] = {
-      iota_field_enum("units", (int*)(&obj->units), kIotaFieldRequired,
-                      (EnumParserCallback)
-                          GoogTempUnitsSetting_TemperatureUnits_str_to_value),
+      iota_field_enum(
+          "units", (int*)(&obj->units), kIotaFieldRequired,
+          (EnumParserCallback)
+              GoogTempUnitsSetting_TemperatureUnits_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,
@@ -185,9 +135,10 @@ IotaStatus GoogTempUnitsSetting_State_jsmn_decode_(
     size_t parent_token,
     GoogTempUnitsSetting_State* obj) {
   IotaField config_params_table[] = {
-      iota_field_enum("units", (int*)(&obj->units), kIotaFieldRequired,
-                      (EnumParserCallback)
-                          GoogTempUnitsSetting_TemperatureUnits_str_to_value),
+      iota_field_enum(
+          "units", (int*)(&obj->units), kIotaFieldRequired,
+          (EnumParserCallback)
+              GoogTempUnitsSetting_TemperatureUnits_buffer_to_value),
   };
 
   return iota_scan_json(json_context, config_params_table,

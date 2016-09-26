@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_BRIGHTNESS_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_BRIGHTNESS_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -29,6 +31,14 @@ typedef enum {
   GoogBrightness_ERROR_UNEXPECTED_ERROR = 1,
   GoogBrightness_ERROR_VALUE_OUT_OF_RANGE = 2,
 } GoogBrightness_Errors;
+
+/** Convert a GoogBrightness_Errors enum value to a string. */
+const char* GoogBrightness_Errors_value_to_str(GoogBrightness_Errors value);
+
+/** Convert a GoogBrightness_Errors enum string from an IotaConstBuffer to a
+ * value. */
+GoogBrightness_Errors GoogBrightness_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_ON_OFF_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_ON_OFF_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,11 +32,27 @@ typedef enum {
   GoogOnOff_ERROR_INVALID_VALUE = 3,
 } GoogOnOff_Errors;
 
+/** Convert a GoogOnOff_Errors enum value to a string. */
+const char* GoogOnOff_Errors_value_to_str(GoogOnOff_Errors value);
+
+/** Convert a GoogOnOff_Errors enum string from an IotaConstBuffer to a value.
+ */
+GoogOnOff_Errors GoogOnOff_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
+
 typedef enum {
   GoogOnOff_ON_OFF_STATE_UNKNOWN = 0,
   GoogOnOff_ON_OFF_STATE_ON = 1,
   GoogOnOff_ON_OFF_STATE_OFF = 2,
 } GoogOnOff_OnOffState;
+
+/** Convert a GoogOnOff_OnOffState enum value to a string. */
+const char* GoogOnOff_OnOffState_value_to_str(GoogOnOff_OnOffState value);
+
+/** Convert a GoogOnOff_OnOffState enum string from an IotaConstBuffer to a
+ * value. */
+GoogOnOff_OnOffState GoogOnOff_OnOffState_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

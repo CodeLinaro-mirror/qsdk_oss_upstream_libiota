@@ -20,6 +20,8 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_UNITS_SETTING_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_UNITS_SETTING_ENUMS_H_
 
+#include "iota/const_buffer.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -30,11 +32,30 @@ typedef enum {
   GoogTempUnitsSetting_ERROR_INVALID_VALUE = 3,
 } GoogTempUnitsSetting_Errors;
 
+/** Convert a GoogTempUnitsSetting_Errors enum value to a string. */
+const char* GoogTempUnitsSetting_Errors_value_to_str(
+    GoogTempUnitsSetting_Errors value);
+
+/** Convert a GoogTempUnitsSetting_Errors enum string from an IotaConstBuffer to
+ * a value. */
+GoogTempUnitsSetting_Errors GoogTempUnitsSetting_Errors_buffer_to_value(
+    const IotaConstBuffer* buffer);
+
 typedef enum {
   GoogTempUnitsSetting_TEMPERATURE_UNITS_UNKNOWN = 0,
   GoogTempUnitsSetting_TEMPERATURE_UNITS_FAHRENHEIT = 1,
   GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS = 2,
 } GoogTempUnitsSetting_TemperatureUnits;
+
+/** Convert a GoogTempUnitsSetting_TemperatureUnits enum value to a string. */
+const char* GoogTempUnitsSetting_TemperatureUnits_value_to_str(
+    GoogTempUnitsSetting_TemperatureUnits value);
+
+/** Convert a GoogTempUnitsSetting_TemperatureUnits enum string from an
+ * IotaConstBuffer to a value. */
+GoogTempUnitsSetting_TemperatureUnits
+GoogTempUnitsSetting_TemperatureUnits_buffer_to_value(
+    const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }

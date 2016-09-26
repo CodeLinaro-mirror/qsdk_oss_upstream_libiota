@@ -24,6 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "include/iota/trait/gen/goog_color_temp_enums.h"
+
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
@@ -38,12 +40,6 @@ static const char kGoogColorTemp_Name[] = "colorTemp";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorTemp_ GoogColorTemp;
-
-typedef enum {
-  GoogColorTemp_ERROR_UNKNOWN = 0,
-  GoogColorTemp_ERROR_UNEXPECTED_ERROR = 1,
-  GoogColorTemp_ERROR_VALUE_OUT_OF_RANGE = 2,
-} GoogColorTemp_Errors;
 
 /** State data for the GoogColorTemp trait. */
 typedef struct {
