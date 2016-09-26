@@ -94,7 +94,7 @@ const IotaDeviceKindCode {{ c_const(iface, 'DeviceKindCode') }} = {
 
 %%   else
    if (optional_components &
-       {{ c_macro(iface, 'WITH', c_macro(component.name)) }}) {
+       {{ c_type(iface, 'WITH', c_macro(component.name)) }}) {
      self->{{ component.name }} = {{ c_type(component.metadata, 'create') }}(
          {{ quote(component.camel_name) }}, user_data);
    }

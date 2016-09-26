@@ -172,7 +172,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 static QcIotaDaemon* create_daemon_(void) {
   QC_IOTA_LOG("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});

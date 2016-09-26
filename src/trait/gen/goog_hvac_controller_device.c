@@ -90,54 +90,52 @@ GoogHvacControllerDevice* GoogHvacControllerDevice_create(
 
   self->device = GoogDevice_create("device", user_data);
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SUBSYSTEM) {
+  if (optional_components & GoogHvacControllerDevice_WITH_HEAT_SUBSYSTEM) {
     self->heat_subsystem =
         GoogHvacSubsystemController_create("heatSubsystem", user_data);
   }
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SETTING) {
+  if (optional_components & GoogHvacControllerDevice_WITH_HEAT_SETTING) {
     self->heat_setting = GoogTempSetting_create("heatSetting", user_data);
   }
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SUBSYSTEM) {
+  if (optional_components & GoogHvacControllerDevice_WITH_COOL_SUBSYSTEM) {
     self->cool_subsystem =
         GoogHvacSubsystemController_create("coolSubsystem", user_data);
   }
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SETTING) {
+  if (optional_components & GoogHvacControllerDevice_WITH_COOL_SETTING) {
     self->cool_setting = GoogTempSetting_create("coolSetting", user_data);
   }
 
-  if (optional_components &
-      GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_COOL_SUBSYSTEM) {
+  if (optional_components & GoogHvacControllerDevice_WITH_HEAT_COOL_SUBSYSTEM) {
     self->heat_cool_subsystem =
         GoogHvacSubsystemController_create("heatCoolSubsystem", user_data);
   }
 
-  if (optional_components &
-      GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_COOL_SETTING) {
+  if (optional_components & GoogHvacControllerDevice_WITH_HEAT_COOL_SETTING) {
     self->heat_cool_setting =
         GoogTempRangeSetting_create("heatCoolSetting", user_data);
   }
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_FAN_SUBSYSTEM) {
+  if (optional_components & GoogHvacControllerDevice_WITH_FAN_SUBSYSTEM) {
     self->fan_subsystem =
         GoogHvacSubsystemController_create("fanSubsystem", user_data);
   }
 
   if (optional_components &
-      GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_TEMPERATURE) {
+      GoogHvacControllerDevice_WITH_AMBIENT_AIR_TEMPERATURE) {
     self->ambient_air_temperature =
         GoogTempSensor_create("ambientAirTemperature", user_data);
   }
 
   if (optional_components &
-      GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_HUMIDITY) {
+      GoogHvacControllerDevice_WITH_AMBIENT_AIR_HUMIDITY) {
     self->ambient_air_humidity =
         GoogHumiditySensor_create("ambientAirHumidity", user_data);
   }
 
-  if (optional_components & GOOG_HVAC_CONTROLLER_DEVICE_WITH_DISPLAY_UNITS) {
+  if (optional_components & GoogHvacControllerDevice_WITH_DISPLAY_UNITS) {
     self->display_units =
         GoogTempUnitsSetting_create("displayUnits", user_data);
   }

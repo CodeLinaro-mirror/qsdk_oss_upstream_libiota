@@ -37,8 +37,9 @@ static const uint32_t kGoogWallSwitchDevice_Id = 0x00018004;
 typedef struct GoogWallSwitchDevice_ GoogWallSwitchDevice;
 
 // Definitions for optional components.
-#define GOOG_WALL_SWITCH_DEVICE_WITHOUT_OPTIONAL_COMPONENTS 0
-#define GOOG_WALL_SWITCH_DEVICE_WITH_DIMMER (1 << 0)
+#define GoogWallSwitchDevice_WITHOUT_OPTIONAL_COMPONENTS 0
+#define GoogWallSwitchDevice_WITH_DIMMER (1 << 0)
+#define GoogWallSwitchDevice_WITH_ALL_COMPONENTS (~0)
 
 /**
  * Create a new GoogWallSwitchDevice interface.

@@ -37,8 +37,9 @@ static const uint32_t kGoogOutletDevice_Id = 0x00018002;
 typedef struct GoogOutletDevice_ GoogOutletDevice;
 
 // Definitions for optional components.
-#define GOOG_OUTLET_DEVICE_WITHOUT_OPTIONAL_COMPONENTS 0
-#define GOOG_OUTLET_DEVICE_WITH_DIMMER (1 << 0)
+#define GoogOutletDevice_WITHOUT_OPTIONAL_COMPONENTS 0
+#define GoogOutletDevice_WITH_DIMMER (1 << 0)
+#define GoogOutletDevice_WITH_ALL_COMPONENTS (~0)
 
 /**
  * Create a new GoogOutletDevice interface.

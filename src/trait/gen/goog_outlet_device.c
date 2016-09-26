@@ -80,7 +80,7 @@ GoogOutletDevice* GoogOutletDevice_create(uint32_t optional_components,
 
   self->power_switch = GoogOnOff_create("powerSwitch", user_data);
 
-  if (optional_components & GOOG_OUTLET_DEVICE_WITH_DIMMER) {
+  if (optional_components & GoogOutletDevice_WITH_DIMMER) {
     self->dimmer = GoogBrightness_create("dimmer", user_data);
   }
 

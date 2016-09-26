@@ -82,19 +82,19 @@ GoogLightDevice* GoogLightDevice_create(uint32_t optional_components,
 
   self->power_switch = GoogOnOff_create("powerSwitch", user_data);
 
-  if (optional_components & GOOG_LIGHT_DEVICE_WITH_DIMMER) {
+  if (optional_components & GoogLightDevice_WITH_DIMMER) {
     self->dimmer = GoogBrightness_create("dimmer", user_data);
   }
 
-  if (optional_components & GOOG_LIGHT_DEVICE_WITH_COLOR_XY) {
+  if (optional_components & GoogLightDevice_WITH_COLOR_XY) {
     self->color_xy = GoogColorXy_create("colorXy", user_data);
   }
 
-  if (optional_components & GOOG_LIGHT_DEVICE_WITH_COLOR_TEMP) {
+  if (optional_components & GoogLightDevice_WITH_COLOR_TEMP) {
     self->color_temp = GoogColorTemp_create("colorTemp", user_data);
   }
 
-  if (optional_components & GOOG_LIGHT_DEVICE_WITH_COLOR_MODE) {
+  if (optional_components & GoogLightDevice_WITH_COLOR_MODE) {
     self->color_mode = GoogColorMode_create("colorMode", user_data);
   }
 

@@ -113,7 +113,7 @@ static IotaTraitCallbackStatus onoff_setconfig_(
 
 IotaDaemon* create_daemon_() {
   g_light_ = GoogLightDevice_create(
-      GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+      GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS, NULL);
 
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(

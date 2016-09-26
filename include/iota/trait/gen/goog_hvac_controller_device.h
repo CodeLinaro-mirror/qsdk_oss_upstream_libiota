@@ -41,17 +41,18 @@ static const uint32_t kGoogHvacControllerDevice_Id = 0x00018003;
 typedef struct GoogHvacControllerDevice_ GoogHvacControllerDevice;
 
 // Definitions for optional components.
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITHOUT_OPTIONAL_COMPONENTS 0
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SUBSYSTEM (1 << 0)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_SETTING (1 << 1)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SUBSYSTEM (1 << 2)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_COOL_SETTING (1 << 3)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_COOL_SUBSYSTEM (1 << 4)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_HEAT_COOL_SETTING (1 << 5)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_FAN_SUBSYSTEM (1 << 6)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_TEMPERATURE (1 << 7)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_AMBIENT_AIR_HUMIDITY (1 << 8)
-#define GOOG_HVAC_CONTROLLER_DEVICE_WITH_DISPLAY_UNITS (1 << 9)
+#define GoogHvacControllerDevice_WITHOUT_OPTIONAL_COMPONENTS 0
+#define GoogHvacControllerDevice_WITH_HEAT_SUBSYSTEM (1 << 0)
+#define GoogHvacControllerDevice_WITH_HEAT_SETTING (1 << 1)
+#define GoogHvacControllerDevice_WITH_COOL_SUBSYSTEM (1 << 2)
+#define GoogHvacControllerDevice_WITH_COOL_SETTING (1 << 3)
+#define GoogHvacControllerDevice_WITH_HEAT_COOL_SUBSYSTEM (1 << 4)
+#define GoogHvacControllerDevice_WITH_HEAT_COOL_SETTING (1 << 5)
+#define GoogHvacControllerDevice_WITH_FAN_SUBSYSTEM (1 << 6)
+#define GoogHvacControllerDevice_WITH_AMBIENT_AIR_TEMPERATURE (1 << 7)
+#define GoogHvacControllerDevice_WITH_AMBIENT_AIR_HUMIDITY (1 << 8)
+#define GoogHvacControllerDevice_WITH_DISPLAY_UNITS (1 << 9)
+#define GoogHvacControllerDevice_WITH_ALL_COMPONENTS (~0)
 
 /**
  * Create a new GoogHvacControllerDevice interface.

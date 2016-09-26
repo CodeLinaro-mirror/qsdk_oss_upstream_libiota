@@ -159,7 +159,7 @@ int main(int argc, char** argv) {
   }
 
   GoogLightDevice* light =
-      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
+      GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
 
   GoogDevice* device_trait = GoogLightDevice_get_device(light);
   GoogDevice_set_callbacks(

@@ -127,7 +127,7 @@ Change the device initialization so that it is created with a dimmer trait.
 
 ```c
   GoogLightDevice* light =
-      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
+      GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
 ```
 
 ## CODELAB Step 7 -- Register dimmer trait

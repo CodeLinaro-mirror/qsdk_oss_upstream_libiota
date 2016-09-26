@@ -45,15 +45,16 @@ typedef struct {{ c_type(iface) }}_ {{ c_type(iface) }};
 ##
 
 // Definitions for optional components.
-#define {{ c_macro(iface, 'WITHOUT_OPTIONAL_COMPONENTS') }} 0
+#define {{ c_type(iface, 'WITHOUT_OPTIONAL_COMPONENTS') }} 0
 %% set optional_components = []
 %% for component in iface.component_list
 %%   if not component.is_required
-#define {{ c_macro(iface, 'WITH', c_macro(component.name)) }} (1 << {{
+#define {{ c_type(iface, 'WITH', c_macro(component.name)) }} (1 << {{
   optional_components|length }})
 %%     do optional_components.append(component)
 %%   endif
 %% endfor
+#define {{ c_type(iface, 'WITH_ALL_COMPONENTS') }} (~0)
 
 ##
 
@@ -65,7 +66,7 @@ typedef struct {{ c_type(iface) }}_ {{ c_type(iface) }};
  * passing the result as the optional_components parameter.
 %% else
  * This interface has no optional components, you must pass
- * {{ c_macro(iface, 'WITHOUT_OPTIONAL_COMPONENTS') }} for optional_components.
+ * {{ c_type(iface, 'WITHOUT_OPTIONAL_COMPONENTS') }} for optional_components.
 %% endif
  */
 {{ c_type(iface) }}* {{ c_type(iface, 'create') }}(

@@ -138,8 +138,8 @@ IotaDaemon* build_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
-  GoogLightDevice* light = GoogLightDevice_create(
-      GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+  GoogLightDevice* light =
+      GoogLightDevice_create(GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS, NULL);
 
   // Register the callback for the power switch trait
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);

@@ -40,11 +40,12 @@ static const uint32_t kGoogLightDevice_Id = 0x00018001;
 typedef struct GoogLightDevice_ GoogLightDevice;
 
 // Definitions for optional components.
-#define GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS 0
-#define GOOG_LIGHT_DEVICE_WITH_DIMMER (1 << 0)
-#define GOOG_LIGHT_DEVICE_WITH_COLOR_XY (1 << 1)
-#define GOOG_LIGHT_DEVICE_WITH_COLOR_TEMP (1 << 2)
-#define GOOG_LIGHT_DEVICE_WITH_COLOR_MODE (1 << 3)
+#define GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS 0
+#define GoogLightDevice_WITH_DIMMER (1 << 0)
+#define GoogLightDevice_WITH_COLOR_XY (1 << 1)
+#define GoogLightDevice_WITH_COLOR_TEMP (1 << 2)
+#define GoogLightDevice_WITH_COLOR_MODE (1 << 3)
+#define GoogLightDevice_WITH_ALL_COMPONENTS (~0)
 
 /**
  * Create a new GoogLightDevice interface.
