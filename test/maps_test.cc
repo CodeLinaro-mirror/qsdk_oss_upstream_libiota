@@ -170,17 +170,17 @@ TEST_F(MapsTest, StringBasics) {
 
   std::string long_name = std::string(GoogDevice_State_SIZEOF_NAME - 2, 'a');
   size_t len = IOTA_MAP_SET(&state, name, long_name.c_str());
-  ASSERT_EQ(len, GoogDevice_State_SIZEOF_NAME - 2);
+  ASSERT_EQ(len, (size_t)GoogDevice_State_SIZEOF_NAME - 2);
   ASSERT_STREQ(IOTA_MAP_GET(&state, name), long_name.c_str());
 
   std::string max_name = std::string(GoogDevice_State_SIZEOF_NAME - 1, 'b');
   len = IOTA_MAP_SET(&state, name, max_name.c_str());
-  ASSERT_EQ(len, GoogDevice_State_SIZEOF_NAME - 1);
+  ASSERT_EQ(len, (size_t)GoogDevice_State_SIZEOF_NAME - 1);
   ASSERT_STREQ(IOTA_MAP_GET(&state, name), max_name.c_str());
 
   std::string overlong_name = std::string(GoogDevice_State_SIZEOF_NAME, 'c');
   len = IOTA_MAP_SET(&state, name, overlong_name.c_str());
-  ASSERT_EQ(len, GoogDevice_State_SIZEOF_NAME - 1);
+  ASSERT_EQ(len, (size_t)GoogDevice_State_SIZEOF_NAME - 1);
   ASSERT_STREQ(IOTA_MAP_GET(&state, name),
                std::string(GoogDevice_State_SIZEOF_NAME - 1, 'c').c_str());
 }
