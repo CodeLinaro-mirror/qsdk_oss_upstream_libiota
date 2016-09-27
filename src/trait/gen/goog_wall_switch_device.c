@@ -62,8 +62,8 @@ static const IotaInterfaceVtable GoogWallSwitchDevice_vtable = {
     .release_traits = GoogWallSwitchDevice_release_traits_,
 };
 
-const char kGoogWallSwitchDevice_DeviceKindName[] = "vendor";
-const IotaDeviceKindCode kGoogWallSwitchDevice_DeviceKindCode = {.bytes = "AA"};
+const char kGoogWallSwitchDevice_DeviceKindName[] = "switch";
+const IotaDeviceKindCode kGoogWallSwitchDevice_DeviceKindCode = {.bytes = "AQ"};
 
 GoogWallSwitchDevice* GoogWallSwitchDevice_create(uint32_t optional_components,
                                                   void* user_data) {
