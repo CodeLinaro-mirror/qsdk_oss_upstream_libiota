@@ -39,7 +39,7 @@
 #include "third_party/jsmn/jsmn.h"
 
 #ifndef IOTA_WEAVE_SCRATCH_LEN
-#define IOTA_WEAVE_SCRATCH_LEN 4096
+#define IOTA_WEAVE_SCRATCH_LEN 8192
 #endif
 
 #define MAX_RESULTS_ 3
