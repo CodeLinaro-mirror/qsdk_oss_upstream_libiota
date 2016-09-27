@@ -27,6 +27,14 @@
 #include "src/iota_assert.h"
 #include "src/log.h"
 
+#define IOTA_CURL_SSL_CIPHER_LIST  \
+  "ECDHE-ECDSA-AES128-GCM-SHA256:" \
+  "ECDHE-RSA-AES128-GCM-SHA256:"   \
+  "ECDHE-ECDSA-CHACHA20-POLY1305:" \
+  "ECDHE-RSA-CHACHA20-POLY1305:"   \
+  "ECDHE-ECDSA-AES128-SHA256:"     \
+  "ECDHE-RSA-AES128-SHA256:"
+
 /**
  * A fake implementation of the curl library to enable testing of the curl
  * provider.
@@ -248,6 +256,18 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
       IOTA_ASSERT(v, "CA root cert file location not set\n");
       IOTA_ASSERT(strcmp((const char*)v, "fake_cacert.pem") == 0,
                   "CA root cert filename doesn't match expected value\n");
+      break;
+    }
+    case CURLOPT_SSLVERSION: {
+      i = va_arg(ap, long);
+      IOTA_ASSERT(i == CURL_SSLVERSION_TLSv1_2,
+                  "Must set SSL version to TLSv1_2\n");
+      break;
+    }
+    case CURLOPT_SSL_CIPHER_LIST: {
+      s = va_arg(ap, const char*);
+      IOTA_ASSERT(strcmp(s, IOTA_CURL_SSL_CIPHER_LIST) == 0,
+                  "Must use the approved cipher list\n");
       break;
     }
     case CURLOPT_CAPATH: {
