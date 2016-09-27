@@ -26,6 +26,13 @@
 #include "iota/status.h"
 
 #define IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH 1024
+#define IOTA_CURL_SSL_CIPHER_LIST  \
+  "ECDHE-ECDSA-AES128-GCM-SHA256:" \
+  "ECDHE-RSA-AES128-GCM-SHA256:"   \
+  "ECDHE-ECDSA-CHACHA20-POLY1305:" \
+  "ECDHE-RSA-CHACHA20-POLY1305:"   \
+  "ECDHE-ECDSA-AES128-SHA256:"     \
+  "ECDHE-RSA-AES128-SHA256:"
 
 typedef struct IotaCurlRequest_ IotaCurlRequest;
 
@@ -233,6 +240,12 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
 
   curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
+
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSLVERSION,
+                   CURL_SSLVERSION_TLSv1_2);
+
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CIPHER_LIST,
+                   IOTA_CURL_SSL_CIPHER_LIST);
 
   curl_easy_setopt(request->curl_handle, CURLOPT_TIMEOUT_MS,
                    iota_request->timeout);
