@@ -387,7 +387,7 @@ A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
 A_INT32 cli_daemon_destroy_(A_INT32 argc, A_CHAR* argv[]) {
   if (g_qc_iota_daemon != NULL) {
     IOTA_LOG_INFO("Destroying the Iota daemon");
-    qc_iota_daemon_destroy(g_qc_iota_daemon);
+    qc_iota_daemon_stop_and_destroy(g_qc_iota_daemon);
     g_qc_iota_daemon = NULL;
   } else {
     IOTA_LOG_INFO("Iota daemon is not running");

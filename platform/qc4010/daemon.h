@@ -43,7 +43,7 @@ typedef void (*QcIotaDaemonApplicationCallback)(void* context);
  * This function is guaranteed to block until the builder invocation is
  * complete.
  */
-void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
+bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
 
 /**
  * Mallocs and initalizes the daemon.
@@ -81,9 +81,10 @@ void qc_iota_daemon_queue_application_job(
     void* context);
 
 /**
- * Destroys the daemon and associated traits.
+ * Stops the daemon thread and destroys the daemon and
+ * associated traits.
  */
-void qc_iota_daemon_destroy(QcIotaDaemon* qc_daemon);
+void qc_iota_daemon_stop_and_destroy(QcIotaDaemon* qc_daemon);
 
 #ifdef __cplusplus
 }

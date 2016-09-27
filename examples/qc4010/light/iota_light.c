@@ -208,8 +208,14 @@ static QcIotaDaemon* create_daemon_(void) {
       on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
 
+  // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
+  if (!iota_device) {
+    IOTA_LOG_ERROR("Device create from interface failed");
+    GoogLightDevice_destroy(g_light_);
+    return NULL;
+  }
 
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
       .oauth2_api_key = IOTA_OAUTH2_API_KEY,
