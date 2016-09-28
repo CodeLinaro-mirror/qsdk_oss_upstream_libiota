@@ -112,7 +112,7 @@ following logs on the serial prompt window
 [daemon.c:189] 32768 Bytes allocated for stack
 [daemon.c:200] Daemon thread created
 [daemon.c:121] Daemon thread started
-[iota_light.c:66] Inside build_daemon_
+[iota_light.c:66] Inside create_daemon_
 [iota_light.c:35]  _
 [iota_light.c:36] (0)
 [iota_light.c:37]  =
