@@ -28,6 +28,8 @@
 #include <string.h>
 
 #include "{{ env.include_dir }}/{{ c_header(trait, 'enums') }}"
+#include "iota/json_encoder.h"
+#include "iota/json_parser.h"
 #include "iota/map.h"
 
 {% import "macros/map.macros" as map_macros %}

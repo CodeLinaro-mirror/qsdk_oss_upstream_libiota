@@ -19,7 +19,7 @@
 #include <float.h>
 
 #include "gtest/gtest.h"
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 #include "test/buffer_util.h"
 
 namespace iota {

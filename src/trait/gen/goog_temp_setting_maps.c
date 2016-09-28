@@ -26,6 +26,24 @@ void GoogTempSetting_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogTempSetting_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempSetting_SetConfig_Params_Map* self =
+      (const GoogTempSetting_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_degrees_celsius) {
+    pair = iota_json_object_pair("degreesCelsius",
+                                 iota_json_float(self->data_.degrees_celsius));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogTempSetting_SetConfig_Params_Map_set_degrees_celsius_(
     GoogTempSetting_SetConfig_Params_Map* self,
     const float value) {
@@ -71,6 +89,13 @@ void GoogTempSetting_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogTempSetting_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogTempSetting_SetConfig_Results_Map_init(
     GoogTempSetting_SetConfig_Results_Map* self,
     GoogTempSetting_SetConfig_Results_Map_OnChange on_change,
@@ -86,6 +111,40 @@ void GoogTempSetting_State_Map_on_change_(GoogTempSetting_State_Map* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogTempSetting_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempSetting_State_Map* self =
+      (const GoogTempSetting_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_degrees_celsius) {
+    pair = iota_json_object_pair("degreesCelsius",
+                                 iota_json_float(self->data_.degrees_celsius));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_minimum_degrees_celsius) {
+    pair = iota_json_object_pair(
+        "minimumDegreesCelsius",
+        iota_json_float(self->data_.minimum_degrees_celsius));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_maximum_degrees_celsius) {
+    pair = iota_json_object_pair(
+        "maximumDegreesCelsius",
+        iota_json_float(self->data_.maximum_degrees_celsius));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void GoogTempSetting_State_Map_set_degrees_celsius_(

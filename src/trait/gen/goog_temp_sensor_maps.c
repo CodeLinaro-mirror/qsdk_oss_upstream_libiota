@@ -25,6 +25,23 @@ void GoogTempSensor_State_Map_on_change_(GoogTempSensor_State_Map* self) {
   }
 }
 
+bool GoogTempSensor_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempSensor_State_Map* self = (const GoogTempSensor_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_degrees_celsius) {
+    pair = iota_json_object_pair("degreesCelsius",
+                                 iota_json_float(self->data_.degrees_celsius));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogTempSensor_State_Map_set_degrees_celsius_(
     GoogTempSensor_State_Map* self,
     const float value) {

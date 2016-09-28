@@ -20,9 +20,9 @@
 #include <string.h>
 
 #include "iota/json_parser.h"
+#include "iota/json_encoder.h"
 #include "src/iota_assert.h"
 #include "src/jsmn_utils.h"
-#include "src/json_encoder.h"
 #include "src/log.h"
 
 static const char kDeviceIdName[] = "device_id";

@@ -21,6 +21,7 @@
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
+#include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
 
@@ -30,7 +31,6 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include "src/json_encoder.h"
 #include "src/log.h"
 #include "src/trait/command_context.h"
 #include "src/trait/trait.h"

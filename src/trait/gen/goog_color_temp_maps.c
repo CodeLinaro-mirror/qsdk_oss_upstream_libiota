@@ -26,6 +26,24 @@ void GoogColorTemp_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogColorTemp_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogColorTemp_SetConfig_Params_Map* self =
+      (const GoogColorTemp_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_color_temp) {
+    pair = iota_json_object_pair("colorTemp",
+                                 iota_json_int32(self->data_.color_temp));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogColorTemp_SetConfig_Params_Map_set_color_temp_(
     GoogColorTemp_SetConfig_Params_Map* self,
     const int32_t value) {
@@ -69,6 +87,13 @@ void GoogColorTemp_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogColorTemp_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogColorTemp_SetConfig_Results_Map_init(
     GoogColorTemp_SetConfig_Results_Map* self,
     GoogColorTemp_SetConfig_Results_Map_OnChange on_change,
@@ -84,6 +109,37 @@ void GoogColorTemp_State_Map_on_change_(GoogColorTemp_State_Map* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogColorTemp_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogColorTemp_State_Map* self = (const GoogColorTemp_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_color_temp) {
+    pair = iota_json_object_pair("colorTemp",
+                                 iota_json_int32(self->data_.color_temp));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_min_color_temp) {
+    pair = iota_json_object_pair("minColorTemp",
+                                 iota_json_int32(self->data_.min_color_temp));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_max_color_temp) {
+    pair = iota_json_object_pair("maxColorTemp",
+                                 iota_json_int32(self->data_.max_color_temp));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void GoogColorTemp_State_Map_set_color_temp_(GoogColorTemp_State_Map* self,

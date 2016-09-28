@@ -26,6 +26,23 @@ void GoogHumiditySensor_State_Map_on_change_(
   }
 }
 
+bool GoogHumiditySensor_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogHumiditySensor_State_Map* self =
+      (const GoogHumiditySensor_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_value) {
+    pair = iota_json_object_pair("value", iota_json_float(self->data_.value));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogHumiditySensor_State_Map_set_value_(GoogHumiditySensor_State_Map* self,
                                              const float value) {
   bool did_change = (!self->data_.has_value || self->data_.value != value);

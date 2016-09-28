@@ -54,6 +54,10 @@ dist:
 clean:
 	rm -rf $(OUT_DIR)
 
+test_break: $(TEST_RUNNER_BIN)
+	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) \
+	  --gtest_break_on_failure $(TEST_FLAGS)
+
 test: $(TEST_RUNNER_BIN)
 	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
 # Common alias in the open source build world.

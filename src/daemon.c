@@ -18,7 +18,7 @@
 
 #include "iota/alloc.h"
 #include "iota/json_parser.h"
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 #include "src/log.h"
 
 IotaDevice* iota_daemon_get_device(IotaDaemon* daemon) {

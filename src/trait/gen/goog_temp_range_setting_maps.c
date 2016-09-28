@@ -26,6 +26,31 @@ void GoogTempRangeSetting_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempRangeSetting_SetConfig_Params_Map* self =
+      (const GoogTempRangeSetting_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_low_set_point_c) {
+    pair = iota_json_object_pair("lowSetPointC",
+                                 iota_json_float(self->data_.low_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_high_set_point_c) {
+    pair = iota_json_object_pair("highSetPointC",
+                                 iota_json_float(self->data_.high_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogTempRangeSetting_SetConfig_Params_Map_set_low_set_point_c_(
     GoogTempRangeSetting_SetConfig_Params_Map* self,
     const float value) {
@@ -98,6 +123,13 @@ void GoogTempRangeSetting_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogTempRangeSetting_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogTempRangeSetting_SetConfig_Results_Map_init(
     GoogTempRangeSetting_SetConfig_Results_Map* self,
     GoogTempRangeSetting_SetConfig_Results_Map_OnChange on_change,
@@ -114,6 +146,70 @@ void GoogTempRangeSetting_State_Map_on_change_(
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogTempRangeSetting_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempRangeSetting_State_Map* self =
+      (const GoogTempRangeSetting_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_low_set_point_c) {
+    pair = iota_json_object_pair("lowSetPointC",
+                                 iota_json_float(self->data_.low_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_high_set_point_c) {
+    pair = iota_json_object_pair("highSetPointC",
+                                 iota_json_float(self->data_.high_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_minimum_low_set_point_c) {
+    pair = iota_json_object_pair(
+        "minimumLowSetPointC",
+        iota_json_float(self->data_.minimum_low_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_maximum_low_set_point_c) {
+    pair = iota_json_object_pair(
+        "maximumLowSetPointC",
+        iota_json_float(self->data_.maximum_low_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_minimum_high_set_point_c) {
+    pair = iota_json_object_pair(
+        "minimumHighSetPointC",
+        iota_json_float(self->data_.minimum_high_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_maximum_high_set_point_c) {
+    pair = iota_json_object_pair(
+        "maximumHighSetPointC",
+        iota_json_float(self->data_.maximum_high_set_point_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_minimum_delta_c) {
+    pair = iota_json_object_pair("minimumDeltaC",
+                                 iota_json_float(self->data_.minimum_delta_c));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void GoogTempRangeSetting_State_Map_set_low_set_point_c_(

@@ -26,6 +26,8 @@
 #include <string.h>
 
 #include "include/iota/trait/gen/goog_lock_enums.h"
+#include "iota/json_encoder.h"
+#include "iota/json_parser.h"
 #include "iota/map.h"
 
 #ifdef __cplusplus
@@ -38,10 +40,26 @@ typedef void (*GoogLock_SetConfig_Params_Map_OnChange)(
     GoogLock_SetConfig_Params_Map* self,
     void* data);
 
+/** Initializes the given GoogLock_SetConfig_Params instance. */
 void GoogLock_SetConfig_Params_Map_init(
     GoogLock_SetConfig_Params_Map* self,
     GoogLock_SetConfig_Params_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogLock_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogLock_SetConfig_Params_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogLock_SetConfig_Params_Map* self);
 
 // The GoogLock_SetConfig_Params_Data and GoogLock_SetConfig_Params_Map structs
 // should only be accessed through the macros defined in include/iota/map.h.
@@ -70,10 +88,26 @@ typedef void (*GoogLock_SetConfig_Results_Map_OnChange)(
     GoogLock_SetConfig_Results_Map* self,
     void* data);
 
+/** Initializes the given GoogLock_SetConfig_Results instance. */
 void GoogLock_SetConfig_Results_Map_init(
     GoogLock_SetConfig_Results_Map* self,
     GoogLock_SetConfig_Results_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogLock_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogLock_SetConfig_Results_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogLock_SetConfig_Results_Map* self);
 
 // The GoogLock_SetConfig_Results_Data and GoogLock_SetConfig_Results_Map
 // structs should only be accessed through the macros defined in
@@ -94,9 +128,24 @@ typedef struct GoogLock_State_Map_ GoogLock_State_Map;
 typedef void (*GoogLock_State_Map_OnChange)(GoogLock_State_Map* self,
                                             void* data);
 
+/** Initializes the given GoogLock_State instance. */
 void GoogLock_State_Map_init(GoogLock_State_Map* self,
                              GoogLock_State_Map_OnChange on_change,
                              void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogLock_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogLock_State_json_decode(const IotaJsonContext* json_context,
+                                      size_t parent_token,
+                                      GoogLock_State_Map* self);
 
 // The GoogLock_State_Data and GoogLock_State_Map structs should only be
 // accessed through the macros defined in include/iota/map.h.

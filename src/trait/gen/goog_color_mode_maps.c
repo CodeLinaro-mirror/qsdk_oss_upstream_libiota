@@ -25,6 +25,24 @@ void GoogColorMode_State_Map_on_change_(GoogColorMode_State_Map* self) {
   }
 }
 
+bool GoogColorMode_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogColorMode_State_Map* self = (const GoogColorMode_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_mode) {
+    pair = iota_json_object_pair(
+        "mode", iota_json_string(GoogColorMode_ColorModeEnum_value_to_str(
+                    self->data_.mode)));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogColorMode_State_Map_set_mode_(
     GoogColorMode_State_Map* self,
     const GoogColorMode_ColorModeEnum value) {

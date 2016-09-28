@@ -26,6 +26,8 @@
 #include <string.h>
 
 #include "include/iota/trait/gen/goog_temp_sensor_enums.h"
+#include "iota/json_encoder.h"
+#include "iota/json_parser.h"
 #include "iota/map.h"
 
 #ifdef __cplusplus
@@ -38,9 +40,24 @@ typedef void (*GoogTempSensor_State_Map_OnChange)(
     GoogTempSensor_State_Map* self,
     void* data);
 
+/** Initializes the given GoogTempSensor_State instance. */
 void GoogTempSensor_State_Map_init(GoogTempSensor_State_Map* self,
                                    GoogTempSensor_State_Map_OnChange on_change,
                                    void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogTempSensor_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogTempSensor_State_json_decode(const IotaJsonContext* json_context,
+                                            size_t parent_token,
+                                            GoogTempSensor_State_Map* self);
 
 // The GoogTempSensor_State_Data and GoogTempSensor_State_Map structs should
 // only be accessed through the macros defined in include/iota/map.h.

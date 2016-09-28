@@ -26,6 +26,8 @@
 #include <string.h>
 
 #include "include/iota/trait/gen/goog_hvac_subsystem_controller_enums.h"
+#include "iota/json_encoder.h"
+#include "iota/json_parser.h"
 #include "iota/map.h"
 
 #ifdef __cplusplus
@@ -39,10 +41,27 @@ typedef void (*GoogHvacSubsystemController_SetConfig_Params_Map_OnChange)(
     GoogHvacSubsystemController_SetConfig_Params_Map* self,
     void* data);
 
+/** Initializes the given GoogHvacSubsystemController_SetConfig_Params instance.
+ */
 void GoogHvacSubsystemController_SetConfig_Params_Map_init(
     GoogHvacSubsystemController_SetConfig_Params_Map* self,
     GoogHvacSubsystemController_SetConfig_Params_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogHvacSubsystemController_SetConfig_Params_Map* self);
 
 // The GoogHvacSubsystemController_SetConfig_Params_Data and
 // GoogHvacSubsystemController_SetConfig_Params_Map structs should only be
@@ -75,10 +94,27 @@ typedef void (*GoogHvacSubsystemController_SetConfig_Results_Map_OnChange)(
     GoogHvacSubsystemController_SetConfig_Results_Map* self,
     void* data);
 
+/** Initializes the given GoogHvacSubsystemController_SetConfig_Results
+ * instance. */
 void GoogHvacSubsystemController_SetConfig_Results_Map_init(
     GoogHvacSubsystemController_SetConfig_Results_Map* self,
     GoogHvacSubsystemController_SetConfig_Results_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogHvacSubsystemController_SetConfig_Results_Map* self);
 
 // The GoogHvacSubsystemController_SetConfig_Results_Data and
 // GoogHvacSubsystemController_SetConfig_Results_Map structs should only be
@@ -101,10 +137,26 @@ typedef void (*GoogHvacSubsystemController_State_Map_OnChange)(
     GoogHvacSubsystemController_State_Map* self,
     void* data);
 
+/** Initializes the given GoogHvacSubsystemController_State instance. */
 void GoogHvacSubsystemController_State_Map_init(
     GoogHvacSubsystemController_State_Map* self,
     GoogHvacSubsystemController_State_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogHvacSubsystemController_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogHvacSubsystemController_State_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogHvacSubsystemController_State_Map* self);
 
 // The GoogHvacSubsystemController_State_Data and
 // GoogHvacSubsystemController_State_Map structs should only be accessed through

@@ -21,6 +21,7 @@
 #include "iota/alloc.h"
 #include "iota/config.h"
 #include "iota/http_util.h"
+#include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
 #include "src/cloud/gcm_ack_queue.h"
@@ -34,7 +35,6 @@
 #include "src/cloud/weave_state_machine.h"
 #include "src/trait/command_context.h"
 #include "src/jsmn_utils.h"
-#include "src/json_encoder.h"
 #include "src/log.h"
 #include "third_party/jsmn/jsmn.h"
 

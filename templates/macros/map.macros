@@ -62,6 +62,44 @@ char*
 %% endif
 %% endmacro
 
+%% macro json_object_pair(identifier, field)
+## Construct a json_object_pair for a field.
+iota_json_object_pair(
+      {{ quote(field.camel_name) }},
+%%     if is_field(field, 'STRUCT')
+      iota_json_object_callback(
+          {{ map_type(c_type(field)) + '_json_encode_callback' }},
+          &{{ field_data(identifier, field) }})
+%% elif is_field(field, 'ENUM')
+      iota_json_string({{ c_type(field, 'value_to_str') }}(
+        {{ field_data(identifier, field) }}))
+%% elif c_type(field) == 'char'
+      iota_json_string({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'bool'
+      iota_json_boolean({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'uint16_t'
+      iota_json_uint16({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'int16_t'
+      iota_json_int16({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'uint32_t'
+      iota_json_uint32({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'int32_t'
+      iota_json_int32({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'uint64_t'
+      iota_json_uint64({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'int64_t'
+      iota_json_int64({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'float'
+      iota_json_float({{ field_data(identifier, field) }})
+%% elif c_type(field) == 'double'
+      iota_json_double({{ field_data(identifier, field) }})
+%%     else
+      {{ error('Unknown c_type: ' + c_type(field)) }}
+%%     endif
+  )
+%% endmacro
+## ENDMACRO: json_object_pair
+
 %% macro declare_set(struct_name, field, is_typedef)
 ## Emit the signature for a map set.  Structs sets take no parameter, they
 ## only mark the struct as present.  String take a value parameter and return
@@ -99,6 +137,21 @@ void {{ map_type(struct_name) }}_init(
   {{ map_on_change_t(struct_name) }} on_change, void* on_change_data)
 %% endmacro
 
+%% macro declare_map_json_encode_callback(struct_name)
+## Emit the signature for the json_encode_callback function.
+bool {{ map_type(struct_name) }}_json_encode_callback(
+  IotaJsonObjectCallbackContext* context,
+  const void* data)
+%% endmacro
+
+%% macro declare_map_json_decode(struct_name)
+## Emit the signature for the json_decode function.
+IotaStatus {{ struct_name }}_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    {{ self_ptr(struct_name) }})
+%% endmacro
+
 %% macro declare_map(struct_name, field_list)
 ## Declare the public portions of a single map, for the public header file.
 typedef struct {{ map_type(struct_name) }}_ {{ map_type(struct_name) }};
@@ -106,7 +159,18 @@ typedef struct {{ map_type(struct_name) }}_ {{ map_type(struct_name) }};
 typedef void (*{{ map_on_change_t(struct_name) }})(
   {{ self_ptr(struct_name) }}, void* data);
 
-{{ declare_map_init(struct_name) }};
+/** Initializes the given {{ struct_name }} instance. */
+{{- declare_map_init(struct_name) }};
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+{{- declare_map_json_encode_callback(struct_name) }};
+
+/** Decode tokenized JSON into this map. */
+{{- declare_map_json_decode(struct_name) }};
 
 %% for field in field_list
 ## Declare default storage capacity for the strings in this map.
@@ -173,6 +237,27 @@ void {{ map_type(struct_name) }}_on_change_(
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+{{ declare_map_json_encode_callback(struct_name) }} {
+%% if not field_list
+  // No fields.
+%% else
+  // The struct we're trying to encode.
+  const {{ map_type(struct_name) }}* self = (
+    const {{ map_type(struct_name) }}*) data;
+  IotaJsonObjectPair pair = {};
+
+%%   for field in field_list
+  if ({{ field_has_data('self', field) }}) {
+    pair = {{ json_object_pair('self', field) }};
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+%%   endfor
+%% endif
+  return true;
 }
 
 %% for field in field_list

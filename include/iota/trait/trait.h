@@ -27,7 +27,7 @@ extern "C" {
 #include "iota/state_version.h"
 #include "iota/status.h"
 #include "iota/trait/command_context.h"
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 
 typedef struct IotaTrait_ IotaTrait;
 

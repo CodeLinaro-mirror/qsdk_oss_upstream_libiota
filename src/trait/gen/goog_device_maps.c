@@ -26,6 +26,37 @@ void GoogDevice_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogDevice_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogDevice_SetConfig_Params_Map* self =
+      (const GoogDevice_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_name) {
+    pair = iota_json_object_pair("name", iota_json_string(self->data_.name));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_location) {
+    pair = iota_json_object_pair("location",
+                                 iota_json_string(self->data_.location));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_description) {
+    pair = iota_json_object_pair("description",
+                                 iota_json_string(self->data_.description));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 size_t GoogDevice_SetConfig_Params_Map_set_name_(
     GoogDevice_SetConfig_Params_Map* self,
     const char* value) {
@@ -155,6 +186,13 @@ void GoogDevice_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogDevice_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogDevice_SetConfig_Results_Map_init(
     GoogDevice_SetConfig_Results_Map* self,
     GoogDevice_SetConfig_Results_Map_OnChange on_change,
@@ -170,6 +208,57 @@ void GoogDevice_State_Map_on_change_(GoogDevice_State_Map* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogDevice_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogDevice_State_Map* self = (const GoogDevice_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_name) {
+    pair = iota_json_object_pair("name", iota_json_string(self->data_.name));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_location) {
+    pair = iota_json_object_pair("location",
+                                 iota_json_string(self->data_.location));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_description) {
+    pair = iota_json_object_pair("description",
+                                 iota_json_string(self->data_.description));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_serial_number) {
+    pair = iota_json_object_pair("serialNumber",
+                                 iota_json_string(self->data_.serial_number));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_hardware_id) {
+    pair = iota_json_object_pair("hardwareId",
+                                 iota_json_string(self->data_.hardware_id));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_firmware_version) {
+    pair = iota_json_object_pair(
+        "firmwareVersion", iota_json_string(self->data_.firmware_version));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 size_t GoogDevice_State_Map_set_name_(GoogDevice_State_Map* self,

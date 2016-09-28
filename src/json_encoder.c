@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 
 #include <stdarg.h>
 #include <stdio.h>

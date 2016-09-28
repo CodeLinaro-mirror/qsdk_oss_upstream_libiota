@@ -26,6 +26,26 @@ void GoogTempUnitsSetting_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogTempUnitsSetting_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempUnitsSetting_SetConfig_Params_Map* self =
+      (const GoogTempUnitsSetting_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_units) {
+    pair = iota_json_object_pair(
+        "units",
+        iota_json_string(GoogTempUnitsSetting_TemperatureUnits_value_to_str(
+            self->data_.units)));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogTempUnitsSetting_SetConfig_Params_Map_set_units_(
     GoogTempUnitsSetting_SetConfig_Params_Map* self,
     const GoogTempUnitsSetting_TemperatureUnits value) {
@@ -68,6 +88,13 @@ void GoogTempUnitsSetting_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogTempUnitsSetting_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogTempUnitsSetting_SetConfig_Results_Map_init(
     GoogTempUnitsSetting_SetConfig_Results_Map* self,
     GoogTempUnitsSetting_SetConfig_Results_Map_OnChange on_change,
@@ -84,6 +111,26 @@ void GoogTempUnitsSetting_State_Map_on_change_(
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogTempUnitsSetting_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogTempUnitsSetting_State_Map* self =
+      (const GoogTempUnitsSetting_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_units) {
+    pair = iota_json_object_pair(
+        "units",
+        iota_json_string(GoogTempUnitsSetting_TemperatureUnits_value_to_str(
+            self->data_.units)));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void GoogTempUnitsSetting_State_Map_set_units_(

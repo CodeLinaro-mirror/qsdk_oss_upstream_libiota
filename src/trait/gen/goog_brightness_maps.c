@@ -26,6 +26,24 @@ void GoogBrightness_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogBrightness_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogBrightness_SetConfig_Params_Map* self =
+      (const GoogBrightness_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_brightness) {
+    pair = iota_json_object_pair("brightness",
+                                 iota_json_float(self->data_.brightness));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogBrightness_SetConfig_Params_Map_set_brightness_(
     GoogBrightness_SetConfig_Params_Map* self,
     const float value) {
@@ -69,6 +87,13 @@ void GoogBrightness_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogBrightness_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogBrightness_SetConfig_Results_Map_init(
     GoogBrightness_SetConfig_Results_Map* self,
     GoogBrightness_SetConfig_Results_Map_OnChange on_change,
@@ -84,6 +109,23 @@ void GoogBrightness_State_Map_on_change_(GoogBrightness_State_Map* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogBrightness_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogBrightness_State_Map* self = (const GoogBrightness_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_brightness) {
+    pair = iota_json_object_pair("brightness",
+                                 iota_json_float(self->data_.brightness));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void GoogBrightness_State_Map_set_brightness_(GoogBrightness_State_Map* self,

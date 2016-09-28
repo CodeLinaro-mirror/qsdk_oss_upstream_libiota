@@ -26,6 +26,31 @@ void GoogColorXy_ColorCoordinate_Map_on_change_(
   }
 }
 
+bool GoogColorXy_ColorCoordinate_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogColorXy_ColorCoordinate_Map* self =
+      (const GoogColorXy_ColorCoordinate_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_color_y) {
+    pair =
+        iota_json_object_pair("colorY", iota_json_float(self->data_.color_y));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_color_x) {
+    pair =
+        iota_json_object_pair("colorX", iota_json_float(self->data_.color_x));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogColorXy_ColorCoordinate_Map_set_color_y_(
     GoogColorXy_ColorCoordinate_Map* self,
     const float value) {
@@ -92,6 +117,27 @@ void GoogColorXy_SetConfig_Params_Map_on_change_(
   }
 }
 
+bool GoogColorXy_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogColorXy_SetConfig_Params_Map* self =
+      (const GoogColorXy_SetConfig_Params_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_color_setting) {
+    pair = iota_json_object_pair(
+        "colorSetting",
+        iota_json_object_callback(
+            GoogColorXy_ColorCoordinate_Map_json_encode_callback,
+            &self->data_.color_setting));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 void GoogColorXy_SetConfig_Params_Map_set_color_setting_(
     GoogColorXy_SetConfig_Params_Map* self) {
   if (!self->data_.has_color_setting) {
@@ -143,6 +189,13 @@ void GoogColorXy_SetConfig_Results_Map_on_change_(
   }
 }
 
+bool GoogColorXy_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // No fields.
+  return true;
+}
+
 void GoogColorXy_SetConfig_Results_Map_init(
     GoogColorXy_SetConfig_Results_Map* self,
     GoogColorXy_SetConfig_Results_Map_OnChange on_change,
@@ -158,6 +211,55 @@ void GoogColorXy_State_Map_on_change_(GoogColorXy_State_Map* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
+}
+
+bool GoogColorXy_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // The struct we're trying to encode.
+  const GoogColorXy_State_Map* self = (const GoogColorXy_State_Map*)data;
+  IotaJsonObjectPair pair = {};
+
+  if (self->data_.has_color_cap_red) {
+    pair = iota_json_object_pair(
+        "colorCapRed", iota_json_object_callback(
+                           GoogColorXy_ColorCoordinate_Map_json_encode_callback,
+                           &self->data_.color_cap_red));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_color_cap_green) {
+    pair = iota_json_object_pair(
+        "colorCapGreen",
+        iota_json_object_callback(
+            GoogColorXy_ColorCoordinate_Map_json_encode_callback,
+            &self->data_.color_cap_green));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_color_cap_blue) {
+    pair = iota_json_object_pair(
+        "colorCapBlue",
+        iota_json_object_callback(
+            GoogColorXy_ColorCoordinate_Map_json_encode_callback,
+            &self->data_.color_cap_blue));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  if (self->data_.has_color_setting) {
+    pair = iota_json_object_pair(
+        "colorSetting",
+        iota_json_object_callback(
+            GoogColorXy_ColorCoordinate_Map_json_encode_callback,
+            &self->data_.color_setting));
+    if (!iota_json_object_callback_append(context, &pair)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 void GoogColorXy_State_Map_set_color_cap_red_(GoogColorXy_State_Map* self) {

@@ -16,7 +16,7 @@
 
 #include "test/gcm_util.h"
 
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
 

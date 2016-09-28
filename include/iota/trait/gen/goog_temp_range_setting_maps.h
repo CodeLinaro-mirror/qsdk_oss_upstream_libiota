@@ -26,6 +26,8 @@
 #include <string.h>
 
 #include "include/iota/trait/gen/goog_temp_range_setting_enums.h"
+#include "iota/json_encoder.h"
+#include "iota/json_parser.h"
 #include "iota/map.h"
 
 #ifdef __cplusplus
@@ -39,10 +41,26 @@ typedef void (*GoogTempRangeSetting_SetConfig_Params_Map_OnChange)(
     GoogTempRangeSetting_SetConfig_Params_Map* self,
     void* data);
 
+/** Initializes the given GoogTempRangeSetting_SetConfig_Params instance. */
 void GoogTempRangeSetting_SetConfig_Params_Map_init(
     GoogTempRangeSetting_SetConfig_Params_Map* self,
     GoogTempRangeSetting_SetConfig_Params_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogTempRangeSetting_SetConfig_Params_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogTempRangeSetting_SetConfig_Params_Map* self);
 
 // The GoogTempRangeSetting_SetConfig_Params_Data and
 // GoogTempRangeSetting_SetConfig_Params_Map structs should only be accessed
@@ -81,10 +99,26 @@ typedef void (*GoogTempRangeSetting_SetConfig_Results_Map_OnChange)(
     GoogTempRangeSetting_SetConfig_Results_Map* self,
     void* data);
 
+/** Initializes the given GoogTempRangeSetting_SetConfig_Results instance. */
 void GoogTempRangeSetting_SetConfig_Results_Map_init(
     GoogTempRangeSetting_SetConfig_Results_Map* self,
     GoogTempRangeSetting_SetConfig_Results_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogTempRangeSetting_SetConfig_Results_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogTempRangeSetting_SetConfig_Results_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogTempRangeSetting_SetConfig_Results_Map* self);
 
 // The GoogTempRangeSetting_SetConfig_Results_Data and
 // GoogTempRangeSetting_SetConfig_Results_Map structs should only be accessed
@@ -106,10 +140,26 @@ typedef void (*GoogTempRangeSetting_State_Map_OnChange)(
     GoogTempRangeSetting_State_Map* self,
     void* data);
 
+/** Initializes the given GoogTempRangeSetting_State instance. */
 void GoogTempRangeSetting_State_Map_init(
     GoogTempRangeSetting_State_Map* self,
     GoogTempRangeSetting_State_Map_OnChange on_change,
     void* on_change_data);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool GoogTempRangeSetting_State_Map_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/** Decode tokenized JSON into this map. */
+IotaStatus GoogTempRangeSetting_State_json_decode(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    GoogTempRangeSetting_State_Map* self);
 
 // The GoogTempRangeSetting_State_Data and GoogTempRangeSetting_State_Map
 // structs should only be accessed through the macros defined in
