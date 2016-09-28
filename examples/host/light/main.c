@@ -25,14 +25,15 @@
 #include "platform/host/daemon.h"
 #include "src/log.h"
 
-IotaDaemon* iota_daemon;
+static IotaDaemon* g_iota_daemon_;
+static GoogLightDevice* g_light_;
 
 /**
  * Signals the handler to gracefully shut down the daemon.
  */
 void signal_handler(int sig) {
   fprintf(stderr, "Shutting down daemon\n");
-  host_iota_daemon_shutdown(iota_daemon);
+  host_iota_daemon_shutdown(g_iota_daemon_);
 
   // Reset the handler to default for this signal so that future attempts
   // kill the program.
@@ -90,7 +91,7 @@ static IotaTraitCallbackStatus device_setconfig_(
           sizeof(device_state.description));
 
   IotaStatus status =
-      iota_daemon_write_device_state(iota_daemon, &device_state);
+      iota_daemon_write_device_state(g_iota_daemon_, &device_state);
   if (!is_iota_status_success(status)) {
     printf("Error saving device state: %d\n", status);
   }
@@ -99,18 +100,43 @@ static IotaTraitCallbackStatus device_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
+static void onoff_set_state_(GoogOnOff* on_off,
+                             GoogOnOff_OnOffState on_off_state) {
+  IOTA_LOG_INFO("turning light %s",
+                (on_off_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+  IOTA_LOG_INFO(" _");
+  IOTA_LOG_INFO("(%c)",
+                (on_off_state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
+  IOTA_LOG_INFO(" =");
+  GoogOnOff_State state = {.state = on_off_state};
+  GoogOnOff_set_state(on_off, &state);
+}
+
+static void dimmer_set_state_(GoogBrightness* brightness,
+                              float brightness_state) {
+  static const int kSteps = 10;
+  char histogram[kSteps + 1];
+
+  int max_step = brightness_state * (kSteps + 1);
+  if (max_step > kSteps) {
+    max_step = kSteps;
+  }
+  for (int i = 0; i < kSteps; ++i) {
+    histogram[i] = (i < max_step ? '*' : ' ');
+  }
+  histogram[kSteps] = '\0';
+  IOTA_LOG_INFO("Bright: |%s|", histogram);
+  GoogBrightness_State state = {.brightness = brightness_state};
+  GoogBrightness_set_state(brightness, &state);
+}
+
 static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  IOTA_LOG_INFO(" _");
-  IOTA_LOG_INFO("(%c)",
-                (params->state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
-  IOTA_LOG_INFO(" =");
-  GoogOnOff_State on_off_state = {.state = params->state};
-  GoogOnOff_set_state(self, &on_off_state);
+  onoff_set_state_(self, params->state);
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -120,21 +146,20 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness_SetConfig_Results* result,
     GoogBrightness_Errors* errors,
     void* user_data) {
-  static const int kSteps = 10;
-  char histogram[kSteps + 1];
+  dimmer_set_state_(self, params->brightness);
 
-  int max_step = params->brightness * (kSteps + 1);
-  if (max_step > kSteps) {
-    max_step = kSteps;
+  GoogOnOff_State on_off_state;
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+  GoogOnOff_get_state(on_off, &on_off_state);
+  if (params->brightness == 0 &&
+      on_off_state.state == GoogOnOff_ON_OFF_STATE_ON) {
+    IOTA_LOG_INFO("Brightness is zero, turning light off.");
+    onoff_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  } else if (params->brightness != 0 &&
+             on_off_state.state == GoogOnOff_ON_OFF_STATE_OFF) {
+    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
+    onoff_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
   }
-  for (int i = 0; i < kSteps; ++i) {
-    histogram[i] = (i < max_step ? '*' : ' ');
-  }
-  histogram[kSteps] = '\0';
-
-  IOTA_LOG_INFO("Bright: |%s|", histogram);
-  GoogBrightness_State brightness_state = {.brightness = params->brightness};
-  GoogBrightness_set_state(self, &brightness_state);
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -158,32 +183,31 @@ int main(int argc, char** argv) {
     }
   }
 
-  GoogLightDevice* light =
-      GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
 
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
-  GoogOnOff* onoff = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* onoff = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
       onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
-  GoogOnOff_State on_off_state = {.state = GoogOnOff_ON_OFF_STATE_ON};
+  GoogOnOff_State on_off_state = {.state = GoogOnOff_ON_OFF_STATE_OFF};
   GoogOnOff_set_state(onoff, &on_off_state);
 
-  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(light);
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
       dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
 
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
       .oauth2_api_key = IOTA_OAUTH2_API_KEY,
       .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
       .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
   };
-  iota_daemon = host_iota_daemon_create(
+  g_iota_daemon_ = host_iota_daemon_create(
       iota_device, "light",
       (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys,
                               .cacert_file = cacert_file});
@@ -192,7 +216,7 @@ int main(int argc, char** argv) {
   // other storage sources.
   GoogDevice_State device_state = {};
   if (!is_iota_status_success(
-          iota_daemon_read_device_state(iota_daemon, &device_state))) {
+          iota_daemon_read_device_state(g_iota_daemon_, &device_state))) {
     // Set defaults if the read failed.
     strcpy(device_state.name, "HAL");
     strcpy(device_state.description, "HAL 9000");
@@ -206,13 +230,13 @@ int main(int argc, char** argv) {
   register_signal_handler();
 
   if (registration_ticket != NULL) {
-    host_iota_daemon_register(iota_daemon, registration_ticket,
+    host_iota_daemon_register(g_iota_daemon_, registration_ticket,
                               registration_complete_, NULL);
   }
 
-  host_iota_daemon_run(iota_daemon);
+  host_iota_daemon_run(g_iota_daemon_);
 
-  host_iota_daemon_destroy(iota_daemon);
+  host_iota_daemon_destroy(g_iota_daemon_);
 
   if (registration_ticket != NULL) {
     free(registration_ticket);

@@ -44,6 +44,8 @@ static const char kLightLogger[] = "iota_light";
  * ## CODELAB Step 1 -- Add state variables
  *
  */
+GoogLightDevice* g_light_;
+
 float g_brightness;
 GoogOnOff_OnOffState g_on_off_state;
 
@@ -153,6 +155,16 @@ void dimmer_set_state_(GoogBrightness* self, float brightness) {
 
   GoogBrightness_State brightness_state = {.brightness = brightness};
   GoogBrightness_set_state(self, &brightness_state);
+
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+
+  if (brightness == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
+    wmlog(kLightLogger, "Brightness is zero, turning light off.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  } else if (brightness != 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    wmlog(kLightLogger, "Brightness is non-zero, turning light on.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
+  }
 }
 
 /**
@@ -194,11 +206,10 @@ IotaDaemon* create_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
-  GoogLightDevice* light =
-      GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
 
   // Register the callback for the power switch trait
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
       on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
@@ -207,7 +218,7 @@ IotaDaemon* create_daemon_() {
    * ## CODELAB Step 7 -- Setup the callback and initial value
    * of the dimmer trait
    */
-  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(light);
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
       dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
@@ -215,10 +226,10 @@ IotaDaemon* create_daemon_() {
   dimmer_set_state_(dimmer, 0.5);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
   if (!iota_device) {
     wmlog_e(kLightLogger, "Device create from interface failed");
-    GoogLightDevice_destroy(light);
+    GoogLightDevice_destroy(g_light_);
     return NULL;
   }
 
@@ -234,7 +245,7 @@ IotaDaemon* create_daemon_() {
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // Set the GoogDevice callbacks.
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
