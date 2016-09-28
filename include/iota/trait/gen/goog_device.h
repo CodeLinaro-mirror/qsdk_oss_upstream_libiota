@@ -102,12 +102,14 @@ typedef IotaTraitCallbackStatus (*GoogDevice_SetConfig_Handler)(
 typedef struct { GoogDevice_SetConfig_Handler set_config; } GoogDevice_Handlers;
 
 /** Allocate and initialize a new GoogDevice trait. */
-GoogDevice* GoogDevice_create(const char* name, void* user_data);
+GoogDevice* GoogDevice_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
-void GoogDevice_set_callbacks(GoogDevice* self, GoogDevice_Handlers handlers);
+void GoogDevice_set_callbacks(GoogDevice* self,
+                              void* user_data,
+                              GoogDevice_Handlers handlers);
 
 /** Teardown and deallocate a GoogDevice trait. */
 void GoogDevice_destroy(GoogDevice* self);

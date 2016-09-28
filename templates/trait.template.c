@@ -314,8 +314,7 @@ static const IotaTraitVtable {{ c_const(trait, 'vtable') }} = {
 
 /** {{ c_type(trait) }} specific create method. */
 {{ c_type(trait) }}* {{ c_type(trait, 'create') }}(
-    const char* name,
-    void* user_data) {
+    const char* name) {
   {{ c_type(trait) }}* self = ({{ c_type(trait) }}*)IOTA_ALLOC(
       sizeof({{ c_type(trait) }}));
   assert(self != NULL);
@@ -325,8 +324,7 @@ static const IotaTraitVtable {{ c_const(trait, 'vtable') }} = {
                               {{ c_const(trait, 'Id') }},
                               {{ c_const(trait, 'Name') }},
                               name,
-                              iota_json_raw({{ c_const(trait, 'JsonSchema') }}),
-                              user_data)
+                              iota_json_raw({{ c_const(trait, 'JsonSchema') }}))
   };
 
   return self;
@@ -339,8 +337,9 @@ void {{ c_type(trait, 'destroy') }}({{ c_type(trait) }}* self) {
 
 /** {{ c_type(trait) }} specific callback setter. */
 void {{ c_type(trait, 'set_callbacks') }}({{ c_type(trait) }}* self,
-    {{ c_type(trait, 'Handlers') }} handlers) {
+    void* user_data, {{ c_type(trait, 'Handlers') }} handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 %% if trait.struct_list

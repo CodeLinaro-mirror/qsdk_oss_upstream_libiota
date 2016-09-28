@@ -203,12 +203,12 @@ IotaDaemon* create_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
 
   // Register the callback for the power switch trait
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
-      on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+      on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
 
   /**
@@ -217,7 +217,8 @@ IotaDaemon* create_daemon_() {
    */
   GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
-      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+      dimmer, NULL,
+      (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   // Initialize the dimmer to be at half brightness
   dimmer_set_state_(dimmer, 0.5);
@@ -244,7 +245,8 @@ IotaDaemon* create_daemon_() {
   // Set the GoogDevice callbacks.
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.

@@ -346,7 +346,7 @@ void TestDaemon::SetConnected(bool is_connected) {
 }
 
 void TestDaemon::ClearOnOffCallbacks() {
-  GoogOnOff_set_callbacks(onoff_, (GoogOnOff_Handlers){0});
+  GoogOnOff_set_callbacks(onoff_, NULL, (GoogOnOff_Handlers){0});
 }
 
 IotaWeaveCloud* TestDaemon::cloud() {
@@ -426,15 +426,16 @@ void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
 }
 
 std::vector<IotaTrait*> TestDaemon::CreateOnOffAndBrightnessTraits() {
-  onoff_ = GoogOnOff_create("powerSwitch", this);
+  onoff_ = GoogOnOff_create("powerSwitch");
 
   GoogOnOff_State on_off_state{GoogOnOff_ON_OFF_STATE_ON};
   GoogOnOff_set_state(onoff_, &on_off_state);
 
-  brightness_ = GoogBrightness_create("dimmer", this);
+  brightness_ = GoogBrightness_create("dimmer");
 
   GoogOnOff_set_callbacks(
-      onoff_, (GoogOnOff_Handlers){.set_config = on_off_set_config_handler});
+      onoff_, this,
+      (GoogOnOff_Handlers){.set_config = on_off_set_config_handler});
 
   return {
       (IotaTrait*)onoff_, (IotaTrait*)brightness_,

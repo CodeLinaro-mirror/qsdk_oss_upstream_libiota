@@ -105,17 +105,16 @@ static const IotaTraitVtable kGoogHumiditySensor_vtable = {
 };
 
 /** GoogHumiditySensor specific create method. */
-GoogHumiditySensor* GoogHumiditySensor_create(const char* name,
-                                              void* user_data) {
+GoogHumiditySensor* GoogHumiditySensor_create(const char* name) {
   GoogHumiditySensor* self =
       (GoogHumiditySensor*)IOTA_ALLOC(sizeof(GoogHumiditySensor));
   assert(self != NULL);
 
   *self = (GoogHumiditySensor){
-      .base = iota_trait_create(
-          &kGoogHumiditySensor_vtable, kGoogHumiditySensor_Id,
-          kGoogHumiditySensor_Name, name,
-          iota_json_raw(kGoogHumiditySensor_JsonSchema), user_data)};
+      .base =
+          iota_trait_create(&kGoogHumiditySensor_vtable, kGoogHumiditySensor_Id,
+                            kGoogHumiditySensor_Name, name,
+                            iota_json_raw(kGoogHumiditySensor_JsonSchema))};
 
   return self;
 }
@@ -127,8 +126,10 @@ void GoogHumiditySensor_destroy(GoogHumiditySensor* self) {
 
 /** GoogHumiditySensor specific callback setter. */
 void GoogHumiditySensor_set_callbacks(GoogHumiditySensor* self,
+                                      void* user_data,
                                       GoogHumiditySensor_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

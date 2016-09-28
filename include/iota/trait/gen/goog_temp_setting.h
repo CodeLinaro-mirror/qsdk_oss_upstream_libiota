@@ -70,12 +70,13 @@ typedef struct {
 } GoogTempSetting_Handlers;
 
 /** Allocate and initialize a new GoogTempSetting trait. */
-GoogTempSetting* GoogTempSetting_create(const char* name, void* user_data);
+GoogTempSetting* GoogTempSetting_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogTempSetting_set_callbacks(GoogTempSetting* self,
+                                   void* user_data,
                                    GoogTempSetting_Handlers handlers);
 
 /** Teardown and deallocate a GoogTempSetting trait. */

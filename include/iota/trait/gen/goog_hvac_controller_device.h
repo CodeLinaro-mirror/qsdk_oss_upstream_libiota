@@ -61,8 +61,7 @@ typedef struct GoogHvacControllerDevice_ GoogHvacControllerDevice;
  * passing the result as the optional_components parameter.
  */
 GoogHvacControllerDevice* GoogHvacControllerDevice_create(
-    uint32_t optional_components,
-    void* user_data);
+    uint32_t optional_components);
 
 /**
  * Free the memory used by this interface object.

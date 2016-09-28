@@ -163,14 +163,13 @@ static const IotaTraitVtable kGoogOnOff_vtable = {
 };
 
 /** GoogOnOff specific create method. */
-GoogOnOff* GoogOnOff_create(const char* name, void* user_data) {
+GoogOnOff* GoogOnOff_create(const char* name) {
   GoogOnOff* self = (GoogOnOff*)IOTA_ALLOC(sizeof(GoogOnOff));
   assert(self != NULL);
 
-  *self =
-      (GoogOnOff){.base = iota_trait_create(
-                      &kGoogOnOff_vtable, kGoogOnOff_Id, kGoogOnOff_Name, name,
-                      iota_json_raw(kGoogOnOff_JsonSchema), user_data)};
+  *self = (GoogOnOff){.base = iota_trait_create(
+                          &kGoogOnOff_vtable, kGoogOnOff_Id, kGoogOnOff_Name,
+                          name, iota_json_raw(kGoogOnOff_JsonSchema))};
 
   return self;
 }
@@ -181,8 +180,11 @@ void GoogOnOff_destroy(GoogOnOff* self) {
 }
 
 /** GoogOnOff specific callback setter. */
-void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers) {
+void GoogOnOff_set_callbacks(GoogOnOff* self,
+                             void* user_data,
+                             GoogOnOff_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

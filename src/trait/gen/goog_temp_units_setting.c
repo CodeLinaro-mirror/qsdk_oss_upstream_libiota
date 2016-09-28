@@ -177,8 +177,7 @@ static const IotaTraitVtable kGoogTempUnitsSetting_vtable = {
 };
 
 /** GoogTempUnitsSetting specific create method. */
-GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name,
-                                                  void* user_data) {
+GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name) {
   GoogTempUnitsSetting* self =
       (GoogTempUnitsSetting*)IOTA_ALLOC(sizeof(GoogTempUnitsSetting));
   assert(self != NULL);
@@ -187,7 +186,7 @@ GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name,
       .base = iota_trait_create(
           &kGoogTempUnitsSetting_vtable, kGoogTempUnitsSetting_Id,
           kGoogTempUnitsSetting_Name, name,
-          iota_json_raw(kGoogTempUnitsSetting_JsonSchema), user_data)};
+          iota_json_raw(kGoogTempUnitsSetting_JsonSchema))};
 
   return self;
 }
@@ -200,8 +199,10 @@ void GoogTempUnitsSetting_destroy(GoogTempUnitsSetting* self) {
 /** GoogTempUnitsSetting specific callback setter. */
 void GoogTempUnitsSetting_set_callbacks(
     GoogTempUnitsSetting* self,
+    void* user_data,
     GoogTempUnitsSetting_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

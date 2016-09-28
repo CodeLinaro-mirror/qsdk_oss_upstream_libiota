@@ -166,14 +166,14 @@ static const IotaTraitVtable kGoogBrightness_vtable = {
 };
 
 /** GoogBrightness specific create method. */
-GoogBrightness* GoogBrightness_create(const char* name, void* user_data) {
+GoogBrightness* GoogBrightness_create(const char* name) {
   GoogBrightness* self = (GoogBrightness*)IOTA_ALLOC(sizeof(GoogBrightness));
   assert(self != NULL);
 
   *self = (GoogBrightness){
-      .base = iota_trait_create(
-          &kGoogBrightness_vtable, kGoogBrightness_Id, kGoogBrightness_Name,
-          name, iota_json_raw(kGoogBrightness_JsonSchema), user_data)};
+      .base = iota_trait_create(&kGoogBrightness_vtable, kGoogBrightness_Id,
+                                kGoogBrightness_Name, name,
+                                iota_json_raw(kGoogBrightness_JsonSchema))};
 
   return self;
 }
@@ -185,8 +185,10 @@ void GoogBrightness_destroy(GoogBrightness* self) {
 
 /** GoogBrightness specific callback setter. */
 void GoogBrightness_set_callbacks(GoogBrightness* self,
+                                  void* user_data,
                                   GoogBrightness_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

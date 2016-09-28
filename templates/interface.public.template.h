@@ -70,7 +70,7 @@ typedef struct {{ c_type(iface) }}_ {{ c_type(iface) }};
 %% endif
  */
 {{ c_type(iface) }}* {{ c_type(iface, 'create') }}(
-    uint32_t optional_components, void* user_data);
+    uint32_t optional_components);
 
 /**
  * Free the memory used by this interface object.

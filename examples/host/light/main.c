@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-#include <string.h>
-#include <unistd.h>
 #include <signal.h>
 #include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 
-#include "iota/trait/gen/goog_light_device.h"
-#include "iota/trait/gen/goog_device.h"
 #include "iota/oauth_keys.h"
+#include "iota/trait/gen/goog_device.h"
+#include "iota/trait/gen/goog_light_device.h"
 #include "platform/host/daemon.h"
 #include "iota/log.h"
 
@@ -154,21 +154,23 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 static IotaDaemon* create_daemon_(void) {
   IOTA_LOG_INFO("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
 
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   GoogOnOff* onoff = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
-      onoff, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+      onoff, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   GoogOnOff_State on_off_state = {.state = GoogOnOff_ON_OFF_STATE_OFF};
   GoogOnOff_set_state(onoff, &on_off_state);
 
   GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
-      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+      dimmer, NULL,
+      (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});

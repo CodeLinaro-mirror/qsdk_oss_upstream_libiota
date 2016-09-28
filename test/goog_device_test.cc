@@ -65,13 +65,13 @@ using CustomDevicePtr = std::unique_ptr<GoogDevice, GoogDeviceDeleter>;
 
 class GoogDeviceTest;
 
-CustomDevicePtr MakeDevice(GoogDeviceTest* test_fixture, const char* name) {
-  return CustomDevicePtr(GoogDevice_create(name, test_fixture));
+CustomDevicePtr MakeDevice(const char* name) {
+  return CustomDevicePtr(GoogDevice_create(name));
 }
 
 class GoogDeviceTest : public ::testing::Test {
  public:
-  void SetUp() override { device_trait_ = MakeDevice(this, "dev"); }
+  void SetUp() override { device_trait_ = MakeDevice("dev"); }
 
   void set_callback_should_fail(bool fail) { callback_should_fail_ = fail; }
 
@@ -176,7 +176,7 @@ TEST_F(GoogDeviceTest, ParseDevice_StringTooLong) {
 
 TEST_F(GoogDeviceTest, DispatchSuccess) {
   GoogDevice_set_callbacks(
-      GetDeviceTrait(),
+      GetDeviceTrait(), this,
       (GoogDevice_Handlers){.set_config = set_config_handler});
 
   TestBuffer command(kDeviceCommand);
@@ -190,7 +190,7 @@ TEST_F(GoogDeviceTest, DispatchSuccess) {
 
 TEST_F(GoogDeviceTest, DispatchFailure) {
   GoogDevice_set_callbacks(
-      GetDeviceTrait(),
+      GetDeviceTrait(), this,
       (GoogDevice_Handlers){.set_config = set_config_handler});
   set_callback_should_fail(true);
 
@@ -222,7 +222,7 @@ TEST_F(GoogDeviceTest, StateEncoding) {
 }
 
 TEST_F(GoogDeviceTest, Device_PartialUpdate) {
-  GoogDevice* device = GoogDevice_create("test_device", NULL);
+  GoogDevice* device = GoogDevice_create("test_device");
 
   GoogDevice_State original_state =
       (GoogDevice_State){/* .name */ "name",

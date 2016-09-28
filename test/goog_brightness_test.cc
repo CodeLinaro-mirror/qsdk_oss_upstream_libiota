@@ -63,14 +63,13 @@ using CustomBrightnessPtr =
 
 class GoogBrightnessTest;
 
-CustomBrightnessPtr MakeBrightness(GoogBrightnessTest* test_fixture,
-                                   const char* name) {
-  return CustomBrightnessPtr(GoogBrightness_create(name, test_fixture));
+CustomBrightnessPtr MakeBrightness(const char* name) {
+  return CustomBrightnessPtr(GoogBrightness_create(name));
 }
 
 class GoogBrightnessTest : public ::testing::Test {
  public:
-  void SetUp() override { brightness_trait_ = MakeBrightness(this, "dimmer"); }
+  void SetUp() override { brightness_trait_ = MakeBrightness("dimmer"); }
 
   void set_callback_should_fail(bool fail) { callback_should_fail_ = fail; }
 
@@ -184,7 +183,7 @@ TEST_F(GoogBrightnessTest, ParseBrightness_Superposition) {
 
 TEST_F(GoogBrightnessTest, DispatchSuccess) {
   GoogBrightness_set_callbacks(
-      GetBrightnessTrait(),
+      GetBrightnessTrait(), this,
       (GoogBrightness_Handlers){.set_config = set_config_handler});
 
   TestBuffer command(kBrightnessCommand);
@@ -199,7 +198,7 @@ TEST_F(GoogBrightnessTest, DispatchSuccess) {
 
 TEST_F(GoogBrightnessTest, DispatchFailure) {
   GoogBrightness_set_callbacks(
-      GetBrightnessTrait(),
+      GetBrightnessTrait(), this,
       (GoogBrightness_Handlers){.set_config = set_config_handler});
   set_callback_should_fail(true);
 

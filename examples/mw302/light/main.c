@@ -112,17 +112,18 @@ static IotaTraitCallbackStatus onoff_setconfig_(
 }
 
 IotaDaemon* create_daemon_() {
-  g_light_ = GoogLightDevice_create(
-      GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+  g_light_ =
+      GoogLightDevice_create(GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS);
 
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
   GoogOnOff_set_callbacks(
-      on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+      on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
 
   // A light device must have a model manifest id prefix of AI.
@@ -144,7 +145,8 @@ IotaDaemon* create_daemon_() {
 
   // Set the GoogDevice callbacks.
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.

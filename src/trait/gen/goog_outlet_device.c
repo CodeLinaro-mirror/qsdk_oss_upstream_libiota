@@ -65,8 +65,7 @@ static const IotaInterfaceVtable GoogOutletDevice_vtable = {
 const char kGoogOutletDevice_DeviceKindName[] = "outlet";
 const IotaDeviceKindCode kGoogOutletDevice_DeviceKindCode = {.bytes = "AG"};
 
-GoogOutletDevice* GoogOutletDevice_create(uint32_t optional_components,
-                                          void* user_data) {
+GoogOutletDevice* GoogOutletDevice_create(uint32_t optional_components) {
   GoogOutletDevice* self =
       (GoogOutletDevice*)IOTA_ALLOC(sizeof(GoogOutletDevice));
   IOTA_ASSERT(self != NULL, "Allocation failure");
@@ -76,12 +75,12 @@ GoogOutletDevice* GoogOutletDevice_create(uint32_t optional_components,
                                     &kGoogOutletDevice_DeviceKindName[0],
                                     &kGoogOutletDevice_DeviceKindCode)};
 
-  self->device = GoogDevice_create("device", user_data);
+  self->device = GoogDevice_create("device");
 
-  self->power_switch = GoogOnOff_create("powerSwitch", user_data);
+  self->power_switch = GoogOnOff_create("powerSwitch");
 
   if (optional_components & GoogOutletDevice_WITH_DIMMER) {
-    self->dimmer = GoogBrightness_create("dimmer", user_data);
+    self->dimmer = GoogBrightness_create("dimmer");
   }
 
   return self;

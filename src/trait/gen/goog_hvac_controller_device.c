@@ -76,8 +76,7 @@ const IotaDeviceKindCode kGoogHvacControllerDevice_DeviceKindCode = {.bytes =
                                                                          "AH"};
 
 GoogHvacControllerDevice* GoogHvacControllerDevice_create(
-    uint32_t optional_components,
-    void* user_data) {
+    uint32_t optional_components) {
   GoogHvacControllerDevice* self =
       (GoogHvacControllerDevice*)IOTA_ALLOC(sizeof(GoogHvacControllerDevice));
   IOTA_ASSERT(self != NULL, "Allocation failure");
@@ -88,56 +87,51 @@ GoogHvacControllerDevice* GoogHvacControllerDevice_create(
                                 &kGoogHvacControllerDevice_DeviceKindName[0],
                                 &kGoogHvacControllerDevice_DeviceKindCode)};
 
-  self->device = GoogDevice_create("device", user_data);
+  self->device = GoogDevice_create("device");
 
   if (optional_components & GoogHvacControllerDevice_WITH_HEAT_SUBSYSTEM) {
-    self->heat_subsystem =
-        GoogHvacSubsystemController_create("heatSubsystem", user_data);
+    self->heat_subsystem = GoogHvacSubsystemController_create("heatSubsystem");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_HEAT_SETTING) {
-    self->heat_setting = GoogTempSetting_create("heatSetting", user_data);
+    self->heat_setting = GoogTempSetting_create("heatSetting");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_COOL_SUBSYSTEM) {
-    self->cool_subsystem =
-        GoogHvacSubsystemController_create("coolSubsystem", user_data);
+    self->cool_subsystem = GoogHvacSubsystemController_create("coolSubsystem");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_COOL_SETTING) {
-    self->cool_setting = GoogTempSetting_create("coolSetting", user_data);
+    self->cool_setting = GoogTempSetting_create("coolSetting");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_HEAT_COOL_SUBSYSTEM) {
     self->heat_cool_subsystem =
-        GoogHvacSubsystemController_create("heatCoolSubsystem", user_data);
+        GoogHvacSubsystemController_create("heatCoolSubsystem");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_HEAT_COOL_SETTING) {
-    self->heat_cool_setting =
-        GoogTempRangeSetting_create("heatCoolSetting", user_data);
+    self->heat_cool_setting = GoogTempRangeSetting_create("heatCoolSetting");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_FAN_SUBSYSTEM) {
-    self->fan_subsystem =
-        GoogHvacSubsystemController_create("fanSubsystem", user_data);
+    self->fan_subsystem = GoogHvacSubsystemController_create("fanSubsystem");
   }
 
   if (optional_components &
       GoogHvacControllerDevice_WITH_AMBIENT_AIR_TEMPERATURE) {
     self->ambient_air_temperature =
-        GoogTempSensor_create("ambientAirTemperature", user_data);
+        GoogTempSensor_create("ambientAirTemperature");
   }
 
   if (optional_components &
       GoogHvacControllerDevice_WITH_AMBIENT_AIR_HUMIDITY) {
     self->ambient_air_humidity =
-        GoogHumiditySensor_create("ambientAirHumidity", user_data);
+        GoogHumiditySensor_create("ambientAirHumidity");
   }
 
   if (optional_components & GoogHvacControllerDevice_WITH_DISPLAY_UNITS) {
-    self->display_units =
-        GoogTempUnitsSetting_create("displayUnits", user_data);
+    self->display_units = GoogTempUnitsSetting_create("displayUnits");
   }
 
   return self;

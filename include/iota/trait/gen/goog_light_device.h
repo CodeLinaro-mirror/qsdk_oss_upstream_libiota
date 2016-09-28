@@ -53,8 +53,7 @@ typedef struct GoogLightDevice_ GoogLightDevice;
  * Optional components can be enabled by or'ing together the defines above and
  * passing the result as the optional_components parameter.
  */
-GoogLightDevice* GoogLightDevice_create(uint32_t optional_components,
-                                        void* user_data);
+GoogLightDevice* GoogLightDevice_create(uint32_t optional_components);
 
 /**
  * Free the memory used by this interface object.

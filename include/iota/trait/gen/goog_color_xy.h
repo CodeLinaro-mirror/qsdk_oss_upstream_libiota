@@ -79,12 +79,13 @@ typedef struct {
 } GoogColorXy_Handlers;
 
 /** Allocate and initialize a new GoogColorXy trait. */
-GoogColorXy* GoogColorXy_create(const char* name, void* user_data);
+GoogColorXy* GoogColorXy_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogColorXy_set_callbacks(GoogColorXy* self,
+                               void* user_data,
                                GoogColorXy_Handlers handlers);
 
 /** Teardown and deallocate a GoogColorXy trait. */

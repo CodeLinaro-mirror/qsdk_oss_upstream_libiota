@@ -107,14 +107,14 @@ static const IotaTraitVtable kGoogColorMode_vtable = {
 };
 
 /** GoogColorMode specific create method. */
-GoogColorMode* GoogColorMode_create(const char* name, void* user_data) {
+GoogColorMode* GoogColorMode_create(const char* name) {
   GoogColorMode* self = (GoogColorMode*)IOTA_ALLOC(sizeof(GoogColorMode));
   assert(self != NULL);
 
   *self = (GoogColorMode){
-      .base = iota_trait_create(
-          &kGoogColorMode_vtable, kGoogColorMode_Id, kGoogColorMode_Name, name,
-          iota_json_raw(kGoogColorMode_JsonSchema), user_data)};
+      .base = iota_trait_create(&kGoogColorMode_vtable, kGoogColorMode_Id,
+                                kGoogColorMode_Name, name,
+                                iota_json_raw(kGoogColorMode_JsonSchema))};
 
   return self;
 }
@@ -126,8 +126,10 @@ void GoogColorMode_destroy(GoogColorMode* self) {
 
 /** GoogColorMode specific callback setter. */
 void GoogColorMode_set_callbacks(GoogColorMode* self,
+                                 void* user_data,
                                  GoogColorMode_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

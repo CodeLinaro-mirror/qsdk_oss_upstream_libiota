@@ -64,12 +64,14 @@ typedef IotaTraitCallbackStatus (*GoogOnOff_SetConfig_Handler)(
 typedef struct { GoogOnOff_SetConfig_Handler set_config; } GoogOnOff_Handlers;
 
 /** Allocate and initialize a new GoogOnOff trait. */
-GoogOnOff* GoogOnOff_create(const char* name, void* user_data);
+GoogOnOff* GoogOnOff_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
-void GoogOnOff_set_callbacks(GoogOnOff* self, GoogOnOff_Handlers handlers);
+void GoogOnOff_set_callbacks(GoogOnOff* self,
+                             void* user_data,
+                             GoogOnOff_Handlers handlers);
 
 /** Teardown and deallocate a GoogOnOff trait. */
 void GoogOnOff_destroy(GoogOnOff* self);

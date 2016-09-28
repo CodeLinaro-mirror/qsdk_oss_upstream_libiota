@@ -184,19 +184,21 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 static QcIotaDaemon* create_daemon_(void) {
   IOTA_LOG_INFO("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
-      on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+      on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
 
   GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
-      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+      dimmer, NULL,
+      (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
   dimmer_set_state_(0.5);  // Set default brightness to 0.5.
 
   IotaDevice* iota_device = iota_device_create_from_interface(

@@ -218,8 +218,7 @@ static const IotaTraitVtable kGoogHvacSubsystemController_vtable = {
 
 /** GoogHvacSubsystemController specific create method. */
 GoogHvacSubsystemController* GoogHvacSubsystemController_create(
-    const char* name,
-    void* user_data) {
+    const char* name) {
   GoogHvacSubsystemController* self = (GoogHvacSubsystemController*)IOTA_ALLOC(
       sizeof(GoogHvacSubsystemController));
   assert(self != NULL);
@@ -228,7 +227,7 @@ GoogHvacSubsystemController* GoogHvacSubsystemController_create(
       .base = iota_trait_create(
           &kGoogHvacSubsystemController_vtable, kGoogHvacSubsystemController_Id,
           kGoogHvacSubsystemController_Name, name,
-          iota_json_raw(kGoogHvacSubsystemController_JsonSchema), user_data)};
+          iota_json_raw(kGoogHvacSubsystemController_JsonSchema))};
 
   return self;
 }
@@ -241,8 +240,10 @@ void GoogHvacSubsystemController_destroy(GoogHvacSubsystemController* self) {
 /** GoogHvacSubsystemController specific callback setter. */
 void GoogHvacSubsystemController_set_callbacks(
     GoogHvacSubsystemController* self,
+    void* user_data,
     GoogHvacSubsystemController_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

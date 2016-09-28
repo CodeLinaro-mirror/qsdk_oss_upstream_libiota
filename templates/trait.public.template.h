@@ -118,14 +118,13 @@ typedef struct {
 } {{ c_type(trait, 'Handlers') }};
 
 /** Allocate and initialize a new {{ c_type(trait) }} trait. */
-{{ c_type(trait) }}* {{ c_type(trait, 'create') }}(const char* name,
-                                                   void* user_data);
+{{ c_type(trait) }}* {{ c_type(trait, 'create') }}(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void {{ c_type(trait, 'set_callbacks') }}(
-    {{ c_type(trait) }}* self,
+    {{ c_type(trait) }}* self, void* user_data,
     {{ c_type(trait, 'Handlers') }} handlers);
 
 /** Teardown and deallocate a {{ c_type(trait) }} trait. */

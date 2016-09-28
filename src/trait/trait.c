@@ -22,15 +22,14 @@ IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
                             uint32_t trait_id,
                             const char* trait_name,
                             const char* name,
-                            IotaJsonValue schema,
-                            void* user_data) {
+                            IotaJsonValue schema) {
   return (IotaTrait){
       .vtable = vtable,
       .trait_id = trait_id,
       .trait_name = trait_name,
       .name = name,
       .schema = schema,
-      .user_data = user_data,
+      .user_data = NULL,
   };
 }
 

@@ -75,7 +75,7 @@ const IotaDeviceKindCode {{ c_const(iface, 'DeviceKindCode') }} = {
   .bytes = {{ quote(iface.device_kind_code) }} };
 
 {{ c_type(iface) }}* {{ c_type(iface, 'create') }}(
-    uint32_t optional_components, void* user_data) {
+    uint32_t optional_components) {
 
   {{ c_type(iface) }}* self = ({{ c_type(iface) }}*)IOTA_ALLOC(sizeof(
     {{ c_type(iface) }}));
@@ -90,13 +90,13 @@ const IotaDeviceKindCode {{ c_const(iface, 'DeviceKindCode') }} = {
 %% for component in iface.component_list
 %%   if component.is_required
    self->{{ component.name }} = {{ c_type(component.metadata, 'create') }}(
-       {{ quote(component.camel_name) }}, user_data);
+       {{ quote(component.camel_name) }});
 
 %%   else
    if (optional_components &
        {{ c_type(iface, 'WITH', c_macro(component.name)) }}) {
      self->{{ component.name }} = {{ c_type(component.metadata, 'create') }}(
-         {{ quote(component.camel_name) }}, user_data);
+         {{ quote(component.camel_name) }});
    }
 
 %%   endif

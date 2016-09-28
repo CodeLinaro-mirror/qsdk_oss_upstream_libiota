@@ -68,8 +68,7 @@ static const IotaInterfaceVtable GoogLightDevice_vtable = {
 const char kGoogLightDevice_DeviceKindName[] = "light";
 const IotaDeviceKindCode kGoogLightDevice_DeviceKindCode = {.bytes = "AI"};
 
-GoogLightDevice* GoogLightDevice_create(uint32_t optional_components,
-                                        void* user_data) {
+GoogLightDevice* GoogLightDevice_create(uint32_t optional_components) {
   GoogLightDevice* self = (GoogLightDevice*)IOTA_ALLOC(sizeof(GoogLightDevice));
   IOTA_ASSERT(self != NULL, "Allocation failure");
 
@@ -78,24 +77,24 @@ GoogLightDevice* GoogLightDevice_create(uint32_t optional_components,
                                     &kGoogLightDevice_DeviceKindName[0],
                                     &kGoogLightDevice_DeviceKindCode)};
 
-  self->device = GoogDevice_create("device", user_data);
+  self->device = GoogDevice_create("device");
 
-  self->power_switch = GoogOnOff_create("powerSwitch", user_data);
+  self->power_switch = GoogOnOff_create("powerSwitch");
 
   if (optional_components & GoogLightDevice_WITH_DIMMER) {
-    self->dimmer = GoogBrightness_create("dimmer", user_data);
+    self->dimmer = GoogBrightness_create("dimmer");
   }
 
   if (optional_components & GoogLightDevice_WITH_COLOR_XY) {
-    self->color_xy = GoogColorXy_create("colorXy", user_data);
+    self->color_xy = GoogColorXy_create("colorXy");
   }
 
   if (optional_components & GoogLightDevice_WITH_COLOR_TEMP) {
-    self->color_temp = GoogColorTemp_create("colorTemp", user_data);
+    self->color_temp = GoogColorTemp_create("colorTemp");
   }
 
   if (optional_components & GoogLightDevice_WITH_COLOR_MODE) {
-    self->color_mode = GoogColorMode_create("colorMode", user_data);
+    self->color_mode = GoogColorMode_create("colorMode");
   }
 
   return self;

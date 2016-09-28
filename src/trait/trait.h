@@ -61,12 +61,15 @@ IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
                             uint32_t trait_id,
                             const char* trait_name,
                             const char* name,
-                            IotaJsonValue schema,
-                            void* user_data);
+                            IotaJsonValue schema);
 
 static inline void iota_trait_set_parent_device(IotaTrait* trait,
                                                 IotaDevice* device) {
   trait->parent_device = device;
+}
+
+static inline void iota_trait_set_user_data(IotaTrait* trait, void* user_data) {
+  trait->user_data = user_data;
 }
 
 static inline void* iota_trait_get_user_data(IotaTrait* trait) {

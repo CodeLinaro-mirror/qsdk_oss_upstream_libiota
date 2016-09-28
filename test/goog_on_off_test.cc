@@ -50,8 +50,8 @@ using CustomOnOffPtr = std::unique_ptr<GoogOnOff, GoogOnOffDeleter>;
 
 class GoogOnOffTest;
 
-CustomOnOffPtr MakeOnOff(GoogOnOffTest* test_fixture, const char* name) {
-  return CustomOnOffPtr(GoogOnOff_create(name, test_fixture));
+CustomOnOffPtr MakeOnOff(const char* name) {
+  return CustomOnOffPtr(GoogOnOff_create(name));
 }
 
 class GoogOnOffTest : public ::testing::Test {
@@ -59,7 +59,7 @@ class GoogOnOffTest : public ::testing::Test {
   static constexpr const char kOnOffName[] = "powerSwitch";
 
   void SetUp() override {
-    unique_on_off_trait_ = std::move(MakeOnOff(this, kOnOffName));
+    unique_on_off_trait_ = std::move(MakeOnOff(kOnOffName));
   }
 
   IotaTrait* GetTrait() {
@@ -98,7 +98,7 @@ class GoogOnOffTest : public ::testing::Test {
                                  GoogOnOff_SetConfig_Handler handler,
                                  TestBuffer* result) {
     GoogOnOff* on_off_trait = GetOnOffTrait();
-    GoogOnOff_set_callbacks(on_off_trait,
+    GoogOnOff_set_callbacks(on_off_trait, this,
                             (GoogOnOff_Handlers){.set_config = handler});
 
     IotaConstBuffer json_buf =

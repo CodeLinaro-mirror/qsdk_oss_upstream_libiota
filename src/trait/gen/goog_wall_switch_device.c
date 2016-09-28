@@ -65,8 +65,8 @@ static const IotaInterfaceVtable GoogWallSwitchDevice_vtable = {
 const char kGoogWallSwitchDevice_DeviceKindName[] = "switch";
 const IotaDeviceKindCode kGoogWallSwitchDevice_DeviceKindCode = {.bytes = "AQ"};
 
-GoogWallSwitchDevice* GoogWallSwitchDevice_create(uint32_t optional_components,
-                                                  void* user_data) {
+GoogWallSwitchDevice* GoogWallSwitchDevice_create(
+    uint32_t optional_components) {
   GoogWallSwitchDevice* self =
       (GoogWallSwitchDevice*)IOTA_ALLOC(sizeof(GoogWallSwitchDevice));
   IOTA_ASSERT(self != NULL, "Allocation failure");
@@ -76,12 +76,12 @@ GoogWallSwitchDevice* GoogWallSwitchDevice_create(uint32_t optional_components,
                                     &kGoogWallSwitchDevice_DeviceKindName[0],
                                     &kGoogWallSwitchDevice_DeviceKindCode)};
 
-  self->device = GoogDevice_create("device", user_data);
+  self->device = GoogDevice_create("device");
 
-  self->power_switch = GoogOnOff_create("powerSwitch", user_data);
+  self->power_switch = GoogOnOff_create("powerSwitch");
 
   if (optional_components & GoogWallSwitchDevice_WITH_DIMMER) {
-    self->dimmer = GoogBrightness_create("dimmer", user_data);
+    self->dimmer = GoogBrightness_create("dimmer");
   }
 
   return self;

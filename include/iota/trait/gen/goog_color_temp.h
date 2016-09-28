@@ -70,12 +70,13 @@ typedef struct {
 } GoogColorTemp_Handlers;
 
 /** Allocate and initialize a new GoogColorTemp trait. */
-GoogColorTemp* GoogColorTemp_create(const char* name, void* user_data);
+GoogColorTemp* GoogColorTemp_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogColorTemp_set_callbacks(GoogColorTemp* self,
+                                 void* user_data,
                                  GoogColorTemp_Handlers handlers);
 
 /** Teardown and deallocate a GoogColorTemp trait. */

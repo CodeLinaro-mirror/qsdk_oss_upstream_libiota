@@ -48,12 +48,13 @@ typedef struct { GoogColorMode_ColorModeEnum mode; } GoogColorMode_State;
 typedef struct { char _empty; } GoogColorMode_Handlers;
 
 /** Allocate and initialize a new GoogColorMode trait. */
-GoogColorMode* GoogColorMode_create(const char* name, void* user_data);
+GoogColorMode* GoogColorMode_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogColorMode_set_callbacks(GoogColorMode* self,
+                                 void* user_data,
                                  GoogColorMode_Handlers handlers);
 
 /** Teardown and deallocate a GoogColorMode trait. */

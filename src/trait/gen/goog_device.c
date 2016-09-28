@@ -206,14 +206,14 @@ static const IotaTraitVtable kGoogDevice_vtable = {
 };
 
 /** GoogDevice specific create method. */
-GoogDevice* GoogDevice_create(const char* name, void* user_data) {
+GoogDevice* GoogDevice_create(const char* name) {
   GoogDevice* self = (GoogDevice*)IOTA_ALLOC(sizeof(GoogDevice));
   assert(self != NULL);
 
   *self =
       (GoogDevice){.base = iota_trait_create(
                        &kGoogDevice_vtable, kGoogDevice_Id, kGoogDevice_Name,
-                       name, iota_json_raw(kGoogDevice_JsonSchema), user_data)};
+                       name, iota_json_raw(kGoogDevice_JsonSchema))};
 
   return self;
 }
@@ -224,8 +224,11 @@ void GoogDevice_destroy(GoogDevice* self) {
 }
 
 /** GoogDevice specific callback setter. */
-void GoogDevice_set_callbacks(GoogDevice* self, GoogDevice_Handlers handlers) {
+void GoogDevice_set_callbacks(GoogDevice* self,
+                              void* user_data,
+                              GoogDevice_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

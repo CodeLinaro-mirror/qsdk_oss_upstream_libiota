@@ -66,12 +66,13 @@ typedef struct {
 } GoogBrightness_Handlers;
 
 /** Allocate and initialize a new GoogBrightness trait. */
-GoogBrightness* GoogBrightness_create(const char* name, void* user_data);
+GoogBrightness* GoogBrightness_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogBrightness_set_callbacks(GoogBrightness* self,
+                                  void* user_data,
                                   GoogBrightness_Handlers handlers);
 
 /** Teardown and deallocate a GoogBrightness trait. */

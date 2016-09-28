@@ -174,13 +174,13 @@ static const IotaTraitVtable kGoogLock_vtable = {
 };
 
 /** GoogLock specific create method. */
-GoogLock* GoogLock_create(const char* name, void* user_data) {
+GoogLock* GoogLock_create(const char* name) {
   GoogLock* self = (GoogLock*)IOTA_ALLOC(sizeof(GoogLock));
   assert(self != NULL);
 
-  *self = (GoogLock){.base = iota_trait_create(
-                         &kGoogLock_vtable, kGoogLock_Id, kGoogLock_Name, name,
-                         iota_json_raw(kGoogLock_JsonSchema), user_data)};
+  *self = (GoogLock){
+      .base = iota_trait_create(&kGoogLock_vtable, kGoogLock_Id, kGoogLock_Name,
+                                name, iota_json_raw(kGoogLock_JsonSchema))};
 
   return self;
 }
@@ -191,8 +191,11 @@ void GoogLock_destroy(GoogLock* self) {
 }
 
 /** GoogLock specific callback setter. */
-void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers) {
+void GoogLock_set_callbacks(GoogLock* self,
+                            void* user_data,
+                            GoogLock_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

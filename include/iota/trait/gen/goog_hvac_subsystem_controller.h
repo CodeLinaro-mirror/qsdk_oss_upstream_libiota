@@ -77,14 +77,14 @@ typedef struct {
 
 /** Allocate and initialize a new GoogHvacSubsystemController trait. */
 GoogHvacSubsystemController* GoogHvacSubsystemController_create(
-    const char* name,
-    void* user_data);
+    const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogHvacSubsystemController_set_callbacks(
     GoogHvacSubsystemController* self,
+    void* user_data,
     GoogHvacSubsystemController_Handlers handlers);
 
 /** Teardown and deallocate a GoogHvacSubsystemController trait. */

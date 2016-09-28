@@ -95,7 +95,7 @@ IotaDevice* iota_device_create(IotaTrait** traits,
       .model_manifest_id = model_manifest_id,
       .interface = NULL};
 
-  GoogDevice* goog_device = GoogDevice_create("device", NULL);
+  GoogDevice* goog_device = GoogDevice_create("device");
   device->traits[0] = (IotaTrait*)goog_device;
 
   for (size_t i = 0; i < trait_count; ++i) {

@@ -242,14 +242,14 @@ static const IotaTraitVtable kGoogColorXy_vtable = {
 };
 
 /** GoogColorXy specific create method. */
-GoogColorXy* GoogColorXy_create(const char* name, void* user_data) {
+GoogColorXy* GoogColorXy_create(const char* name) {
   GoogColorXy* self = (GoogColorXy*)IOTA_ALLOC(sizeof(GoogColorXy));
   assert(self != NULL);
 
-  *self = (GoogColorXy){.base = iota_trait_create(
-                            &kGoogColorXy_vtable, kGoogColorXy_Id,
-                            kGoogColorXy_Name, name,
-                            iota_json_raw(kGoogColorXy_JsonSchema), user_data)};
+  *self = (GoogColorXy){
+      .base = iota_trait_create(&kGoogColorXy_vtable, kGoogColorXy_Id,
+                                kGoogColorXy_Name, name,
+                                iota_json_raw(kGoogColorXy_JsonSchema))};
 
   return self;
 }
@@ -261,8 +261,10 @@ void GoogColorXy_destroy(GoogColorXy* self) {
 
 /** GoogColorXy specific callback setter. */
 void GoogColorXy_set_callbacks(GoogColorXy* self,
+                               void* user_data,
                                GoogColorXy_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector for GoogColorXy_ColorCoordinate. */

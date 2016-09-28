@@ -48,12 +48,13 @@ typedef struct { float degrees_celsius; } GoogTempSensor_State;
 typedef struct { char _empty; } GoogTempSensor_Handlers;
 
 /** Allocate and initialize a new GoogTempSensor trait. */
-GoogTempSensor* GoogTempSensor_create(const char* name, void* user_data);
+GoogTempSensor* GoogTempSensor_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogTempSensor_set_callbacks(GoogTempSensor* self,
+                                  void* user_data,
                                   GoogTempSensor_Handlers handlers);
 
 /** Teardown and deallocate a GoogTempSensor trait. */

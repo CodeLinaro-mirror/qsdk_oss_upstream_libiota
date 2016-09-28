@@ -48,13 +48,13 @@ typedef struct { float value; } GoogHumiditySensor_State;
 typedef struct { char _empty; } GoogHumiditySensor_Handlers;
 
 /** Allocate and initialize a new GoogHumiditySensor trait. */
-GoogHumiditySensor* GoogHumiditySensor_create(const char* name,
-                                              void* user_data);
+GoogHumiditySensor* GoogHumiditySensor_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
 void GoogHumiditySensor_set_callbacks(GoogHumiditySensor* self,
+                                      void* user_data,
                                       GoogHumiditySensor_Handlers handlers);
 
 /** Teardown and deallocate a GoogHumiditySensor trait. */

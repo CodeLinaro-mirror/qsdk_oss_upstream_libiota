@@ -106,14 +106,14 @@ static const IotaTraitVtable kGoogTempSensor_vtable = {
 };
 
 /** GoogTempSensor specific create method. */
-GoogTempSensor* GoogTempSensor_create(const char* name, void* user_data) {
+GoogTempSensor* GoogTempSensor_create(const char* name) {
   GoogTempSensor* self = (GoogTempSensor*)IOTA_ALLOC(sizeof(GoogTempSensor));
   assert(self != NULL);
 
   *self = (GoogTempSensor){
-      .base = iota_trait_create(
-          &kGoogTempSensor_vtable, kGoogTempSensor_Id, kGoogTempSensor_Name,
-          name, iota_json_raw(kGoogTempSensor_JsonSchema), user_data)};
+      .base = iota_trait_create(&kGoogTempSensor_vtable, kGoogTempSensor_Id,
+                                kGoogTempSensor_Name, name,
+                                iota_json_raw(kGoogTempSensor_JsonSchema))};
 
   return self;
 }
@@ -125,8 +125,10 @@ void GoogTempSensor_destroy(GoogTempSensor* self) {
 
 /** GoogTempSensor specific callback setter. */
 void GoogTempSensor_set_callbacks(GoogTempSensor* self,
+                                  void* user_data,
                                   GoogTempSensor_Handlers handlers) {
   self->handlers = handlers;
+  iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
 /** State change detector. */

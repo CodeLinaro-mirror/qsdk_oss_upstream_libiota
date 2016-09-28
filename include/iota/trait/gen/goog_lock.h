@@ -67,12 +67,14 @@ typedef IotaTraitCallbackStatus (*GoogLock_SetConfig_Handler)(
 typedef struct { GoogLock_SetConfig_Handler set_config; } GoogLock_Handlers;
 
 /** Allocate and initialize a new GoogLock trait. */
-GoogLock* GoogLock_create(const char* name, void* user_data);
+GoogLock* GoogLock_create(const char* name);
 
 /**
  * Copies the callback handlers to this trait.
  */
-void GoogLock_set_callbacks(GoogLock* self, GoogLock_Handlers handlers);
+void GoogLock_set_callbacks(GoogLock* self,
+                            void* user_data,
+                            GoogLock_Handlers handlers);
 
 /** Teardown and deallocate a GoogLock trait. */
 void GoogLock_destroy(GoogLock* self);
