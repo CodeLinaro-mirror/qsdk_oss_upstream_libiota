@@ -193,3 +193,27 @@ make clean
 make APP=~/src/my_iota_light -j
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/my_iota_light.bin -r
 ```
+
+# Send commands to the device
+
+## Send commands from the Weave Developer Console
+
+You can send commands and check the state of your device from the Weave
+Developer Console.
+
+*   Make sure the light example is running
+*   Log into the [Weave developer console](https://weave.google.com/console)
+using the same email used to register the device.
+*   Select the *Your devices* tab.
+*   Select the device called *SAL*.
+*   Click *onOff.setConfig* and set the state to either *on* or *off* then click
+    *Run Command*
+*   The onboard LED of the MW302 should light on and off accordingly.
+
+The state will also be updated in the developer console quickly after having
+sent the command.
+
+# Next steps
+
+Follow the [MW300 codelab](/platform/mw302/README.md) to learn how to implement
+the brightness trait.
