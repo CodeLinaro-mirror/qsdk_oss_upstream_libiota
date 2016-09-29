@@ -43,6 +43,7 @@ typedef struct {
   CURLM* curl;
   IotaCurlRequest* first_request;
   char* cacert_file;
+  bool is_connected;
 } CurlHttpClientProvider;
 
 struct IotaCurlRequest_ {
@@ -90,8 +91,8 @@ static size_t write_response_data_(void* contents,
             realsize, remaining_buf);
     iota_buffer_append(&response->data_buf, contents, remaining_buf);
     if (remaining_buf > 0) {
-      fprintf(stderr, "Current response: %s\n",
-              iota_buffer_str_ptr(&response->data_buf));
+      IOTA_LOG_ERROR("Current response: %s\n",
+                     iota_buffer_str_ptr(&response->data_buf));
     }
     response->truncated = true;
     return realsize;
@@ -271,7 +272,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   CURLMcode res = curl_multi_add_handle(provider->curl, request->curl_handle);
   if (res != CURLM_OK) {
     // TODO(mcolagrosso): Handle errors and populate error struct.
-    fprintf(stderr, "curl error: %s", curl_easy_strerror(res));
+    IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(res));
     request->is_error = true;
   }
 
@@ -284,7 +285,14 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
 static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
-  // TODO(jmccullough): STOPSHIP Verify curl behavior on connection loss.
+  CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
+  if (curl_provider->is_connected == is_connected) {
+    return;
+  }
+  curl_provider->is_connected = is_connected;
+  if (!curl_provider->is_connected) {
+    curl_iota_httpc_execute(provider, 0);
+  }
 }
 
 static void destroy_(IotaHttpClientProvider* iota_provider) {
@@ -396,9 +404,22 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
       }
 
       if (m->data.result != CURLE_OK) {
-        fprintf(stderr, "curl error: %s\n", curl_easy_strerror(m->data.result));
+        IOTA_LOG_ERROR("curl error: %s\n", curl_easy_strerror(m->data.result));
       }
       complete_request_(status, provider, request);
     }
   } while (m != NULL);
+
+  // Cleanup transfers if network is disconnected.
+  if (!curl_provider->is_connected) {
+    IOTA_LOG_INFO("Cleaning up existing connections.");
+    next_request = curl_provider->first_request;
+    while (next_request != NULL) {
+      IotaCurlRequest* current_request = next_request;
+      next_request = next_request->next;
+
+      curl_multi_remove_handle(curl_provider->curl, current_request->curl_handle);
+      complete_request_(kIotaStatusHttpWifiLoss, provider, current_request);
+    }
+  }
 }

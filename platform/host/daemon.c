@@ -40,7 +40,7 @@ typedef struct {
   mqd_t writer_queue;
   mqd_t reader_queue;
   sem_t* exit_semaphore;
-  bool is_connected;
+  volatile bool is_connected;
   bool provider_ownership;
 } HostIotaDaemon;
 
@@ -114,6 +114,10 @@ static void process_queue_(IotaDaemon* daemon) {
         }
         case kDaemonEventTypeConnectivityJob:
           host_daemon->is_connected = event.u.connectivity_job.is_connected;
+          if (daemon->providers.httpc->set_connected != NULL) {
+            daemon->providers.httpc->set_connected(
+                daemon->providers.httpc, event.u.connectivity_job.is_connected);
+          }
           IOTA_LOG_INFO("Daemon %sconnected.", host_daemon->is_connected ? "" : "dis");
           break;
         default:
@@ -251,6 +255,11 @@ void host_iota_daemon_queue_application_job(IotaDaemon* daemon, HostIotaDaemonAp
 
 void host_iota_daemon_set_connected(IotaDaemon* daemon, bool state) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*) daemon;
+  if (daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon is not initialized");
+    return;
+  }
+
   DaemonEvent connectivity_event = {
     .type = kDaemonEventTypeConnectivityJob,
     .u.connectivity_job = { .is_connected = state }

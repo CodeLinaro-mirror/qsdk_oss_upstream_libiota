@@ -37,6 +37,7 @@ class CurlHttpcTest : public ::testing::Test {
             new ::testing::NiceMock<TestHttpcProvider>));
     test_httpc_ = global_fake_curl_multi->test_httpc.get();
     httpc_ = curl_iota_httpc_create("fake_cacert.pem");
+    httpc_->set_connected(httpc_, true);
   }
 
   void TearDown() override {

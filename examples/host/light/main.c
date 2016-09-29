@@ -14,9 +14,20 @@
  * limitations under the License.
  */
 
+#include <netdb.h>
+#include <net/if.h>
+#include <netinet/in.h>
+#include <linux/netlink.h>
+#include <linux/rtnetlink.h>
+#include <sys/time.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+
+#include <ifaddrs.h>
 #include <signal.h>
 #include <stdio.h>
 #include <string.h>
+#include <pthread.h>
 #include <unistd.h>
 
 #include "iota/log.h"
@@ -25,6 +36,10 @@
 #include "iota/schema/interfaces/goog_light_device.h"
 #include "iota/version.h"
 #include "platform/host/daemon.h"
+
+// TODO(prashanthsw): Make the network interface a command line argument and
+// make sure outbound requests are bound to it.
+#define NETWORK_IFACE "wlan0"
 
 static IotaDaemon* g_iota_daemon_;
 static GoogLightDevice* g_light_;
@@ -227,10 +242,113 @@ static void registration_complete_(IotaStatus status, void* context) {
   }
 }
 
+static bool connectivity_check_(void) {
+  struct ifaddrs *ifaddr, *ifa;
+  char ifname[IFNAMSIZ];
+
+  if (getifaddrs(&ifaddr) == -1) {
+    IOTA_LOG_ERROR("Unable to check for connectivity, assuming disconnected.");
+    return false;
+  }
+
+  size_t iface_len = strlen(NETWORK_IFACE);
+  struct ifaddrs* head = ifaddr;
+  for (ifa = head; ifa != NULL; ifa = ifa->ifa_next) {
+    if (strncmp(ifa->ifa_name, NETWORK_IFACE, iface_len) == 0) {
+      if (ifa->ifa_addr &&
+          getnameinfo(ifa->ifa_addr, sizeof(struct sockaddr_in), ifname,
+                      IFNAMSIZ, NULL, 0, NI_NUMERICHOST) == 0) {
+        return true;
+      }
+    }
+  }
+  freeifaddrs(ifaddr);
+  return false;
+}
+
+// Check the connectivity state in a separate thread by watching for netlink
+// events from the kernel. It should be noted that netlink is a 'best-effort'
+// protocol and cannot be relied on to always send messages. If netlink is
+// silent for too long, we check the state manually.
+static void connectivity_event_register_(void* args) {
+  struct sockaddr_nl nl_addr;
+  struct nlmsghdr* nlhdr;
+  char buffer[4096];
+  int rv, msglen;
+
+  IotaDaemon* daemon = (IotaDaemon*)args;
+
+  if ((rv = socket(AF_NETLINK, SOCK_RAW, NETLINK_ROUTE)) == -1) {
+    IOTA_LOG_ERROR("Unable to create socket for netlink events");
+    return;
+  }
+
+  memset(&nl_addr, 0, sizeof(nl_addr));
+  nl_addr.nl_family = AF_NETLINK;
+  nl_addr.nl_groups = RTMGRP_IPV4_IFADDR;
+
+  if (bind(rv, (struct sockaddr*)&nl_addr, sizeof(nl_addr)) == -1) {
+    IOTA_LOG_ERROR("Unable to bind socket for netlink events");
+    return;
+  }
+
+  struct timeval tv = {.tv_sec = 60, .tv_usec = 0};
+  if (setsockopt(rv, SOL_SOCKET, SO_RCVTIMEO, (char*)&tv,
+                 sizeof(struct timeval)) == -1) {
+    IOTA_LOG_ERROR("Unable to bind socket for netlink events");
+    return;
+  }
+
+  bool stored_state = connectivity_check_();
+  int iface_len = strlen(NETWORK_IFACE);
+  nlhdr = (struct nlmsghdr*)buffer;
+  while (true) {
+    while ((msglen = recv(rv, nlhdr, 4096, 0)) > 0) {
+      while (NLMSG_OK(nlhdr, msglen) && nlhdr->nlmsg_type != NLMSG_DONE) {
+        struct ifinfomsg* ifi = NLMSG_DATA(nlhdr);
+
+        bool event_arrived = false;
+        char ifname[IFNAMSIZ];
+        if_indextoname(ifi->ifi_index, ifname);
+        if (strncmp(ifname, NETWORK_IFACE, iface_len) == 0) {
+          event_arrived = true;
+          switch (nlhdr->nlmsg_type) {
+            case RTM_NEWADDR:
+              IOTA_LOG_INFO("Network interface is now connected.");
+              host_iota_daemon_set_connected(daemon, true);
+              stored_state = true;
+              break;
+            case RTM_DELADDR:
+              IOTA_LOG_INFO("Network interface is now disconnected.");
+              host_iota_daemon_set_connected(daemon, false);
+              stored_state = false;
+              break;
+            default:
+              break;
+          }
+        }
+        if (event_arrived) {
+          // Only capture first event, netlink may flood with network events.
+          break;
+        }
+        nlhdr = NLMSG_NEXT(nlhdr, msglen);
+      }
+    }
+    // Socket timed out, check connectivity state:
+    bool current_state = connectivity_check_();
+    if (stored_state != current_state) {
+      IOTA_LOG_INFO("State changed, notifying daemon.");
+      host_iota_daemon_set_connected(daemon, current_state);
+      stored_state = current_state;
+    }
+  }
+}
+
 int main(int argc, char** argv) {
   IOTA_LOG_INFO("Starting light example.");
 
   char* registration_ticket = NULL;
+  pthread_t connectivity_thread;
   g_cacert_file_ = NULL;
 
   int opt;
@@ -253,11 +371,13 @@ int main(int argc, char** argv) {
   // Create the daemon and run it.
   host_iota_daemon_create_and_run((void*)create_daemon_);
 
-  // TODO(prashanthsw): Investigate network manager libraries to change
-  // connection state on network events.
+  // Set connected state by checking initial connectivity state.
+  host_iota_daemon_set_connected(g_iota_daemon_, connectivity_check_());
 
-  // Force the daemon to the connected state.
-  host_iota_daemon_set_connected(g_iota_daemon_, true);
+  // Start thread to observe connectivity events.
+  pthread_create(&connectivity_thread, NULL,
+                 (void*)&connectivity_event_register_, (void*)g_iota_daemon_);
+  pthread_detach(connectivity_thread);
 
   // Register the device.
   if (registration_ticket != NULL) {
