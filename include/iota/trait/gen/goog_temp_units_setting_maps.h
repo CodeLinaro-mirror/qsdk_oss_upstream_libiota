@@ -86,9 +86,11 @@ IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_update_from_json(
 // through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogTempUnitsSetting_TemperatureUnits units;
+
+  // This field should never be directly accessed.
   unsigned int has_units : 1;
 } GoogTempUnitsSetting_SetConfig_Params_Data;
 
@@ -213,9 +215,11 @@ IotaStatus GoogTempUnitsSetting_State_Map_update_from_json(
 // include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogTempUnitsSetting_TemperatureUnits units;
+
+  // This field should never be directly accessed.
   unsigned int has_units : 1;
 } GoogTempUnitsSetting_State_Data;
 

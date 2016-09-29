@@ -82,9 +82,11 @@ IotaStatus GoogTempSensor_State_Map_update_from_json(
 // only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   float degrees_celsius;
+
+  // This field should never be directly accessed.
   unsigned int has_degrees_celsius : 1;
 } GoogTempSensor_State_Data;
 

@@ -84,9 +84,11 @@ IotaStatus GoogLock_SetConfig_Params_Map_update_from_json(
 // should only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogLock_LockedState locked_state;
+
+  // This field should never be directly accessed.
   unsigned int has_locked_state : 1;
 } GoogLock_SetConfig_Params_Data;
 
@@ -205,10 +207,12 @@ IotaStatus GoogLock_State_Map_update_from_json(GoogLock_State_Map* self,
 // accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 2 field names can be passed to IOTA_MAP_HAS,
+  // These 2 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogLock_LockedState locked_state;
   bool is_locking_supported;
+
+  // The following fields should never be directly accessed.
   unsigned int has_locked_state : 1;
   unsigned int has_is_locking_supported : 1;
 } GoogLock_State_Data;

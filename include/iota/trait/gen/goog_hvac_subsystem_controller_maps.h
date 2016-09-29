@@ -88,9 +88,11 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_update_from_json(
 // accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogHvacSubsystemController_ControllerMode controller_mode;
+
+  // This field should never be directly accessed.
   unsigned int has_controller_mode : 1;
 } GoogHvacSubsystemController_SetConfig_Params_Data;
 
@@ -220,13 +222,15 @@ IotaStatus GoogHvacSubsystemController_State_Map_update_from_json(
 // the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 5 field names can be passed to IOTA_MAP_HAS,
+  // These 5 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogHvacSubsystemController_ControllerMode controller_mode;
   GoogHvacSubsystemController_SubsystemState subsystem_state;
   bool supports_mode_disabled;
   bool supports_mode_always_on;
   bool supports_mode_auto;
+
+  // The following fields should never be directly accessed.
   unsigned int has_controller_mode : 1;
   unsigned int has_subsystem_state : 1;
   unsigned int has_supports_mode_disabled : 1;

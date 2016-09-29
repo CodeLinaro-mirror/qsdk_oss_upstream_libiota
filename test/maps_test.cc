@@ -240,7 +240,7 @@ TEST_F(MapsTest, NestedMapBasics) {
   ASSERT_TRUE(IOTA_MAP_HAS(&state, color_setting));
 
   GoogColorXy_ColorCoordinate_Map* color_setting =
-      &IOTA_MAP_GET(&state, color_setting);
+      IOTA_MAP_GET(&state, color_setting);
 
   ASSERT_FALSE(IOTA_MAP_HAS(color_setting, color_x));
   ASSERT_FALSE(IOTA_MAP_HAS(color_setting, color_y));
@@ -263,7 +263,7 @@ TEST_F(MapsTest, NestedMapOnChange) {
                                &on_change_called);
 
   GoogColorXy_ColorCoordinate_Map* color_setting =
-      &IOTA_MAP_GET(&state, color_setting);
+      IOTA_MAP_GET(&state, color_setting);
 
   on_change_called = false;
   IOTA_MAP_SET(&state, color_setting);

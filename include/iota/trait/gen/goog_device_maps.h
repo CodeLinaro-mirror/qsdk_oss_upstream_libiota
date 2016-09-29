@@ -97,11 +97,13 @@ IotaStatus GoogDevice_SetConfig_Params_Map_update_from_json(
 // include/iota/map.h.
 
 typedef struct {
-  // These 3 field names can be passed to IOTA_MAP_HAS,
+  // These 3 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   char name[GoogDevice_SetConfig_Params_SIZEOF_NAME];
   char location[GoogDevice_SetConfig_Params_SIZEOF_LOCATION];
   char description[GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION];
+
+  // The following fields should never be directly accessed.
   unsigned int has_name : 1;
   unsigned int has_location : 1;
   unsigned int has_description : 1;
@@ -256,7 +258,7 @@ IotaStatus GoogDevice_State_Map_update_from_json(GoogDevice_State_Map* self,
 // accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 6 field names can be passed to IOTA_MAP_HAS,
+  // These 6 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   char name[GoogDevice_State_SIZEOF_NAME];
   char location[GoogDevice_State_SIZEOF_LOCATION];
@@ -264,6 +266,8 @@ typedef struct {
   char serial_number[GoogDevice_State_SIZEOF_SERIAL_NUMBER];
   char hardware_id[GoogDevice_State_SIZEOF_HARDWARE_ID];
   char firmware_version[GoogDevice_State_SIZEOF_FIRMWARE_VERSION];
+
+  // The following fields should never be directly accessed.
   unsigned int has_name : 1;
   unsigned int has_location : 1;
   unsigned int has_description : 1;

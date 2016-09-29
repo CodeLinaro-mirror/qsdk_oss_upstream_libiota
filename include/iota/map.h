@@ -29,7 +29,7 @@
  *
  *   GoogColorXy_State_Map* color_xy_state = ...
  *   GoogColorXy_ColorCoordinate_Map* color_setting =
- *     &IOTA_MAP_GET(color_xy_state, color_setting);
+ *     IOTA_MAP_GET(color_xy_state, color_setting);
  *   float color_x = IOTA_MAP_GET(color_setting, color_x);
  */
 #define IOTA_MAP_GET(SELF, PROP) ((SELF)->data_.PROP)

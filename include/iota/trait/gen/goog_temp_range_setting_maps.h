@@ -86,10 +86,12 @@ IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_update_from_json(
 // through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 2 field names can be passed to IOTA_MAP_HAS,
+  // These 2 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   float low_set_point_c;
   float high_set_point_c;
+
+  // The following fields should never be directly accessed.
   unsigned int has_low_set_point_c : 1;
   unsigned int has_high_set_point_c : 1;
 } GoogTempRangeSetting_SetConfig_Params_Data;
@@ -221,7 +223,7 @@ IotaStatus GoogTempRangeSetting_State_Map_update_from_json(
 // include/iota/map.h.
 
 typedef struct {
-  // These 7 field names can be passed to IOTA_MAP_HAS,
+  // These 7 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   float low_set_point_c;
   float high_set_point_c;
@@ -230,6 +232,8 @@ typedef struct {
   float minimum_high_set_point_c;
   float maximum_high_set_point_c;
   float minimum_delta_c;
+
+  // The following fields should never be directly accessed.
   unsigned int has_low_set_point_c : 1;
   unsigned int has_high_set_point_c : 1;
   unsigned int has_minimum_low_set_point_c : 1;

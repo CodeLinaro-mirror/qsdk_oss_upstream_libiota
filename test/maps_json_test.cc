@@ -61,13 +61,13 @@ TEST_F(MapsJsonTest, NestedMapEncodeTest) {
   GoogColorXy_State_Map colorxy_state;
   GoogColorXy_State_Map_init(&colorxy_state, NULL, NULL);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_setting = IOTA_MAP_GET(
       &colorxy_state, color_setting);
-  GoogColorXy_ColorCoordinate_Map* color_cap_red = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_cap_red = IOTA_MAP_GET(
       &colorxy_state, color_cap_red);
-  GoogColorXy_ColorCoordinate_Map* color_cap_green = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_cap_green = IOTA_MAP_GET(
       &colorxy_state, color_cap_green);
-  GoogColorXy_ColorCoordinate_Map* color_cap_blue = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_cap_blue = IOTA_MAP_GET(
       &colorxy_state, color_cap_blue);
 
   TestBuffer result(1024);
@@ -134,13 +134,13 @@ TEST_F(MapsJsonTest, NestedMapDecodeTest) {
   GoogColorXy_State_Map colorxy_state;
   GoogColorXy_State_Map_init(&colorxy_state, NULL, NULL);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_setting = IOTA_MAP_GET(
       &colorxy_state, color_setting);
-  GoogColorXy_ColorCoordinate_Map* color_cap_red = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_cap_red = IOTA_MAP_GET(
       &colorxy_state, color_cap_red);
-  GoogColorXy_ColorCoordinate_Map* color_cap_green = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_cap_green = IOTA_MAP_GET(
       &colorxy_state, color_cap_green);
-  GoogColorXy_ColorCoordinate_Map* color_cap_blue = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_cap_blue = IOTA_MAP_GET(
       &colorxy_state, color_cap_blue);
 
   TestBuffer json(
@@ -176,7 +176,7 @@ TEST_F(MapsJsonTest, NestedMapOptionalDecodeTest) {
   GoogColorXy_SetConfig_Params_Map params;
   GoogColorXy_SetConfig_Params_Map_init(&params, NULL, NULL);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting = &IOTA_MAP_GET(
+  GoogColorXy_ColorCoordinate_Map* color_setting = IOTA_MAP_GET(
       &params, color_setting);
 
   TestBuffer json(

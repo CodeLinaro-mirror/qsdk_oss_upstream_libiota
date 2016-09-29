@@ -86,9 +86,11 @@ IotaStatus GoogColorTemp_SetConfig_Params_Map_update_from_json(
 // the macros defined in include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   int32_t color_temp;
+
+  // This field should never be directly accessed.
   unsigned int has_color_temp : 1;
 } GoogColorTemp_SetConfig_Params_Data;
 
@@ -209,11 +211,13 @@ IotaStatus GoogColorTemp_State_Map_update_from_json(
 // be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 3 field names can be passed to IOTA_MAP_HAS,
+  // These 3 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   int32_t color_temp;
   int32_t min_color_temp;
   int32_t max_color_temp;
+
+  // The following fields should never be directly accessed.
   unsigned int has_color_temp : 1;
   unsigned int has_min_color_temp : 1;
   unsigned int has_max_color_temp : 1;

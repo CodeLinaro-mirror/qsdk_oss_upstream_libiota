@@ -187,7 +187,7 @@ bool GoogColorXy_SetConfig_Params_Map_json_encode_callback(
         "colorSetting",
         iota_json_object_callback(
             GoogColorXy_ColorCoordinate_Map_json_encode_callback,
-            &self->data_.color_setting));
+            self->data_.color_setting));
     if (!iota_json_object_callback_append(context, &pair)) {
       return false;
     }
@@ -205,7 +205,7 @@ IotaStatus GoogColorXy_SetConfig_Params_Map_json_decode_callback(
   IotaField config_params_table[] = {
       iota_field_decode_callback(
           "colorSetting", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
-          &self->data_.color_setting, kIotaFieldOptional),
+          self->data_.color_setting, kIotaFieldOptional),
   };
 
   IotaStatus status = iota_scan_json(
@@ -262,7 +262,7 @@ void GoogColorXy_SetConfig_Params_Map_del_color_setting_(
   }
 
   self->data_.has_color_setting = 0;
-  self->data_.color_setting.data_ = (GoogColorXy_ColorCoordinate_Data){};
+  self->data_.store_color_setting.data_ = (GoogColorXy_ColorCoordinate_Data){};
   GoogColorXy_SetConfig_Params_Map_on_change_(self);
 }
 
@@ -286,8 +286,9 @@ void GoogColorXy_SetConfig_Params_Map_init(
       .del_color_setting_ = GoogColorXy_SetConfig_Params_Map_del_color_setting_,
   };
 
+  self->data_.color_setting = &self->data_.store_color_setting;
   GoogColorXy_ColorCoordinate_Map_init(
-      &self->data_.color_setting,
+      self->data_.color_setting,
       GoogColorXy_SetConfig_Params_Map_on_color_setting_change_, self);
 }
 
@@ -366,7 +367,7 @@ bool GoogColorXy_State_Map_json_encode_callback(
     pair = iota_json_object_pair(
         "colorCapRed", iota_json_object_callback(
                            GoogColorXy_ColorCoordinate_Map_json_encode_callback,
-                           &self->data_.color_cap_red));
+                           self->data_.color_cap_red));
     if (!iota_json_object_callback_append(context, &pair)) {
       return false;
     }
@@ -376,7 +377,7 @@ bool GoogColorXy_State_Map_json_encode_callback(
         "colorCapGreen",
         iota_json_object_callback(
             GoogColorXy_ColorCoordinate_Map_json_encode_callback,
-            &self->data_.color_cap_green));
+            self->data_.color_cap_green));
     if (!iota_json_object_callback_append(context, &pair)) {
       return false;
     }
@@ -386,7 +387,7 @@ bool GoogColorXy_State_Map_json_encode_callback(
         "colorCapBlue",
         iota_json_object_callback(
             GoogColorXy_ColorCoordinate_Map_json_encode_callback,
-            &self->data_.color_cap_blue));
+            self->data_.color_cap_blue));
     if (!iota_json_object_callback_append(context, &pair)) {
       return false;
     }
@@ -396,7 +397,7 @@ bool GoogColorXy_State_Map_json_encode_callback(
         "colorSetting",
         iota_json_object_callback(
             GoogColorXy_ColorCoordinate_Map_json_encode_callback,
-            &self->data_.color_setting));
+            self->data_.color_setting));
     if (!iota_json_object_callback_append(context, &pair)) {
       return false;
     }
@@ -413,19 +414,19 @@ IotaStatus GoogColorXy_State_Map_json_decode_callback(
   IotaField config_params_table[] = {
       iota_field_decode_callback(
           "colorCapRed", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
-          &self->data_.color_cap_red, kIotaFieldRequired),
+          self->data_.color_cap_red, kIotaFieldRequired),
 
       iota_field_decode_callback(
           "colorCapGreen", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
-          &self->data_.color_cap_green, kIotaFieldRequired),
+          self->data_.color_cap_green, kIotaFieldRequired),
 
       iota_field_decode_callback(
           "colorCapBlue", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
-          &self->data_.color_cap_blue, kIotaFieldRequired),
+          self->data_.color_cap_blue, kIotaFieldRequired),
 
       iota_field_decode_callback(
           "colorSetting", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
-          &self->data_.color_setting, kIotaFieldRequired),
+          self->data_.color_setting, kIotaFieldRequired),
   };
 
   IotaStatus status = iota_scan_json(
@@ -486,7 +487,7 @@ void GoogColorXy_State_Map_del_color_cap_red_(GoogColorXy_State_Map* self) {
   }
 
   self->data_.has_color_cap_red = 0;
-  self->data_.color_cap_red.data_ = (GoogColorXy_ColorCoordinate_Data){};
+  self->data_.store_color_cap_red.data_ = (GoogColorXy_ColorCoordinate_Data){};
   GoogColorXy_State_Map_on_change_(self);
 }
 
@@ -511,7 +512,8 @@ void GoogColorXy_State_Map_del_color_cap_green_(GoogColorXy_State_Map* self) {
   }
 
   self->data_.has_color_cap_green = 0;
-  self->data_.color_cap_green.data_ = (GoogColorXy_ColorCoordinate_Data){};
+  self->data_.store_color_cap_green.data_ =
+      (GoogColorXy_ColorCoordinate_Data){};
   GoogColorXy_State_Map_on_change_(self);
 }
 
@@ -536,7 +538,7 @@ void GoogColorXy_State_Map_del_color_cap_blue_(GoogColorXy_State_Map* self) {
   }
 
   self->data_.has_color_cap_blue = 0;
-  self->data_.color_cap_blue.data_ = (GoogColorXy_ColorCoordinate_Data){};
+  self->data_.store_color_cap_blue.data_ = (GoogColorXy_ColorCoordinate_Data){};
   GoogColorXy_State_Map_on_change_(self);
 }
 
@@ -561,7 +563,7 @@ void GoogColorXy_State_Map_del_color_setting_(GoogColorXy_State_Map* self) {
   }
 
   self->data_.has_color_setting = 0;
-  self->data_.color_setting.data_ = (GoogColorXy_ColorCoordinate_Data){};
+  self->data_.store_color_setting.data_ = (GoogColorXy_ColorCoordinate_Data){};
   GoogColorXy_State_Map_on_change_(self);
 }
 
@@ -590,16 +592,20 @@ void GoogColorXy_State_Map_init(GoogColorXy_State_Map* self,
       .del_color_setting_ = GoogColorXy_State_Map_del_color_setting_,
   };
 
+  self->data_.color_cap_red = &self->data_.store_color_cap_red;
   GoogColorXy_ColorCoordinate_Map_init(
-      &self->data_.color_cap_red,
-      GoogColorXy_State_Map_on_color_cap_red_change_, self);
+      self->data_.color_cap_red, GoogColorXy_State_Map_on_color_cap_red_change_,
+      self);
+  self->data_.color_cap_green = &self->data_.store_color_cap_green;
   GoogColorXy_ColorCoordinate_Map_init(
-      &self->data_.color_cap_green,
+      self->data_.color_cap_green,
       GoogColorXy_State_Map_on_color_cap_green_change_, self);
+  self->data_.color_cap_blue = &self->data_.store_color_cap_blue;
   GoogColorXy_ColorCoordinate_Map_init(
-      &self->data_.color_cap_blue,
+      self->data_.color_cap_blue,
       GoogColorXy_State_Map_on_color_cap_blue_change_, self);
+  self->data_.color_setting = &self->data_.store_color_setting;
   GoogColorXy_ColorCoordinate_Map_init(
-      &self->data_.color_setting,
-      GoogColorXy_State_Map_on_color_setting_change_, self);
+      self->data_.color_setting, GoogColorXy_State_Map_on_color_setting_change_,
+      self);
 }

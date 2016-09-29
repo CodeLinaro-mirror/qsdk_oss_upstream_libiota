@@ -85,10 +85,12 @@ IotaStatus GoogColorXy_ColorCoordinate_Map_update_from_json(
 // include/iota/map.h.
 
 typedef struct {
-  // These 2 field names can be passed to IOTA_MAP_HAS,
+  // These 2 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   float color_y;
   float color_x;
+
+  // The following fields should never be directly accessed.
   unsigned int has_color_y : 1;
   unsigned int has_color_x : 1;
 } GoogColorXy_ColorCoordinate_Data;
@@ -160,9 +162,12 @@ IotaStatus GoogColorXy_SetConfig_Params_Map_update_from_json(
 // include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
-  GoogColorXy_ColorCoordinate_Map color_setting;
+  GoogColorXy_ColorCoordinate_Map* color_setting;
+
+  // This field should never be directly accessed.
+  GoogColorXy_ColorCoordinate_Map store_color_setting;
   unsigned int has_color_setting : 1;
 } GoogColorXy_SetConfig_Params_Data;
 
@@ -281,12 +286,18 @@ IotaStatus GoogColorXy_State_Map_update_from_json(GoogColorXy_State_Map* self,
 // accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 4 field names can be passed to IOTA_MAP_HAS,
+  // These 4 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
-  GoogColorXy_ColorCoordinate_Map color_cap_red;
-  GoogColorXy_ColorCoordinate_Map color_cap_green;
-  GoogColorXy_ColorCoordinate_Map color_cap_blue;
-  GoogColorXy_ColorCoordinate_Map color_setting;
+  GoogColorXy_ColorCoordinate_Map* color_cap_red;
+  GoogColorXy_ColorCoordinate_Map* color_cap_green;
+  GoogColorXy_ColorCoordinate_Map* color_cap_blue;
+  GoogColorXy_ColorCoordinate_Map* color_setting;
+
+  // The following fields should never be directly accessed.
+  GoogColorXy_ColorCoordinate_Map store_color_cap_red;
+  GoogColorXy_ColorCoordinate_Map store_color_cap_green;
+  GoogColorXy_ColorCoordinate_Map store_color_cap_blue;
+  GoogColorXy_ColorCoordinate_Map store_color_setting;
   unsigned int has_color_cap_red : 1;
   unsigned int has_color_cap_green : 1;
   unsigned int has_color_cap_blue : 1;

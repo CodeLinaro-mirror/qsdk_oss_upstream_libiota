@@ -85,9 +85,11 @@ IotaStatus GoogOnOff_SetConfig_Params_Map_update_from_json(
 // include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogOnOff_OnOffState state;
+
+  // This field should never be directly accessed.
   unsigned int has_state : 1;
 } GoogOnOff_SetConfig_Params_Data;
 
@@ -206,9 +208,11 @@ IotaStatus GoogOnOff_State_Map_update_from_json(GoogOnOff_State_Map* self,
 // accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // This field name can be passed to IOTA_MAP_HAS, IOTA_MAP_GET,
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
   GoogOnOff_OnOffState state;
+
+  // This field should never be directly accessed.
   unsigned int has_state : 1;
 } GoogOnOff_State_Data;
 
