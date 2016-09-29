@@ -23,6 +23,7 @@
 #include <curl/curl.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 
 #include "src/iota_assert.h"
 #include "src/log.h"
