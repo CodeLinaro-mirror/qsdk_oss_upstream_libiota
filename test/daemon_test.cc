@@ -51,18 +51,25 @@ TEST(DaemonTest, GoogDeviceSaveRestore) {
 
   IotaDaemon* iota_daemon = test_daemon.daemon();
 
-  GoogDevice_State device_state{"name_a",     "serial_a",  "id_a",
-                                "location_a", "version_a", "descr_a"};
+  GoogDevice_State device_state = {};
+  GoogDevice_State_init(&device_state, NULL, NULL);
+
+  IOTA_MAP_SET(&device_state, name, "name_a");
+  IOTA_MAP_SET(&device_state, serial_number, "serial_a");
+  IOTA_MAP_SET(&device_state, hardware_id, "id_a");
+  IOTA_MAP_SET(&device_state, location, "location_a");
+  IOTA_MAP_SET(&device_state, firmware_version, "version_a");
+  IOTA_MAP_SET(&device_state, description, "descr_a");
 
   EXPECT_EQ(kIotaStatusSuccess,
             iota_daemon_write_device_state(iota_daemon, &device_state));
 
-  strcpy(device_state.name, "something else");
+  IOTA_MAP_SET(&device_state, name, "something else");
 
   EXPECT_EQ(kIotaStatusSuccess,
             iota_daemon_read_device_state(iota_daemon, &device_state));
 
-  EXPECT_STREQ("name_a", device_state.name);
+  EXPECT_STREQ(IOTA_MAP_GET(&device_state, name), "name_a");
 }
 
 }  //  namespace

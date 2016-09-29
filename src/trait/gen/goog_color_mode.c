@@ -43,41 +43,6 @@ struct GoogColorMode_ {
   GoogColorMode_Handlers handlers;
 };
 
-/** Iota JSON Encoder callback for GoogColorMode_State. */
-bool GoogColorMode_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogColorMode_State* obj = (const GoogColorMode_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair(
-      "mode",
-      iota_json_string(GoogColorMode_ColorModeEnum_value_to_str(obj->mode)));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogColorMode_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogColorMode_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                            size_t parent_token,
-                                            GoogColorMode_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum(
-          "mode", (int*)(&obj->mode), kIotaFieldRequired,
-          (EnumParserCallback)GoogColorMode_ColorModeEnum_buffer_to_value),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogColorMode_destroy_(IotaTrait* self) {
   GoogColorMode_destroy((GoogColorMode*)self);
@@ -95,8 +60,14 @@ static bool GoogColorMode_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogColorMode* trait = (GoogColorMode*)self;
-  return GoogColorMode_State_json_encode_callback_(context,
-                                                   (void*)(&trait->state));
+  return GoogColorMode_State_json_encode_callback(context,
+                                                  (void*)(&trait->state));
+}
+
+static void GoogColorMode_on_state_change_(GoogColorMode_State* state,
+                                           void* data) {
+  GoogColorMode* self = (GoogColorMode*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogColorMode trait. */
@@ -116,6 +87,8 @@ GoogColorMode* GoogColorMode_create(const char* name) {
                                 kGoogColorMode_Name, name,
                                 iota_json_raw(kGoogColorMode_JsonSchema))};
 
+  GoogColorMode_State_init(&self->state, GoogColorMode_on_state_change_, self);
+
   return self;
 }
 
@@ -132,25 +105,8 @@ void GoogColorMode_set_callbacks(GoogColorMode* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogColorMode_State* a,
-                      const GoogColorMode_State* b) {
-  if (a->mode != b->mode) {
-    return false;
-  }
-  return true;
-}
-
-void GoogColorMode_set_state(GoogColorMode* self,
-                             const GoogColorMode_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogColorMode_get_state(GoogColorMode* self, GoogColorMode_State* state) {
-  *state = self->state;
+GoogColorMode_State* GoogColorMode_get_state(GoogColorMode* self) {
+  return &self->state;
 }
 
 /** GoogColorMode specific dispatch method. */

@@ -35,17 +35,16 @@
 extern "C" {
 #endif
 
-typedef struct GoogBrightness_SetConfig_Params_Map_
-    GoogBrightness_SetConfig_Params_Map;
+typedef struct GoogBrightness_SetConfig_Params_ GoogBrightness_SetConfig_Params;
 
-typedef void (*GoogBrightness_SetConfig_Params_Map_OnChange)(
-    GoogBrightness_SetConfig_Params_Map* self,
+typedef void (*GoogBrightness_SetConfig_Params_OnChange)(
+    GoogBrightness_SetConfig_Params* self,
     void* data);
 
 /** Initializes the given GoogBrightness_SetConfig_Params instance. */
-void GoogBrightness_SetConfig_Params_Map_init(
-    GoogBrightness_SetConfig_Params_Map* self,
-    GoogBrightness_SetConfig_Params_Map_OnChange on_change,
+void GoogBrightness_SetConfig_Params_init(
+    GoogBrightness_SetConfig_Params* self,
+    GoogBrightness_SetConfig_Params_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -53,7 +52,7 @@ void GoogBrightness_SetConfig_Params_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogBrightness_SetConfig_Params_Map_json_encode_callback(
+bool GoogBrightness_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -62,7 +61,7 @@ bool GoogBrightness_SetConfig_Params_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogBrightness_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogBrightness_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -70,20 +69,20 @@ IotaStatus GoogBrightness_SetConfig_Params_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogBrightness_SetConfig_Params_Map_to_json(
-    GoogBrightness_SetConfig_Params_Map* self,
+IotaStatus GoogBrightness_SetConfig_Params_to_json(
+    const GoogBrightness_SetConfig_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogBrightness_SetConfig_Params_Map_update_from_json(
-    GoogBrightness_SetConfig_Params_Map* self,
+IotaStatus GoogBrightness_SetConfig_Params_update_from_json(
+    GoogBrightness_SetConfig_Params* self,
     const IotaConstBuffer* json);
 
-// The GoogBrightness_SetConfig_Params_Data and
-// GoogBrightness_SetConfig_Params_Map structs should only be accessed through
-// the macros defined in include/iota/map.h.
+// The GoogBrightness_SetConfig_Params_Data and GoogBrightness_SetConfig_Params
+// structs should only be accessed through the macros defined in
+// include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -94,28 +93,28 @@ typedef struct {
   unsigned int has_brightness : 1;
 } GoogBrightness_SetConfig_Params_Data;
 
-struct GoogBrightness_SetConfig_Params_Map_ {
+struct GoogBrightness_SetConfig_Params_ {
   GoogBrightness_SetConfig_Params_Data data_;
-  GoogBrightness_SetConfig_Params_Map_OnChange on_change_;
+  GoogBrightness_SetConfig_Params_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_brightness_)(GoogBrightness_SetConfig_Params_Map* self,
+  void (*set_brightness_)(GoogBrightness_SetConfig_Params* self,
                           const float value);
 
-  void (*del_brightness_)(GoogBrightness_SetConfig_Params_Map* self);
+  void (*del_brightness_)(GoogBrightness_SetConfig_Params* self);
 };
 
-typedef struct GoogBrightness_SetConfig_Results_Map_
-    GoogBrightness_SetConfig_Results_Map;
+typedef struct GoogBrightness_SetConfig_Results_
+    GoogBrightness_SetConfig_Results;
 
-typedef void (*GoogBrightness_SetConfig_Results_Map_OnChange)(
-    GoogBrightness_SetConfig_Results_Map* self,
+typedef void (*GoogBrightness_SetConfig_Results_OnChange)(
+    GoogBrightness_SetConfig_Results* self,
     void* data);
 
 /** Initializes the given GoogBrightness_SetConfig_Results instance. */
-void GoogBrightness_SetConfig_Results_Map_init(
-    GoogBrightness_SetConfig_Results_Map* self,
-    GoogBrightness_SetConfig_Results_Map_OnChange on_change,
+void GoogBrightness_SetConfig_Results_init(
+    GoogBrightness_SetConfig_Results* self,
+    GoogBrightness_SetConfig_Results_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -123,7 +122,7 @@ void GoogBrightness_SetConfig_Results_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogBrightness_SetConfig_Results_Map_json_encode_callback(
+bool GoogBrightness_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -132,7 +131,7 @@ bool GoogBrightness_SetConfig_Results_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogBrightness_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogBrightness_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -140,48 +139,47 @@ IotaStatus GoogBrightness_SetConfig_Results_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogBrightness_SetConfig_Results_Map_to_json(
-    GoogBrightness_SetConfig_Results_Map* self,
+IotaStatus GoogBrightness_SetConfig_Results_to_json(
+    const GoogBrightness_SetConfig_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogBrightness_SetConfig_Results_Map_update_from_json(
-    GoogBrightness_SetConfig_Results_Map* self,
+IotaStatus GoogBrightness_SetConfig_Results_update_from_json(
+    GoogBrightness_SetConfig_Results* self,
     const IotaConstBuffer* json);
 
 // The GoogBrightness_SetConfig_Results_Data and
-// GoogBrightness_SetConfig_Results_Map structs should only be accessed through
-// the macros defined in include/iota/map.h.
+// GoogBrightness_SetConfig_Results structs should only be accessed through the
+// macros defined in include/iota/map.h.
 
 typedef struct {
   char _empty;  // No fields.
 } GoogBrightness_SetConfig_Results_Data;
 
-struct GoogBrightness_SetConfig_Results_Map_ {
+struct GoogBrightness_SetConfig_Results_ {
   GoogBrightness_SetConfig_Results_Data data_;
-  GoogBrightness_SetConfig_Results_Map_OnChange on_change_;
+  GoogBrightness_SetConfig_Results_OnChange on_change_;
   void* on_change_data_;
 };
 
-typedef struct GoogBrightness_State_Map_ GoogBrightness_State_Map;
+typedef struct GoogBrightness_State_ GoogBrightness_State;
 
-typedef void (*GoogBrightness_State_Map_OnChange)(
-    GoogBrightness_State_Map* self,
-    void* data);
+typedef void (*GoogBrightness_State_OnChange)(GoogBrightness_State* self,
+                                              void* data);
 
 /** Initializes the given GoogBrightness_State instance. */
-void GoogBrightness_State_Map_init(GoogBrightness_State_Map* self,
-                                   GoogBrightness_State_Map_OnChange on_change,
-                                   void* on_change_data);
+void GoogBrightness_State_init(GoogBrightness_State* self,
+                               GoogBrightness_State_OnChange on_change,
+                               void* on_change_data);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogBrightness_State_Map_json_encode_callback(
+bool GoogBrightness_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -190,7 +188,7 @@ bool GoogBrightness_State_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogBrightness_State_Map_json_decode_callback(
+IotaStatus GoogBrightness_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -198,18 +196,17 @@ IotaStatus GoogBrightness_State_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogBrightness_State_Map_to_json(GoogBrightness_State_Map* self,
-                                            IotaBuffer* result);
+IotaStatus GoogBrightness_State_to_json(const GoogBrightness_State* self,
+                                        IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogBrightness_State_Map_update_from_json(
-    GoogBrightness_State_Map* self,
-    const IotaConstBuffer* json);
+IotaStatus GoogBrightness_State_update_from_json(GoogBrightness_State* self,
+                                                 const IotaConstBuffer* json);
 
-// The GoogBrightness_State_Data and GoogBrightness_State_Map structs should
-// only be accessed through the macros defined in include/iota/map.h.
+// The GoogBrightness_State_Data and GoogBrightness_State structs should only be
+// accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -220,14 +217,14 @@ typedef struct {
   unsigned int has_brightness : 1;
 } GoogBrightness_State_Data;
 
-struct GoogBrightness_State_Map_ {
+struct GoogBrightness_State_ {
   GoogBrightness_State_Data data_;
-  GoogBrightness_State_Map_OnChange on_change_;
+  GoogBrightness_State_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_brightness_)(GoogBrightness_State_Map* self, const float value);
+  void (*set_brightness_)(GoogBrightness_State* self, const float value);
 
-  void (*del_brightness_)(GoogBrightness_State_Map* self);
+  void (*del_brightness_)(GoogBrightness_State* self);
 };
 
 #ifdef __cplusplus

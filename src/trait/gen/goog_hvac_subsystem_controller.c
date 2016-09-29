@@ -43,38 +43,19 @@ struct GoogHvacSubsystemController_ {
   GoogHvacSubsystemController_Handlers handlers;
 };
 
-/**
- * Decode a GoogHvacSubsystemController_SetConfig_Params object from a tokenized
- * JSON
- * buffer.
- */
-IotaStatus GoogHvacSubsystemController_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogHvacSubsystemController_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum(
-          "controllerMode", (int*)(&obj->controller_mode), kIotaFieldRequired,
-          (EnumParserCallback)
-              GoogHvacSubsystemController_ControllerMode_buffer_to_value),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogHvacSubsystemController specific dispatch method. */
 IotaStatus GoogHvacSubsystemController_SetConfig_dispatch_(
     GoogHvacSubsystemController* self,
     IotaTraitCommandContext* command,
     IotaBuffer* result_buffer) {
   GoogHvacSubsystemController_SetConfig_Params params = {};
+  GoogHvacSubsystemController_SetConfig_Params_init(&params, NULL, NULL);
   GoogHvacSubsystemController_SetConfig_Results results = {};
+  GoogHvacSubsystemController_SetConfig_Results_init(&results, NULL, NULL);
   GoogHvacSubsystemController_Errors error;
   if (self->handlers.set_config != NULL) {
     IotaStatus status =
-        GoogHvacSubsystemController_SetConfig_Params_jsmn_decode_(
+        GoogHvacSubsystemController_SetConfig_Params_json_decode_callback(
             (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -110,82 +91,6 @@ IotaStatus GoogHvacSubsystemController_SetConfig_dispatch_(
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogHvacSubsystemController_State. */
-bool GoogHvacSubsystemController_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogHvacSubsystemController_State* obj =
-      (const GoogHvacSubsystemController_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair(
-      "controllerMode",
-      iota_json_string(GoogHvacSubsystemController_ControllerMode_value_to_str(
-          obj->controller_mode)));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair(
-      "subsystemState",
-      iota_json_string(GoogHvacSubsystemController_SubsystemState_value_to_str(
-          obj->subsystem_state)));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("supportsModeDisabled",
-                               iota_json_boolean(obj->supports_mode_disabled));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("supportsModeAlwaysOn",
-                               iota_json_boolean(obj->supports_mode_always_on));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("supportsModeAuto",
-                               iota_json_boolean(obj->supports_mode_auto));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogHvacSubsystemController_State object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogHvacSubsystemController_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogHvacSubsystemController_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum(
-          "controllerMode", (int*)(&obj->controller_mode), kIotaFieldRequired,
-          (EnumParserCallback)
-              GoogHvacSubsystemController_ControllerMode_buffer_to_value),
-      iota_field_enum(
-          "subsystemState", (int*)(&obj->subsystem_state), kIotaFieldRequired,
-          (EnumParserCallback)
-              GoogHvacSubsystemController_SubsystemState_buffer_to_value),
-      iota_field_boolean("supportsModeDisabled", &obj->supports_mode_disabled,
-                         kIotaFieldRequired),
-      iota_field_boolean("supportsModeAlwaysOn", &obj->supports_mode_always_on,
-                         kIotaFieldRequired),
-      iota_field_boolean("supportsModeAuto", &obj->supports_mode_auto,
-                         kIotaFieldRequired),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogHvacSubsystemController_destroy_(IotaTrait* self) {
   GoogHvacSubsystemController_destroy((GoogHvacSubsystemController*)self);
@@ -205,8 +110,15 @@ static bool GoogHvacSubsystemController_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogHvacSubsystemController* trait = (GoogHvacSubsystemController*)self;
-  return GoogHvacSubsystemController_State_json_encode_callback_(
+  return GoogHvacSubsystemController_State_json_encode_callback(
       context, (void*)(&trait->state));
+}
+
+static void GoogHvacSubsystemController_on_state_change_(
+    GoogHvacSubsystemController_State* state,
+    void* data) {
+  GoogHvacSubsystemController* self = (GoogHvacSubsystemController*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogHvacSubsystemController trait. */
@@ -229,6 +141,9 @@ GoogHvacSubsystemController* GoogHvacSubsystemController_create(
           kGoogHvacSubsystemController_Name, name,
           iota_json_raw(kGoogHvacSubsystemController_JsonSchema))};
 
+  GoogHvacSubsystemController_State_init(
+      &self->state, GoogHvacSubsystemController_on_state_change_, self);
+
   return self;
 }
 
@@ -246,40 +161,9 @@ void GoogHvacSubsystemController_set_callbacks(
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogHvacSubsystemController_State* a,
-                      const GoogHvacSubsystemController_State* b) {
-  if (a->controller_mode != b->controller_mode) {
-    return false;
-  }
-  if (a->subsystem_state != b->subsystem_state) {
-    return false;
-  }
-  if (a->supports_mode_disabled != b->supports_mode_disabled) {
-    return false;
-  }
-  if (a->supports_mode_always_on != b->supports_mode_always_on) {
-    return false;
-  }
-  if (a->supports_mode_auto != b->supports_mode_auto) {
-    return false;
-  }
-  return true;
-}
-
-void GoogHvacSubsystemController_set_state(
-    GoogHvacSubsystemController* self,
-    const GoogHvacSubsystemController_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogHvacSubsystemController_get_state(
-    GoogHvacSubsystemController* self,
-    GoogHvacSubsystemController_State* state) {
-  *state = self->state;
+GoogHvacSubsystemController_State* GoogHvacSubsystemController_get_state(
+    GoogHvacSubsystemController* self) {
+  return &self->state;
 }
 
 /** GoogHvacSubsystemController specific dispatch method. */

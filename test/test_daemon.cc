@@ -328,9 +328,13 @@ void TestDaemon::Reset() {
       host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
 
   GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
-  GoogDevice_State device_state{"test_device", "test_location",
-        "test_desc",  "test_serial", "test_id", "test_ver" };
-  GoogDevice_set_state(goog_device, &device_state);
+  GoogDevice_State* device_state = GoogDevice_get_state(goog_device);
+  IOTA_MAP_SET(device_state, name, "test_device");
+  IOTA_MAP_SET(device_state, location, "test_location");
+  IOTA_MAP_SET(device_state, description, "test_desc");
+  IOTA_MAP_SET(device_state, serial_number, "test_serial");
+  IOTA_MAP_SET(device_state, hardware_id, "test_id");
+  IOTA_MAP_SET(device_state, firmware_version, "test_ver");
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();
@@ -407,17 +411,19 @@ void TestDaemon::FakeGcmSynchronization() {
 }
 
 void TestDaemon::SetMaximalGoogDeviceState() {
-  GoogDevice_State device_state = {};
-  memset(device_state.name, 'a', sizeof(device_state.name) - 1);
-  memset(device_state.serial_number, 'b',
-         sizeof(device_state.serial_number) - 1);
-  memset(device_state.hardware_id, 'c', sizeof(device_state.hardware_id) - 1);
-  memset(device_state.location, 'd', sizeof(device_state.location) - 1);
-  memset(device_state.firmware_version, 'e',
-         sizeof(device_state.firmware_version) - 1);
-  memset(device_state.description, 'f', sizeof(device_state.description) - 1);
+  GoogDevice_State* device_state = GoogDevice_get_state(goog_device());
 
-  GoogDevice_set_state(goog_device(), &device_state);
+  // The IOTA_MAP_SET will fill as much of the string as possible, so we just
+  // need a buffer that is as big as the largest piece of device state.
+  char buf[GoogDevice_State_SIZEOF_DESCRIPTION] = {};
+  memset(buf, 'a', sizeof(buf) - 1);
+
+  IOTA_MAP_SET(device_state, name, buf);
+  IOTA_MAP_SET(device_state, description, buf);
+  IOTA_MAP_SET(device_state, location, buf);
+  IOTA_MAP_SET(device_state, serial_number, buf);
+  IOTA_MAP_SET(device_state, firmware_version, buf);
+  IOTA_MAP_SET(device_state, hardware_id, buf);
 }
 
 void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
@@ -427,11 +433,10 @@ void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
 
 std::vector<IotaTrait*> TestDaemon::CreateOnOffAndBrightnessTraits() {
   onoff_ = GoogOnOff_create("powerSwitch");
-
-  GoogOnOff_State on_off_state{GoogOnOff_ON_OFF_STATE_ON};
-  GoogOnOff_set_state(onoff_, &on_off_state);
+  IOTA_MAP_SET(GoogOnOff_get_state(onoff_), state, GoogOnOff_ON_OFF_STATE_ON);
 
   brightness_ = GoogBrightness_create("dimmer");
+  IOTA_MAP_SET(GoogBrightness_get_state(brightness_), brightness, 0.0);
 
   GoogOnOff_set_callbacks(
       onoff_, this,

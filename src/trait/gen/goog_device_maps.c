@@ -19,19 +19,18 @@
 
 #include "include/iota/trait/gen/goog_device_maps.h"
 
-void GoogDevice_SetConfig_Params_Map_on_change_(
-    GoogDevice_SetConfig_Params_Map* self) {
+void GoogDevice_SetConfig_Params_on_change_(GoogDevice_SetConfig_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogDevice_SetConfig_Params_Map_json_encode_callback(
+bool GoogDevice_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogDevice_SetConfig_Params_Map* self =
-      (const GoogDevice_SetConfig_Params_Map*)data;
+  const GoogDevice_SetConfig_Params* self =
+      (const GoogDevice_SetConfig_Params*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_name) {
@@ -57,12 +56,11 @@ bool GoogDevice_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogDevice_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogDevice_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogDevice_SetConfig_Params_Map* self =
-      (GoogDevice_SetConfig_Params_Map*)data;
+  GoogDevice_SetConfig_Params* self = (GoogDevice_SetConfig_Params*)data;
 
   IotaField config_params_table[] = {
       iota_field_string("name", &self->data_.name[0], kIotaFieldOptional,
@@ -95,11 +93,11 @@ IotaStatus GoogDevice_SetConfig_Params_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogDevice_SetConfig_Params_Map_to_json(
-    GoogDevice_SetConfig_Params_Map* self,
+IotaStatus GoogDevice_SetConfig_Params_to_json(
+    const GoogDevice_SetConfig_Params* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogDevice_SetConfig_Params_Map_json_encode_callback, self);
+      GoogDevice_SetConfig_Params_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -107,8 +105,8 @@ IotaStatus GoogDevice_SetConfig_Params_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogDevice_SetConfig_Params_Map_update_from_json(
-    GoogDevice_SetConfig_Params_Map* self,
+IotaStatus GoogDevice_SetConfig_Params_update_from_json(
+    GoogDevice_SetConfig_Params* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -116,13 +114,12 @@ IotaStatus GoogDevice_SetConfig_Params_Map_update_from_json(
     return status;
   }
 
-  return GoogDevice_SetConfig_Params_Map_json_decode_callback(&json_context, 0,
-                                                              self);
+  return GoogDevice_SetConfig_Params_json_decode_callback(&json_context, 0,
+                                                          self);
 }
 
-size_t GoogDevice_SetConfig_Params_Map_set_name_(
-    GoogDevice_SetConfig_Params_Map* self,
-    const char* value) {
+size_t GoogDevice_SetConfig_Params_set_name_(GoogDevice_SetConfig_Params* self,
+                                             const char* value) {
   size_t capacity = sizeof(self->data_.name);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -138,25 +135,24 @@ size_t GoogDevice_SetConfig_Params_Map_set_name_(
 
   if (!self->data_.has_name || did_change) {
     self->data_.has_name = 1;
-    GoogDevice_SetConfig_Params_Map_on_change_(self);
+    GoogDevice_SetConfig_Params_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_SetConfig_Params_Map_del_name_(
-    GoogDevice_SetConfig_Params_Map* self) {
+void GoogDevice_SetConfig_Params_del_name_(GoogDevice_SetConfig_Params* self) {
   if (!self->data_.has_name) {
     return;
   }
 
   self->data_.has_name = 0;
   memset(&self->data_.name, 0, sizeof(self->data_.name));
-  GoogDevice_SetConfig_Params_Map_on_change_(self);
+  GoogDevice_SetConfig_Params_on_change_(self);
 }
 
-size_t GoogDevice_SetConfig_Params_Map_set_location_(
-    GoogDevice_SetConfig_Params_Map* self,
+size_t GoogDevice_SetConfig_Params_set_location_(
+    GoogDevice_SetConfig_Params* self,
     const char* value) {
   size_t capacity = sizeof(self->data_.location);
   size_t value_len = strlen(value);
@@ -173,25 +169,25 @@ size_t GoogDevice_SetConfig_Params_Map_set_location_(
 
   if (!self->data_.has_location || did_change) {
     self->data_.has_location = 1;
-    GoogDevice_SetConfig_Params_Map_on_change_(self);
+    GoogDevice_SetConfig_Params_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_SetConfig_Params_Map_del_location_(
-    GoogDevice_SetConfig_Params_Map* self) {
+void GoogDevice_SetConfig_Params_del_location_(
+    GoogDevice_SetConfig_Params* self) {
   if (!self->data_.has_location) {
     return;
   }
 
   self->data_.has_location = 0;
   memset(&self->data_.location, 0, sizeof(self->data_.location));
-  GoogDevice_SetConfig_Params_Map_on_change_(self);
+  GoogDevice_SetConfig_Params_on_change_(self);
 }
 
-size_t GoogDevice_SetConfig_Params_Map_set_description_(
-    GoogDevice_SetConfig_Params_Map* self,
+size_t GoogDevice_SetConfig_Params_set_description_(
+    GoogDevice_SetConfig_Params* self,
     const char* value) {
   size_t capacity = sizeof(self->data_.description);
   size_t value_len = strlen(value);
@@ -208,55 +204,55 @@ size_t GoogDevice_SetConfig_Params_Map_set_description_(
 
   if (!self->data_.has_description || did_change) {
     self->data_.has_description = 1;
-    GoogDevice_SetConfig_Params_Map_on_change_(self);
+    GoogDevice_SetConfig_Params_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_SetConfig_Params_Map_del_description_(
-    GoogDevice_SetConfig_Params_Map* self) {
+void GoogDevice_SetConfig_Params_del_description_(
+    GoogDevice_SetConfig_Params* self) {
   if (!self->data_.has_description) {
     return;
   }
 
   self->data_.has_description = 0;
   memset(&self->data_.description, 0, sizeof(self->data_.description));
-  GoogDevice_SetConfig_Params_Map_on_change_(self);
+  GoogDevice_SetConfig_Params_on_change_(self);
 }
 
-void GoogDevice_SetConfig_Params_Map_init(
-    GoogDevice_SetConfig_Params_Map* self,
-    GoogDevice_SetConfig_Params_Map_OnChange on_change,
+void GoogDevice_SetConfig_Params_init(
+    GoogDevice_SetConfig_Params* self,
+    GoogDevice_SetConfig_Params_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogDevice_SetConfig_Params_Map){
+  *self = (GoogDevice_SetConfig_Params){
       .data_ = (GoogDevice_SetConfig_Params_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_name_ = GoogDevice_SetConfig_Params_Map_set_name_,
-      .del_name_ = GoogDevice_SetConfig_Params_Map_del_name_,
-      .set_location_ = GoogDevice_SetConfig_Params_Map_set_location_,
-      .del_location_ = GoogDevice_SetConfig_Params_Map_del_location_,
-      .set_description_ = GoogDevice_SetConfig_Params_Map_set_description_,
-      .del_description_ = GoogDevice_SetConfig_Params_Map_del_description_,
+      .set_name_ = GoogDevice_SetConfig_Params_set_name_,
+      .del_name_ = GoogDevice_SetConfig_Params_del_name_,
+      .set_location_ = GoogDevice_SetConfig_Params_set_location_,
+      .del_location_ = GoogDevice_SetConfig_Params_del_location_,
+      .set_description_ = GoogDevice_SetConfig_Params_set_description_,
+      .del_description_ = GoogDevice_SetConfig_Params_del_description_,
   };
 }
 
-void GoogDevice_SetConfig_Results_Map_on_change_(
-    GoogDevice_SetConfig_Results_Map* self) {
+void GoogDevice_SetConfig_Results_on_change_(
+    GoogDevice_SetConfig_Results* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogDevice_SetConfig_Results_Map_json_encode_callback(
+bool GoogDevice_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // No fields.
   return true;
 }
 
-IotaStatus GoogDevice_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogDevice_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
@@ -264,11 +260,11 @@ IotaStatus GoogDevice_SetConfig_Results_Map_json_decode_callback(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogDevice_SetConfig_Results_Map_to_json(
-    GoogDevice_SetConfig_Results_Map* self,
+IotaStatus GoogDevice_SetConfig_Results_to_json(
+    const GoogDevice_SetConfig_Results* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogDevice_SetConfig_Results_Map_json_encode_callback, self);
+      GoogDevice_SetConfig_Results_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -276,8 +272,8 @@ IotaStatus GoogDevice_SetConfig_Results_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogDevice_SetConfig_Results_Map_update_from_json(
-    GoogDevice_SetConfig_Results_Map* self,
+IotaStatus GoogDevice_SetConfig_Results_update_from_json(
+    GoogDevice_SetConfig_Results* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -285,32 +281,32 @@ IotaStatus GoogDevice_SetConfig_Results_Map_update_from_json(
     return status;
   }
 
-  return GoogDevice_SetConfig_Results_Map_json_decode_callback(&json_context, 0,
-                                                               self);
+  return GoogDevice_SetConfig_Results_json_decode_callback(&json_context, 0,
+                                                           self);
 }
 
-void GoogDevice_SetConfig_Results_Map_init(
-    GoogDevice_SetConfig_Results_Map* self,
-    GoogDevice_SetConfig_Results_Map_OnChange on_change,
+void GoogDevice_SetConfig_Results_init(
+    GoogDevice_SetConfig_Results* self,
+    GoogDevice_SetConfig_Results_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogDevice_SetConfig_Results_Map){
+  *self = (GoogDevice_SetConfig_Results){
       .data_ = (GoogDevice_SetConfig_Results_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
 }
 
-void GoogDevice_State_Map_on_change_(GoogDevice_State_Map* self) {
+void GoogDevice_State_on_change_(GoogDevice_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogDevice_State_Map_json_encode_callback(
+bool GoogDevice_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogDevice_State_Map* self = (const GoogDevice_State_Map*)data;
+  const GoogDevice_State* self = (const GoogDevice_State*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_name) {
@@ -357,11 +353,11 @@ bool GoogDevice_State_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogDevice_State_Map_json_decode_callback(
+IotaStatus GoogDevice_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogDevice_State_Map* self = (GoogDevice_State_Map*)data;
+  GoogDevice_State* self = (GoogDevice_State*)data;
 
   IotaField config_params_table[] = {
       iota_field_string("name", &self->data_.name[0], kIotaFieldRequired,
@@ -413,10 +409,10 @@ IotaStatus GoogDevice_State_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogDevice_State_Map_to_json(GoogDevice_State_Map* self,
-                                        IotaBuffer* result) {
-  IotaJsonValue json_value = iota_json_object_callback(
-      GoogDevice_State_Map_json_encode_callback, self);
+IotaStatus GoogDevice_State_to_json(const GoogDevice_State* self,
+                                    IotaBuffer* result) {
+  IotaJsonValue json_value =
+      iota_json_object_callback(GoogDevice_State_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -424,19 +420,18 @@ IotaStatus GoogDevice_State_Map_to_json(GoogDevice_State_Map* self,
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogDevice_State_Map_update_from_json(GoogDevice_State_Map* self,
-                                                 const IotaConstBuffer* json) {
+IotaStatus GoogDevice_State_update_from_json(GoogDevice_State* self,
+                                             const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
   if (!is_iota_status_success(status)) {
     return status;
   }
 
-  return GoogDevice_State_Map_json_decode_callback(&json_context, 0, self);
+  return GoogDevice_State_json_decode_callback(&json_context, 0, self);
 }
 
-size_t GoogDevice_State_Map_set_name_(GoogDevice_State_Map* self,
-                                      const char* value) {
+size_t GoogDevice_State_set_name_(GoogDevice_State* self, const char* value) {
   size_t capacity = sizeof(self->data_.name);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -452,24 +447,24 @@ size_t GoogDevice_State_Map_set_name_(GoogDevice_State_Map* self,
 
   if (!self->data_.has_name || did_change) {
     self->data_.has_name = 1;
-    GoogDevice_State_Map_on_change_(self);
+    GoogDevice_State_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_State_Map_del_name_(GoogDevice_State_Map* self) {
+void GoogDevice_State_del_name_(GoogDevice_State* self) {
   if (!self->data_.has_name) {
     return;
   }
 
   self->data_.has_name = 0;
   memset(&self->data_.name, 0, sizeof(self->data_.name));
-  GoogDevice_State_Map_on_change_(self);
+  GoogDevice_State_on_change_(self);
 }
 
-size_t GoogDevice_State_Map_set_location_(GoogDevice_State_Map* self,
-                                          const char* value) {
+size_t GoogDevice_State_set_location_(GoogDevice_State* self,
+                                      const char* value) {
   size_t capacity = sizeof(self->data_.location);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -485,24 +480,24 @@ size_t GoogDevice_State_Map_set_location_(GoogDevice_State_Map* self,
 
   if (!self->data_.has_location || did_change) {
     self->data_.has_location = 1;
-    GoogDevice_State_Map_on_change_(self);
+    GoogDevice_State_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_State_Map_del_location_(GoogDevice_State_Map* self) {
+void GoogDevice_State_del_location_(GoogDevice_State* self) {
   if (!self->data_.has_location) {
     return;
   }
 
   self->data_.has_location = 0;
   memset(&self->data_.location, 0, sizeof(self->data_.location));
-  GoogDevice_State_Map_on_change_(self);
+  GoogDevice_State_on_change_(self);
 }
 
-size_t GoogDevice_State_Map_set_description_(GoogDevice_State_Map* self,
-                                             const char* value) {
+size_t GoogDevice_State_set_description_(GoogDevice_State* self,
+                                         const char* value) {
   size_t capacity = sizeof(self->data_.description);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -518,24 +513,24 @@ size_t GoogDevice_State_Map_set_description_(GoogDevice_State_Map* self,
 
   if (!self->data_.has_description || did_change) {
     self->data_.has_description = 1;
-    GoogDevice_State_Map_on_change_(self);
+    GoogDevice_State_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_State_Map_del_description_(GoogDevice_State_Map* self) {
+void GoogDevice_State_del_description_(GoogDevice_State* self) {
   if (!self->data_.has_description) {
     return;
   }
 
   self->data_.has_description = 0;
   memset(&self->data_.description, 0, sizeof(self->data_.description));
-  GoogDevice_State_Map_on_change_(self);
+  GoogDevice_State_on_change_(self);
 }
 
-size_t GoogDevice_State_Map_set_serial_number_(GoogDevice_State_Map* self,
-                                               const char* value) {
+size_t GoogDevice_State_set_serial_number_(GoogDevice_State* self,
+                                           const char* value) {
   size_t capacity = sizeof(self->data_.serial_number);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -551,24 +546,24 @@ size_t GoogDevice_State_Map_set_serial_number_(GoogDevice_State_Map* self,
 
   if (!self->data_.has_serial_number || did_change) {
     self->data_.has_serial_number = 1;
-    GoogDevice_State_Map_on_change_(self);
+    GoogDevice_State_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_State_Map_del_serial_number_(GoogDevice_State_Map* self) {
+void GoogDevice_State_del_serial_number_(GoogDevice_State* self) {
   if (!self->data_.has_serial_number) {
     return;
   }
 
   self->data_.has_serial_number = 0;
   memset(&self->data_.serial_number, 0, sizeof(self->data_.serial_number));
-  GoogDevice_State_Map_on_change_(self);
+  GoogDevice_State_on_change_(self);
 }
 
-size_t GoogDevice_State_Map_set_hardware_id_(GoogDevice_State_Map* self,
-                                             const char* value) {
+size_t GoogDevice_State_set_hardware_id_(GoogDevice_State* self,
+                                         const char* value) {
   size_t capacity = sizeof(self->data_.hardware_id);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -584,24 +579,24 @@ size_t GoogDevice_State_Map_set_hardware_id_(GoogDevice_State_Map* self,
 
   if (!self->data_.has_hardware_id || did_change) {
     self->data_.has_hardware_id = 1;
-    GoogDevice_State_Map_on_change_(self);
+    GoogDevice_State_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_State_Map_del_hardware_id_(GoogDevice_State_Map* self) {
+void GoogDevice_State_del_hardware_id_(GoogDevice_State* self) {
   if (!self->data_.has_hardware_id) {
     return;
   }
 
   self->data_.has_hardware_id = 0;
   memset(&self->data_.hardware_id, 0, sizeof(self->data_.hardware_id));
-  GoogDevice_State_Map_on_change_(self);
+  GoogDevice_State_on_change_(self);
 }
 
-size_t GoogDevice_State_Map_set_firmware_version_(GoogDevice_State_Map* self,
-                                                  const char* value) {
+size_t GoogDevice_State_set_firmware_version_(GoogDevice_State* self,
+                                              const char* value) {
   size_t capacity = sizeof(self->data_.firmware_version);
   size_t value_len = strlen(value);
   bool did_change = false;
@@ -617,13 +612,13 @@ size_t GoogDevice_State_Map_set_firmware_version_(GoogDevice_State_Map* self,
 
   if (!self->data_.has_firmware_version || did_change) {
     self->data_.has_firmware_version = 1;
-    GoogDevice_State_Map_on_change_(self);
+    GoogDevice_State_on_change_(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
 }
 
-void GoogDevice_State_Map_del_firmware_version_(GoogDevice_State_Map* self) {
+void GoogDevice_State_del_firmware_version_(GoogDevice_State* self) {
   if (!self->data_.has_firmware_version) {
     return;
   }
@@ -631,27 +626,27 @@ void GoogDevice_State_Map_del_firmware_version_(GoogDevice_State_Map* self) {
   self->data_.has_firmware_version = 0;
   memset(&self->data_.firmware_version, 0,
          sizeof(self->data_.firmware_version));
-  GoogDevice_State_Map_on_change_(self);
+  GoogDevice_State_on_change_(self);
 }
 
-void GoogDevice_State_Map_init(GoogDevice_State_Map* self,
-                               GoogDevice_State_Map_OnChange on_change,
-                               void* on_change_data) {
-  *self = (GoogDevice_State_Map){
+void GoogDevice_State_init(GoogDevice_State* self,
+                           GoogDevice_State_OnChange on_change,
+                           void* on_change_data) {
+  *self = (GoogDevice_State){
       .data_ = (GoogDevice_State_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_name_ = GoogDevice_State_Map_set_name_,
-      .del_name_ = GoogDevice_State_Map_del_name_,
-      .set_location_ = GoogDevice_State_Map_set_location_,
-      .del_location_ = GoogDevice_State_Map_del_location_,
-      .set_description_ = GoogDevice_State_Map_set_description_,
-      .del_description_ = GoogDevice_State_Map_del_description_,
-      .set_serial_number_ = GoogDevice_State_Map_set_serial_number_,
-      .del_serial_number_ = GoogDevice_State_Map_del_serial_number_,
-      .set_hardware_id_ = GoogDevice_State_Map_set_hardware_id_,
-      .del_hardware_id_ = GoogDevice_State_Map_del_hardware_id_,
-      .set_firmware_version_ = GoogDevice_State_Map_set_firmware_version_,
-      .del_firmware_version_ = GoogDevice_State_Map_del_firmware_version_,
+      .set_name_ = GoogDevice_State_set_name_,
+      .del_name_ = GoogDevice_State_del_name_,
+      .set_location_ = GoogDevice_State_set_location_,
+      .del_location_ = GoogDevice_State_del_location_,
+      .set_description_ = GoogDevice_State_set_description_,
+      .del_description_ = GoogDevice_State_del_description_,
+      .set_serial_number_ = GoogDevice_State_set_serial_number_,
+      .del_serial_number_ = GoogDevice_State_del_serial_number_,
+      .set_hardware_id_ = GoogDevice_State_set_hardware_id_,
+      .del_hardware_id_ = GoogDevice_State_del_hardware_id_,
+      .set_firmware_version_ = GoogDevice_State_set_firmware_version_,
+      .del_firmware_version_ = GoogDevice_State_del_firmware_version_,
   };
 }

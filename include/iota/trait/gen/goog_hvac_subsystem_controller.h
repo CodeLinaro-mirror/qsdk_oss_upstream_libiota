@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_hvac_subsystem_controller_enums.h"
+#include "include/iota/trait/gen/goog_hvac_subsystem_controller_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -41,25 +42,6 @@ static const char kGoogHvacSubsystemController_Name[] =
 
 // Forward declaration of main trait struct.
 typedef struct GoogHvacSubsystemController_ GoogHvacSubsystemController;
-
-/** State data for the GoogHvacSubsystemController trait. */
-typedef struct {
-  GoogHvacSubsystemController_ControllerMode controller_mode;
-  GoogHvacSubsystemController_SubsystemState subsystem_state;
-  bool supports_mode_disabled;
-  bool supports_mode_always_on;
-  bool supports_mode_auto;
-} GoogHvacSubsystemController_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct {
-  GoogHvacSubsystemController_ControllerMode controller_mode;
-} GoogHvacSubsystemController_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogHvacSubsystemController_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (
@@ -96,18 +78,8 @@ IotaStatus GoogHvacSubsystemController_dispatch(
     IotaTraitCommandContext* command_context,
     IotaBuffer* result);
 
-/** Set the current state of this GoogHvacSubsystemController trait. */
-void GoogHvacSubsystemController_set_state(
-    GoogHvacSubsystemController* self,
-    const GoogHvacSubsystemController_State* state);
-
-/**
- * Copies the current state of this GoogHvacSubsystemController trait into the
- * given pointer.
- */
-void GoogHvacSubsystemController_get_state(
-    GoogHvacSubsystemController* self,
-    GoogHvacSubsystemController_State* state);
+GoogHvacSubsystemController_State* GoogHvacSubsystemController_get_state(
+    GoogHvacSubsystemController* self);
 
 /** JSON Schema descriptor for the GoogHvacSubsystemController trait. */
 extern const char kGoogHvacSubsystemController_JsonSchema[];

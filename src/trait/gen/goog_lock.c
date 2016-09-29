@@ -43,34 +43,17 @@ struct GoogLock_ {
   GoogLock_Handlers handlers;
 };
 
-/**
- * Decode a GoogLock_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogLock_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogLock_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum("lockedState", (int*)(&obj->locked_state),
-                      kIotaFieldRequired,
-                      (EnumParserCallback)GoogLock_LockedState_buffer_to_value),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogLock specific dispatch method. */
 IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
                                         IotaTraitCommandContext* command,
                                         IotaBuffer* result_buffer) {
   GoogLock_SetConfig_Params params = {};
+  GoogLock_SetConfig_Params_init(&params, NULL, NULL);
   GoogLock_SetConfig_Results results = {};
+  GoogLock_SetConfig_Results_init(&results, NULL, NULL);
   GoogLock_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogLock_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogLock_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -104,49 +87,6 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogLock_State. */
-bool GoogLock_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogLock_State* obj = (const GoogLock_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair(
-      "lockedState",
-      iota_json_string(GoogLock_LockedState_value_to_str(obj->locked_state)));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("isLockingSupported",
-                               iota_json_boolean(obj->is_locking_supported));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogLock_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogLock_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                       size_t parent_token,
-                                       GoogLock_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum("lockedState", (int*)(&obj->locked_state),
-                      kIotaFieldRequired,
-                      (EnumParserCallback)GoogLock_LockedState_buffer_to_value),
-      iota_field_boolean("isLockingSupported", &obj->is_locking_supported,
-                         kIotaFieldRequired),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogLock_destroy_(IotaTrait* self) {
   GoogLock_destroy((GoogLock*)self);
@@ -163,7 +103,12 @@ static IotaStatus GoogLock_dispatch_(IotaTrait* self,
 static bool GoogLock_encode_state_(const IotaTrait* self,
                                    IotaJsonObjectCallbackContext* context) {
   GoogLock* trait = (GoogLock*)self;
-  return GoogLock_State_json_encode_callback_(context, (void*)(&trait->state));
+  return GoogLock_State_json_encode_callback(context, (void*)(&trait->state));
+}
+
+static void GoogLock_on_state_change_(GoogLock_State* state, void* data) {
+  GoogLock* self = (GoogLock*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogLock trait. */
@@ -182,6 +127,8 @@ GoogLock* GoogLock_create(const char* name) {
       .base = iota_trait_create(&kGoogLock_vtable, kGoogLock_Id, kGoogLock_Name,
                                 name, iota_json_raw(kGoogLock_JsonSchema))};
 
+  GoogLock_State_init(&self->state, GoogLock_on_state_change_, self);
+
   return self;
 }
 
@@ -198,26 +145,8 @@ void GoogLock_set_callbacks(GoogLock* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogLock_State* a, const GoogLock_State* b) {
-  if (a->locked_state != b->locked_state) {
-    return false;
-  }
-  if (a->is_locking_supported != b->is_locking_supported) {
-    return false;
-  }
-  return true;
-}
-
-void GoogLock_set_state(GoogLock* self, const GoogLock_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogLock_get_state(GoogLock* self, GoogLock_State* state) {
-  *state = self->state;
+GoogLock_State* GoogLock_get_state(GoogLock* self) {
+  return &self->state;
 }
 
 /** GoogLock specific dispatch method. */

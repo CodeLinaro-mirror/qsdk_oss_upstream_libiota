@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_color_xy_enums.h"
+#include "include/iota/trait/gen/goog_color_xy_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,30 +41,6 @@ static const char kGoogColorXy_Name[] = "colorXy";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorXy_ GoogColorXy;
-
-/** ColorCoordinate struct for the GoogColorXy trait. */
-typedef struct {
-  float color_y;
-  float color_x;
-} GoogColorXy_ColorCoordinate;
-
-/** State data for the GoogColorXy trait. */
-typedef struct {
-  GoogColorXy_ColorCoordinate color_cap_red;
-  GoogColorXy_ColorCoordinate color_cap_green;
-  GoogColorXy_ColorCoordinate color_cap_blue;
-  GoogColorXy_ColorCoordinate color_setting;
-} GoogColorXy_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct {
-  GoogColorXy_ColorCoordinate color_setting;
-} GoogColorXy_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogColorXy_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogColorXy_SetConfig_Handler)(
@@ -96,14 +73,7 @@ IotaStatus GoogColorXy_dispatch(GoogColorXy* self,
                                 IotaTraitCommandContext* command_context,
                                 IotaBuffer* result);
 
-/** Set the current state of this GoogColorXy trait. */
-void GoogColorXy_set_state(GoogColorXy* self, const GoogColorXy_State* state);
-
-/**
- * Copies the current state of this GoogColorXy trait into the
- * given pointer.
- */
-void GoogColorXy_get_state(GoogColorXy* self, GoogColorXy_State* state);
+GoogColorXy_State* GoogColorXy_get_state(GoogColorXy* self);
 
 /** JSON Schema descriptor for the GoogColorXy trait. */
 extern const char kGoogColorXy_JsonSchema[];

@@ -19,17 +19,17 @@
 
 #include "include/iota/trait/gen/goog_color_mode_maps.h"
 
-void GoogColorMode_State_Map_on_change_(GoogColorMode_State_Map* self) {
+void GoogColorMode_State_on_change_(GoogColorMode_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogColorMode_State_Map_json_encode_callback(
+bool GoogColorMode_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogColorMode_State_Map* self = (const GoogColorMode_State_Map*)data;
+  const GoogColorMode_State* self = (const GoogColorMode_State*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_mode) {
@@ -43,11 +43,11 @@ bool GoogColorMode_State_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogColorMode_State_Map_json_decode_callback(
+IotaStatus GoogColorMode_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogColorMode_State_Map* self = (GoogColorMode_State_Map*)data;
+  GoogColorMode_State* self = (GoogColorMode_State*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum(
@@ -69,10 +69,10 @@ IotaStatus GoogColorMode_State_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogColorMode_State_Map_to_json(GoogColorMode_State_Map* self,
-                                           IotaBuffer* result) {
-  IotaJsonValue json_value = iota_json_object_callback(
-      GoogColorMode_State_Map_json_encode_callback, self);
+IotaStatus GoogColorMode_State_to_json(const GoogColorMode_State* self,
+                                       IotaBuffer* result) {
+  IotaJsonValue json_value =
+      iota_json_object_callback(GoogColorMode_State_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -80,47 +80,45 @@ IotaStatus GoogColorMode_State_Map_to_json(GoogColorMode_State_Map* self,
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogColorMode_State_Map_update_from_json(
-    GoogColorMode_State_Map* self,
-    const IotaConstBuffer* json) {
+IotaStatus GoogColorMode_State_update_from_json(GoogColorMode_State* self,
+                                                const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
   if (!is_iota_status_success(status)) {
     return status;
   }
 
-  return GoogColorMode_State_Map_json_decode_callback(&json_context, 0, self);
+  return GoogColorMode_State_json_decode_callback(&json_context, 0, self);
 }
 
-void GoogColorMode_State_Map_set_mode_(
-    GoogColorMode_State_Map* self,
-    const GoogColorMode_ColorModeEnum value) {
+void GoogColorMode_State_set_mode_(GoogColorMode_State* self,
+                                   const GoogColorMode_ColorModeEnum value) {
   bool did_change = (!self->data_.has_mode || self->data_.mode != value);
   if (did_change) {
     self->data_.has_mode = 1;
     self->data_.mode = value;
-    GoogColorMode_State_Map_on_change_(self);
+    GoogColorMode_State_on_change_(self);
   }
 }
 
-void GoogColorMode_State_Map_del_mode_(GoogColorMode_State_Map* self) {
+void GoogColorMode_State_del_mode_(GoogColorMode_State* self) {
   if (!self->data_.has_mode) {
     return;
   }
 
   self->data_.has_mode = 0;
   self->data_.mode = (GoogColorMode_ColorModeEnum)0;
-  GoogColorMode_State_Map_on_change_(self);
+  GoogColorMode_State_on_change_(self);
 }
 
-void GoogColorMode_State_Map_init(GoogColorMode_State_Map* self,
-                                  GoogColorMode_State_Map_OnChange on_change,
-                                  void* on_change_data) {
-  *self = (GoogColorMode_State_Map){
+void GoogColorMode_State_init(GoogColorMode_State* self,
+                              GoogColorMode_State_OnChange on_change,
+                              void* on_change_data) {
+  *self = (GoogColorMode_State){
       .data_ = (GoogColorMode_State_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_mode_ = GoogColorMode_State_Map_set_mode_,
-      .del_mode_ = GoogColorMode_State_Map_del_mode_,
+      .set_mode_ = GoogColorMode_State_set_mode_,
+      .del_mode_ = GoogColorMode_State_del_mode_,
   };
 }

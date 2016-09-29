@@ -290,8 +290,8 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
             daemon.settings()->oauth2_access_token);
 
   // Trigger a state update, fail the initial update attempt.
-  GoogOnOff_State state{GoogOnOff_ON_OFF_STATE_OFF};
-  GoogOnOff_set_state(daemon.on_off(), &state);
+  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
+               GoogOnOff_ON_OFF_STATE_OFF);
 
   // Verify that the only the on off state is propagated.
   EXPECT_CALL(

@@ -35,16 +35,16 @@
 extern "C" {
 #endif
 
-typedef struct GoogOnOff_SetConfig_Params_Map_ GoogOnOff_SetConfig_Params_Map;
+typedef struct GoogOnOff_SetConfig_Params_ GoogOnOff_SetConfig_Params;
 
-typedef void (*GoogOnOff_SetConfig_Params_Map_OnChange)(
-    GoogOnOff_SetConfig_Params_Map* self,
+typedef void (*GoogOnOff_SetConfig_Params_OnChange)(
+    GoogOnOff_SetConfig_Params* self,
     void* data);
 
 /** Initializes the given GoogOnOff_SetConfig_Params instance. */
-void GoogOnOff_SetConfig_Params_Map_init(
-    GoogOnOff_SetConfig_Params_Map* self,
-    GoogOnOff_SetConfig_Params_Map_OnChange on_change,
+void GoogOnOff_SetConfig_Params_init(
+    GoogOnOff_SetConfig_Params* self,
+    GoogOnOff_SetConfig_Params_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -52,7 +52,7 @@ void GoogOnOff_SetConfig_Params_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogOnOff_SetConfig_Params_Map_json_encode_callback(
+bool GoogOnOff_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -61,7 +61,7 @@ bool GoogOnOff_SetConfig_Params_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogOnOff_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogOnOff_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -69,20 +69,19 @@ IotaStatus GoogOnOff_SetConfig_Params_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogOnOff_SetConfig_Params_Map_to_json(
-    GoogOnOff_SetConfig_Params_Map* self,
+IotaStatus GoogOnOff_SetConfig_Params_to_json(
+    const GoogOnOff_SetConfig_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogOnOff_SetConfig_Params_Map_update_from_json(
-    GoogOnOff_SetConfig_Params_Map* self,
+IotaStatus GoogOnOff_SetConfig_Params_update_from_json(
+    GoogOnOff_SetConfig_Params* self,
     const IotaConstBuffer* json);
 
-// The GoogOnOff_SetConfig_Params_Data and GoogOnOff_SetConfig_Params_Map
-// structs should only be accessed through the macros defined in
-// include/iota/map.h.
+// The GoogOnOff_SetConfig_Params_Data and GoogOnOff_SetConfig_Params structs
+// should only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -93,27 +92,27 @@ typedef struct {
   unsigned int has_state : 1;
 } GoogOnOff_SetConfig_Params_Data;
 
-struct GoogOnOff_SetConfig_Params_Map_ {
+struct GoogOnOff_SetConfig_Params_ {
   GoogOnOff_SetConfig_Params_Data data_;
-  GoogOnOff_SetConfig_Params_Map_OnChange on_change_;
+  GoogOnOff_SetConfig_Params_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_state_)(GoogOnOff_SetConfig_Params_Map* self,
+  void (*set_state_)(GoogOnOff_SetConfig_Params* self,
                      const GoogOnOff_OnOffState value);
 
-  void (*del_state_)(GoogOnOff_SetConfig_Params_Map* self);
+  void (*del_state_)(GoogOnOff_SetConfig_Params* self);
 };
 
-typedef struct GoogOnOff_SetConfig_Results_Map_ GoogOnOff_SetConfig_Results_Map;
+typedef struct GoogOnOff_SetConfig_Results_ GoogOnOff_SetConfig_Results;
 
-typedef void (*GoogOnOff_SetConfig_Results_Map_OnChange)(
-    GoogOnOff_SetConfig_Results_Map* self,
+typedef void (*GoogOnOff_SetConfig_Results_OnChange)(
+    GoogOnOff_SetConfig_Results* self,
     void* data);
 
 /** Initializes the given GoogOnOff_SetConfig_Results instance. */
-void GoogOnOff_SetConfig_Results_Map_init(
-    GoogOnOff_SetConfig_Results_Map* self,
-    GoogOnOff_SetConfig_Results_Map_OnChange on_change,
+void GoogOnOff_SetConfig_Results_init(
+    GoogOnOff_SetConfig_Results* self,
+    GoogOnOff_SetConfig_Results_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -121,7 +120,7 @@ void GoogOnOff_SetConfig_Results_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogOnOff_SetConfig_Results_Map_json_encode_callback(
+bool GoogOnOff_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -130,7 +129,7 @@ bool GoogOnOff_SetConfig_Results_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogOnOff_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogOnOff_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -138,47 +137,45 @@ IotaStatus GoogOnOff_SetConfig_Results_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogOnOff_SetConfig_Results_Map_to_json(
-    GoogOnOff_SetConfig_Results_Map* self,
+IotaStatus GoogOnOff_SetConfig_Results_to_json(
+    const GoogOnOff_SetConfig_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogOnOff_SetConfig_Results_Map_update_from_json(
-    GoogOnOff_SetConfig_Results_Map* self,
+IotaStatus GoogOnOff_SetConfig_Results_update_from_json(
+    GoogOnOff_SetConfig_Results* self,
     const IotaConstBuffer* json);
 
-// The GoogOnOff_SetConfig_Results_Data and GoogOnOff_SetConfig_Results_Map
-// structs should only be accessed through the macros defined in
-// include/iota/map.h.
+// The GoogOnOff_SetConfig_Results_Data and GoogOnOff_SetConfig_Results structs
+// should only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   char _empty;  // No fields.
 } GoogOnOff_SetConfig_Results_Data;
 
-struct GoogOnOff_SetConfig_Results_Map_ {
+struct GoogOnOff_SetConfig_Results_ {
   GoogOnOff_SetConfig_Results_Data data_;
-  GoogOnOff_SetConfig_Results_Map_OnChange on_change_;
+  GoogOnOff_SetConfig_Results_OnChange on_change_;
   void* on_change_data_;
 };
 
-typedef struct GoogOnOff_State_Map_ GoogOnOff_State_Map;
+typedef struct GoogOnOff_State_ GoogOnOff_State;
 
-typedef void (*GoogOnOff_State_Map_OnChange)(GoogOnOff_State_Map* self,
-                                             void* data);
+typedef void (*GoogOnOff_State_OnChange)(GoogOnOff_State* self, void* data);
 
 /** Initializes the given GoogOnOff_State instance. */
-void GoogOnOff_State_Map_init(GoogOnOff_State_Map* self,
-                              GoogOnOff_State_Map_OnChange on_change,
-                              void* on_change_data);
+void GoogOnOff_State_init(GoogOnOff_State* self,
+                          GoogOnOff_State_OnChange on_change,
+                          void* on_change_data);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogOnOff_State_Map_json_encode_callback(
+bool GoogOnOff_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -187,7 +184,7 @@ bool GoogOnOff_State_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogOnOff_State_Map_json_decode_callback(
+IotaStatus GoogOnOff_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -195,17 +192,17 @@ IotaStatus GoogOnOff_State_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogOnOff_State_Map_to_json(GoogOnOff_State_Map* self,
-                                       IotaBuffer* result);
+IotaStatus GoogOnOff_State_to_json(const GoogOnOff_State* self,
+                                   IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogOnOff_State_Map_update_from_json(GoogOnOff_State_Map* self,
-                                                const IotaConstBuffer* json);
+IotaStatus GoogOnOff_State_update_from_json(GoogOnOff_State* self,
+                                            const IotaConstBuffer* json);
 
-// The GoogOnOff_State_Data and GoogOnOff_State_Map structs should only be
-// accessed through the macros defined in include/iota/map.h.
+// The GoogOnOff_State_Data and GoogOnOff_State structs should only be accessed
+// through the macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -216,15 +213,14 @@ typedef struct {
   unsigned int has_state : 1;
 } GoogOnOff_State_Data;
 
-struct GoogOnOff_State_Map_ {
+struct GoogOnOff_State_ {
   GoogOnOff_State_Data data_;
-  GoogOnOff_State_Map_OnChange on_change_;
+  GoogOnOff_State_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_state_)(GoogOnOff_State_Map* self,
-                     const GoogOnOff_OnOffState value);
+  void (*set_state_)(GoogOnOff_State* self, const GoogOnOff_OnOffState value);
 
-  void (*del_state_)(GoogOnOff_State_Map* self);
+  void (*del_state_)(GoogOnOff_State* self);
 };
 
 #ifdef __cplusplus

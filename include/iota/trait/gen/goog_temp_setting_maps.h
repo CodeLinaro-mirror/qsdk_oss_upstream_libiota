@@ -35,17 +35,17 @@
 extern "C" {
 #endif
 
-typedef struct GoogTempSetting_SetConfig_Params_Map_
-    GoogTempSetting_SetConfig_Params_Map;
+typedef struct GoogTempSetting_SetConfig_Params_
+    GoogTempSetting_SetConfig_Params;
 
-typedef void (*GoogTempSetting_SetConfig_Params_Map_OnChange)(
-    GoogTempSetting_SetConfig_Params_Map* self,
+typedef void (*GoogTempSetting_SetConfig_Params_OnChange)(
+    GoogTempSetting_SetConfig_Params* self,
     void* data);
 
 /** Initializes the given GoogTempSetting_SetConfig_Params instance. */
-void GoogTempSetting_SetConfig_Params_Map_init(
-    GoogTempSetting_SetConfig_Params_Map* self,
-    GoogTempSetting_SetConfig_Params_Map_OnChange on_change,
+void GoogTempSetting_SetConfig_Params_init(
+    GoogTempSetting_SetConfig_Params* self,
+    GoogTempSetting_SetConfig_Params_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -53,7 +53,7 @@ void GoogTempSetting_SetConfig_Params_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogTempSetting_SetConfig_Params_Map_json_encode_callback(
+bool GoogTempSetting_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -62,7 +62,7 @@ bool GoogTempSetting_SetConfig_Params_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogTempSetting_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogTempSetting_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -70,20 +70,20 @@ IotaStatus GoogTempSetting_SetConfig_Params_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogTempSetting_SetConfig_Params_Map_to_json(
-    GoogTempSetting_SetConfig_Params_Map* self,
+IotaStatus GoogTempSetting_SetConfig_Params_to_json(
+    const GoogTempSetting_SetConfig_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogTempSetting_SetConfig_Params_Map_update_from_json(
-    GoogTempSetting_SetConfig_Params_Map* self,
+IotaStatus GoogTempSetting_SetConfig_Params_update_from_json(
+    GoogTempSetting_SetConfig_Params* self,
     const IotaConstBuffer* json);
 
 // The GoogTempSetting_SetConfig_Params_Data and
-// GoogTempSetting_SetConfig_Params_Map structs should only be accessed through
-// the macros defined in include/iota/map.h.
+// GoogTempSetting_SetConfig_Params structs should only be accessed through the
+// macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -94,28 +94,28 @@ typedef struct {
   unsigned int has_degrees_celsius : 1;
 } GoogTempSetting_SetConfig_Params_Data;
 
-struct GoogTempSetting_SetConfig_Params_Map_ {
+struct GoogTempSetting_SetConfig_Params_ {
   GoogTempSetting_SetConfig_Params_Data data_;
-  GoogTempSetting_SetConfig_Params_Map_OnChange on_change_;
+  GoogTempSetting_SetConfig_Params_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_degrees_celsius_)(GoogTempSetting_SetConfig_Params_Map* self,
+  void (*set_degrees_celsius_)(GoogTempSetting_SetConfig_Params* self,
                                const float value);
 
-  void (*del_degrees_celsius_)(GoogTempSetting_SetConfig_Params_Map* self);
+  void (*del_degrees_celsius_)(GoogTempSetting_SetConfig_Params* self);
 };
 
-typedef struct GoogTempSetting_SetConfig_Results_Map_
-    GoogTempSetting_SetConfig_Results_Map;
+typedef struct GoogTempSetting_SetConfig_Results_
+    GoogTempSetting_SetConfig_Results;
 
-typedef void (*GoogTempSetting_SetConfig_Results_Map_OnChange)(
-    GoogTempSetting_SetConfig_Results_Map* self,
+typedef void (*GoogTempSetting_SetConfig_Results_OnChange)(
+    GoogTempSetting_SetConfig_Results* self,
     void* data);
 
 /** Initializes the given GoogTempSetting_SetConfig_Results instance. */
-void GoogTempSetting_SetConfig_Results_Map_init(
-    GoogTempSetting_SetConfig_Results_Map* self,
-    GoogTempSetting_SetConfig_Results_Map_OnChange on_change,
+void GoogTempSetting_SetConfig_Results_init(
+    GoogTempSetting_SetConfig_Results* self,
+    GoogTempSetting_SetConfig_Results_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -123,7 +123,7 @@ void GoogTempSetting_SetConfig_Results_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogTempSetting_SetConfig_Results_Map_json_encode_callback(
+bool GoogTempSetting_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -132,7 +132,7 @@ bool GoogTempSetting_SetConfig_Results_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogTempSetting_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogTempSetting_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -140,49 +140,47 @@ IotaStatus GoogTempSetting_SetConfig_Results_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogTempSetting_SetConfig_Results_Map_to_json(
-    GoogTempSetting_SetConfig_Results_Map* self,
+IotaStatus GoogTempSetting_SetConfig_Results_to_json(
+    const GoogTempSetting_SetConfig_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogTempSetting_SetConfig_Results_Map_update_from_json(
-    GoogTempSetting_SetConfig_Results_Map* self,
+IotaStatus GoogTempSetting_SetConfig_Results_update_from_json(
+    GoogTempSetting_SetConfig_Results* self,
     const IotaConstBuffer* json);
 
 // The GoogTempSetting_SetConfig_Results_Data and
-// GoogTempSetting_SetConfig_Results_Map structs should only be accessed through
-// the macros defined in include/iota/map.h.
+// GoogTempSetting_SetConfig_Results structs should only be accessed through the
+// macros defined in include/iota/map.h.
 
 typedef struct {
   char _empty;  // No fields.
 } GoogTempSetting_SetConfig_Results_Data;
 
-struct GoogTempSetting_SetConfig_Results_Map_ {
+struct GoogTempSetting_SetConfig_Results_ {
   GoogTempSetting_SetConfig_Results_Data data_;
-  GoogTempSetting_SetConfig_Results_Map_OnChange on_change_;
+  GoogTempSetting_SetConfig_Results_OnChange on_change_;
   void* on_change_data_;
 };
 
-typedef struct GoogTempSetting_State_Map_ GoogTempSetting_State_Map;
+typedef struct GoogTempSetting_State_ GoogTempSetting_State;
 
-typedef void (*GoogTempSetting_State_Map_OnChange)(
-    GoogTempSetting_State_Map* self,
-    void* data);
+typedef void (*GoogTempSetting_State_OnChange)(GoogTempSetting_State* self,
+                                               void* data);
 
 /** Initializes the given GoogTempSetting_State instance. */
-void GoogTempSetting_State_Map_init(
-    GoogTempSetting_State_Map* self,
-    GoogTempSetting_State_Map_OnChange on_change,
-    void* on_change_data);
+void GoogTempSetting_State_init(GoogTempSetting_State* self,
+                                GoogTempSetting_State_OnChange on_change,
+                                void* on_change_data);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogTempSetting_State_Map_json_encode_callback(
+bool GoogTempSetting_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -191,7 +189,7 @@ bool GoogTempSetting_State_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogTempSetting_State_Map_json_decode_callback(
+IotaStatus GoogTempSetting_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -199,18 +197,17 @@ IotaStatus GoogTempSetting_State_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogTempSetting_State_Map_to_json(GoogTempSetting_State_Map* self,
-                                             IotaBuffer* result);
+IotaStatus GoogTempSetting_State_to_json(const GoogTempSetting_State* self,
+                                         IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogTempSetting_State_Map_update_from_json(
-    GoogTempSetting_State_Map* self,
-    const IotaConstBuffer* json);
+IotaStatus GoogTempSetting_State_update_from_json(GoogTempSetting_State* self,
+                                                  const IotaConstBuffer* json);
 
-// The GoogTempSetting_State_Data and GoogTempSetting_State_Map structs should
-// only be accessed through the macros defined in include/iota/map.h.
+// The GoogTempSetting_State_Data and GoogTempSetting_State structs should only
+// be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   // These 3 fields should be accessed via IOTA_MAP_HAS,
@@ -225,25 +222,24 @@ typedef struct {
   unsigned int has_maximum_degrees_celsius : 1;
 } GoogTempSetting_State_Data;
 
-struct GoogTempSetting_State_Map_ {
+struct GoogTempSetting_State_ {
   GoogTempSetting_State_Data data_;
-  GoogTempSetting_State_Map_OnChange on_change_;
+  GoogTempSetting_State_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_degrees_celsius_)(GoogTempSetting_State_Map* self,
-                               const float value);
+  void (*set_degrees_celsius_)(GoogTempSetting_State* self, const float value);
 
-  void (*del_degrees_celsius_)(GoogTempSetting_State_Map* self);
+  void (*del_degrees_celsius_)(GoogTempSetting_State* self);
 
-  void (*set_minimum_degrees_celsius_)(GoogTempSetting_State_Map* self,
+  void (*set_minimum_degrees_celsius_)(GoogTempSetting_State* self,
                                        const float value);
 
-  void (*del_minimum_degrees_celsius_)(GoogTempSetting_State_Map* self);
+  void (*del_minimum_degrees_celsius_)(GoogTempSetting_State* self);
 
-  void (*set_maximum_degrees_celsius_)(GoogTempSetting_State_Map* self,
+  void (*set_maximum_degrees_celsius_)(GoogTempSetting_State* self,
                                        const float value);
 
-  void (*del_maximum_degrees_celsius_)(GoogTempSetting_State_Map* self);
+  void (*del_maximum_degrees_celsius_)(GoogTempSetting_State* self);
 };
 
 #ifdef __cplusplus

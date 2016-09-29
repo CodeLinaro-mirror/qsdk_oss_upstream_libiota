@@ -43,40 +43,6 @@ struct GoogTempSensor_ {
   GoogTempSensor_Handlers handlers;
 };
 
-/** Iota JSON Encoder callback for GoogTempSensor_State. */
-bool GoogTempSensor_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogTempSensor_State* obj = (const GoogTempSensor_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("degreesCelsius",
-                               iota_json_float(obj->degrees_celsius));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogTempSensor_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogTempSensor_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempSensor_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogTempSensor_destroy_(IotaTrait* self) {
   GoogTempSensor_destroy((GoogTempSensor*)self);
@@ -94,8 +60,14 @@ static bool GoogTempSensor_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogTempSensor* trait = (GoogTempSensor*)self;
-  return GoogTempSensor_State_json_encode_callback_(context,
-                                                    (void*)(&trait->state));
+  return GoogTempSensor_State_json_encode_callback(context,
+                                                   (void*)(&trait->state));
+}
+
+static void GoogTempSensor_on_state_change_(GoogTempSensor_State* state,
+                                            void* data) {
+  GoogTempSensor* self = (GoogTempSensor*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogTempSensor trait. */
@@ -115,6 +87,9 @@ GoogTempSensor* GoogTempSensor_create(const char* name) {
                                 kGoogTempSensor_Name, name,
                                 iota_json_raw(kGoogTempSensor_JsonSchema))};
 
+  GoogTempSensor_State_init(&self->state, GoogTempSensor_on_state_change_,
+                            self);
+
   return self;
 }
 
@@ -131,26 +106,8 @@ void GoogTempSensor_set_callbacks(GoogTempSensor* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogTempSensor_State* a,
-                      const GoogTempSensor_State* b) {
-  if (a->degrees_celsius != b->degrees_celsius) {
-    return false;
-  }
-  return true;
-}
-
-void GoogTempSensor_set_state(GoogTempSensor* self,
-                              const GoogTempSensor_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogTempSensor_get_state(GoogTempSensor* self,
-                              GoogTempSensor_State* state) {
-  *state = self->state;
+GoogTempSensor_State* GoogTempSensor_get_state(GoogTempSensor* self) {
+  return &self->state;
 }
 
 /** GoogTempSensor specific dispatch method. */

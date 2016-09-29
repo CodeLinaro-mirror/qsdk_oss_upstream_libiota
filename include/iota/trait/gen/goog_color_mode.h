@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_color_mode_enums.h"
+#include "include/iota/trait/gen/goog_color_mode_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,9 +41,6 @@ static const char kGoogColorMode_Name[] = "colorMode";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorMode_ GoogColorMode;
-
-/** State data for the GoogColorMode trait. */
-typedef struct { GoogColorMode_ColorModeEnum mode; } GoogColorMode_State;
 
 /** Command handlers for the GoogColorMode trait. */
 typedef struct { char _empty; } GoogColorMode_Handlers;
@@ -65,15 +63,7 @@ IotaStatus GoogColorMode_dispatch(GoogColorMode* self,
                                   IotaTraitCommandContext* command_context,
                                   IotaBuffer* result);
 
-/** Set the current state of this GoogColorMode trait. */
-void GoogColorMode_set_state(GoogColorMode* self,
-                             const GoogColorMode_State* state);
-
-/**
- * Copies the current state of this GoogColorMode trait into the
- * given pointer.
- */
-void GoogColorMode_get_state(GoogColorMode* self, GoogColorMode_State* state);
+GoogColorMode_State* GoogColorMode_get_state(GoogColorMode* self);
 
 /** JSON Schema descriptor for the GoogColorMode trait. */
 extern const char kGoogColorMode_JsonSchema[];

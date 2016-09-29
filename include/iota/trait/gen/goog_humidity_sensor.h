@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_humidity_sensor_enums.h"
+#include "include/iota/trait/gen/goog_humidity_sensor_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,9 +41,6 @@ static const char kGoogHumiditySensor_Name[] = "humiditySensor";
 
 // Forward declaration of main trait struct.
 typedef struct GoogHumiditySensor_ GoogHumiditySensor;
-
-/** State data for the GoogHumiditySensor trait. */
-typedef struct { float value; } GoogHumiditySensor_State;
 
 /** Command handlers for the GoogHumiditySensor trait. */
 typedef struct { char _empty; } GoogHumiditySensor_Handlers;
@@ -65,16 +63,8 @@ IotaStatus GoogHumiditySensor_dispatch(GoogHumiditySensor* self,
                                        IotaTraitCommandContext* command_context,
                                        IotaBuffer* result);
 
-/** Set the current state of this GoogHumiditySensor trait. */
-void GoogHumiditySensor_set_state(GoogHumiditySensor* self,
-                                  const GoogHumiditySensor_State* state);
-
-/**
- * Copies the current state of this GoogHumiditySensor trait into the
- * given pointer.
- */
-void GoogHumiditySensor_get_state(GoogHumiditySensor* self,
-                                  GoogHumiditySensor_State* state);
+GoogHumiditySensor_State* GoogHumiditySensor_get_state(
+    GoogHumiditySensor* self);
 
 /** JSON Schema descriptor for the GoogHumiditySensor trait. */
 extern const char kGoogHumiditySensor_JsonSchema[];

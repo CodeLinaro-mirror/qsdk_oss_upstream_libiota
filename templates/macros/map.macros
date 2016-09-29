@@ -39,7 +39,7 @@
 %% endmacro
 
 %% macro map_type(struct_name, suffix='')
-{{- struct_name + '_Map' + (('_' + suffix) if suffix else '') -}}
+{{- struct_name + (('_' + suffix) if suffix else '') -}}
 %% endmacro
 
 %% macro map_data_type(struct_name)
@@ -225,7 +225,7 @@ IotaStatus {{ map_type(struct_name, 'json_decode_callback') }}(
 %% macro declare_map_to_json(struct_name)
 ## Emit the signature for the to_json function.
 IotaStatus {{ map_type(struct_name, 'to_json') }}(
-  {{ self_ptr(struct_name) }}, IotaBuffer* result)
+  const {{ self_ptr(struct_name) }}, IotaBuffer* result)
 %% endmacro
 
 %% macro declare_map_update_from_json(struct_name)

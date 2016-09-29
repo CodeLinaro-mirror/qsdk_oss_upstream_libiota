@@ -19,19 +19,18 @@
 
 #include "include/iota/trait/gen/goog_lock_maps.h"
 
-void GoogLock_SetConfig_Params_Map_on_change_(
-    GoogLock_SetConfig_Params_Map* self) {
+void GoogLock_SetConfig_Params_on_change_(GoogLock_SetConfig_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogLock_SetConfig_Params_Map_json_encode_callback(
+bool GoogLock_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogLock_SetConfig_Params_Map* self =
-      (const GoogLock_SetConfig_Params_Map*)data;
+  const GoogLock_SetConfig_Params* self =
+      (const GoogLock_SetConfig_Params*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_locked_state) {
@@ -45,11 +44,11 @@ bool GoogLock_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogLock_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogLock_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogLock_SetConfig_Params_Map* self = (GoogLock_SetConfig_Params_Map*)data;
+  GoogLock_SetConfig_Params* self = (GoogLock_SetConfig_Params*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum("lockedState", (int*)(&self->data_.locked_state),
@@ -71,11 +70,11 @@ IotaStatus GoogLock_SetConfig_Params_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogLock_SetConfig_Params_Map_to_json(
-    GoogLock_SetConfig_Params_Map* self,
+IotaStatus GoogLock_SetConfig_Params_to_json(
+    const GoogLock_SetConfig_Params* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogLock_SetConfig_Params_Map_json_encode_callback, self);
+      GoogLock_SetConfig_Params_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -83,8 +82,8 @@ IotaStatus GoogLock_SetConfig_Params_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogLock_SetConfig_Params_Map_update_from_json(
-    GoogLock_SetConfig_Params_Map* self,
+IotaStatus GoogLock_SetConfig_Params_update_from_json(
+    GoogLock_SetConfig_Params* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -92,61 +91,59 @@ IotaStatus GoogLock_SetConfig_Params_Map_update_from_json(
     return status;
   }
 
-  return GoogLock_SetConfig_Params_Map_json_decode_callback(&json_context, 0,
-                                                            self);
+  return GoogLock_SetConfig_Params_json_decode_callback(&json_context, 0, self);
 }
 
-void GoogLock_SetConfig_Params_Map_set_locked_state_(
-    GoogLock_SetConfig_Params_Map* self,
+void GoogLock_SetConfig_Params_set_locked_state_(
+    GoogLock_SetConfig_Params* self,
     const GoogLock_LockedState value) {
   bool did_change =
       (!self->data_.has_locked_state || self->data_.locked_state != value);
   if (did_change) {
     self->data_.has_locked_state = 1;
     self->data_.locked_state = value;
-    GoogLock_SetConfig_Params_Map_on_change_(self);
+    GoogLock_SetConfig_Params_on_change_(self);
   }
 }
 
-void GoogLock_SetConfig_Params_Map_del_locked_state_(
-    GoogLock_SetConfig_Params_Map* self) {
+void GoogLock_SetConfig_Params_del_locked_state_(
+    GoogLock_SetConfig_Params* self) {
   if (!self->data_.has_locked_state) {
     return;
   }
 
   self->data_.has_locked_state = 0;
   self->data_.locked_state = (GoogLock_LockedState)0;
-  GoogLock_SetConfig_Params_Map_on_change_(self);
+  GoogLock_SetConfig_Params_on_change_(self);
 }
 
-void GoogLock_SetConfig_Params_Map_init(
-    GoogLock_SetConfig_Params_Map* self,
-    GoogLock_SetConfig_Params_Map_OnChange on_change,
+void GoogLock_SetConfig_Params_init(
+    GoogLock_SetConfig_Params* self,
+    GoogLock_SetConfig_Params_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogLock_SetConfig_Params_Map){
+  *self = (GoogLock_SetConfig_Params){
       .data_ = (GoogLock_SetConfig_Params_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_locked_state_ = GoogLock_SetConfig_Params_Map_set_locked_state_,
-      .del_locked_state_ = GoogLock_SetConfig_Params_Map_del_locked_state_,
+      .set_locked_state_ = GoogLock_SetConfig_Params_set_locked_state_,
+      .del_locked_state_ = GoogLock_SetConfig_Params_del_locked_state_,
   };
 }
 
-void GoogLock_SetConfig_Results_Map_on_change_(
-    GoogLock_SetConfig_Results_Map* self) {
+void GoogLock_SetConfig_Results_on_change_(GoogLock_SetConfig_Results* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogLock_SetConfig_Results_Map_json_encode_callback(
+bool GoogLock_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // No fields.
   return true;
 }
 
-IotaStatus GoogLock_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogLock_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
@@ -154,11 +151,11 @@ IotaStatus GoogLock_SetConfig_Results_Map_json_decode_callback(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogLock_SetConfig_Results_Map_to_json(
-    GoogLock_SetConfig_Results_Map* self,
+IotaStatus GoogLock_SetConfig_Results_to_json(
+    const GoogLock_SetConfig_Results* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogLock_SetConfig_Results_Map_json_encode_callback, self);
+      GoogLock_SetConfig_Results_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -166,8 +163,8 @@ IotaStatus GoogLock_SetConfig_Results_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogLock_SetConfig_Results_Map_update_from_json(
-    GoogLock_SetConfig_Results_Map* self,
+IotaStatus GoogLock_SetConfig_Results_update_from_json(
+    GoogLock_SetConfig_Results* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -175,32 +172,31 @@ IotaStatus GoogLock_SetConfig_Results_Map_update_from_json(
     return status;
   }
 
-  return GoogLock_SetConfig_Results_Map_json_decode_callback(&json_context, 0,
-                                                             self);
+  return GoogLock_SetConfig_Results_json_decode_callback(&json_context, 0,
+                                                         self);
 }
 
-void GoogLock_SetConfig_Results_Map_init(
-    GoogLock_SetConfig_Results_Map* self,
-    GoogLock_SetConfig_Results_Map_OnChange on_change,
+void GoogLock_SetConfig_Results_init(
+    GoogLock_SetConfig_Results* self,
+    GoogLock_SetConfig_Results_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogLock_SetConfig_Results_Map){
+  *self = (GoogLock_SetConfig_Results){
       .data_ = (GoogLock_SetConfig_Results_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
 }
 
-void GoogLock_State_Map_on_change_(GoogLock_State_Map* self) {
+void GoogLock_State_on_change_(GoogLock_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogLock_State_Map_json_encode_callback(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
+bool GoogLock_State_json_encode_callback(IotaJsonObjectCallbackContext* context,
+                                         const void* data) {
   // The struct we're trying to encode.
-  const GoogLock_State_Map* self = (const GoogLock_State_Map*)data;
+  const GoogLock_State* self = (const GoogLock_State*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_locked_state) {
@@ -222,11 +218,11 @@ bool GoogLock_State_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogLock_State_Map_json_decode_callback(
+IotaStatus GoogLock_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogLock_State_Map* self = (GoogLock_State_Map*)data;
+  GoogLock_State* self = (GoogLock_State*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum("lockedState", (int*)(&self->data_.locked_state),
@@ -254,10 +250,10 @@ IotaStatus GoogLock_State_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogLock_State_Map_to_json(GoogLock_State_Map* self,
-                                      IotaBuffer* result) {
+IotaStatus GoogLock_State_to_json(const GoogLock_State* self,
+                                  IotaBuffer* result) {
   IotaJsonValue json_value =
-      iota_json_object_callback(GoogLock_State_Map_json_encode_callback, self);
+      iota_json_object_callback(GoogLock_State_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -265,69 +261,69 @@ IotaStatus GoogLock_State_Map_to_json(GoogLock_State_Map* self,
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogLock_State_Map_update_from_json(GoogLock_State_Map* self,
-                                               const IotaConstBuffer* json) {
+IotaStatus GoogLock_State_update_from_json(GoogLock_State* self,
+                                           const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
   if (!is_iota_status_success(status)) {
     return status;
   }
 
-  return GoogLock_State_Map_json_decode_callback(&json_context, 0, self);
+  return GoogLock_State_json_decode_callback(&json_context, 0, self);
 }
 
-void GoogLock_State_Map_set_locked_state_(GoogLock_State_Map* self,
-                                          const GoogLock_LockedState value) {
+void GoogLock_State_set_locked_state_(GoogLock_State* self,
+                                      const GoogLock_LockedState value) {
   bool did_change =
       (!self->data_.has_locked_state || self->data_.locked_state != value);
   if (did_change) {
     self->data_.has_locked_state = 1;
     self->data_.locked_state = value;
-    GoogLock_State_Map_on_change_(self);
+    GoogLock_State_on_change_(self);
   }
 }
 
-void GoogLock_State_Map_del_locked_state_(GoogLock_State_Map* self) {
+void GoogLock_State_del_locked_state_(GoogLock_State* self) {
   if (!self->data_.has_locked_state) {
     return;
   }
 
   self->data_.has_locked_state = 0;
   self->data_.locked_state = (GoogLock_LockedState)0;
-  GoogLock_State_Map_on_change_(self);
+  GoogLock_State_on_change_(self);
 }
 
-void GoogLock_State_Map_set_is_locking_supported_(GoogLock_State_Map* self,
-                                                  const bool value) {
+void GoogLock_State_set_is_locking_supported_(GoogLock_State* self,
+                                              const bool value) {
   bool did_change = (!self->data_.has_is_locking_supported ||
                      self->data_.is_locking_supported != value);
   if (did_change) {
     self->data_.has_is_locking_supported = 1;
     self->data_.is_locking_supported = value;
-    GoogLock_State_Map_on_change_(self);
+    GoogLock_State_on_change_(self);
   }
 }
 
-void GoogLock_State_Map_del_is_locking_supported_(GoogLock_State_Map* self) {
+void GoogLock_State_del_is_locking_supported_(GoogLock_State* self) {
   if (!self->data_.has_is_locking_supported) {
     return;
   }
 
   self->data_.has_is_locking_supported = 0;
   self->data_.is_locking_supported = (bool)0;
-  GoogLock_State_Map_on_change_(self);
+  GoogLock_State_on_change_(self);
 }
 
-void GoogLock_State_Map_init(GoogLock_State_Map* self,
-                             GoogLock_State_Map_OnChange on_change,
-                             void* on_change_data) {
-  *self = (GoogLock_State_Map){
+void GoogLock_State_init(GoogLock_State* self,
+                         GoogLock_State_OnChange on_change,
+                         void* on_change_data) {
+  *self = (GoogLock_State){
       .data_ = (GoogLock_State_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_locked_state_ = GoogLock_State_Map_set_locked_state_,
-      .del_locked_state_ = GoogLock_State_Map_del_locked_state_,
-      .set_is_locking_supported_ = GoogLock_State_Map_set_is_locking_supported_,
-      .del_is_locking_supported_ = GoogLock_State_Map_del_is_locking_supported_,
+      .set_locked_state_ = GoogLock_State_set_locked_state_,
+      .del_locked_state_ = GoogLock_State_del_locked_state_,
+      .set_is_locking_supported_ = GoogLock_State_set_is_locking_supported_,
+      .del_is_locking_supported_ = GoogLock_State_del_is_locking_supported_,
   };
 }

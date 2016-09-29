@@ -63,7 +63,7 @@ static void load_settings_(IotaSettings* settings,
   IotaStatus load_status = iota_settings_load(settings, scratch_buf, storage);
   if (!is_iota_status_success(load_status) &&
       load_status != kIotaStatusStorageNotFound) {
-    IOTA_LOG_WARN("Failed to load settings: %d", load_status);
+    IOTA_LOG_WARN("Failed to load device settings: %d", load_status);
   }
   iota_buffer_reset(scratch_buf);
 }

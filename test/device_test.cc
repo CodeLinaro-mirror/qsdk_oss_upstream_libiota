@@ -33,8 +33,8 @@ TEST(DeviceTest, StateVersion) {
 
   IotaStateVersion version = iota_device_get_state_version(daemon.device());
 
-  GoogOnOff_State state{GoogOnOff_ON_OFF_STATE_OFF};
-  GoogOnOff_set_state(daemon.on_off(), &state);
+  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
+               GoogOnOff_ON_OFF_STATE_OFF);
 
   // Verify that the version number changes with the state change.
   EXPECT_NE(version, iota_device_get_state_version(daemon.device()));

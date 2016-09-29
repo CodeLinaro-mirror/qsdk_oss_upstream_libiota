@@ -43,75 +43,17 @@ struct GoogColorXy_ {
   GoogColorXy_Handlers handlers;
 };
 
-/**
- * Iota JSON Encoder callback for the GoogColorXy_ColorCoordinate object.
- */
-bool GoogColorXy_ColorCoordinate_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogColorXy_ColorCoordinate* obj =
-      (const GoogColorXy_ColorCoordinate*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("colorY", iota_json_float(obj->color_y));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("colorX", iota_json_float(obj->color_x));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogColorXy_ColorCoordinate object from a tokenized JSON buffer.
- */
-IotaStatus GoogColorXy_ColorCoordinate_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogColorXy_ColorCoordinate* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("colorY", &obj->color_y, kIotaFieldRequired, 0.0, 1.0),
-      iota_field_float("colorX", &obj->color_x, kIotaFieldRequired, 0.0, 1.0),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
-/**
- * Decode a GoogColorXy_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogColorXy_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogColorXy_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      // TODO(rginda): Decode nested struct color_setting as
-      // GoogColorXy_ColorCoordinate.
-
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogColorXy specific dispatch method. */
 IotaStatus GoogColorXy_SetConfig_dispatch_(GoogColorXy* self,
                                            IotaTraitCommandContext* command,
                                            IotaBuffer* result_buffer) {
   GoogColorXy_SetConfig_Params params = {};
+  GoogColorXy_SetConfig_Params_init(&params, NULL, NULL);
   GoogColorXy_SetConfig_Results results = {};
+  GoogColorXy_SetConfig_Results_init(&results, NULL, NULL);
   GoogColorXy_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogColorXy_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogColorXy_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -145,75 +87,6 @@ IotaStatus GoogColorXy_SetConfig_dispatch_(GoogColorXy* self,
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogColorXy_State. */
-bool GoogColorXy_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogColorXy_State* obj = (const GoogColorXy_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair(
-      "colorCapRed", iota_json_object_callback(
-                         GoogColorXy_ColorCoordinate_json_encode_callback_,
-                         &obj->color_cap_red));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair(
-      "colorCapGreen", iota_json_object_callback(
-                           GoogColorXy_ColorCoordinate_json_encode_callback_,
-                           &obj->color_cap_green));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair(
-      "colorCapBlue", iota_json_object_callback(
-                          GoogColorXy_ColorCoordinate_json_encode_callback_,
-                          &obj->color_cap_blue));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair(
-      "colorSetting", iota_json_object_callback(
-                          GoogColorXy_ColorCoordinate_json_encode_callback_,
-                          &obj->color_setting));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogColorXy_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogColorXy_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                          size_t parent_token,
-                                          GoogColorXy_State* obj) {
-  IotaField config_params_table[] = {
-      // TODO(rginda): Decode nested struct color_cap_red as
-      // GoogColorXy_ColorCoordinate.
-
-      // TODO(rginda): Decode nested struct color_cap_green as
-      // GoogColorXy_ColorCoordinate.
-
-      // TODO(rginda): Decode nested struct color_cap_blue as
-      // GoogColorXy_ColorCoordinate.
-
-      // TODO(rginda): Decode nested struct color_setting as
-      // GoogColorXy_ColorCoordinate.
-
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogColorXy_destroy_(IotaTrait* self) {
   GoogColorXy_destroy((GoogColorXy*)self);
@@ -230,8 +103,13 @@ static IotaStatus GoogColorXy_dispatch_(IotaTrait* self,
 static bool GoogColorXy_encode_state_(const IotaTrait* self,
                                       IotaJsonObjectCallbackContext* context) {
   GoogColorXy* trait = (GoogColorXy*)self;
-  return GoogColorXy_State_json_encode_callback_(context,
-                                                 (void*)(&trait->state));
+  return GoogColorXy_State_json_encode_callback(context,
+                                                (void*)(&trait->state));
+}
+
+static void GoogColorXy_on_state_change_(GoogColorXy_State* state, void* data) {
+  GoogColorXy* self = (GoogColorXy*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogColorXy trait. */
@@ -251,6 +129,8 @@ GoogColorXy* GoogColorXy_create(const char* name) {
                                 kGoogColorXy_Name, name,
                                 iota_json_raw(kGoogColorXy_JsonSchema))};
 
+  GoogColorXy_State_init(&self->state, GoogColorXy_on_state_change_, self);
+
   return self;
 }
 
@@ -267,46 +147,8 @@ void GoogColorXy_set_callbacks(GoogColorXy* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector for GoogColorXy_ColorCoordinate. */
-static bool GoogColorXy_ColorCoordinate_eq_(
-    const GoogColorXy_ColorCoordinate* a,
-    const GoogColorXy_ColorCoordinate* b) {
-  if (a->color_y != b->color_y) {
-    return false;
-  }
-  if (a->color_x != b->color_x) {
-    return false;
-  }
-  return true;
-}
-/** State change detector. */
-static bool state_eq_(const GoogColorXy_State* a, const GoogColorXy_State* b) {
-  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_cap_red, &b->color_cap_red)) {
-    return false;
-  }
-  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_cap_green,
-                                       &b->color_cap_green)) {
-    return false;
-  }
-  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_cap_blue,
-                                       &b->color_cap_blue)) {
-    return false;
-  }
-  if (!GoogColorXy_ColorCoordinate_eq_(&a->color_setting, &b->color_setting)) {
-    return false;
-  }
-  return true;
-}
-
-void GoogColorXy_set_state(GoogColorXy* self, const GoogColorXy_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogColorXy_get_state(GoogColorXy* self, GoogColorXy_State* state) {
-  *state = self->state;
+GoogColorXy_State* GoogColorXy_get_state(GoogColorXy* self) {
+  return &self->state;
 }
 
 /** GoogColorXy specific dispatch method. */

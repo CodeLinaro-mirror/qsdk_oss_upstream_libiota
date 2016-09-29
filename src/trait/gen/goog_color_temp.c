@@ -43,33 +43,17 @@ struct GoogColorTemp_ {
   GoogColorTemp_Handlers handlers;
 };
 
-/**
- * Decode a GoogColorTemp_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogColorTemp_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogColorTemp_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_integer("colorTemp", &obj->color_temp, kIotaFieldRequired,
-                         INT32_MIN, INT32_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogColorTemp specific dispatch method. */
 IotaStatus GoogColorTemp_SetConfig_dispatch_(GoogColorTemp* self,
                                              IotaTraitCommandContext* command,
                                              IotaBuffer* result_buffer) {
   GoogColorTemp_SetConfig_Params params = {};
+  GoogColorTemp_SetConfig_Params_init(&params, NULL, NULL);
   GoogColorTemp_SetConfig_Results results = {};
+  GoogColorTemp_SetConfig_Results_init(&results, NULL, NULL);
   GoogColorTemp_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogColorTemp_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogColorTemp_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -104,54 +88,6 @@ IotaStatus GoogColorTemp_SetConfig_dispatch_(GoogColorTemp* self,
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogColorTemp_State. */
-bool GoogColorTemp_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogColorTemp_State* obj = (const GoogColorTemp_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("colorTemp", iota_json_int32(obj->color_temp));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("minColorTemp",
-                               iota_json_int32(obj->min_color_temp));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("maxColorTemp",
-                               iota_json_int32(obj->max_color_temp));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogColorTemp_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogColorTemp_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                            size_t parent_token,
-                                            GoogColorTemp_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_integer("colorTemp", &obj->color_temp, kIotaFieldRequired,
-                         INT32_MIN, INT32_MAX),
-      iota_field_integer("minColorTemp", &obj->min_color_temp,
-                         kIotaFieldRequired, INT32_MIN, INT32_MAX),
-      iota_field_integer("maxColorTemp", &obj->max_color_temp,
-                         kIotaFieldRequired, INT32_MIN, INT32_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogColorTemp_destroy_(IotaTrait* self) {
   GoogColorTemp_destroy((GoogColorTemp*)self);
@@ -169,8 +105,14 @@ static bool GoogColorTemp_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogColorTemp* trait = (GoogColorTemp*)self;
-  return GoogColorTemp_State_json_encode_callback_(context,
-                                                   (void*)(&trait->state));
+  return GoogColorTemp_State_json_encode_callback(context,
+                                                  (void*)(&trait->state));
+}
+
+static void GoogColorTemp_on_state_change_(GoogColorTemp_State* state,
+                                           void* data) {
+  GoogColorTemp* self = (GoogColorTemp*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogColorTemp trait. */
@@ -190,6 +132,8 @@ GoogColorTemp* GoogColorTemp_create(const char* name) {
                                 kGoogColorTemp_Name, name,
                                 iota_json_raw(kGoogColorTemp_JsonSchema))};
 
+  GoogColorTemp_State_init(&self->state, GoogColorTemp_on_state_change_, self);
+
   return self;
 }
 
@@ -206,31 +150,8 @@ void GoogColorTemp_set_callbacks(GoogColorTemp* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogColorTemp_State* a,
-                      const GoogColorTemp_State* b) {
-  if (a->color_temp != b->color_temp) {
-    return false;
-  }
-  if (a->min_color_temp != b->min_color_temp) {
-    return false;
-  }
-  if (a->max_color_temp != b->max_color_temp) {
-    return false;
-  }
-  return true;
-}
-
-void GoogColorTemp_set_state(GoogColorTemp* self,
-                             const GoogColorTemp_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogColorTemp_get_state(GoogColorTemp* self, GoogColorTemp_State* state) {
-  *state = self->state;
+GoogColorTemp_State* GoogColorTemp_get_state(GoogColorTemp* self) {
+  return &self->state;
 }
 
 /** GoogColorTemp specific dispatch method. */

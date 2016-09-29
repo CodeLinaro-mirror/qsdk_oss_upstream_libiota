@@ -35,17 +35,17 @@
 extern "C" {
 #endif
 
-typedef struct GoogTempUnitsSetting_SetConfig_Params_Map_
-    GoogTempUnitsSetting_SetConfig_Params_Map;
+typedef struct GoogTempUnitsSetting_SetConfig_Params_
+    GoogTempUnitsSetting_SetConfig_Params;
 
-typedef void (*GoogTempUnitsSetting_SetConfig_Params_Map_OnChange)(
-    GoogTempUnitsSetting_SetConfig_Params_Map* self,
+typedef void (*GoogTempUnitsSetting_SetConfig_Params_OnChange)(
+    GoogTempUnitsSetting_SetConfig_Params* self,
     void* data);
 
 /** Initializes the given GoogTempUnitsSetting_SetConfig_Params instance. */
-void GoogTempUnitsSetting_SetConfig_Params_Map_init(
-    GoogTempUnitsSetting_SetConfig_Params_Map* self,
-    GoogTempUnitsSetting_SetConfig_Params_Map_OnChange on_change,
+void GoogTempUnitsSetting_SetConfig_Params_init(
+    GoogTempUnitsSetting_SetConfig_Params* self,
+    GoogTempUnitsSetting_SetConfig_Params_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -53,7 +53,7 @@ void GoogTempUnitsSetting_SetConfig_Params_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogTempUnitsSetting_SetConfig_Params_Map_json_encode_callback(
+bool GoogTempUnitsSetting_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -62,7 +62,7 @@ bool GoogTempUnitsSetting_SetConfig_Params_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogTempUnitsSetting_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -70,20 +70,20 @@ IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_to_json(
-    GoogTempUnitsSetting_SetConfig_Params_Map* self,
+IotaStatus GoogTempUnitsSetting_SetConfig_Params_to_json(
+    const GoogTempUnitsSetting_SetConfig_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_update_from_json(
-    GoogTempUnitsSetting_SetConfig_Params_Map* self,
+IotaStatus GoogTempUnitsSetting_SetConfig_Params_update_from_json(
+    GoogTempUnitsSetting_SetConfig_Params* self,
     const IotaConstBuffer* json);
 
 // The GoogTempUnitsSetting_SetConfig_Params_Data and
-// GoogTempUnitsSetting_SetConfig_Params_Map structs should only be accessed
-// through the macros defined in include/iota/map.h.
+// GoogTempUnitsSetting_SetConfig_Params structs should only be accessed through
+// the macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -94,28 +94,28 @@ typedef struct {
   unsigned int has_units : 1;
 } GoogTempUnitsSetting_SetConfig_Params_Data;
 
-struct GoogTempUnitsSetting_SetConfig_Params_Map_ {
+struct GoogTempUnitsSetting_SetConfig_Params_ {
   GoogTempUnitsSetting_SetConfig_Params_Data data_;
-  GoogTempUnitsSetting_SetConfig_Params_Map_OnChange on_change_;
+  GoogTempUnitsSetting_SetConfig_Params_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_units_)(GoogTempUnitsSetting_SetConfig_Params_Map* self,
+  void (*set_units_)(GoogTempUnitsSetting_SetConfig_Params* self,
                      const GoogTempUnitsSetting_TemperatureUnits value);
 
-  void (*del_units_)(GoogTempUnitsSetting_SetConfig_Params_Map* self);
+  void (*del_units_)(GoogTempUnitsSetting_SetConfig_Params* self);
 };
 
-typedef struct GoogTempUnitsSetting_SetConfig_Results_Map_
-    GoogTempUnitsSetting_SetConfig_Results_Map;
+typedef struct GoogTempUnitsSetting_SetConfig_Results_
+    GoogTempUnitsSetting_SetConfig_Results;
 
-typedef void (*GoogTempUnitsSetting_SetConfig_Results_Map_OnChange)(
-    GoogTempUnitsSetting_SetConfig_Results_Map* self,
+typedef void (*GoogTempUnitsSetting_SetConfig_Results_OnChange)(
+    GoogTempUnitsSetting_SetConfig_Results* self,
     void* data);
 
 /** Initializes the given GoogTempUnitsSetting_SetConfig_Results instance. */
-void GoogTempUnitsSetting_SetConfig_Results_Map_init(
-    GoogTempUnitsSetting_SetConfig_Results_Map* self,
-    GoogTempUnitsSetting_SetConfig_Results_Map_OnChange on_change,
+void GoogTempUnitsSetting_SetConfig_Results_init(
+    GoogTempUnitsSetting_SetConfig_Results* self,
+    GoogTempUnitsSetting_SetConfig_Results_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -123,7 +123,7 @@ void GoogTempUnitsSetting_SetConfig_Results_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogTempUnitsSetting_SetConfig_Results_Map_json_encode_callback(
+bool GoogTempUnitsSetting_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -132,7 +132,7 @@ bool GoogTempUnitsSetting_SetConfig_Results_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogTempUnitsSetting_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -140,41 +140,41 @@ IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_to_json(
-    GoogTempUnitsSetting_SetConfig_Results_Map* self,
+IotaStatus GoogTempUnitsSetting_SetConfig_Results_to_json(
+    const GoogTempUnitsSetting_SetConfig_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_update_from_json(
-    GoogTempUnitsSetting_SetConfig_Results_Map* self,
+IotaStatus GoogTempUnitsSetting_SetConfig_Results_update_from_json(
+    GoogTempUnitsSetting_SetConfig_Results* self,
     const IotaConstBuffer* json);
 
 // The GoogTempUnitsSetting_SetConfig_Results_Data and
-// GoogTempUnitsSetting_SetConfig_Results_Map structs should only be accessed
+// GoogTempUnitsSetting_SetConfig_Results structs should only be accessed
 // through the macros defined in include/iota/map.h.
 
 typedef struct {
   char _empty;  // No fields.
 } GoogTempUnitsSetting_SetConfig_Results_Data;
 
-struct GoogTempUnitsSetting_SetConfig_Results_Map_ {
+struct GoogTempUnitsSetting_SetConfig_Results_ {
   GoogTempUnitsSetting_SetConfig_Results_Data data_;
-  GoogTempUnitsSetting_SetConfig_Results_Map_OnChange on_change_;
+  GoogTempUnitsSetting_SetConfig_Results_OnChange on_change_;
   void* on_change_data_;
 };
 
-typedef struct GoogTempUnitsSetting_State_Map_ GoogTempUnitsSetting_State_Map;
+typedef struct GoogTempUnitsSetting_State_ GoogTempUnitsSetting_State;
 
-typedef void (*GoogTempUnitsSetting_State_Map_OnChange)(
-    GoogTempUnitsSetting_State_Map* self,
+typedef void (*GoogTempUnitsSetting_State_OnChange)(
+    GoogTempUnitsSetting_State* self,
     void* data);
 
 /** Initializes the given GoogTempUnitsSetting_State instance. */
-void GoogTempUnitsSetting_State_Map_init(
-    GoogTempUnitsSetting_State_Map* self,
-    GoogTempUnitsSetting_State_Map_OnChange on_change,
+void GoogTempUnitsSetting_State_init(
+    GoogTempUnitsSetting_State* self,
+    GoogTempUnitsSetting_State_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -182,7 +182,7 @@ void GoogTempUnitsSetting_State_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogTempUnitsSetting_State_Map_json_encode_callback(
+bool GoogTempUnitsSetting_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -191,7 +191,7 @@ bool GoogTempUnitsSetting_State_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogTempUnitsSetting_State_Map_json_decode_callback(
+IotaStatus GoogTempUnitsSetting_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -199,20 +199,19 @@ IotaStatus GoogTempUnitsSetting_State_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogTempUnitsSetting_State_Map_to_json(
-    GoogTempUnitsSetting_State_Map* self,
+IotaStatus GoogTempUnitsSetting_State_to_json(
+    const GoogTempUnitsSetting_State* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogTempUnitsSetting_State_Map_update_from_json(
-    GoogTempUnitsSetting_State_Map* self,
+IotaStatus GoogTempUnitsSetting_State_update_from_json(
+    GoogTempUnitsSetting_State* self,
     const IotaConstBuffer* json);
 
-// The GoogTempUnitsSetting_State_Data and GoogTempUnitsSetting_State_Map
-// structs should only be accessed through the macros defined in
-// include/iota/map.h.
+// The GoogTempUnitsSetting_State_Data and GoogTempUnitsSetting_State structs
+// should only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -223,15 +222,15 @@ typedef struct {
   unsigned int has_units : 1;
 } GoogTempUnitsSetting_State_Data;
 
-struct GoogTempUnitsSetting_State_Map_ {
+struct GoogTempUnitsSetting_State_ {
   GoogTempUnitsSetting_State_Data data_;
-  GoogTempUnitsSetting_State_Map_OnChange on_change_;
+  GoogTempUnitsSetting_State_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_units_)(GoogTempUnitsSetting_State_Map* self,
+  void (*set_units_)(GoogTempUnitsSetting_State* self,
                      const GoogTempUnitsSetting_TemperatureUnits value);
 
-  void (*del_units_)(GoogTempUnitsSetting_State_Map* self);
+  void (*del_units_)(GoogTempUnitsSetting_State* self);
 };
 
 #ifdef __cplusplus

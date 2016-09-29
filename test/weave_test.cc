@@ -46,9 +46,6 @@ namespace iota {
 namespace testing {
 namespace {
 
-static const GoogOnOff_State kOnOffStateOff{GoogOnOff_ON_OFF_STATE_OFF};
-static const GoogOnOff_State kOnOffStateOn{GoogOnOff_ON_OFF_STATE_ON};
-
 TEST(WeaveTest, GcmConnectionDraining) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
@@ -825,7 +822,8 @@ TEST(WeaveTest, StateUpdateTest) {
 
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
-  GoogOnOff_set_state(daemon.on_off(), &kOnOffStateOff);
+  GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
 
   // Verify that the only the on off state is propagated.
   EXPECT_CALL(
@@ -842,11 +840,11 @@ TEST(WeaveTest, StateUpdateTest) {
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
   // Setting the device to the same state should not trigger an update.
-  GoogOnOff_set_state(daemon.on_off(), &kOnOffStateOff);
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
   // Setting it back to ON should.
-  GoogOnOff_set_state(daemon.on_off(), &kOnOffStateOn);
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_ON);
 
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }
@@ -1102,8 +1100,10 @@ TEST(WeaveTest, StateFailureToFullUpdate) {
 
   // Trigger an on state update by toggling back to the default state so we can
   // re-use the default full state update string.
-  GoogOnOff_set_state(daemon.on_off(), &kOnOffStateOff);
-  GoogOnOff_set_state(daemon.on_off(), &kOnOffStateOn);
+  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
+               GoogOnOff_ON_OFF_STATE_OFF);
+  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
+               GoogOnOff_ON_OFF_STATE_ON);
 
   // Return a fatal response to the state update.
   TestHttpcFatalResponse fatal_response;

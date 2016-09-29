@@ -43,33 +43,17 @@ struct GoogTempSetting_ {
   GoogTempSetting_Handlers handlers;
 };
 
-/**
- * Decode a GoogTempSetting_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogTempSetting_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempSetting_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogTempSetting specific dispatch method. */
 IotaStatus GoogTempSetting_SetConfig_dispatch_(GoogTempSetting* self,
                                                IotaTraitCommandContext* command,
                                                IotaBuffer* result_buffer) {
   GoogTempSetting_SetConfig_Params params = {};
+  GoogTempSetting_SetConfig_Params_init(&params, NULL, NULL);
   GoogTempSetting_SetConfig_Results results = {};
+  GoogTempSetting_SetConfig_Results_init(&results, NULL, NULL);
   GoogTempSetting_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogTempSetting_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogTempSetting_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -104,56 +88,6 @@ IotaStatus GoogTempSetting_SetConfig_dispatch_(GoogTempSetting* self,
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogTempSetting_State. */
-bool GoogTempSetting_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogTempSetting_State* obj = (const GoogTempSetting_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("degreesCelsius",
-                               iota_json_float(obj->degrees_celsius));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("minimumDegreesCelsius",
-                               iota_json_float(obj->minimum_degrees_celsius));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("maximumDegreesCelsius",
-                               iota_json_float(obj->maximum_degrees_celsius));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogTempSetting_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogTempSetting_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempSetting_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("degreesCelsius", &obj->degrees_celsius,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("minimumDegreesCelsius", &obj->minimum_degrees_celsius,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("maximumDegreesCelsius", &obj->maximum_degrees_celsius,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogTempSetting_destroy_(IotaTrait* self) {
   GoogTempSetting_destroy((GoogTempSetting*)self);
@@ -171,8 +105,14 @@ static bool GoogTempSetting_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogTempSetting* trait = (GoogTempSetting*)self;
-  return GoogTempSetting_State_json_encode_callback_(context,
-                                                     (void*)(&trait->state));
+  return GoogTempSetting_State_json_encode_callback(context,
+                                                    (void*)(&trait->state));
+}
+
+static void GoogTempSetting_on_state_change_(GoogTempSetting_State* state,
+                                             void* data) {
+  GoogTempSetting* self = (GoogTempSetting*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogTempSetting trait. */
@@ -192,6 +132,9 @@ GoogTempSetting* GoogTempSetting_create(const char* name) {
                                 kGoogTempSetting_Name, name,
                                 iota_json_raw(kGoogTempSetting_JsonSchema))};
 
+  GoogTempSetting_State_init(&self->state, GoogTempSetting_on_state_change_,
+                             self);
+
   return self;
 }
 
@@ -208,32 +151,8 @@ void GoogTempSetting_set_callbacks(GoogTempSetting* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogTempSetting_State* a,
-                      const GoogTempSetting_State* b) {
-  if (a->degrees_celsius != b->degrees_celsius) {
-    return false;
-  }
-  if (a->minimum_degrees_celsius != b->minimum_degrees_celsius) {
-    return false;
-  }
-  if (a->maximum_degrees_celsius != b->maximum_degrees_celsius) {
-    return false;
-  }
-  return true;
-}
-
-void GoogTempSetting_set_state(GoogTempSetting* self,
-                               const GoogTempSetting_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogTempSetting_get_state(GoogTempSetting* self,
-                               GoogTempSetting_State* state) {
-  *state = self->state;
+GoogTempSetting_State* GoogTempSetting_get_state(GoogTempSetting* self) {
+  return &self->state;
 }
 
 /** GoogTempSetting specific dispatch method. */

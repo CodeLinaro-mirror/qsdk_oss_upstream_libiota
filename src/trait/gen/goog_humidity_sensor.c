@@ -43,38 +43,6 @@ struct GoogHumiditySensor_ {
   GoogHumiditySensor_Handlers handlers;
 };
 
-/** Iota JSON Encoder callback for GoogHumiditySensor_State. */
-bool GoogHumiditySensor_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogHumiditySensor_State* obj = (const GoogHumiditySensor_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("value", iota_json_float(obj->value));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogHumiditySensor_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogHumiditySensor_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogHumiditySensor_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("value", &obj->value, kIotaFieldRequired, 0.0, 1.0),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogHumiditySensor_destroy_(IotaTrait* self) {
   GoogHumiditySensor_destroy((GoogHumiditySensor*)self);
@@ -93,8 +61,14 @@ static bool GoogHumiditySensor_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogHumiditySensor* trait = (GoogHumiditySensor*)self;
-  return GoogHumiditySensor_State_json_encode_callback_(context,
-                                                        (void*)(&trait->state));
+  return GoogHumiditySensor_State_json_encode_callback(context,
+                                                       (void*)(&trait->state));
+}
+
+static void GoogHumiditySensor_on_state_change_(GoogHumiditySensor_State* state,
+                                                void* data) {
+  GoogHumiditySensor* self = (GoogHumiditySensor*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogHumiditySensor trait. */
@@ -116,6 +90,9 @@ GoogHumiditySensor* GoogHumiditySensor_create(const char* name) {
                             kGoogHumiditySensor_Name, name,
                             iota_json_raw(kGoogHumiditySensor_JsonSchema))};
 
+  GoogHumiditySensor_State_init(&self->state,
+                                GoogHumiditySensor_on_state_change_, self);
+
   return self;
 }
 
@@ -132,26 +109,9 @@ void GoogHumiditySensor_set_callbacks(GoogHumiditySensor* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogHumiditySensor_State* a,
-                      const GoogHumiditySensor_State* b) {
-  if (a->value != b->value) {
-    return false;
-  }
-  return true;
-}
-
-void GoogHumiditySensor_set_state(GoogHumiditySensor* self,
-                                  const GoogHumiditySensor_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogHumiditySensor_get_state(GoogHumiditySensor* self,
-                                  GoogHumiditySensor_State* state) {
-  *state = self->state;
+GoogHumiditySensor_State* GoogHumiditySensor_get_state(
+    GoogHumiditySensor* self) {
+  return &self->state;
 }
 
 /** GoogHumiditySensor specific dispatch method. */

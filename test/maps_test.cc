@@ -32,25 +32,25 @@ namespace testing {
 
 class MapsTest : public ::testing::Test {};
 
-void device_state_on_change_(GoogDevice_State_Map *self, void* data) {
+void device_state_on_change_(GoogDevice_State* self, void* data) {
   *(bool*)data = true;
 }
 
-void brightness_state_on_change_(GoogBrightness_State_Map *self, void* data) {
+void brightness_state_on_change_(GoogBrightness_State* self, void* data) {
   *(bool*)data = true;
 }
 
-void onoff_state_on_change_(GoogOnOff_State_Map *self, void* data) {
+void onoff_state_on_change_(GoogOnOff_State* self, void* data) {
   *(bool*)data = true;
 }
 
-void color_xy_state_on_change_(GoogColorXy_State_Map *self, void* data) {
+void color_xy_state_on_change_(GoogColorXy_State* self, void* data) {
   *(bool*)data = true;
 }
 
 TEST_F(MapsTest, FloatBasics) {
-  GoogBrightness_State_Map state;
-  GoogBrightness_State_Map_init(&state, NULL, NULL);
+  GoogBrightness_State state;
+  GoogBrightness_State_init(&state, NULL, NULL);
 
   ASSERT_FALSE(IOTA_MAP_HAS(&state, brightness));
   IOTA_MAP_SET(&state, brightness, 1.0);
@@ -72,9 +72,9 @@ TEST_F(MapsTest, FloatBasics) {
 
 TEST_F(MapsTest, FloatOnChange) {
   bool on_change_called = false;
-  GoogBrightness_State_Map state;
-  GoogBrightness_State_Map_init(&state, brightness_state_on_change_,
-                                &on_change_called);
+  GoogBrightness_State state;
+  GoogBrightness_State_init(&state, brightness_state_on_change_,
+                            &on_change_called);
 
   IOTA_MAP_SET(&state, brightness, 1.0);
   ASSERT_TRUE(on_change_called);
@@ -101,8 +101,8 @@ TEST_F(MapsTest, FloatOnChange) {
 }
 
 TEST_F(MapsTest, EnumBasics) {
-  GoogOnOff_State_Map state;
-  GoogOnOff_State_Map_init(&state, NULL, NULL);
+  GoogOnOff_State state;
+  GoogOnOff_State_init(&state, NULL, NULL);
 
   ASSERT_FALSE(IOTA_MAP_HAS(&state, state));
   IOTA_MAP_SET(&state, state, GoogOnOff_ON_OFF_STATE_ON);
@@ -124,8 +124,8 @@ TEST_F(MapsTest, EnumBasics) {
 
 TEST_F(MapsTest, EnumOnChange) {
   bool on_change_called = false;
-  GoogOnOff_State_Map state;
-  GoogOnOff_State_Map_init(&state, onoff_state_on_change_, &on_change_called);
+  GoogOnOff_State state;
+  GoogOnOff_State_init(&state, onoff_state_on_change_, &on_change_called);
 
   IOTA_MAP_SET(&state, state, GoogOnOff_ON_OFF_STATE_ON);
   ASSERT_TRUE(on_change_called);
@@ -152,8 +152,8 @@ TEST_F(MapsTest, EnumOnChange) {
 }
 
 TEST_F(MapsTest, StringBasics) {
-  GoogDevice_State_Map state;
-  GoogDevice_State_Map_init(&state, NULL, NULL);
+  GoogDevice_State state;
+  GoogDevice_State_init(&state, NULL, NULL);
 
   ASSERT_FALSE(IOTA_MAP_HAS(&state, name));
   IOTA_MAP_SET(&state, name, "DEVICE_NAME");
@@ -187,8 +187,8 @@ TEST_F(MapsTest, StringBasics) {
 
 TEST_F(MapsTest, StringOnChange) {
   bool on_change_called = false;
-  GoogDevice_State_Map state;
-  GoogDevice_State_Map_init(&state, device_state_on_change_, &on_change_called);
+  GoogDevice_State state;
+  GoogDevice_State_init(&state, device_state_on_change_, &on_change_called);
 
   IOTA_MAP_SET(&state, name, "DEVICE_NAME");
   ASSERT_TRUE(on_change_called);
@@ -230,8 +230,8 @@ TEST_F(MapsTest, StringOnChange) {
 }
 
 TEST_F(MapsTest, NestedMapBasics) {
-  GoogColorXy_State_Map state;
-  GoogColorXy_State_Map_init(&state, NULL, NULL);
+  GoogColorXy_State state;
+  GoogColorXy_State_init(&state, NULL, NULL);
 
   ASSERT_FALSE(IOTA_MAP_HAS(&state, color_setting));
   // Sets on a nested map don't take a value parameter, they just mark the
@@ -239,7 +239,7 @@ TEST_F(MapsTest, NestedMapBasics) {
   IOTA_MAP_SET(&state, color_setting);
   ASSERT_TRUE(IOTA_MAP_HAS(&state, color_setting));
 
-  GoogColorXy_ColorCoordinate_Map* color_setting =
+  GoogColorXy_ColorCoordinate* color_setting =
       IOTA_MAP_GET(&state, color_setting);
 
   ASSERT_FALSE(IOTA_MAP_HAS(color_setting, color_x));
@@ -258,11 +258,10 @@ TEST_F(MapsTest, NestedMapBasics) {
 
 TEST_F(MapsTest, NestedMapOnChange) {
   bool on_change_called = false;
-  GoogColorXy_State_Map state;
-  GoogColorXy_State_Map_init(&state, color_xy_state_on_change_,
-                               &on_change_called);
+  GoogColorXy_State state;
+  GoogColorXy_State_init(&state, color_xy_state_on_change_, &on_change_called);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting =
+  GoogColorXy_ColorCoordinate* color_setting =
       IOTA_MAP_GET(&state, color_setting);
 
   on_change_called = false;

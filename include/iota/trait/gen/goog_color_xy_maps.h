@@ -35,16 +35,16 @@
 extern "C" {
 #endif
 
-typedef struct GoogColorXy_ColorCoordinate_Map_ GoogColorXy_ColorCoordinate_Map;
+typedef struct GoogColorXy_ColorCoordinate_ GoogColorXy_ColorCoordinate;
 
-typedef void (*GoogColorXy_ColorCoordinate_Map_OnChange)(
-    GoogColorXy_ColorCoordinate_Map* self,
+typedef void (*GoogColorXy_ColorCoordinate_OnChange)(
+    GoogColorXy_ColorCoordinate* self,
     void* data);
 
 /** Initializes the given GoogColorXy_ColorCoordinate instance. */
-void GoogColorXy_ColorCoordinate_Map_init(
-    GoogColorXy_ColorCoordinate_Map* self,
-    GoogColorXy_ColorCoordinate_Map_OnChange on_change,
+void GoogColorXy_ColorCoordinate_init(
+    GoogColorXy_ColorCoordinate* self,
+    GoogColorXy_ColorCoordinate_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -52,7 +52,7 @@ void GoogColorXy_ColorCoordinate_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogColorXy_ColorCoordinate_Map_json_encode_callback(
+bool GoogColorXy_ColorCoordinate_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -61,7 +61,7 @@ bool GoogColorXy_ColorCoordinate_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogColorXy_ColorCoordinate_Map_json_decode_callback(
+IotaStatus GoogColorXy_ColorCoordinate_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -69,20 +69,19 @@ IotaStatus GoogColorXy_ColorCoordinate_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogColorXy_ColorCoordinate_Map_to_json(
-    GoogColorXy_ColorCoordinate_Map* self,
+IotaStatus GoogColorXy_ColorCoordinate_to_json(
+    const GoogColorXy_ColorCoordinate* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogColorXy_ColorCoordinate_Map_update_from_json(
-    GoogColorXy_ColorCoordinate_Map* self,
+IotaStatus GoogColorXy_ColorCoordinate_update_from_json(
+    GoogColorXy_ColorCoordinate* self,
     const IotaConstBuffer* json);
 
-// The GoogColorXy_ColorCoordinate_Data and GoogColorXy_ColorCoordinate_Map
-// structs should only be accessed through the macros defined in
-// include/iota/map.h.
+// The GoogColorXy_ColorCoordinate_Data and GoogColorXy_ColorCoordinate structs
+// should only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   // These 2 fields should be accessed via IOTA_MAP_HAS,
@@ -95,33 +94,30 @@ typedef struct {
   unsigned int has_color_x : 1;
 } GoogColorXy_ColorCoordinate_Data;
 
-struct GoogColorXy_ColorCoordinate_Map_ {
+struct GoogColorXy_ColorCoordinate_ {
   GoogColorXy_ColorCoordinate_Data data_;
-  GoogColorXy_ColorCoordinate_Map_OnChange on_change_;
+  GoogColorXy_ColorCoordinate_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_color_y_)(GoogColorXy_ColorCoordinate_Map* self,
-                       const float value);
+  void (*set_color_y_)(GoogColorXy_ColorCoordinate* self, const float value);
 
-  void (*del_color_y_)(GoogColorXy_ColorCoordinate_Map* self);
+  void (*del_color_y_)(GoogColorXy_ColorCoordinate* self);
 
-  void (*set_color_x_)(GoogColorXy_ColorCoordinate_Map* self,
-                       const float value);
+  void (*set_color_x_)(GoogColorXy_ColorCoordinate* self, const float value);
 
-  void (*del_color_x_)(GoogColorXy_ColorCoordinate_Map* self);
+  void (*del_color_x_)(GoogColorXy_ColorCoordinate* self);
 };
 
-typedef struct GoogColorXy_SetConfig_Params_Map_
-    GoogColorXy_SetConfig_Params_Map;
+typedef struct GoogColorXy_SetConfig_Params_ GoogColorXy_SetConfig_Params;
 
-typedef void (*GoogColorXy_SetConfig_Params_Map_OnChange)(
-    GoogColorXy_SetConfig_Params_Map* self,
+typedef void (*GoogColorXy_SetConfig_Params_OnChange)(
+    GoogColorXy_SetConfig_Params* self,
     void* data);
 
 /** Initializes the given GoogColorXy_SetConfig_Params instance. */
-void GoogColorXy_SetConfig_Params_Map_init(
-    GoogColorXy_SetConfig_Params_Map* self,
-    GoogColorXy_SetConfig_Params_Map_OnChange on_change,
+void GoogColorXy_SetConfig_Params_init(
+    GoogColorXy_SetConfig_Params* self,
+    GoogColorXy_SetConfig_Params_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -129,7 +125,7 @@ void GoogColorXy_SetConfig_Params_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogColorXy_SetConfig_Params_Map_json_encode_callback(
+bool GoogColorXy_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -138,7 +134,7 @@ bool GoogColorXy_SetConfig_Params_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogColorXy_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogColorXy_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -146,52 +142,51 @@ IotaStatus GoogColorXy_SetConfig_Params_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogColorXy_SetConfig_Params_Map_to_json(
-    GoogColorXy_SetConfig_Params_Map* self,
+IotaStatus GoogColorXy_SetConfig_Params_to_json(
+    const GoogColorXy_SetConfig_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogColorXy_SetConfig_Params_Map_update_from_json(
-    GoogColorXy_SetConfig_Params_Map* self,
+IotaStatus GoogColorXy_SetConfig_Params_update_from_json(
+    GoogColorXy_SetConfig_Params* self,
     const IotaConstBuffer* json);
 
-// The GoogColorXy_SetConfig_Params_Data and GoogColorXy_SetConfig_Params_Map
+// The GoogColorXy_SetConfig_Params_Data and GoogColorXy_SetConfig_Params
 // structs should only be accessed through the macros defined in
 // include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
   // IOTA_MAP_SET, and IOTA_MAP_DEL.
-  GoogColorXy_ColorCoordinate_Map* color_setting;
+  GoogColorXy_ColorCoordinate* color_setting;
 
   // This field should never be directly accessed.
-  GoogColorXy_ColorCoordinate_Map store_color_setting;
+  GoogColorXy_ColorCoordinate store_color_setting;
   unsigned int has_color_setting : 1;
 } GoogColorXy_SetConfig_Params_Data;
 
-struct GoogColorXy_SetConfig_Params_Map_ {
+struct GoogColorXy_SetConfig_Params_ {
   GoogColorXy_SetConfig_Params_Data data_;
-  GoogColorXy_SetConfig_Params_Map_OnChange on_change_;
+  GoogColorXy_SetConfig_Params_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_color_setting_)(GoogColorXy_SetConfig_Params_Map* self);
+  void (*set_color_setting_)(GoogColorXy_SetConfig_Params* self);
 
-  void (*del_color_setting_)(GoogColorXy_SetConfig_Params_Map* self);
+  void (*del_color_setting_)(GoogColorXy_SetConfig_Params* self);
 };
 
-typedef struct GoogColorXy_SetConfig_Results_Map_
-    GoogColorXy_SetConfig_Results_Map;
+typedef struct GoogColorXy_SetConfig_Results_ GoogColorXy_SetConfig_Results;
 
-typedef void (*GoogColorXy_SetConfig_Results_Map_OnChange)(
-    GoogColorXy_SetConfig_Results_Map* self,
+typedef void (*GoogColorXy_SetConfig_Results_OnChange)(
+    GoogColorXy_SetConfig_Results* self,
     void* data);
 
 /** Initializes the given GoogColorXy_SetConfig_Results instance. */
-void GoogColorXy_SetConfig_Results_Map_init(
-    GoogColorXy_SetConfig_Results_Map* self,
-    GoogColorXy_SetConfig_Results_Map_OnChange on_change,
+void GoogColorXy_SetConfig_Results_init(
+    GoogColorXy_SetConfig_Results* self,
+    GoogColorXy_SetConfig_Results_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -199,7 +194,7 @@ void GoogColorXy_SetConfig_Results_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogColorXy_SetConfig_Results_Map_json_encode_callback(
+bool GoogColorXy_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -208,7 +203,7 @@ bool GoogColorXy_SetConfig_Results_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogColorXy_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogColorXy_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -216,18 +211,18 @@ IotaStatus GoogColorXy_SetConfig_Results_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogColorXy_SetConfig_Results_Map_to_json(
-    GoogColorXy_SetConfig_Results_Map* self,
+IotaStatus GoogColorXy_SetConfig_Results_to_json(
+    const GoogColorXy_SetConfig_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogColorXy_SetConfig_Results_Map_update_from_json(
-    GoogColorXy_SetConfig_Results_Map* self,
+IotaStatus GoogColorXy_SetConfig_Results_update_from_json(
+    GoogColorXy_SetConfig_Results* self,
     const IotaConstBuffer* json);
 
-// The GoogColorXy_SetConfig_Results_Data and GoogColorXy_SetConfig_Results_Map
+// The GoogColorXy_SetConfig_Results_Data and GoogColorXy_SetConfig_Results
 // structs should only be accessed through the macros defined in
 // include/iota/map.h.
 
@@ -235,28 +230,27 @@ typedef struct {
   char _empty;  // No fields.
 } GoogColorXy_SetConfig_Results_Data;
 
-struct GoogColorXy_SetConfig_Results_Map_ {
+struct GoogColorXy_SetConfig_Results_ {
   GoogColorXy_SetConfig_Results_Data data_;
-  GoogColorXy_SetConfig_Results_Map_OnChange on_change_;
+  GoogColorXy_SetConfig_Results_OnChange on_change_;
   void* on_change_data_;
 };
 
-typedef struct GoogColorXy_State_Map_ GoogColorXy_State_Map;
+typedef struct GoogColorXy_State_ GoogColorXy_State;
 
-typedef void (*GoogColorXy_State_Map_OnChange)(GoogColorXy_State_Map* self,
-                                               void* data);
+typedef void (*GoogColorXy_State_OnChange)(GoogColorXy_State* self, void* data);
 
 /** Initializes the given GoogColorXy_State instance. */
-void GoogColorXy_State_Map_init(GoogColorXy_State_Map* self,
-                                GoogColorXy_State_Map_OnChange on_change,
-                                void* on_change_data);
+void GoogColorXy_State_init(GoogColorXy_State* self,
+                            GoogColorXy_State_OnChange on_change,
+                            void* on_change_data);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogColorXy_State_Map_json_encode_callback(
+bool GoogColorXy_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -265,7 +259,7 @@ bool GoogColorXy_State_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogColorXy_State_Map_json_decode_callback(
+IotaStatus GoogColorXy_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -273,57 +267,57 @@ IotaStatus GoogColorXy_State_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogColorXy_State_Map_to_json(GoogColorXy_State_Map* self,
-                                         IotaBuffer* result);
+IotaStatus GoogColorXy_State_to_json(const GoogColorXy_State* self,
+                                     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogColorXy_State_Map_update_from_json(GoogColorXy_State_Map* self,
-                                                  const IotaConstBuffer* json);
+IotaStatus GoogColorXy_State_update_from_json(GoogColorXy_State* self,
+                                              const IotaConstBuffer* json);
 
-// The GoogColorXy_State_Data and GoogColorXy_State_Map structs should only be
+// The GoogColorXy_State_Data and GoogColorXy_State structs should only be
 // accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
   // These 4 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
-  GoogColorXy_ColorCoordinate_Map* color_cap_red;
-  GoogColorXy_ColorCoordinate_Map* color_cap_green;
-  GoogColorXy_ColorCoordinate_Map* color_cap_blue;
-  GoogColorXy_ColorCoordinate_Map* color_setting;
+  GoogColorXy_ColorCoordinate* color_cap_red;
+  GoogColorXy_ColorCoordinate* color_cap_green;
+  GoogColorXy_ColorCoordinate* color_cap_blue;
+  GoogColorXy_ColorCoordinate* color_setting;
 
   // The following fields should never be directly accessed.
-  GoogColorXy_ColorCoordinate_Map store_color_cap_red;
-  GoogColorXy_ColorCoordinate_Map store_color_cap_green;
-  GoogColorXy_ColorCoordinate_Map store_color_cap_blue;
-  GoogColorXy_ColorCoordinate_Map store_color_setting;
+  GoogColorXy_ColorCoordinate store_color_cap_red;
+  GoogColorXy_ColorCoordinate store_color_cap_green;
+  GoogColorXy_ColorCoordinate store_color_cap_blue;
+  GoogColorXy_ColorCoordinate store_color_setting;
   unsigned int has_color_cap_red : 1;
   unsigned int has_color_cap_green : 1;
   unsigned int has_color_cap_blue : 1;
   unsigned int has_color_setting : 1;
 } GoogColorXy_State_Data;
 
-struct GoogColorXy_State_Map_ {
+struct GoogColorXy_State_ {
   GoogColorXy_State_Data data_;
-  GoogColorXy_State_Map_OnChange on_change_;
+  GoogColorXy_State_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_color_cap_red_)(GoogColorXy_State_Map* self);
+  void (*set_color_cap_red_)(GoogColorXy_State* self);
 
-  void (*del_color_cap_red_)(GoogColorXy_State_Map* self);
+  void (*del_color_cap_red_)(GoogColorXy_State* self);
 
-  void (*set_color_cap_green_)(GoogColorXy_State_Map* self);
+  void (*set_color_cap_green_)(GoogColorXy_State* self);
 
-  void (*del_color_cap_green_)(GoogColorXy_State_Map* self);
+  void (*del_color_cap_green_)(GoogColorXy_State* self);
 
-  void (*set_color_cap_blue_)(GoogColorXy_State_Map* self);
+  void (*set_color_cap_blue_)(GoogColorXy_State* self);
 
-  void (*del_color_cap_blue_)(GoogColorXy_State_Map* self);
+  void (*del_color_cap_blue_)(GoogColorXy_State* self);
 
-  void (*set_color_setting_)(GoogColorXy_State_Map* self);
+  void (*set_color_setting_)(GoogColorXy_State* self);
 
-  void (*del_color_setting_)(GoogColorXy_State_Map* self);
+  void (*del_color_setting_)(GoogColorXy_State* self);
 };
 
 #ifdef __cplusplus

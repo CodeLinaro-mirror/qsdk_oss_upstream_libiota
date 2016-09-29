@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_color_temp_enums.h"
+#include "include/iota/trait/gen/goog_color_temp_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,21 +41,6 @@ static const char kGoogColorTemp_Name[] = "colorTemp";
 
 // Forward declaration of main trait struct.
 typedef struct GoogColorTemp_ GoogColorTemp;
-
-/** State data for the GoogColorTemp trait. */
-typedef struct {
-  int32_t color_temp;
-  int32_t min_color_temp;
-  int32_t max_color_temp;
-} GoogColorTemp_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct { int32_t color_temp; } GoogColorTemp_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogColorTemp_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogColorTemp_SetConfig_Handler)(
@@ -87,15 +73,7 @@ IotaStatus GoogColorTemp_dispatch(GoogColorTemp* self,
                                   IotaTraitCommandContext* command_context,
                                   IotaBuffer* result);
 
-/** Set the current state of this GoogColorTemp trait. */
-void GoogColorTemp_set_state(GoogColorTemp* self,
-                             const GoogColorTemp_State* state);
-
-/**
- * Copies the current state of this GoogColorTemp trait into the
- * given pointer.
- */
-void GoogColorTemp_get_state(GoogColorTemp* self, GoogColorTemp_State* state);
+GoogColorTemp_State* GoogColorTemp_get_state(GoogColorTemp* self);
 
 /** JSON Schema descriptor for the GoogColorTemp trait. */
 extern const char kGoogColorTemp_JsonSchema[];

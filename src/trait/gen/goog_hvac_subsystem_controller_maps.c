@@ -19,19 +19,19 @@
 
 #include "include/iota/trait/gen/goog_hvac_subsystem_controller_maps.h"
 
-void GoogHvacSubsystemController_SetConfig_Params_Map_on_change_(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self) {
+void GoogHvacSubsystemController_SetConfig_Params_on_change_(
+    GoogHvacSubsystemController_SetConfig_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback(
+bool GoogHvacSubsystemController_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogHvacSubsystemController_SetConfig_Params_Map* self =
-      (const GoogHvacSubsystemController_SetConfig_Params_Map*)data;
+  const GoogHvacSubsystemController_SetConfig_Params* self =
+      (const GoogHvacSubsystemController_SetConfig_Params*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_controller_mode) {
@@ -47,13 +47,12 @@ bool GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus
-GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogHvacSubsystemController_SetConfig_Params_Map* self =
-      (GoogHvacSubsystemController_SetConfig_Params_Map*)data;
+  GoogHvacSubsystemController_SetConfig_Params* self =
+      (GoogHvacSubsystemController_SetConfig_Params*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum(
@@ -77,12 +76,11 @@ GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_to_json(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_to_json(
+    const GoogHvacSubsystemController_SetConfig_Params* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback,
-      self);
+      GoogHvacSubsystemController_SetConfig_Params_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -90,8 +88,8 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_update_from_json(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_update_from_json(
+    GoogHvacSubsystemController_SetConfig_Params* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -99,64 +97,63 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_update_from_json(
     return status;
   }
 
-  return GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
+  return GoogHvacSubsystemController_SetConfig_Params_json_decode_callback(
       &json_context, 0, self);
 }
 
-void GoogHvacSubsystemController_SetConfig_Params_Map_set_controller_mode_(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+void GoogHvacSubsystemController_SetConfig_Params_set_controller_mode_(
+    GoogHvacSubsystemController_SetConfig_Params* self,
     const GoogHvacSubsystemController_ControllerMode value) {
   bool did_change = (!self->data_.has_controller_mode ||
                      self->data_.controller_mode != value);
   if (did_change) {
     self->data_.has_controller_mode = 1;
     self->data_.controller_mode = value;
-    GoogHvacSubsystemController_SetConfig_Params_Map_on_change_(self);
+    GoogHvacSubsystemController_SetConfig_Params_on_change_(self);
   }
 }
 
-void GoogHvacSubsystemController_SetConfig_Params_Map_del_controller_mode_(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self) {
+void GoogHvacSubsystemController_SetConfig_Params_del_controller_mode_(
+    GoogHvacSubsystemController_SetConfig_Params* self) {
   if (!self->data_.has_controller_mode) {
     return;
   }
 
   self->data_.has_controller_mode = 0;
   self->data_.controller_mode = (GoogHvacSubsystemController_ControllerMode)0;
-  GoogHvacSubsystemController_SetConfig_Params_Map_on_change_(self);
+  GoogHvacSubsystemController_SetConfig_Params_on_change_(self);
 }
 
-void GoogHvacSubsystemController_SetConfig_Params_Map_init(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
-    GoogHvacSubsystemController_SetConfig_Params_Map_OnChange on_change,
+void GoogHvacSubsystemController_SetConfig_Params_init(
+    GoogHvacSubsystemController_SetConfig_Params* self,
+    GoogHvacSubsystemController_SetConfig_Params_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogHvacSubsystemController_SetConfig_Params_Map){
+  *self = (GoogHvacSubsystemController_SetConfig_Params){
       .data_ = (GoogHvacSubsystemController_SetConfig_Params_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
       .set_controller_mode_ =
-          GoogHvacSubsystemController_SetConfig_Params_Map_set_controller_mode_,
+          GoogHvacSubsystemController_SetConfig_Params_set_controller_mode_,
       .del_controller_mode_ =
-          GoogHvacSubsystemController_SetConfig_Params_Map_del_controller_mode_,
+          GoogHvacSubsystemController_SetConfig_Params_del_controller_mode_,
   };
 }
 
-void GoogHvacSubsystemController_SetConfig_Results_Map_on_change_(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self) {
+void GoogHvacSubsystemController_SetConfig_Results_on_change_(
+    GoogHvacSubsystemController_SetConfig_Results* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback(
+bool GoogHvacSubsystemController_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // No fields.
   return true;
 }
 
-IotaStatus
-GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
@@ -164,12 +161,11 @@ GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_to_json(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_to_json(
+    const GoogHvacSubsystemController_SetConfig_Results* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback,
-      self);
+      GoogHvacSubsystemController_SetConfig_Results_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -177,8 +173,8 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_update_from_json(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_update_from_json(
+    GoogHvacSubsystemController_SetConfig_Results* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -186,34 +182,34 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_update_from_json(
     return status;
   }
 
-  return GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
+  return GoogHvacSubsystemController_SetConfig_Results_json_decode_callback(
       &json_context, 0, self);
 }
 
-void GoogHvacSubsystemController_SetConfig_Results_Map_init(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
-    GoogHvacSubsystemController_SetConfig_Results_Map_OnChange on_change,
+void GoogHvacSubsystemController_SetConfig_Results_init(
+    GoogHvacSubsystemController_SetConfig_Results* self,
+    GoogHvacSubsystemController_SetConfig_Results_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogHvacSubsystemController_SetConfig_Results_Map){
+  *self = (GoogHvacSubsystemController_SetConfig_Results){
       .data_ = (GoogHvacSubsystemController_SetConfig_Results_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
 }
 
-void GoogHvacSubsystemController_State_Map_on_change_(
-    GoogHvacSubsystemController_State_Map* self) {
+void GoogHvacSubsystemController_State_on_change_(
+    GoogHvacSubsystemController_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogHvacSubsystemController_State_Map_json_encode_callback(
+bool GoogHvacSubsystemController_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogHvacSubsystemController_State_Map* self =
-      (const GoogHvacSubsystemController_State_Map*)data;
+  const GoogHvacSubsystemController_State* self =
+      (const GoogHvacSubsystemController_State*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_controller_mode) {
@@ -262,12 +258,12 @@ bool GoogHvacSubsystemController_State_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogHvacSubsystemController_State_Map_json_decode_callback(
+IotaStatus GoogHvacSubsystemController_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogHvacSubsystemController_State_Map* self =
-      (GoogHvacSubsystemController_State_Map*)data;
+  GoogHvacSubsystemController_State* self =
+      (GoogHvacSubsystemController_State*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum(
@@ -320,11 +316,11 @@ IotaStatus GoogHvacSubsystemController_State_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogHvacSubsystemController_State_Map_to_json(
-    GoogHvacSubsystemController_State_Map* self,
+IotaStatus GoogHvacSubsystemController_State_to_json(
+    const GoogHvacSubsystemController_State* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogHvacSubsystemController_State_Map_json_encode_callback, self);
+      GoogHvacSubsystemController_State_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -332,8 +328,8 @@ IotaStatus GoogHvacSubsystemController_State_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogHvacSubsystemController_State_Map_update_from_json(
-    GoogHvacSubsystemController_State_Map* self,
+IotaStatus GoogHvacSubsystemController_State_update_from_json(
+    GoogHvacSubsystemController_State* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -341,152 +337,152 @@ IotaStatus GoogHvacSubsystemController_State_Map_update_from_json(
     return status;
   }
 
-  return GoogHvacSubsystemController_State_Map_json_decode_callback(
-      &json_context, 0, self);
+  return GoogHvacSubsystemController_State_json_decode_callback(&json_context,
+                                                                0, self);
 }
 
-void GoogHvacSubsystemController_State_Map_set_controller_mode_(
-    GoogHvacSubsystemController_State_Map* self,
+void GoogHvacSubsystemController_State_set_controller_mode_(
+    GoogHvacSubsystemController_State* self,
     const GoogHvacSubsystemController_ControllerMode value) {
   bool did_change = (!self->data_.has_controller_mode ||
                      self->data_.controller_mode != value);
   if (did_change) {
     self->data_.has_controller_mode = 1;
     self->data_.controller_mode = value;
-    GoogHvacSubsystemController_State_Map_on_change_(self);
+    GoogHvacSubsystemController_State_on_change_(self);
   }
 }
 
-void GoogHvacSubsystemController_State_Map_del_controller_mode_(
-    GoogHvacSubsystemController_State_Map* self) {
+void GoogHvacSubsystemController_State_del_controller_mode_(
+    GoogHvacSubsystemController_State* self) {
   if (!self->data_.has_controller_mode) {
     return;
   }
 
   self->data_.has_controller_mode = 0;
   self->data_.controller_mode = (GoogHvacSubsystemController_ControllerMode)0;
-  GoogHvacSubsystemController_State_Map_on_change_(self);
+  GoogHvacSubsystemController_State_on_change_(self);
 }
 
-void GoogHvacSubsystemController_State_Map_set_subsystem_state_(
-    GoogHvacSubsystemController_State_Map* self,
+void GoogHvacSubsystemController_State_set_subsystem_state_(
+    GoogHvacSubsystemController_State* self,
     const GoogHvacSubsystemController_SubsystemState value) {
   bool did_change = (!self->data_.has_subsystem_state ||
                      self->data_.subsystem_state != value);
   if (did_change) {
     self->data_.has_subsystem_state = 1;
     self->data_.subsystem_state = value;
-    GoogHvacSubsystemController_State_Map_on_change_(self);
+    GoogHvacSubsystemController_State_on_change_(self);
   }
 }
 
-void GoogHvacSubsystemController_State_Map_del_subsystem_state_(
-    GoogHvacSubsystemController_State_Map* self) {
+void GoogHvacSubsystemController_State_del_subsystem_state_(
+    GoogHvacSubsystemController_State* self) {
   if (!self->data_.has_subsystem_state) {
     return;
   }
 
   self->data_.has_subsystem_state = 0;
   self->data_.subsystem_state = (GoogHvacSubsystemController_SubsystemState)0;
-  GoogHvacSubsystemController_State_Map_on_change_(self);
+  GoogHvacSubsystemController_State_on_change_(self);
 }
 
-void GoogHvacSubsystemController_State_Map_set_supports_mode_disabled_(
-    GoogHvacSubsystemController_State_Map* self,
+void GoogHvacSubsystemController_State_set_supports_mode_disabled_(
+    GoogHvacSubsystemController_State* self,
     const bool value) {
   bool did_change = (!self->data_.has_supports_mode_disabled ||
                      self->data_.supports_mode_disabled != value);
   if (did_change) {
     self->data_.has_supports_mode_disabled = 1;
     self->data_.supports_mode_disabled = value;
-    GoogHvacSubsystemController_State_Map_on_change_(self);
+    GoogHvacSubsystemController_State_on_change_(self);
   }
 }
 
-void GoogHvacSubsystemController_State_Map_del_supports_mode_disabled_(
-    GoogHvacSubsystemController_State_Map* self) {
+void GoogHvacSubsystemController_State_del_supports_mode_disabled_(
+    GoogHvacSubsystemController_State* self) {
   if (!self->data_.has_supports_mode_disabled) {
     return;
   }
 
   self->data_.has_supports_mode_disabled = 0;
   self->data_.supports_mode_disabled = (bool)0;
-  GoogHvacSubsystemController_State_Map_on_change_(self);
+  GoogHvacSubsystemController_State_on_change_(self);
 }
 
-void GoogHvacSubsystemController_State_Map_set_supports_mode_always_on_(
-    GoogHvacSubsystemController_State_Map* self,
+void GoogHvacSubsystemController_State_set_supports_mode_always_on_(
+    GoogHvacSubsystemController_State* self,
     const bool value) {
   bool did_change = (!self->data_.has_supports_mode_always_on ||
                      self->data_.supports_mode_always_on != value);
   if (did_change) {
     self->data_.has_supports_mode_always_on = 1;
     self->data_.supports_mode_always_on = value;
-    GoogHvacSubsystemController_State_Map_on_change_(self);
+    GoogHvacSubsystemController_State_on_change_(self);
   }
 }
 
-void GoogHvacSubsystemController_State_Map_del_supports_mode_always_on_(
-    GoogHvacSubsystemController_State_Map* self) {
+void GoogHvacSubsystemController_State_del_supports_mode_always_on_(
+    GoogHvacSubsystemController_State* self) {
   if (!self->data_.has_supports_mode_always_on) {
     return;
   }
 
   self->data_.has_supports_mode_always_on = 0;
   self->data_.supports_mode_always_on = (bool)0;
-  GoogHvacSubsystemController_State_Map_on_change_(self);
+  GoogHvacSubsystemController_State_on_change_(self);
 }
 
-void GoogHvacSubsystemController_State_Map_set_supports_mode_auto_(
-    GoogHvacSubsystemController_State_Map* self,
+void GoogHvacSubsystemController_State_set_supports_mode_auto_(
+    GoogHvacSubsystemController_State* self,
     const bool value) {
   bool did_change = (!self->data_.has_supports_mode_auto ||
                      self->data_.supports_mode_auto != value);
   if (did_change) {
     self->data_.has_supports_mode_auto = 1;
     self->data_.supports_mode_auto = value;
-    GoogHvacSubsystemController_State_Map_on_change_(self);
+    GoogHvacSubsystemController_State_on_change_(self);
   }
 }
 
-void GoogHvacSubsystemController_State_Map_del_supports_mode_auto_(
-    GoogHvacSubsystemController_State_Map* self) {
+void GoogHvacSubsystemController_State_del_supports_mode_auto_(
+    GoogHvacSubsystemController_State* self) {
   if (!self->data_.has_supports_mode_auto) {
     return;
   }
 
   self->data_.has_supports_mode_auto = 0;
   self->data_.supports_mode_auto = (bool)0;
-  GoogHvacSubsystemController_State_Map_on_change_(self);
+  GoogHvacSubsystemController_State_on_change_(self);
 }
 
-void GoogHvacSubsystemController_State_Map_init(
-    GoogHvacSubsystemController_State_Map* self,
-    GoogHvacSubsystemController_State_Map_OnChange on_change,
+void GoogHvacSubsystemController_State_init(
+    GoogHvacSubsystemController_State* self,
+    GoogHvacSubsystemController_State_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogHvacSubsystemController_State_Map){
+  *self = (GoogHvacSubsystemController_State){
       .data_ = (GoogHvacSubsystemController_State_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
       .set_controller_mode_ =
-          GoogHvacSubsystemController_State_Map_set_controller_mode_,
+          GoogHvacSubsystemController_State_set_controller_mode_,
       .del_controller_mode_ =
-          GoogHvacSubsystemController_State_Map_del_controller_mode_,
+          GoogHvacSubsystemController_State_del_controller_mode_,
       .set_subsystem_state_ =
-          GoogHvacSubsystemController_State_Map_set_subsystem_state_,
+          GoogHvacSubsystemController_State_set_subsystem_state_,
       .del_subsystem_state_ =
-          GoogHvacSubsystemController_State_Map_del_subsystem_state_,
+          GoogHvacSubsystemController_State_del_subsystem_state_,
       .set_supports_mode_disabled_ =
-          GoogHvacSubsystemController_State_Map_set_supports_mode_disabled_,
+          GoogHvacSubsystemController_State_set_supports_mode_disabled_,
       .del_supports_mode_disabled_ =
-          GoogHvacSubsystemController_State_Map_del_supports_mode_disabled_,
+          GoogHvacSubsystemController_State_del_supports_mode_disabled_,
       .set_supports_mode_always_on_ =
-          GoogHvacSubsystemController_State_Map_set_supports_mode_always_on_,
+          GoogHvacSubsystemController_State_set_supports_mode_always_on_,
       .del_supports_mode_always_on_ =
-          GoogHvacSubsystemController_State_Map_del_supports_mode_always_on_,
+          GoogHvacSubsystemController_State_del_supports_mode_always_on_,
       .set_supports_mode_auto_ =
-          GoogHvacSubsystemController_State_Map_set_supports_mode_auto_,
+          GoogHvacSubsystemController_State_set_supports_mode_auto_,
       .del_supports_mode_auto_ =
-          GoogHvacSubsystemController_State_Map_del_supports_mode_auto_,
+          GoogHvacSubsystemController_State_del_supports_mode_auto_,
   };
 }

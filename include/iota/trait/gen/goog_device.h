@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_device_enums.h"
+#include "include/iota/trait/gen/goog_device_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,55 +41,6 @@ static const char kGoogDevice_Name[] = "device";
 
 // Forward declaration of main trait struct.
 typedef struct GoogDevice_ GoogDevice;
-
-/** State data for the GoogDevice trait. */
-#ifndef GoogDevice_State_SIZEOF_NAME
-#define GoogDevice_State_SIZEOF_NAME 256
-#endif
-#ifndef GoogDevice_State_SIZEOF_LOCATION
-#define GoogDevice_State_SIZEOF_LOCATION 256
-#endif
-#ifndef GoogDevice_State_SIZEOF_DESCRIPTION
-#define GoogDevice_State_SIZEOF_DESCRIPTION 256
-#endif
-#ifndef GoogDevice_State_SIZEOF_SERIAL_NUMBER
-#define GoogDevice_State_SIZEOF_SERIAL_NUMBER 256
-#endif
-#ifndef GoogDevice_State_SIZEOF_HARDWARE_ID
-#define GoogDevice_State_SIZEOF_HARDWARE_ID 256
-#endif
-#ifndef GoogDevice_State_SIZEOF_FIRMWARE_VERSION
-#define GoogDevice_State_SIZEOF_FIRMWARE_VERSION 256
-#endif
-typedef struct {
-  char name[GoogDevice_State_SIZEOF_NAME];
-  char location[GoogDevice_State_SIZEOF_LOCATION];
-  char description[GoogDevice_State_SIZEOF_DESCRIPTION];
-  char serial_number[GoogDevice_State_SIZEOF_SERIAL_NUMBER];
-  char hardware_id[GoogDevice_State_SIZEOF_HARDWARE_ID];
-  char firmware_version[GoogDevice_State_SIZEOF_FIRMWARE_VERSION];
-} GoogDevice_State;
-
-/** Parameters struct for the SetConfig command. */
-#ifndef GoogDevice_SetConfig_Params_SIZEOF_NAME
-#define GoogDevice_SetConfig_Params_SIZEOF_NAME 256
-#endif
-#ifndef GoogDevice_SetConfig_Params_SIZEOF_LOCATION
-#define GoogDevice_SetConfig_Params_SIZEOF_LOCATION 256
-#endif
-#ifndef GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION
-#define GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION 256
-#endif
-typedef struct {
-  char name[GoogDevice_SetConfig_Params_SIZEOF_NAME];
-  char location[GoogDevice_SetConfig_Params_SIZEOF_LOCATION];
-  char description[GoogDevice_SetConfig_Params_SIZEOF_DESCRIPTION];
-} GoogDevice_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogDevice_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogDevice_SetConfig_Handler)(
@@ -119,14 +71,7 @@ IotaStatus GoogDevice_dispatch(GoogDevice* self,
                                IotaTraitCommandContext* command_context,
                                IotaBuffer* result);
 
-/** Set the current state of this GoogDevice trait. */
-void GoogDevice_set_state(GoogDevice* self, const GoogDevice_State* state);
-
-/**
- * Copies the current state of this GoogDevice trait into the
- * given pointer.
- */
-void GoogDevice_get_state(GoogDevice* self, GoogDevice_State* state);
+GoogDevice_State* GoogDevice_get_state(GoogDevice* self);
 
 /** JSON Schema descriptor for the GoogDevice trait. */
 extern const char kGoogDevice_JsonSchema[];

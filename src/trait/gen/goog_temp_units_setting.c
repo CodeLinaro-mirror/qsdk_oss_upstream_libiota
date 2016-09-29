@@ -43,37 +43,20 @@ struct GoogTempUnitsSetting_ {
   GoogTempUnitsSetting_Handlers handlers;
 };
 
-/**
- * Decode a GoogTempUnitsSetting_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogTempUnitsSetting_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempUnitsSetting_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum(
-          "units", (int*)(&obj->units), kIotaFieldRequired,
-          (EnumParserCallback)
-              GoogTempUnitsSetting_TemperatureUnits_buffer_to_value),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogTempUnitsSetting specific dispatch method. */
 IotaStatus GoogTempUnitsSetting_SetConfig_dispatch_(
     GoogTempUnitsSetting* self,
     IotaTraitCommandContext* command,
     IotaBuffer* result_buffer) {
   GoogTempUnitsSetting_SetConfig_Params params = {};
+  GoogTempUnitsSetting_SetConfig_Params_init(&params, NULL, NULL);
   GoogTempUnitsSetting_SetConfig_Results results = {};
+  GoogTempUnitsSetting_SetConfig_Results_init(&results, NULL, NULL);
   GoogTempUnitsSetting_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogTempUnitsSetting_SetConfig_Params_jsmn_decode_(
-        (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status =
+        GoogTempUnitsSetting_SetConfig_Params_json_decode_callback(
+            (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
     }
@@ -107,45 +90,6 @@ IotaStatus GoogTempUnitsSetting_SetConfig_dispatch_(
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogTempUnitsSetting_State. */
-bool GoogTempUnitsSetting_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogTempUnitsSetting_State* obj =
-      (const GoogTempUnitsSetting_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair(
-      "units",
-      iota_json_string(
-          GoogTempUnitsSetting_TemperatureUnits_value_to_str(obj->units)));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogTempUnitsSetting_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogTempUnitsSetting_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempUnitsSetting_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_enum(
-          "units", (int*)(&obj->units), kIotaFieldRequired,
-          (EnumParserCallback)
-              GoogTempUnitsSetting_TemperatureUnits_buffer_to_value),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogTempUnitsSetting_destroy_(IotaTrait* self) {
   GoogTempUnitsSetting_destroy((GoogTempUnitsSetting*)self);
@@ -165,8 +109,15 @@ static bool GoogTempUnitsSetting_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogTempUnitsSetting* trait = (GoogTempUnitsSetting*)self;
-  return GoogTempUnitsSetting_State_json_encode_callback_(
+  return GoogTempUnitsSetting_State_json_encode_callback(
       context, (void*)(&trait->state));
+}
+
+static void GoogTempUnitsSetting_on_state_change_(
+    GoogTempUnitsSetting_State* state,
+    void* data) {
+  GoogTempUnitsSetting* self = (GoogTempUnitsSetting*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogTempUnitsSetting trait. */
@@ -188,6 +139,9 @@ GoogTempUnitsSetting* GoogTempUnitsSetting_create(const char* name) {
           kGoogTempUnitsSetting_Name, name,
           iota_json_raw(kGoogTempUnitsSetting_JsonSchema))};
 
+  GoogTempUnitsSetting_State_init(&self->state,
+                                  GoogTempUnitsSetting_on_state_change_, self);
+
   return self;
 }
 
@@ -205,26 +159,9 @@ void GoogTempUnitsSetting_set_callbacks(
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogTempUnitsSetting_State* a,
-                      const GoogTempUnitsSetting_State* b) {
-  if (a->units != b->units) {
-    return false;
-  }
-  return true;
-}
-
-void GoogTempUnitsSetting_set_state(GoogTempUnitsSetting* self,
-                                    const GoogTempUnitsSetting_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogTempUnitsSetting_get_state(GoogTempUnitsSetting* self,
-                                    GoogTempUnitsSetting_State* state) {
-  *state = self->state;
+GoogTempUnitsSetting_State* GoogTempUnitsSetting_get_state(
+    GoogTempUnitsSetting* self) {
+  return &self->state;
 }
 
 /** GoogTempUnitsSetting specific dispatch method. */

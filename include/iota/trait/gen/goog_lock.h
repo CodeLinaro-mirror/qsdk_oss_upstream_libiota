@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_lock_enums.h"
+#include "include/iota/trait/gen/goog_lock_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,20 +41,6 @@ static const char kGoogLock_Name[] = "lock";
 
 // Forward declaration of main trait struct.
 typedef struct GoogLock_ GoogLock;
-
-/** State data for the GoogLock trait. */
-typedef struct {
-  GoogLock_LockedState locked_state;
-  bool is_locking_supported;
-} GoogLock_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct { GoogLock_LockedState locked_state; } GoogLock_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogLock_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogLock_SetConfig_Handler)(
@@ -84,14 +71,7 @@ IotaStatus GoogLock_dispatch(GoogLock* self,
                              IotaTraitCommandContext* command_context,
                              IotaBuffer* result);
 
-/** Set the current state of this GoogLock trait. */
-void GoogLock_set_state(GoogLock* self, const GoogLock_State* state);
-
-/**
- * Copies the current state of this GoogLock trait into the
- * given pointer.
- */
-void GoogLock_get_state(GoogLock* self, GoogLock_State* state);
+GoogLock_State* GoogLock_get_state(GoogLock* self);
 
 /** JSON Schema descriptor for the GoogLock trait. */
 extern const char kGoogLock_JsonSchema[];

@@ -32,11 +32,11 @@ namespace testing {
 class MapsJsonTest : public ::testing::Test {};
 
 TEST_F(MapsJsonTest, StringEncodeTest) {
-  GoogDevice_State_Map device_state;
-  GoogDevice_State_Map_init(&device_state, NULL, NULL);
+  GoogDevice_State device_state;
+  GoogDevice_State_init(&device_state, NULL, NULL);
 
   TestBuffer result(1024);
-  GoogDevice_State_Map_to_json(&device_state, &result.buf());
+  GoogDevice_State_to_json(&device_state, &result.buf());
   ASSERT_EQ("{}", result.ToString());
 
   IOTA_MAP_SET(&device_state, name, "NAME");
@@ -47,7 +47,7 @@ TEST_F(MapsJsonTest, StringEncodeTest) {
   IOTA_MAP_SET(&device_state, firmware_version, "FIRMWARE_VERSION");
 
   result.reset();
-  GoogDevice_State_Map_to_json(&device_state, &result.buf());
+  GoogDevice_State_to_json(&device_state, &result.buf());
 
   ASSERT_EQ("{\"name\":\"NAME\",\"location\":\"LOCATION\","
             "\"description\":\"DESCRIPTION\","
@@ -58,39 +58,39 @@ TEST_F(MapsJsonTest, StringEncodeTest) {
 }
 
 TEST_F(MapsJsonTest, NestedMapEncodeTest) {
-  GoogColorXy_State_Map colorxy_state;
-  GoogColorXy_State_Map_init(&colorxy_state, NULL, NULL);
+  GoogColorXy_State colorxy_state;
+  GoogColorXy_State_init(&colorxy_state, NULL, NULL);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting = IOTA_MAP_GET(
-      &colorxy_state, color_setting);
-  GoogColorXy_ColorCoordinate_Map* color_cap_red = IOTA_MAP_GET(
-      &colorxy_state, color_cap_red);
-  GoogColorXy_ColorCoordinate_Map* color_cap_green = IOTA_MAP_GET(
-      &colorxy_state, color_cap_green);
-  GoogColorXy_ColorCoordinate_Map* color_cap_blue = IOTA_MAP_GET(
-      &colorxy_state, color_cap_blue);
+  GoogColorXy_ColorCoordinate* color_setting =
+      IOTA_MAP_GET(&colorxy_state, color_setting);
+  GoogColorXy_ColorCoordinate* color_cap_red =
+      IOTA_MAP_GET(&colorxy_state, color_cap_red);
+  GoogColorXy_ColorCoordinate* color_cap_green =
+      IOTA_MAP_GET(&colorxy_state, color_cap_green);
+  GoogColorXy_ColorCoordinate* color_cap_blue =
+      IOTA_MAP_GET(&colorxy_state, color_cap_blue);
 
   TestBuffer result(1024);
-  GoogColorXy_State_Map_to_json(&colorxy_state, &result.buf());
+  GoogColorXy_State_to_json(&colorxy_state, &result.buf());
   ASSERT_EQ("{}", result.ToString());
 
   IOTA_MAP_SET(color_setting, color_x, 0.33);
   IOTA_MAP_SET(color_setting, color_y, 0.66);
 
   result.reset();
-  GoogColorXy_State_Map_to_json(&colorxy_state, &result.buf());
+  GoogColorXy_State_to_json(&colorxy_state, &result.buf());
   ASSERT_EQ("{\"colorSetting\":{\"colorY\":0.660000,\"colorX\":0.330000}}",
             result.ToString());
 
   IOTA_MAP_DEL(color_setting, color_x);
   result.reset();
-  GoogColorXy_State_Map_to_json(&colorxy_state, &result.buf());
+  GoogColorXy_State_to_json(&colorxy_state, &result.buf());
   ASSERT_EQ("{\"colorSetting\":{\"colorY\":0.660000}}",
             result.ToString());
 
   IOTA_MAP_DEL(&colorxy_state, color_setting);
   result.reset();
-  GoogColorXy_State_Map_to_json(&colorxy_state, &result.buf());
+  GoogColorXy_State_to_json(&colorxy_state, &result.buf());
   ASSERT_EQ("{}", result.ToString());
 
   IOTA_MAP_SET(color_cap_red, color_y, 0.1);
@@ -102,7 +102,7 @@ TEST_F(MapsJsonTest, NestedMapEncodeTest) {
   IOTA_MAP_SET(color_setting, color_y, 0.7);
   IOTA_MAP_SET(color_setting, color_x, 0.8);
   result.reset();
-  GoogColorXy_State_Map_to_json(&colorxy_state, &result.buf());
+  GoogColorXy_State_to_json(&colorxy_state, &result.buf());
   ASSERT_EQ("{\"colorCapRed\":{\"colorY\":0.100000,\"colorX\":0.200000},"
             "\"colorCapGreen\":{\"colorY\":0.300000,\"colorX\":0.400000},"
             "\"colorCapBlue\":{\"colorY\":0.500000,\"colorX\":0.600000},"
@@ -111,15 +111,15 @@ TEST_F(MapsJsonTest, NestedMapEncodeTest) {
 }
 
 TEST_F(MapsJsonTest, StringDecodeTest) {
-  GoogDevice_SetConfig_Params_Map params;
-  GoogDevice_SetConfig_Params_Map_init(&params, NULL, NULL);
+  GoogDevice_SetConfig_Params params;
+  GoogDevice_SetConfig_Params_init(&params, NULL, NULL);
 
   TestBuffer json(
       "{\"name\": \"DEVICE_NAME\","
       "\"description\": \"DEVICE_DESCRIPTION\"}");
 
-  IotaStatus status = GoogDevice_SetConfig_Params_Map_update_from_json(
-      &params, &json.const_buf());
+  IotaStatus status =
+      GoogDevice_SetConfig_Params_update_from_json(&params, &json.const_buf());
   ASSERT_EQ(status, kIotaStatusSuccess);
 
   ASSERT_TRUE(IOTA_MAP_HAS(&params, name));
@@ -131,17 +131,17 @@ TEST_F(MapsJsonTest, StringDecodeTest) {
 }
 
 TEST_F(MapsJsonTest, NestedMapDecodeTest) {
-  GoogColorXy_State_Map colorxy_state;
-  GoogColorXy_State_Map_init(&colorxy_state, NULL, NULL);
+  GoogColorXy_State colorxy_state;
+  GoogColorXy_State_init(&colorxy_state, NULL, NULL);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting = IOTA_MAP_GET(
-      &colorxy_state, color_setting);
-  GoogColorXy_ColorCoordinate_Map* color_cap_red = IOTA_MAP_GET(
-      &colorxy_state, color_cap_red);
-  GoogColorXy_ColorCoordinate_Map* color_cap_green = IOTA_MAP_GET(
-      &colorxy_state, color_cap_green);
-  GoogColorXy_ColorCoordinate_Map* color_cap_blue = IOTA_MAP_GET(
-      &colorxy_state, color_cap_blue);
+  GoogColorXy_ColorCoordinate* color_setting =
+      IOTA_MAP_GET(&colorxy_state, color_setting);
+  GoogColorXy_ColorCoordinate* color_cap_red =
+      IOTA_MAP_GET(&colorxy_state, color_cap_red);
+  GoogColorXy_ColorCoordinate* color_cap_green =
+      IOTA_MAP_GET(&colorxy_state, color_cap_green);
+  GoogColorXy_ColorCoordinate* color_cap_blue =
+      IOTA_MAP_GET(&colorxy_state, color_cap_blue);
 
   TestBuffer json(
       "{\"colorCapRed\":{\"colorY\":0.1,\"colorX\":0.2},"
@@ -149,8 +149,8 @@ TEST_F(MapsJsonTest, NestedMapDecodeTest) {
       "\"colorCapBlue\":{\"colorY\":0.5,\"colorX\":0.6},"
       "\"colorSetting\":{\"colorY\":0.7,\"colorX\":0.8}}");
 
-  IotaStatus status = GoogColorXy_State_Map_update_from_json(
-      &colorxy_state, &json.const_buf());
+  IotaStatus status =
+      GoogColorXy_State_update_from_json(&colorxy_state, &json.const_buf());
   ASSERT_EQ(status, kIotaStatusSuccess);
 
   ASSERT_TRUE(IOTA_MAP_HAS(color_cap_red, color_y));
@@ -173,17 +173,17 @@ TEST_F(MapsJsonTest, NestedMapDecodeTest) {
 }
 
 TEST_F(MapsJsonTest, NestedMapOptionalDecodeTest) {
-  GoogColorXy_SetConfig_Params_Map params;
-  GoogColorXy_SetConfig_Params_Map_init(&params, NULL, NULL);
+  GoogColorXy_SetConfig_Params params;
+  GoogColorXy_SetConfig_Params_init(&params, NULL, NULL);
 
-  GoogColorXy_ColorCoordinate_Map* color_setting = IOTA_MAP_GET(
-      &params, color_setting);
+  GoogColorXy_ColorCoordinate* color_setting =
+      IOTA_MAP_GET(&params, color_setting);
 
   TestBuffer json(
       "{\"colorSetting\":{\"colorY\":0.7,\"colorX\":0.8}}");
 
-  IotaStatus status = GoogColorXy_SetConfig_Params_Map_update_from_json(
-      &params, &json.const_buf());
+  IotaStatus status =
+      GoogColorXy_SetConfig_Params_update_from_json(&params, &json.const_buf());
   ASSERT_EQ(status, kIotaStatusSuccess);
 
   ASSERT_TRUE(IOTA_MAP_HAS(&params, color_setting));
@@ -193,11 +193,11 @@ TEST_F(MapsJsonTest, NestedMapOptionalDecodeTest) {
   ASSERT_FLOAT_EQ(IOTA_MAP_GET(color_setting, color_x), 0.8);
 
   // Reset the map and the json text, and try again with empty params.
-  GoogColorXy_SetConfig_Params_Map_init(&params, NULL, NULL);
+  GoogColorXy_SetConfig_Params_init(&params, NULL, NULL);
   json = TestBuffer("{}");
 
-  status = GoogColorXy_SetConfig_Params_Map_update_from_json(
-      &params, &json.const_buf());
+  status =
+      GoogColorXy_SetConfig_Params_update_from_json(&params, &json.const_buf());
   ASSERT_EQ(status, kIotaStatusSuccess);
 
   ASSERT_FALSE(IOTA_MAP_HAS(&params, color_setting));

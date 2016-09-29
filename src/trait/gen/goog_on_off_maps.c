@@ -19,19 +19,18 @@
 
 #include "include/iota/trait/gen/goog_on_off_maps.h"
 
-void GoogOnOff_SetConfig_Params_Map_on_change_(
-    GoogOnOff_SetConfig_Params_Map* self) {
+void GoogOnOff_SetConfig_Params_on_change_(GoogOnOff_SetConfig_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogOnOff_SetConfig_Params_Map_json_encode_callback(
+bool GoogOnOff_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogOnOff_SetConfig_Params_Map* self =
-      (const GoogOnOff_SetConfig_Params_Map*)data;
+  const GoogOnOff_SetConfig_Params* self =
+      (const GoogOnOff_SetConfig_Params*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_state) {
@@ -45,11 +44,11 @@ bool GoogOnOff_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogOnOff_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogOnOff_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogOnOff_SetConfig_Params_Map* self = (GoogOnOff_SetConfig_Params_Map*)data;
+  GoogOnOff_SetConfig_Params* self = (GoogOnOff_SetConfig_Params*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum("state", (int*)(&self->data_.state), kIotaFieldOptional,
@@ -70,11 +69,11 @@ IotaStatus GoogOnOff_SetConfig_Params_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogOnOff_SetConfig_Params_Map_to_json(
-    GoogOnOff_SetConfig_Params_Map* self,
+IotaStatus GoogOnOff_SetConfig_Params_to_json(
+    const GoogOnOff_SetConfig_Params* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogOnOff_SetConfig_Params_Map_json_encode_callback, self);
+      GoogOnOff_SetConfig_Params_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -82,8 +81,8 @@ IotaStatus GoogOnOff_SetConfig_Params_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogOnOff_SetConfig_Params_Map_update_from_json(
-    GoogOnOff_SetConfig_Params_Map* self,
+IotaStatus GoogOnOff_SetConfig_Params_update_from_json(
+    GoogOnOff_SetConfig_Params* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -91,60 +90,57 @@ IotaStatus GoogOnOff_SetConfig_Params_Map_update_from_json(
     return status;
   }
 
-  return GoogOnOff_SetConfig_Params_Map_json_decode_callback(&json_context, 0,
-                                                             self);
+  return GoogOnOff_SetConfig_Params_json_decode_callback(&json_context, 0,
+                                                         self);
 }
 
-void GoogOnOff_SetConfig_Params_Map_set_state_(
-    GoogOnOff_SetConfig_Params_Map* self,
-    const GoogOnOff_OnOffState value) {
+void GoogOnOff_SetConfig_Params_set_state_(GoogOnOff_SetConfig_Params* self,
+                                           const GoogOnOff_OnOffState value) {
   bool did_change = (!self->data_.has_state || self->data_.state != value);
   if (did_change) {
     self->data_.has_state = 1;
     self->data_.state = value;
-    GoogOnOff_SetConfig_Params_Map_on_change_(self);
+    GoogOnOff_SetConfig_Params_on_change_(self);
   }
 }
 
-void GoogOnOff_SetConfig_Params_Map_del_state_(
-    GoogOnOff_SetConfig_Params_Map* self) {
+void GoogOnOff_SetConfig_Params_del_state_(GoogOnOff_SetConfig_Params* self) {
   if (!self->data_.has_state) {
     return;
   }
 
   self->data_.has_state = 0;
   self->data_.state = (GoogOnOff_OnOffState)0;
-  GoogOnOff_SetConfig_Params_Map_on_change_(self);
+  GoogOnOff_SetConfig_Params_on_change_(self);
 }
 
-void GoogOnOff_SetConfig_Params_Map_init(
-    GoogOnOff_SetConfig_Params_Map* self,
-    GoogOnOff_SetConfig_Params_Map_OnChange on_change,
+void GoogOnOff_SetConfig_Params_init(
+    GoogOnOff_SetConfig_Params* self,
+    GoogOnOff_SetConfig_Params_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogOnOff_SetConfig_Params_Map){
+  *self = (GoogOnOff_SetConfig_Params){
       .data_ = (GoogOnOff_SetConfig_Params_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_state_ = GoogOnOff_SetConfig_Params_Map_set_state_,
-      .del_state_ = GoogOnOff_SetConfig_Params_Map_del_state_,
+      .set_state_ = GoogOnOff_SetConfig_Params_set_state_,
+      .del_state_ = GoogOnOff_SetConfig_Params_del_state_,
   };
 }
 
-void GoogOnOff_SetConfig_Results_Map_on_change_(
-    GoogOnOff_SetConfig_Results_Map* self) {
+void GoogOnOff_SetConfig_Results_on_change_(GoogOnOff_SetConfig_Results* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogOnOff_SetConfig_Results_Map_json_encode_callback(
+bool GoogOnOff_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // No fields.
   return true;
 }
 
-IotaStatus GoogOnOff_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogOnOff_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
@@ -152,11 +148,11 @@ IotaStatus GoogOnOff_SetConfig_Results_Map_json_decode_callback(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogOnOff_SetConfig_Results_Map_to_json(
-    GoogOnOff_SetConfig_Results_Map* self,
+IotaStatus GoogOnOff_SetConfig_Results_to_json(
+    const GoogOnOff_SetConfig_Results* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogOnOff_SetConfig_Results_Map_json_encode_callback, self);
+      GoogOnOff_SetConfig_Results_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -164,8 +160,8 @@ IotaStatus GoogOnOff_SetConfig_Results_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogOnOff_SetConfig_Results_Map_update_from_json(
-    GoogOnOff_SetConfig_Results_Map* self,
+IotaStatus GoogOnOff_SetConfig_Results_update_from_json(
+    GoogOnOff_SetConfig_Results* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -173,32 +169,32 @@ IotaStatus GoogOnOff_SetConfig_Results_Map_update_from_json(
     return status;
   }
 
-  return GoogOnOff_SetConfig_Results_Map_json_decode_callback(&json_context, 0,
-                                                              self);
+  return GoogOnOff_SetConfig_Results_json_decode_callback(&json_context, 0,
+                                                          self);
 }
 
-void GoogOnOff_SetConfig_Results_Map_init(
-    GoogOnOff_SetConfig_Results_Map* self,
-    GoogOnOff_SetConfig_Results_Map_OnChange on_change,
+void GoogOnOff_SetConfig_Results_init(
+    GoogOnOff_SetConfig_Results* self,
+    GoogOnOff_SetConfig_Results_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogOnOff_SetConfig_Results_Map){
+  *self = (GoogOnOff_SetConfig_Results){
       .data_ = (GoogOnOff_SetConfig_Results_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
 }
 
-void GoogOnOff_State_Map_on_change_(GoogOnOff_State_Map* self) {
+void GoogOnOff_State_on_change_(GoogOnOff_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogOnOff_State_Map_json_encode_callback(
+bool GoogOnOff_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogOnOff_State_Map* self = (const GoogOnOff_State_Map*)data;
+  const GoogOnOff_State* self = (const GoogOnOff_State*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_state) {
@@ -212,11 +208,11 @@ bool GoogOnOff_State_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogOnOff_State_Map_json_decode_callback(
+IotaStatus GoogOnOff_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogOnOff_State_Map* self = (GoogOnOff_State_Map*)data;
+  GoogOnOff_State* self = (GoogOnOff_State*)data;
 
   IotaField config_params_table[] = {
       iota_field_enum("state", (int*)(&self->data_.state), kIotaFieldRequired,
@@ -237,10 +233,10 @@ IotaStatus GoogOnOff_State_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogOnOff_State_Map_to_json(GoogOnOff_State_Map* self,
-                                       IotaBuffer* result) {
+IotaStatus GoogOnOff_State_to_json(const GoogOnOff_State* self,
+                                   IotaBuffer* result) {
   IotaJsonValue json_value =
-      iota_json_object_callback(GoogOnOff_State_Map_json_encode_callback, self);
+      iota_json_object_callback(GoogOnOff_State_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -248,45 +244,45 @@ IotaStatus GoogOnOff_State_Map_to_json(GoogOnOff_State_Map* self,
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogOnOff_State_Map_update_from_json(GoogOnOff_State_Map* self,
-                                                const IotaConstBuffer* json) {
+IotaStatus GoogOnOff_State_update_from_json(GoogOnOff_State* self,
+                                            const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
   if (!is_iota_status_success(status)) {
     return status;
   }
 
-  return GoogOnOff_State_Map_json_decode_callback(&json_context, 0, self);
+  return GoogOnOff_State_json_decode_callback(&json_context, 0, self);
 }
 
-void GoogOnOff_State_Map_set_state_(GoogOnOff_State_Map* self,
-                                    const GoogOnOff_OnOffState value) {
+void GoogOnOff_State_set_state_(GoogOnOff_State* self,
+                                const GoogOnOff_OnOffState value) {
   bool did_change = (!self->data_.has_state || self->data_.state != value);
   if (did_change) {
     self->data_.has_state = 1;
     self->data_.state = value;
-    GoogOnOff_State_Map_on_change_(self);
+    GoogOnOff_State_on_change_(self);
   }
 }
 
-void GoogOnOff_State_Map_del_state_(GoogOnOff_State_Map* self) {
+void GoogOnOff_State_del_state_(GoogOnOff_State* self) {
   if (!self->data_.has_state) {
     return;
   }
 
   self->data_.has_state = 0;
   self->data_.state = (GoogOnOff_OnOffState)0;
-  GoogOnOff_State_Map_on_change_(self);
+  GoogOnOff_State_on_change_(self);
 }
 
-void GoogOnOff_State_Map_init(GoogOnOff_State_Map* self,
-                              GoogOnOff_State_Map_OnChange on_change,
-                              void* on_change_data) {
-  *self = (GoogOnOff_State_Map){
+void GoogOnOff_State_init(GoogOnOff_State* self,
+                          GoogOnOff_State_OnChange on_change,
+                          void* on_change_data) {
+  *self = (GoogOnOff_State){
       .data_ = (GoogOnOff_State_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_state_ = GoogOnOff_State_Map_set_state_,
-      .del_state_ = GoogOnOff_State_Map_del_state_,
+      .set_state_ = GoogOnOff_State_set_state_,
+      .del_state_ = GoogOnOff_State_del_state_,
   };
 }

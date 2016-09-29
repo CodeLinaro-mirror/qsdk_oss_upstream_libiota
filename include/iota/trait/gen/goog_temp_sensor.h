@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_temp_sensor_enums.h"
+#include "include/iota/trait/gen/goog_temp_sensor_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,9 +41,6 @@ static const char kGoogTempSensor_Name[] = "tempSensor";
 
 // Forward declaration of main trait struct.
 typedef struct GoogTempSensor_ GoogTempSensor;
-
-/** State data for the GoogTempSensor trait. */
-typedef struct { float degrees_celsius; } GoogTempSensor_State;
 
 /** Command handlers for the GoogTempSensor trait. */
 typedef struct { char _empty; } GoogTempSensor_Handlers;
@@ -65,16 +63,7 @@ IotaStatus GoogTempSensor_dispatch(GoogTempSensor* self,
                                    IotaTraitCommandContext* command_context,
                                    IotaBuffer* result);
 
-/** Set the current state of this GoogTempSensor trait. */
-void GoogTempSensor_set_state(GoogTempSensor* self,
-                              const GoogTempSensor_State* state);
-
-/**
- * Copies the current state of this GoogTempSensor trait into the
- * given pointer.
- */
-void GoogTempSensor_get_state(GoogTempSensor* self,
-                              GoogTempSensor_State* state);
+GoogTempSensor_State* GoogTempSensor_get_state(GoogTempSensor* self);
 
 /** JSON Schema descriptor for the GoogTempSensor trait. */
 extern const char kGoogTempSensor_JsonSchema[];

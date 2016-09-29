@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_brightness_enums.h"
+#include "include/iota/trait/gen/goog_brightness_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,17 +41,6 @@ static const char kGoogBrightness_Name[] = "brightness";
 
 // Forward declaration of main trait struct.
 typedef struct GoogBrightness_ GoogBrightness;
-
-/** State data for the GoogBrightness trait. */
-typedef struct { float brightness; } GoogBrightness_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct { float brightness; } GoogBrightness_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogBrightness_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogBrightness_SetConfig_Handler)(
@@ -83,16 +73,7 @@ IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
                                    IotaTraitCommandContext* command_context,
                                    IotaBuffer* result);
 
-/** Set the current state of this GoogBrightness trait. */
-void GoogBrightness_set_state(GoogBrightness* self,
-                              const GoogBrightness_State* state);
-
-/**
- * Copies the current state of this GoogBrightness trait into the
- * given pointer.
- */
-void GoogBrightness_get_state(GoogBrightness* self,
-                              GoogBrightness_State* state);
+GoogBrightness_State* GoogBrightness_get_state(GoogBrightness* self);
 
 /** JSON Schema descriptor for the GoogBrightness trait. */
 extern const char kGoogBrightness_JsonSchema[];

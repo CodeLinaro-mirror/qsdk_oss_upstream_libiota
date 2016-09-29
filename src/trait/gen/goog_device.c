@@ -43,37 +43,17 @@ struct GoogDevice_ {
   GoogDevice_Handlers handlers;
 };
 
-/**
- * Decode a GoogDevice_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogDevice_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_string("name", obj->name, kIotaFieldRequired,
-                        sizeof(obj->name)),
-      iota_field_string("location", obj->location, kIotaFieldRequired,
-                        sizeof(obj->location)),
-      iota_field_string("description", obj->description, kIotaFieldRequired,
-                        sizeof(obj->description)),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogDevice specific dispatch method. */
 IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
                                           IotaTraitCommandContext* command,
                                           IotaBuffer* result_buffer) {
   GoogDevice_SetConfig_Params params = {};
+  GoogDevice_SetConfig_Params_init(&params, NULL, NULL);
   GoogDevice_SetConfig_Results results = {};
+  GoogDevice_SetConfig_Results_init(&results, NULL, NULL);
   GoogDevice_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogDevice_SetConfig_Params_jsmn_decode_(
+    IotaStatus status = GoogDevice_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
@@ -107,77 +87,6 @@ IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogDevice_State. */
-bool GoogDevice_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogDevice_State* obj = (const GoogDevice_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("name", iota_json_string(obj->name));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("location", iota_json_string(obj->location));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair =
-      iota_json_object_pair("description", iota_json_string(obj->description));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("serialNumber",
-                               iota_json_string(obj->serial_number));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair =
-      iota_json_object_pair("hardwareId", iota_json_string(obj->hardware_id));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("firmwareVersion",
-                               iota_json_string(obj->firmware_version));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogDevice_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogDevice_State_jsmn_decode_(const IotaJsonContext* json_context,
-                                         size_t parent_token,
-                                         GoogDevice_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_string("name", obj->name, kIotaFieldRequired,
-                        sizeof(obj->name)),
-      iota_field_string("location", obj->location, kIotaFieldRequired,
-                        sizeof(obj->location)),
-      iota_field_string("description", obj->description, kIotaFieldRequired,
-                        sizeof(obj->description)),
-      iota_field_string("serialNumber", obj->serial_number, kIotaFieldRequired,
-                        sizeof(obj->serial_number)),
-      iota_field_string("hardwareId", obj->hardware_id, kIotaFieldRequired,
-                        sizeof(obj->hardware_id)),
-      iota_field_string("firmwareVersion", obj->firmware_version,
-                        kIotaFieldRequired, sizeof(obj->firmware_version)),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogDevice_destroy_(IotaTrait* self) {
   GoogDevice_destroy((GoogDevice*)self);
@@ -194,8 +103,12 @@ static IotaStatus GoogDevice_dispatch_(IotaTrait* self,
 static bool GoogDevice_encode_state_(const IotaTrait* self,
                                      IotaJsonObjectCallbackContext* context) {
   GoogDevice* trait = (GoogDevice*)self;
-  return GoogDevice_State_json_encode_callback_(context,
-                                                (void*)(&trait->state));
+  return GoogDevice_State_json_encode_callback(context, (void*)(&trait->state));
+}
+
+static void GoogDevice_on_state_change_(GoogDevice_State* state, void* data) {
+  GoogDevice* self = (GoogDevice*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogDevice trait. */
@@ -215,6 +128,8 @@ GoogDevice* GoogDevice_create(const char* name) {
                        &kGoogDevice_vtable, kGoogDevice_Id, kGoogDevice_Name,
                        name, iota_json_raw(kGoogDevice_JsonSchema))};
 
+  GoogDevice_State_init(&self->state, GoogDevice_on_state_change_, self);
+
   return self;
 }
 
@@ -231,38 +146,8 @@ void GoogDevice_set_callbacks(GoogDevice* self,
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogDevice_State* a, const GoogDevice_State* b) {
-  if (strcmp(a->name, b->name) != 0) {
-    return false;
-  }
-  if (strcmp(a->location, b->location) != 0) {
-    return false;
-  }
-  if (strcmp(a->description, b->description) != 0) {
-    return false;
-  }
-  if (strcmp(a->serial_number, b->serial_number) != 0) {
-    return false;
-  }
-  if (strcmp(a->hardware_id, b->hardware_id) != 0) {
-    return false;
-  }
-  if (strcmp(a->firmware_version, b->firmware_version) != 0) {
-    return false;
-  }
-  return true;
-}
-
-void GoogDevice_set_state(GoogDevice* self, const GoogDevice_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogDevice_get_state(GoogDevice* self, GoogDevice_State* state) {
-  *state = self->state;
+GoogDevice_State* GoogDevice_get_state(GoogDevice* self) {
+  return &self->state;
 }
 
 /** GoogDevice specific dispatch method. */

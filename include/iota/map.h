@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+#include "iota/macro.h"
+
 /**
  * Get a value from an Iota map.
  *
@@ -86,6 +88,24 @@
  */
 #define IOTA_MAP_SET(SELF, PROP, ...) \
   ((SELF)->set_##PROP##_((SELF), ##__VA_ARGS__))
+
+/**
+ * Set a key/value in a map, but only if it doesn't have a value yet.
+ */
+#define IOTA_MAP_SET_DEFAULT(SELF, PROP, VALUE)                   \
+  IOTA_MACRO_BEGIN                                                \
+  if (!IOTA_MAP_HAS(SELF, PROP)) IOTA_MAP_SET(SELF, PROP, VALUE); \
+  IOTA_MACRO_END
+
+/**
+ * Copy a key from source to dest, but only if it exists in source.
+ */
+#define IOTA_MAP_COPY_IF(SOURCE, DEST, PROP)              \
+  IOTA_MACRO_BEGIN                                        \
+  if (IOTA_MAP_HAS(SOURCE, PROP)) {                       \
+    IOTA_MAP_SET(DEST, PROP, IOTA_MAP_GET(SOURCE, PROP)); \
+  }                                                       \
+  IOTA_MACRO_END
 
 /**
  * Delete a key from a map.

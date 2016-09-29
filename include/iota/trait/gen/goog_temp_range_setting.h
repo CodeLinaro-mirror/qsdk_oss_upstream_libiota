@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_temp_range_setting_enums.h"
+#include "include/iota/trait/gen/goog_temp_range_setting_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,28 +41,6 @@ static const char kGoogTempRangeSetting_Name[] = "tempRangeSetting";
 
 // Forward declaration of main trait struct.
 typedef struct GoogTempRangeSetting_ GoogTempRangeSetting;
-
-/** State data for the GoogTempRangeSetting trait. */
-typedef struct {
-  float low_set_point_c;
-  float high_set_point_c;
-  float minimum_low_set_point_c;
-  float maximum_low_set_point_c;
-  float minimum_high_set_point_c;
-  float maximum_high_set_point_c;
-  float minimum_delta_c;
-} GoogTempRangeSetting_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct {
-  float low_set_point_c;
-  float high_set_point_c;
-} GoogTempRangeSetting_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogTempRangeSetting_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogTempRangeSetting_SetConfig_Handler)(
@@ -95,16 +74,8 @@ IotaStatus GoogTempRangeSetting_dispatch(
     IotaTraitCommandContext* command_context,
     IotaBuffer* result);
 
-/** Set the current state of this GoogTempRangeSetting trait. */
-void GoogTempRangeSetting_set_state(GoogTempRangeSetting* self,
-                                    const GoogTempRangeSetting_State* state);
-
-/**
- * Copies the current state of this GoogTempRangeSetting trait into the
- * given pointer.
- */
-void GoogTempRangeSetting_get_state(GoogTempRangeSetting* self,
-                                    GoogTempRangeSetting_State* state);
+GoogTempRangeSetting_State* GoogTempRangeSetting_get_state(
+    GoogTempRangeSetting* self);
 
 /** JSON Schema descriptor for the GoogTempRangeSetting trait. */
 extern const char kGoogTempRangeSetting_JsonSchema[];

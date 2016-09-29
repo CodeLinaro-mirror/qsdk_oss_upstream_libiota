@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_temp_setting_enums.h"
+#include "include/iota/trait/gen/goog_temp_setting_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,21 +41,6 @@ static const char kGoogTempSetting_Name[] = "tempSetting";
 
 // Forward declaration of main trait struct.
 typedef struct GoogTempSetting_ GoogTempSetting;
-
-/** State data for the GoogTempSetting trait. */
-typedef struct {
-  float degrees_celsius;
-  float minimum_degrees_celsius;
-  float maximum_degrees_celsius;
-} GoogTempSetting_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct { float degrees_celsius; } GoogTempSetting_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogTempSetting_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogTempSetting_SetConfig_Handler)(
@@ -87,16 +73,7 @@ IotaStatus GoogTempSetting_dispatch(GoogTempSetting* self,
                                     IotaTraitCommandContext* command_context,
                                     IotaBuffer* result);
 
-/** Set the current state of this GoogTempSetting trait. */
-void GoogTempSetting_set_state(GoogTempSetting* self,
-                               const GoogTempSetting_State* state);
-
-/**
- * Copies the current state of this GoogTempSetting trait into the
- * given pointer.
- */
-void GoogTempSetting_get_state(GoogTempSetting* self,
-                               GoogTempSetting_State* state);
+GoogTempSetting_State* GoogTempSetting_get_state(GoogTempSetting* self);
 
 /** JSON Schema descriptor for the GoogTempSetting trait. */
 extern const char kGoogTempSetting_JsonSchema[];

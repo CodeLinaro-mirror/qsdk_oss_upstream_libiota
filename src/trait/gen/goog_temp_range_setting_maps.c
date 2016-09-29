@@ -19,19 +19,19 @@
 
 #include "include/iota/trait/gen/goog_temp_range_setting_maps.h"
 
-void GoogTempRangeSetting_SetConfig_Params_Map_on_change_(
-    GoogTempRangeSetting_SetConfig_Params_Map* self) {
+void GoogTempRangeSetting_SetConfig_Params_on_change_(
+    GoogTempRangeSetting_SetConfig_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback(
+bool GoogTempRangeSetting_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogTempRangeSetting_SetConfig_Params_Map* self =
-      (const GoogTempRangeSetting_SetConfig_Params_Map*)data;
+  const GoogTempRangeSetting_SetConfig_Params* self =
+      (const GoogTempRangeSetting_SetConfig_Params*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_low_set_point_c) {
@@ -51,12 +51,12 @@ bool GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogTempRangeSetting_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogTempRangeSetting_SetConfig_Params_Map* self =
-      (GoogTempRangeSetting_SetConfig_Params_Map*)data;
+  GoogTempRangeSetting_SetConfig_Params* self =
+      (GoogTempRangeSetting_SetConfig_Params*)data;
 
   IotaField config_params_table[] = {
       iota_field_float("lowSetPointC", &self->data_.low_set_point_c,
@@ -83,11 +83,11 @@ IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_to_json(
-    GoogTempRangeSetting_SetConfig_Params_Map* self,
+IotaStatus GoogTempRangeSetting_SetConfig_Params_to_json(
+    const GoogTempRangeSetting_SetConfig_Params* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback, self);
+      GoogTempRangeSetting_SetConfig_Params_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -95,8 +95,8 @@ IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_update_from_json(
-    GoogTempRangeSetting_SetConfig_Params_Map* self,
+IotaStatus GoogTempRangeSetting_SetConfig_Params_update_from_json(
+    GoogTempRangeSetting_SetConfig_Params* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -104,90 +104,90 @@ IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_update_from_json(
     return status;
   }
 
-  return GoogTempRangeSetting_SetConfig_Params_Map_json_decode_callback(
+  return GoogTempRangeSetting_SetConfig_Params_json_decode_callback(
       &json_context, 0, self);
 }
 
-void GoogTempRangeSetting_SetConfig_Params_Map_set_low_set_point_c_(
-    GoogTempRangeSetting_SetConfig_Params_Map* self,
+void GoogTempRangeSetting_SetConfig_Params_set_low_set_point_c_(
+    GoogTempRangeSetting_SetConfig_Params* self,
     const float value) {
   bool did_change = (!self->data_.has_low_set_point_c ||
                      self->data_.low_set_point_c != value);
   if (did_change) {
     self->data_.has_low_set_point_c = 1;
     self->data_.low_set_point_c = value;
-    GoogTempRangeSetting_SetConfig_Params_Map_on_change_(self);
+    GoogTempRangeSetting_SetConfig_Params_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_SetConfig_Params_Map_del_low_set_point_c_(
-    GoogTempRangeSetting_SetConfig_Params_Map* self) {
+void GoogTempRangeSetting_SetConfig_Params_del_low_set_point_c_(
+    GoogTempRangeSetting_SetConfig_Params* self) {
   if (!self->data_.has_low_set_point_c) {
     return;
   }
 
   self->data_.has_low_set_point_c = 0;
   self->data_.low_set_point_c = (float)0;
-  GoogTempRangeSetting_SetConfig_Params_Map_on_change_(self);
+  GoogTempRangeSetting_SetConfig_Params_on_change_(self);
 }
 
-void GoogTempRangeSetting_SetConfig_Params_Map_set_high_set_point_c_(
-    GoogTempRangeSetting_SetConfig_Params_Map* self,
+void GoogTempRangeSetting_SetConfig_Params_set_high_set_point_c_(
+    GoogTempRangeSetting_SetConfig_Params* self,
     const float value) {
   bool did_change = (!self->data_.has_high_set_point_c ||
                      self->data_.high_set_point_c != value);
   if (did_change) {
     self->data_.has_high_set_point_c = 1;
     self->data_.high_set_point_c = value;
-    GoogTempRangeSetting_SetConfig_Params_Map_on_change_(self);
+    GoogTempRangeSetting_SetConfig_Params_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_SetConfig_Params_Map_del_high_set_point_c_(
-    GoogTempRangeSetting_SetConfig_Params_Map* self) {
+void GoogTempRangeSetting_SetConfig_Params_del_high_set_point_c_(
+    GoogTempRangeSetting_SetConfig_Params* self) {
   if (!self->data_.has_high_set_point_c) {
     return;
   }
 
   self->data_.has_high_set_point_c = 0;
   self->data_.high_set_point_c = (float)0;
-  GoogTempRangeSetting_SetConfig_Params_Map_on_change_(self);
+  GoogTempRangeSetting_SetConfig_Params_on_change_(self);
 }
 
-void GoogTempRangeSetting_SetConfig_Params_Map_init(
-    GoogTempRangeSetting_SetConfig_Params_Map* self,
-    GoogTempRangeSetting_SetConfig_Params_Map_OnChange on_change,
+void GoogTempRangeSetting_SetConfig_Params_init(
+    GoogTempRangeSetting_SetConfig_Params* self,
+    GoogTempRangeSetting_SetConfig_Params_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogTempRangeSetting_SetConfig_Params_Map){
+  *self = (GoogTempRangeSetting_SetConfig_Params){
       .data_ = (GoogTempRangeSetting_SetConfig_Params_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
       .set_low_set_point_c_ =
-          GoogTempRangeSetting_SetConfig_Params_Map_set_low_set_point_c_,
+          GoogTempRangeSetting_SetConfig_Params_set_low_set_point_c_,
       .del_low_set_point_c_ =
-          GoogTempRangeSetting_SetConfig_Params_Map_del_low_set_point_c_,
+          GoogTempRangeSetting_SetConfig_Params_del_low_set_point_c_,
       .set_high_set_point_c_ =
-          GoogTempRangeSetting_SetConfig_Params_Map_set_high_set_point_c_,
+          GoogTempRangeSetting_SetConfig_Params_set_high_set_point_c_,
       .del_high_set_point_c_ =
-          GoogTempRangeSetting_SetConfig_Params_Map_del_high_set_point_c_,
+          GoogTempRangeSetting_SetConfig_Params_del_high_set_point_c_,
   };
 }
 
-void GoogTempRangeSetting_SetConfig_Results_Map_on_change_(
-    GoogTempRangeSetting_SetConfig_Results_Map* self) {
+void GoogTempRangeSetting_SetConfig_Results_on_change_(
+    GoogTempRangeSetting_SetConfig_Results* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogTempRangeSetting_SetConfig_Results_Map_json_encode_callback(
+bool GoogTempRangeSetting_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // No fields.
   return true;
 }
 
-IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogTempRangeSetting_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
@@ -195,11 +195,11 @@ IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_json_decode_callback(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_to_json(
-    GoogTempRangeSetting_SetConfig_Results_Map* self,
+IotaStatus GoogTempRangeSetting_SetConfig_Results_to_json(
+    const GoogTempRangeSetting_SetConfig_Results* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogTempRangeSetting_SetConfig_Results_Map_json_encode_callback, self);
+      GoogTempRangeSetting_SetConfig_Results_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -207,8 +207,8 @@ IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_update_from_json(
-    GoogTempRangeSetting_SetConfig_Results_Map* self,
+IotaStatus GoogTempRangeSetting_SetConfig_Results_update_from_json(
+    GoogTempRangeSetting_SetConfig_Results* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -216,34 +216,33 @@ IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_update_from_json(
     return status;
   }
 
-  return GoogTempRangeSetting_SetConfig_Results_Map_json_decode_callback(
+  return GoogTempRangeSetting_SetConfig_Results_json_decode_callback(
       &json_context, 0, self);
 }
 
-void GoogTempRangeSetting_SetConfig_Results_Map_init(
-    GoogTempRangeSetting_SetConfig_Results_Map* self,
-    GoogTempRangeSetting_SetConfig_Results_Map_OnChange on_change,
+void GoogTempRangeSetting_SetConfig_Results_init(
+    GoogTempRangeSetting_SetConfig_Results* self,
+    GoogTempRangeSetting_SetConfig_Results_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogTempRangeSetting_SetConfig_Results_Map){
+  *self = (GoogTempRangeSetting_SetConfig_Results){
       .data_ = (GoogTempRangeSetting_SetConfig_Results_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
 }
 
-void GoogTempRangeSetting_State_Map_on_change_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_on_change_(GoogTempRangeSetting_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool GoogTempRangeSetting_State_Map_json_encode_callback(
+bool GoogTempRangeSetting_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const GoogTempRangeSetting_State_Map* self =
-      (const GoogTempRangeSetting_State_Map*)data;
+  const GoogTempRangeSetting_State* self =
+      (const GoogTempRangeSetting_State*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_low_set_point_c) {
@@ -302,11 +301,11 @@ bool GoogTempRangeSetting_State_Map_json_encode_callback(
   return true;
 }
 
-IotaStatus GoogTempRangeSetting_State_Map_json_decode_callback(
+IotaStatus GoogTempRangeSetting_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  GoogTempRangeSetting_State_Map* self = (GoogTempRangeSetting_State_Map*)data;
+  GoogTempRangeSetting_State* self = (GoogTempRangeSetting_State*)data;
 
   IotaField config_params_table[] = {
       iota_field_float("lowSetPointC", &self->data_.low_set_point_c,
@@ -367,11 +366,11 @@ IotaStatus GoogTempRangeSetting_State_Map_json_decode_callback(
   return status;
 }
 
-IotaStatus GoogTempRangeSetting_State_Map_to_json(
-    GoogTempRangeSetting_State_Map* self,
+IotaStatus GoogTempRangeSetting_State_to_json(
+    const GoogTempRangeSetting_State* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      GoogTempRangeSetting_State_Map_json_encode_callback, self);
+      GoogTempRangeSetting_State_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -379,8 +378,8 @@ IotaStatus GoogTempRangeSetting_State_Map_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus GoogTempRangeSetting_State_Map_update_from_json(
-    GoogTempRangeSetting_State_Map* self,
+IotaStatus GoogTempRangeSetting_State_update_from_json(
+    GoogTempRangeSetting_State* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -388,206 +387,200 @@ IotaStatus GoogTempRangeSetting_State_Map_update_from_json(
     return status;
   }
 
-  return GoogTempRangeSetting_State_Map_json_decode_callback(&json_context, 0,
-                                                             self);
+  return GoogTempRangeSetting_State_json_decode_callback(&json_context, 0,
+                                                         self);
 }
 
-void GoogTempRangeSetting_State_Map_set_low_set_point_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_low_set_point_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_low_set_point_c ||
                      self->data_.low_set_point_c != value);
   if (did_change) {
     self->data_.has_low_set_point_c = 1;
     self->data_.low_set_point_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_low_set_point_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_low_set_point_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_low_set_point_c) {
     return;
   }
 
   self->data_.has_low_set_point_c = 0;
   self->data_.low_set_point_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_set_high_set_point_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_high_set_point_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_high_set_point_c ||
                      self->data_.high_set_point_c != value);
   if (did_change) {
     self->data_.has_high_set_point_c = 1;
     self->data_.high_set_point_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_high_set_point_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_high_set_point_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_high_set_point_c) {
     return;
   }
 
   self->data_.has_high_set_point_c = 0;
   self->data_.high_set_point_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_set_minimum_low_set_point_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_minimum_low_set_point_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_minimum_low_set_point_c ||
                      self->data_.minimum_low_set_point_c != value);
   if (did_change) {
     self->data_.has_minimum_low_set_point_c = 1;
     self->data_.minimum_low_set_point_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_minimum_low_set_point_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_minimum_low_set_point_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_minimum_low_set_point_c) {
     return;
   }
 
   self->data_.has_minimum_low_set_point_c = 0;
   self->data_.minimum_low_set_point_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_set_maximum_low_set_point_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_maximum_low_set_point_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_maximum_low_set_point_c ||
                      self->data_.maximum_low_set_point_c != value);
   if (did_change) {
     self->data_.has_maximum_low_set_point_c = 1;
     self->data_.maximum_low_set_point_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_maximum_low_set_point_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_maximum_low_set_point_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_maximum_low_set_point_c) {
     return;
   }
 
   self->data_.has_maximum_low_set_point_c = 0;
   self->data_.maximum_low_set_point_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_set_minimum_high_set_point_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_minimum_high_set_point_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_minimum_high_set_point_c ||
                      self->data_.minimum_high_set_point_c != value);
   if (did_change) {
     self->data_.has_minimum_high_set_point_c = 1;
     self->data_.minimum_high_set_point_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_minimum_high_set_point_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_minimum_high_set_point_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_minimum_high_set_point_c) {
     return;
   }
 
   self->data_.has_minimum_high_set_point_c = 0;
   self->data_.minimum_high_set_point_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_set_maximum_high_set_point_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_maximum_high_set_point_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_maximum_high_set_point_c ||
                      self->data_.maximum_high_set_point_c != value);
   if (did_change) {
     self->data_.has_maximum_high_set_point_c = 1;
     self->data_.maximum_high_set_point_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_maximum_high_set_point_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_maximum_high_set_point_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_maximum_high_set_point_c) {
     return;
   }
 
   self->data_.has_maximum_high_set_point_c = 0;
   self->data_.maximum_high_set_point_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_set_minimum_delta_c_(
-    GoogTempRangeSetting_State_Map* self,
+void GoogTempRangeSetting_State_set_minimum_delta_c_(
+    GoogTempRangeSetting_State* self,
     const float value) {
   bool did_change = (!self->data_.has_minimum_delta_c ||
                      self->data_.minimum_delta_c != value);
   if (did_change) {
     self->data_.has_minimum_delta_c = 1;
     self->data_.minimum_delta_c = value;
-    GoogTempRangeSetting_State_Map_on_change_(self);
+    GoogTempRangeSetting_State_on_change_(self);
   }
 }
 
-void GoogTempRangeSetting_State_Map_del_minimum_delta_c_(
-    GoogTempRangeSetting_State_Map* self) {
+void GoogTempRangeSetting_State_del_minimum_delta_c_(
+    GoogTempRangeSetting_State* self) {
   if (!self->data_.has_minimum_delta_c) {
     return;
   }
 
   self->data_.has_minimum_delta_c = 0;
   self->data_.minimum_delta_c = (float)0;
-  GoogTempRangeSetting_State_Map_on_change_(self);
+  GoogTempRangeSetting_State_on_change_(self);
 }
 
-void GoogTempRangeSetting_State_Map_init(
-    GoogTempRangeSetting_State_Map* self,
-    GoogTempRangeSetting_State_Map_OnChange on_change,
+void GoogTempRangeSetting_State_init(
+    GoogTempRangeSetting_State* self,
+    GoogTempRangeSetting_State_OnChange on_change,
     void* on_change_data) {
-  *self = (GoogTempRangeSetting_State_Map){
+  *self = (GoogTempRangeSetting_State){
       .data_ = (GoogTempRangeSetting_State_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_low_set_point_c_ =
-          GoogTempRangeSetting_State_Map_set_low_set_point_c_,
-      .del_low_set_point_c_ =
-          GoogTempRangeSetting_State_Map_del_low_set_point_c_,
-      .set_high_set_point_c_ =
-          GoogTempRangeSetting_State_Map_set_high_set_point_c_,
-      .del_high_set_point_c_ =
-          GoogTempRangeSetting_State_Map_del_high_set_point_c_,
+      .set_low_set_point_c_ = GoogTempRangeSetting_State_set_low_set_point_c_,
+      .del_low_set_point_c_ = GoogTempRangeSetting_State_del_low_set_point_c_,
+      .set_high_set_point_c_ = GoogTempRangeSetting_State_set_high_set_point_c_,
+      .del_high_set_point_c_ = GoogTempRangeSetting_State_del_high_set_point_c_,
       .set_minimum_low_set_point_c_ =
-          GoogTempRangeSetting_State_Map_set_minimum_low_set_point_c_,
+          GoogTempRangeSetting_State_set_minimum_low_set_point_c_,
       .del_minimum_low_set_point_c_ =
-          GoogTempRangeSetting_State_Map_del_minimum_low_set_point_c_,
+          GoogTempRangeSetting_State_del_minimum_low_set_point_c_,
       .set_maximum_low_set_point_c_ =
-          GoogTempRangeSetting_State_Map_set_maximum_low_set_point_c_,
+          GoogTempRangeSetting_State_set_maximum_low_set_point_c_,
       .del_maximum_low_set_point_c_ =
-          GoogTempRangeSetting_State_Map_del_maximum_low_set_point_c_,
+          GoogTempRangeSetting_State_del_maximum_low_set_point_c_,
       .set_minimum_high_set_point_c_ =
-          GoogTempRangeSetting_State_Map_set_minimum_high_set_point_c_,
+          GoogTempRangeSetting_State_set_minimum_high_set_point_c_,
       .del_minimum_high_set_point_c_ =
-          GoogTempRangeSetting_State_Map_del_minimum_high_set_point_c_,
+          GoogTempRangeSetting_State_del_minimum_high_set_point_c_,
       .set_maximum_high_set_point_c_ =
-          GoogTempRangeSetting_State_Map_set_maximum_high_set_point_c_,
+          GoogTempRangeSetting_State_set_maximum_high_set_point_c_,
       .del_maximum_high_set_point_c_ =
-          GoogTempRangeSetting_State_Map_del_maximum_high_set_point_c_,
-      .set_minimum_delta_c_ =
-          GoogTempRangeSetting_State_Map_set_minimum_delta_c_,
-      .del_minimum_delta_c_ =
-          GoogTempRangeSetting_State_Map_del_minimum_delta_c_,
+          GoogTempRangeSetting_State_del_maximum_high_set_point_c_,
+      .set_minimum_delta_c_ = GoogTempRangeSetting_State_set_minimum_delta_c_,
+      .del_minimum_delta_c_ = GoogTempRangeSetting_State_del_minimum_delta_c_,
   };
 }

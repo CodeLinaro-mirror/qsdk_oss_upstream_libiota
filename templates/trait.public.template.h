@@ -27,6 +27,7 @@
 #include <stdint.h>
 
 #include "{{ env.include_dir }}/{{ c_header(trait, 'enums') }}"
+#include "{{ env.include_dir }}/{{ c_header(trait, 'maps') }}"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -37,38 +38,6 @@
 extern "C" {
 #endif
 
-## START MACROS
-%% macro define_default(name, default)
-#ifndef {{ name }}
-#define {{ name }} {{ default }}
-#endif
-%% endmacro
-
-## Declare a struct and all of its default sizeof defines.
-%% macro define_struct(name, field_list)
-%% for field in field_list
-%%   if c_type(field) == 'char'
-{{ define_default(name + '_SIZEOF_' + field.macro_name, 256) }}
-%%-   endif
-%% endfor
-
-typedef struct {
-%% if not field_list
-  char _empty;  // No fields.
-%% else
-%%   for field in field_list
-%%     if c_type(field) == 'char'
-  char {{ field.name }}[{{ name + '_SIZEOF_' + field.macro_name }}];
-%%     else
-  {{ c_type(field) }} {{ field.name }};
-%%     endif
-%%   endfor
-%% endif
-} {{ name }};
-%% endmacro
-
-## END MACROS
-
 static const uint32_t {{ c_const(trait, 'Id') }} = {{ full_id(trait) }};
 static const char {{ c_const(trait, 'Name') }}[] = {{
   quote(trait.camel_name) }};
@@ -76,24 +45,7 @@ static const char {{ c_const(trait, 'Name') }}[] = {{
 // Forward declaration of main trait struct.
 typedef struct {{ c_type(trait) }}_ {{ c_type(trait) }};
 
-## START STRUCTS
-%% for struct in trait.struct_list
-/** {{ struct.name }} struct for the {{ c_type(trait) }} trait. */
-{{ define_struct(c_type(struct), struct.field_list) }}
-%% endfor
-## END STRUCTS
-
-/** State data for the {{ c_type(trait) }} trait. */
-{{ define_struct(c_type(trait.state_list), trait.state_list) }}
-
-## START COMMANDS
 %% for command in trait.command_list
-/** Parameters struct for the {{ command.name }} command. */
-{{ define_struct(c_type(command, 'Params'), command.parameter_list) }}
-
-/** Results struct for the {{ command.name }} command. */
-{{ define_struct(c_type(command, 'Results'), command.result_list) }}
-
 /** Callback for the {{ command.name }} command. */
 typedef IotaTraitCallbackStatus (*{{ c_type(command, 'Handler') }})(
         {{ c_type(trait) }}* self,
@@ -103,7 +55,6 @@ typedef IotaTraitCallbackStatus (*{{ c_type(command, 'Handler') }})(
         void* user_data);
 
 %% endfor
-## END COMMANDS
 
 ## START OF TRAIT CORE
 /** Command handlers for the {{ c_type(trait) }} trait. */
@@ -136,18 +87,8 @@ IotaStatus {{ c_type(trait, 'dispatch') }}(
   IotaTraitCommandContext* command_context,
   IotaBuffer* result);
 
-/** Set the current state of this {{ c_type(trait) }} trait. */
-void {{c_type(trait, 'set_state')}}(
-    {{c_type(trait)}} * self,
-    const {{c_type(trait.state_list)}} * state);
-
-/**
- * Copies the current state of this {{ c_type(trait) }} trait into the
- * given pointer.
- */
-void {{ c_type(trait, 'get_state') }}(
-    {{ c_type(trait) }}* self,
-    {{ c_type(trait.state_list) }}* state);
+{{ c_type(trait.state_list) }}* {{ c_type(trait, 'get_state') }}(
+    {{ c_type(trait) }}* self);
 
 /** JSON Schema descriptor for the {{ c_type(trait) }} trait. */
 extern const char {{ c_const(trait, 'JsonSchema') }}[];

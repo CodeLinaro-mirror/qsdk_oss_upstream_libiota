@@ -43,37 +43,20 @@ struct GoogTempRangeSetting_ {
   GoogTempRangeSetting_Handlers handlers;
 };
 
-/**
- * Decode a GoogTempRangeSetting_SetConfig_Params object from a tokenized JSON
- * buffer.
- */
-IotaStatus GoogTempRangeSetting_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempRangeSetting_SetConfig_Params* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("lowSetPointC", &obj->low_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("highSetPointC", &obj->high_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** GoogTempRangeSetting specific dispatch method. */
 IotaStatus GoogTempRangeSetting_SetConfig_dispatch_(
     GoogTempRangeSetting* self,
     IotaTraitCommandContext* command,
     IotaBuffer* result_buffer) {
   GoogTempRangeSetting_SetConfig_Params params = {};
+  GoogTempRangeSetting_SetConfig_Params_init(&params, NULL, NULL);
   GoogTempRangeSetting_SetConfig_Results results = {};
+  GoogTempRangeSetting_SetConfig_Results_init(&results, NULL, NULL);
   GoogTempRangeSetting_Errors error;
   if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogTempRangeSetting_SetConfig_Params_jsmn_decode_(
-        (const IotaJsonContext*)command, command->parameter_index, &params);
+    IotaStatus status =
+        GoogTempRangeSetting_SetConfig_Params_json_decode_callback(
+            (const IotaJsonContext*)command, command->parameter_index, &params);
     if (!is_iota_status_success(status)) {
       return status;
     }
@@ -107,89 +90,6 @@ IotaStatus GoogTempRangeSetting_SetConfig_dispatch_(
   return kIotaStatusSuccess;
 }
 
-/** Iota JSON Encoder callback for GoogTempRangeSetting_State. */
-bool GoogTempRangeSetting_State_json_encode_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  // The struct we're trying to encode.
-  const GoogTempRangeSetting_State* obj =
-      (const GoogTempRangeSetting_State*)data;
-  IotaJsonObjectPair pair = {};
-
-  pair = iota_json_object_pair("lowSetPointC",
-                               iota_json_float(obj->low_set_point_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("highSetPointC",
-                               iota_json_float(obj->high_set_point_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("minimumLowSetPointC",
-                               iota_json_float(obj->minimum_low_set_point_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("maximumLowSetPointC",
-                               iota_json_float(obj->maximum_low_set_point_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("minimumHighSetPointC",
-                               iota_json_float(obj->minimum_high_set_point_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("maximumHighSetPointC",
-                               iota_json_float(obj->maximum_high_set_point_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  pair = iota_json_object_pair("minimumDeltaC",
-                               iota_json_float(obj->minimum_delta_c));
-  if (!iota_json_object_callback_append(context, &pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-/**
- * Decode a GoogTempRangeSetting_State object from a tokenized JSON buffer.
- */
-IotaStatus GoogTempRangeSetting_State_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogTempRangeSetting_State* obj) {
-  IotaField config_params_table[] = {
-      iota_field_float("lowSetPointC", &obj->low_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("highSetPointC", &obj->high_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("minimumLowSetPointC", &obj->minimum_low_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("maximumLowSetPointC", &obj->maximum_low_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("minimumHighSetPointC", &obj->minimum_high_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("maximumHighSetPointC", &obj->maximum_high_set_point_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-      iota_field_float("minimumDeltaC", &obj->minimum_delta_c,
-                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
-  };
-
-  return iota_scan_json(json_context, config_params_table,
-                        iota_field_count(sizeof(config_params_table)),
-                        parent_token);
-}
-
 /** Generic destroy callback for the IotaTrait vtable. */
 static void GoogTempRangeSetting_destroy_(IotaTrait* self) {
   GoogTempRangeSetting_destroy((GoogTempRangeSetting*)self);
@@ -209,8 +109,15 @@ static bool GoogTempRangeSetting_encode_state_(
     const IotaTrait* self,
     IotaJsonObjectCallbackContext* context) {
   GoogTempRangeSetting* trait = (GoogTempRangeSetting*)self;
-  return GoogTempRangeSetting_State_json_encode_callback_(
+  return GoogTempRangeSetting_State_json_encode_callback(
       context, (void*)(&trait->state));
+}
+
+static void GoogTempRangeSetting_on_state_change_(
+    GoogTempRangeSetting_State* state,
+    void* data) {
+  GoogTempRangeSetting* self = (GoogTempRangeSetting*)data;
+  iota_trait_notify_state_change((IotaTrait*)self);
 }
 
 /** IotaTrait vtable for the GoogTempRangeSetting trait. */
@@ -232,6 +139,9 @@ GoogTempRangeSetting* GoogTempRangeSetting_create(const char* name) {
           kGoogTempRangeSetting_Name, name,
           iota_json_raw(kGoogTempRangeSetting_JsonSchema))};
 
+  GoogTempRangeSetting_State_init(&self->state,
+                                  GoogTempRangeSetting_on_state_change_, self);
+
   return self;
 }
 
@@ -249,44 +159,9 @@ void GoogTempRangeSetting_set_callbacks(
   iota_trait_set_user_data((IotaTrait*)self, user_data);
 }
 
-/** State change detector. */
-static bool state_eq_(const GoogTempRangeSetting_State* a,
-                      const GoogTempRangeSetting_State* b) {
-  if (a->low_set_point_c != b->low_set_point_c) {
-    return false;
-  }
-  if (a->high_set_point_c != b->high_set_point_c) {
-    return false;
-  }
-  if (a->minimum_low_set_point_c != b->minimum_low_set_point_c) {
-    return false;
-  }
-  if (a->maximum_low_set_point_c != b->maximum_low_set_point_c) {
-    return false;
-  }
-  if (a->minimum_high_set_point_c != b->minimum_high_set_point_c) {
-    return false;
-  }
-  if (a->maximum_high_set_point_c != b->maximum_high_set_point_c) {
-    return false;
-  }
-  if (a->minimum_delta_c != b->minimum_delta_c) {
-    return false;
-  }
-  return true;
-}
-
-void GoogTempRangeSetting_set_state(GoogTempRangeSetting* self,
-                                    const GoogTempRangeSetting_State* state) {
-  if (!state_eq_(&self->state, state)) {
-    self->state = *state;
-    iota_trait_notify_state_change(&self->base);
-  }
-}
-
-void GoogTempRangeSetting_get_state(GoogTempRangeSetting* self,
-                                    GoogTempRangeSetting_State* state) {
-  *state = self->state;
+GoogTempRangeSetting_State* GoogTempRangeSetting_get_state(
+    GoogTempRangeSetting* self) {
+  return &self->state;
 }
 
 /** GoogTempRangeSetting specific dispatch method. */

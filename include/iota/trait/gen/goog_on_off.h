@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "include/iota/trait/gen/goog_on_off_enums.h"
+#include "include/iota/trait/gen/goog_on_off_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
@@ -40,17 +41,6 @@ static const char kGoogOnOff_Name[] = "onOff";
 
 // Forward declaration of main trait struct.
 typedef struct GoogOnOff_ GoogOnOff;
-
-/** State data for the GoogOnOff trait. */
-typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_State;
-
-/** Parameters struct for the SetConfig command. */
-typedef struct { GoogOnOff_OnOffState state; } GoogOnOff_SetConfig_Params;
-
-/** Results struct for the SetConfig command. */
-typedef struct {
-  char _empty;  // No fields.
-} GoogOnOff_SetConfig_Results;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogOnOff_SetConfig_Handler)(
@@ -81,14 +71,7 @@ IotaStatus GoogOnOff_dispatch(GoogOnOff* self,
                               IotaTraitCommandContext* command_context,
                               IotaBuffer* result);
 
-/** Set the current state of this GoogOnOff trait. */
-void GoogOnOff_set_state(GoogOnOff* self, const GoogOnOff_State* state);
-
-/**
- * Copies the current state of this GoogOnOff trait into the
- * given pointer.
- */
-void GoogOnOff_get_state(GoogOnOff* self, GoogOnOff_State* state);
+GoogOnOff_State* GoogOnOff_get_state(GoogOnOff* self);
 
 /** JSON Schema descriptor for the GoogOnOff trait. */
 extern const char kGoogOnOff_JsonSchema[];

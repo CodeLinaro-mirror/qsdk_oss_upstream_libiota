@@ -35,18 +35,18 @@
 extern "C" {
 #endif
 
-typedef struct GoogHvacSubsystemController_SetConfig_Params_Map_
-    GoogHvacSubsystemController_SetConfig_Params_Map;
+typedef struct GoogHvacSubsystemController_SetConfig_Params_
+    GoogHvacSubsystemController_SetConfig_Params;
 
-typedef void (*GoogHvacSubsystemController_SetConfig_Params_Map_OnChange)(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+typedef void (*GoogHvacSubsystemController_SetConfig_Params_OnChange)(
+    GoogHvacSubsystemController_SetConfig_Params* self,
     void* data);
 
 /** Initializes the given GoogHvacSubsystemController_SetConfig_Params instance.
  */
-void GoogHvacSubsystemController_SetConfig_Params_Map_init(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
-    GoogHvacSubsystemController_SetConfig_Params_Map_OnChange on_change,
+void GoogHvacSubsystemController_SetConfig_Params_init(
+    GoogHvacSubsystemController_SetConfig_Params* self,
+    GoogHvacSubsystemController_SetConfig_Params_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -54,7 +54,7 @@ void GoogHvacSubsystemController_SetConfig_Params_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback(
+bool GoogHvacSubsystemController_SetConfig_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -63,8 +63,7 @@ bool GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus
-GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -72,20 +71,20 @@ GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_to_json(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_to_json(
+    const GoogHvacSubsystemController_SetConfig_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_update_from_json(
-    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_update_from_json(
+    GoogHvacSubsystemController_SetConfig_Params* self,
     const IotaConstBuffer* json);
 
 // The GoogHvacSubsystemController_SetConfig_Params_Data and
-// GoogHvacSubsystemController_SetConfig_Params_Map structs should only be
-// accessed through the macros defined in include/iota/map.h.
+// GoogHvacSubsystemController_SetConfig_Params structs should only be accessed
+// through the macros defined in include/iota/map.h.
 
 typedef struct {
   // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
@@ -96,31 +95,31 @@ typedef struct {
   unsigned int has_controller_mode : 1;
 } GoogHvacSubsystemController_SetConfig_Params_Data;
 
-struct GoogHvacSubsystemController_SetConfig_Params_Map_ {
+struct GoogHvacSubsystemController_SetConfig_Params_ {
   GoogHvacSubsystemController_SetConfig_Params_Data data_;
-  GoogHvacSubsystemController_SetConfig_Params_Map_OnChange on_change_;
+  GoogHvacSubsystemController_SetConfig_Params_OnChange on_change_;
   void* on_change_data_;
 
   void (*set_controller_mode_)(
-      GoogHvacSubsystemController_SetConfig_Params_Map* self,
+      GoogHvacSubsystemController_SetConfig_Params* self,
       const GoogHvacSubsystemController_ControllerMode value);
 
   void (*del_controller_mode_)(
-      GoogHvacSubsystemController_SetConfig_Params_Map* self);
+      GoogHvacSubsystemController_SetConfig_Params* self);
 };
 
-typedef struct GoogHvacSubsystemController_SetConfig_Results_Map_
-    GoogHvacSubsystemController_SetConfig_Results_Map;
+typedef struct GoogHvacSubsystemController_SetConfig_Results_
+    GoogHvacSubsystemController_SetConfig_Results;
 
-typedef void (*GoogHvacSubsystemController_SetConfig_Results_Map_OnChange)(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+typedef void (*GoogHvacSubsystemController_SetConfig_Results_OnChange)(
+    GoogHvacSubsystemController_SetConfig_Results* self,
     void* data);
 
 /** Initializes the given GoogHvacSubsystemController_SetConfig_Results
  * instance. */
-void GoogHvacSubsystemController_SetConfig_Results_Map_init(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
-    GoogHvacSubsystemController_SetConfig_Results_Map_OnChange on_change,
+void GoogHvacSubsystemController_SetConfig_Results_init(
+    GoogHvacSubsystemController_SetConfig_Results* self,
+    GoogHvacSubsystemController_SetConfig_Results_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -128,7 +127,7 @@ void GoogHvacSubsystemController_SetConfig_Results_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback(
+bool GoogHvacSubsystemController_SetConfig_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -137,8 +136,7 @@ bool GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus
-GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -146,42 +144,42 @@ GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_to_json(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_to_json(
+    const GoogHvacSubsystemController_SetConfig_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_update_from_json(
-    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_update_from_json(
+    GoogHvacSubsystemController_SetConfig_Results* self,
     const IotaConstBuffer* json);
 
 // The GoogHvacSubsystemController_SetConfig_Results_Data and
-// GoogHvacSubsystemController_SetConfig_Results_Map structs should only be
-// accessed through the macros defined in include/iota/map.h.
+// GoogHvacSubsystemController_SetConfig_Results structs should only be accessed
+// through the macros defined in include/iota/map.h.
 
 typedef struct {
   char _empty;  // No fields.
 } GoogHvacSubsystemController_SetConfig_Results_Data;
 
-struct GoogHvacSubsystemController_SetConfig_Results_Map_ {
+struct GoogHvacSubsystemController_SetConfig_Results_ {
   GoogHvacSubsystemController_SetConfig_Results_Data data_;
-  GoogHvacSubsystemController_SetConfig_Results_Map_OnChange on_change_;
+  GoogHvacSubsystemController_SetConfig_Results_OnChange on_change_;
   void* on_change_data_;
 };
 
-typedef struct GoogHvacSubsystemController_State_Map_
-    GoogHvacSubsystemController_State_Map;
+typedef struct GoogHvacSubsystemController_State_
+    GoogHvacSubsystemController_State;
 
-typedef void (*GoogHvacSubsystemController_State_Map_OnChange)(
-    GoogHvacSubsystemController_State_Map* self,
+typedef void (*GoogHvacSubsystemController_State_OnChange)(
+    GoogHvacSubsystemController_State* self,
     void* data);
 
 /** Initializes the given GoogHvacSubsystemController_State instance. */
-void GoogHvacSubsystemController_State_Map_init(
-    GoogHvacSubsystemController_State_Map* self,
-    GoogHvacSubsystemController_State_Map_OnChange on_change,
+void GoogHvacSubsystemController_State_init(
+    GoogHvacSubsystemController_State* self,
+    GoogHvacSubsystemController_State_OnChange on_change,
     void* on_change_data);
 
 /**
@@ -189,7 +187,7 @@ void GoogHvacSubsystemController_State_Map_init(
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool GoogHvacSubsystemController_State_Map_json_encode_callback(
+bool GoogHvacSubsystemController_State_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -198,7 +196,7 @@ bool GoogHvacSubsystemController_State_Map_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus GoogHvacSubsystemController_State_Map_json_decode_callback(
+IotaStatus GoogHvacSubsystemController_State_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -206,20 +204,20 @@ IotaStatus GoogHvacSubsystemController_State_Map_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus GoogHvacSubsystemController_State_Map_to_json(
-    GoogHvacSubsystemController_State_Map* self,
+IotaStatus GoogHvacSubsystemController_State_to_json(
+    const GoogHvacSubsystemController_State* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus GoogHvacSubsystemController_State_Map_update_from_json(
-    GoogHvacSubsystemController_State_Map* self,
+IotaStatus GoogHvacSubsystemController_State_update_from_json(
+    GoogHvacSubsystemController_State* self,
     const IotaConstBuffer* json);
 
 // The GoogHvacSubsystemController_State_Data and
-// GoogHvacSubsystemController_State_Map structs should only be accessed through
-// the macros defined in include/iota/map.h.
+// GoogHvacSubsystemController_State structs should only be accessed through the
+// macros defined in include/iota/map.h.
 
 typedef struct {
   // These 5 fields should be accessed via IOTA_MAP_HAS,
@@ -238,41 +236,37 @@ typedef struct {
   unsigned int has_supports_mode_auto : 1;
 } GoogHvacSubsystemController_State_Data;
 
-struct GoogHvacSubsystemController_State_Map_ {
+struct GoogHvacSubsystemController_State_ {
   GoogHvacSubsystemController_State_Data data_;
-  GoogHvacSubsystemController_State_Map_OnChange on_change_;
+  GoogHvacSubsystemController_State_OnChange on_change_;
   void* on_change_data_;
 
   void (*set_controller_mode_)(
-      GoogHvacSubsystemController_State_Map* self,
+      GoogHvacSubsystemController_State* self,
       const GoogHvacSubsystemController_ControllerMode value);
 
-  void (*del_controller_mode_)(GoogHvacSubsystemController_State_Map* self);
+  void (*del_controller_mode_)(GoogHvacSubsystemController_State* self);
 
   void (*set_subsystem_state_)(
-      GoogHvacSubsystemController_State_Map* self,
+      GoogHvacSubsystemController_State* self,
       const GoogHvacSubsystemController_SubsystemState value);
 
-  void (*del_subsystem_state_)(GoogHvacSubsystemController_State_Map* self);
+  void (*del_subsystem_state_)(GoogHvacSubsystemController_State* self);
 
-  void (*set_supports_mode_disabled_)(
-      GoogHvacSubsystemController_State_Map* self,
-      const bool value);
+  void (*set_supports_mode_disabled_)(GoogHvacSubsystemController_State* self,
+                                      const bool value);
 
-  void (*del_supports_mode_disabled_)(
-      GoogHvacSubsystemController_State_Map* self);
+  void (*del_supports_mode_disabled_)(GoogHvacSubsystemController_State* self);
 
-  void (*set_supports_mode_always_on_)(
-      GoogHvacSubsystemController_State_Map* self,
-      const bool value);
+  void (*set_supports_mode_always_on_)(GoogHvacSubsystemController_State* self,
+                                       const bool value);
 
-  void (*del_supports_mode_always_on_)(
-      GoogHvacSubsystemController_State_Map* self);
+  void (*del_supports_mode_always_on_)(GoogHvacSubsystemController_State* self);
 
-  void (*set_supports_mode_auto_)(GoogHvacSubsystemController_State_Map* self,
+  void (*set_supports_mode_auto_)(GoogHvacSubsystemController_State* self,
                                   const bool value);
 
-  void (*del_supports_mode_auto_)(GoogHvacSubsystemController_State_Map* self);
+  void (*del_supports_mode_auto_)(GoogHvacSubsystemController_State* self);
 };
 
 #ifdef __cplusplus

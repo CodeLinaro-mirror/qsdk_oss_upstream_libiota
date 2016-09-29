@@ -61,14 +61,6 @@ bool init_(IotaDevice* device) {
     return false;
   }
 
-  // Failsafe defaults.
-  GoogDevice_State default_state = {.name = "unknown",
-                                    .description = "unknown",
-                                    .hardware_id = "unknown",
-                                    .serial_number = "unknown",
-                                    .firmware_version = "unknown"};
-  GoogDevice_set_state(device_trait, &default_state);
-
   for (size_t i = 0; i < device->trait_count; ++i) {
     iota_trait_set_parent_device(device->traits[i], device);
     iota_trait_reset_state_version(device->traits[i]);
