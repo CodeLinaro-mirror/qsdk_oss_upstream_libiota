@@ -46,6 +46,59 @@ bool GoogTempUnitsSetting_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogTempUnitsSetting_SetConfig_Params_Map* self =
+      (GoogTempUnitsSetting_SetConfig_Params_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_enum(
+          "units", (int*)(&self->data_.units), kIotaFieldOptional,
+          (EnumParserCallback)
+              GoogTempUnitsSetting_TemperatureUnits_buffer_to_value),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_units = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_to_json(
+    GoogTempUnitsSetting_SetConfig_Params_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogTempUnitsSetting_SetConfig_Params_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempUnitsSetting_SetConfig_Params_Map_update_from_json(
+    GoogTempUnitsSetting_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogTempUnitsSetting_SetConfig_Params_Map_json_decode_callback(
+      &json_context, 0, self);
+}
+
 void GoogTempUnitsSetting_SetConfig_Params_Map_set_units_(
     GoogTempUnitsSetting_SetConfig_Params_Map* self,
     const GoogTempUnitsSetting_TemperatureUnits value) {
@@ -95,6 +148,39 @@ bool GoogTempUnitsSetting_SetConfig_Results_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_to_json(
+    GoogTempUnitsSetting_SetConfig_Results_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogTempUnitsSetting_SetConfig_Results_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempUnitsSetting_SetConfig_Results_Map_update_from_json(
+    GoogTempUnitsSetting_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogTempUnitsSetting_SetConfig_Results_Map_json_decode_callback(
+      &json_context, 0, self);
+}
+
 void GoogTempUnitsSetting_SetConfig_Results_Map_init(
     GoogTempUnitsSetting_SetConfig_Results_Map* self,
     GoogTempUnitsSetting_SetConfig_Results_Map_OnChange on_change,
@@ -131,6 +217,58 @@ bool GoogTempUnitsSetting_State_Map_json_encode_callback(
     }
   }
   return true;
+}
+
+IotaStatus GoogTempUnitsSetting_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogTempUnitsSetting_State_Map* self = (GoogTempUnitsSetting_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_enum(
+          "units", (int*)(&self->data_.units), kIotaFieldRequired,
+          (EnumParserCallback)
+              GoogTempUnitsSetting_TemperatureUnits_buffer_to_value),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_units = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogTempUnitsSetting_State_Map_to_json(
+    GoogTempUnitsSetting_State_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogTempUnitsSetting_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempUnitsSetting_State_Map_update_from_json(
+    GoogTempUnitsSetting_State_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogTempUnitsSetting_State_Map_json_decode_callback(&json_context, 0,
+                                                             self);
 }
 
 void GoogTempUnitsSetting_State_Map_set_units_(

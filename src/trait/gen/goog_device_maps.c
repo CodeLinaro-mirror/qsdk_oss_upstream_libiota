@@ -57,6 +57,69 @@ bool GoogDevice_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogDevice_SetConfig_Params_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogDevice_SetConfig_Params_Map* self =
+      (GoogDevice_SetConfig_Params_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_string("name", &self->data_.name[0], kIotaFieldOptional,
+                        sizeof(self->data_.name)),
+
+      iota_field_string("location", &self->data_.location[0],
+                        kIotaFieldOptional, sizeof(self->data_.location)),
+
+      iota_field_string("description", &self->data_.description[0],
+                        kIotaFieldOptional, sizeof(self->data_.description)),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_name = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_location = true;
+  }
+  if (config_params_table[2].is_present) {
+    self->data_.has_description = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogDevice_SetConfig_Params_Map_to_json(
+    GoogDevice_SetConfig_Params_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogDevice_SetConfig_Params_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogDevice_SetConfig_Params_Map_update_from_json(
+    GoogDevice_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogDevice_SetConfig_Params_Map_json_decode_callback(&json_context, 0,
+                                                              self);
+}
+
 size_t GoogDevice_SetConfig_Params_Map_set_name_(
     GoogDevice_SetConfig_Params_Map* self,
     const char* value) {
@@ -193,6 +256,39 @@ bool GoogDevice_SetConfig_Results_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogDevice_SetConfig_Results_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogDevice_SetConfig_Results_Map_to_json(
+    GoogDevice_SetConfig_Results_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogDevice_SetConfig_Results_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogDevice_SetConfig_Results_Map_update_from_json(
+    GoogDevice_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogDevice_SetConfig_Results_Map_json_decode_callback(&json_context, 0,
+                                                               self);
+}
+
 void GoogDevice_SetConfig_Results_Map_init(
     GoogDevice_SetConfig_Results_Map* self,
     GoogDevice_SetConfig_Results_Map_OnChange on_change,
@@ -259,6 +355,84 @@ bool GoogDevice_State_Map_json_encode_callback(
     }
   }
   return true;
+}
+
+IotaStatus GoogDevice_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogDevice_State_Map* self = (GoogDevice_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_string("name", &self->data_.name[0], kIotaFieldRequired,
+                        sizeof(self->data_.name)),
+
+      iota_field_string("location", &self->data_.location[0],
+                        kIotaFieldOptional, sizeof(self->data_.location)),
+
+      iota_field_string("description", &self->data_.description[0],
+                        kIotaFieldRequired, sizeof(self->data_.description)),
+
+      iota_field_string("serialNumber", &self->data_.serial_number[0],
+                        kIotaFieldRequired, sizeof(self->data_.serial_number)),
+
+      iota_field_string("hardwareId", &self->data_.hardware_id[0],
+                        kIotaFieldRequired, sizeof(self->data_.hardware_id)),
+
+      iota_field_string("firmwareVersion", &self->data_.firmware_version[0],
+                        kIotaFieldRequired,
+                        sizeof(self->data_.firmware_version)),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_name = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_location = true;
+  }
+  if (config_params_table[2].is_present) {
+    self->data_.has_description = true;
+  }
+  if (config_params_table[3].is_present) {
+    self->data_.has_serial_number = true;
+  }
+  if (config_params_table[4].is_present) {
+    self->data_.has_hardware_id = true;
+  }
+  if (config_params_table[5].is_present) {
+    self->data_.has_firmware_version = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogDevice_State_Map_to_json(GoogDevice_State_Map* self,
+                                        IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogDevice_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogDevice_State_Map_update_from_json(GoogDevice_State_Map* self,
+                                                 const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogDevice_State_Map_json_decode_callback(&json_context, 0, self);
 }
 
 size_t GoogDevice_State_Map_set_name_(GoogDevice_State_Map* self,

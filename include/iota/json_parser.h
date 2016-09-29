@@ -40,6 +40,7 @@ typedef enum {
   kIotaFieldTypeInteger64,
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
+  kIotaFieldTypeDecodeCallback,
   kIotaFieldTypeString,
   kIotaFieldTypeBoolean,
   kIotaFieldTypeIndex,
@@ -51,6 +52,13 @@ typedef enum {
   kIotaFieldRequired = 1,
 } IotaFieldRequiredType;
 
+typedef IotaStatus (*IotaJsonDecodeCallback)(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
+
 typedef union {
   void* unknown_value;
   int32_t* integer_value;
@@ -59,9 +67,8 @@ typedef union {
   char* string_value;
   bool* boolean_value;
   IotaConstBuffer* buffer_value;
+  IotaJsonDecodeCallback decode_callback;
 } IotaFieldPointer;
-
-typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
 
 typedef struct {
   const char* tag;
@@ -81,16 +88,18 @@ typedef struct {
   } maximum;
 
   bool is_required;
+  bool is_present;
 
   const EnumParserCallback enum_parser_callback;
 
   size_t max_length;
 
   IotaFieldPointer field_pointer;
+  void* decode_callback_data;
 } IotaField;
 
 IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
-                              const IotaConstBuffer* command_json);
+                              const IotaConstBuffer* json);
 
 /**
  * Gets the index of ith token index of the JSON array at parent_id.
@@ -103,8 +112,8 @@ int iota_get_ith_array_element(IotaJsonContext* json_context,
                                int index,
                                int parent_id);
 
-IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
-                          const IotaField* field_table,
+IotaStatus iota_scan_json(const IotaJsonContext* json_context,
+                          IotaField* field_table,
                           size_t table_size,
                           size_t parent_id);
 
@@ -120,6 +129,11 @@ IotaField iota_field_string(const char* tag,
 IotaField iota_field_byte_array(const char* tag,
                                 IotaConstBuffer* buffer,
                                 IotaFieldRequiredType is_required);
+
+IotaField iota_field_decode_callback(const char* tag,
+                                    IotaJsonDecodeCallback decode_callback,
+                                    void* data,
+                                    IotaFieldRequiredType is_required);
 
 IotaField iota_field_float(const char* tag,
                            float* output_ptr,

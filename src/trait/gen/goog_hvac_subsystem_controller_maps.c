@@ -47,6 +47,62 @@ bool GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus
+GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogHvacSubsystemController_SetConfig_Params_Map* self =
+      (GoogHvacSubsystemController_SetConfig_Params_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_enum(
+          "controllerMode", (int*)(&self->data_.controller_mode),
+          kIotaFieldOptional,
+          (EnumParserCallback)
+              GoogHvacSubsystemController_ControllerMode_buffer_to_value),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_controller_mode = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_to_json(
+    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogHvacSubsystemController_SetConfig_Params_Map_json_encode_callback,
+      self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogHvacSubsystemController_SetConfig_Params_Map_update_from_json(
+    GoogHvacSubsystemController_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogHvacSubsystemController_SetConfig_Params_Map_json_decode_callback(
+      &json_context, 0, self);
+}
+
 void GoogHvacSubsystemController_SetConfig_Params_Map_set_controller_mode_(
     GoogHvacSubsystemController_SetConfig_Params_Map* self,
     const GoogHvacSubsystemController_ControllerMode value) {
@@ -97,6 +153,41 @@ bool GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback(
     const void* data) {
   // No fields.
   return true;
+}
+
+IotaStatus
+GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_to_json(
+    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogHvacSubsystemController_SetConfig_Results_Map_json_encode_callback,
+      self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogHvacSubsystemController_SetConfig_Results_Map_update_from_json(
+    GoogHvacSubsystemController_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogHvacSubsystemController_SetConfig_Results_Map_json_decode_callback(
+      &json_context, 0, self);
 }
 
 void GoogHvacSubsystemController_SetConfig_Results_Map_init(
@@ -169,6 +260,89 @@ bool GoogHvacSubsystemController_State_Map_json_encode_callback(
     }
   }
   return true;
+}
+
+IotaStatus GoogHvacSubsystemController_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogHvacSubsystemController_State_Map* self =
+      (GoogHvacSubsystemController_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_enum(
+          "controllerMode", (int*)(&self->data_.controller_mode),
+          kIotaFieldRequired,
+          (EnumParserCallback)
+              GoogHvacSubsystemController_ControllerMode_buffer_to_value),
+
+      iota_field_enum(
+          "subsystemState", (int*)(&self->data_.subsystem_state),
+          kIotaFieldRequired,
+          (EnumParserCallback)
+              GoogHvacSubsystemController_SubsystemState_buffer_to_value),
+
+      iota_field_boolean("supportsModeDisabled",
+                         &self->data_.supports_mode_disabled,
+                         kIotaFieldRequired),
+
+      iota_field_boolean("supportsModeAlwaysOn",
+                         &self->data_.supports_mode_always_on,
+                         kIotaFieldRequired),
+
+      iota_field_boolean("supportsModeAuto", &self->data_.supports_mode_auto,
+                         kIotaFieldRequired),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_controller_mode = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_subsystem_state = true;
+  }
+  if (config_params_table[2].is_present) {
+    self->data_.has_supports_mode_disabled = true;
+  }
+  if (config_params_table[3].is_present) {
+    self->data_.has_supports_mode_always_on = true;
+  }
+  if (config_params_table[4].is_present) {
+    self->data_.has_supports_mode_auto = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogHvacSubsystemController_State_Map_to_json(
+    GoogHvacSubsystemController_State_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogHvacSubsystemController_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogHvacSubsystemController_State_Map_update_from_json(
+    GoogHvacSubsystemController_State_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogHvacSubsystemController_State_Map_json_decode_callback(
+      &json_context, 0, self);
 }
 
 void GoogHvacSubsystemController_State_Map_set_controller_mode_(

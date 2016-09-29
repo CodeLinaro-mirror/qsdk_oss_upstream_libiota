@@ -20,6 +20,7 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_MAPS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_COLOR_XY_MAPS_H_
 
+#include <float.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -55,11 +56,29 @@ bool GoogColorXy_ColorCoordinate_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogColorXy_ColorCoordinate_json_decode(
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogColorXy_ColorCoordinate_Map_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogColorXy_ColorCoordinate_Map* self);
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogColorXy_ColorCoordinate_Map_to_json(
+    GoogColorXy_ColorCoordinate_Map* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogColorXy_ColorCoordinate_Map_update_from_json(
+    GoogColorXy_ColorCoordinate_Map* self,
+    const IotaConstBuffer* json);
 
 // The GoogColorXy_ColorCoordinate_Data and GoogColorXy_ColorCoordinate_Map
 // structs should only be accessed through the macros defined in
@@ -112,11 +131,29 @@ bool GoogColorXy_SetConfig_Params_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogColorXy_SetConfig_Params_json_decode(
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogColorXy_SetConfig_Params_Map_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogColorXy_SetConfig_Params_Map* self);
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogColorXy_SetConfig_Params_Map_to_json(
+    GoogColorXy_SetConfig_Params_Map* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogColorXy_SetConfig_Params_Map_update_from_json(
+    GoogColorXy_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json);
 
 // The GoogColorXy_SetConfig_Params_Data and GoogColorXy_SetConfig_Params_Map
 // structs should only be accessed through the macros defined in
@@ -161,11 +198,29 @@ bool GoogColorXy_SetConfig_Results_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogColorXy_SetConfig_Results_json_decode(
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogColorXy_SetConfig_Results_Map_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogColorXy_SetConfig_Results_Map* self);
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogColorXy_SetConfig_Results_Map_to_json(
+    GoogColorXy_SetConfig_Results_Map* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogColorXy_SetConfig_Results_Map_update_from_json(
+    GoogColorXy_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json);
 
 // The GoogColorXy_SetConfig_Results_Data and GoogColorXy_SetConfig_Results_Map
 // structs should only be accessed through the macros defined in
@@ -200,10 +255,27 @@ bool GoogColorXy_State_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogColorXy_State_json_decode(const IotaJsonContext* json_context,
-                                         size_t parent_token,
-                                         GoogColorXy_State_Map* self);
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogColorXy_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogColorXy_State_Map_to_json(GoogColorXy_State_Map* self,
+                                         IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogColorXy_State_Map_update_from_json(GoogColorXy_State_Map* self,
+                                                  const IotaConstBuffer* json);
 
 // The GoogColorXy_State_Data and GoogColorXy_State_Map structs should only be
 // accessed through the macros defined in include/iota/map.h.

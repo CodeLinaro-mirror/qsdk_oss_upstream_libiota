@@ -22,6 +22,7 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, 'MAPS_H_') }}
 #define LIBIOTA_INCLUDE_IOTA_{{ c_macro(trait, 'MAPS_H_') }}
 
+#include <float.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>

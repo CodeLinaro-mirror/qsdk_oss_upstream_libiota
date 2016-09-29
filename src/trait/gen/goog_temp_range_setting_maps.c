@@ -51,6 +51,63 @@ bool GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogTempRangeSetting_SetConfig_Params_Map* self =
+      (GoogTempRangeSetting_SetConfig_Params_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_float("lowSetPointC", &self->data_.low_set_point_c,
+                       kIotaFieldOptional, -FLT_MAX, FLT_MAX),
+
+      iota_field_float("highSetPointC", &self->data_.high_set_point_c,
+                       kIotaFieldOptional, -FLT_MAX, FLT_MAX),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_low_set_point_c = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_high_set_point_c = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_to_json(
+    GoogTempRangeSetting_SetConfig_Params_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogTempRangeSetting_SetConfig_Params_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempRangeSetting_SetConfig_Params_Map_update_from_json(
+    GoogTempRangeSetting_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogTempRangeSetting_SetConfig_Params_Map_json_decode_callback(
+      &json_context, 0, self);
+}
+
 void GoogTempRangeSetting_SetConfig_Params_Map_set_low_set_point_c_(
     GoogTempRangeSetting_SetConfig_Params_Map* self,
     const float value) {
@@ -128,6 +185,39 @@ bool GoogTempRangeSetting_SetConfig_Results_Map_json_encode_callback(
     const void* data) {
   // No fields.
   return true;
+}
+
+IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_to_json(
+    GoogTempRangeSetting_SetConfig_Results_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogTempRangeSetting_SetConfig_Results_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempRangeSetting_SetConfig_Results_Map_update_from_json(
+    GoogTempRangeSetting_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogTempRangeSetting_SetConfig_Results_Map_json_decode_callback(
+      &json_context, 0, self);
 }
 
 void GoogTempRangeSetting_SetConfig_Results_Map_init(
@@ -210,6 +300,96 @@ bool GoogTempRangeSetting_State_Map_json_encode_callback(
     }
   }
   return true;
+}
+
+IotaStatus GoogTempRangeSetting_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogTempRangeSetting_State_Map* self = (GoogTempRangeSetting_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_float("lowSetPointC", &self->data_.low_set_point_c,
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
+
+      iota_field_float("highSetPointC", &self->data_.high_set_point_c,
+                       kIotaFieldRequired, -FLT_MAX, FLT_MAX),
+
+      iota_field_float("minimumLowSetPointC",
+                       &self->data_.minimum_low_set_point_c, kIotaFieldOptional,
+                       -FLT_MAX, FLT_MAX),
+
+      iota_field_float("maximumLowSetPointC",
+                       &self->data_.maximum_low_set_point_c, kIotaFieldOptional,
+                       -FLT_MAX, FLT_MAX),
+
+      iota_field_float("minimumHighSetPointC",
+                       &self->data_.minimum_high_set_point_c,
+                       kIotaFieldOptional, -FLT_MAX, FLT_MAX),
+
+      iota_field_float("maximumHighSetPointC",
+                       &self->data_.maximum_high_set_point_c,
+                       kIotaFieldOptional, -FLT_MAX, FLT_MAX),
+
+      iota_field_float("minimumDeltaC", &self->data_.minimum_delta_c,
+                       kIotaFieldOptional, -FLT_MAX, FLT_MAX),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_low_set_point_c = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_high_set_point_c = true;
+  }
+  if (config_params_table[2].is_present) {
+    self->data_.has_minimum_low_set_point_c = true;
+  }
+  if (config_params_table[3].is_present) {
+    self->data_.has_maximum_low_set_point_c = true;
+  }
+  if (config_params_table[4].is_present) {
+    self->data_.has_minimum_high_set_point_c = true;
+  }
+  if (config_params_table[5].is_present) {
+    self->data_.has_maximum_high_set_point_c = true;
+  }
+  if (config_params_table[6].is_present) {
+    self->data_.has_minimum_delta_c = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogTempRangeSetting_State_Map_to_json(
+    GoogTempRangeSetting_State_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogTempRangeSetting_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogTempRangeSetting_State_Map_update_from_json(
+    GoogTempRangeSetting_State_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogTempRangeSetting_State_Map_json_decode_callback(&json_context, 0,
+                                                             self);
 }
 
 void GoogTempRangeSetting_State_Map_set_low_set_point_c_(

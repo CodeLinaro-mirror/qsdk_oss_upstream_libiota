@@ -51,6 +51,63 @@ bool GoogColorXy_ColorCoordinate_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogColorXy_ColorCoordinate_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogColorXy_ColorCoordinate_Map* self =
+      (GoogColorXy_ColorCoordinate_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_float("colorY", &self->data_.color_y, kIotaFieldRequired, 0.0,
+                       1.0),
+
+      iota_field_float("colorX", &self->data_.color_x, kIotaFieldRequired, 0.0,
+                       1.0),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_color_y = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_color_x = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogColorXy_ColorCoordinate_Map_to_json(
+    GoogColorXy_ColorCoordinate_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogColorXy_ColorCoordinate_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogColorXy_ColorCoordinate_Map_update_from_json(
+    GoogColorXy_ColorCoordinate_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogColorXy_ColorCoordinate_Map_json_decode_callback(&json_context, 0,
+                                                              self);
+}
+
 void GoogColorXy_ColorCoordinate_Map_set_color_y_(
     GoogColorXy_ColorCoordinate_Map* self,
     const float value) {
@@ -138,6 +195,58 @@ bool GoogColorXy_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogColorXy_SetConfig_Params_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogColorXy_SetConfig_Params_Map* self =
+      (GoogColorXy_SetConfig_Params_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_decode_callback(
+          "colorSetting", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
+          &self->data_.color_setting, kIotaFieldOptional),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_color_setting = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogColorXy_SetConfig_Params_Map_to_json(
+    GoogColorXy_SetConfig_Params_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogColorXy_SetConfig_Params_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogColorXy_SetConfig_Params_Map_update_from_json(
+    GoogColorXy_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogColorXy_SetConfig_Params_Map_json_decode_callback(&json_context, 0,
+                                                               self);
+}
+
 void GoogColorXy_SetConfig_Params_Map_set_color_setting_(
     GoogColorXy_SetConfig_Params_Map* self) {
   if (!self->data_.has_color_setting) {
@@ -194,6 +303,39 @@ bool GoogColorXy_SetConfig_Results_Map_json_encode_callback(
     const void* data) {
   // No fields.
   return true;
+}
+
+IotaStatus GoogColorXy_SetConfig_Results_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogColorXy_SetConfig_Results_Map_to_json(
+    GoogColorXy_SetConfig_Results_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogColorXy_SetConfig_Results_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogColorXy_SetConfig_Results_Map_update_from_json(
+    GoogColorXy_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogColorXy_SetConfig_Results_Map_json_decode_callback(&json_context,
+                                                                0, self);
 }
 
 void GoogColorXy_SetConfig_Results_Map_init(
@@ -260,6 +402,75 @@ bool GoogColorXy_State_Map_json_encode_callback(
     }
   }
   return true;
+}
+
+IotaStatus GoogColorXy_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogColorXy_State_Map* self = (GoogColorXy_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_decode_callback(
+          "colorCapRed", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
+          &self->data_.color_cap_red, kIotaFieldRequired),
+
+      iota_field_decode_callback(
+          "colorCapGreen", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
+          &self->data_.color_cap_green, kIotaFieldRequired),
+
+      iota_field_decode_callback(
+          "colorCapBlue", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
+          &self->data_.color_cap_blue, kIotaFieldRequired),
+
+      iota_field_decode_callback(
+          "colorSetting", GoogColorXy_ColorCoordinate_Map_json_decode_callback,
+          &self->data_.color_setting, kIotaFieldRequired),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_color_cap_red = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_color_cap_green = true;
+  }
+  if (config_params_table[2].is_present) {
+    self->data_.has_color_cap_blue = true;
+  }
+  if (config_params_table[3].is_present) {
+    self->data_.has_color_setting = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogColorXy_State_Map_to_json(GoogColorXy_State_Map* self,
+                                         IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogColorXy_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogColorXy_State_Map_update_from_json(GoogColorXy_State_Map* self,
+                                                  const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogColorXy_State_Map_json_decode_callback(&json_context, 0, self);
 }
 
 void GoogColorXy_State_Map_set_color_cap_red_(GoogColorXy_State_Map* self) {

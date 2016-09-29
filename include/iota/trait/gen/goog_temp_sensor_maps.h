@@ -20,6 +20,7 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SENSOR_MAPS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_TEMP_SENSOR_MAPS_H_
 
+#include <float.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -54,10 +55,28 @@ bool GoogTempSensor_State_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogTempSensor_State_json_decode(const IotaJsonContext* json_context,
-                                            size_t parent_token,
-                                            GoogTempSensor_State_Map* self);
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogTempSensor_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogTempSensor_State_Map_to_json(GoogTempSensor_State_Map* self,
+                                            IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogTempSensor_State_Map_update_from_json(
+    GoogTempSensor_State_Map* self,
+    const IotaConstBuffer* json);
 
 // The GoogTempSensor_State_Data and GoogTempSensor_State_Map structs should
 // only be accessed through the macros defined in include/iota/map.h.

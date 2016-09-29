@@ -34,8 +34,8 @@
 {{- map_operation + '_' + field.underscore_name + '_' -}}
 %% endmacro
 
-%% macro map_type(struct_name)
-{{- struct_name + '_Map' -}}
+%% macro map_type(struct_name, suffix='')
+{{- struct_name + '_Map' + (('_' + suffix) if suffix else '') -}}
 %% endmacro
 
 %% macro map_data_type(struct_name)
@@ -100,6 +100,72 @@ iota_json_object_pair(
 %% endmacro
 ## ENDMACRO: json_object_pair
 
+%% macro iota_field_required_type(field)
+{{- 'kIotaFieldRequired' if field.is_required else 'kIotaFieldOptional' -}}
+%% endmacro
+
+%% macro iota_field(identifier, field)
+## Return an appropriate iota field initializer for the given field.
+%% if is_field(field, 'STRUCT')
+     iota_field_decode_callback(
+       {{ quote(field.camel_name) }},
+       {{ map_type(c_type(field), 'json_decode_callback') }},
+       &{{ field_data(identifier, field) }},
+       {{ iota_field_required_type(field) }})
+%% elif is_field(field, 'ENUM')
+     iota_field_enum(
+       {{ quote(field.camel_name) }},
+       (int*)(&{{ field_data(identifier, field) }}),
+       {{ iota_field_required_type(field) }},
+       (EnumParserCallback){{ c_type(field, 'buffer_to_value') }})
+%% elif is_field(field, 'FLOAT')
+     iota_field_float(
+       {{ quote(field.camel_name) }},
+       &{{ field_data(identifier, field) }},
+       {{ iota_field_required_type(field) }},
+       {{ field.metadata.min_value if field.metadata.min_value != None
+             else '-FLT_MAX' }},
+       {{ field.metadata.max_value if field.metadata.max_value != None
+             else 'FLT_MAX' }})
+%% elif is_field(field, 'STRING')
+     iota_field_string(
+       {{ quote(field.camel_name) }},
+       &{{ field_data(identifier, field) }}[0],
+       {{ iota_field_required_type(field) }},
+       sizeof({{ field_data(identifier, field) }}))
+%% elif is_field(field, 'INT32')
+     iota_field_integer(
+       {{ quote(field.camel_name) }},
+       &{{ field_data(identifier, field) }},
+       {{ iota_field_required_type(field) }},
+       {{ field.metadata.min_value if field.metadata.min_value != None
+             else 'INT32_MIN' }},
+       {{ field.metadata.max_value if field.metadata.max_value != None
+             else 'INT32_MAX' }})
+%% elif is_field(field, 'UINT32')
+{{ error('TODO(rginda): Implement iota_field_uinteger32.') }}
+%% elif is_field(field, 'INT64')
+     iota_field_integer64(
+      {{ quote(field.camel_name) }},
+      &{{ field_data(identifier, field) }},
+      {{ iota_field_required_type(field) }},
+      {{ field.metadata.min_value if field.metadata.min_value != None
+            else 'INT64_MIN' }}
+      {{ field.metadata.max_value if field.metadata.max_value != None
+            else 'INT64_MAX' }})
+%% elif is_field(field, 'UINT64')
+{{ error('TODO(rginda): Implement iota_field_uinteger64.') }}
+%% elif is_field(field, 'BOOL')
+     iota_field_boolean(
+       {{ quote(field.camel_name) }},
+       &{{ field_data(identifier, field) }},
+       {{ iota_field_required_type(field) }})
+%%    else
+{{ error('Unknown c_type: ' + c_type(field)) }}
+%%    endif
+%% endmacro
+## ENDMACRO: iota_field
+
 %% macro declare_set(struct_name, field, is_typedef)
 ## Emit the signature for a map set.  Structs sets take no parameter, they
 ## only mark the struct as present.  String take a value parameter and return
@@ -132,24 +198,36 @@ iota_json_object_pair(
 
 %% macro declare_map_init(struct_name)
 ## Emit the signature for a map initializer.
-void {{ map_type(struct_name) }}_init(
+void {{ map_type(struct_name, 'init') }}(
   {{ self_ptr(struct_name) }},
   {{ map_on_change_t(struct_name) }} on_change, void* on_change_data)
 %% endmacro
 
 %% macro declare_map_json_encode_callback(struct_name)
 ## Emit the signature for the json_encode_callback function.
-bool {{ map_type(struct_name) }}_json_encode_callback(
+bool {{ map_type(struct_name, 'json_encode_callback') }}(
   IotaJsonObjectCallbackContext* context,
   const void* data)
 %% endmacro
 
-%% macro declare_map_json_decode(struct_name)
+%% macro declare_map_json_decode_callback(struct_name)
 ## Emit the signature for the json_decode function.
-IotaStatus {{ struct_name }}_json_decode(
+IotaStatus {{ map_type(struct_name, 'json_decode_callback') }}(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    {{ self_ptr(struct_name) }})
+    void* data)
+%% endmacro
+
+%% macro declare_map_to_json(struct_name)
+## Emit the signature for the to_json function.
+IotaStatus {{ map_type(struct_name, 'to_json') }}(
+  {{ self_ptr(struct_name) }}, IotaBuffer* result)
+%% endmacro
+
+%% macro declare_map_update_from_json(struct_name)
+## Emit the signature for the from_json function.
+IotaStatus {{ map_type(struct_name, 'update_from_json') }}(
+  {{ self_ptr(struct_name) }}, const IotaConstBuffer* json)
 %% endmacro
 
 %% macro declare_map(struct_name, field_list)
@@ -169,8 +247,22 @@ typedef void (*{{ map_on_change_t(struct_name) }})(
  */
 {{- declare_map_json_encode_callback(struct_name) }};
 
-/** Decode tokenized JSON into this map. */
-{{- declare_map_json_decode(struct_name) }};
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+{{- declare_map_json_decode_callback(struct_name) }};
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+{{- declare_map_to_json(struct_name) }};
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+{{- declare_map_update_from_json(struct_name) }};
 
 %% for field in field_list
 ## Declare default storage capacity for the strings in this map.
@@ -226,13 +318,12 @@ struct {{ map_type(struct_name) }}_ {
 {{ declare_del(struct_name, field, is_typedef=true) }};
 %% endfor
 };
-
 %% endmacro
 ## ENDMACRO: declare_map
 
 %% macro implement_map(struct_name, field_list)
 ## Implement a single map, for use in the source file.
-void {{ map_type(struct_name) }}_on_change_(
+void {{ map_type(struct_name, 'on_change_') }}(
   {{ self_ptr(struct_name) }}) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
@@ -260,6 +351,59 @@ void {{ map_type(struct_name) }}_on_change_(
   return true;
 }
 
+{{ declare_map_json_decode_callback(struct_name) }} {
+%% if not field_list
+  // No fields.
+  return kIotaStatusSuccess;
+%% else
+  {{ self_ptr(struct_name) }} = ({{ map_type(struct_name) }}*) data;
+
+  IotaField config_params_table[] = {
+%%-  for field in field_list
+{{- iota_field('self', field) -}},
+%%  endfor
+  };
+
+  IotaStatus status = iota_scan_json(
+    json_context, config_params_table,
+    iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+%%  for field in field_list
+  if (config_params_table[{{ loop.index0 }}].is_present) {
+    {{- field_has_data('self', field) }} = true;
+  }
+%%  endfor
+##
+
+ return status;
+%% endif
+## ENDIF: if not field_list
+}
+
+{{ declare_map_to_json(struct_name) }} {
+  IotaJsonValue json_value = iota_json_object_callback(
+      {{ map_type(struct_name, 'json_encode_callback') }}, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+{{ declare_map_update_from_json(struct_name) }} {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return {{ map_type(struct_name, 'json_decode_callback') }}(
+    &json_context, 0, self);
+}
+
 %% for field in field_list
 {{ declare_set(struct_name, field, is_typedef=false) }} {
 %% if is_field(field, 'STRING')
@@ -279,7 +423,7 @@ void {{ map_type(struct_name) }}_on_change_(
 
   if (!{{ field_has_data('self', field) }} || did_change) {
     {{ field_has_data('self', field) }} = 1;
-    {{ map_type(struct_name) }}_on_change_(self);
+    {{ map_type(struct_name, 'on_change_') }}(self);
   }
 
   return value_len < capacity ? value_len : capacity - 1;
@@ -288,7 +432,7 @@ void {{ map_type(struct_name) }}_on_change_(
 ## that the struct exists in the container.
   if (!{{ field_has_data('self', field) }}) {
     {{ field_has_data('self', field) }} = 1;
-    {{ map_type(struct_name) }}_on_change_(self);
+    {{ map_type(struct_name, 'on_change_') }}(self);
   }
 %% else
   bool did_change = (!{{ field_has_data('self', field) }} ||
@@ -296,7 +440,7 @@ void {{ map_type(struct_name) }}_on_change_(
   if (did_change) {
     {{ field_has_data('self', field) }} = 1;
     {{ field_data('self', field) }} = value;
-    {{ map_type(struct_name) }}_on_change_(self);
+    {{ map_type(struct_name, 'on_change_') }}(self);
   }
 %% endif
 }
@@ -316,7 +460,7 @@ void {{ map_type(struct_name) }}_on_change_(
 %% else
   {{ field_data('self', field) }} = ({{ c_type(field) }})0;
 %% endif
-  {{ map_type(struct_name) }}_on_change_(self);
+  {{ map_type(struct_name, 'on_change_') }}(self);
 }
 
 %% if is_field(field, 'STRUCT')
@@ -324,11 +468,11 @@ void {{ map_type(struct_name) }}_on_change_(
 ## for it which marks the struct as present and forwards the change event
 ## up to its parent.
 ## TODO(rginda): Handle deep nesting.
-void {{ map_type(struct_name) }}_on_{{ field.underscore_name }}_change_(
+void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
   {{ map_type(c_type(field)) }}* nested_map, void* data) {
   {{ map_type(struct_name) }}* outer_map = data;
   {{ field_has_data('outer_map', field) }} = 1;
-  {{ map_type(struct_name) }}_on_change_(outer_map);
+  {{ map_type(struct_name, 'on_change_') }}(outer_map);
 }
 %% endif
 %% endfor
@@ -351,7 +495,7 @@ void {{ map_type(struct_name) }}_on_{{ field.underscore_name }}_change_(
 %% if is_field(field, 'STRUCT')
     {{ map_type(c_type(field)) }}_init(
       &{{ field_data('self', field) }},
-      {{ map_type(struct_name) }}_on_{{ field.underscore_name }}_change_,
+      {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }},
       self);
 %% endif
 %% endfor

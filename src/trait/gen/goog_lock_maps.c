@@ -45,6 +45,57 @@ bool GoogLock_SetConfig_Params_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogLock_SetConfig_Params_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogLock_SetConfig_Params_Map* self = (GoogLock_SetConfig_Params_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_enum("lockedState", (int*)(&self->data_.locked_state),
+                      kIotaFieldOptional,
+                      (EnumParserCallback)GoogLock_LockedState_buffer_to_value),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_locked_state = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogLock_SetConfig_Params_Map_to_json(
+    GoogLock_SetConfig_Params_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogLock_SetConfig_Params_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogLock_SetConfig_Params_Map_update_from_json(
+    GoogLock_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogLock_SetConfig_Params_Map_json_decode_callback(&json_context, 0,
+                                                            self);
+}
+
 void GoogLock_SetConfig_Params_Map_set_locked_state_(
     GoogLock_SetConfig_Params_Map* self,
     const GoogLock_LockedState value) {
@@ -95,6 +146,39 @@ bool GoogLock_SetConfig_Results_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogLock_SetConfig_Results_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // No fields.
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogLock_SetConfig_Results_Map_to_json(
+    GoogLock_SetConfig_Results_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogLock_SetConfig_Results_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogLock_SetConfig_Results_Map_update_from_json(
+    GoogLock_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogLock_SetConfig_Results_Map_json_decode_callback(&json_context, 0,
+                                                             self);
+}
+
 void GoogLock_SetConfig_Results_Map_init(
     GoogLock_SetConfig_Results_Map* self,
     GoogLock_SetConfig_Results_Map_OnChange on_change,
@@ -136,6 +220,60 @@ bool GoogLock_State_Map_json_encode_callback(
     }
   }
   return true;
+}
+
+IotaStatus GoogLock_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogLock_State_Map* self = (GoogLock_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_enum("lockedState", (int*)(&self->data_.locked_state),
+                      kIotaFieldRequired,
+                      (EnumParserCallback)GoogLock_LockedState_buffer_to_value),
+
+      iota_field_boolean("isLockingSupported",
+                         &self->data_.is_locking_supported, kIotaFieldRequired),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_locked_state = true;
+  }
+  if (config_params_table[1].is_present) {
+    self->data_.has_is_locking_supported = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogLock_State_Map_to_json(GoogLock_State_Map* self,
+                                      IotaBuffer* result) {
+  IotaJsonValue json_value =
+      iota_json_object_callback(GoogLock_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogLock_State_Map_update_from_json(GoogLock_State_Map* self,
+                                               const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogLock_State_Map_json_decode_callback(&json_context, 0, self);
 }
 
 void GoogLock_State_Map_set_locked_state_(GoogLock_State_Map* self,

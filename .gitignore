@@ -3,6 +3,8 @@
 *.swp
 *.pyc
 *.core
+# Emacs auto-save files.
+\#*#
 out/
 TAGS
 libiota-*.tar.xz

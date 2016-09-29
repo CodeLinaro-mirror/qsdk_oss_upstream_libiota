@@ -20,6 +20,7 @@
 #ifndef LIBIOTA_INCLUDE_IOTA_GOOG_DEVICE_MAPS_H_
 #define LIBIOTA_INCLUDE_IOTA_GOOG_DEVICE_MAPS_H_
 
+#include <float.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -55,11 +56,29 @@ bool GoogDevice_SetConfig_Params_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogDevice_SetConfig_Params_json_decode(
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogDevice_SetConfig_Params_Map_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogDevice_SetConfig_Params_Map* self);
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogDevice_SetConfig_Params_Map_to_json(
+    GoogDevice_SetConfig_Params_Map* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogDevice_SetConfig_Params_Map_update_from_json(
+    GoogDevice_SetConfig_Params_Map* self,
+    const IotaConstBuffer* json);
 
 #ifndef GoogDevice_SetConfig_Params_SIZEOF_NAME
 #define GoogDevice_SetConfig_Params_SIZEOF_NAME 256
@@ -130,11 +149,29 @@ bool GoogDevice_SetConfig_Results_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogDevice_SetConfig_Results_json_decode(
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogDevice_SetConfig_Results_Map_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
-    GoogDevice_SetConfig_Results_Map* self);
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogDevice_SetConfig_Results_Map_to_json(
+    GoogDevice_SetConfig_Results_Map* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogDevice_SetConfig_Results_Map_update_from_json(
+    GoogDevice_SetConfig_Results_Map* self,
+    const IotaConstBuffer* json);
 
 // The GoogDevice_SetConfig_Results_Data and GoogDevice_SetConfig_Results_Map
 // structs should only be accessed through the macros defined in
@@ -169,10 +206,27 @@ bool GoogDevice_State_Map_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
-/** Decode tokenized JSON into this map. */
-IotaStatus GoogDevice_State_json_decode(const IotaJsonContext* json_context,
-                                        size_t parent_token,
-                                        GoogDevice_State_Map* self);
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus GoogDevice_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus GoogDevice_State_Map_to_json(GoogDevice_State_Map* self,
+                                        IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus GoogDevice_State_Map_update_from_json(GoogDevice_State_Map* self,
+                                                 const IotaConstBuffer* json);
 
 #ifndef GoogDevice_State_SIZEOF_NAME
 #define GoogDevice_State_SIZEOF_NAME 256

@@ -43,6 +43,56 @@ bool GoogHumiditySensor_State_Map_json_encode_callback(
   return true;
 }
 
+IotaStatus GoogHumiditySensor_State_Map_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  GoogHumiditySensor_State_Map* self = (GoogHumiditySensor_State_Map*)data;
+
+  IotaField config_params_table[] = {
+      iota_field_float("value", &self->data_.value, kIotaFieldRequired, 0.0,
+                       1.0),
+  };
+
+  IotaStatus status = iota_scan_json(
+      json_context, config_params_table,
+      iota_field_count(sizeof(config_params_table)), parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  if (config_params_table[0].is_present) {
+    self->data_.has_value = true;
+  }
+
+  return status;
+}
+
+IotaStatus GoogHumiditySensor_State_Map_to_json(
+    GoogHumiditySensor_State_Map* self,
+    IotaBuffer* result) {
+  IotaJsonValue json_value = iota_json_object_callback(
+      GoogHumiditySensor_State_Map_json_encode_callback, self);
+  if (!iota_json_encode_value(&json_value, result)) {
+    return kIotaStatusUnknown;
+  }
+
+  return kIotaStatusSuccess;
+}
+
+IotaStatus GoogHumiditySensor_State_Map_update_from_json(
+    GoogHumiditySensor_State_Map* self,
+    const IotaConstBuffer* json) {
+  IotaJsonContext json_context;
+  IotaStatus status = iota_tokenize_json(&json_context, json);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
+
+  return GoogHumiditySensor_State_Map_json_decode_callback(&json_context, 0,
+                                                           self);
+}
+
 void GoogHumiditySensor_State_Map_set_value_(GoogHumiditySensor_State_Map* self,
                                              const float value) {
   bool did_change = (!self->data_.has_value || self->data_.value != value);
