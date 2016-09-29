@@ -23,8 +23,10 @@
 #include <curl/curl.h>
 
 #include "iota/alloc.h"
+#include "iota/log.h"
 #include "iota/status.h"
 
+#define CURL_VERSION_7_50_3 0x073203
 #define IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH 1024
 #define IOTA_CURL_SSL_CIPHER_LIST  \
   "ECDHE-ECDSA-AES128-GCM-SHA256:" \
@@ -304,6 +306,16 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
 
 IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
   curl_global_init(CURL_GLOBAL_ALL);
+
+  // Warn the user to update cURL if necessary. Older versions of cURL may
+  // crash on SIGPIPEs.
+  curl_version_info_data* curl_version = curl_version_info(CURLVERSION_NOW);
+  if (curl_version->version_num < CURL_VERSION_7_50_3) {
+    IOTA_LOG_WARN(
+        "Found cURL version %s. Please update cURL to 7.50.3"
+        " or higher. See docs/UPDATING_CURL.md for more details.",
+        curl_version->version);
+  }
 
   CurlHttpClientProvider* provider =
       (CurlHttpClientProvider*)IOTA_ALLOC(sizeof(CurlHttpClientProvider));

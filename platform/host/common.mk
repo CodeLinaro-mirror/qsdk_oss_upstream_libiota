@@ -19,9 +19,17 @@ PLATFORM_SRC_DIR := $(IOTA_ROOT)/platform/host
 PLATFORM_SOURCES := $(wildcard $(PLATFORM_SRC_DIR)/*.c)
 PLATFORM_OBJECTS := $(addprefix $(PLATFORM_OUT_DIR)/,$(notdir $(PLATFORM_SOURCES:.c=.o)))
 
-COMMON_FLAGS += -DSUPPORTS_FLOATING_POINT_FORMAT
 
-PLATFORM_LIBS += -lcurl
+PKG_CONFIG_RET := $(shell pkg-config "libcurl >= 7.50.3"; echo $$?)
+ifneq ($(PKG_CONFIG_RET), 0)
+$(warning WARNING: Please update cURL to at least version 7.50.3. \
+	See docs/UPDATING_CURL.md for more details.)
+endif
+
+COMMON_FLAGS += -DSUPPORTS_FLOATING_POINT_FORMAT
+COMMON_FLAGS += $(shell pkg-config libcurl --cflags)
+
+PLATFORM_LIBS += $(shell pkg-config libcurl --libs --static)
 
 $(PLATFORM_OUT_DIR):
 	@mkdir -p $@

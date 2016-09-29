@@ -16,8 +16,10 @@ Iota is designed to be portable to a variety of systems. Host mode is
 meant to run on Linux or other UNIX systems.
 
 To build the `host device` for a Linux system, you will need to
-install the curl library with openssl support. On a Debian/Ubuntu
-computer you can run the following command:
+install the curl library with openssl support. We recommend [building the
+latest version of cURL](/docs/UPDATING_CURL.md). Otherwise, if you cannot
+build from source, on a Debian/Ubuntu computer you can run the following
+command:
 
 ```
 sudo apt-get install libcurl4-openssl-dev

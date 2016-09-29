@@ -1,7 +1,7 @@
 ## Prerequisites
 
 -   Make sure you have the latest version of OpenSSL and cURL, release was
-    tested with libcurl/7.35.0 OpenSSL/1.0.1f zlib/1.2.8 libidn/1.28
+    tested with libcurl/7.50.3 OpenSSL/1.0.1f zlib/1.2.8 libidn/1.28
     librtmp/2.3.
 
 ## Host libiota Source Layout
