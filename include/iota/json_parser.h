@@ -37,7 +37,6 @@ typedef struct {
 typedef enum {
   kIotaFieldTypeUnknown = 0,
   kIotaFieldTypeInteger,
-  kIotaFieldTypeInteger64,
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
   kIotaFieldTypeDecodeCallback,
@@ -62,7 +61,6 @@ typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
 typedef union {
   void* unknown_value;
   int32_t* integer_value;
-  int64_t* integer64_value;
   float* float_value;
   char* string_value;
   bool* boolean_value;
@@ -77,13 +75,11 @@ typedef struct {
 
   union {
     int integer_value;
-    int64_t integer64_value;
     float float_value;
   } minimum;
 
   union {
     int integer_value;
-    int64_t integer64_value;
     float float_value;
   } maximum;
 
@@ -146,12 +142,6 @@ IotaField iota_field_integer(const char* tag,
                              IotaFieldRequiredType is_required,
                              int min,
                              int max);
-
-IotaField iota_field_integer64(const char* tag,
-                               int64_t* output_ptr,
-                               IotaFieldRequiredType is_required,
-                               int64_t min,
-                               int64_t max);
 
 IotaField iota_field_boolean(const char* tag,
                              bool* output_ptr,

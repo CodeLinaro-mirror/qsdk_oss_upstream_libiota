@@ -42,8 +42,6 @@ typedef enum {
   kIotaJsonTypeInt16 = 3,
   kIotaJsonTypeUint32 = 4,
   kIotaJsonTypeInt32 = 5,
-  kIotaJsonTypeUint64 = 6,
-  kIotaJsonTypeInt64 = 7,
   kIotaJsonTypeFloat = 8,
   kIotaJsonTypeDouble = 9,
   kIotaJsonTypeString = 10,
@@ -74,8 +72,6 @@ struct IotaJsonValue_ {
     int16_t int16;
     uint32_t uint32;
     int32_t int32;
-    uint64_t uint64;
-    int64_t int64;
     float float_value;
     double double_value;
     const char* string;
@@ -113,12 +109,6 @@ IotaJsonValue iota_json_uint32(uint32_t value);
 
 /** Creates a int32 value */
 IotaJsonValue iota_json_int32(int32_t value);
-
-/** Creates a uint64 value */
-IotaJsonValue iota_json_uint64(uint64_t value);
-
-/** Creates a int64 value */
-IotaJsonValue iota_json_int64(int64_t value);
 
 /** Creates a float value */
 IotaJsonValue iota_json_float(float value);

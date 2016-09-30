@@ -89,10 +89,6 @@ iota_json_object_pair(
       iota_json_uint32({{ field_data(identifier, field) }})
 %% elif c_type(field) == 'int32_t'
       iota_json_int32({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'uint64_t'
-      iota_json_uint64({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'int64_t'
-      iota_json_int64({{ field_data(identifier, field) }})
 %% elif c_type(field) == 'float'
       iota_json_float({{ field_data(identifier, field) }})
 %% elif c_type(field) == 'double'
@@ -149,14 +145,7 @@ iota_json_object_pair(
 %% elif is_field(field, 'UINT32')
 {{ error('TODO(rginda): Implement iota_field_uinteger32.') }}
 %% elif is_field(field, 'INT64')
-     iota_field_integer64(
-      {{ quote(field.camel_name) }},
-      &{{ field_data(identifier, field) }},
-      {{ iota_field_required_type(field) }},
-      {{ field.metadata.min_value if field.metadata.min_value != None
-            else 'INT64_MIN' }}
-      {{ field.metadata.max_value if field.metadata.max_value != None
-            else 'INT64_MAX' }})
+{{ error('TODO(rginda): Implement iota_field_integer64.') }}
 %% elif is_field(field, 'UINT64')
 {{ error('TODO(rginda): Implement iota_field_uinteger64.') }}
 %% elif is_field(field, 'BOOL')

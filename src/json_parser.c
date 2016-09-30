@@ -145,23 +145,6 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
-          case kIotaFieldTypeInteger64: {
-            if (!is_iota_status_success(
-                    status = check_type(JSMN_PRIMITIVE, token->type,
-                                        field_table[j].tag))) {
-              return status;
-            }
-            int64_t value = strtoll(json_bytes + token->start, NULL, 10);
-            if (value < field_table[j].minimum.integer64_value ||
-                value > field_table[j].maximum.integer64_value) {
-              IOTA_LOG_WARN("Range violation for %s: %" PRId64,
-                            field_table[j].tag, value);
-              return kIotaStatusJsonParserRangeViolation;
-            }
-            field_table[j].is_present = true;
-            *(field_table[j].field_pointer.integer64_value) = value;
-            break;
-          }
           case kIotaFieldTypeFloat: {
             if (!is_iota_status_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
@@ -351,19 +334,6 @@ IotaField iota_field_integer(const char* tag,
                      .field_pointer.integer_value = output_ptr,
                      .minimum.integer_value = min,
                      .maximum.integer_value = max,
-                     .is_required = (is_required == kIotaFieldRequired)};
-}
-
-IotaField iota_field_integer64(const char* tag,
-                               int64_t* output_ptr,
-                               IotaFieldRequiredType is_required,
-                               int64_t min,
-                               int64_t max) {
-  return (IotaField){.tag = tag,
-                     .type = kIotaFieldTypeInteger64,
-                     .field_pointer.integer64_value = output_ptr,
-                     .minimum.integer64_value = min,
-                     .maximum.integer64_value = max,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 

@@ -27,7 +27,3 @@ size_t strnlen(const char* s, size_t maxlen) {
 float strtof(const char* float_str, char** endptr) {
   return iota_strtof(float_str, endptr);
 }
-
-long long int strtoll(const char* nptr, char** endptr, int base) {
-  return 1L;
-}
