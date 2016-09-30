@@ -156,10 +156,10 @@ void dimmer_set_state_(GoogBrightness* self, float brightness) {
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
   if (brightness == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
-    wmlog(kLightLogger, "Brightness is zero, turning light off.");
+    IOTA_LOG_INFO("Brightness is zero, turning light off.");
     light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
   } else if (brightness != 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
-    wmlog(kLightLogger, "Brightness is non-zero, turning light on.");
+    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
     light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
   }
 }
