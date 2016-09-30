@@ -17,12 +17,11 @@
 #include "platform/mw302/mw_storage.h"
 
 #include <app_framework.h>
+#include <psm-utils.h>
 #include <wm_os.h>
 #include <wmstdio.h>
 
 #include <inttypes.h>
-
-#include "platform/mw302/mw_compat.h"
 
 #include "iota/log.h"
 

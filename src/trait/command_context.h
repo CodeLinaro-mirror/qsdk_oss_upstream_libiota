@@ -22,7 +22,7 @@
 #include "iota/const_buffer.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -20,7 +20,7 @@
 #include "iota/status.h"
 #include "iota/const_buffer.h"
 
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 
 #ifdef __cplusplus
 extern "C" {

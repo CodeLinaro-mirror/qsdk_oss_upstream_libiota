@@ -24,6 +24,7 @@
 #include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "iota/status.h"
+#include "jsmn.h"
 
 #include <assert.h>
 #include <float.h>
@@ -34,7 +35,6 @@
 #include "src/log.h"
 #include "src/trait/command_context.h"
 #include "src/trait/trait.h"
-#include "third_party/jsmn/jsmn.h"
 
 /** Root struct for the GoogTempSensor trait. */
 struct GoogTempSensor_ {

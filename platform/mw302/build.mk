@@ -26,7 +26,7 @@ MWSDK_API_VERSION=$(subst .,,$(SDK_VERSION_INTERNAL))
 
 IOTA_DEBUG_FLAG = $(shell grep -q 'CONFIG_DEBUG_BUILD=y' .config || echo -DNDEBUG)
 
-libs-y += libiota libiota-platform libiota-thirdparty-jsmn
+libs-y += libiota libiota-platform
 
 LIBIOTA_ROOT_DIR_REL := ../..
 
@@ -41,9 +41,8 @@ global-cflags-y += \
                    -DMWSDK_API_VERSION=$(MWSDK_API_VERSION) \
                    $(IOTA_DEBUG_FLAG)
 
-libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS -DJSMN_SHORT_TOKENS
+libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
 libiota-platform-cflags-y += $(libiota-cflags-y)
-libiota-thirdparty-jsmn-cflags-y += $(libiota-cflags-y)
 
 LIBIOTA_SRC_DIRS := src \
                     src/trait \
@@ -60,6 +59,3 @@ libiota-objs-y := $(LIBIOTA_SRC_FILES)
 
 LIBIOTA_PLATFORM_SRC_FILES := $(notdir $(wildcard $(d)/*.c))
 libiota-platform-objs-y := $(LIBIOTA_PLATFORM_SRC_FILES)
-
-LIBIOTA_THIRDPARTY_JSMN_SRC := $(LIBIOTA_ROOT_DIR_REL)/third_party/jsmn
-libiota-thirdparty-jsmn-objs-y := $(LIBIOTA_THIRDPARTY_JSMN_SRC)/jsmn.c

@@ -17,13 +17,13 @@
 #include "examples/mw302/common/dev_framework.h"
 
 #include <app_framework.h>
-#include <psm.h>
 #include <cli.h>
+#include <psm.h>
+#include <psm-utils.h>
 #include <wmsysinfo.h>
 
 #include "iota/log.h"
 #include "platform/mw302/daemon.h"
-#include "platform/mw302/mw_compat.h"
 
 bool is_mw_iota_dev_connected = false;
 
@@ -60,7 +60,7 @@ static int dev_event_handler_(int event, void* data) {
         os_semaphore_put(&wlan_sem);
       }
       // Initialize cli.
-      mw_iota_psm_cli_init(sys_psm_get_handle(), NULL);
+      psm_cli_init(sys_psm_get_handle(), NULL);
       wlan_cli_init();
       break;
     }

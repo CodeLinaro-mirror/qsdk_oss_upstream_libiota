@@ -103,6 +103,7 @@ IOTA_INCLUDES += -I$(IOTA_ROOT)/platform/qc4010
 IOTA_INCLUDES += -I$(IOTA_ROOT)/platform/qc4010/system
 IOTA_INCLUDES += -I$(IOTA_ROOT)/include
 IOTA_INCLUDES += -I$(IOTA_ROOT)
+IOTA_INCLUDES += -I$(IOTA_ROOT)/third_party/jsmn
 IOTA_INCLUDES += -I$(FW)/include/qcom
 IOTA_INCLUDES += -I$(FW)/include
 IOTA_INCLUDES += -I$(FW)/include/AR6002/

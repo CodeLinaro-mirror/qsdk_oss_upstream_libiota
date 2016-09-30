@@ -19,12 +19,12 @@
 #include <assert.h>
 
 #include <app_framework.h>
+#include <psm-utils.h>
 #include <wm_os.h>
 
 #include "iota/alloc.h"
 #include "iota/log.h"
 #include "iota/version.h"
-#include "platform/mw302/mw_compat.h"
 #include "platform/mw302/mw_httpc.h"
 #include "platform/mw302/mw_time.h"
 #include "platform/mw302/mw_storage.h"

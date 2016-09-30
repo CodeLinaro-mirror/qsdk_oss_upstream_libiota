@@ -17,13 +17,13 @@
 #include <app_framework.h>
 #include <cli.h>
 #include <psm.h>
+#include <psm-utils.h>
 #include <wm_os.h>
 #include <wmerrno.h>
 #include <wmstdio.h>
 #include <wmtime.h>
 
 #include "iota/log.h"
-#include "platform/mw302/mw_compat.h"
 
 extern bool time_test(void);
 extern bool storage_test(void);
@@ -64,7 +64,7 @@ int init_(void) {
   }
 
   // Allows user to check data in psm/ftfs partition.
-  rv = mw_iota_psm_cli_init(sys_psm_get_handle(), NULL);
+  rv = psm_cli_init(sys_psm_get_handle(), NULL);
   if (rv != WM_SUCCESS) {
     IOTA_LOG_ERROR("Error: psm_cli_init failed");
   }

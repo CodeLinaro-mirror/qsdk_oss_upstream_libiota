@@ -36,7 +36,7 @@
 #include "src/trait/command_context.h"
 #include "src/jsmn_utils.h"
 #include "src/log.h"
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 
 #ifndef IOTA_WEAVE_SCRATCH_LEN
 #define IOTA_WEAVE_SCRATCH_LEN 8192

@@ -16,7 +16,7 @@
 
 In the following sections, the `MARVELL_SDK_ROOT` refers to installed marvell
 root directory the parent of the 'sdk' directory, e.g.,
-`~/Downloads/wmsdk_bundle-3.3.33`.
+`~/Downloads/wmsdk_bundle-3.5.22`.
 
 ### Add ARM GCC to PATH
 
@@ -45,14 +45,14 @@ Add the `sdk/libiota/platform/mw302` subdirectory to the `subdir-y` variable in
 `$MARVELL_SDK_ROOT/Makefile`. The change in the Makefile should show as follows:
 
 ```
-diff --git a/wmsdk_bundle-3.3.33/Makefile b/wmsdk_bundle-3.3.33/Makefile
+diff --git a/wmsdk_bundle-3.5.22/Makefile b/wmsdk_bundle-3.5.22/Makefile
 index 841f593..2427da7 100644
---- a/wmsdk_bundle-3.3.33/Makefile
-+++ b/wmsdk_bundle-3.3.33/Makefile
-@@ -66,6 +66,7 @@ subdir-y += sdk/external/arrayent
-subdir-y += sdk/external/evrythng
-subdir-y += sdk/external/aws_iot
-subdir-y += sdk/external/libxively
+--- a/wmsdk_bundle-3.5.22/Makefile
++++ b/wmsdk_bundle-3.5.22/Makefile
+@@ -66,6 +66,7 @@ subdir-y += sdk/external/cyassl
+subdir-y += sdk/external/echonetlite
+subdir-y += sdk/external/expat-2.1.0
+subdir-y += sdk/external/nghttp2
 +subdir-y += sdk/libiota/platform/mw302
 ```
 

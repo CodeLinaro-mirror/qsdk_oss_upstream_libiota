@@ -18,7 +18,7 @@
 
 #include "iota/status.h"
 #include "log.h"
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 
 #include <ctype.h>
 #include <stdio.h>
