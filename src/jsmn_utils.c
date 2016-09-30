@@ -22,6 +22,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 bool iota_json_strcmp(const IotaConstBuffer* json,
@@ -51,14 +52,47 @@ IotaStatus iota_json_copy_and_unescape(const IotaConstBuffer* json,
   }
 
   for (size_t i = 0; i < len; i++) {
-    // STOPSHIP(dkhawk): handle more escape sequences
-    // Strip escaped quotes
-    if (i + 1 < len) {
-      if ('\\' == sub.bytes[i] && '"' == sub.bytes[i + 1]) {
-        *(dst++) = '"';
-        i++;
-        continue;
+    if (i + 1 < len && '\\' == sub.bytes[i]) {
+      switch (sub.bytes[++i]) {
+        case '\\':
+          *(dst++) = '\\';
+          break;
+        case 'b':
+          *(dst++) = '\b';
+          break;
+        case 'f':
+          *(dst++) = '\f';
+          break;
+        case 'n':
+          *(dst++) = '\n';
+          break;
+        case 'r':
+          *(dst++) = '\r';
+          break;
+        case 't':
+          *(dst++) = '\t';
+          break;
+        case 'u':
+        {
+          wchar_t unicode_char;
+          char code_point[4];
+          if (i + 4 < len) {
+            memcpy(code_point, &sub.bytes[i+1], 4);
+            unicode_char = strtol(code_point, NULL, 16);
+            dst += wcstombs(dst, &unicode_char, 1);
+            i += 4;
+            break;
+          }
+          // Unexpected unicode sequence should fail parsing.
+          return kIotaStatusCommandParseFailure;
+        }
+        default:
+          // Unexpected escape sequence should drop leading backslash.
+          // ex. "Hello \world" becomes "Hello world"
+          i--;
+          break;
       }
+      continue;
     }
     *(dst++) = sub.bytes[i];
   }
