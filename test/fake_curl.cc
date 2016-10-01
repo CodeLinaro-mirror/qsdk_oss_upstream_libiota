@@ -77,7 +77,7 @@ struct FakeCurlEasy {
 }  // namespace testing
 }  // namespace iota
 
-curl_version_info_data curl_version;
+curl_version_info_data c_version;
 
 using ::iota::testing::FakeCurlEasy;
 using ::iota::testing::FakeCurlMulti;
@@ -416,7 +416,7 @@ CURLMsg* curl_multi_info_read(CURLM* multi_handle, int* msgs_in_queue) {
 }
 
 curl_version_info_data* curl_version_info(CURLversion stamp) {
-  curl_version->version_num = 0x073203;
-  curl_version->version = "FAKE VERSION";
-  return &curl_version;
+  c_version.version_num = 0x073203;
+  c_version.version = "FAKE VERSION";
+  return &c_version;
 }

@@ -40,7 +40,7 @@ $(SANITY_LIB): $(SANITY_OBJECTS) | $(SANITY_OUT_DIR)
 	$(LINK.a)
 
 $(SANITY_OUT): $(SANITY_LIB) iotalibs | $(IMAGEDIR)
-	$(CC) $(LDFLAGS) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@
+	$(CC) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
 
 all: $(SANITY_OBJECTS) $(SANITY_LIB) $(SANITY_OUT)
 

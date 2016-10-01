@@ -28,10 +28,12 @@
 
 #include "examples/mw302/common/dev_framework.h"
 #include "iota/log.h"
+#include "iota/provider/log.h"
 #include "iota/oauth_keys.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_light_device.h"
 #include "platform/mw302/daemon.h"
+#include "platform/mw302/mw_log.h"
 
 /**
  * ## CODELAB Step 1 -- Add state variables

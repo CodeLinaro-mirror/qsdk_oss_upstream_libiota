@@ -25,7 +25,7 @@
 #include "qcom_gpio_interrupts.h"
 
 #include "iota/buffer.h"
-#include "src/log.h"
+#include "iota/log.h"
 
 TX_THREAD iota_host_thread;
 #ifdef REV74_TEST_ENV4
