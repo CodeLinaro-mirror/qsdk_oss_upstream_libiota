@@ -7,7 +7,8 @@ verion 7.50.3. Here are the steps required to build and link cURL.
 1) [Download cURL](https://curl.haxx.se/download.html) and extract.
 2) Inside of the repository, run the following to configure and build it. To
 avoid conflicts between different versions of cURL, we recommend installing cURL
-to a location inside your home directory.
+to a location inside your home directory. Note that during configuration, the
+absolute path must be used in **<custom-curl-install-path>**.
 
 ```
 ./buildconf
@@ -20,5 +21,5 @@ make install
 updated version of cURL and link the required libraries.
 
 ```
-export PKG_CONFIG_PATH=<custom-curl-install-path>:$PKG_CONFIG_PATH
+export PKG_CONFIG_PATH=<custom-curl-install-path>/lib/pkgconfig:$PKG_CONFIG_PATH
 ```
