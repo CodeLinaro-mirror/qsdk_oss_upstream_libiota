@@ -92,7 +92,7 @@ the dev kit to the host machine.
 ./sdk/tools/OpenOCD/flashprog.py \
   -l sdk/libiota/examples/mw302/common/layout.txt \
   --boot2 bin/mw300_defconfig/boot2.bin \
-  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
+  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz
 ```
 **Note** if MW SDK version 3.3.33 is used, boot2.bin will be present in
 directory `bin/mw300_defconfig/mw300_rd/`

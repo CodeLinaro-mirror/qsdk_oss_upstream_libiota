@@ -28,16 +28,14 @@
 
 #include "examples/mw302/common/dev_framework.h"
 #include "iota/log.h"
-#include "iota/provider/log.h"
+#include "iota/map.h"
 #include "iota/oauth_keys.h"
+#include "iota/provider/log.h"
 #include "iota/trait/gen/goog_device.h"
 #include "iota/trait/gen/goog_light_device.h"
+#include "iota/version.h"
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
-
-#ifndef DEVICE_NAME
-#define DEVICE_NAME "SAL"
-#endif
 
 /**
  * ## CODELAB Step 1 -- Add state variables
@@ -85,8 +83,7 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
   g_on_off_state = state;
   update_state();
 
-  GoogOnOff_State on_off_state = {.state = state};
-  GoogOnOff_set_state(on_off, &on_off_state);
+  IOTA_MAP_SET(GoogOnOff_get_state(on_off), state, state);
 }
 
 /**
@@ -126,41 +123,36 @@ static IotaTraitCallbackStatus device_setconfig_(
     GoogDevice_SetConfig_Results* result,
     GoogDevice_Errors* errors,
     void* user_data) {
-  GoogDevice_State device_state;
-  GoogDevice_get_state(self, &device_state);
-
-  strncpy(device_state.name, params->name, sizeof(device_state.name));
-  strncpy(device_state.location, params->location,
-          sizeof(device_state.location));
-  strncpy(device_state.description, params->description,
-          sizeof(device_state.description));
+  GoogDevice_State* device_state = GoogDevice_get_state(self);
+  IOTA_MAP_COPY_IF(params, device_state, name);
+  IOTA_MAP_COPY_IF(params, device_state, location);
+  IOTA_MAP_COPY_IF(params, device_state, description);
 
   IotaStatus status =
-      iota_daemon_write_device_state(g_iota_daemon, &device_state);
+      iota_daemon_write_device_state(g_iota_daemon, device_state);
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Error saving device state: %d\n", status);
   }
-  GoogDevice_set_state(self, &device_state);
 
   return kIotaTraitCallbackStatusSuccess;
 }
 
-void dimmer_set_state_(GoogBrightness* self, float brightness) {
+void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
   // Optionally, render the brightness as a simple graph
-  show_histogram(brightness);
+  show_histogram(brightness_state);
 
-  g_brightness = brightness;
+  g_brightness = brightness_state;
   update_state();
 
-  GoogBrightness_State brightness_state = {.brightness = brightness};
-  GoogBrightness_set_state(self, &brightness_state);
+  IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
 
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
-  if (brightness == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
+  if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
     IOTA_LOG_INFO("Brightness is zero, turning light off.");
     light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
-  } else if (brightness != 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+  } else if (brightness_state != 0 &&
+             g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
     IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
     light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
   }
@@ -184,7 +176,11 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  light_set_state_(self, params->state);
+  if (!IOTA_MAP_HAS(params, state)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  light_set_state_(self, IOTA_MAP_GET(params, state));
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -197,7 +193,11 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness_SetConfig_Results* result,
     GoogBrightness_Errors* errors,
     void* user_data) {
-  dimmer_set_state_(self, params->brightness);
+  if (!IOTA_MAP_HAS(params, brightness)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  dimmer_set_state_(self, IOTA_MAP_GET(params, brightness));
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -252,18 +252,20 @@ IotaDaemon* create_daemon_() {
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
-  GoogDevice_State device_state = {};
-  if (!is_iota_status_success(
-          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
-    // Set defaults if the read failed.
-    strcpy(device_state.name, "SAL");
-    strcpy(device_state.description, "SAL 9000");
+  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
+  IotaStatus status =
+      iota_daemon_read_device_state(g_iota_daemon, device_state);
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_WARN("Unable to restore device state: %i", status);
   }
-  // Set fixed hardware values.
-  strcpy(device_state.hardware_id, "SAL 9000 v1.0");
-  strcpy(device_state.serial_number, "1");
-  strcpy(device_state.firmware_version, "v0.91beta");
-  GoogDevice_set_state(device_trait, &device_state);
+
+  IOTA_MAP_SET(device_state, name, "SAL");
+  IOTA_MAP_SET(device_state, description, "SAL 9000");
+
+  IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
+  IOTA_MAP_SET(device_state, serial_number, "1");
+  IOTA_MAP_SET(device_state, firmware_version,
+               "Example Light v95, libiota " IOTA_VERSION_STRING);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;

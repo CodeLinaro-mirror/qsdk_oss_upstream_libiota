@@ -22,6 +22,8 @@
 
 #include "examples/mw302/common/dev_framework.h"
 #include "iota/log.h"
+#include "iota/map.h"
+#include "iota/version.h"
 #include "iota/provider/log.h"
 #include "iota/oauth_keys.h"
 #include "iota/trait/gen/goog_device.h"
@@ -47,8 +49,7 @@ static void set_power_switch_(GoogOnOff_OnOffState state) {
   }
 
   GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
-  GoogOnOff_State on_off_state = {.state = state};
-  GoogOnOff_set_state(power_switch, &on_off_state);
+  IOTA_MAP_SET(GoogOnOff_get_state(power_switch), state, state);
 }
 
 /**
@@ -69,22 +70,17 @@ static IotaTraitCallbackStatus device_setconfig_(
     GoogDevice_SetConfig_Results* result,
     GoogDevice_Errors* errors,
     void* user_data) {
-  GoogDevice_State device_state;
-  GoogDevice_get_state(self, &device_state);
-
-  strncpy(device_state.name, params->name, sizeof(device_state.name));
-  strncpy(device_state.location, params->location,
-          sizeof(device_state.location));
-  strncpy(device_state.description, params->description,
-          sizeof(device_state.description));
+  GoogDevice_State* device_state = GoogDevice_get_state(self);
+  IOTA_MAP_COPY_IF(params, device_state, name);
+  IOTA_MAP_COPY_IF(params, device_state, location);
+  IOTA_MAP_COPY_IF(params, device_state, description);
 
   IotaStatus status =
-      iota_daemon_write_device_state(g_iota_daemon, &device_state);
+      iota_daemon_write_device_state(g_iota_daemon, device_state);
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Error saving device state: %d\n", status);
     return kIotaTraitCallbackStatusFailure;
   }
-  GoogDevice_set_state(self, &device_state);
 
   return kIotaTraitCallbackStatusSuccess;
 }
@@ -107,7 +103,11 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  set_power_switch_(params->state);
+  if (!IOTA_MAP_HAS(params, state)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  set_power_switch_(IOTA_MAP_GET(params, state));
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -150,18 +150,20 @@ IotaDaemon* create_daemon_() {
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
-  GoogDevice_State device_state = {};
-  if (!is_iota_status_success(
-          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
-    // Set defaults if the read failed.
-    strcpy(device_state.name, "SAL");
-    strcpy(device_state.description, "SAL 9000");
+  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
+  IotaStatus status =
+      iota_daemon_read_device_state(g_iota_daemon, device_state);
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_WARN("Unable to restore device state: %i", status);
   }
-  // Set fixed hardware values.
-  strcpy(device_state.hardware_id, "SAL 9000 v1.0");
-  strcpy(device_state.serial_number, "1");
-  strcpy(device_state.firmware_version, "v0.91beta");
-  GoogDevice_set_state(device_trait, &device_state);
+
+  IOTA_MAP_SET_DEFAULT(device_state, name, "SAL");
+  IOTA_MAP_SET_DEFAULT(device_state, description, "SAL 9000");
+
+  IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
+  IOTA_MAP_SET(device_state, serial_number, "1");
+  IOTA_MAP_SET(device_state, firmware_version,
+               "Example Light v95, libiota " IOTA_VERSION_STRING);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;

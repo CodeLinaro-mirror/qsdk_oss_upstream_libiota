@@ -98,7 +98,7 @@ def build_and_flash(args):
   flash_command = [
       FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/common/layout.txt',
       '--boot2', boot2_loc,
-      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz',
+      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz',
       '--mcufw',
       'bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab_solution.bin',
       '-r']
@@ -147,7 +147,7 @@ def connect_to_wifi(device):
 
   # Connect to the WLAN
   device.send('iota-connect GoogleGuest\r')
-  device.expect(r'\[iota_daemon\] Daemon connected',
+  device.expect(r'\] Daemon connected',
                 timeout=WLAN_CONNECT_TIMEOUT_SECS)
   print 'Connected to WLAN'
 
@@ -199,7 +199,7 @@ def main(args):
   # TODO(dkhawk) move execution to a background thread and delay start
   print 'Sending on command %s' % on_command
   subprocess.check_output(on_command)
-  device.expect(r'\[iota_light\] turning light on',
+  device.expect(r'\] turning light on',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'On command succeeded'
 
@@ -207,14 +207,14 @@ def main(args):
   # TODO(dkhawk) move execution to a background thread and delay start
   print 'Sending off command %s' % off_command
   subprocess.check_output(off_command)
-  device.expect(r'\[iota_light\] turning light off',
+  device.expect(r'\] turning light off',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'Off command succeeded'
 
   brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
   print 'Sending brightness command %s' % brightness_command
   subprocess.check_output(brightness_command)
-  device.expect(r'\[iota_light\] Bright',
+  device.expect(r'\] Bright',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'Brightness command succeeded'
 

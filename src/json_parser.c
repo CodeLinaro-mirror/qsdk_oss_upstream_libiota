@@ -15,6 +15,7 @@
  */
 
 #include "iota/json_parser.h"
+#include "iota/string_utils.h"
 #include "src/jsmn_utils.h"
 #include "src/log.h"
 
@@ -168,11 +169,10 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
               return status;
             }
 
-            float value = strtof(json_bytes + token->start, NULL);
+            float value = iota_strtof(json_bytes + token->start, NULL);
             if (value < field_table[j].minimum.float_value ||
                 value > field_table[j].maximum.float_value) {
-              IOTA_LOG_WARN("Range violation for %s: %f", field_table[j].tag,
-                            value);
+              IOTA_LOG_WARN("Range violation for %s: %f", field_table[j].tag, value);
               return kIotaStatusJsonParserRangeViolation;
             }
 
@@ -215,9 +215,8 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
           }
           case kIotaFieldTypeBoolean: {
             field_table[j].is_present = true;
-            *(field_table[j].field_pointer.boolean_value) =
-                iota_json_strcmp(&json_context->json,
-                                 &(json_context->tokens[i]), "true");
+            *(field_table[j].field_pointer.boolean_value) = iota_json_strcmp(
+                &json_context->json, &(json_context->tokens[i]), "true");
             break;
           }
           case kIotaFieldTypeEnum: {
