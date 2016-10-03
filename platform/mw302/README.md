@@ -75,7 +75,7 @@ and your environment should be set up as outlined in the document.
 
 ```
 cd "$MARVELL_SDK_ROOT"
-make APP=sdk/libiota/examples/mw302/iota_samples.mk
+make APP=sdk/libiota/examples/mw302/iota_samples.mk CYASSL_FEATURE_PACK=fp5
 ```
 
 **Note** that the binaries are created in `bin/mw300_defconfig/mw300_rd/`
@@ -190,7 +190,7 @@ Finally, cd to the top of the MW SDK bundle and build your app.  *Note: the
 ```
 cd ~/Downloads/wmsdk_bundle-3.3.33
 make clean
-make APP=~/src/my_iota_light -j
+make APP=~/src/my_iota_light -j CYASSL_FEATURE_PACK=fp5
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/my_iota_light.bin -r
 ```
 

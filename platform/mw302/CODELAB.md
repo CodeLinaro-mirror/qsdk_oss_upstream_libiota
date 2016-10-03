@@ -154,7 +154,7 @@ Finally, build and install the dimmer enhanced light.
 
 ```
 cd "$MARVELL_SDK_ROOT"
-make APP=~/src/iota_dimmer_codelab
+make APP=~/src/iota_dimmer_codelab CYASSL_FEATURE_PACK=fp5
 ./sdk/tools/OpenOCD/flashprog.py \
   -l sdk/libiota/examples/mw302/common/layout.txt \
   --boot2 bin/mw300_defconfig/boot2.bin \
