@@ -46,6 +46,8 @@ WEAVE_CLIENT = 'weave_client.sh'
 TICKET_COMMAND = ['device', '-n']
 ON_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=on', '-d']
 OFF_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=off', '-d']
+BRIGHTNESS_COMMAND = ['command', '-n', 'brightness.setConfig',
+                      'brightness=0.88', '-d']
 
 SOURCE_SYNC_COMMAND = ['git', 'pull']
 
@@ -165,7 +167,7 @@ def connect_to_wifi(device):
 
   # Connect to the WLAN
   device.send('iota-connect GoogleGuest\r')
-  device.expect(r'\[daemon.c:\d+\] Daemon connected',
+  device.expect(r'\[.*\] Daemon connected',
                 timeout=WLAN_CONNECT_TIMEOUT_SECS)
   print('Connected to WLAN')
 
@@ -205,15 +207,24 @@ def main(args):
   on_command = [weave_client] + ON_COMMAND + [device_id]
   print('Sending on command %s' % on_command)
   subprocess.check_output(on_command)
-  device.expect(r'\[iota_light.c:\d+\] turning light on',
+  device.expect(r'\[.*\] turning light on',
                 timeout=COMMAND_TIMEOUT_SECS)
   print('On command succeeded')
+
   off_command = [weave_client] + OFF_COMMAND + [device_id]
   print('Sending off command %s' % off_command)
   subprocess.check_output(off_command)
-  device.expect(r'\[iota_light.c:\d+\] turning light off',
+  device.expect(r'\[.*\] turning light off',
                 timeout=COMMAND_TIMEOUT_SECS)
   print('Off command succeeded')
+
+  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
+  print('Sending brightness command %s' % brightness_command)
+  subprocess.check_output(brightness_command)
+  device.expect(r'\[.*\] Bright',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print('Brightness command succeeded')
+
   device.close()
 
 
