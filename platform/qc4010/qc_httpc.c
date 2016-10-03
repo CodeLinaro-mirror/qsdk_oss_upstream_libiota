@@ -519,7 +519,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   IotaQcRequest* request = IOTA_ALLOC(sizeof(IotaQcRequest));
 
   *request = (IotaQcRequest){
-      .response = iota_httpc_response_create(IOTA_HTTP_MAX_DATA_LENGTH),
+      .response = iota_httpc_response_create(
+          iota_request->status_only ? 0 : IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
       .request_status = kIotaStatusSuccess,
       .is_complete = false,
