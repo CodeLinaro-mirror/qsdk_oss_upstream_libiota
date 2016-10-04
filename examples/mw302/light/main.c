@@ -79,7 +79,6 @@ static IotaTraitCallbackStatus device_setconfig_(
       iota_daemon_write_device_state(g_iota_daemon, device_state);
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-    return kIotaTraitCallbackStatusFailure;
   }
 
   return kIotaTraitCallbackStatusSuccess;
