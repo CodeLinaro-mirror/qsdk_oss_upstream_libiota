@@ -147,7 +147,7 @@ def connect_to_wifi(device):
 
   # Connect to the WLAN
   device.send('iota-connect GoogleGuest\r')
-  device.expect(r'\] Daemon connected',
+  device.expect(r'\[.*\] Daemon connected',
                 timeout=WLAN_CONNECT_TIMEOUT_SECS)
   print 'Connected to WLAN'
 
@@ -195,11 +195,18 @@ def main(args):
 
   time.sleep(WAIT_AFTER_REGISTRATION_SECS)
 
+  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
+  print 'Sending brightness command %s' % brightness_command
+  subprocess.check_output(brightness_command)
+  device.expect(r'\[.*\] Bright',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print 'Brightness command succeeded'
+
   on_command = [weave_client] + ON_COMMAND + [device_id]
   # TODO(dkhawk) move execution to a background thread and delay start
   print 'Sending on command %s' % on_command
   subprocess.check_output(on_command)
-  device.expect(r'\] turning light on',
+  device.expect(r'\[.*\] turning light on',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'On command succeeded'
 
@@ -207,16 +214,9 @@ def main(args):
   # TODO(dkhawk) move execution to a background thread and delay start
   print 'Sending off command %s' % off_command
   subprocess.check_output(off_command)
-  device.expect(r'\] turning light off',
+  device.expect(r'\[.*\] turning light off',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'Off command succeeded'
-
-  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
-  print 'Sending brightness command %s' % brightness_command
-  subprocess.check_output(brightness_command)
-  device.expect(r'\] Bright',
-                timeout=COMMAND_TIMEOUT_SECS)
-  print 'Brightness command succeeded'
 
   device.close()
 
