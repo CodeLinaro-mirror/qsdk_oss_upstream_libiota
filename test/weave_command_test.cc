@@ -148,7 +148,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
   std::string expected = CompactJson(R"'({
       "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
       "state" : "aborted",
-      "error": {"code": "unknown"}
+      "error": {"code": "unexpectedError"}
     })'");
 
   EXPECT_CALL(daemon.httpc(),
