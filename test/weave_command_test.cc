@@ -148,7 +148,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
   std::string expected = CompactJson(R"'({
       "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
       "state" : "aborted",
-      "error": {"code": "unexpectedError"}
+      "error": {"code": "unknown"}
     })'");
 
   EXPECT_CALL(daemon.httpc(),
@@ -221,8 +221,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
 
   // Consistently fail the state update requests.
   TestHttpcFatalResponse fatal_error;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(_, kDefaultDeviceStateUrl, _))
+  EXPECT_CALL(daemon.httpc(), GetResponse(_, kDefaultDeviceStateUrl, _))
       .WillRepeatedly(Return(&fatal_error));
 
   for (int i = 0; i < 3; ++i) {

@@ -56,7 +56,7 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
   {{ c_type(command.parameter_list, 'init') }}(&params, NULL, NULL);
   {{ c_type(command.result_list) }} results = {};
   {{ c_type(command.result_list, 'init') }}(&results, NULL, NULL);
-  {{ c_type(trait.error_list) }} error;
+  {{ c_type(trait.error_list) }} error = 0;
   if (self->handlers.{{ command.underscore_name }} != NULL) {
     IotaStatus status = {{
         c_type(command.parameter_list, 'json_decode_callback')}}(

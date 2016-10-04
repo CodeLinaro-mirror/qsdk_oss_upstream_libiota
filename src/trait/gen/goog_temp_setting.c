@@ -51,7 +51,7 @@ IotaStatus GoogTempSetting_SetConfig_dispatch_(GoogTempSetting* self,
   GoogTempSetting_SetConfig_Params_init(&params, NULL, NULL);
   GoogTempSetting_SetConfig_Results results = {};
   GoogTempSetting_SetConfig_Results_init(&results, NULL, NULL);
-  GoogTempSetting_Errors error;
+  GoogTempSetting_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogTempSetting_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);

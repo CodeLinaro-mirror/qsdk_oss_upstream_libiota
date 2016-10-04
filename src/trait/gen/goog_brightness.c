@@ -51,7 +51,7 @@ IotaStatus GoogBrightness_SetConfig_dispatch_(GoogBrightness* self,
   GoogBrightness_SetConfig_Params_init(&params, NULL, NULL);
   GoogBrightness_SetConfig_Results results = {};
   GoogBrightness_SetConfig_Results_init(&results, NULL, NULL);
-  GoogBrightness_Errors error;
+  GoogBrightness_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogBrightness_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);

@@ -51,7 +51,7 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
   GoogLock_SetConfig_Params_init(&params, NULL, NULL);
   GoogLock_SetConfig_Results results = {};
   GoogLock_SetConfig_Results_init(&results, NULL, NULL);
-  GoogLock_Errors error;
+  GoogLock_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogLock_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);

@@ -52,7 +52,7 @@ IotaStatus GoogTempUnitsSetting_SetConfig_dispatch_(
   GoogTempUnitsSetting_SetConfig_Params_init(&params, NULL, NULL);
   GoogTempUnitsSetting_SetConfig_Results results = {};
   GoogTempUnitsSetting_SetConfig_Results_init(&results, NULL, NULL);
-  GoogTempUnitsSetting_Errors error;
+  GoogTempUnitsSetting_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status =
         GoogTempUnitsSetting_SetConfig_Params_json_decode_callback(

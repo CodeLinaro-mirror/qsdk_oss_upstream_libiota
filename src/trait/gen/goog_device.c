@@ -51,7 +51,7 @@ IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
   GoogDevice_SetConfig_Params_init(&params, NULL, NULL);
   GoogDevice_SetConfig_Results results = {};
   GoogDevice_SetConfig_Results_init(&results, NULL, NULL);
-  GoogDevice_Errors error;
+  GoogDevice_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogDevice_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);

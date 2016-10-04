@@ -51,7 +51,7 @@ IotaStatus GoogColorXy_SetConfig_dispatch_(GoogColorXy* self,
   GoogColorXy_SetConfig_Params_init(&params, NULL, NULL);
   GoogColorXy_SetConfig_Results results = {};
   GoogColorXy_SetConfig_Results_init(&results, NULL, NULL);
-  GoogColorXy_Errors error;
+  GoogColorXy_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogColorXy_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);

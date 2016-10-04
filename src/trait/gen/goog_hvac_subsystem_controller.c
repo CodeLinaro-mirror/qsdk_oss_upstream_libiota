@@ -52,7 +52,7 @@ IotaStatus GoogHvacSubsystemController_SetConfig_dispatch_(
   GoogHvacSubsystemController_SetConfig_Params_init(&params, NULL, NULL);
   GoogHvacSubsystemController_SetConfig_Results results = {};
   GoogHvacSubsystemController_SetConfig_Results_init(&results, NULL, NULL);
-  GoogHvacSubsystemController_Errors error;
+  GoogHvacSubsystemController_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status =
         GoogHvacSubsystemController_SetConfig_Params_json_decode_callback(

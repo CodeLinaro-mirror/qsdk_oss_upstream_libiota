@@ -51,7 +51,7 @@ IotaStatus GoogColorTemp_SetConfig_dispatch_(GoogColorTemp* self,
   GoogColorTemp_SetConfig_Params_init(&params, NULL, NULL);
   GoogColorTemp_SetConfig_Results results = {};
   GoogColorTemp_SetConfig_Results_init(&results, NULL, NULL);
-  GoogColorTemp_Errors error;
+  GoogColorTemp_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogColorTemp_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);

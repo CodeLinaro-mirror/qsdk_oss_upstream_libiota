@@ -52,7 +52,7 @@ IotaStatus GoogTempRangeSetting_SetConfig_dispatch_(
   GoogTempRangeSetting_SetConfig_Params_init(&params, NULL, NULL);
   GoogTempRangeSetting_SetConfig_Results results = {};
   GoogTempRangeSetting_SetConfig_Results_init(&results, NULL, NULL);
-  GoogTempRangeSetting_Errors error;
+  GoogTempRangeSetting_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status =
         GoogTempRangeSetting_SetConfig_Params_json_decode_callback(

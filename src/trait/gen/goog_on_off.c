@@ -51,7 +51,7 @@ IotaStatus GoogOnOff_SetConfig_dispatch_(GoogOnOff* self,
   GoogOnOff_SetConfig_Params_init(&params, NULL, NULL);
   GoogOnOff_SetConfig_Results results = {};
   GoogOnOff_SetConfig_Results_init(&results, NULL, NULL);
-  GoogOnOff_Errors error;
+  GoogOnOff_Errors error = 0;
   if (self->handlers.set_config != NULL) {
     IotaStatus status = GoogOnOff_SetConfig_Params_json_decode_callback(
         (const IotaJsonContext*)command, command->parameter_index, &params);
