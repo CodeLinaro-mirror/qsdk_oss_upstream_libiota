@@ -39,7 +39,7 @@
 
 // TODO(prashanthsw): Make the network interface a command line argument and
 // make sure outbound requests are bound to it.
-#define NETWORK_IFACE "wlan0"
+#define NETWORK_IFACE "eth0"
 
 static IotaDaemon* g_iota_daemon_;
 static GoogLightDevice* g_light_;
