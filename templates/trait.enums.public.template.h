@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.include_dir, c_header(trait, 'enums'))
+%% do set_dest_file(env.include_dir, 'traits', c_header(trait, 'enums'))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ trait.source_file }}

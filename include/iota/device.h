@@ -25,8 +25,8 @@ extern "C" {
 
 #include "iota/provider/storage.h"
 #include "iota/settings.h"
-#include "iota/trait/trait.h"
-#include "iota/trait/interface.h"
+#include "iota/schema/trait.h"
+#include "iota/schema/interface.h"
 
 typedef struct IotaDevice_ IotaDevice;
 

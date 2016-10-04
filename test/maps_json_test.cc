@@ -22,8 +22,8 @@
 
 #include <string>
 
-#include "iota/trait/gen/goog_color_xy_maps.h"
-#include "iota/trait/gen/goog_device_maps.h"
+#include "iota/schema/traits/goog_color_xy_maps.h"
+#include "iota/schema/traits/goog_device_maps.h"
 #include "test/buffer_util.h"
 
 namespace iota {

@@ -21,8 +21,8 @@
 
 #include "iota/log.h"
 #include "iota/oauth_keys.h"
-#include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_light_device.h"
+#include "iota/schema/traits/goog_device.h"
+#include "iota/schema/interfaces/goog_light_device.h"
 #include "iota/version.h"
 #include "platform/host/daemon.h"
 

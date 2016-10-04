@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "iota/trait/gen/goog_brightness.h"
+#include "iota/schema/traits/goog_brightness.h"
 
 #include <memory>
 

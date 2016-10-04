@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-#include "iota/trait/gen/goog_on_off.h"
+#include "iota/schema/traits/goog_on_off.h"
 
 #include <memory>
 #include <string>
 
 #include "iota/json_parser.h"
-#include "iota/trait/trait.h"
-#include "src/trait/command_context.h"
+#include "iota/schema/trait.h"
+#include "src/schema/command_context.h"
 
 #include "gtest/gtest.h"
 #include "test/buffer_util.h"

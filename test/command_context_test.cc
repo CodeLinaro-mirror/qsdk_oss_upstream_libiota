@@ -16,7 +16,7 @@
 
 #include <string.h>
 
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "gtest/gtest.h"
 #include "test/buffer_util.h"
 

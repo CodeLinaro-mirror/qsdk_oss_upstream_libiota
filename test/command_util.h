@@ -18,7 +18,7 @@
 #define LIBIOTA_TEST_COMMAND_UTIL_H_
 
 #include "iota/const_buffer.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 
 namespace iota {
 namespace testing {

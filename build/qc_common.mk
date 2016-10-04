@@ -122,5 +122,5 @@ $(LIBDIR):
 	@mkdir -p $@
 
 include $(DEPTH)/src/cloud/common.mk
-include $(DEPTH)/src/trait/common.mk
+include $(DEPTH)/src/schema/common.mk
 include $(DEPTH)/src/provider/common.mk

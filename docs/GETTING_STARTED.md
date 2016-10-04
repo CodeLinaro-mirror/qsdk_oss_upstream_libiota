@@ -33,7 +33,7 @@ sudo apt-get install libgoogle-perftools-dev
 ```
 
 (Optional) should you need to regenerate the traits code
-(`src/trait/gen` and `include/iota/trait/gen`), you will need the
+(`src/schema/` and `include/iota/schema`), you will need the
 jinja library for python:
 
 ```

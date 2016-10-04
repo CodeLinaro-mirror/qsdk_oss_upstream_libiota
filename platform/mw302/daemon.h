@@ -27,7 +27,7 @@ extern "C" {
 #include "iota/daemon.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
-#include "iota/trait/trait.h"
+#include "iota/schema/trait.h"
 
 typedef IotaDaemon* (*MwIotaDaemonBuilderCallback)(void);
 typedef void (*MwIotaDaemonApplicationCallback)(void* context);

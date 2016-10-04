@@ -25,7 +25,7 @@ extern "C" {
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
 #include "iota/provider/providers.h"
-#include "iota/trait/gen/goog_device.h"
+#include "iota/schema/traits/goog_device.h"
 
 typedef struct {
   IotaDevice* device;

@@ -33,7 +33,7 @@
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_register.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "src/jsmn_utils.h"
 #include "src/log.h"
 #include "jsmn.h"

@@ -32,7 +32,7 @@
 #include "src/cloud/weave_command.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "src/log.h"
 
 #define IOTA_GCM_URL_BUFFER_LEN 512

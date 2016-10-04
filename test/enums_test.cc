@@ -23,7 +23,7 @@
 #include <string>
 
 #include "test/buffer_util.h"
-#include "iota/trait/gen/goog_hvac_subsystem_controller_enums.h"
+#include "iota/schema/traits/goog_hvac_subsystem_controller_enums.h"
 
 namespace iota {
 namespace testing {

@@ -40,8 +40,8 @@ def main():
   schema_root = get_schema_root()
   subprocess.check_call(
       [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
-       '-D', 'src_dir=src/trait/gen',
-       '-D', 'include_dir=include/iota/trait/gen',
+       '-D', 'src_dir=src/schema',
+       '-D', 'include_dir=include/iota/schema',
        '-t', os.path.join(IOTA_ROOT, 'templates'),
        '-o', IOTA_ROOT])
 

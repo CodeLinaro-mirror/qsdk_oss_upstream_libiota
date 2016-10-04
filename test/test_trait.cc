@@ -17,7 +17,7 @@
 #include "test/test_trait.h"
 
 #include "iota/alloc.h"
-#include "src/trait/trait.h"
+#include "src/schema/trait.h"
 
 static void test_trait_destroy_(IotaTrait* self) {
   IOTA_FREE(self);

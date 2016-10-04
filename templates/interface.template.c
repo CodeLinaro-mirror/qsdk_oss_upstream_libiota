@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.src_dir, c_source(iface))
+%% do set_dest_file(env.src_dir, 'interfaces', c_source(iface))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ iface.source_file }}
 
-#include "include/iota/trait/gen/{{ c_header(iface) }}"
+#include "include/iota/schema/interfaces/{{ c_header(iface) }}"
 
 #include "iota/alloc.h"
 
-#include "src/trait/interface.h"
+#include "src/schema/interface.h"
 #include "src/iota_assert.h"
 
 ##

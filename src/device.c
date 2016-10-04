@@ -20,7 +20,7 @@
 #include <string.h>
 
 #include "iota/alloc.h"
-#include "iota/trait/gen/goog_device.h"
+#include "iota/schema/traits/goog_device.h"
 #include "src/iota_assert.h"
 #include "src/log.h"
 

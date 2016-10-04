@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.include_dir, c_header(trait))
+%% do set_dest_file(env.include_dir, 'traits', c_header(trait))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{trait.source_file}}
@@ -26,13 +26,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "{{ env.include_dir }}/{{ c_header(trait, 'enums') }}"
-#include "{{ env.include_dir }}/{{ c_header(trait, 'maps') }}"
+#include "{{ env.include_dir }}/traits/{{ c_header(trait, 'enums') }}"
+#include "{{ env.include_dir }}/traits/{{ c_header(trait, 'maps') }}"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
-#include "iota/trait/trait.h"
+#include "iota/schema/trait.h"
 
 #ifdef __cplusplus
 extern "C" {

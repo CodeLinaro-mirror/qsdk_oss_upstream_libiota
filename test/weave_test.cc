@@ -25,7 +25,7 @@
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "test/buffer_util.h"
 #include "test/gcm_util.h"
 #include "test/json_util.h"

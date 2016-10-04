@@ -22,10 +22,10 @@
 
 #include <string>
 
-#include "iota/trait/gen/goog_brightness_maps.h"
-#include "iota/trait/gen/goog_color_xy_maps.h"
-#include "iota/trait/gen/goog_device_maps.h"
-#include "iota/trait/gen/goog_on_off_maps.h"
+#include "iota/schema/traits/goog_brightness_maps.h"
+#include "iota/schema/traits/goog_color_xy_maps.h"
+#include "iota/schema/traits/goog_device_maps.h"
+#include "iota/schema/traits/goog_on_off_maps.h"
 
 namespace iota {
 namespace testing {

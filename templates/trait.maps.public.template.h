@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.include_dir, c_header(trait, 'maps'))
+%% do set_dest_file(env.include_dir, 'traits', c_header(trait, 'maps'))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ trait.source_file }}
@@ -28,7 +28,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "{{ env.include_dir }}/{{ c_header(trait, 'enums') }}"
+#include "{{ env.include_dir }}/traits/{{ c_header(trait, 'enums') }}"
 #include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "iota/map.h"

@@ -51,8 +51,9 @@ libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
 libiota-platform-cflags-y += $(libiota-cflags-y)
 
 LIBIOTA_SRC_DIRS := src \
-                    src/trait \
-                    src/trait/gen \
+                    src/schema \
+                    src/schema/traits \
+                    src/schema/interfaces \
                     src/cloud \
                     src/provider
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.include_dir, c_header(iface))
+%% do set_dest_file(env.include_dir, 'interfaces', c_header(iface))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ iface.source_file }}
@@ -22,12 +22,10 @@
 #ifndef {{ c_macro(iface, '_H_') }}
 #define {{ c_macro(iface, '_H_') }}
 
-#include "iota/trait/trait.h"
-
-#include "iota/trait/gen/goog_device.h"
+#include "iota/schema/trait.h"
 
 %% for trait in iface.get_required_traits()
-#include "iota/trait/gen/{{ c_header(trait) }}"
+#include "iota/schema/traits/{{ c_header(trait) }}"
 %% endfor
 
 ##

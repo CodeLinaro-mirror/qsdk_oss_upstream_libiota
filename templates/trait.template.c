@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.src_dir, c_source(trait))
+%% do set_dest_file(env.src_dir, 'traits', c_source(trait))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{trait.source_file}}
 
-#include "iota/trait/gen/{{ c_header(trait) }}"
+#include "iota/schema/traits/{{ c_header(trait) }}"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
@@ -35,8 +35,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/trait/command_context.h"
-#include "src/trait/trait.h"
+#include "src/schema/trait.h"
+#include "src/schema/command_context.h"
 
 /** Root struct for the {{ c_type(trait) }} trait. */
 struct {{ c_type(trait) }}_ {
