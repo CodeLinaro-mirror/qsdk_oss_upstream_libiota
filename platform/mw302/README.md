@@ -1,7 +1,7 @@
 ## Prerequisites
 
 -   [Install ARM GCC 4.9-2015-q3-update](https://launchpad.net/gcc-arm-embedded/+milestone/4.9-2015-q3-update)
--   Download version *3.3.33* or *3.4.6* of the MW 302 SDK source bundle
+-   Download version *3.5.22* of the MW 302 SDK source bundle
 -   Install a serial terminal for logs like minicom, putty or screen
 -   In order to use the debugger (gdb), you must install ncurses with
     `sudo apt-get install lib32ncurses5`
@@ -61,7 +61,7 @@ subdir-y += sdk/external/nghttp2
 ```
 cd "$MARVELL_SDK_ROOT"
 echo CONFIG_ENABLE_HTTPC_SECURE=y >> sdk/config/mw300_defconfig
-make mw300_defconfig
+make mw300_defconfig CYASSL_FEATURE_PACK=fp5
 ```
 
 ## Create API keys
