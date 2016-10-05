@@ -107,7 +107,7 @@ def get_binary_cert(filename, data, shark_path):
 
 def main(args):
   jinja_env = Environment(
-      loader=PackageLoader('iota_certs', 'templates'),
+      loader=PackageLoader('iota_certs', '../../templates'),
       trim_blocks=True, lstrip_blocks=True,
       line_statement_prefix='%%',
       line_comment_prefix='##')
