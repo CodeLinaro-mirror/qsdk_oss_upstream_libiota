@@ -14,6 +14,7 @@
  * limitations under the License.
  */
 
+#include "iota/log.h"
 #include "iota/string_utils.h"
 
 char* strrchr(const char* str, int c) {
@@ -26,4 +27,10 @@ size_t strnlen(const char* s, size_t maxlen) {
 
 float strtof(const char* float_str, char** endptr) {
   return iota_strtof(float_str, endptr);
+}
+
+size_t wcstombs(char* dest, const wchar_t* src, size_t max) {
+  IOTA_LOG_ERROR(
+      "Wide character sets, like Unicode, are not supported on this platform.");
+  return 0;
 }
