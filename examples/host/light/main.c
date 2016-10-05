@@ -37,9 +37,6 @@
 #include "iota/version.h"
 #include "platform/host/daemon.h"
 
-// TODO(prashanthsw): Make the network interface a command line argument and
-// make sure outbound requests are bound to it.
-#define NETWORK_IFACE "eth0"
 
 static IotaDaemon* g_iota_daemon_;
 static GoogLightDevice* g_light_;
@@ -242,7 +239,7 @@ static void registration_complete_(IotaStatus status, void* context) {
   }
 }
 
-static bool connectivity_check_(void) {
+static bool connectivity_check_(char* network_iface) {
   struct ifaddrs *ifaddr, *ifa;
   char ifname[IFNAMSIZ];
 
@@ -251,10 +248,10 @@ static bool connectivity_check_(void) {
     return false;
   }
 
-  size_t iface_len = strlen(NETWORK_IFACE);
+  size_t iface_len = strlen(network_iface);
   struct ifaddrs* head = ifaddr;
   for (ifa = head; ifa != NULL; ifa = ifa->ifa_next) {
-    if (strncmp(ifa->ifa_name, NETWORK_IFACE, iface_len) == 0) {
+    if (strncmp(ifa->ifa_name, network_iface, iface_len) == 0) {
       if (ifa->ifa_addr &&
           getnameinfo(ifa->ifa_addr, sizeof(struct sockaddr_in), ifname,
                       IFNAMSIZ, NULL, 0, NI_NUMERICHOST) == 0) {
@@ -276,7 +273,7 @@ static void connectivity_event_register_(void* args) {
   char buffer[4096];
   int rv, msglen;
 
-  IotaDaemon* daemon = (IotaDaemon*)args;
+  char* network_iface = (char*)args;
 
   if ((rv = socket(AF_NETLINK, SOCK_RAW, NETLINK_ROUTE)) == -1) {
     IOTA_LOG_ERROR("Unable to create socket for netlink events");
@@ -299,8 +296,8 @@ static void connectivity_event_register_(void* args) {
     return;
   }
 
-  bool stored_state = connectivity_check_();
-  int iface_len = strlen(NETWORK_IFACE);
+  bool stored_state = connectivity_check_(network_iface);
+  int iface_len = strlen(network_iface);
   nlhdr = (struct nlmsghdr*)buffer;
   while (true) {
     while ((msglen = recv(rv, nlhdr, 4096, 0)) > 0) {
@@ -310,17 +307,17 @@ static void connectivity_event_register_(void* args) {
         bool event_arrived = false;
         char ifname[IFNAMSIZ];
         if_indextoname(ifi->ifi_index, ifname);
-        if (strncmp(ifname, NETWORK_IFACE, iface_len) == 0) {
+        if (strncmp(ifname, network_iface, iface_len) == 0) {
           event_arrived = true;
           switch (nlhdr->nlmsg_type) {
             case RTM_NEWADDR:
               IOTA_LOG_INFO("Network interface is now connected.");
-              host_iota_daemon_set_connected(daemon, true);
+              host_iota_daemon_set_connected(g_iota_daemon_, true);
               stored_state = true;
               break;
             case RTM_DELADDR:
               IOTA_LOG_INFO("Network interface is now disconnected.");
-              host_iota_daemon_set_connected(daemon, false);
+              host_iota_daemon_set_connected(g_iota_daemon_, false);
               stored_state = false;
               break;
             default:
@@ -335,10 +332,10 @@ static void connectivity_event_register_(void* args) {
       }
     }
     // Socket timed out, check connectivity state:
-    bool current_state = connectivity_check_();
+    bool current_state = connectivity_check_(network_iface);
     if (stored_state != current_state) {
       IOTA_LOG_INFO("State changed, notifying daemon.");
-      host_iota_daemon_set_connected(daemon, current_state);
+      host_iota_daemon_set_connected(g_iota_daemon_, current_state);
       stored_state = current_state;
     }
   }
@@ -348,11 +345,12 @@ int main(int argc, char** argv) {
   IOTA_LOG_INFO("Starting light example.");
 
   char* registration_ticket = NULL;
+  char* network_iface = NULL;
   pthread_t connectivity_thread;
   g_cacert_file_ = NULL;
 
   int opt;
-  while ((opt = getopt(argc, argv, "r:c:")) != -1) {
+  while ((opt = getopt(argc, argv, "r:c:i:")) != -1) {
     switch (opt) {
       case 'r': {
         registration_ticket = strdup(optarg);
@@ -361,6 +359,9 @@ int main(int argc, char** argv) {
       case 'c': {
         g_cacert_file_ = strdup(optarg);
         break;
+      }
+      case 'i': {
+        network_iface = strdup(optarg);
       }
     }
   }
@@ -371,13 +372,24 @@ int main(int argc, char** argv) {
   // Create the daemon and run it.
   host_iota_daemon_create_and_run((void*)create_daemon_);
 
-  // Set connected state by checking initial connectivity state.
-  host_iota_daemon_set_connected(g_iota_daemon_, connectivity_check_());
+  // TODO(prashanthsw): Setting network interface will make the daemon connect
+  // and disconnect when the interface goes down, but does not guarantee that
+  // the underlying http provider uses the interface. i.e. you can be connected
+  // through eth0, but watching the network state of wlan0. We should require
+  // that requests are sent only through the specified interface.
+  if (network_iface) {
+    // Set connected state by checking initial connectivity state.
+    host_iota_daemon_set_connected(g_iota_daemon_,
+                                   connectivity_check_(network_iface));
 
-  // Start thread to observe connectivity events.
-  pthread_create(&connectivity_thread, NULL,
-                 (void*)&connectivity_event_register_, (void*)g_iota_daemon_);
-  pthread_detach(connectivity_thread);
+    // Start thread to observe connectivity events.
+    pthread_create(&connectivity_thread, NULL,
+                   (void*)&connectivity_event_register_, (void*)network_iface);
+    pthread_detach(connectivity_thread);
+  } else {
+    // If no interface is specified, force state to connected.
+    host_iota_daemon_set_connected(g_iota_daemon_, true);
+  }
 
   // Register the device.
   if (registration_ticket != NULL) {
@@ -395,6 +407,9 @@ int main(int argc, char** argv) {
   }
   if (g_cacert_file_ != NULL) {
     free(g_cacert_file_);
+  }
+  if (network_iface != NULL) {
+    free(network_iface);
   }
 
   return 0;
