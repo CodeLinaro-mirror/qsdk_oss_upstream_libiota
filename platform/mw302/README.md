@@ -61,7 +61,7 @@ subdir-y += sdk/external/nghttp2
 ```
 cd "$MARVELL_SDK_ROOT"
 echo CONFIG_ENABLE_HTTPC_SECURE=y >> sdk/config/mw300_defconfig
-make mw300_defconfig CYASSL_FEATURE_PACK=fp5
+make mw300_defconfig
 ```
 
 ## Create API keys
@@ -94,8 +94,6 @@ the dev kit to the host machine.
   --boot2 bin/mw300_defconfig/boot2.bin \
   --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz
 ```
-**Note** if MW SDK version 3.3.33 is used, boot2.bin will be present in
-directory `bin/mw300_defconfig/mw300_rd/`
 
 ### Install example binary
 
@@ -188,7 +186,7 @@ Finally, cd to the top of the MW SDK bundle and build your app.  *Note: the
 `make clean` step is optional*.
 
 ```
-cd ~/Downloads/wmsdk_bundle-3.3.33
+cd ~/Downloads/wmsdk_bundle-3.5.22
 make clean
 make APP=~/src/my_iota_light -j CYASSL_FEATURE_PACK=fp5
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/my_iota_light.bin -r
@@ -215,5 +213,5 @@ sent the command.
 
 # Next steps
 
-Follow the [MW300 codelab](/platform/mw302/README.md) to learn how to implement
+Follow the [MW300 codelab](/platform/mw302/CODELAB.md) to learn how to implement
 the brightness trait.

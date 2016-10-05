@@ -37,9 +37,10 @@
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
 
+GoogLightDevice* g_light_;
+
 /**
  * ## CODELAB Step 1 -- Add state variables
- *
  */
 
 /**
@@ -54,17 +55,11 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
   IOTA_LOG_INFO("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
   IOTA_LOG_INFO(" =");
 
-  if (state == GoogOnOff_ON_OFF_STATE_ON) {
-    led_on(board_led_2());
-  } else {
-    led_off(board_led_2());
-  }
-
   /**
    * ## CODELAB Step 3 -- Update switch state and trigger hardware update
    */
 
-  IOTA_MAP_SET(GoogOnOnOff_get_state(on_off), state, state);
+  IOTA_MAP_SET(GoogOnOff_get_state(on_off), state, state);
 }
 
 /**
@@ -137,11 +132,10 @@ IotaDaemon* create_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
-  GoogLightDevice* light =
-      GoogLightDevice_create(GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS);
 
   // Register the callback for the power switch trait
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
       on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
@@ -152,10 +146,10 @@ IotaDaemon* create_daemon_() {
    */
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogLightDevice_destroy(light);
+    GoogLightDevice_destroy(g_light_);
     return NULL;
   }
 
@@ -171,7 +165,7 @@ IotaDaemon* create_daemon_() {
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // Set the GoogDevice callbacks.
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
       device_trait, NULL,
       (GoogDevice_Handlers){.set_config = &device_setconfig_});

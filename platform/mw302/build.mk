@@ -22,9 +22,11 @@ export XIP
 endif
 
 # Ensure that feature pack 5 is specified in the Marvell SDK build.
+ifeq ($(MAKECMDGOALS),build)
 ifneq ($(CYASSL_FEATURE_PACK), fp5)
 $(error ERROR: Specify feature pack 5 when building the Marvell SDK. \
   See platform/mw302/README.md for examples)
+endif
 endif
 
 # Convert a Major.Minor version format to a number.

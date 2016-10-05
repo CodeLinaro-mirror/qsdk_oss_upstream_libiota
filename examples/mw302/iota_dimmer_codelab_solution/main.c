@@ -105,6 +105,27 @@ void show_histogram(float brightness) {
   IOTA_LOG_INFO("Bright: |%s|", histogram);
 }
 
+void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
+  // Optionally, render the brightness as a simple graph
+  show_histogram(brightness_state);
+
+  g_brightness = brightness_state;
+  update_state();
+
+  IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
+
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+
+  if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
+    IOTA_LOG_INFO("Brightness is zero, turning light off.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  } else if (brightness_state != 0 &&
+             g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
+  }
+}
+
 /**
  * Handles the GoogDevice.SetConfig trait callback. The libiota framework
  * handles all serialization and deserialization.
@@ -135,27 +156,6 @@ static IotaTraitCallbackStatus device_setconfig_(
   }
 
   return kIotaTraitCallbackStatusSuccess;
-}
-
-void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
-  // Optionally, render the brightness as a simple graph
-  show_histogram(brightness_state);
-
-  g_brightness = brightness_state;
-  update_state();
-
-  IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
-
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
-
-  if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
-    IOTA_LOG_INFO("Brightness is zero, turning light off.");
-    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
-  } else if (brightness_state != 0 &&
-             g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
-    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
-    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
-  }
 }
 
 /**
@@ -259,8 +259,8 @@ IotaDaemon* create_daemon_() {
     IOTA_LOG_WARN("Unable to restore device state: %i", status);
   }
 
-  IOTA_MAP_SET(device_state, name, "SAL");
-  IOTA_MAP_SET(device_state, description, "SAL 9000");
+  IOTA_MAP_SET_DEFAULT(device_state, name, "SAL");
+  IOTA_MAP_SET_DEFAULT(device_state, description, "SAL 9000");
 
   IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
   IOTA_MAP_SET(device_state, serial_number, "1");
