@@ -660,17 +660,19 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
     return -1;
   }
 
-  // Keep the connection marked as healthy.
-  if (response->request_id == cloud->gcm_fsm.current_request_id) {
-    iota_http_backoff_state_set_success(&cloud->gcm_backoff);
-  }
-
   // Populated by extract_and_process_json_payloads, then returned to the httpc
   // provider.
   size_t processed_length;
   if (!iota_gcm_extract_and_process_json_payloads_(cloud, &response->data_buf,
                                                    &processed_length)) {
-    // TODO(mcolagrosso): Fallback to polling on failure.
+    IOTA_LOG_ERROR("GCM connect error: failed to parse json payload.");
+    iota_gcm_handle_connect_failure_(cloud);
+    return -1;
+  }
+
+  // Keep the connection marked as healthy.
+  if (response->request_id == cloud->gcm_fsm.current_request_id) {
+    iota_http_backoff_state_set_success(&cloud->gcm_backoff);
   }
 
   return processed_length;

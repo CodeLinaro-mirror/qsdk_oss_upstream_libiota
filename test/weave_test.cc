@@ -314,8 +314,11 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
 
   // Add an invalid message on the GCM stream.
   gcm_connect_response.AddChunk(std::string("invalid"));
-  // The device will ignore the invalid message.
+  // The device will fail to parse the message, and should disconnect.
   daemon.RunUntilInactive();
+
+  // GCM closed without drain, so we should backoff.
+  EXPECT_NE(0, daemon.cloud()->gcm_backoff.next_retry_ticks);
 }
 
 TEST(WeaveTest, GcmAckOneMessageAtATime) {
