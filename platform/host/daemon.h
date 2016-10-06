@@ -77,7 +77,6 @@ IotaDaemon* host_iota_daemon_create_with_providers(
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
 
-
 void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback callback);
 
 /**
@@ -103,6 +102,14 @@ IotaStatus host_iota_daemon_register(
  * Sets the network connection state of the daemon.
  */
 void host_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+
+/**
+ * Runs application callback in the daemon thread context.
+ */
+void host_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    HostIotaDaemonApplicationCallback callback,
+    void* context);
 
 /**
  * Stops the daemon thread and destroys the providers and daemon.
