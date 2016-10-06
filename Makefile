@@ -21,10 +21,12 @@ MAKEFLAGS += --no-builtin-rules
 DEPTH := .
 
 include $(DEPTH)/build/common.mk
+include $(DEPTH)/integration_tests/common.mk
 include $(DEPTH)/test/common.mk
 
 all: lib tests
 
+integration_tests: lib tests autotest
 lib: $(LIBIOTA_STATIC_LIB)
 tests: $(TEST_RUNNER_BIN)
 
@@ -52,6 +54,10 @@ dist:
 clean:
 	rm -rf $(OUT_DIR)
 
+test_break: $(TEST_RUNNER_BIN)
+	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) \
+	  --gtest_break_on_failure $(TEST_FLAGS)
+
 test: $(TEST_RUNNER_BIN)
 	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
 # Common alias in the open source build world.
@@ -66,5 +72,5 @@ clang-format-all:
 	  $$(find src examples platform include test \
 	    \( -name "*.h" -o -name "*.c" -o -name "*.cc" \))
 
-.PHONY: all check clean dist install lib test tests uninstall
+.PHONY: all check clean dist install integration_tests lib test tests uninstall
 .DEFAULT_GOAL := all

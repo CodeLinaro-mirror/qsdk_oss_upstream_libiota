@@ -19,7 +19,7 @@
 #include <string.h>
 
 #include "src/log.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 
 static IotaStatus iota_weave_dispatch_internal_(
     IotaDevice* device,

@@ -1,0 +1,38 @@
+## Prerequisites
+
+-   Make sure you have the latest version of OpenSSL and cURL, release was
+    tested with libcurl/7.50.3 OpenSSL/1.0.1f zlib/1.2.8 libidn/1.28
+    librtmp/2.3.
+
+## Host libiota Source Layout
+
+$LIBIOTA_ROOT_DIR refers to the root directory where libiota code is installed.
+Refer to the [toplevel README](/README.md) for overall code layout.
+
+### $LIBIOTA_ROOT_DIR/platform/host/
+
+This directory contains Linux platform specific code.
+
+### $LIBIOTA_ROOT_DIR/examples/host/light/
+
+This directory contains a simple iota light example.
+
+## Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
+
+## Compile Iota Samples
+
+This sample acts as a simple light device with support for on/off and brightness
+setting commands from the server.
+
+```
+cd "$LIBIOTA_ROOT_DIR/examples/host/light"
+make clean && make -j8
+```
+
+The executable will be created as
+`$LIBIOTA_ROOT_DIR/out/host/examples/light/light`. You can refer to the
+[GETTING_STARTED](/docs/GETTING_STARTED.md) docs to understand how this binary
+is used.

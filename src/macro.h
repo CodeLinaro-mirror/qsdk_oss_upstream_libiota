@@ -17,24 +17,16 @@
 #ifndef LIBIOTA_SRC_MACRO_H_
 #define LIBIOTA_SRC_MACRO_H_
 
+#include "iota/macro.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#define IOTA_MACRO_BEGIN do {
-#define IOTA_MACRO_END \
-  }                    \
-  while (0)
 
 // Helpers for checking gcc versions.
 #define IOTA_GCC_VER(maj, min) (((maj) << 16) | (min))
 #define IOTA_GCC_VER_REQ(maj, min) \
   (IOTA_GCC_VER(maj, min) <= IOTA_GCC_VER(__GNUC__, __GNUC_MINOR__))
-
-// The gcc pragma options are picky about how strings are constructed and
-// passed to the _Pragma statement.
-#define IOTA_STRINGIFY1(s) #s
-#define IOTA_STRINGIFY(s) IOTA_STRINGIFY1(s)
 
 // Helpers to make working with gcc pragma statements a bit nicer.
 // You'd do something like:

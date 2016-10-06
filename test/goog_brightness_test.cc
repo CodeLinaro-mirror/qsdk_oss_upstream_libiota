@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "iota/trait/gen/goog_brightness.h"
+#include "iota/schema/traits/goog_brightness.h"
 
 #include <memory>
 
@@ -23,16 +23,6 @@
 #include "iota/json_parser.h"
 #include "test/buffer_util.h"
 #include "test/command_util.h"
-
-extern "C" {
-
-// Declaration into the goog_brightess.c implementation.
-IotaStatus GoogBrightness_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogBrightness_SetConfig_Params* obj);
-
-}  // extern "C"
 
 namespace iota {
 namespace testing {
@@ -63,14 +53,13 @@ using CustomBrightnessPtr =
 
 class GoogBrightnessTest;
 
-CustomBrightnessPtr MakeBrightness(GoogBrightnessTest* test_fixture,
-                                   const char* name) {
-  return CustomBrightnessPtr(GoogBrightness_create(name, test_fixture));
+CustomBrightnessPtr MakeBrightness(const char* name) {
+  return CustomBrightnessPtr(GoogBrightness_create(name));
 }
 
 class GoogBrightnessTest : public ::testing::Test {
  public:
-  void SetUp() override { brightness_trait_ = MakeBrightness(this, "dimmer"); }
+  void SetUp() override { brightness_trait_ = MakeBrightness("dimmer"); }
 
   void set_callback_should_fail(bool fail) { callback_should_fail_ = fail; }
 
@@ -82,19 +71,11 @@ class GoogBrightnessTest : public ::testing::Test {
     return reinterpret_cast<IotaTrait*>(GetBrightnessTrait());
   }
 
-  IotaStatus ParseParams(const char* json_str,
-                         GoogBrightness_SetConfig_Params* params) {
+  IotaStatus ParseState(const char* json_str, GoogBrightness_State* state) {
     IotaConstBuffer json_buf =
         iota_const_buffer((const uint8_t*)json_str, strlen(json_str));
 
-    IotaJsonContext json_ctx;
-    IotaStatus status = iota_tokenize_json(&json_ctx, &json_buf);
-
-    if (!is_iota_status_success(status)) {
-      return status;
-    }
-
-    return GoogBrightness_SetConfig_Params_jsmn_decode_(&json_ctx, 0, params);
+    return GoogBrightness_State_update_from_json(state, &json_buf);
   }
 
  private:
@@ -119,72 +100,80 @@ static IotaTraitCallbackStatus set_config_handler(
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_Zero) {
-  GoogBrightness_SetConfig_Params config;
-  ASSERT_EQ(kIotaStatusSuccess,
-            ParseParams(R"'({ "brightness": 0 })'", &config));
-  EXPECT_FLOAT_EQ(0, config.brightness);
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
+  ASSERT_EQ(kIotaStatusSuccess, ParseState(R"'({ "brightness": 0 })'", &state));
+  EXPECT_FLOAT_EQ(0, IOTA_MAP_GET(&state, brightness));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_One) {
-  GoogBrightness_SetConfig_Params config;
-  ASSERT_EQ(kIotaStatusSuccess,
-            ParseParams(R"'({ "brightness": 1 })'", &config));
-  EXPECT_FLOAT_EQ(1, config.brightness);
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
+  ASSERT_EQ(kIotaStatusSuccess, ParseState(R"'({ "brightness": 1 })'", &state));
+  EXPECT_FLOAT_EQ(1, IOTA_MAP_GET(&state, brightness));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_Half) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusSuccess,
-            ParseParams(R"'({ "brightness": 0.5 })'", &config));
-  EXPECT_FLOAT_EQ(0.5, config.brightness);
+            ParseState(R"'({ "brightness": 0.5 })'", &state));
+  EXPECT_FLOAT_EQ(0.5, IOTA_MAP_GET(&state, brightness));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_Two) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusJsonParserRangeViolation,
-            ParseParams(R"'({ "brightness": 2 })'", &config));
+            ParseState(R"'({ "brightness": 2 })'", &state));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_Negative) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusJsonParserRangeViolation,
-            ParseParams(R"'({ "brightness": -0.5 })'", &config));
+            ParseState(R"'({ "brightness": -0.5 })'", &state));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_InvalidEnumValue) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusJsonUnexpectedType,
-            ParseParams(R"'({ "brightness": "foobar" })'", &config));
+            ParseState(R"'({ "brightness": "foobar" })'", &state));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_UnknownParameter) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusMissingRequiredKey,
-            ParseParams(R"'({ "snafu": 0.5 })'", &config));
+            ParseState(R"'({ "snafu": 0.5 })'", &state));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_ExtraneousUnknownParameter) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusSuccess,
-            ParseParams(R"'({ "snafu": 0.5, "brightness": .75, })'", &config));
-  EXPECT_FLOAT_EQ(0.75, config.brightness);
+            ParseState(R"'({ "snafu": 0.5, "brightness": .75, })'", &state));
+  EXPECT_FLOAT_EQ(0.75, IOTA_MAP_GET(&state, brightness));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_EmptyInput) {
-  GoogBrightness_SetConfig_Params config;
-  ASSERT_EQ(kIotaStatusMissingRequiredKey, ParseParams(R"'({ })'", &config));
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
+  ASSERT_EQ(kIotaStatusMissingRequiredKey, ParseState(R"'({ })'", &state));
 }
 
 TEST_F(GoogBrightnessTest, ParseBrightness_Superposition) {
-  GoogBrightness_SetConfig_Params config;
+  GoogBrightness_State state = {};
+  GoogBrightness_State_init(&state, NULL, NULL);
   ASSERT_EQ(kIotaStatusDuplicateKeyFound,
-            ParseParams(
-                R"'({ "brightness": 0.0, "brightness": 1.0 })'", &config));
+            ParseState(
+                R"'({ "brightness": 0.0, "brightness": 1.0 })'", &state));
 }
 
 TEST_F(GoogBrightnessTest, DispatchSuccess) {
   GoogBrightness_set_callbacks(
-      GetBrightnessTrait(),
+      GetBrightnessTrait(), this,
       (GoogBrightness_Handlers){.set_config = set_config_handler});
 
   TestBuffer command(kBrightnessCommand);
@@ -199,7 +188,7 @@ TEST_F(GoogBrightnessTest, DispatchSuccess) {
 
 TEST_F(GoogBrightnessTest, DispatchFailure) {
   GoogBrightness_set_callbacks(
-      GetBrightnessTrait(),
+      GetBrightnessTrait(), this,
       (GoogBrightness_Handlers){.set_config = set_config_handler});
   set_callback_should_fail(true);
 
@@ -221,8 +210,7 @@ TEST_F(GoogBrightnessTest, StateEncoding) {
   EXPECT_THAT(pre_result.ToString(),
               ::testing::Not(::testing::HasSubstr("0.3")));
 
-  GoogBrightness_State state{0.3};
-  GoogBrightness_set_state(GetBrightnessTrait(), &state);
+  IOTA_MAP_SET(GoogBrightness_get_state(GetBrightnessTrait()), brightness, 0.3);
 
   IotaJsonValue post_value = iota_json_object_callback(iota_trait_encode_state,
                                                        (const void*)GetTrait());

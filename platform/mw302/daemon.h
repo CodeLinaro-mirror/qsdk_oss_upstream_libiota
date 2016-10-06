@@ -27,9 +27,10 @@ extern "C" {
 #include "iota/daemon.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
-#include "iota/trait/trait.h"
+#include "iota/schema/trait.h"
 
 typedef IotaDaemon* (*MwIotaDaemonBuilderCallback)(void);
+typedef void (*MwIotaDaemonApplicationCallback)(void* context);
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -54,6 +55,11 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
                                   const IotaOauth2Keys* oauth2_keys);
 
 /**
+ * Destroys the daemon and associated traits.
+ */
+void mw_iota_daemon_destroy(IotaDaemon* daemon);
+
+/**
  * Initiates device registration with the provided registration ticket and
  * blocks until completion.
  */
@@ -61,9 +67,20 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket);
 
 /**
- * Notify the daemon when connectivity changes.
+ * Notifies the daemon when connectivity changes.
  */
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+
+/**
+ * Makes a callback to an application callback function in the
+ * context of the daemon thread. Applications can use this
+ * mechanism to update device state within that callback. The
+ * callback is fired only once.
+ */
+void mw_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    MwIotaDaemonApplicationCallback callback,
+    void* context);
 
 #ifdef __cplusplus
 }

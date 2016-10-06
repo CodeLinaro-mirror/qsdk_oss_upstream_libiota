@@ -19,7 +19,7 @@
 #include <float.h>
 
 #include "gtest/gtest.h"
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 #include "test/buffer_util.h"
 
 namespace iota {
@@ -104,14 +104,6 @@ TEST(JsonEncoder, NumberTest) {
   NumberTest<int32_t> int32_test;
   int32_test.test_json_encoder(-1034532, &iota_json_int32, kIotaJsonTypeInt32,
                                &number_value, &number_value.u.int32, "%d");
-
-  NumberTest<uint64_t> uint64_test;
-  uint64_test.test_json_encoder(17235UL, &iota_json_uint64, kIotaJsonTypeUint64,
-                                &number_value, &number_value.u.uint64, "%llu");
-
-  NumberTest<int64_t> int64_test;
-  int64_test.test_json_encoder(-1034532L, &iota_json_int64, kIotaJsonTypeInt64,
-                               &number_value, &number_value.u.int64, "%lld");
 
   NumberTest<float> float_test;
   float_test.test_json_encoder(17235.453242, &iota_json_float,

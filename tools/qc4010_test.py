@@ -46,6 +46,8 @@ WEAVE_CLIENT = 'weave_client.sh'
 TICKET_COMMAND = ['device', '-n']
 ON_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=on', '-d']
 OFF_COMMAND = ['command', '-n', 'onOff.setConfig', 'state=off', '-d']
+BRIGHTNESS_COMMAND = ['command', '-n', 'brightness.setConfig',
+                      'brightness=0.88', '-d']
 
 SOURCE_SYNC_COMMAND = ['git', 'pull']
 
@@ -75,27 +77,13 @@ ps cax | grep xt-gdb
 if [ $? -ne 0 ]; then
   cd ~/4010.tx.2.0_sdk/target/image/
   xt-gdb -x gdb.sdk_flash -batch -ex 'target remote localhost:20000' \
-  -ex 'sdk_flash /home/iota/4010.tx.2.0_sdk/target/bin/raw_flashimage_AR401X_REV6_IOTA1_MP1_hostless_unidev_singleband_iota_light.bin' \
+  -ex 'sdk_flash /home/iota/4010.tx.2.0_sdk/target/bin/raw_flashimage_AR401X_REV6_IOT_hostless_unidev_singleband_iota_light.bin' \
   -ex reset \
   -ex detach
 fi
 '''
 
-
-# Keys taken from the light example.
-# Keys owners:
-#   avakulenko@google.com
-#   gene@chromium.org
-#   vitalybuka@chromium.org
-OAUTH2_API_KEY = 'AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ'
-OAUTH2_CLIENT_ID = (
-    '338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com')
-OAUTH2_CLIENT_SECRET = 'LS_iPYo_WIOE0m2VnLdduhnx'
-EXTRA_CFLAGS = (
-    'EXTRA_CFLAGS= '
-    '-DDEVICE_NAME=\\"%s\\" -DOAUTH2_API_KEY=\\"%s\\" '
-    '-DOAUTH2_CLIENT_ID=\\"%s\\" -DOAUTH2_CLIENT_SECRET=\\"%s\\"'
-    % (DEVICE_NAME, OAUTH2_API_KEY, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET))
+EXTRA_CFLAGS = ('EXTRA_CFLAGS=-DDEVICE_NAME=\\"%s\\"' % (DEVICE_NAME))
 
 FLASH_PROG = 'sdk/tools/OpenOCD/flashprog.py'
 FLASH_BOOT2_PATHS = ['bin/mw300_defconfig/mw300_rd/boot2.bin',
@@ -129,6 +117,12 @@ def build_and_flash(args):
   fh = open(path_var, 'wb')
   fh.write(VM_SCRIPT)
   fh.close()
+
+  VM_SCRIPT_COPY_COMMAND = ['scp', path_var, 'iota:~']
+  rv = subprocess.call(VM_SCRIPT_COPY_COMMAND)
+  if rv != 0:
+    print('could not copy the vmscript to the VM')
+    sys.exit(rv)
 
   st = os.stat(path_var)
   os.chmod(path_var, st.st_mode | stat.S_IEXEC)
@@ -173,7 +167,7 @@ def connect_to_wifi(device):
 
   # Connect to the WLAN
   device.send('iota-connect GoogleGuest\r')
-  device.expect(r'\[daemon.c:\d+\] Daemon connected',
+  device.expect(r'\[.*\] Daemon connected',
                 timeout=WLAN_CONNECT_TIMEOUT_SECS)
   print('Connected to WLAN')
 
@@ -213,15 +207,24 @@ def main(args):
   on_command = [weave_client] + ON_COMMAND + [device_id]
   print('Sending on command %s' % on_command)
   subprocess.check_output(on_command)
-  device.expect(r'\[iota_light.c:\d+\] turning light on',
+  device.expect(r'\[.*\] turning light on',
                 timeout=COMMAND_TIMEOUT_SECS)
   print('On command succeeded')
+
   off_command = [weave_client] + OFF_COMMAND + [device_id]
   print('Sending off command %s' % off_command)
   subprocess.check_output(off_command)
-  device.expect(r'\[iota_light.c:\d+\] turning light off',
+  device.expect(r'\[.*\] turning light off',
                 timeout=COMMAND_TIMEOUT_SECS)
   print('Off command succeeded')
+
+  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
+  print('Sending brightness command %s' % brightness_command)
+  subprocess.check_output(brightness_command)
+  device.expect(r'\[.*\] Bright',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print('Brightness command succeeded')
+
   device.close()
 
 
@@ -258,7 +261,7 @@ def parse_args():
       type=str)
 
   parser.add_argument(
-      '--vm_script_path', help='Path to the vm sheel script (required'
+      '--vm_script_path', help='Path to the vm shell script (required'
       ' if flashing light example code)',
       type=str)
 

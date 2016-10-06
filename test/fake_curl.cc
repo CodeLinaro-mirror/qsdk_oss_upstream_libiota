@@ -23,9 +23,18 @@
 #include <curl/curl.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdarg.h>
 
 #include "src/iota_assert.h"
 #include "src/log.h"
+
+#define IOTA_CURL_SSL_CIPHER_LIST  \
+  "ECDHE-ECDSA-AES128-GCM-SHA256:" \
+  "ECDHE-RSA-AES128-GCM-SHA256:"   \
+  "ECDHE-ECDSA-CHACHA20-POLY1305:" \
+  "ECDHE-RSA-CHACHA20-POLY1305:"   \
+  "ECDHE-ECDSA-AES128-SHA256:"     \
+  "ECDHE-RSA-AES128-SHA256:"
 
 /**
  * A fake implementation of the curl library to enable testing of the curl
@@ -68,6 +77,8 @@ struct FakeCurlEasy {
 }  // namespace testing
 }  // namespace iota
 
+curl_version_info_data c_version;
+
 using ::iota::testing::FakeCurlEasy;
 using ::iota::testing::FakeCurlMulti;
 
@@ -76,12 +87,14 @@ static ssize_t data_callback_(IotaStatus request_status,
                               void* user_data) {
   FakeCurlEasy* fake_easy = static_cast<FakeCurlEasy*>(user_data);
 
-  std::string fake_header_value("FAKE_HEADERS");
-  std::vector<char> fake_header(fake_header_value.begin(),
-                                fake_header_value.end());
+  if (fake_easy->header_func != nullptr) {
+    std::string fake_header_value("FAKE_HEADERS");
+    std::vector<char> fake_header(fake_header_value.begin(),
+                                  fake_header_value.end());
 
-  fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
-                         fake_easy->header_arg);
+    fake_easy->header_func(fake_header.data(), 1, fake_header.size(),
+                           fake_easy->header_arg);
+  }
 
   // Update the final_status if an error has not already been set in the
   // stream callback. Test http provider always calls fake curl stream callback
@@ -248,6 +261,18 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
                   "CA root cert filename doesn't match expected value\n");
       break;
     }
+    case CURLOPT_SSLVERSION: {
+      i = va_arg(ap, long);
+      IOTA_ASSERT(i == CURL_SSLVERSION_TLSv1_2,
+                  "Must set SSL version to TLSv1_2\n");
+      break;
+    }
+    case CURLOPT_SSL_CIPHER_LIST: {
+      s = va_arg(ap, const char*);
+      IOTA_ASSERT(strcmp(s, IOTA_CURL_SSL_CIPHER_LIST) == 0,
+                  "Must use the approved cipher list\n");
+      break;
+    }
     case CURLOPT_CAPATH: {
       v = va_arg(ap, void*);
       IOTA_ASSERT(!v, "CA root cert path should not be set\n");
@@ -388,4 +413,10 @@ CURLMsg* curl_multi_info_read(CURLM* multi_handle, int* msgs_in_queue) {
     }
   }
   return nullptr;
+}
+
+curl_version_info_data* curl_version_info(CURLversion stamp) {
+  c_version.version_num = 0x073203;
+  c_version.version = "FAKE VERSION";
+  return &c_version;
 }

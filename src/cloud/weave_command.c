@@ -20,7 +20,7 @@
 #include "iota/json_parser.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "src/log.h"
 
 static void iota_weave_local_command_queue_dispatched_init_(

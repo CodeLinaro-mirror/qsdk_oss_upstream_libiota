@@ -27,34 +27,22 @@
 #include <wmstdio.h>
 
 #include "examples/mw302/common/dev_framework.h"
+#include "iota/log.h"
+#include "iota/map.h"
+#include "iota/oauth_keys.h"
 #include "iota/provider/log.h"
-#include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_light_device.h"
+#include "iota/schema/traits/goog_device.h"
+#include "iota/schema/interfaces/goog_light_device.h"
+#include "iota/version.h"
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
-
-#ifndef DEVICE_NAME
-#define DEVICE_NAME "SAL"
-#endif
-
-#ifndef OAUTH2_API_KEY
-#define OAUTH2_API_KEY "your_oauth2_api_key"
-#endif
-
-#ifndef OAUTH2_CLIENT_ID
-#define OAUTH2_CLIENT_ID "your_oauth2_client_id"
-#endif
-
-#ifndef OAUTH2_CLIENT_SECRET
-#define OAUTH2_CLIENT_SECRET "your_oauth2_client_secret"
-#endif
-
-static const char kLightLogger[] = "iota_light";
 
 /**
  * ## CODELAB Step 1 -- Add state variables
  *
  */
+GoogLightDevice* g_light_;
+
 float g_brightness;
 GoogOnOff_OnOffState g_on_off_state;
 
@@ -83,11 +71,11 @@ static void update_state() {
 
 /** Sets the on off trait state and the led state. */
 static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
-  wmlog(kLightLogger, "turning light %s",
-        (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
-  wmlog(kLightLogger, " _");
-  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
-  wmlog(kLightLogger, " =");
+  IOTA_LOG_INFO("turning light %s",
+                (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+  IOTA_LOG_INFO(" _");
+  IOTA_LOG_INFO("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '*' : '.'));
+  IOTA_LOG_INFO(" =");
 
   /**
    * ## CODELAB Step 3 -- Update switch state and trigger hardware update
@@ -95,8 +83,7 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
   g_on_off_state = state;
   update_state();
 
-  GoogOnOff_State on_off_state = {.state = state};
-  GoogOnOff_set_state(on_off, &on_off_state);
+  IOTA_MAP_SET(GoogOnOff_get_state(on_off), state, state);
 }
 
 /**
@@ -115,7 +102,28 @@ void show_histogram(float brightness) {
   }
   histogram[kSteps] = '\0';
 
-  wmlog(kLightLogger, "Bright: |%s|", histogram);
+  IOTA_LOG_INFO("Bright: |%s|", histogram);
+}
+
+void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
+  // Optionally, render the brightness as a simple graph
+  show_histogram(brightness_state);
+
+  g_brightness = brightness_state;
+  update_state();
+
+  IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
+
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+
+  if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
+    IOTA_LOG_INFO("Brightness is zero, turning light off.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  } else if (brightness_state != 0 &&
+             g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
+  }
 }
 
 /**
@@ -136,34 +144,18 @@ static IotaTraitCallbackStatus device_setconfig_(
     GoogDevice_SetConfig_Results* result,
     GoogDevice_Errors* errors,
     void* user_data) {
-  GoogDevice_State device_state;
-  GoogDevice_get_state(self, &device_state);
-
-  strncpy(device_state.name, params->name, sizeof(device_state.name));
-  strncpy(device_state.location, params->location,
-          sizeof(device_state.location));
-  strncpy(device_state.description, params->description,
-          sizeof(device_state.description));
+  GoogDevice_State* device_state = GoogDevice_get_state(self);
+  IOTA_MAP_COPY_IF(params, device_state, name);
+  IOTA_MAP_COPY_IF(params, device_state, location);
+  IOTA_MAP_COPY_IF(params, device_state, description);
 
   IotaStatus status =
-      iota_daemon_write_device_state(g_iota_daemon, &device_state);
+      iota_daemon_write_device_state(g_iota_daemon, device_state);
   if (!is_iota_status_success(status)) {
-    wmlog_e(kLightLogger, "Error saving device state: %d\n", status);
+    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
   }
-  GoogDevice_set_state(self, &device_state);
 
   return kIotaTraitCallbackStatusSuccess;
-}
-
-void dimmer_set_state_(GoogBrightness* self, float brightness) {
-  // Optionally, render the brightness as a simple graph
-  show_histogram(brightness);
-
-  g_brightness = brightness;
-  update_state();
-
-  GoogBrightness_State brightness_state = {.brightness = brightness};
-  GoogBrightness_set_state(self, &brightness_state);
 }
 
 /**
@@ -184,7 +176,11 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  light_set_state_(self, params->state);
+  if (!IOTA_MAP_HAS(params, state)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  light_set_state_(self, IOTA_MAP_GET(params, state));
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -197,67 +193,79 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness_SetConfig_Results* result,
     GoogBrightness_Errors* errors,
     void* user_data) {
-  dimmer_set_state_(self, params->brightness);
+  if (!IOTA_MAP_HAS(params, brightness)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  dimmer_set_state_(self, IOTA_MAP_GET(params, brightness));
   return kIotaTraitCallbackStatusSuccess;
 }
 
-IotaDaemon* build_daemon_() {
+IotaDaemon* create_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
-  GoogLightDevice* light =
-      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
 
   // Register the callback for the power switch trait
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
-      on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+      on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
 
   /**
    * ## CODELAB Step 7 -- Setup the callback and initial value
    * of the dimmer trait
    */
-  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(light);
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
-      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+      dimmer, NULL,
+      (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   // Initialize the dimmer to be at half brightness
   dimmer_set_state_(dimmer, 0.5);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
+  if (!iota_device) {
+    IOTA_LOG_ERROR("Device create from interface failed");
+    GoogLightDevice_destroy(g_light_);
+    return NULL;
+  }
 
   /**
    * ## CODELAB Step 8 -- Add your own API keys
    */
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = OAUTH2_API_KEY,
-      .oauth2_client_id = OAUTH2_CLIENT_ID,
-      .oauth2_client_secret = OAUTH2_CLIENT_SECRET,
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
   };
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // Set the GoogDevice callbacks.
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
-  GoogDevice_State device_state = {};
-  if (!is_iota_status_success(
-          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
-    // Set defaults if the read failed.
-    strcpy(device_state.name, "SAL");
-    strcpy(device_state.description, "SAL 9000");
+  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
+  IotaStatus status =
+      iota_daemon_read_device_state(g_iota_daemon, device_state);
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_WARN("Unable to restore device state: %i", status);
   }
-  // Set fixed hardware values.
-  strcpy(device_state.hardware_id, "SAL 9000 v1.0");
-  strcpy(device_state.serial_number, "1");
-  strcpy(device_state.firmware_version, "v0.91beta");
-  GoogDevice_set_state(device_trait, &device_state);
+
+  IOTA_MAP_SET_DEFAULT(device_state, name, "SAL");
+  IOTA_MAP_SET_DEFAULT(device_state, description, "SAL 9000");
+
+  IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
+  IOTA_MAP_SET(device_state, serial_number, "1");
+  IOTA_MAP_SET(device_state, firmware_version,
+               "Example Light v95, libiota " IOTA_VERSION_STRING);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;
@@ -266,7 +274,7 @@ IotaDaemon* build_daemon_() {
 int main(void) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmstdio_init failed: %d", rv);
+    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
     return rv;
   }
   iota_set_log_function(&mw_iota_log);
@@ -274,15 +282,15 @@ int main(void) {
   cli_init();
   mw_iota_dev_framework_init();
 
-  wmlog(kLightLogger, "Iota Light: application started");
+  IOTA_LOG_INFO("Iota Light: application started");
 
   rv = wmtime_init();
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmtime_init failed: %d", rv);
+    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
     return rv;
   }
 
-  mw_iota_daemon_create_and_run(build_daemon_);
+  mw_iota_daemon_create_and_run(create_daemon_);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.

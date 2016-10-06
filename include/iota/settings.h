@@ -44,7 +44,7 @@ typedef struct {
   char device_id[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_access_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
-  time_t oauth2_expiration_time;
+  int32_t oauth2_expiration_time;
 
   char gcm_registration_id[IOTA_MAX_GCM_REGISTRATION_ID_LEN];
 

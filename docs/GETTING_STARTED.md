@@ -16,8 +16,10 @@ Iota is designed to be portable to a variety of systems. Host mode is
 meant to run on Linux or other UNIX systems.
 
 To build the `host device` for a Linux system, you will need to
-install the curl library with openssl support. On a Debian/Ubuntu
-computer you can run the following command:
+install the curl library with openssl support. We recommend [building the
+latest version of cURL](/docs/UPDATING_CURL.md). Otherwise, if you cannot
+build from source, on a Debian/Ubuntu computer you can run the following
+command:
 
 ```
 sudo apt-get install libcurl4-openssl-dev
@@ -31,7 +33,7 @@ sudo apt-get install libgoogle-perftools-dev
 ```
 
 (Optional) should you need to regenerate the traits code
-(`src/trait/gen` and `include/iota/trait/gen`), you will need the
+(`src/schema/` and `include/iota/schema`), you will need the
 jinja library for python:
 
 ```
@@ -53,6 +55,11 @@ required), you will need to checkout the weave-scheme source:
 ```
 $ git clone https://weave.googlesource.com/weave/schema
 ```
+
+# Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
 
 # Build the core library
 
@@ -134,7 +141,7 @@ to `~/.iota/light/settings`. Once successfully registered, the `-r` parameter is
 no longer needed and host mode light example can be started simply by running:
 
 ```
-./out/host/examples/light/light -r xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+./out/host/examples/light/light
 ```
 
 # Send commands to the device

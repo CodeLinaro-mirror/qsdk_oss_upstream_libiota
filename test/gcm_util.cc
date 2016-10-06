@@ -16,7 +16,7 @@
 
 #include "test/gcm_util.h"
 
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 #include "test/buffer_util.h"
 #include "test/json_util.h"
 
@@ -73,8 +73,8 @@ std::string BuildGcmCommandChunk(const std::string& json_command,
       iota_json_object_pair("data", iota_json_array(&data_value, 1)),
       iota_json_object_pair("message_id", iota_json_string_with_length(
                                               msg_id.c_str(), msg_id.size())),
-      iota_json_object_pair("sent", iota_json_uint64(123456778)),
-      iota_json_object_pair("time_to_live", iota_json_uint64(299))};
+    iota_json_object_pair("sent", iota_json_uint32(123456778)), 
+      iota_json_object_pair("time_to_live", iota_json_uint32(299))};
 
   TestBuffer message_buf;
   IotaJsonObject message_obj =

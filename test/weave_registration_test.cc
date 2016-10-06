@@ -24,7 +24,7 @@
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "test/buffer_util.h"
 #include "test/gcm_util.h"
 #include "test/json_util.h"
@@ -161,7 +161,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
                           _))
       .WillOnce(Return(&empty_command_queue));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -215,14 +215,14 @@ TEST(WeaveRegistrationTest, RegisterInProgress) {
                           TestDaemon::FullDeviceRegistration()))
       .WillOnce(Return(&ignored_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationStarted,
             iota_weave_cloud_get_state(daemon.cloud()));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -239,7 +239,7 @@ TEST(WeaveRegistrationTest, AlreadyRegistered) {
 
   RegistrationCallbackData callback_data;
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -262,7 +262,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
                           TestDaemon::FullDeviceRegistration()))
       .WillOnce(Return(&fatal_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -290,7 +290,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationRequestErrorResponse) {
                           TestDaemon::FullDeviceRegistration()))
       .WillOnce(Return(&error_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -329,7 +329,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_FinalizeFailureFatal) {
                           _))
       .WillOnce(Return(&fatal_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -366,7 +366,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_FinalizeRequestErrorResponse) {
                           _))
       .WillOnce(Return(&error_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -407,7 +407,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_OAuthFailureFatal) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&fatal_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -448,7 +448,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_OAuthRequestErrorResponse) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&error_response));
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 
@@ -470,7 +470,7 @@ TEST(WeaveRegistrationTest, LargeDeviceStateRegistrationFailure) {
 
   RegistrationCallbackData callback_data;
 
-  host_iota_daemon_register(daemon.daemon(), kRegistrationTicket,
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &registration_callback_,
                             reinterpret_cast<void*>(&callback_data));
 

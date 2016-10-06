@@ -35,14 +35,24 @@ static bool device_definition_trait_callback_(
   size_t trait_count = iota_device_get_trait_count(device);
 
   for (size_t i = 0; i < trait_count; ++i) {
-    // TODO(jmccullough): skip repeat trait definitions.
     const IotaTrait* trait = iota_device_get_trait_const(device, i);
 
-    // TODO(rginda): Trait definition?
-    IotaJsonObjectPair trait_pair = iota_json_object_pair(
-        iota_trait_get_trait_name(trait), iota_trait_get_schema(trait));
-    if (!iota_json_object_callback_append(context, &trait_pair)) {
-      return false;
+    // Check if this trait is already added.
+    bool trait_exists = false;
+    for (int j = i - 1; j >= 0; --j) {
+      const IotaTrait* previous_trait = iota_device_get_trait_const(device, j);
+      if (previous_trait->trait_id == trait->trait_id) {
+        trait_exists = true;
+        break;
+      }
+    }
+
+    if (!trait_exists) {
+      IotaJsonObjectPair trait_pair = iota_json_object_pair(
+          iota_trait_get_trait_name(trait), iota_trait_get_schema(trait));
+      if (!iota_json_object_callback_append(context, &trait_pair)) {
+        return false;
+      }
     }
   }
   return true;

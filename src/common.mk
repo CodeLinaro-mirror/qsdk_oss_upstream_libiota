@@ -18,7 +18,7 @@ LIBIOTA_SRC_DIR := $(IOTA_ROOT)/src
 
 include $(IOTA_ROOT)/src/cloud/common.mk
 include $(IOTA_ROOT)/src/provider/common.mk
-include $(IOTA_ROOT)/src/trait/common.mk
+include $(IOTA_ROOT)/src/schema/common.mk
 
 # This is a 7KiB limit.
 LIBIOTA_STACK_LIMIT := $$((0x1c00))
@@ -38,15 +38,18 @@ $(LIBIOTA_OUT_DIR):
 
 $(LIBIOTA_STATIC_LIB): \
   $(LIBIOTA_OBJECTS) \
-  $(LIBIOTA_TRAIT_OBJECTS) \
-  $(LIBIOTA_TRAIT_GEN_OBJECTS) \
+  $(LIBIOTA_SCHEMA_OBJECTS) \
+  $(LIBIOTA_SCHEMA_TRAITS_OBJECTS) \
+  $(LIBIOTA_SCHEMA_INTERFACES_OBJECTS) \
   $(PROVIDER_COMMON_OBJECTS) \
   $(CLOUD_COMMON_OBJECTS) \
   $(JSMN_OBJECTS) \
   | $(LIBIOTA_OUT_DIR)
 	$(LINK.a)
 
+ifneq (no,$(CHECK_STACK_USAGE))
 $(LIBIOTA_OUT_DIR)/%.o: CPPFLAGS += -Wstack-usage=$(LIBIOTA_STACK_LIMIT)
+endif
 $(LIBIOTA_OUT_DIR)/%.o: $(LIBIOTA_SRC_DIR)/%.c | $(LIBIOTA_OUT_DIR)
 	$(COMPILE.cc)
 

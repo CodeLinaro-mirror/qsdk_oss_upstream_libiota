@@ -1,7 +1,7 @@
 ## Prerequisites
 
 -   Download and install tensilica tool chain version RE-2013.3
--   Download and install QCOM SDK 2.0 bundle version 00048.1
+-   Download and install Qualcomm SDK 2.0 firmware version >= 5.0.0.57
 -   Install a serial terminal for logs like minicom, putty or screen
 -   Review QC SDK Release Notes
     (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
@@ -47,6 +47,11 @@ platform and ties the main entry point with iota daemon.
 ### $LIBIOTA_ROOT_DIR/examples/qc4010/light/
 
 This directory contains a simple iota light example.
+
+## Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
 
 ## Compile Iota Samples
 
@@ -101,22 +106,26 @@ When the board boots up with iota_light example image, you will see the
 following logs on the serial prompt window
 
 ```
-[dev_framework.c:165] Iota dev framework initialized
-[daemon.c:165] Daemon queue created
-[daemon.c:180] Byte pool created
-[daemon.c:189] 32768 Bytes allocated for stack
-[daemon.c:200] Daemon thread created
-[daemon.c:121] Daemon thread started
-[iota_light.c:66] Inside build_daemon_
-[iota_light.c:35]  _
-[iota_light.c:36] (0)
-[iota_light.c:37]  =
-[W weave.c:66] Failed to load settings: 110
-[daemon.c:284] Daemon disconnected
-[daemon.c:131] Running iota_daemon, registration=0, is_connected=0
-[daemon.c:133] Daemon not connected, try iota-connect
-[daemon.c:95] Waiting for next job
-[daemon.c:207] Console thread returning from daemon create and run
+CLI:
+shell> Free Mem:        444280  Iota dev framework initialized
+[(0.0)I daemon.c:242] 32768 Bytes allocated for daemon stack
+[(0.0)I daemon.c:173] Daemon thread started
+[(0.0)I iota_light.c:190] Inside create_daemon_
+[(0.0)I iota_light.c:76] Bright: |*****     |
+[(0.0)I iota_light.c:50]  _
+[(0.0)I iota_light.c:52] (0)
+[(0.0)I iota_light.c:53]  =
+[(0.0)I iota_light.c:56] turning light off
+[(9428000.110)I daemon.c:314] Daemon queue created
+[(9428000.110)W qc_storage.c:42] dataset:65536 not found error code:10
+[(9428000.111)I daemon.c:321] Iota Daemon created, version: 1.0.0-beta-8
+[(9428000.112)W qc_storage.c:42] dataset:65539 not found error code:10
+[(9428000.112)I daemon.c:388] Daemon disconnected
+[(9428000.113)I daemon.c:191] Running iota_daemon, registration=0, is_connected=0
+[(9428000.113)W qc_storage.c:42] dataset:131173 not found error code:10
+[(9428000.114)W daemon.c:193] Daemon not connected, try iota-connect
+[(9428000.114)W dev_framework.c:442] Previous wifi configuration not present
+[(9428000.115)I daemon.c:118] Starting job execution
 ```
 
 ### Connect to Wifi
@@ -125,21 +134,27 @@ On the serial terminal command prompt window type the following command to
 connect to an open wifi network.
 
 ```
-iota-connect <SSID>
+iota-connect <SSID> [<optional-password>]
 ```
 
 In a few seconds the following logs can be seen indicating that the iota_light
 device is connected to wifi.
 
-**Note** that only open networks with no password are supported.
-
 ```
-[dev_framework.c:120] connecting to : <SSID>
-[dev_framework.c:82] Acquiring DHCP IP address
+[(9428000.444)I dev_framework.c:223] Found AP with ssid: <SSID>, rssi: 27
+[(9428000.452)I dev_framework.c:288] connecting to : <SSID>
+[(9428000.676)I dev_framework.c:151] Acquiring DHCP IP address
+[(9428000.677)I dev_framework.c:461] Saving connection info
+[(9428000.680)I qc_storage.c:102] Data stored to dataset:131173
 _dhc_setip Got IP address x.x.x.x
-[dev_framework.c:61] Acquired dhcp
-[dev_framework.c:65] Starting SNTP client
-[daemon.c:284] Daemon connected
+[(9428000.856)I dev_framework.c:93] Acquired dhcp
+[(9428000.857)I dev_framework.c:98] Starting SNTP client
+[(9428000.857)I dev_framework.c:101] Waiting for time sync
+ . . . .host found via DNS (x.x.x.x)
+ .
+[(5709630.978)I dev_framework.c:107] Time acquired 1475709630
+[(5709630.979)I daemon.c:388] Daemon connected
+[(5709635.710)I daemon.c:118] Starting job execution
 ```
 
 ### Register as a Weave device
@@ -160,9 +175,10 @@ When a `on` command is processed by the device, you will see the following logs
 on the serial terminal.
 
 ```
-[iota_light.c:35]  _
-[iota_light.c:36] (1)
-[iota_light.c:37]  =
+[(5709724.400)I iota_light.c:50]  _
+[(5709724.401)I iota_light.c:52] (1)
+[(5709724.401)I iota_light.c:53]  =
+[(5709724.401)I iota_light.c:56] turning light on
 ```
 
 ## Increasing Maximum Concurrent Connections

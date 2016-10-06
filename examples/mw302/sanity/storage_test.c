@@ -17,15 +17,13 @@
 #include "platform/mw302/mw_storage.h"
 
 #include <app_framework.h>
+#include <psm-utils.h>
 #include <wm_os.h>
-#include <wmlog.h>
 #include <wmstdio.h>
 
 #include <inttypes.h>
 
-#include "platform/mw302/mw_compat.h"
-
-static const char* logger = "libiota_storage_test";
+#include "iota/log.h"
 
 bool test_write(IotaStorageProvider* provider,
                 IotaStorageFileName name,
@@ -39,8 +37,10 @@ bool test_write(IotaStorageProvider* provider,
   return true;
 }
 
-// Returns true if all tests within this function passes.
-// false indicates that at least one test has failed.
+/**
+ * Returns true if all tests within this function passes.
+ * false indicates that at least one test has failed.
+ */
 bool test_read(IotaStorageProvider* provider,
                IotaStorageFileName name,
                const char* expected_bytes,
@@ -53,27 +53,27 @@ bool test_read(IotaStorageProvider* provider,
   IotaStatus status =
       provider->get(provider, name, read_buffer, 0, &read_bytes);
   if (status != kIotaStatusStorageBufferTooSmall) {
-    wmlog_e(logger, "Storage too small expected");
+    IOTA_LOG_ERROR("Storage too small expected");
     result = false;
   }
   if (read_bytes != expected_size) {
-    wmlog_e(logger, "Available bytes less than expected");
+    IOTA_LOG_ERROR("Available bytes less than expected");
     result = false;
   }
 
   // Read data from storage by passing in right sized buffer.
   provider->get(provider, name, read_buffer, sizeof(read_buffer), &read_bytes);
   if (read_bytes != expected_size) {
-    wmlog_e(logger, "Read bytes less than expected");
+    IOTA_LOG_ERROR("Read bytes less than expected");
     result = false;
   }
 
   // Validate that read bytes match the expected bytes.
   if (strcmp((const char*)read_buffer, expected_bytes) != 0) {
-    wmlog_e(logger, "Read incorrect bytes");
+    IOTA_LOG_ERROR("Read incorrect bytes");
     result = false;
   }
-  wmlog(logger, "Read bytes: %s", read_buffer);
+  IOTA_LOG_INFO("Read bytes: %s", read_buffer);
 
   return result;
 }
@@ -101,7 +101,7 @@ bool storage_test(void) {
   IotaStorageProvider* provider =
       mw_iota_storage_provider_create(sys_psm_get_handle());
   if (provider == NULL) {
-    wmlog_e(logger, "Failed to allocate storage provider\r\n");
+    IOTA_LOG_ERROR("Failed to allocate storage provider\r\n");
     return false;
   }
 
@@ -118,7 +118,7 @@ bool storage_test(void) {
   }
 
   if (provider->clear(provider) != kIotaStatusSuccess) {
-    wmlog_e(logger, "Storage clear failed");
+    IOTA_LOG_ERROR("Storage clear failed");
     return_result = false;
   }
 

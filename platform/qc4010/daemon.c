@@ -22,8 +22,9 @@
 #include "threadx/tx_api.h"
 
 #include "iota/alloc.h"
+#include "iota/log.h"
+#include "iota/version.h"
 #include "platform/qc4010/qc_httpc.h"
-#include "platform/qc4010/qc_log.h"
 #include "platform/qc4010/qc_storage.h"
 #include "platform/qc4010/qc_time.h"
 
@@ -52,10 +53,15 @@ typedef struct {
   } u;
 } DaemonEvent;
 
-typedef struct {
+struct QcIotaDaemon_ {
   IotaDaemon base;
   volatile bool is_connected;
-} QcIotaDaemon;
+  TX_QUEUE daemon_queue;
+  TX_SEMAPHORE* stop_semaphore;  // Semaphore that when set signals the main
+                                 // event loop to exit. It also notifies the CLI
+                                 // thread when it has cleaned up its resources
+                                 // and exited.
+};
 
 /**
  * Arguments used when creating the daemon.
@@ -65,7 +71,8 @@ typedef struct {
  */
 typedef struct {
   QcIotaDaemonBuilderCallback builder;
-  TX_SEMAPHORE semaphore;
+  TX_SEMAPHORE start_semaphore;
+  IotaStatus create_status;
 } CreateArgs_;
 
 /**
@@ -75,7 +82,7 @@ typedef struct {
  * on completion.
  */
 typedef struct {
-  TX_SEMAPHORE semaphore;
+  TX_SEMAPHORE registration_semaphore;
   IotaStatus status;
 } RegistrationResult_;
 
@@ -90,23 +97,25 @@ static const ULONG kIotaDaemonPriority = 16;
 static const ULONG kIotaDaemonPreemptThreshold = 16;
 static const ULONG kIotaDaemonTimeSlice = 4;
 static char daemon_queue_pool_[2 * sizeof(DaemonEvent)];
-static TX_QUEUE daemon_queue_;
+static void* daemon_pool_memory_;
 static TX_THREAD daemon_event_thread_;
 static TX_BYTE_POOL iota_daemon_pool_;
 
 static void process_queue_(IotaDaemon* daemon) {
   DaemonEvent event;
 
-  int rv = tx_queue_receive(&daemon_queue_, &event, TX_NO_WAIT);
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+
+  int rv = tx_queue_receive(&qc_daemon->daemon_queue, &event, TX_NO_WAIT);
   if (rv == TX_QUEUE_EMPTY) {
     return;
   }
   if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("Error receiving from queue %d", rv);
+    IOTA_LOG_ERROR("Error receiving from queue %d", rv);
     return;
   }
 
-  QC_IOTA_LOG("Starting job execution");
+  IOTA_LOG_INFO("Starting job execution");
   switch (event.type) {
     case kDaemonEventTypeRegister:
       iota_weave_cloud_register(daemon->cloud, event.u.registration.ticket,
@@ -116,7 +125,7 @@ static void process_queue_(IotaDaemon* daemon) {
       RegistrationResult_* result =
           (RegistrationResult_*)event.u.registration.user_data;
       // Finished sending registration request, unblock calling thread.
-      tx_semaphore_put(&result->semaphore);
+      tx_semaphore_put(&result->registration_semaphore);
       break;
 
     case kDaemonEventTypeApplicationJob:
@@ -126,28 +135,65 @@ static void process_queue_(IotaDaemon* daemon) {
       break;
 
     default:
-      QC_IOTA_LOG("unknown event type %d", event.type);
+      IOTA_LOG_INFO("unknown event type %d", event.type);
       break;
   }
 }
 
-static void daemon_event_main_(ULONG arg) {
-  QC_IOTA_LOG("Daemon thread started");
+void qc_iota_daemon_destroy_(QcIotaDaemon* qc_daemon) {
+  if (qc_daemon != NULL) {
+    IotaDaemon* daemon = &qc_daemon->base;
+    // Destroy the providers.
+    if (daemon->providers.httpc != NULL) {
+      daemon->providers.httpc->destroy(daemon->providers.httpc);
+    }
+    if (daemon->providers.storage != NULL) {
+      qc_iota_storage_provider_destroy(daemon->providers.storage);
+    }
+    if (daemon->providers.time != NULL) {
+      qc_iota_time_provider_destroy(daemon->providers.time);
+    }
+    tx_queue_delete(&qc_daemon->daemon_queue);
+    iota_daemon_destroy((IotaDaemon*)qc_daemon);
+  }
+  IOTA_LOG_INFO("Daemon destroyed");
+}
+
+void qc_iota_daemon_context_destroy_() {
+  tx_thread_delete(&daemon_event_thread_);
+  tx_byte_release(&iota_daemon_pool_);
+  tx_byte_pool_delete(&iota_daemon_pool_);
+  IOTA_FREE(daemon_pool_memory_);
+  daemon_pool_memory_ = NULL;
+
+  IOTA_LOG_INFO("Daemon context destroyed");
+}
+
+static void qc_daemon_event_main_(ULONG arg) {
+  IOTA_LOG_INFO("Daemon thread started");
 
   CreateArgs_* create_args = (CreateArgs_*)arg;
-  IotaDaemon* daemon = create_args->builder();
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)create_args->builder();
+  IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
 
-  tx_semaphore_put(&create_args->semaphore);
-
-  QC_IOTA_LOG("Running iota_daemon, registration=%d, is_connected=%d",
-              is_iota_weave_cloud_registered(daemon->cloud),
-              qc_daemon->is_connected);
-  if (!qc_daemon->is_connected) {
-    QC_IOTA_LOG("Daemon not connected, try iota-connect");
+  if (!qc_daemon) {
+    IOTA_LOG_ERROR("Daemon create failed, thread exiting.");
+    create_args->create_status = kIotaStatusNullPtr;
+    tx_semaphore_put(&create_args->start_semaphore);
+    return;
   }
 
-  while (1) {
+  create_args->create_status = kIotaStatusSuccess;
+  tx_semaphore_put(&create_args->start_semaphore);
+
+  IOTA_LOG_INFO("Running iota_daemon, registration=%d, is_connected=%d",
+                is_iota_weave_cloud_registered(daemon->cloud),
+                qc_daemon->is_connected);
+  if (!qc_daemon->is_connected) {
+    IOTA_LOG_WARN("Daemon not connected, try iota-connect");
+  }
+
+  while (!qc_daemon->stop_semaphore) {
     // Process any events.
     process_queue_(daemon);
 
@@ -164,67 +210,82 @@ static void daemon_event_main_(ULONG arg) {
       qc_iota_httpc_run_once(daemon->providers.httpc, 1000);
     }
   }
+
+  // Save the semaphore pointer for signaling the CLI thread.
+  TX_SEMAPHORE* daemon_stop_semaphore = qc_daemon->stop_semaphore;
+  qc_iota_daemon_destroy_(qc_daemon);
+  tx_semaphore_put(daemon_stop_semaphore);
+  IOTA_LOG_INFO("Daemon thread terminated");
 }
 
-void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
-  // TODO(borthakur): Since queue job sizes are expressed as multiples of
-  // 4 bytes, the event size here is divided by 4. Investigate if this is safe.
-  UINT rv =
-      tx_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent) / 4,
-                      &daemon_queue_pool_, sizeof(daemon_queue_pool_));
-  if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("queue creation failed with code: %d", rv);
-    return;
+CHAR* qc_iota_daemon_context_create_() {
+  daemon_pool_memory_ = IOTA_ALLOC(kIotaDaemonPoolSize);
+  if (daemon_pool_memory_ == NULL) {
+    IOTA_LOG_ERROR("Error allocating the daemon pool");
+    return NULL;
   }
-  QC_IOTA_LOG("Daemon queue created");
-
-  CreateArgs_ create_args = {.builder = builder};
-  rv = tx_semaphore_create(&create_args.semaphore, "iota_daemon_semaphore", 0);
+  UINT rv = tx_byte_pool_create(&iota_daemon_pool_, "iota_pool",
+                                daemon_pool_memory_, kIotaDaemonPoolSize);
   if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("semaphore create failed with code: %d", rv);
-    return;
+    IOTA_LOG_ERROR("Error creating byte pool with code: %d", rv);
+    return NULL;
   }
-
-  rv = tx_byte_pool_create(&iota_daemon_pool_, "iota_pool",
-                           TX_POOL_CREATE_DYNAMIC, kIotaDaemonPoolSize);
-  if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("Error creating byte pool with code: %d", rv);
-    return;
-  }
-  QC_IOTA_LOG("Byte pool created");
+  IOTA_LOG_DEBUG("Byte pool created");
 
   CHAR* daemon_stack;
   rv = tx_byte_allocate(&iota_daemon_pool_, (VOID**)&daemon_stack,
                         kIotaDaemonStackSize, TX_NO_WAIT);
   if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("Error allocating stack for thread with code: %d", rv);
-    return;
+    IOTA_LOG_ERROR("Error allocating stack for thread with code: %d", rv);
+    return NULL;
   }
-  QC_IOTA_LOG("%d Bytes allocated for stack", kIotaDaemonStackSize);
-
-  rv =
-      tx_thread_create(&daemon_event_thread_, "iota_daemon", daemon_event_main_,
-                       (ULONG)&create_args, daemon_stack, kIotaDaemonStackSize,
-                       kIotaDaemonPriority, kIotaDaemonPreemptThreshold,
-                       kIotaDaemonTimeSlice, TX_AUTO_START);
-  if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("Thread Creation Failed with code: %d", rv);
-    return;
-  }
-  QC_IOTA_LOG("Daemon thread created");
-
-  // Block for daemon creation.
-  tx_semaphore_get(&create_args.semaphore, TX_WAIT_FOREVER);
-  // Done with the creation arguments.
-  tx_semaphore_delete(&create_args.semaphore);
-
-  QC_IOTA_LOG("Console thread returning from daemon create and run");
+  IOTA_LOG_INFO("%lu Bytes allocated for daemon stack", kIotaDaemonStackSize);
+  return daemon_stack;
 }
 
-IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
-                                  const char* name,
-                                  const IotaOauth2Keys* oauth2_keys) {
+bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
+  CHAR* daemon_stack = qc_iota_daemon_context_create_();
+  if (daemon_stack == NULL) {
+    return false;
+  }
+
+  CreateArgs_ create_args = {.builder = builder};
+  UINT rv = tx_semaphore_create(&create_args.start_semaphore,
+                                "iota_daemon_semaphore", 0);
+  if (rv != TX_SUCCESS) {
+    IOTA_LOG_ERROR("semaphore create failed with code: %d", rv);
+    return false;
+  }
+
+  rv = tx_thread_create(&daemon_event_thread_, "iota_daemon",
+                        qc_daemon_event_main_, (ULONG)&create_args,
+                        daemon_stack, kIotaDaemonStackSize, kIotaDaemonPriority,
+                        kIotaDaemonPreemptThreshold, kIotaDaemonTimeSlice,
+                        TX_AUTO_START);
+  if (rv != TX_SUCCESS) {
+    IOTA_LOG_ERROR("Thread Creation Failed with code: %d", rv);
+    return false;
+  }
+
+  // Block for daemon creation.
+  tx_semaphore_get(&create_args.start_semaphore, TX_WAIT_FOREVER);
+  // Done with the creation arguments.
+  tx_semaphore_delete(&create_args.start_semaphore);
+
+  // If the daemon thread has exited, clean up the daemon.
+  if (!is_iota_status_success(create_args.create_status)) {
+    qc_iota_daemon_context_destroy_();
+    return false;
+  }
+
+  return true;
+}
+
+QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
+                                    const char* name,
+                                    const IotaOauth2Keys* oauth2_keys) {
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)IOTA_ALLOC(sizeof(QcIotaDaemon));
+  IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
   *qc_daemon = (QcIotaDaemon){
       .base =
           (IotaDaemon){
@@ -237,15 +298,28 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
                   },
           },
       .is_connected = false,
+      .stop_semaphore = NULL,
   };
 
-  IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
+  // TODO(borthakur): Since queue job sizes are expressed as multiples of
+  // 4 bytes, the event size here is divided by 4. Investigate if this is safe.
+  UINT rv = tx_queue_create(&qc_daemon->daemon_queue, "iota_daemon_q",
+                            sizeof(DaemonEvent) / 4, &daemon_queue_pool_,
+                            sizeof(daemon_queue_pool_));
+  if (rv != TX_SUCCESS) {
+    // TODO(borthakur): Need to free daemon and its providers here.
+    IOTA_LOG_ERROR("queue creation failed with code: %d", rv);
+    return NULL;
+  }
+  IOTA_LOG_INFO("Daemon queue created");
+
   daemon->settings.oauth2_keys = *oauth2_keys;
 
-  daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
-                                          &daemon->providers);
+  daemon->cloud =
+      iota_weave_cloud_create(&daemon->settings, device, &daemon->providers);
 
-  return daemon;
+  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  return qc_daemon;
 }
 
 static void register_callback_(IotaWeaveCloud* cloud,
@@ -254,27 +328,26 @@ static void register_callback_(IotaWeaveCloud* cloud,
   RegistrationResult_* result = (RegistrationResult_*)data;
 
   if (!is_iota_status_success(status)) {
-    QC_IOTA_LOG("Registration Failed, Status=%d.", status);
+    IOTA_LOG_WARN("Registration Failed, Status=%d.", status);
   } else {
-    QC_IOTA_LOG("Registration Succeeded.");
+    IOTA_LOG_INFO("Registration Succeeded.");
   }
 
   result->status = status;
 }
 
-IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
+IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
                                    const char* registration_ticket) {
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
   if (!qc_daemon->is_connected) {
-    QC_IOTA_LOG("refusing to register without wifi connection");
+    IOTA_LOG_INFO("refusing to register without wifi connection");
     return kIotaStatusRegistrationFailedInit;
   }
 
   RegistrationResult_ result = {};
-  int rv =
-      tx_semaphore_create(&result.semaphore, "iota_registration_semaphore", 0);
+  int rv = tx_semaphore_create(&result.registration_semaphore,
+                               "iota_registration_semaphore", 0);
   if (rv != TX_SUCCESS) {
-    QC_IOTA_LOG("registration semaphore creation failed with code: %d", rv);
+    IOTA_LOG_ERROR("registration semaphore creation failed with code: %d", rv);
     return kIotaStatusRegistrationFailedInit;
   }
 
@@ -284,11 +357,11 @@ IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
                          .callback = register_callback_,
                          .user_data = (void*)&result}};
 
-  tx_queue_send(&daemon_queue_, &registration_event, TX_WAIT_FOREVER);
+  tx_queue_send(&qc_daemon->daemon_queue, &registration_event, TX_WAIT_FOREVER);
 
-  QC_IOTA_LOG("Waiting for sending registration request");
-  tx_semaphore_get(&result.semaphore, TX_WAIT_FOREVER);
-  tx_semaphore_delete(&result.semaphore);
+  IOTA_LOG_INFO("Waiting for sending registration request");
+  tx_semaphore_get(&result.registration_semaphore, TX_WAIT_FOREVER);
+  tx_semaphore_delete(&result.registration_semaphore);
   return result.status;
 }
 
@@ -311,19 +384,19 @@ static void qc_iota_daemon_disconnect_callback_(void* user_data) {
   qc_daemon->is_connected = false;
 }
 
-void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
-  QC_IOTA_LOG("Daemon %sconnected", is_connected ? "" : "dis");
+void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected) {
+  IOTA_LOG_INFO("Daemon %sconnected", is_connected ? "" : "dis");
   if (is_connected) {
     qc_iota_daemon_queue_application_job(
-        daemon, qc_iota_daemon_connect_callback_, (void*)daemon);
+        qc_daemon, qc_iota_daemon_connect_callback_, (void*)qc_daemon);
   } else {
     qc_iota_daemon_queue_application_job(
-        daemon, qc_iota_daemon_disconnect_callback_, (void*)daemon);
+        qc_daemon, qc_iota_daemon_disconnect_callback_, (void*)qc_daemon);
   }
 }
 
 void qc_iota_daemon_queue_application_job(
-    IotaDaemon* daemon,
+    QcIotaDaemon* qc_daemon,
     QcIotaDaemonApplicationCallback callback,
     void* context) {
   DaemonEvent application_job_event = {
@@ -334,5 +407,30 @@ void qc_iota_daemon_queue_application_job(
           },
   };
 
-  tx_queue_send(&daemon_queue_, &application_job_event, TX_WAIT_FOREVER);
+  tx_queue_send(&qc_daemon->daemon_queue, &application_job_event,
+                TX_WAIT_FOREVER);
+}
+
+void qc_iota_daemon_stop_and_destroy(QcIotaDaemon* qc_daemon) {
+  if (qc_daemon) {
+    if (qc_daemon->stop_semaphore != NULL) {
+      return;
+    }
+
+    TX_SEMAPHORE daemon_stop_semaphore;
+    UINT rv = tx_semaphore_create(&daemon_stop_semaphore,
+                                  "iota_daemon_stop_semaphore", 0);
+    if (rv != TX_SUCCESS) {
+      IOTA_LOG_ERROR("semaphore create failed with code: %d, destroy failed.",
+                     rv);
+      return;
+    }
+    qc_daemon->stop_semaphore = &daemon_stop_semaphore;
+
+    // Wait for daemon to top event loop.
+    tx_semaphore_get(&daemon_stop_semaphore, TX_WAIT_FOREVER);
+    tx_semaphore_delete(&daemon_stop_semaphore);
+
+    qc_iota_daemon_context_destroy_();
+  }
 }

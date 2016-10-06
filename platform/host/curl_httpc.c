@@ -23,9 +23,18 @@
 #include <curl/curl.h>
 
 #include "iota/alloc.h"
+#include "iota/log.h"
 #include "iota/status.h"
 
+#define CURL_VERSION_7_50_3 0x073203
 #define IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH 1024
+#define IOTA_CURL_SSL_CIPHER_LIST  \
+  "ECDHE-ECDSA-AES128-GCM-SHA256:" \
+  "ECDHE-RSA-AES128-GCM-SHA256:"   \
+  "ECDHE-ECDSA-CHACHA20-POLY1305:" \
+  "ECDHE-RSA-CHACHA20-POLY1305:"   \
+  "ECDHE-ECDSA-AES128-SHA256:"     \
+  "ECDHE-RSA-AES128-SHA256:"
 
 typedef struct IotaCurlRequest_ IotaCurlRequest;
 
@@ -34,9 +43,10 @@ typedef struct {
   CURLM* curl;
   IotaCurlRequest* first_request;
   char* cacert_file;
+  bool is_connected;
 } CurlHttpClientProvider;
 
-typedef struct IotaCurlRequest_ {
+struct IotaCurlRequest_ {
   CURL* curl_handle;
   struct curl_slist* slist;
   IotaHttpClientResponse* response;
@@ -47,7 +57,7 @@ typedef struct IotaCurlRequest_ {
   IotaHttpClientCallback stream_response_callback;
   bool is_error;
   IotaCurlRequest* next;
-} IotaCurlRequest;
+};
 
 static void remove_request_from_list_(CurlHttpClientProvider* provider,
                                       IotaCurlRequest* request) {
@@ -63,16 +73,6 @@ static void remove_request_from_list_(CurlHttpClientProvider* provider,
   }
 }
 
-static size_t write_header_data_(char* contents,
-                                 size_t size,
-                                 size_t nmemb,
-                                 void* userp) {
-  size_t realsize = size * nmemb;
-  // TODO(mcolagrosso): Parse what we need out of the header, e.g.,
-  // Content-Type.
-  return realsize;
-}
-
 static size_t write_response_data_(void* contents,
                                    size_t size,
                                    size_t nmemb,
@@ -82,8 +82,7 @@ static size_t write_response_data_(void* contents,
 
   char* buf;
   size_t remaining_buf;
-  iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf,
-                                  &remaining_buf);
+  iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf, &remaining_buf);
 
   size_t realsize = size * nmemb;
   if (realsize > remaining_buf) {
@@ -92,8 +91,8 @@ static size_t write_response_data_(void* contents,
             realsize, remaining_buf);
     iota_buffer_append(&response->data_buf, contents, remaining_buf);
     if (remaining_buf > 0) {
-      fprintf(stderr, "Current response: %s\n",
-              iota_buffer_str_ptr(&response->data_buf));
+      IOTA_LOG_ERROR("Current response: %s\n",
+                     iota_buffer_str_ptr(&response->data_buf));
     }
     response->truncated = true;
     return realsize;
@@ -238,15 +237,19 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                      request->post_data);
   }
 
-  curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
-                   &write_response_data_);
-  curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
-
-  curl_easy_setopt(request->curl_handle, CURLOPT_HEADERFUNCTION,
-                   &write_header_data_);
-  curl_easy_setopt(request->curl_handle, CURLOPT_HEADERDATA, request->response);
+  if (!iota_request->status_only) {
+    curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
+                     &write_response_data_);
+    curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
+  }
 
   curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
+
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSLVERSION,
+                   CURL_SSLVERSION_TLSv1_2);
+
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CIPHER_LIST,
+                   IOTA_CURL_SSL_CIPHER_LIST);
 
   curl_easy_setopt(request->curl_handle, CURLOPT_TIMEOUT_MS,
                    iota_request->timeout);
@@ -269,7 +272,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   CURLMcode res = curl_multi_add_handle(provider->curl, request->curl_handle);
   if (res != CURLM_OK) {
     // TODO(mcolagrosso): Handle errors and populate error struct.
-    fprintf(stderr, "curl error: %s", curl_easy_strerror(res));
+    IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(res));
     request->is_error = true;
   }
 
@@ -282,7 +285,14 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
 static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
-  // TODO(jmccullough): STOPSHIP Verify curl behavior on connection loss.
+  CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
+  if (curl_provider->is_connected == is_connected) {
+    return;
+  }
+  curl_provider->is_connected = is_connected;
+  if (!curl_provider->is_connected) {
+    curl_iota_httpc_execute(provider, 0);
+  }
 }
 
 static void destroy_(IotaHttpClientProvider* iota_provider) {
@@ -304,6 +314,16 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
 
 IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
   curl_global_init(CURL_GLOBAL_ALL);
+
+  // Warn the user to update cURL if necessary. Older versions of cURL may
+  // crash on SIGPIPEs.
+  curl_version_info_data* curl_version = curl_version_info(CURLVERSION_NOW);
+  if (curl_version->version_num < CURL_VERSION_7_50_3) {
+    IOTA_LOG_WARN(
+        "Found cURL version %s. Please update cURL to 7.50.3"
+        " or higher. See docs/UPDATING_CURL.md for more details.",
+        curl_version->version);
+  }
 
   CurlHttpClientProvider* provider =
       (CurlHttpClientProvider*)IOTA_ALLOC(sizeof(CurlHttpClientProvider));
@@ -384,9 +404,22 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
       }
 
       if (m->data.result != CURLE_OK) {
-        fprintf(stderr, "curl error: %s\n", curl_easy_strerror(m->data.result));
+        IOTA_LOG_ERROR("curl error: %s\n", curl_easy_strerror(m->data.result));
       }
       complete_request_(status, provider, request);
     }
   } while (m != NULL);
+
+  // Cleanup transfers if network is disconnected.
+  if (!curl_provider->is_connected) {
+    IOTA_LOG_INFO("Cleaning up existing connections.");
+    next_request = curl_provider->first_request;
+    while (next_request != NULL) {
+      IotaCurlRequest* current_request = next_request;
+      next_request = next_request->next;
+
+      curl_multi_remove_handle(curl_provider->curl, current_request->curl_handle);
+      complete_request_(kIotaStatusHttpWifiLoss, provider, current_request);
+    }
+  }
 }

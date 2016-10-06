@@ -19,7 +19,7 @@
 #include "qcom_sntp.h"
 
 #include "iota/alloc.h"
-#include "platform/qc4010/qc_log.h"
+#include "iota/log.h"
 
 #include "threadx/tx_api.h"
 
@@ -48,7 +48,7 @@ IotaTimeProvider* qc_iota_time_provider_create() {
       (QcTimeProvider*)IOTA_ALLOC(sizeof(QcTimeProvider));
 
   if (provider == NULL) {
-    QC_IOTA_LOG("Provider allocation Failure");
+    IOTA_LOG_ERROR("Provider allocation Failure");
     return NULL;
   }
 
@@ -61,9 +61,16 @@ IotaTimeProvider* qc_iota_time_provider_create() {
           },
   };
 
+  if (!iota_get_log_time_provider()) {
+    iota_set_log_time_provider(&(provider->iota_provider));
+  }
+
   return (IotaTimeProvider*)provider;
 }
 
 void qc_iota_time_provider_destroy(IotaTimeProvider* time_provider) {
+  if (iota_get_log_time_provider() == time_provider) {
+    iota_set_log_time_provider(NULL);
+  }
   IOTA_FREE(time_provider);
 }

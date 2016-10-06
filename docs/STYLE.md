@@ -147,7 +147,7 @@ GOOD:
 
 ```C
 // Logging function used by many files under src, but not public.
-iota_log_append_(...);
+iota_log_simple_(...);
 ```
 
 ***

@@ -21,19 +21,26 @@
 #include <wmstdio.h>
 
 #include "examples/mw302/common/dev_framework.h"
+#include "iota/log.h"
+#include "iota/map.h"
+#include "iota/version.h"
 #include "iota/provider/log.h"
-#include "iota/trait/gen/goog_device.h"
-#include "iota/trait/gen/goog_light_device.h"
+#include "iota/oauth_keys.h"
+#include "iota/schema/traits/goog_device.h"
+#include "iota/schema/interfaces/goog_light_device.h"
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
 
-static const char kLightLogger[] = "iota_light";
+static GoogLightDevice* g_light_ = NULL;
 
 /** Sets the on off trait state and the led state. */
-static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
-  wmlog(kLightLogger, " _");
-  wmlog(kLightLogger, "(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
-  wmlog(kLightLogger, " =");
+static void set_power_switch_(GoogOnOff_OnOffState state) {
+  IOTA_LOG_INFO("turning light %s",
+                (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
+
+  IOTA_LOG_INFO(" _");
+  IOTA_LOG_INFO("(%c)", (state == GoogOnOff_ON_OFF_STATE_ON ? '1' : '0'));
+  IOTA_LOG_INFO(" =");
 
   if (state == GoogOnOff_ON_OFF_STATE_ON) {
     led_on(board_led_2());
@@ -41,8 +48,8 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
     led_off(board_led_2());
   }
 
-  GoogOnOff_State on_off_state = {.state = state};
-  GoogOnOff_set_state(on_off, &on_off_state);
+  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
+  IOTA_MAP_SET(GoogOnOff_get_state(power_switch), state, state);
 }
 
 /**
@@ -63,22 +70,16 @@ static IotaTraitCallbackStatus device_setconfig_(
     GoogDevice_SetConfig_Results* result,
     GoogDevice_Errors* errors,
     void* user_data) {
-  GoogDevice_State device_state;
-  GoogDevice_get_state(self, &device_state);
-
-  strncpy(device_state.name, params->name, sizeof(device_state.name));
-  strncpy(device_state.location, params->location,
-          sizeof(device_state.location));
-  strncpy(device_state.description, params->description,
-          sizeof(device_state.description));
+  GoogDevice_State* device_state = GoogDevice_get_state(self);
+  IOTA_MAP_COPY_IF(params, device_state, name);
+  IOTA_MAP_COPY_IF(params, device_state, location);
+  IOTA_MAP_COPY_IF(params, device_state, description);
 
   IotaStatus status =
-      iota_daemon_write_device_state(g_iota_daemon, &device_state);
+      iota_daemon_write_device_state(g_iota_daemon, device_state);
   if (!is_iota_status_success(status)) {
-    wmlog_e(kLightLogger, "Error saving device state: %d\n", status);
-    return kIotaTraitCallbackStatusFailure;
+    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
   }
-  GoogDevice_set_state(self, &device_state);
 
   return kIotaTraitCallbackStatusSuccess;
 }
@@ -101,69 +102,122 @@ static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff_SetConfig_Results* result,
     GoogOnOff_Errors* errors,
     void* user_data) {
-  light_set_state_(self, params->state);
+  if (!IOTA_MAP_HAS(params, state)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  set_power_switch_(IOTA_MAP_GET(params, state));
   return kIotaTraitCallbackStatusSuccess;
 }
 
-IotaDaemon* build_daemon_() {
-  GoogLightDevice* light = GoogLightDevice_create(
-      GOOG_LIGHT_DEVICE_WITHOUT_OPTIONAL_COMPONENTS, NULL);
+IotaDaemon* create_daemon_() {
+  g_light_ =
+      GoogLightDevice_create(GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS);
 
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
+  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
 
   GoogOnOff_set_callbacks(
-      on_off, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
-  light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+      on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
 
+  // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
+  if (!iota_device) {
+    IOTA_LOG_ERROR("Device create from interface failed");
+    GoogLightDevice_destroy(g_light_);
+    return NULL;
+  }
 
-  // TODO(jmccullough): Read keys from somewhere.
-  // Keys owners:
-  //   avakulenko@google.com
-  //   gene@chromium.org
-  //   vitalybuka@chromium.org
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = "AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ",
-      .oauth2_client_id =
-          "338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps."
-          "googleusercontent.com",
-      .oauth2_client_secret = "LS_iPYo_WIOE0m2VnLdduhnx",
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
   };
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
   // Set the GoogDevice callbacks.
   GoogDevice_set_callbacks(
-      device_trait, (GoogDevice_Handlers){.set_config = &device_setconfig_});
+      device_trait, NULL,
+      (GoogDevice_Handlers){.set_config = &device_setconfig_});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
-  GoogDevice_State device_state = {};
-  if (!is_iota_status_success(
-          iota_daemon_read_device_state(g_iota_daemon, &device_state))) {
-    // Set defaults if the read failed.
-    strcpy(device_state.name, "SAL");
-    strcpy(device_state.description, "SAL 9000");
+  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
+  IotaStatus status =
+      iota_daemon_read_device_state(g_iota_daemon, device_state);
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_WARN("Unable to restore device state: %i", status);
   }
-  // Set fixed hardware values.
-  strcpy(device_state.hardware_id, "SAL 9000 v1.0");
-  strcpy(device_state.serial_number, "1");
-  strcpy(device_state.firmware_version, "v0.91beta");
-  GoogDevice_set_state(device_trait, &device_state);
+
+  IOTA_MAP_SET_DEFAULT(device_state, name, "SAL");
+  IOTA_MAP_SET_DEFAULT(device_state, description, "SAL 9000");
+
+  IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
+  IOTA_MAP_SET(device_state, serial_number, "1");
+  IOTA_MAP_SET(device_state, firmware_version,
+               "Example Light v95, libiota " IOTA_VERSION_STRING);
 
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;
 }
 
+/**
+ * Update the power switch state to on. This method should be
+ * called from the daemon thread context.
+ */
+static void set_power_switch_on_(void* context) {
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_ON);
+}
+
+/**
+ * Update the power switch state to off. This method should be
+ * called from the daemon thread context.
+ */
+static void set_power_switch_off_(void* context) {
+  set_power_switch_(GoogOnOff_ON_OFF_STATE_OFF);
+}
+
+/**
+ * CLI function to handle power switch on off toggle.
+ */
+static void cli_update_power_switch_(int argc, char** argv) {
+  if (argc != 2) {
+    IOTA_LOG_INFO("Expected on / off state");
+    return;
+  }
+
+  if (!strcasecmp(argv[1], "on")) {
+    mw_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_on_,
+                                         NULL);
+  } else if (!strcasecmp(argv[1], "off")) {
+    mw_iota_daemon_queue_application_job(g_iota_daemon, set_power_switch_off_,
+                                         NULL);
+  } else {
+    IOTA_LOG_INFO("Invalid power switch state");
+  }
+
+  return;
+}
+
+// Statically declared struct containing application specific CLI commands to
+// ensure it is alive for cli interaction.
+static struct cli_command app_cli_commands[] = {
+    {.name = "iota-update-power-switch",
+     .help = "<on/off>",
+     .function = cli_update_power_switch_},
+};
+
 int main(void) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmstdio_init failed: %d", rv);
+    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
     return rv;
   }
   iota_set_log_function(&mw_iota_log);
@@ -171,15 +225,18 @@ int main(void) {
   cli_init();
   mw_iota_dev_framework_init();
 
-  wmlog(kLightLogger, "Iota Light: application started");
+  cli_register_commands(app_cli_commands,
+                        sizeof(app_cli_commands) / sizeof(app_cli_commands[0]));
 
   rv = wmtime_init();
   if (rv < 0) {
-    wmlog_e(kLightLogger, "wmtime_init failed: %d", rv);
+    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
     return rv;
   }
 
-  mw_iota_daemon_create_and_run(build_daemon_);
+  IOTA_LOG_INFO("Iota Light: application started");
+
+  mw_iota_daemon_create_and_run(create_daemon_);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.

@@ -90,18 +90,28 @@ void show_histogram(float brightness) {
   }
   histogram[kSteps] = '\0';
 
-  wmlog(kLightLogger, "Bright: |%s|", histogram);
+  IOTA_LOG_INFO("Bright: |%s|", histogram);
 }
 
-void dimmer_set_state_(GoogBrightness* self, float brightness) {
+void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
   // Optionally, render the brightness as a simple graph
-  show_histogram(brightness);
+  show_histogram(brightness_state);
 
-  g_brightness = brightness;
+  g_brightness = brightness_state;
   update_state();
 
-  GoogBrightness_State brightness_state = {.brightness = brightness};
-  GoogBrightness_set_state(self, &brightness_state);
+  IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
+
+  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+
+  if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
+    IOTA_LOG_INFO("Brightness is zero, turning light off.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
+  } else if (brightness_state != 0 &&
+             g_on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
+    light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
+  }
 }
 ```
 
@@ -116,7 +126,11 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness_SetConfig_Results* result,
     GoogBrightness_Errors* errors,
     void* user_data) {
-  dimmer_set_state_(self, params->brightness);
+  if (!IOTA_MAP_HAS(params, brightness)) {
+    IOTA_LOG_WARN("OnOff SetConfig missing state");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+  dimmer_set_state_(self, IOTA_MAP_GET(params, brightness));
   return kIotaTraitCallbackStatusSuccess;
 }
 ```
@@ -126,8 +140,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 Change the device initialization so that it is created with a dimmer trait.
 
 ```c
-  GoogLightDevice* light =
-      GoogLightDevice_create(GOOG_LIGHT_DEVICE_WITH_DIMMER, NULL);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
 ```
 
 ## CODELAB Step 7 -- Register dimmer trait
@@ -135,9 +148,10 @@ Change the device initialization so that it is created with a dimmer trait.
 Register the callback for the dimmer trait. Set the initial value.
 
 ```c
-  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(light);
+  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
-      dimmer, (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+      dimmer, NULL,
+      (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
 
   // Initialize the dimmer to be at half brightness
   dimmer_set_state_(dimmer, 0.5);
@@ -145,8 +159,8 @@ Register the callback for the dimmer trait. Set the initial value.
 
 ## CODELAB Step 8 -- Add your own API keys
 
-The final step is to [provision your own set of API keys](/docs/API_KEYS.md) and
-add them to the code.
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
 
 # Build and install the dimmer enhanced light
 
@@ -154,15 +168,15 @@ Finally, build and install the dimmer enhanced light.
 
 ```
 cd "$MARVELL_SDK_ROOT"
-make APP=~/src/iota_dimmer_codelab
+make APP=~/src/iota_dimmer_codelab CYASSL_FEATURE_PACK=fp5
 ./sdk/tools/OpenOCD/flashprog.py \
   -l sdk/libiota/examples/mw302/common/layout.txt \
   --boot2 bin/mw300_defconfig/boot2.bin \
-  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
+  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab.bin -r
 ```
 
-**Note** if MW SDK version 3.3.33 is used, boot2.bin will be present in
+**Note** if MW SDK version 3.5.22 is used, boot2.bin will be present in
 directory `bin/mw300_defconfig/mw300_rd/`.
 
 If API keys have not changed since the last install of software on this board,

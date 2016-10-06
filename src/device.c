@@ -20,7 +20,7 @@
 #include <string.h>
 
 #include "iota/alloc.h"
-#include "iota/trait/gen/goog_device.h"
+#include "iota/schema/traits/goog_device.h"
 #include "src/iota_assert.h"
 #include "src/log.h"
 
@@ -61,14 +61,6 @@ bool init_(IotaDevice* device) {
     return false;
   }
 
-  // Failsafe defaults.
-  GoogDevice_State default_state = {.name = "unknown",
-                                    .description = "unknown",
-                                    .hardware_id = "unknown",
-                                    .serial_number = "unknown",
-                                    .firmware_version = "unknown"};
-  GoogDevice_set_state(device_trait, &default_state);
-
   for (size_t i = 0; i < device->trait_count; ++i) {
     iota_trait_set_parent_device(device->traits[i], device);
     iota_trait_reset_state_version(device->traits[i]);
@@ -95,7 +87,7 @@ IotaDevice* iota_device_create(IotaTrait** traits,
       .model_manifest_id = model_manifest_id,
       .interface = NULL};
 
-  GoogDevice* goog_device = GoogDevice_create("device", NULL);
+  GoogDevice* goog_device = GoogDevice_create("device");
   device->traits[0] = (IotaTrait*)goog_device;
 
   for (size_t i = 0; i < trait_count; ++i) {

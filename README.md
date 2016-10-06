@@ -74,6 +74,22 @@ or implementation files under this directory.
 The [third_party/](/third_party/) directory contains external
 dependencies that we'd rather not download at build time.
 
+### integration_tests/
+
+The [integration_tests/](/integration_tests/) directory contains
+integration tests for the Linux host and various boards with the
+Weave server.  The source for the binaries to run on the host or
+board are contained here.  To run the integration tests via
+'make integration_tests', these additional dependencies required by autotest
+must be installed: python-numpy
+
+### autotest/
+
+The [autotest/](/autotest/) directory contains Autotest integration
+tests and Iota-specific Autotest utilities.  This includes the test
+scripts and used to exercise the Weave server and an Iota device
+during an integration test.
+
 ## Contributing
 
 See the [repository style guide](/docs/STYLE.md).

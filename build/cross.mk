@@ -26,10 +26,12 @@ export ASAN_SYMBOLIZER_PATH
 HEAPCHECK :=
 endif
 .PHONY: $(1)$(2)
-ifneq (,$$(filter $(1)$(2),$<$(MAKECMDGOALS)))
+ifneq (,$$(filter $(1)$(2) $(1)$(2)-asan,$<$(MAKECMDGOALS)))
 ARCH ?= host-clang$(2)
 CC := clang$(2)
 CXX := clang++$(2)
+# Stack usage unsupported by clang.
+CHECK_STACK_USAGE := no
 endif
 endef
 

@@ -21,6 +21,7 @@
 #include "iota/alloc.h"
 #include "iota/config.h"
 #include "iota/http_util.h"
+#include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "src/cloud/gcm.h"
 #include "src/cloud/gcm_ack_queue.h"
@@ -32,14 +33,13 @@
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_register.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "src/jsmn_utils.h"
-#include "src/json_encoder.h"
 #include "src/log.h"
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 
 #ifndef IOTA_WEAVE_SCRATCH_LEN
-#define IOTA_WEAVE_SCRATCH_LEN 4096
+#define IOTA_WEAVE_SCRATCH_LEN 8192
 #endif
 
 #define MAX_RESULTS_ 3
@@ -63,7 +63,7 @@ static void load_settings_(IotaSettings* settings,
   IotaStatus load_status = iota_settings_load(settings, scratch_buf, storage);
   if (!is_iota_status_success(load_status) &&
       load_status != kIotaStatusStorageNotFound) {
-    IOTA_LOG_WARN("Failed to load settings: %d", load_status);
+    IOTA_LOG_WARN("Failed to load device settings: %d", load_status);
   }
   iota_buffer_reset(scratch_buf);
 }
@@ -183,12 +183,6 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
-  if (iota_weave_local_command_queue_has_results_to_send(
-          cloud->command_queue)) {
-    iota_weave_cloud_dispatch_command_results(cloud);
-    return true;
-  }
-
   if (iota_weave_cloud_should_update_device_state(cloud)) {
     const time_t next_device_state =
         iota_http_backoff_state_next_retry(&cloud->device_state_backoff);
@@ -196,6 +190,12 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
       iota_weave_cloud_update_device_state(cloud);
       return true;
     }
+  }
+
+  if (iota_weave_local_command_queue_has_results_to_send(
+          cloud->command_queue)) {
+    iota_weave_cloud_dispatch_command_results(cloud);
+    return true;
   }
 
   // Bootup command queue query.
@@ -487,7 +487,6 @@ static ssize_t get_command_queue_callback_(IotaStatus request_status,
   iota_weave_cloud_command_queue_state_set_complete(&cloud->cmdq_fsm,
                                                     cloud->providers->time);
 
-
   IotaConstBuffer queue_buf =
       iota_const_buffer_from_buffer(&response->data_buf);
 
@@ -564,7 +563,7 @@ static ssize_t patch_device_state_callback_(IotaStatus request_status,
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   if (!is_iota_status_success(request_status)) {
-    IOTA_LOG_ERROR("Command state patch error status_code=%d", request_status);
+    IOTA_LOG_ERROR("Device state patch error status_code=%d", request_status);
     iota_http_backoff_state_add_failure(&cloud->device_state_backoff,
                                         cloud->providers->time);
     iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);

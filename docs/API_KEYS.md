@@ -17,72 +17,40 @@ You can read more about API Keys in the following documents:
 * [Best practices for securely using API keys](https://support.google.com/cloud/answer/6310037)
 * [Authorizing with Google for REST APIs](https://developers.google.com/android/guides/http-auth) (Android specific)
 
-# Create a Google Cloud Platform project
+# Create API Keys Using the Weave Developers Console
 
-The Google Cloud Platform project will contain the list of APIs that your device
-is allowed to invoke and the credentials associated with it.
+The Google Weave Developers Console can generate the required API keys if given
+the project and a name.
 
-1. Log into the [API console](https://cloud.google.com/console/project).
-2. Click *Create Project*.
-3. Give the project a name, for example, "Acme Smart Light Project".
+1. Log into the [Developers Console](https://weave.google.com/console).
+2. Select *Your products* from the sidebar.
+3. Click the *+* button to create a new product.
+4. Enter a project and product name and click *Create*.
+5. Select an operating system and click *Save Changes*.
+6. Select the *Weave Configuration* Tab and click *Enable Weave API With These
+   Credentials*.
 
-At this point you should wait for the project dashboard to appear.  It can take
-a while.  You should see a progress indicator in the top-right header, around
-the notifications bell icon.
+The client ID, client secret, and API key should be created and listed on the
+configuration tab. If the keys were generated properly, then you can continue by
+writing a header to contain the keys.
 
-If you reload the page before the dashboard appears you'll need to select your
-project from the list of projects and then click on the "Google Cloud
-Platform" text in the top-left of the header to return to the dashboard.
+# Write a Header to Contain the Keys
 
-# Create an OAuth Client ID
+In order for Libiota to get the keys without tracking them, the keys should be
+placed in a header file, and the location of the header file should be specified
+in a global environment variable.
 
-The OAuth Client ID is used to associate a device with a user.  This is the
-credential that grants your device permission to act on behalf of the user.
-Follow these steps to create one:
+1. Write the header file.
 
-4. Click the "Use Google APIs" card.
-5. Click "Credentials" in the left-side "API Manager" menu.
+```c
+#define IOTA_OAUTH2_API_KEY "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+#define IOTA_OAUTH2_CLIENT_ID "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+#define IOTA_OAUTH2_CLIENT_SECRET "xxxxxxxxxxxxxxxxxxxxxxxx"
+```
 
-First, configure the OAuth Consent Screen.  This screen will be displayed by
-your Android or iOS application when a user sets up your device.
+2. Set the IOTA_OAUTH2_KEYS_HEADER environment variable.
 
-6. Click the "OAuth consent screen" tab.
-7. Enter the name of your product in the "Product name shown to users", for
-   example, "Acme Smart Light".
-8. Enter any of the optional information.
-9. Save the changes.
+```
+export IOTA_OAUTH2_KEYS_HEADER=~/path/to/iota_keys_header_file.h
+```
 
-Next up, you'll need to create the OAuth Client ID.  From the "Credentials" tab
-of the "Credentials" menu:
-
-10. Click the "Create Credentials" dropdown and select "OAuth Client ID".
-11. From the radio options, select "Other".
-12. Name the credentials.  This name is only visible in your client dashboard,
-    and helps you distinguish between various credentials you may have
-    provisioned.  A reasonable name might be, "Acme Smart Light OAuth
-    Credentials".
-
-At this point you will be presented with a Client ID and Client Secret.  These
-should be placed in the `oauth2_client_id` and `oauth2_client_secret` fields of
-the `IotaOauth2Keys` struct passed to the platform specific daemon_create
-function (for example, `host_daemon_create` or `mw_daemon_create`).  These
-keys should be stored securely on your device, in a manner that allows them
-to be updated in the field should be become compromised.
-
-Now create a Server API Key.
-
-13. Click "Credentials" in the left-side "API Manager" menu.
-14. Click the "Create Credentials" dropdown and select "API Key".
-15. Click the "Server Key" button.
-16. Enter a name for the key.
-17. Click "Create".
-
-You'll be presented with an API Key, which should be placed in the
-`oauth2_api_key` of the `IotaOauth2Keys` struct as mentioned in step 12.
-
-Finally, you need to enable the "Weave API" for this project.
-
-18. Click "Overview" in the left-side "API Manager" menu.
-19. Search for "Weave API".
-20. Click on "Weave API".
-21. Select "Enable".

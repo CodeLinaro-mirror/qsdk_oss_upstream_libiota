@@ -22,7 +22,7 @@ extern "C" {
 #endif
 
 #include "iota/device.h"
-#include "src/trait/trait.h"
+#include "src/schema/trait.h"
 
 struct IotaDevice_ {
   IotaTrait** traits;

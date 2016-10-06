@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 #include "iota/const_buffer.h"
 #include "iota/status.h"
 

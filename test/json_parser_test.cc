@@ -160,6 +160,40 @@ TEST(JsonParserTest, VanillaJson) {
   EXPECT_EQ(expected_unescaped_json, dest);
 }
 
+TEST(JsonParserTest, EscapedSpecialJson) {
+  TestBuffer buffer(
+      "\\\"chance\\\" and \\\"luck\\\""
+      "\\/path\\/names\\/all\\/the\\/way\\/down"
+      "\\\\path\\\\names\\\\all\\\\the\\\\way\\\\up"
+      "correct \\bany \\bmistakes"
+      "page \\fadvance!\\f"
+      "sentence\\n splitters"
+      "back\\r to\\r the\\r front"
+      "remember\\t vertical \\ttabs?"
+      "Have some unicode coffee \\\u2615"
+      "Mix \\\"of\\\" \\/all\\\\ \\bthe\\f\\r\\nvarious \\tchars \\\u26FE"
+      "Some \\weird \\and \\crazy \\escape \\patterns");
+  jsmntok_t token = {JSMN_PRIMITIVE, 0, (short int)buffer.size()};
+  char dest[1024];
+
+  iota_json_copy_and_unescape(&buffer.const_buf(), &token, dest, sizeof(dest));
+
+  std::string expected_unescaped_json(
+      "\"chance\" and \"luck\""
+      "/path/names/all/the/way/down"
+      "\\path\\names\\all\\the\\way\\up"
+      "correct \bany \bmistakes"
+      "page \fadvance!\f"
+      "sentence\n splitters"
+      "back\r to\r the\r front"
+      "remember\t vertical \ttabs?"
+      "Have some unicode coffee \u2615"
+      "Mix \"of\" /all\\ \bthe\f\r\nvarious \tchars \u26FE"
+      "Some weird and crazy escape patterns");
+
+  EXPECT_EQ(expected_unescaped_json, dest);
+}
+
 TEST(JsonParserTest, NonJson) {
   TestBuffer buffer("just a regular string");
   jsmntok_t token = {JSMN_PRIMITIVE, 0, (short int)buffer.size()};

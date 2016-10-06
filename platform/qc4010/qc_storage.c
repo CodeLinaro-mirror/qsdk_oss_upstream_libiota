@@ -17,8 +17,10 @@
 #include "platform/qc4010/qc_storage.h"
 
 #include "iota/alloc.h"
-#include "platform/qc4010/qc_log.h"
+#include "iota/log.h"
 
+// Due to dependencies, qcom/base.h must be included before qcom_dset.h
+#include "qcom/base.h"
 #include "qcom_dset.h"
 
 typedef struct { IotaStorageProvider iota_provider; } QcStorageProvider;
@@ -37,21 +39,21 @@ IotaStatus qc_iota_storage_get_(IotaStorageProvider* provider,
   A_STATUS status =
       qcom_dset_open(&handle, dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
   if (status != A_OK) {
-    QC_IOTA_LOG("dataset:%d not found error code:%d", dataset_id, status);
+    IOTA_LOG_WARN("dataset:%d not found error code:%d", dataset_id, status);
     return kIotaStatusStorageNotFound;
   }
 
   *result_len = qcom_dset_size(handle);
   if (*result_len > buf_len) {
-    QC_IOTA_LOG("Buffer too small, required size %d", *result_len);
+    IOTA_LOG_WARN("Buffer too small, required size %d", *result_len);
     qcom_dset_close(handle, NULL, NULL);
     return kIotaStatusStorageBufferTooSmall;
   }
 
   status = qcom_dset_read(handle, buf, *result_len, 0, NULL, NULL);
   if (status != A_OK) {
-    QC_IOTA_LOG("Read failed from dataset:%d error code:%d", dataset_id,
-                status);
+    IOTA_LOG_WARN("Read failed from dataset:%d error code:%d", dataset_id,
+                  status);
     qcom_dset_close(handle, NULL, NULL);
     return kIotaStatusStorageError;
   }
@@ -69,34 +71,35 @@ IotaStatus qc_iota_storage_put_(IotaStorageProvider* provider,
 
   A_STATUS status = qcom_dset_delete(dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
   if (status != A_OK && status != A_ENOENT) {
-    QC_IOTA_LOG("Replace failed dataset:%d error code:%d", dataset_id, status);
+    IOTA_LOG_WARN("Replace failed dataset:%d error code:%d", dataset_id,
+                  status);
     return kIotaStatusStorageError;
   }
 
   status = qcom_dset_create(&handle, dataset_id, buf_len, DSET_MEDIA_NVRAM,
                             NULL, NULL);
   if (status != A_OK) {
-    QC_IOTA_LOG("Create failed dataset:%d error code:%d", dataset_id, status);
+    IOTA_LOG_WARN("Create failed dataset:%d error code:%d", dataset_id, status);
     return kIotaStatusStorageError;
   }
 
   status = qcom_dset_write(handle, (uint8_t*)buf, buf_len, 0, 0, NULL, NULL);
   if (status != A_OK) {
-    QC_IOTA_LOG("Write failed dataset:%d error code:%d", dataset_id, status);
+    IOTA_LOG_WARN("Write failed dataset:%d error code:%d", dataset_id, status);
     qcom_dset_close(handle, NULL, NULL);
     return kIotaStatusStorageError;
   }
 
   status = qcom_dset_commit(handle, NULL, NULL);
   if (status != A_OK) {
-    QC_IOTA_LOG("Commit failed dataset:%d error code:%d", dataset_id, status);
+    IOTA_LOG_INFO("Commit failed dataset:%d error code:%d", dataset_id, status);
     qcom_dset_close(handle, NULL, NULL);
     return kIotaStatusStorageError;
   }
 
   qcom_dset_close(handle, NULL, NULL);
 
-  QC_IOTA_LOG("Data stored to dataset:%d", dataset_id);
+  IOTA_LOG_INFO("Data stored to dataset:%d", dataset_id);
   return kIotaStatusSuccess;
 }
 
@@ -110,7 +113,8 @@ IotaStatus qc_iota_storage_clear_(IotaStorageProvider* provider) {
     A_STATUS status =
         qcom_dset_delete(dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
     if (status != A_OK && status != A_ENOENT) {
-      QC_IOTA_LOG("Clear failed dataset:%d error code:%d", dataset_id, status);
+      IOTA_LOG_WARN("Clear failed dataset:%d error code:%d", dataset_id,
+                    status);
       result = kIotaStatusStorageError;
     }
   }
@@ -123,7 +127,7 @@ IotaStorageProvider* qc_iota_storage_provider_create() {
       (QcStorageProvider*)IOTA_ALLOC(sizeof(QcStorageProvider));
 
   if ((provider == NULL)) {
-    QC_IOTA_LOG("Provider allocation failed");
+    IOTA_LOG_ERROR("Provider allocation failed");
     return NULL;
   }
 

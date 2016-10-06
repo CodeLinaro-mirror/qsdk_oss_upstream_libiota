@@ -31,9 +31,11 @@ extern "C" {
  * Provides logic to initialize the framework and block until it is sufficiently
  * initialized.
  *
- * Provides two extra cli commands:
+ * Provides several extra cli commands:
  *   iota-connect <ssid> [<wpa2 passphrase>]
  *   iota-register <registration ticket>
+ *   iota-daemon-create
+ *   iota-daemon-destroy
  *
  * iota-connect will connect to the specified ssid and save it in storage.
  * Subsequent calls should overwrite the old ssid state.
@@ -41,6 +43,10 @@ extern "C" {
  * iota-register will initiate device registration with the specified ticket.  A
  * device cannot be re-registered without first clearing the associated
  * registration.
+ *
+ * iota-daemon-create initializes and starts the daemon
+ *
+ * iota-daemon-destroy deallocates and destroys the daemon and its resources.
  */
 
 /**

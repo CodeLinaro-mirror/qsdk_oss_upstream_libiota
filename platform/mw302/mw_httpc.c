@@ -24,10 +24,9 @@
 #include <httpc.h>
 
 #include "iota/alloc.h"
+#include "iota/log.h"
 #include "iota/root_certs_pem.h"
 #include "iota/status.h"
-
-static const char kLogger[] = "iota-httpc";
 
 typedef struct IotaMwRequest_ IotaMwRequest;
 
@@ -129,7 +128,7 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
       if (consumed > 0) {
         iota_buffer_consume(&response->data_buf, consumed);
       } else if (consumed < 0) {
-        wmlog_e(kLogger, "stream_response_callback rv=%d, closing.", consumed);
+        IOTA_LOG_ERROR("stream_response_callback rv=%d, closing.", consumed);
         release_request_(iota_provider, request);
       }
     }
@@ -178,8 +177,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                               &mw_httpc->httpc_config);
   if (ret < 0) {
     // Truncated url to cope with wmlogs max output length.
-    wmlog_e(kLogger, "open_session failed rv=%d url=%.70s", ret,
-            iota_request->url);
+    IOTA_LOG_ERROR("open_session failed rv=%d url=%.70s", ret,
+                   iota_request->url);
     request->response->http_status_code = 504;
     request->is_error = true;
   }
@@ -199,7 +198,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
         request->req.type = HTTP_PATCH;
         break;
       default:
-        wmlog_e(kLogger, "unknown method %d\r\n", iota_request->method);
+        IOTA_LOG_ERROR("unknown method %d\r\n", iota_request->method);
         // Coding bug, return sync failure.
         return kIotaStatusHttpRequestFailure;
     }
@@ -289,12 +288,12 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
   tls_client.ca_cert_size = kIotaRootCertsPemSize;
   SSL_CTX* ssl_ctx = tls_create_client_context(&tls_client);
   if (!ssl_ctx) {
-    wmlog_e(kLogger, "TLS cert loading failed!");
+    IOTA_LOG_ERROR("TLS cert loading failed!");
     return NULL;
   }
   mw_httpc->httpc_config.ctx = ssl_ctx;
-  wmlog(kLogger, "SSL context initialized with %dK of root certificate data",
-        kIotaRootCertsPemSize / 1024);
+  IOTA_LOG_INFO("SSL context initialized with %dK of root certificate data",
+                kIotaRootCertsPemSize / 1024);
   return (IotaHttpClientProvider*)mw_httpc;
 }
 

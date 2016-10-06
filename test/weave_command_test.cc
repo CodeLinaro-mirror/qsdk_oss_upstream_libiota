@@ -23,7 +23,7 @@
 #include "src/cloud/weave.h"
 #include "src/cloud/weave_dispatch.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "test/buffer_util.h"
 #include "test/command_util.h"
 #include "test/gcm_util.h"
@@ -221,8 +221,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
 
   // Consistently fail the state update requests.
   TestHttpcFatalResponse fatal_error;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(_, kDefaultDeviceStateUrl, _))
+  EXPECT_CALL(daemon.httpc(), GetResponse(_, kDefaultDeviceStateUrl, _))
       .WillRepeatedly(Return(&fatal_error));
 
   for (int i = 0; i < 3; ++i) {

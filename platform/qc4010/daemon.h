@@ -27,11 +27,13 @@ extern "C" {
 #include "iota/daemon.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
-#include "iota/trait/trait.h"
+#include "iota/schema/trait.h"
 
 #include "threadx/tx_api.h"
 
-typedef IotaDaemon* (*QcIotaDaemonBuilderCallback)(void);
+typedef struct QcIotaDaemon_ QcIotaDaemon;
+
+typedef QcIotaDaemon* (*QcIotaDaemonBuilderCallback)(void);
 typedef void (*QcIotaDaemonApplicationCallback)(void* context);
 
 /**
@@ -41,7 +43,7 @@ typedef void (*QcIotaDaemonApplicationCallback)(void* context);
  * This function is guaranteed to block until the builder invocation is
  * complete.
  */
-void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
+bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
 
 /**
  * Mallocs and initalizes the daemon.
@@ -52,31 +54,37 @@ void qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
  * Caller maintains ownership of the traits array.
  * Both the name and the oauth2_keys are copied to internal structures.
  */
-IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
-                                  const char* name,
-                                  const IotaOauth2Keys* oauth2_keys);
+QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
+                                    const char* name,
+                                    const IotaOauth2Keys* oauth2_keys);
 /**
  * Initiates device registration with the provided registration ticket and
  * blocks until completion.
  */
-IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
+IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
                                    const char* registration_ticket);
 
 /**
- * Notify the daemon when connectivity changes.
+ * Notifies the daemon when connectivity changes.
  */
-void qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected);
 
 /**
- * Make a callback to a application callback function in the
+ * Makes a callback to an application callback function in the
  * context of the daemon thread. Applications can use this
  * mechanism to update device state within that callback. The
  * callback is fired only once.
  */
 void qc_iota_daemon_queue_application_job(
-    IotaDaemon* daemon,
+    QcIotaDaemon* qc_daemon,
     QcIotaDaemonApplicationCallback callback,
     void* context);
+
+/**
+ * Stops the daemon thread and destroys the daemon and
+ * associated traits.
+ */
+void qc_iota_daemon_stop_and_destroy(QcIotaDaemon* qc_daemon);
 
 #ifdef __cplusplus
 }

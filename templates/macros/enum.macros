@@ -1,0 +1,68 @@
+## Copyright 2016 Google Inc.  All rights reserved.
+##
+## Licensed under the Apache License, Version 2.0 (the "License");
+## you may not use this file except in compliance with the License.
+## You may obtain a copy of the License at
+##
+##      http://www.apache.org/licenses/LICENSE-2.0
+##
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+
+%% macro declare_to_str(enum_name, pair_list)
+const char* {{ c_type(enum_name, 'value_to_str') }}({{ enum_name }} value)
+%% endmacro
+
+%% macro declare_from_buffer(enum_name, pair_list)
+{{ enum_name }} {{ c_type(enum_name, 'buffer_to_value') }}(
+   const IotaConstBuffer* buffer)
+%% endmacro
+
+%% macro declare_enum(enum_name, pair_list)
+## Declare an enumeration, suitable for use in a header file.
+typedef enum {
+%% for enum_pair in pair_list
+  {{ c_type(enum_pair) }} = {{ enum_pair.number }},
+%%   endfor
+} {{ enum_name }};
+
+/** Convert a {{ enum_name }} enum value to a string. */
+{{ declare_to_str(enum_name, pair_list) }};
+
+/** Convert a {{ enum_name }} enum string from an IotaConstBuffer to a value. */
+{{ declare_from_buffer(enum_name, pair_list) }};
+%% endmacro
+## ENDMACRO: declare_enum
+
+%% macro implement_enum(enum_name, pair_list)
+## Implement an enumeration, suitable for use in a C source file.
+{{ declare_to_str(enum_name, pair_list) }} {
+  switch (value) {
+%% for enum_pair in pair_list
+%%   if enum_pair.number > 0
+    case {{ enum_pair.number }}:
+      return {{ quote(enum_pair.camel_name) }};
+%%   endif
+%% endfor
+    default:
+      return "unknown";
+  }
+}
+
+{{ declare_from_buffer(enum_name, pair_list) }} {
+%% for enum_pair in pair_list
+%%   if enum_pair.number > 0
+    if (iota_const_buffer_strcmp(
+            buffer, {{ quote(enum_pair.camel_name) }}) == 0) {
+      return {{ c_type(enum_pair) }};
+    }
+%%   endif
+%% endfor
+
+  return ({{ enum_name }})0;
+}
+%% endmacro
+## ENDMACRO: implement_enum

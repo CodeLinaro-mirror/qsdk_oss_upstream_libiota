@@ -23,6 +23,7 @@
 #include <sys/sysinfo.h>
 
 #include "iota/alloc.h"
+#include "iota/provider/log.h"
 #include "src/iota_assert.h"
 
 typedef struct { IotaTimeProvider iota_provider; } PosixTimeProvider;
@@ -65,9 +66,16 @@ IotaTimeProvider* posix_iota_time_provider_create() {
           },
   };
 
+  if (!iota_get_log_time_provider()) {
+    iota_set_log_time_provider(&(provider->iota_provider));
+  }
+
   return (IotaTimeProvider*)provider;
 }
 
 void posix_iota_time_provider_destroy(IotaTimeProvider* time_provider) {
+  if (iota_get_log_time_provider() == time_provider) {
+    iota_set_log_time_provider(NULL);
+  }
   IOTA_FREE(time_provider);
 }

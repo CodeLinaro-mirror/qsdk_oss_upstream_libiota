@@ -19,10 +19,12 @@
 #include <assert.h>
 
 #include <app_framework.h>
+#include <psm-utils.h>
 #include <wm_os.h>
 
 #include "iota/alloc.h"
-#include "platform/mw302/mw_compat.h"
+#include "iota/log.h"
+#include "iota/version.h"
 #include "platform/mw302/mw_httpc.h"
 #include "platform/mw302/mw_time.h"
 #include "platform/mw302/mw_storage.h"
@@ -34,6 +36,7 @@
 typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
+  kDaemonEventTypeApplicationJob = 2,
 } DaemonEventType;
 
 typedef struct {
@@ -44,12 +47,20 @@ typedef struct {
       IotaWeaveCloudRegistrationComplete callback;
       void* user_data;
     } registration;
+    struct {
+      MwIotaDaemonApplicationCallback callback;
+      void* user_data;
+    } application_job;
   };
 } DaemonEvent;
 
 typedef struct {
   IotaDaemon base;
   volatile bool is_connected;
+  os_semaphore_t* exit_semaphore;  // Semaphore that when set signals the main
+                                   // event loop to exit. It also notifies the
+                                   // CLI thread when it has cleaned up its
+                                   // resources and exited.
 } MwIotaDaemon;
 
 /**
@@ -73,8 +84,6 @@ typedef struct {
   IotaStatus status;
 } RegistrationResult_;
 
-static const char kLogger[] = "iota_daemon";
-
 static os_thread_stack_define(daemon_event_thread_stack_, 24576);
 static os_thread_t daemon_event_thread_;
 
@@ -94,8 +103,14 @@ static void process_queue_(IotaDaemon* daemon) {
                                 event.registration.callback,
                                 event.registration.user_data);
       break;
+    case kDaemonEventTypeApplicationJob:
+      if (event.application_job.callback != NULL) {
+        event.application_job.callback(event.application_job.user_data);
+      }
+      break;
+
     default:
-      wmlog_e(kLogger, "unknown event type %d", event.type);
+      IOTA_LOG_ERROR("unknown event type %d", event.type);
       break;
   }
 }
@@ -106,16 +121,33 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   IotaDaemon* daemon = create_args->builder();
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
 
-  // All done.
+  // Indicate to caller thread to proceed.
   os_semaphore_put(&create_args->sem);
 
-  wmlog(kLogger, "Running iota_daemon, registration=%d, is_connected=%d",
-        is_iota_weave_cloud_registered(daemon->cloud), mw_daemon->is_connected);
-  if (!mw_daemon->is_connected) {
-    wmlog(kLogger, "Daemon not connected, try iota-connect");
+  if (!daemon) {
+    IOTA_LOG_INFO("Daemon create failed, thread exiting.");
+    // Delete the current thread by passing NULL.
+    os_thread_delete(NULL);
+    return;
   }
 
-  while (1) {
+  int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
+                           &daemon_queue_pool_);
+  if (rv) {
+    IOTA_LOG_INFO("Daemon queue creation failed: %d", rv);
+    iota_daemon_destroy(daemon);
+    // Delete the current thread by passing NULL.
+    os_thread_delete(NULL);
+    return;
+  }
+  IOTA_LOG_INFO("Running iota_daemon, registration=%d, is_connected=%d",
+                is_iota_weave_cloud_registered(daemon->cloud),
+                mw_daemon->is_connected);
+  if (!mw_daemon->is_connected) {
+    IOTA_LOG_INFO("Daemon not connected, try iota-connect");
+  }
+
+  while (!mw_daemon->exit_semaphore) {
     // Process any events.
     process_queue_(daemon);
 
@@ -132,20 +164,39 @@ static void daemon_event_main_(os_thread_arg_t arg) {
       mw_iota_httpc_run_once(daemon->providers.httpc, 1000);
     }
   }
+
+  // Destroy the providers.
+  if (daemon->providers.httpc != NULL) {
+    daemon->providers.httpc->destroy(daemon->providers.httpc);
+  }
+  if (daemon->providers.storage != NULL) {
+    mw_iota_storage_provider_destroy(daemon->providers.storage);
+  }
+  if (daemon->providers.time != NULL) {
+    mw_iota_time_provider_destroy(daemon->providers.time);
+  }
+
+  // Save the semaphore pointer for signaling the CLI thread.
+  os_semaphore_t* daemon_exit_semaphore = mw_daemon->exit_semaphore;
+
+  // Destroy the daemon.
+  iota_daemon_destroy(daemon);
+
+  os_queue_delete(&daemon_queue_);
+
+  // Indicate to the caller that Daemon thread cleanup is complete.
+  os_semaphore_put(daemon_exit_semaphore);
+
+  IOTA_LOG_INFO("Daemon thread terminated");
+  // Delete the current thread by passing NULL.
+  os_thread_delete(NULL);
 }
 
 void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
-  int rv = os_queue_create(&daemon_queue_, "iota_daemon_q", sizeof(DaemonEvent),
-                           &daemon_queue_pool_);
-  if (rv) {
-    wmlog_e(kLogger, "queue creation failed: %d", rv);
-    assert(false);
-  }
-
   CreateArgs_ create_args = {.builder = builder};
-  rv = os_semaphore_create(&create_args.sem, "iota_daemon_create");
+  int rv = os_semaphore_create(&create_args.sem, "iota_daemon_create");
   if (rv) {
-    wmlog_e(kLogger, "creation semaphore failed: %d", rv);
+    IOTA_LOG_ERROR("creation semaphore failed: %d", rv);
     assert(false);
   }
   // Consume initial put.
@@ -170,21 +221,26 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
                                   const IotaOauth2Keys* oauth2_keys) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)IOTA_ALLOC(sizeof(MwIotaDaemon));
   *mw_daemon = (MwIotaDaemon){
-      .base = (IotaDaemon){
-          .device = device,
-          .providers =
-              (IotaProviders){
-                  .time = mw_iota_time_provider_create(),
-                  .storage =
-                      mw_iota_storage_provider_create(sys_psm_get_handle()),
-                  .httpc = mw_iota_httpc_create(),
-              },
-      }};
+      .base =
+          (IotaDaemon){
+              .device = device,
+              .providers =
+                  (IotaProviders){
+                      .time = mw_iota_time_provider_create(),
+                      .storage =
+                          mw_iota_storage_provider_create(sys_psm_get_handle()),
+                      .httpc = mw_iota_httpc_create(),
+                  },
+          },
+      .is_connected = false,
+      .exit_semaphore = NULL,
+  };
 
   IotaDaemon* daemon = (IotaDaemon*)mw_daemon;
   daemon->settings.oauth2_keys = *oauth2_keys;
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
+  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
 
   return daemon;
 }
@@ -195,9 +251,9 @@ static void register_callback_(IotaWeaveCloud* cloud,
   RegistrationResult_* result = (RegistrationResult_*)data;
 
   if (!is_iota_status_success(status)) {
-    wmlog(kLogger, "Registration Failed, Status=%d.", status);
+    IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
   } else {
-    wmlog(kLogger, "Registration Succeeded.");
+    IOTA_LOG_INFO("Registration Succeeded.");
   }
 
   result->status = status;
@@ -208,14 +264,14 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
   if (!mw_daemon->is_connected) {
-    wmlog_e(kLogger, "refusing to register without wifi connection");
+    IOTA_LOG_ERROR("refusing to register without wifi connection");
     return kIotaStatusRegistrationFailedInit;
   }
 
   RegistrationResult_ result = {};
   int rv = os_semaphore_create(&result.sem, "iota_registration_sem");
   if (rv) {
-    wmlog_e(kLogger, "registration semaphore creation failed: %d", rv);
+    IOTA_LOG_ERROR("registration semaphore creation failed: %d", rv);
     return kIotaStatusRegistrationFailedInit;
   }
   // Consume initial put.
@@ -229,7 +285,7 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
 
   os_queue_send(&daemon_queue_, &registration_event, OS_WAIT_FOREVER);
 
-  wmlog(kLogger, "Waiting for registration");
+  IOTA_LOG_INFO("Waiting for registration");
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
   os_semaphore_delete(&result.sem);
   return result.status;
@@ -237,10 +293,46 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
 
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
-  wmlog(kLogger, "Daemon %sconnected", is_connected ? "" : "dis");
+  IOTA_LOG_INFO("Daemon %sconnected", is_connected ? "" : "dis");
   mw_daemon->is_connected = is_connected;
   if (daemon->providers.httpc->set_connected != NULL) {
     daemon->providers.httpc->set_connected(daemon->providers.httpc,
                                            is_connected);
   }
+}
+
+void mw_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    MwIotaDaemonApplicationCallback callback,
+    void* context) {
+  DaemonEvent application_job_event = {
+      .type = kDaemonEventTypeApplicationJob,
+      .application_job =
+          {
+              .callback = callback, .user_data = context,
+          },
+  };
+
+  os_queue_send(&daemon_queue_, &application_job_event, OS_WAIT_FOREVER);
+}
+
+void mw_iota_daemon_destroy(IotaDaemon* daemon) {
+  MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
+  if (mw_daemon->exit_semaphore != NULL) {
+    return;
+  }
+
+  os_semaphore_t daemon_exit_semaphore;
+  int rv = os_semaphore_create_counting(&daemon_exit_semaphore,
+                                        "iota_registration_sem", 1, 0);
+  if (rv) {
+    IOTA_LOG_ERROR("registration semaphore creation failed: %d", rv);
+    return;
+  }
+
+  mw_daemon->exit_semaphore = &daemon_exit_semaphore;
+
+  // Wait for daemon to destroy exit event loop and destroy its resources.
+  os_semaphore_get(&daemon_exit_semaphore, OS_WAIT_FOREVER);
+  os_semaphore_delete(&daemon_exit_semaphore);
 }

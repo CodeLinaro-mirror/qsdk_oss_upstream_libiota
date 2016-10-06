@@ -49,20 +49,7 @@ SOURCE_SYNC_COMMAND = ['git', 'pull']
 CLEAN_COMMAND = ['make', '-j', 'clean']
 DEVICE_NAME = 'device_under_test'
 
-# Keys taken from the light example.
-# Keys owners:
-#   avakulenko@google.com
-#   gene@chromium.org
-#   vitalybuka@chromium.org
-OAUTH2_API_KEY = 'AIzaSyACK3oZtmIylUKXiTMqkZqfuRiCgQmQSAQ'
-OAUTH2_CLIENT_ID = (
-    '338428340000-vkb4p6h40c7kja1k3l70kke8t615cjit.apps.googleusercontent.com')
-OAUTH2_CLIENT_SECRET = 'LS_iPYo_WIOE0m2VnLdduhnx'
-EXTRA_CFLAGS = (
-    'EXTRA_CFLAGS= '
-    '-DDEVICE_NAME=\\"%s\\" -DOAUTH2_API_KEY=\\"%s\\" '
-    '-DOAUTH2_CLIENT_ID=\\"%s\\" -DOAUTH2_CLIENT_SECRET=\\"%s\\"'
-    % (DEVICE_NAME, OAUTH2_API_KEY, OAUTH2_CLIENT_ID, OAUTH2_CLIENT_SECRET))
+EXTRA_CFLAGS = ('EXTRA_CFLAGS=-DDEVICE_NAME=\\"%s\\"' % (DEVICE_NAME))
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
                  EXTRA_CFLAGS]
 
@@ -111,7 +98,7 @@ def build_and_flash(args):
   flash_command = [
       FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/common/layout.txt',
       '--boot2', boot2_loc,
-      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz',
+      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz',
       '--mcufw',
       'bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab_solution.bin',
       '-r']
@@ -160,7 +147,7 @@ def connect_to_wifi(device):
 
   # Connect to the WLAN
   device.send('iota-connect GoogleGuest\r')
-  device.expect(r'\[iota_daemon\] Daemon connected',
+  device.expect(r'\[.*\] Daemon connected',
                 timeout=WLAN_CONNECT_TIMEOUT_SECS)
   print 'Connected to WLAN'
 
@@ -208,11 +195,18 @@ def main(args):
 
   time.sleep(WAIT_AFTER_REGISTRATION_SECS)
 
+  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
+  print 'Sending brightness command %s' % brightness_command
+  subprocess.check_output(brightness_command)
+  device.expect(r'\[.*\] Bright',
+                timeout=COMMAND_TIMEOUT_SECS)
+  print 'Brightness command succeeded'
+
   on_command = [weave_client] + ON_COMMAND + [device_id]
   # TODO(dkhawk) move execution to a background thread and delay start
   print 'Sending on command %s' % on_command
   subprocess.check_output(on_command)
-  device.expect(r'\[iota_light\] turning light on',
+  device.expect(r'\[.*\] turning light on',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'On command succeeded'
 
@@ -220,16 +214,9 @@ def main(args):
   # TODO(dkhawk) move execution to a background thread and delay start
   print 'Sending off command %s' % off_command
   subprocess.check_output(off_command)
-  device.expect(r'\[iota_light\] turning light off',
+  device.expect(r'\[.*\] turning light off',
                 timeout=COMMAND_TIMEOUT_SECS)
   print 'Off command succeeded'
-
-  brightness_command = [weave_client] + BRIGHTNESS_COMMAND + [device_id]
-  print 'Sending brightness command %s' % brightness_command
-  subprocess.check_output(brightness_command)
-  device.expect(r'\[iota_light\] Bright',
-                timeout=COMMAND_TIMEOUT_SECS)
-  print 'Brightness command succeeded'
 
   device.close()
 

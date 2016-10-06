@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "iota/trait/gen/goog_device.h"
+#include "iota/schema/traits/goog_device.h"
 
 #include <memory>
 
@@ -24,16 +24,6 @@
 #include "test/buffer_util.h"
 #include "test/command_util.h"
 #include "test/string_util.h"
-
-extern "C" {
-
-// Declaration into the goog_device.c implementation.
-IotaStatus GoogDevice_SetConfig_Params_jsmn_decode_(
-    const IotaJsonContext* json_context,
-    size_t parent_token,
-    GoogDevice_SetConfig_Params* obj);
-
-}  // extern "C"
 
 namespace iota {
 namespace testing {
@@ -65,13 +55,13 @@ using CustomDevicePtr = std::unique_ptr<GoogDevice, GoogDeviceDeleter>;
 
 class GoogDeviceTest;
 
-CustomDevicePtr MakeDevice(GoogDeviceTest* test_fixture, const char* name) {
-  return CustomDevicePtr(GoogDevice_create(name, test_fixture));
+CustomDevicePtr MakeDevice(const char* name) {
+  return CustomDevicePtr(GoogDevice_create(name));
 }
 
 class GoogDeviceTest : public ::testing::Test {
  public:
-  void SetUp() override { device_trait_ = MakeDevice(this, "dev"); }
+  void SetUp() override { device_trait_ = MakeDevice("dev"); }
 
   void set_callback_should_fail(bool fail) { callback_should_fail_ = fail; }
 
@@ -83,22 +73,11 @@ class GoogDeviceTest : public ::testing::Test {
     return reinterpret_cast<IotaTrait*>(GetDeviceTrait());
   }
 
-  IotaStatus ParseParams(const char* json_str,
-                         GoogDevice_SetConfig_Params* params) {
+  IotaStatus ParseState(const char* json_str, GoogDevice_State* state) {
     IotaConstBuffer json_buf =
         iota_const_buffer((const uint8_t*)json_str, strlen(json_str));
 
-    IotaJsonContext json_ctx;
-    IotaStatus status = iota_tokenize_json(&json_ctx, &json_buf);
-
-    if (!is_iota_status_success(status)) {
-      return status;
-    }
-
-    int parent_token = 0;
-
-    return GoogDevice_SetConfig_Params_jsmn_decode_(&json_ctx, parent_token,
-                                                    params);
+    return GoogDevice_State_update_from_json(state, &json_buf);
   }
 
  private:
@@ -125,42 +104,53 @@ TEST_F(GoogDeviceTest, ParseDevice_ValidInput) {
   const char device_input[] =
       R"'({"name" : "fireball generator",
           "description" : "Generates giant fireballs on demand",
-          "location" : "The Emerald City"})'";
+          "location" : "The Emerald City",
+          "hardwareId": "seven of nine",
+          "serialNumber": "cheerios",
+          "firmwareVersion": "yes"
+         })'";
 
-  GoogDevice_SetConfig_Params params = {};
-  ASSERT_EQ(kIotaStatusSuccess, ParseParams(device_input, &params));
+  GoogDevice_State state = {};
+  ASSERT_EQ(kIotaStatusSuccess, ParseState(device_input, &state));
 
-  EXPECT_STREQ("The Emerald City", params.location);
-  EXPECT_STREQ("fireball generator", params.name);
-  EXPECT_STREQ("Generates giant fireballs on demand", params.description);
+  EXPECT_STREQ("The Emerald City", IOTA_MAP_GET(&state, location));
+  EXPECT_STREQ("fireball generator", IOTA_MAP_GET(&state, name));
+  EXPECT_STREQ("Generates giant fireballs on demand",
+               IOTA_MAP_GET(&state, description));
 }
 
 TEST_F(GoogDeviceTest, ParseDevice_EmptyInput) {
-  GoogDevice_SetConfig_Params params = {};
-  ASSERT_EQ(kIotaStatusMissingRequiredKey, ParseParams(R"'({})'", &params));
+  GoogDevice_State state = {};
+  ASSERT_EQ(kIotaStatusMissingRequiredKey, ParseState(R"'({})'", &state));
 }
 
 TEST_F(GoogDeviceTest, ParseDevice_MissingField) {
   const char device_input[] =
       R"'({"name" : "fireball generator", "location" : "The Emerald City"})'";
 
-  GoogDevice_SetConfig_Params params = {};
-  ASSERT_EQ(kIotaStatusMissingRequiredKey, ParseParams(device_input, &params));
+  GoogDevice_State state = {};
+  ASSERT_EQ(kIotaStatusMissingRequiredKey, ParseState(device_input, &state));
 }
 
 TEST_F(GoogDeviceTest, ParseDevice_EmptyButValidValues) {
   const char device_input[] =
       R"'({"name" : "fireball generator",
           "description" : "",
-          "location" : ""})'";
+          "location" : "",
+          "hardwareId": "",
+          "serialNumber": "",
+          "firmwareVersion": ""})'";
 
-  GoogDevice_SetConfig_Params params = {};
+  GoogDevice_State state = {};
 
-  ASSERT_EQ(kIotaStatusSuccess, ParseParams(device_input, &params));
+  ASSERT_EQ(kIotaStatusSuccess, ParseState(device_input, &state));
 
-  EXPECT_STREQ("", params.location);
-  EXPECT_STREQ("fireball generator", params.name);
-  EXPECT_STREQ("", params.description);
+  EXPECT_STREQ("fireball generator", IOTA_MAP_GET(&state, name));
+  EXPECT_STREQ("", IOTA_MAP_GET(&state, location));
+  EXPECT_STREQ("", IOTA_MAP_GET(&state, description));
+  EXPECT_STREQ("", IOTA_MAP_GET(&state, hardware_id));
+  EXPECT_STREQ("", IOTA_MAP_GET(&state, serial_number));
+  EXPECT_STREQ("", IOTA_MAP_GET(&state, firmware_version));
 }
 
 TEST_F(GoogDeviceTest, ParseDevice_StringTooLong) {
@@ -170,13 +160,13 @@ TEST_F(GoogDeviceTest, ParseDevice_StringTooLong) {
   std::string description(800, 'A');
   std::string input = StringPrintf(device_input_format, description.c_str());
 
-  GoogDevice_SetConfig_Params params;
-  ASSERT_EQ(kIotaStatusBufferTooSmall, ParseParams(input.c_str(), &params));
+  GoogDevice_State state;
+  ASSERT_EQ(kIotaStatusBufferTooSmall, ParseState(input.c_str(), &state));
 }
 
 TEST_F(GoogDeviceTest, DispatchSuccess) {
   GoogDevice_set_callbacks(
-      GetDeviceTrait(),
+      GetDeviceTrait(), this,
       (GoogDevice_Handlers){.set_config = set_config_handler});
 
   TestBuffer command(kDeviceCommand);
@@ -190,7 +180,7 @@ TEST_F(GoogDeviceTest, DispatchSuccess) {
 
 TEST_F(GoogDeviceTest, DispatchFailure) {
   GoogDevice_set_callbacks(
-      GetDeviceTrait(),
+      GetDeviceTrait(), this,
       (GoogDevice_Handlers){.set_config = set_config_handler});
   set_callback_should_fail(true);
 
@@ -211,47 +201,13 @@ TEST_F(GoogDeviceTest, StateEncoding) {
   EXPECT_THAT(pre_result.ToString(),
               ::testing::Not(::testing::HasSubstr("foo")));
 
-  GoogDevice_State state{"foo", "bar", "baz"};
-  GoogDevice_set_state(GetDeviceTrait(), &state);
+  IOTA_MAP_SET(GoogDevice_get_state(GetDeviceTrait()), name, "foo");
 
   IotaJsonValue post_value = iota_json_object_callback(iota_trait_encode_state,
                                                        (const void*)GetTrait());
   TestBuffer post_result;
   EXPECT_TRUE(iota_json_encode_value(&post_value, &post_result.buf()));
   EXPECT_THAT(post_result.ToString(), ::testing::HasSubstr("foo"));
-}
-
-TEST_F(GoogDeviceTest, Device_PartialUpdate) {
-  GoogDevice* device = GoogDevice_create("test_device", NULL);
-
-  GoogDevice_State original_state =
-      (GoogDevice_State){/* .name */ "name",
-                         /* .location */ "location",
-                         /* .description */ "description",
-                         /* .serial_number */ "42",
-                         /* .hardware_id */ "hardware_id",
-                         /* .firmware_version */ "1234"};
-
-  GoogDevice_set_state(device, &original_state);
-
-  GoogDevice_State state;
-
-  GoogDevice_get_state(device, &state);
-
-  EXPECT_STREQ("name", state.name);
-  EXPECT_STREQ("description", state.description);
-
-  strcpy(state.name, "new name");
-  strcpy(state.description, "new description");
-
-  GoogDevice_set_state(device, &state);
-
-  GoogDevice_get_state(device, &state);
-
-  EXPECT_STREQ("new name", state.name);
-  EXPECT_STREQ("new description", state.description);
-
-  GoogDevice_destroy(device);
 }
 
 }  //  namespace

@@ -20,7 +20,7 @@
 #include "iota/status.h"
 #include "iota/const_buffer.h"
 
-#include "third_party/jsmn/jsmn.h"
+#include "jsmn.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,9 +37,9 @@ typedef struct {
 typedef enum {
   kIotaFieldTypeUnknown = 0,
   kIotaFieldTypeInteger,
-  kIotaFieldTypeInteger64,
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
+  kIotaFieldTypeDecodeCallback,
   kIotaFieldTypeString,
   kIotaFieldTypeBoolean,
   kIotaFieldTypeIndex,
@@ -51,17 +51,22 @@ typedef enum {
   kIotaFieldRequired = 1,
 } IotaFieldRequiredType;
 
+typedef IotaStatus (*IotaJsonDecodeCallback)(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
+
 typedef union {
   void* unknown_value;
   int32_t* integer_value;
-  int64_t* integer64_value;
   float* float_value;
   char* string_value;
   bool* boolean_value;
   IotaConstBuffer* buffer_value;
+  IotaJsonDecodeCallback decode_callback;
 } IotaFieldPointer;
-
-typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
 
 typedef struct {
   const char* tag;
@@ -70,27 +75,27 @@ typedef struct {
 
   union {
     int integer_value;
-    int64_t integer64_value;
     float float_value;
   } minimum;
 
   union {
     int integer_value;
-    int64_t integer64_value;
     float float_value;
   } maximum;
 
   bool is_required;
+  bool is_present;
 
   const EnumParserCallback enum_parser_callback;
 
   size_t max_length;
 
   IotaFieldPointer field_pointer;
+  void* decode_callback_data;
 } IotaField;
 
 IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
-                              const IotaConstBuffer* command_json);
+                              const IotaConstBuffer* json);
 
 /**
  * Gets the index of ith token index of the JSON array at parent_id.
@@ -103,8 +108,8 @@ int iota_get_ith_array_element(IotaJsonContext* json_context,
                                int index,
                                int parent_id);
 
-IotaStatus iota_scan_json(const IotaJsonContext* cmd_ctx,
-                          const IotaField* field_table,
+IotaStatus iota_scan_json(const IotaJsonContext* json_context,
+                          IotaField* field_table,
                           size_t table_size,
                           size_t parent_id);
 
@@ -121,6 +126,11 @@ IotaField iota_field_byte_array(const char* tag,
                                 IotaConstBuffer* buffer,
                                 IotaFieldRequiredType is_required);
 
+IotaField iota_field_decode_callback(const char* tag,
+                                    IotaJsonDecodeCallback decode_callback,
+                                    void* data,
+                                    IotaFieldRequiredType is_required);
+
 IotaField iota_field_float(const char* tag,
                            float* output_ptr,
                            IotaFieldRequiredType is_required,
@@ -132,12 +142,6 @@ IotaField iota_field_integer(const char* tag,
                              IotaFieldRequiredType is_required,
                              int min,
                              int max);
-
-IotaField iota_field_integer64(const char* tag,
-                               int64_t* output_ptr,
-                               IotaFieldRequiredType is_required,
-                               int64_t min,
-                               int64_t max);
 
 IotaField iota_field_boolean(const char* tag,
                              bool* output_ptr,

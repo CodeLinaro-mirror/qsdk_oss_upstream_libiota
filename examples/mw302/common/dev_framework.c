@@ -17,14 +17,13 @@
 #include "examples/mw302/common/dev_framework.h"
 
 #include <app_framework.h>
-#include <psm.h>
 #include <cli.h>
+#include <psm.h>
+#include <psm-utils.h>
 #include <wmsysinfo.h>
 
+#include "iota/log.h"
 #include "platform/mw302/daemon.h"
-#include "platform/mw302/mw_compat.h"
-
-static const char kDevLogger[] = "iota_dev";
 
 bool is_mw_iota_dev_connected = false;
 
@@ -33,6 +32,8 @@ IotaDaemon* g_iota_daemon = NULL;
 
 /** Synchronizes application framework and device startup. */
 static os_semaphore_t wlan_sem;
+
+extern IotaDaemon* create_daemon_(void);
 
 /**
  * Handles app framework events for early development.
@@ -52,14 +53,14 @@ static int dev_event_handler_(int event, void* data) {
       // Connect to wifi if provisioned, or signal the rest of initialization
       // to continue so that iota-connect can be invoked.
       int provisioned = (int)data;
-      wmlog(kDevLogger, "provisioned = %d", provisioned);
+      IOTA_LOG_INFO("provisioned = %d", provisioned);
       if (provisioned) {
         app_sta_start();
       } else {
         os_semaphore_put(&wlan_sem);
       }
       // Initialize cli.
-      mw_iota_psm_cli_init(sys_psm_get_handle(), NULL);
+      psm_cli_init(sys_psm_get_handle(), NULL);
       wlan_cli_init();
       break;
     }
@@ -121,7 +122,7 @@ static int app_framework_init_() {
 
 static void cli_wifi_connect_(int argc, char** argv) {
   if (argc < 2) {
-    wmlog_e(kDevLogger, "Expected ssid");
+    IOTA_LOG_ERROR("Expected ssid");
     return;
   }
 
@@ -132,43 +133,62 @@ static void cli_wifi_connect_(int argc, char** argv) {
   strcpy(wlan_config.ssid, argv[1]);
 
   if (argc > 2) {
-    wmlog(kDevLogger, "Trying to connect w/WPA2");
+    IOTA_LOG_INFO("Trying to connect w/WPA2");
     // global_network_config.security.type = WLAN_SECURITY_WILDCARD;
     wlan_config.security.type = WLAN_SECURITY_WPA2;
     strcpy(wlan_config.security.psk, argv[2]);
     wlan_config.security.psk_len = strlen(argv[2]);
   }
 
-  wmlog(kDevLogger, "connecting to : %s", argv[1]);
+  IOTA_LOG_INFO("connecting to : %s", argv[1]);
   app_sta_save_network_and_start(&wlan_config);
 }
 
 void cli_register_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
-    wmlog_e(kDevLogger, "Daemon not initialized");
+    IOTA_LOG_ERROR("Daemon not initialized");
     return;
   }
 
   if (argc != 2) {
-    wmlog_e(kDevLogger, "Expected registration token");
+    IOTA_LOG_ERROR("Expected registration token");
     return;
   }
 
-  wmlog(kDevLogger, "Registering with ticket %s", argv[1]);
+  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
   IotaStatus status = mw_iota_daemon_register(g_iota_daemon, argv[1]);
-  wmlog(kDevLogger, "Registration success=%d status_code=%d",
-        is_iota_status_success(status), status);
+  IOTA_LOG_INFO("Registration success=%d status_code=%d",
+                is_iota_status_success(status), status);
 }
 
 void cli_wipeout_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
-    wmlog_e(kDevLogger, "Daemon not initialized");
+    IOTA_LOG_ERROR("Daemon not initialized");
     return;
   }
 
-  wmlog(kDevLogger, "Wiping out all settings");
-  iota_weave_cloud_wipeout(&g_iota_daemon->cloud);
-  wmlog(kDevLogger, "Cloud settings cleared");
+  IOTA_LOG_INFO("Wiping out all settings");
+  iota_weave_cloud_wipeout(g_iota_daemon->cloud);
+  IOTA_LOG_INFO("Cloud settings cleared");
+}
+
+void cli_daemon_create_(int argc, char** argv) {
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_INFO("Creating the Iota daemon");
+    mw_iota_daemon_create_and_run(create_daemon_);
+  } else {
+    IOTA_LOG_INFO("Iota daemon is already running");
+  }
+}
+
+void cli_daemon_destroy_(int argc, char** argv) {
+  if (g_iota_daemon != NULL) {
+    IOTA_LOG_INFO("Destroying the Iota daemon");
+    mw_iota_daemon_destroy(g_iota_daemon);
+    g_iota_daemon = NULL;
+  } else {
+    IOTA_LOG_INFO("Iota daemon is not running");
+  }
 }
 
 // Statically declared struct to ensure it is alive for cli interaction.
@@ -178,6 +198,8 @@ static struct cli_command dev_cli_commands[] = {
      .help = "<SSID> [pass phrase]",
      .function = cli_wifi_connect_},
     {.name = "iota-wipeout", .function = cli_wipeout_},
+    {.name = "iota-daemon-create", .function = cli_daemon_create_},
+    {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
 };
 
 /** Registers the iota-* cli commands. */

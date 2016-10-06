@@ -1,8 +1,10 @@
 ## Prerequisites
 
 -   [Install ARM GCC 4.9-2015-q3-update](https://launchpad.net/gcc-arm-embedded/+milestone/4.9-2015-q3-update)
--   Download version *3.3.33* or *3.4.6* of the MW 302 SDK source bundle
+-   Download version *3.5.22* of the MW 302 SDK source bundle
 -   Install a serial terminal for logs like minicom, putty or screen
+-   In order to use the debugger (gdb), you must install ncurses with
+    `sudo apt-get install lib32ncurses5`
 
 **Note**
 
@@ -14,7 +16,7 @@
 
 In the following sections, the `MARVELL_SDK_ROOT` refers to installed marvell
 root directory the parent of the 'sdk' directory, e.g.,
-`~/Downloads/wmsdk_bundle-3.3.33`.
+`~/Downloads/wmsdk_bundle-3.5.22`.
 
 ### Add ARM GCC to PATH
 
@@ -43,15 +45,14 @@ Add the `sdk/libiota/platform/mw302` subdirectory to the `subdir-y` variable in
 `$MARVELL_SDK_ROOT/Makefile`. The change in the Makefile should show as follows:
 
 ```
-git diff "$MARVELL_SDK_ROOT/Makefile"
-diff --git a/wmsdk_bundle-3.3.33/Makefile b/wmsdk_bundle-3.3.33/Makefile
+diff --git a/wmsdk_bundle-3.5.22/Makefile b/wmsdk_bundle-3.5.22/Makefile
 index 841f593..2427da7 100644
---- a/wmsdk_bundle-3.3.33/Makefile
-+++ b/wmsdk_bundle-3.3.33/Makefile
-@@ -66,6 +66,7 @@ subdir-y += sdk/external/arrayent
-subdir-y += sdk/external/evrythng
-subdir-y += sdk/external/aws_iot
-subdir-y += sdk/external/libxively
+--- a/wmsdk_bundle-3.5.22/Makefile
++++ b/wmsdk_bundle-3.5.22/Makefile
+@@ -66,6 +66,7 @@ subdir-y += sdk/external/cyassl
+subdir-y += sdk/external/echonetlite
+subdir-y += sdk/external/expat-2.1.0
+subdir-y += sdk/external/nghttp2
 +subdir-y += sdk/libiota/platform/mw302
 ```
 
@@ -63,13 +64,18 @@ echo CONFIG_ENABLE_HTTPC_SECURE=y >> sdk/config/mw300_defconfig
 make mw300_defconfig
 ```
 
+## Create API keys
+
+Before building, [API keys](/docs/API_KEYS.md) must be created,
+and your environment should be set up as outlined in the document.
+
 ## Compilation
 
 ### Compile SDK and Iota samples
 
 ```
 cd "$MARVELL_SDK_ROOT"
-make APP=sdk/libiota/examples/mw302/iota_samples.mk
+make APP=sdk/libiota/examples/mw302/iota_samples.mk CYASSL_FEATURE_PACK=fp5
 ```
 
 **Note** that the binaries are created in `bin/mw300_defconfig/mw300_rd/`
@@ -79,14 +85,15 @@ directory.
 
 ### One time installation of layout and secondary boot image
 
+**Note** you must connect the JTAG UART mini USB port (not the micro USB OTG port) on
+the dev kit to the host machine.
+
 ```
 ./sdk/tools/OpenOCD/flashprog.py \
   -l sdk/libiota/examples/mw302/common/layout.txt \
   --boot2 bin/mw300_defconfig/boot2.bin \
-  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz
+  --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz
 ```
-**Note** if MW SDK version 3.3.33 is used, boot2.bin will be present in
-directory `bin/mw300_defconfig/mw300_rd/`
 
 ### Install example binary
 
@@ -101,9 +108,6 @@ automatically reset the device after programming, use:
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/iota_light.bin -r
 ```
 
-**Note** that you have to connect the JTAG UART port (not the micro USB port) on
-the dev kit to the host machine.
-
 ### Logs
 
 You can use any serial input terminal for logs.
@@ -116,10 +120,10 @@ Launch minicom in setup mode.
 minicom -s
 ```
 
-Change the settings as follows
+Change the `Serial port setup` as follows
 
 ```
-  | A - Serial Device : */dev/ttyUSB1*
+  | A - Serial Device : /dev/ttyUSB1
   | B – Lockfile Location : /var/lock
   | C - Callin Program :
   | D - Callout Program :
@@ -182,8 +186,32 @@ Finally, cd to the top of the MW SDK bundle and build your app.  *Note: the
 `make clean` step is optional*.
 
 ```
-cd ~/Downloads/wmsdk_bundle-3.3.33
+cd ~/Downloads/wmsdk_bundle-3.5.22
 make clean
-make APP=~/src/my_iota_light -j
+make APP=~/src/my_iota_light -j CYASSL_FEATURE_PACK=fp5
 ./sdk/tools/OpenOCD/flashprog.py --mcufw bin/mw300_defconfig/mw300_rd/my_iota_light.bin -r
 ```
+
+# Send commands to the device
+
+## Send commands from the Weave Developer Console
+
+You can send commands and check the state of your device from the Weave
+Developer Console.
+
+*   Make sure the light example is running
+*   Log into the [Weave developer console](https://weave.google.com/console)
+using the same email used to register the device.
+*   Select the *Your devices* tab.
+*   Select the device called *SAL*.
+*   Click *onOff.setConfig* and set the state to either *on* or *off* then click
+    *Run Command*
+*   The onboard LED of the MW302 should light on and off accordingly.
+
+The state will also be updated in the developer console quickly after having
+sent the command.
+
+# Next steps
+
+Follow the [MW300 codelab](/platform/mw302/CODELAB.md) to learn how to implement
+the brightness trait.

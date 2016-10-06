@@ -27,6 +27,7 @@ typedef enum {
   kIotaStatusUnknown = -1,
   kIotaStatusSuccess = 0,
   kIotaStatusBufferTooSmall = 1,
+  kIotaStatusNullPtr = 2,
 
   // Command Parsing Status Codes.
   kIotaStatusCommandParseFailure = 100,

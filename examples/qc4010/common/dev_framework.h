@@ -33,9 +33,14 @@ extern "C" {
  * Provides logic to initialize the framework and block until it is sufficiently
  * initialized.
  *
- * Provides two extra cli commands:
+ * Provides several extra cli commands:
  *   iota-connect <ssid> [<wpa2 passphrase>]
  *   iota-register <registration ticket>
+ *   iota-wipeout
+ *   iota-debug-stats <time-interval>
+ *   iota-daemon-create
+ *   iota-daemon-destroy
+ *   wmiconfig
  *
  * iota-connect will connect to the specified ssid and save it in storage.
  * Subsequent calls should overwrite the old ssid state.
@@ -43,6 +48,19 @@ extern "C" {
  * iota-register will initiate device registration with the specified ticket.  A
  * device cannot be re-registered without first clearing the associated
  * registration.
+ *
+ * iota-wipeout removes all libiota settings and keys. The registration will be
+ * cleared.
+ *
+ * iota-debug-stats periodically prints the available ram at the rate specified
+ * in the first argument in milliseconds. A period of zero stops the process.
+ *
+ * iota-daemon-create initializes and starts the daemon
+ *
+ * iota-daemon-destroy deallocates and destroys the daemon and its resources.
+ *
+ * wmiconfig retrieves wireless connection settings and status.
+ *
  */
 
 /**
@@ -54,7 +72,7 @@ extern bool g_is_qc_iota_dev_connected;
 /**
  * Global IotaDaemon pointer for use in the dev framework callbacks.
  */
-extern IotaDaemon* g_iota_daemon;
+extern QcIotaDaemon* g_qc_iota_daemon;
 
 /**
  * Application configuration parameters and callback functions

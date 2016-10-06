@@ -36,30 +36,14 @@ def get_schema_root():
   raise Exception('Unable to locate weave schema repo in WEAVE_SCHEMA_PATH '
                   'or %s' % ', '.join(SCHEMA_ROOT_SEARCH))
 
-
-def update_schema(schema_root):
-  return subprocess.call(
-      [os.path.join(schema_root, 'tools/gwvc'), 'update2']) == 0
-
-
-def codegen(schema_root):
-  return subprocess.call(
-      [os.path.join(schema_root, 'tools/gwvc'), 'codegen', 'c',
-       '-t', 'tools/lib/templates/',
-       '-H', 'include/iota/trait/gen',
-       '-S', 'src/trait/gen/']) == 0
-
-
 def main():
   schema_root = get_schema_root()
-
-  if not update_schema(schema_root):
-    print "Error compiling schema."
-    return
-
-  if not codegen(schema_root):
-    print "Error generating code."
-    return
+  subprocess.check_call(
+      [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
+       '-D', 'src_dir=src/schema',
+       '-D', 'include_dir=include/iota/schema',
+       '-t', os.path.join(IOTA_ROOT, 'templates'),
+       '-o', IOTA_ROOT])
 
 
 if __name__ == '__main__':

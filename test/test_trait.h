@@ -22,7 +22,7 @@
 #include <string>
 
 #include "iota/status.h"
-#include "iota/trait/trait.h"
+#include "iota/schema/trait.h"
 
 namespace iota {
 namespace testing {

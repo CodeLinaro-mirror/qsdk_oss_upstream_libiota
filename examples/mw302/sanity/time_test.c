@@ -17,17 +17,16 @@
 #include "platform/mw302/mw_time.h"
 
 #include <wmstdio.h>
-#include <wmlog.h>
 #include <wm_os.h>
 #include <inttypes.h>
 
-static const char* logger = "libiota_time_test";
+#include "iota/log.h"
 
 bool time_test(void) {
   // Test Create
   IotaTimeProvider* provider = mw_iota_time_provider_create();
   if (provider == NULL) {
-    wmlog_e(logger, "Failed to allocate time provider\r\n");
+    IOTA_LOG_ERROR("Failed to allocate time provider\r\n");
     return false;
   }
 
@@ -35,7 +34,7 @@ bool time_test(void) {
   time_t tick1 = provider->get_ticks(provider);
   time_t tick2 = provider->get_ticks(provider);
   if (tick2 < tick1) {
-    wmlog_e(logger, "Ticks moving back in time.");
+    IOTA_LOG_ERROR("Ticks moving back in time.");
     return false;
   }
 
@@ -44,8 +43,8 @@ bool time_test(void) {
 
   int64_t ticks_ms = provider->get_ticks_ms(provider);
 
-  wmlog(logger, "tick1 %lu tick2: %lu time1: %lu ticks_ms: %" PRIu64, tick1,
-        tick2, time1, ticks_ms);
+  IOTA_LOG_INFO("tick1 %lu tick2: %lu time1: %lu ticks_ms: %" PRIu64, tick1,
+                tick2, time1, ticks_ms);
 
   // Test destroy
   mw_iota_time_provider_destroy(provider);

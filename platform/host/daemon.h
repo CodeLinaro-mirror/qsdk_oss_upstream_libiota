@@ -28,7 +28,28 @@ extern "C" {
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
 #include "iota/provider/providers.h"
-#include "iota/trait/trait.h"
+#include "iota/schema/trait.h"
+
+typedef IotaDaemon* (*HostIotaDaemonBuilderCallback)(void);
+typedef void (*HostIotaDaemonApplicationCallback)(void* context);
+typedef void (*HostIotaDaemonRegistrationCallback)(IotaStatus status,
+                                                   void* context);
+
+/**
+ * Specifies behavior for the host daemon.
+ *
+ * Both the name and the oauth2_keys are copied to internal structures.
+ *
+ * By default, the daemon uses $HOME/.iota/$NAME to for the storage provider.
+ * If storage_base_path is provided, storage_base_path/$NAME is used.
+ *
+ * Caller maintains ownership of all pointers.
+ */
+typedef struct {
+  const IotaOauth2Keys* oauth2_keys;
+  const char* cacert_file;
+  const char* storage_base_path;
+} HostIotaDaemonOptions;
 
 /**
  * Mallocs and initalizes the host daemon.
@@ -38,12 +59,11 @@ extern "C" {
  *
  * The name parameter is used to identify the device settings.
  *
- * Both the name and the oauth2_keys are copied to internal structures.
+ * See HostIotaDaemonOptions for options semantics.
  */
 IotaDaemon* host_iota_daemon_create(IotaDevice* device,
                                     const char* name,
-                                    const IotaOauth2Keys* oauth2_keys,
-                                    const char* cacert_file);
+                                    HostIotaDaemonOptions options);
 
 /**
  * Mallocs and initializes the daemon like host_iota_daemon_create, but uses the
@@ -56,6 +76,8 @@ IotaDaemon* host_iota_daemon_create_with_providers(
     IotaDevice* device,
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
+
+void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback callback);
 
 /**
  * Returns the daemon device.
@@ -70,29 +92,29 @@ IotaSettings* iota_daemon_get_settings(IotaDaemon* daemon);
 /**
  * Initiates device registration with the provided registration ticket.
  */
-void host_iota_daemon_register(
+IotaStatus host_iota_daemon_register(
     IotaDaemon* daemon,
     const char* registration_ticket,
-    IotaWeaveCloudRegistrationComplete complete_callback,
-    void* user_data);
+    HostIotaDaemonRegistrationCallback callback,
+    void* context);
 
 /**
- * Runs the daemon and blocks until the daemon is shutdown.
+ * Sets the network connection state of the daemon.
  */
-void host_iota_daemon_run(IotaDaemon* daemon);
-
-/** Terminates the run loop. */
-void host_iota_daemon_shutdown(IotaDaemon* daemon);
+void host_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
 
 /**
- * Executes any work that the daemon is aware of.
+ * Runs application callback in the daemon thread context.
  */
-bool host_iota_daemon_run_once(IotaDaemon* daemon);
+void host_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    HostIotaDaemonApplicationCallback callback,
+    void* context);
 
 /**
- * Destroys the daemon and associated traits.
+ * Stops the daemon thread and destroys the providers and daemon.
  */
-void host_iota_daemon_destroy(IotaDaemon* daemon);
+void host_iota_daemon_stop_and_destroy(IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

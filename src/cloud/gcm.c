@@ -32,7 +32,7 @@
 #include "src/cloud/weave_command.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_state_machine.h"
-#include "src/trait/command_context.h"
+#include "src/schema/command_context.h"
 #include "src/log.h"
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
@@ -743,7 +743,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
       .final_callback = iota_gcm_handle_connect_complete_,
       .stream_response_callback = iota_gcm_handle_connect_stream_,
       .user_data = cloud,
-      .timeout = 0};
+      .timeout = 900000};
 
   iota_gcm_state_set_connection_pending(&cloud->gcm_fsm);
   return cloud->providers->httpc->send_request(

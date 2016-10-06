@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "src/json_encoder.h"
+#include "iota/json_encoder.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -71,17 +71,6 @@ IotaJsonValue iota_json_uint32(uint32_t value) {
 IotaJsonValue iota_json_int32(int32_t value) {
   return (IotaJsonValue){
       .type = kIotaJsonTypeInt32, .u.int32 = value,
-  };
-}
-IotaJsonValue iota_json_uint64(uint64_t value) {
-  return (IotaJsonValue){
-      .type = kIotaJsonTypeUint64, .u.uint64 = value,
-  };
-}
-
-IotaJsonValue iota_json_int64(int64_t value) {
-  return (IotaJsonValue){
-      .type = kIotaJsonTypeInt64, .u.int64 = value,
   };
 }
 
@@ -366,12 +355,6 @@ bool iota_json_encode_value(const IotaJsonValue* value, IotaBuffer* buffer) {
     }
     case kIotaJsonTypeInt32: {
       return value_to_buf_(buffer, "%" PRId32, value->u.int32);
-    }
-    case kIotaJsonTypeUint64: {
-      return value_to_buf_(buffer, "%" PRIu64, value->u.uint64);
-    }
-    case kIotaJsonTypeInt64: {
-      return value_to_buf_(buffer, "%" PRId64, value->u.int64);
     }
     case kIotaJsonTypeFloat: {
 #ifdef SUPPORTS_FLOATING_POINT_FORMAT
