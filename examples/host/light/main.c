@@ -200,6 +200,12 @@ static IotaDaemon* create_daemon_(void) {
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
 
+  if (!iota_device) {
+    IOTA_LOG_ERROR("Device create from interface failed");
+    GoogLightDevice_destroy(g_light_);
+    return NULL;
+  }
+
   IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
       .oauth2_api_key = IOTA_OAUTH2_API_KEY,
       .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
