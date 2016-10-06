@@ -15,5 +15,6 @@
 
 subdir-y += hvac_controller
 subdir-y += light
+subdir-y += outlet
 subdir-y += sanity
 subdir-y += iota_dimmer_codelab_solution
