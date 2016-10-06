@@ -23,12 +23,8 @@ extern "C" {
 
 #include "iota/provider/httpc.h"
 
-/**
- * Creates the curl provider. The parameter cacert_file is a filename string
- * that points to the certificate bundle to be used for SSL connections. This
- * string is copied to memory, so the caller need not maintain the pointer.
- */
-IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file);
+/** Creates the curl provider. */
+IotaHttpClientProvider* curl_iota_httpc_create(void);
 
 /** Runs the curl provider with a timeout_ms timeout. */
 void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms);

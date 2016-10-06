@@ -327,7 +327,7 @@ IotaDaemon* host_iota_daemon_create(IotaDevice* device,
   }
 
   providers.time = posix_iota_time_provider_create();
-  providers.httpc = curl_iota_httpc_create(options.cacert_file);
+  providers.httpc = curl_iota_httpc_create();
 
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)host_iota_daemon_create_with_providers(

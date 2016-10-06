@@ -41,7 +41,6 @@
 
 static IotaDaemon* g_iota_daemon_;
 static GoogLightDevice* g_light_;
-static char* g_cacert_file_;
 
 /**
  * Signals the handler to gracefully shut down the daemon.
@@ -253,8 +252,7 @@ static IotaDaemon* create_daemon_(void) {
   };
   g_iota_daemon_ = host_iota_daemon_create(
       iota_device, "light",
-      (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys,
-                              .cacert_file = g_cacert_file_});
+      (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys});
 
   // In a fully integrated application, the user can read the device state from
   // other storage sources.
@@ -404,17 +402,12 @@ int main(int argc, char** argv) {
   char* registration_ticket = NULL;
   char* network_iface = NULL;
   pthread_t connectivity_thread;
-  g_cacert_file_ = NULL;
 
   int opt;
-  while ((opt = getopt(argc, argv, "r:c:i:")) != -1) {
+  while ((opt = getopt(argc, argv, "r:i:")) != -1) {
     switch (opt) {
       case 'r': {
         registration_ticket = strdup(optarg);
-        break;
-      }
-      case 'c': {
-        g_cacert_file_ = strdup(optarg);
         break;
       }
       case 'i': {
@@ -461,9 +454,6 @@ int main(int argc, char** argv) {
 
   if (registration_ticket != NULL) {
     free(registration_ticket);
-  }
-  if (g_cacert_file_ != NULL) {
-    free(g_cacert_file_);
   }
   if (network_iface != NULL) {
     free(network_iface);

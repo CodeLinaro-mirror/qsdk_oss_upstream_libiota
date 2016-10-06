@@ -24,6 +24,8 @@ TEST_OBJECTS := $(addprefix $(TEST_OUT_DIR)/,$(notdir $(TEST_SOURCES:.cc=.o)))
 TEST_RUNNER_BIN := $(TEST_OUT_DIR)/gtest_runner
 
 TEST_LIBS += -pthread
+TEST_LIBS += -lssl
+TEST_LIBS += -lcrypto
 ifneq ($(HEAPCHECK),)
 # For heapcheck
 TEST_LIBS += -ltcmalloc

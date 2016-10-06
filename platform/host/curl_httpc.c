@@ -15,11 +15,13 @@
  */
 
 #include "platform/host/curl_httpc.h"
+#include "iota/root_certs_pem.h"
 
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
 #include <unistd.h>
+#include <openssl/ssl.h>
 #include <curl/curl.h>
 
 #include "iota/alloc.h"
@@ -42,7 +44,7 @@ typedef struct {
   IotaHttpClientProvider iota_provider;
   CURLM* curl;
   IotaCurlRequest* first_request;
-  char* cacert_file;
+  char** cacert_list;
   bool is_connected;
 } CurlHttpClientProvider;
 
@@ -190,6 +192,37 @@ static void complete_request_(IotaStatus request_status,
   release_request_(iota_provider, request);
 }
 
+static CURLcode ssl_ctx_addcert_(CURL* curl, void* ssl_ctx, void* user_data) {
+  X509_STORE* store = X509_STORE_new();
+  X509* cert = NULL;
+  BIO* bio = NULL;
+
+  char** cert_list = (char**)user_data;
+  char* root_cert;
+  size_t root_cert_len;
+  for (int i = 0; i < kIotaRootCertsPemCount; ++i) {
+    root_cert = cert_list[i];
+    if (i + 1 < kIotaRootCertsPemCount) {
+      root_cert_len = cert_list[i + 1] - root_cert;
+    } else {
+      root_cert_len = kIotaRootCertsPem + kIotaRootCertsPemSize - root_cert;
+    }
+    bio = BIO_new_mem_buf(root_cert, root_cert_len);
+    PEM_read_bio_X509(bio, &cert, 0, NULL);
+    if (cert != NULL && X509_STORE_add_cert(store, cert) != 0) {
+      BIO_free(bio);
+      X509_free(cert);
+    } else {
+      IOTA_LOG_WARN((cert == NULL) ? "Certificate read failed, bad format?"
+                                   : "Certificate store failed.");
+    }
+    bio = NULL;
+    cert = NULL;
+  }
+  SSL_CTX_set_cert_store(ssl_ctx, store);
+  return CURLE_OK;
+}
+
 static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
                                 IotaHttpClientRequest* iota_request,
                                 IotaHttpClientRequestId* request_id) {
@@ -262,11 +295,10 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     }
   }
 
-  if (provider->cacert_file) {
-    curl_easy_setopt(request->curl_handle, CURLOPT_CAINFO,
-                     provider->cacert_file);
-    curl_easy_setopt(request->curl_handle, CURLOPT_CAPATH, NULL);
-  }
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CTX_DATA,
+                   (void*)provider->cacert_list);
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CTX_FUNCTION,
+                   &ssl_ctx_addcert_);
   curl_easy_setopt(request->curl_handle, CURLOPT_SSL_VERIFYPEER, 1L);
 
   CURLMcode res = curl_multi_add_handle(provider->curl, request->curl_handle);
@@ -308,11 +340,29 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
   }
 
   curl_multi_cleanup(provider->curl);
-  IOTA_FREE(provider->cacert_file);
+  IOTA_FREE(provider->cacert_list);
   IOTA_FREE(provider);
 }
 
-IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
+static void load_certs_(char** cacert_list) {
+  char end_marker[] = "-----END CERTIFICATE-----\n";
+  size_t marker_len = strlen(end_marker);
+
+  char* cacert_start = (char*)kIotaRootCertsPem;
+  unsigned int pos = 0;
+  while (cacert_start != NULL && pos < kIotaRootCertsPemCount) {
+    char* cacert_end = strstr(cacert_start, end_marker);
+    if (cacert_end == NULL) {
+      IOTA_LOG_WARN("Certificates were not loaded properly, markers missing.");
+      cacert_list[pos] = NULL;
+      break;
+    }
+    cacert_list[pos++] = cacert_start;
+    cacert_start = cacert_end + marker_len;
+  }
+}
+
+IotaHttpClientProvider* curl_iota_httpc_create(void) {
   curl_global_init(CURL_GLOBAL_ALL);
 
   // Warn the user to update cURL if necessary. Older versions of cURL may
@@ -336,13 +386,14 @@ IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
               .set_connected = &set_connected_,
               .destroy = &destroy_,
           },
-      // File location is dup'ed so as to avoid trusting the caller to not
-      // delete the filename before the daemon starts, and also enables us
-      // to clean this variable from the provider struct ourselves.
-      .cacert_file = (cacert_file) ? strdup(cacert_file) : NULL,
+      .cacert_list = (char**)IOTA_ALLOC(kIotaRootCertsPemCount * sizeof(char*)),
   };
 
   assert(provider->curl != NULL);
+  assert(provider->cacert_list != NULL);
+
+  // Populate cacert list with certificate start and end boundaries.
+  load_certs_(provider->cacert_list);
 
   return (IotaHttpClientProvider*)provider;
 }
@@ -404,7 +455,7 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
       }
 
       if (m->data.result != CURLE_OK) {
-        IOTA_LOG_ERROR("curl error: %s\n", curl_easy_strerror(m->data.result));
+        IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(m->data.result));
       }
       complete_request_(status, provider, request);
     }

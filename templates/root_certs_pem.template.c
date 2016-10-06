@@ -34,3 +34,4 @@ const char kIotaRootCertsPem[] =
 ;
 
 const unsigned int kIotaRootCertsPemSize = sizeof(kIotaRootCertsPem) - 1;
+const unsigned int kIotaRootCertsPemCount = {{ certificates|length }};

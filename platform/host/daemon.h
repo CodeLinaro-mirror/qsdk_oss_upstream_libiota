@@ -47,7 +47,6 @@ typedef void (*HostIotaDaemonRegistrationCallback)(IotaStatus status,
  */
 typedef struct {
   const IotaOauth2Keys* oauth2_keys;
-  const char* cacert_file;
   const char* storage_base_path;
 } HostIotaDaemonOptions;
 
