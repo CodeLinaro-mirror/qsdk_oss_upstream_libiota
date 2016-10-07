@@ -32,6 +32,7 @@
 
 #include "iota/log.h"
 #include "iota/oauth_keys.h"
+#include "iota/schema/traits/goog_color_xy.h"
 #include "iota/schema/traits/goog_device.h"
 #include "iota/schema/interfaces/goog_light_device.h"
 #include "iota/version.h"
@@ -127,11 +128,24 @@ static void dimmer_set_state_(GoogBrightness* brightness,
                brightness_state);
 }
 
+static void color_xy_set_state_(GoogColorXy* color_xy,
+                                float new_color_x,
+                                float new_color_y) {
+  GoogColorXy_State* state = GoogColorXy_get_state(color_xy);
+  GoogColorXy_ColorCoordinate* color_setting =
+      IOTA_MAP_GET(state, color_setting);
+  IOTA_MAP_SET(color_setting, color_x, new_color_x);
+  IOTA_MAP_SET(color_setting, color_y, new_color_y);
+  IOTA_LOG_INFO("ColorXy * 100: (%i, %i)",
+                (int)(100 * IOTA_MAP_GET(color_setting, color_x)),
+                (int)(100 * IOTA_MAP_GET(color_setting, color_y)));
+}
+
 static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
     GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_Errors* error,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, state)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");
@@ -146,7 +160,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
     GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_Errors* error,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("Dimmer SetConfig missing brightness");
@@ -173,10 +187,30 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
+static IotaTraitCallbackStatus color_xy_setconfig_(
+    GoogColorXy* self,
+    GoogColorXy_SetConfig_Params* params,
+    GoogColorXy_SetConfig_Results* results,
+    GoogColorXy_Errors* error,
+    void* user_data) {
+  if (!IOTA_MAP_HAS(params, color_setting)) {
+    IOTA_LOG_WARN("ColorXy SetConfig missing color_setting");
+    return kIotaTraitCallbackStatusSuccess;
+  }
+
+  GoogColorXy_ColorCoordinate* color_setting =
+      IOTA_MAP_GET(params, color_setting);
+  color_xy_set_state_(self, IOTA_MAP_GET(color_setting, color_x),
+                      IOTA_MAP_GET(color_setting, color_y));
+
+  return kIotaTraitCallbackStatusSuccess;
+}
+
 static IotaDaemon* create_daemon_(void) {
   IOTA_LOG_INFO("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER |
+                                    GoogLightDevice_WITH_COLOR_XY);
 
   GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
   GoogDevice_set_callbacks(
@@ -196,6 +230,12 @@ static IotaDaemon* create_daemon_(void) {
   GoogBrightness_set_callbacks(
       dimmer, NULL,
       (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
+
+  GoogColorXy* color_xy = GoogLightDevice_get_color_xy(g_light_);
+  color_xy_set_state_(color_xy, 1.0, 1.0);
+  GoogColorXy_set_callbacks(
+      color_xy, NULL,
+      (GoogColorXy_Handlers){.set_config = &color_xy_setconfig_});
 
   IotaDevice* iota_device = iota_device_create_from_interface(
       (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
@@ -233,6 +273,17 @@ static IotaDaemon* create_daemon_(void) {
   IOTA_MAP_SET(device_state, serial_number, "1");
   IOTA_MAP_SET(device_state, firmware_version,
                "Example Light v95, libiota " IOTA_VERSION_STRING);
+
+  // Set the read-only color capabilities, establishing the triangle of
+  // color values supported by this device.
+  // TODO(rginda): Select better values.
+  GoogColorXy_State* color_xy_state = GoogColorXy_get_state(color_xy);
+  IOTA_MAP_SET(IOTA_MAP_GET(color_xy_state, color_cap_red), color_x, 1.0);
+  IOTA_MAP_SET(IOTA_MAP_GET(color_xy_state, color_cap_red), color_y, 1.0);
+  IOTA_MAP_SET(IOTA_MAP_GET(color_xy_state, color_cap_green), color_x, 1.0);
+  IOTA_MAP_SET(IOTA_MAP_GET(color_xy_state, color_cap_green), color_y, 1.0);
+  IOTA_MAP_SET(IOTA_MAP_GET(color_xy_state, color_cap_blue), color_x, 1.0);
+  IOTA_MAP_SET(IOTA_MAP_GET(color_xy_state, color_cap_blue), color_y, 1.0);
 
   return g_iota_daemon_;
 }
