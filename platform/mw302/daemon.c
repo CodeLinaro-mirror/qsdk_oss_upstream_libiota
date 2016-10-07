@@ -37,6 +37,7 @@ typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
   kDaemonEventTypeApplicationJob = 2,
+  kDaemonEventTypeWipeout = 3,
 } DaemonEventType;
 
 typedef struct {
@@ -107,6 +108,10 @@ static void process_queue_(IotaDaemon* daemon) {
       if (event.application_job.callback != NULL) {
         event.application_job.callback(event.application_job.user_data);
       }
+      break;
+
+    case kDaemonEventTypeWipeout:
+      iota_weave_cloud_wipeout(daemon->cloud);
       break;
 
     default:
@@ -289,6 +294,11 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
   os_semaphore_delete(&result.sem);
   return result.status;
+}
+
+void mw_iota_daemon_wipeout(IotaDaemon* daemon) {
+  DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeout};
+  os_queue_send(&daemon_queue_, &wipeout_event, OS_WAIT_FOREVER);
 }
 
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {

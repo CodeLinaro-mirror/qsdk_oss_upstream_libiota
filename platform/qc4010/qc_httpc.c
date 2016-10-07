@@ -588,6 +588,16 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
   }
 }
 
+static void flush_requests_(IotaHttpClientProvider* provider) {
+  QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
+  IotaQcRequest* next = qc_httpc->request;
+  while (next != NULL) {
+    IotaQcRequest* req = next;
+    next = next->next;
+    release_request_(qc_httpc, req);
+  }
+}
+
 static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
@@ -641,6 +651,7 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
           (IotaHttpClientProvider){
               .send_request = &send_request_,
               .set_connected = &set_connected_,
+              .flush_requests = &flush_requests_,
               .destroy = &destroy_,
           },
       .is_wifi_connected = false,

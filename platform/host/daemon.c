@@ -49,6 +49,7 @@ typedef enum {
   kDaemonEventTypeApplicationJob = 1,
   kDaemonEventTypeRegistrationJob = 2,
   kDaemonEventTypeConnectivityJob = 3,
+  kDaemonEventTypeWipeoutJob = 4,
 } DaemonEventType;
 
 typedef struct {
@@ -120,6 +121,11 @@ static void process_queue_(IotaDaemon* daemon) {
           }
           IOTA_LOG_INFO("Daemon %sconnected.", host_daemon->is_connected ? "" : "dis");
           break;
+
+        case kDaemonEventTypeWipeoutJob:
+          iota_weave_cloud_wipeout(daemon->cloud);
+          break;
+
         default:
           IOTA_LOG_ERROR("Unknown job type posted to queue.");
           break;
@@ -247,6 +253,16 @@ void host_iota_daemon_queue_application_job(IotaDaemon* daemon, HostIotaDaemonAp
                            .user_data = context }
   };
   if (mq_send(host_daemon->writer_queue, (char*)&application_event,
+              sizeof(DaemonEvent), 0)) {
+    IOTA_LOG_ERROR("Unable to place message in queue");
+    return;
+  }
+}
+
+void host_iota_daemon_wipeout(IotaDaemon* daemon) {
+  HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
+  DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeoutJob};
+  if (mq_send(host_daemon->writer_queue, (char*)&wipeout_event,
               sizeof(DaemonEvent), 0)) {
     IOTA_LOG_ERROR("Unable to place message in queue");
     return;

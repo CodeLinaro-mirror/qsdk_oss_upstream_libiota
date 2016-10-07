@@ -329,12 +329,7 @@ A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   IOTA_LOG_INFO("Wiping out state and settings");
-  iota_weave_cloud_wipeout(daemon->cloud);
-
-  if (daemon->providers.storage) {
-    daemon->providers.storage->clear(daemon->providers.storage);
-  }
-  IOTA_LOG_INFO("Wipeout complete");
+  qc_iota_daemon_wipeout(daemon);
 }
 
 // Display debug stats. argv[1] contains the periodicity of debug stats

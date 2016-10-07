@@ -98,6 +98,11 @@ IotaStatus host_iota_daemon_register(
     void* context);
 
 /**
+ * Clears all registration and state information.
+ */
+void host_iota_daemon_wipeout(IotaDaemon* daemon);
+
+/**
  * Sets the network connection state of the daemon.
  */
 void host_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);

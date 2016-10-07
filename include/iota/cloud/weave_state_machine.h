@@ -32,6 +32,7 @@ typedef enum {
   kIotaWeaveCloudStateRegistrationFinalizing = 3,
   kIotaWeaveCloudStateRegistrationOAuth = 4,
   kIotaWeaveCloudStateRegistrationComplete = 5,
+  kIotaWeaveCloudStateWipeout = 6,
 } IotaWeaveCloudState;
 
 typedef enum {

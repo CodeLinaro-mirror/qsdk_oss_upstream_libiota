@@ -65,6 +65,11 @@ IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
                                    const char* registration_ticket);
 
 /**
+ * Clears all registration and state information.
+ */
+void qc_iota_daemon_wipeout(IotaDaemon* daemon);
+
+/**
  * Notifies the daemon when connectivity changes.
  */
 void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected);

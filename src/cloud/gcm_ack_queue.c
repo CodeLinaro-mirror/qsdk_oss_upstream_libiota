@@ -34,6 +34,12 @@ IotaGcmAckQueue* iota_gcm_ack_queue_create() {
   return q;
 }
 
+void iota_gcm_ack_queue_clear_all(IotaGcmAckQueue* q) {
+  iota_gcm_ack_queue_init_(q);
+  q->in_index = 0;
+  q->out_index = 0;
+}
+
 void iota_gcm_ack_queue_destroy(IotaGcmAckQueue* q) {
   IOTA_FREE(q);
 }

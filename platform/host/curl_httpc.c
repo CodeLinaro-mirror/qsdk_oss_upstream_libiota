@@ -58,7 +58,7 @@ struct IotaCurlRequest_ {
   void* user_data;
   IotaHttpClientCallback final_callback;
   IotaHttpClientCallback stream_response_callback;
-  bool is_error;
+  IotaStatus request_status;
   IotaCurlRequest* next;
 };
 
@@ -242,7 +242,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .user_data = iota_request->user_data,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
-      .is_error = false,
+      .request_status = kIotaStatusSuccess,
       .next = provider->first_request,
   };
 
@@ -292,7 +292,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     IotaStatus header_status = add_request_header_(
         request, iota_request->headers[i].name, iota_request->headers[i].value);
     if (!is_iota_status_success(header_status)) {
-      request->is_error = true;
+      request->request_status = kIotaStatusHttpRequestFailure;
     }
   }
 
@@ -306,7 +306,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   if (res != CURLM_OK) {
     // TODO(mcolagrosso): Handle errors and populate error struct.
     IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(res));
-    request->is_error = true;
+    request->request_status = kIotaStatusHttpRequestFailure;
   }
 
   if (request_id != NULL) {
@@ -314,6 +314,17 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   }
 
   return kIotaStatusSuccess;
+}
+
+static void flush_requests_(IotaHttpClientProvider* provider) {
+  CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
+  IotaCurlRequest* next = curl_provider->first_request;
+  while (next != NULL) {
+    IotaCurlRequest* req = next;
+    next = next->next;
+    curl_multi_remove_handle(curl_provider->curl, req->curl_handle);
+    release_request_(provider, req);
+  }
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
@@ -385,6 +396,7 @@ IotaHttpClientProvider* curl_iota_httpc_create(void) {
           (IotaHttpClientProvider){
               .send_request = &send_request_,
               .set_connected = &set_connected_,
+              .flush_requests = &flush_requests_,
               .destroy = &destroy_,
           },
       .cacert_list = (char**)IOTA_ALLOC(kIotaRootCertsPemCount * sizeof(char*)),
@@ -415,7 +427,7 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
     // Keep a pointer to the next request so that if the current request is
     // deleted looping through the remaining requests would be possible.
     next_request = next_request->next;
-    if (current_request->is_error) {
+    if (current_request->request_status == kIotaStatusHttpRequestFailure) {
       complete_request_(kIotaStatusHttpRequestFailure, provider,
                         current_request);
     }

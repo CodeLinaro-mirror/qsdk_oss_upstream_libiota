@@ -77,6 +77,7 @@ static void save_settings_(IotaSettings* settings,
 }
 
 static void reset_state_(IotaWeaveCloud* cloud) {
+
   // Reset internal state, preserving pointer values.
   *cloud = (IotaWeaveCloud){
       .settings = cloud->settings,
@@ -86,6 +87,8 @@ static void reset_state_(IotaWeaveCloud* cloud) {
       .gcm_ack_queue = cloud->gcm_ack_queue,
       .scratch_buf = cloud->scratch_buf,
   };
+
+  iota_gcm_ack_queue_clear_all(cloud->gcm_ack_queue);
 
   if (strlen(cloud->settings->oauth2_refresh_token) > 0) {
     cloud->state = kIotaWeaveCloudStateRegistrationComplete;
@@ -137,6 +140,10 @@ void iota_weave_cloud_destroy(IotaWeaveCloud* cloud) {
 }
 
 bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
+  if (cloud->state == kIotaWeaveCloudStateWipeout) {
+    iota_weave_cloud_wipeout(cloud);
+  }
+
   // TODO(jmccullough): local interactions first.
   // Cloud interactions.
   if (iota_settings_has_changes(cloud->settings)) {
@@ -781,10 +788,17 @@ IotaStatus iota_weave_cloud_dispatch_from_gcm(
 void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Wipeout registration for deviceID: %s",
                 cloud->settings->device_id);
+  if (cloud->providers->httpc && cloud->providers->httpc->flush_requests) {
+    cloud->providers->httpc->flush_requests(cloud->providers->httpc);
+  }
+
   iota_settings_clear_registration(cloud->settings);
-  // Force saving the settings
-  save_settings_(cloud->settings, cloud->providers->storage,
-                 &cloud->scratch_buf);
+
+  if (cloud->providers->storage) {
+    cloud->providers->storage->clear(cloud->providers->storage);
+  }
+
   // Reset the entire state machine and start fresh.
   reset_state_(cloud);
+  IOTA_LOG_INFO("Wipeout complete");
 }
