@@ -23,48 +23,67 @@ namespace testing {
 namespace {
 
 TEST(StringUtilsTest, BadInput) {
-  EXPECT_EQ(iota_strtof(NULL, NULL), 0.0f);
-  EXPECT_EQ(iota_strtof("", NULL), 0.0f);
-  EXPECT_EQ(iota_strtof("k1.3", NULL), 0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof(NULL, NULL), 0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("", NULL), 0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("k1.3", NULL), 0.0f);
 }
 
 TEST(StringUtilsTest, PositiveFloats) {
-  EXPECT_EQ(iota_strtof("+1.3", NULL), 1.3f);
-  EXPECT_EQ(iota_strtof("1.3345", NULL), 1.3345f);
-  EXPECT_EQ(iota_strtof("0.3345", NULL), 0.3345f);
-  EXPECT_EQ(iota_strtof("+0.33", NULL), 0.33f);
-  EXPECT_EQ(iota_strtof("9", NULL), 9.0f);
-  EXPECT_EQ(iota_strtof("+2147.483647", NULL), 2147.483647f);
-  EXPECT_EQ(iota_strtof("+5342", NULL), 5342.0f);
-  EXPECT_EQ(iota_strtof("3424.", NULL), 3424.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("+1.3", NULL), 1.3f);
+  EXPECT_FLOAT_EQ(iota_strtof("1.3345", NULL), 1.3345f);
+  EXPECT_FLOAT_EQ(iota_strtof("0.3345", NULL), 0.3345f);
+  EXPECT_FLOAT_EQ(iota_strtof("+0.33", NULL), 0.33f);
+  EXPECT_FLOAT_EQ(iota_strtof("9", NULL), 9.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("+2147.483647", NULL), 2147.483647f);
+  EXPECT_FLOAT_EQ(iota_strtof("+5342", NULL), 5342.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("3424.", NULL), 3424.0f);
 }
 
 TEST(StringUtilsTest, NegativeFloats) {
-  EXPECT_EQ(iota_strtof("-1.3", NULL), -1.3f);
-  EXPECT_EQ(iota_strtof("-1.3345", NULL), -1.3345f);
-  EXPECT_EQ(iota_strtof("-0.3345", NULL), -0.3345f);
-  EXPECT_EQ(iota_strtof("-0.33", NULL), -0.33f);
-  EXPECT_EQ(iota_strtof("-9", NULL), -9.0f);
-  EXPECT_EQ(iota_strtof("-2147.483647", NULL), -2147.4836f);
-  EXPECT_EQ(iota_strtof("-5342", NULL), -5342.0f);
-  EXPECT_EQ(iota_strtof("-3424.", NULL), -3424.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("-1.3", NULL), -1.3f);
+  EXPECT_FLOAT_EQ(iota_strtof("-1.3345", NULL), -1.3345f);
+  EXPECT_FLOAT_EQ(iota_strtof("-0.3345", NULL), -0.3345f);
+  EXPECT_FLOAT_EQ(iota_strtof("-0.33", NULL), -0.33f);
+  EXPECT_FLOAT_EQ(iota_strtof("-9", NULL), -9.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("-2147.483647", NULL), -2147.4836f);
+  EXPECT_FLOAT_EQ(iota_strtof("-5342", NULL), -5342.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("-3424.", NULL), -3424.0f);
 }
 
 TEST(StringUtilsTest, BoundaryFloats) {
-  EXPECT_EQ(iota_strtof("0", NULL), 0.0f);
-  EXPECT_EQ(iota_strtof("+0.0", NULL), -0.0f);
-  EXPECT_EQ(iota_strtof("-0.0", NULL), -0.0f);
-  EXPECT_EQ(iota_strtof("-0.", NULL), -0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("0", NULL), 0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("+0.0", NULL), -0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("-0.0", NULL), -0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("-0.", NULL), -0.0f);
 
-  EXPECT_EQ(iota_strtof("-2147.483648", NULL), -2147.4836f);
-  EXPECT_EQ(iota_strtof("+2147.483647", NULL), +2147.4836f);
+  EXPECT_FLOAT_EQ(iota_strtof("-2147.483648", NULL), -2147.4836f);
+  EXPECT_FLOAT_EQ(iota_strtof("+2147.483647", NULL), +2147.4836f);
 }
 
 TEST(StringUtilsTest, SpaceFloats) {
-  EXPECT_EQ(iota_strtof(" 0", NULL), 0.0f);
-  EXPECT_EQ(iota_strtof(" 7.3", NULL), 7.3f);
-  EXPECT_EQ(iota_strtof("\t-0.56", NULL), -0.56f);
-  EXPECT_EQ(iota_strtof(" +4", NULL), 4.0f);
+  EXPECT_FLOAT_EQ(iota_strtof(" 0", NULL), 0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof(" 7.3", NULL), 7.3f);
+  EXPECT_FLOAT_EQ(iota_strtof("\t-0.56", NULL), -0.56f);
+  EXPECT_FLOAT_EQ(iota_strtof(" +4", NULL), 4.0f);
+}
+
+TEST(StringUtilsTest, MaxNumDigits) {
+  EXPECT_FLOAT_EQ(iota_strtof("0.9273253245", NULL), 0.927325324f);
+  EXPECT_FLOAT_EQ(iota_strtof("0.15487457627118645", NULL), 0.154874587f);
+  EXPECT_FLOAT_EQ(iota_strtof("9234.15487457627118645", NULL), 9234.15487f);
+  EXPECT_FLOAT_EQ(iota_strtof("93456789.15487457627118645", NULL), 93456789.1f);
+  EXPECT_FLOAT_EQ(iota_strtof("932313459.15487457627118645", NULL),
+                  932313459.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("999999999.15487457627118645", NULL),
+                  999999999.0f);
+
+  // Test for more than 9 mantissa digits.
+  EXPECT_FLOAT_EQ(iota_strtof(".999999999", NULL), 0.999999999f);
+  EXPECT_FLOAT_EQ(iota_strtof("0.999999999", NULL), 0.999999999f);
+
+  // Test for more than 9 integer digits.
+  EXPECT_FLOAT_EQ(iota_strtof("9323134591.15487457627118645", NULL), 0.0f);
+  EXPECT_FLOAT_EQ(iota_strtof("93231345912.15487457627118645", NULL), 0.0f);
 }
 
 TEST(StringUtilsTest, PartialFloats) {
