@@ -291,6 +291,16 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
     IOTA_LOG_ERROR("TLS cert loading failed!");
     return NULL;
   }
+  const char cipher[] = "ECDHE-ECDSA-AES128-GCM-SHA256:"\
+                        "ECDHE-RSA-AES128-GCM-SHA256:"\
+                        "ECDHE-ECDSA-CHACHA20-POLY1305:"\
+                        "ECDHE-RSA-CHACHA20-POLY1305:"\
+                        "ECDHE-ECDSA-AES128-SHA256:"\
+                        "ECDHE-RSA-AES128-SHA256";
+  if (wolfSSL_CTX_set_cipher_list(ssl_ctx, cipher) != SSL_SUCCESS) {
+    IOTA_LOG_ERROR("Could not set TLS cipher list.");
+    return NULL;
+  }
   mw_httpc->httpc_config.ctx = ssl_ctx;
   IOTA_LOG_INFO("SSL context initialized with %dK of root certificate data",
                 kIotaRootCertsPemSize / 1024);
