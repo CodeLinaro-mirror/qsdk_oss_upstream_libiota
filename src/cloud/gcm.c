@@ -653,6 +653,18 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
     return -1;
   }
 
+  if (!is_iota_http_success(response)) {
+    IOTA_LOG_ERROR("GCM connect response error: status_code=%d",
+                   response->http_status_code);
+    IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
+    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
+                                        cloud->providers->time);
+    if (is_iota_http_auth_failure(response)) {
+      iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+    }
+    return -1;
+  }
+
   if (response->truncated) {
     IOTA_LOG_ERROR("GCM connect error: response has been truncated.");
     IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
