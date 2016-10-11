@@ -20,7 +20,7 @@
 #include <wm_os.h>
 #include <wmstdio.h>
 
-#include "examples/mw302/common/dev_framework.h"
+#include "examples/mw302/framework/dev_framework.h"
 #include "iota/log.h"
 #include "iota/map.h"
 #include "iota/provider/log.h"
@@ -31,6 +31,7 @@
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
 
+IotaDaemon* g_iota_daemon = NULL;
 static GoogOutletDevice* g_outlet_ = NULL;
 GoogOnOff_OnOffState g_on_off_state_;
 
@@ -229,36 +230,25 @@ static void cli_update_power_switch_(int argc, char** argv) {
 
 // Statically declared struct containing application specific CLI commands to
 // ensure it is alive for cli interaction.
-static struct cli_command app_cli_commands[] = {
+static struct cli_command app_cli_commands_[] = {
     {.name = "iota-update-power-switch",
      .help = "<on/off>",
      .function = cli_update_power_switch_},
 };
 
 int main(void) {
-  int rv = wmstdio_init(UART0_ID, 0);
-  if (rv < 0) {
-    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
-    return rv;
-  }
-  iota_set_log_function(&mw_iota_log);
+  MwIotaFrameworkConfig config = (MwIotaFrameworkConfig){
+      .base =
+          (IotaFrameworkConfig){
+              .cli_commands = app_cli_commands_,
+              .num_commands =
+                  sizeof(app_cli_commands_) / sizeof(struct cli_command),
+              .builder = create_daemon_,
+          },
+      .user_data = NULL,
+  };
 
-  cli_init();
-  mw_iota_dev_framework_init();
-
-  cli_register_commands(app_cli_commands,
-                        sizeof(app_cli_commands) / sizeof(app_cli_commands[0]));
-
-  rv = wmtime_init();
-  if (rv < 0) {
-    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
-    return rv;
-  }
-
-  IOTA_LOG_INFO("Iota Outlet: application started");
-
-  mw_iota_daemon_create_and_run(create_daemon_);
-  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
+  mw_iota_dev_framework_init(&config);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.

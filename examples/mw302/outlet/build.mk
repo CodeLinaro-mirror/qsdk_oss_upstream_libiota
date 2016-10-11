@@ -15,7 +15,7 @@
 
 IOTA_ROOT ?= sdk/libiota
 # Include the dev-framework example.
-real-subdir-y += $(IOTA_ROOT)/examples/mw302/common
+real-subdir-y += $(IOTA_ROOT)/examples/mw302/framework
 
 exec-y += iota_outlet
 iota_outlet-cflags-y := -I$(d)/. --std=c99

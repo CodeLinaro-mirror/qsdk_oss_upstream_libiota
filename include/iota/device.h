@@ -87,6 +87,9 @@ IotaTrait* iota_device_get_trait(IotaDevice* device, size_t i);
 /** Returns the count of top-level traits. */
 size_t iota_device_get_trait_count(const IotaDevice* device);
 
+/** Returns the interface the device was based on. **/
+IotaInterface* iota_device_get_interface(const IotaDevice* device);
+
 /**
  * Returns a string representation of the device kind, suitable for use in
  * a device draft.

@@ -51,7 +51,7 @@ typedef struct {
       void* user_data;
     } registration;
     struct {
-      MwIotaDaemonApplicationCallback callback;
+      IotaDaemonApplicationCallback callback;
       void* user_data;
     } application_job;
     struct {
@@ -61,7 +61,7 @@ typedef struct {
       IotaWeaveCloudEventCallback callback;
       void* callback_data;
     } set_callback_job;
-  };
+  } u;
 } DaemonEvent;
 
 typedef struct {
@@ -79,7 +79,7 @@ typedef struct {
  * The semaphore remains alive until signaled on creation completion.
  */
 typedef struct {
-  MwIotaDaemonBuilderCallback builder;
+  IotaDaemonBuilderCallback builder;
   os_semaphore_t sem;
 } CreateArgs_;
 
@@ -116,24 +116,24 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
          WM_SUCCESS) {
     switch (event.type) {
       case kDaemonEventTypeRegister:
-        iota_weave_cloud_register(daemon->cloud, event.registration.ticket,
-                                  event.registration.callback,
-                                  event.registration.user_data);
+        iota_weave_cloud_register(daemon->cloud, event.u.registration.ticket,
+                                  event.u.registration.callback,
+                                  event.u.registration.user_data);
         break;
       case kDaemonEventTypeApplicationJob:
-        if (event.application_job.callback != NULL) {
-          event.application_job.callback(event.application_job.user_data);
+        if (event.u.application_job.callback != NULL) {
+          event.u.application_job.callback(event.u.application_job.user_data);
         }
         break;
 
       case kDaemonEventTypeConnectivityJob:
         IOTA_LOG_INFO("Daemon %sconnected",
-                      event.connectivity_job.connected ? "" : "dis");
+                      event.u.connectivity_job.connected ? "" : "dis");
         ((MwIotaDaemon*)daemon)->is_connected =
-            event.connectivity_job.connected;
+            event.u.connectivity_job.connected;
         if (daemon->providers.httpc->set_connected != NULL) {
           daemon->providers.httpc->set_connected(
-              daemon->providers.httpc, event.connectivity_job.connected);
+              daemon->providers.httpc, event.u.connectivity_job.connected);
         }
         break;
 
@@ -143,8 +143,8 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
 
       case kDaemonEventTypeSetEventCallback:
         iota_weave_cloud_set_event_callback(
-            daemon->cloud, event.set_callback_job.callback,
-            event.set_callback_job.callback_data);
+            daemon->cloud, event.u.set_callback_job.callback,
+            event.u.set_callback_job.callback_data);
         break;
 
       default:
@@ -233,7 +233,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   os_thread_delete(NULL);
 }
 
-void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder) {
+void mw_iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
   CreateArgs_ create_args = {.builder = builder};
   int rv = os_semaphore_create(&create_args.sem, "iota_daemon_create");
   if (rv) {
@@ -320,9 +320,9 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
 
   DaemonEvent registration_event = {
       .type = kDaemonEventTypeRegister,
-      .registration = {.ticket = registration_ticket,
-                       .callback = register_callback_,
-                       .user_data = (void*)&result}};
+      .u.registration = {.ticket = registration_ticket,
+                         .callback = register_callback_,
+                         .user_data = (void*)&result}};
 
   IotaStatus status = enqueue_job_(&registration_event);
   if (!is_iota_status_success(status)) {
@@ -345,32 +345,30 @@ IotaStatus mw_iota_daemon_set_event_callback(
     IotaWeaveCloudEventCallback callback,
     void* callback_data) {
   DaemonEvent set_callback_event = {
-    .type = kDaemonEventTypeSetEventCallback,
-    .set_callback_job = {
-      .callback = callback,
-      .callback_data  = callback_data
-    }
-  };
+      .type = kDaemonEventTypeSetEventCallback,
+      .u.set_callback_job = {.callback = callback,
+                             .callback_data = callback_data}};
   return enqueue_job_(&set_callback_event);
 }
 
 IotaStatus mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
   DaemonEvent set_connected_event = {
       .type = kDaemonEventTypeConnectivityJob,
-      .connectivity_job = {
-        .connected = is_connected,
-      },
+      .u.connectivity_job =
+          {
+              .connected = is_connected,
+          },
   };
   return enqueue_job_(&set_connected_event);
 }
 
 IotaStatus mw_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
-    MwIotaDaemonApplicationCallback callback,
+    IotaDaemonApplicationCallback callback,
     void* context) {
   DaemonEvent application_job_event = {
       .type = kDaemonEventTypeApplicationJob,
-      .application_job =
+      .u.application_job =
           {
               .callback = callback, .user_data = context,
           },

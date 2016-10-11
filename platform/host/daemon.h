@@ -27,11 +27,10 @@ extern "C" {
 #include "iota/device.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
+#include "iota/provider/daemon.h"
 #include "iota/provider/providers.h"
 #include "iota/schema/trait.h"
 
-typedef IotaDaemon* (*HostIotaDaemonBuilderCallback)(void);
-typedef void (*HostIotaDaemonApplicationCallback)(void* context);
 typedef void (*HostIotaDaemonRegistrationCallback)(IotaStatus status,
                                                    void* context);
 
@@ -76,7 +75,7 @@ IotaDaemon* host_iota_daemon_create_with_providers(
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
 
-void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback callback);
+void host_iota_daemon_create_and_run(IotaDaemonBuilderCallback callback);
 
 /**
  * Returns the daemon device.
@@ -121,7 +120,7 @@ IotaStatus host_iota_daemon_set_connected(IotaDaemon* daemon,
  */
 IotaStatus host_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
-    HostIotaDaemonApplicationCallback callback,
+    IotaDaemonApplicationCallback callback,
     void* context);
 
 /**

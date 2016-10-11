@@ -25,12 +25,10 @@ extern "C" {
 
 #include "iota/device.h"
 #include "iota/daemon.h"
-#include "iota/settings.h"
 #include "iota/cloud/weave.h"
+#include "iota/provider/daemon.h"
 #include "iota/schema/trait.h"
-
-typedef IotaDaemon* (*MwIotaDaemonBuilderCallback)(void);
-typedef void (*MwIotaDaemonApplicationCallback)(void* context);
+#include "iota/settings.h"
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -39,7 +37,7 @@ typedef void (*MwIotaDaemonApplicationCallback)(void* context);
  * This function is guaranteed to block until the builder invocation is
  * complete.
  */
-void mw_iota_daemon_create_and_run(MwIotaDaemonBuilderCallback builder);
+void mw_iota_daemon_create_and_run(IotaDaemonBuilderCallback builder);
 
 /**
  * Mallocs and initalizes the daemon.
@@ -93,7 +91,7 @@ IotaStatus mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
  */
 IotaStatus mw_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
-    MwIotaDaemonApplicationCallback callback,
+    IotaDaemonApplicationCallback callback,
     void* context);
 
 #ifdef __cplusplus

@@ -25,16 +25,14 @@ extern "C" {
 
 #include "iota/device.h"
 #include "iota/daemon.h"
-#include "iota/settings.h"
 #include "iota/cloud/weave.h"
+#include "iota/provider/daemon.h"
 #include "iota/schema/trait.h"
+#include "iota/settings.h"
 
 #include "threadx/tx_api.h"
 
 typedef struct QcIotaDaemon_ QcIotaDaemon;
-
-typedef QcIotaDaemon* (*QcIotaDaemonBuilderCallback)(void);
-typedef void (*QcIotaDaemonApplicationCallback)(void* context);
 
 /**
  * Starts a new thread with a healthy stack, invokes the builder, and runs the
@@ -43,7 +41,7 @@ typedef void (*QcIotaDaemonApplicationCallback)(void* context);
  * This function is guaranteed to block until the builder invocation is
  * complete.
  */
-bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
+bool qc_iota_daemon_create_and_run(IotaDaemonBuilderCallback builder);
 
 /**
  * Mallocs and initalizes the daemon.
@@ -54,14 +52,14 @@ bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder);
  * Caller maintains ownership of the traits array.
  * Both the name and the oauth2_keys are copied to internal structures.
  */
-QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
-                                    const char* name,
-                                    const IotaOauth2Keys* oauth2_keys);
+IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
+                                  const char* name,
+                                  const IotaOauth2Keys* oauth2_keys);
 /**
  * Initiates device registration with the provided registration ticket and
  * blocks until completion.
  */
-IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
+IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket);
 
 /**
@@ -81,8 +79,7 @@ IotaStatus qc_iota_daemon_set_event_callback(
 /**
  * Notifies the daemon when connectivity changes.
  */
-IotaStatus qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon,
-                                        bool is_connected);
+IotaStatus qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
 
 /**
  * Makes a callback to an application callback function in the
@@ -91,15 +88,15 @@ IotaStatus qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon,
  * callback is fired only once.
  */
 IotaStatus qc_iota_daemon_queue_application_job(
-    QcIotaDaemon* qc_daemon,
-    QcIotaDaemonApplicationCallback callback,
+    IotaDaemon* daemon,
+    IotaDaemonApplicationCallback callback,
     void* context);
 
 /**
  * Stops the daemon thread and destroys the daemon and
  * associated traits.
  */
-void qc_iota_daemon_stop_and_destroy(QcIotaDaemon* qc_daemon);
+void qc_iota_daemon_stop_and_destroy(IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

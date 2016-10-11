@@ -13,12 +13,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-libs-y += libiota-example-framework
+QC_DEVFW_OUT_DIR := $(ARCH_OUT_DIR)/examples/framework
+QC_DEVFW_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/framework
 
-libiota-example-framework-cflags-y += $(libiota-cflags-y)
-libiota-example-framework-objs-y += dev_framework.c
+QC_DEVFW_SOURCES := $(wildcard $(QC_DEVFW_SRC_DIR)/*.c)
+QC_DEVFW_OBJECTS := $(addprefix $(QC_DEVFW_OUT_DIR)/,$(notdir $(QC_DEVFW_SOURCES:.c=.o)))
+
+QC_DEVFW_LIB := $(QC_DEVFW_OUT_DIR)/libiota-framework.a
+
+$(QC_DEVFW_OUT_DIR):
+	@mkdir -p $@
+
+$(QC_DEVFW_OUT_DIR)/%.o : $(QC_DEVFW_SRC_DIR)/%.c | $(QC_DEVFW_OUT_DIR)
+	$(COMPILE.cc)
+
+$(QC_DEVFW_LIB): $(QC_DEVFW_OBJECTS)
+	$(LINK.a)
+
+-include $(QC_DEVFW_OBJECTS:.o=.d)
 
 ifdef IOTA_OAUTH2_KEYS_HEADER
-global-cflags-y += -DIOTA_OAUTH2_KEYS_HEADER='"$(IOTA_OAUTH2_KEYS_HEADER)"'
+IOTA_DEFINES += -DIOTA_OAUTH2_KEYS_HEADER='"$(IOTA_OAUTH2_KEYS_HEADER)"'
 endif
-

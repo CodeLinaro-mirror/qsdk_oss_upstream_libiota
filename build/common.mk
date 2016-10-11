@@ -65,21 +65,21 @@ CXXFLAGS += $(EXTRA_CXXFLAGS)
 
 LDFLAGS += $(EXTRA_LDFLAGS)
 
+LDLIBS += -lrt
+LDLIBS += -lpthread
+
 export IOTA_ROOT
 
 CPPFLAGS += -MMD
 CPPFLAGS += -I$$IOTA_ROOT
 CPPFLAGS += -I$$IOTA_ROOT/include
 
-LDLIBS += -lrt
-LDLIBS += -lpthread
-
 COMPILE.cc = $(CC) $(CFLAGS) $(CPPFLAGS) -c -o $@ $<
 COMPILE.cxx = $(CXX) $(CXXFLAGS) $(CPPFLAGS) -c -o $@ $<
 
-LINK.a = $(AR) rcs $@ $^
+LINK.a = $(AR) rcsu $@ $^
 LINK.cc = $(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 LINK.cxx = $(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-include $(DEPTH)/third_party/common.mk
-include $(DEPTH)/src/common.mk
+include $(IOTA_ROOT)/third_party/common.mk
+include $(IOTA_ROOT)/src/common.mk

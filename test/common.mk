@@ -13,7 +13,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-include $(DEPTH)/platform/host/common.mk
+include $(IOTA_ROOT)/platform/host/common.mk
 
 TEST_OUT_DIR := $(ARCH_OUT_DIR)/test
 TEST_SRC_DIR := $(IOTA_ROOT)/test

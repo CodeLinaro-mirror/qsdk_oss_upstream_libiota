@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-#include "examples/qc4010/common/dev_framework.h"
+#include "examples/qc4010/framework/dev_framework.h"
 
 // The include files from qcom sdk below should not be reodered as there
 // are interdependencies.
@@ -74,10 +74,10 @@ bool g_is_qc_iota_dev_connected = false;
 // Network ID used in iota.
 const A_UINT8 g_iota_network_interface_id = 0;
 // An internal pointer to communicate with the daemon across callbacks.
-QcIotaDaemon* g_qc_iota_daemon = NULL;
+extern IotaDaemon* g_iota_daemon;
 
 // Application configuration parameters and functions.
-static QcIotaAppConfig app_config;
+static QcIotaFrameworkConfig config_;
 
 // Methods from sdk shell library.
 extern void user_pre_init(void);
@@ -115,13 +115,13 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
       qcom_thread_msleep(1000);
     }
 
-    qc_iota_daemon_set_connected(g_qc_iota_daemon, true);
+    qc_iota_daemon_set_connected(g_iota_daemon, true);
     g_is_qc_iota_dev_connected = true;
   } else if (g_iota_ip_address_ != ip) {
     // If we are connected but got a new IP address, reset the connectivity of
     // the daemon, this will force close all connections in the http provider.
-    qc_iota_daemon_set_connected(g_qc_iota_daemon, false);
-    qc_iota_daemon_set_connected(g_qc_iota_daemon, true);
+    qc_iota_daemon_set_connected(g_iota_daemon, false);
+    qc_iota_daemon_set_connected(g_iota_daemon, true);
   }
   g_iota_ip_address_ = ip;
 }
@@ -155,7 +155,7 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
                   &gateway_ip);
     store_wifi_credentials_();
   } else {
-    qc_iota_daemon_set_connected(g_qc_iota_daemon, false);
+    qc_iota_daemon_set_connected(g_iota_daemon, false);
     g_is_qc_iota_dev_connected = false;
   }
 }
@@ -172,7 +172,7 @@ void debug_timer_callback_(unsigned int unknown, void* context) {
 }
 
 void daemon_create_and_connect_(void) {
-  qc_iota_daemon_create_and_run(app_config.create_daemon);
+  qc_iota_daemon_create_and_run(config_.builder);
   attempt_wifi_reconnect_();
 }
 
@@ -312,7 +312,7 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
   }
 
   IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
-  IotaStatus status = qc_iota_daemon_register(g_qc_iota_daemon, argv[1]);
+  IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
   IOTA_LOG_INFO("Registration success=%d status_code=%d",
                 is_iota_status_success(status), status);
 
@@ -321,9 +321,9 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
 
 // Wipeout state and settings.
 A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
-  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
 
-  if (g_qc_iota_daemon == NULL) {
+  if (g_iota_daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return A_ERROR;
   }
@@ -369,7 +369,7 @@ A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
 }
 
 A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
-  if (g_qc_iota_daemon == NULL) {
+  if (g_iota_daemon == NULL) {
     IOTA_LOG_INFO("Creating the Iota daemon");
     daemon_create_and_connect_();
   } else {
@@ -380,10 +380,10 @@ A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
 }
 
 A_INT32 cli_daemon_destroy_(A_INT32 argc, A_CHAR* argv[]) {
-  if (g_qc_iota_daemon != NULL) {
+  if (g_iota_daemon != NULL) {
     IOTA_LOG_INFO("Destroying the Iota daemon");
-    qc_iota_daemon_stop_and_destroy(g_qc_iota_daemon);
-    g_qc_iota_daemon = NULL;
+    qc_iota_daemon_stop_and_destroy(g_iota_daemon);
+    g_iota_daemon = NULL;
   } else {
     IOTA_LOG_INFO("Iota daemon is not running");
     return A_ERROR;
@@ -421,12 +421,12 @@ static console_cmd_t dev_cli_commands[] = {
 };
 
 A_INT32 attempt_wifi_reconnect_(void) {
-  if (g_qc_iota_daemon == NULL) {
+  if (g_iota_daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return A_ERROR;
   }
 
-  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
   size_t length;
 
   if (daemon->providers.storage) {
@@ -445,12 +445,12 @@ A_INT32 attempt_wifi_reconnect_(void) {
 }
 
 A_INT32 store_wifi_credentials_(void) {
-  if (g_qc_iota_daemon == NULL) {
+  if (g_iota_daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return A_ERROR;
   }
 
-  IotaDaemon* daemon = (IotaDaemon*)g_qc_iota_daemon;
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
 
   if (daemon->providers.storage) {
     IOTA_LOG_INFO("Saving connection info");
@@ -477,8 +477,8 @@ void iota_console_setup(ULONG thread_context) {
 
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
-  if (app_config.num_commands) {
-    console_reg_cmds(app_config.cli_commands, app_config.num_commands);
+  if (config_.num_commands) {
+    console_reg_cmds(config_.cli_commands, config_.num_commands);
   }
 
   report_mem_stats_("Iota dev framework initialized");
@@ -487,7 +487,7 @@ void iota_console_setup(ULONG thread_context) {
   task_execute_cli_cmd(); /* Never returns */
 }
 
-void qc_iota_dev_framework_init(QcIotaAppConfig* config) {
+void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {
   if (tx_byte_pool_create(&iota_console_pool_, "iota console pool",
                           TX_POOL_CREATE_DYNAMIC,
                           kConsolePoolSize) != TX_SUCCESS) {
@@ -503,19 +503,24 @@ void qc_iota_dev_framework_init(QcIotaAppConfig* config) {
       return;
     }
 
+    IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
     // deep copy the application configuration.
     int cli_command_size_in_bytes =
         sizeof(console_cmd_t) * config->num_commands;
-    app_config = (QcIotaAppConfig){
-        .create_daemon = config->create_daemon,
-        .num_commands = config->num_commands,
-        .cli_commands = IOTA_ALLOC(cli_command_size_in_bytes),
+    config_ = (QcIotaFrameworkConfig){
+        .base =
+            (IotaFrameworkConfig){
+                .builder = config->builder,
+                .num_commands = config->num_commands,
+                .cil_commands = IOTA_ALLOC(cli_command_size_in_bytes),
+            },
+        .user_data = framework_config->user_data,
     };
-    if (app_config.cli_commands == NULL) {
+    if (config_.base.cli_commands == NULL) {
       IOTA_LOG_ERROR("Failed to allocate application configuration");
       return;
     }
-    A_MEMCPY(app_config.cli_commands, config->cli_commands,
+    A_MEMCPY(config_.base.cli_commands, config->cli_commands,
              cli_command_size_in_bytes);
 
     if (tx_thread_create(&iota_console_thread_, "iota console thread",

@@ -18,48 +18,47 @@ default: all
 DEPTH := ../../..
 
 include $(DEPTH)/build/qc_common.mk
-include $(DEPTH)/examples/qc4010/common.mk
+include $(DEPTH)/platform/qc4010/common.mk
+include $(DEPTH)/examples/common/common.mk
+include $(DEPTH)/examples/qc4010/framework/common.mk
 
-SANITY_OUT = $(IMAGEDIR)/iota_sanity.out
-SANITY_LIB = $(LIBDIR)/libiota_sanity.a
+EXAMPLE := sanity
 
-SANITY_OUT_DIR := $(ARCH_OUT_DIR)/examples/sanity
-SANITY_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/sanity
+EXAMPLE_OUT_DIR := $(ARCH_OUT_DIR)/examples/$(EXAMPLE)
+EXAMPLE_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/$(EXAMPLE)
 
-SANITY_SOURCES := $(wildcard $(SANITY_SRC_DIR)/*.c)
-SANITY_OBJECTS := $(addprefix $(SANITY_OUT_DIR)/,$(notdir $(SANITY_SOURCES:.c=.o)))
-SANITY_DEPENDS := $(addprefix $(SANITY_OUT_DIR)/,$(notdir $(SANITY_SOURCES:.c=.d)))
+EXAMPLE_SOURCES := $(wildcard $(EXAMPLE_SRC_DIR)/*.c)
+EXAMPLE_OBJECTS := $(addprefix $(EXAMPLE_OUT_DIR)/,$(notdir $(EXAMPLE_SOURCES:.c=.o)))
 
-$(SANITY_OUT_DIR):
+EXAMPLE_OUT = $(IMAGEDIR)/iota_$(EXAMPLE).out
+
+$(EXAMPLE_OUT_DIR):
 	@mkdir -p $@
 
-$(SANITY_OUT_DIR)/%.o : $(SANITY_SRC_DIR)/%.c | $(SANITY_OUT_DIR)
+$(EXAMPLE_OUT_DIR)/%.o : $(EXAMPLE_SRC_DIR)/%.c | $(EXAMPLE_OUT_DIR)
 	$(COMPILE.cc)
 
-$(SANITY_LIB): $(SANITY_OBJECTS) | $(SANITY_OUT_DIR)
-	$(LINK.a)
+$(EXAMPLE_OUT): $(LIBIOTA_STATIC_LIB) $(PLATFORM_STATIC_LIB) \
+	$(EXAMPLES_COMMON_LIB) $(QC_DEVFW_LIB) \
+	$(EXAMPLE_OBJECTS) | $(IMAGEDIR)
+	$(LINK.cc)
 
-$(SANITY_OUT): $(SANITY_LIB) iotalibs | $(IMAGEDIR)
-	$(CC) -Wl,--start-group $(SANITY_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
+all: $(EXAMPLE_OUT)
 
-all: $(SANITY_OBJECTS) $(SANITY_LIB) $(SANITY_OUT)
-
-clean: iotalibs
-	$(RMDIR) $(SANITY_OUT_DIR)
-	$(RM) $(SANITY_LIB)
-	$(RM) $(SANITY_OUT)
+clean:
+	rm -rf $(OUT_DIR)
+	rm $(EXAMPLE_OUT)
 
 mkdbg:
 	@echo pwd=`pwd`
-	@echo SANITY_OUT = $(SANITY_OUT)
-	@echo SANITY_LIB = $(SANITY_LIB)
-	@echo SANITY_SRC_DIR = $(SANITY_SRC_DIR)
-	@echo SANITY_OUT_DIR = $(SANITY_OUT_DIR)
-	@echo SANITY_SOURCES = $(SANITY_SOURCES)
+	@echo EXAMPLE_OUT = $(EXAMPLE_OUT)
+	@echo EXAMPLE_LIB = $(EXAMPLE_LIB)
+	@echo EXAMPLE_SRC_DIR = $(EXAMPLE_SRC_DIR)
+	@echo EXAMPLE_OUT_DIR = $(EXAMPLE_OUT_DIR)
+	@echo EXAMPLE_SOURCES = $(EXAMPLE_SOURCES)
 	@echo COMPILE.cc = $(COMPILE.cc)
 	@echo LINK.a = $(LINK.a)
 	@echo LDFLAGS = $(LDFLAGS)
 
 .PHONY: all clean mkdbg
-
--include $(SANITY_DEPENDS)
+-include $(EXAMPLE_OBJECTS:.o=.d)

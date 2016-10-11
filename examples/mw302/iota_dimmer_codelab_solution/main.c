@@ -26,7 +26,7 @@
 #include <wm_os.h>
 #include <wmstdio.h>
 
-#include "examples/mw302/common/dev_framework.h"
+#include "examples/mw302/framework/dev_framework.h"
 #include "iota/log.h"
 #include "iota/map.h"
 #include "iota/oauth_keys.h"
@@ -41,6 +41,7 @@
  * ## CODELAB Step 1 -- Add state variables
  *
  */
+IotaDaemon* g_iota_daemon = NULL;
 GoogLightDevice* g_light_;
 
 float g_brightness;
@@ -271,26 +272,17 @@ IotaDaemon* create_daemon_() {
 }
 
 int main(void) {
-  int rv = wmstdio_init(UART0_ID, 0);
-  if (rv < 0) {
-    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
-    return rv;
-  }
-  iota_set_log_function(&mw_iota_log);
+  MwIotaFrameworkConfig config = (MwIotaFrameworkConfig){
+      .base =
+          (IotaFrameworkConfig){
+              .cli_commands = NULL,
+              .num_commands = 0,
+              .builder = create_daemon_,
+          },
+      .user_data = NULL,
+  };
 
-  cli_init();
-  mw_iota_dev_framework_init();
-
-  IOTA_LOG_INFO("Iota Light: application started");
-
-  rv = wmtime_init();
-  if (rv < 0) {
-    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
-    return rv;
-  }
-
-  mw_iota_daemon_create_and_run(create_daemon_);
-  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
+  mw_iota_dev_framework_init(&config);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.

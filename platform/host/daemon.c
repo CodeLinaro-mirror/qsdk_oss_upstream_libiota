@@ -43,7 +43,7 @@ typedef struct {
   DaemonEventType type;
   union {
     struct {
-      HostIotaDaemonApplicationCallback callback;
+      IotaDaemonApplicationCallback callback;
       void* user_data;
     } application_job;
     struct {
@@ -75,7 +75,7 @@ typedef struct {
 } HostIotaDaemon;
 
 typedef struct {
-  HostIotaDaemonBuilderCallback builder;
+  IotaDaemonBuilderCallback builder;
   sem_t* semaphore;
 } CreateArgs_;
 
@@ -268,13 +268,11 @@ IotaStatus host_iota_daemon_register(
 
 IotaStatus host_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
-    HostIotaDaemonApplicationCallback callback,
+    IotaDaemonApplicationCallback callback,
     void* context) {
   DaemonEvent application_event = {
-    .type = kDaemonEventTypeApplicationJob,
-    .u.application_job = { .callback = callback,
-                           .user_data = context }
-  };
+      .type = kDaemonEventTypeApplicationJob,
+      .u.application_job = {.callback = callback, .user_data = context}};
   return enqueue_job_(daemon, &application_event);
 }
 
@@ -288,20 +286,16 @@ IotaStatus host_iota_daemon_set_event_callback(
     IotaWeaveCloudEventCallback callback,
     void* callback_data) {
   DaemonEvent set_callback_event = {
-    .type = kDaemonEventTypeSetEventCallback,
-    .u.set_callback_job = {
-      .callback = callback,
-      .callback_data = callback_data
-    }
-  };
+      .type = kDaemonEventTypeSetEventCallback,
+      .u.set_callback_job = {.callback = callback,
+                             .callback_data = callback_data}};
   return enqueue_job_(daemon, &set_callback_event);
 }
 
 IotaStatus host_iota_daemon_set_connected(IotaDaemon* daemon, bool state) {
   DaemonEvent connectivity_event = {
-    .type = kDaemonEventTypeConnectivityJob,
-    .u.connectivity_job = { .is_connected = state }
-  };
+      .type = kDaemonEventTypeConnectivityJob,
+      .u.connectivity_job = {.is_connected = state}};
   return enqueue_job_(daemon, &connectivity_event);
 }
 
@@ -393,7 +387,7 @@ IotaDaemon* host_iota_daemon_create_with_providers(
   return daemon;
 }
 
-void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback builder) {
+void host_iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
   // Creating POSIX semaphore.
   sem_t semaphore;
   if (sem_init(&semaphore, 0, 0) == -1) {

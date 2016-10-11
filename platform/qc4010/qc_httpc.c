@@ -204,7 +204,8 @@ void release_request_(QcHttpClientProvider* qc_httpc, IotaQcRequest* request) {
 
 // Tests whether a request is complete to make a final callback.
 static bool is_request_complete_(IotaQcRequest* request) {
-  return request->is_complete || (request->request_status != kIotaStatusSuccess);
+  return request->is_complete ||
+         (request->request_status != kIotaStatusSuccess);
 }
 
 // Extracts the hostname from url and start index of the path.
@@ -692,8 +693,8 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
       return NULL;
     }
     if (qcom_SSL_setCaList(iota_ssl_ctx->ssl_ctx,
-                          (A_UINT8*)kIotaRootCertsSharkBin,
-                          kIotaRootCertsSharkBinSize) < A_OK) {
+                           (A_UINT8*)kIotaRootCertsSharkBin,
+                           kIotaRootCertsSharkBinSize) < A_OK) {
       IOTA_LOG_ERROR("Unable to set ca list for ssl context");
       destroy_((IotaHttpClientProvider*)provider);
       return NULL;
