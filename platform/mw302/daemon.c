@@ -37,8 +37,9 @@ typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
   kDaemonEventTypeApplicationJob = 2,
-  kDaemonEventTypeWipeout = 3,
-  kDaemonEventTypeSetEventCallback = 4,
+  kDaemonEventTypeConnectivityJob = 3,
+  kDaemonEventTypeWipeout = 4,
+  kDaemonEventTypeSetEventCallback = 5,
 } DaemonEventType;
 
 typedef struct {
@@ -53,6 +54,9 @@ typedef struct {
       MwIotaDaemonApplicationCallback callback;
       void* user_data;
     } application_job;
+    struct {
+      bool connected;
+    } connectivity_job;
     struct {
       IotaWeaveCloudEventCallback callback;
       void* callback_data;
@@ -112,6 +116,16 @@ static void process_queue_(IotaDaemon* daemon) {
     case kDaemonEventTypeApplicationJob:
       if (event.application_job.callback != NULL) {
         event.application_job.callback(event.application_job.user_data);
+      }
+      break;
+
+    case kDaemonEventTypeConnectivityJob:
+      IOTA_LOG_INFO("Daemon %sconnected",
+                    event.connectivity_job.connected ? "" : "dis");
+      ((MwIotaDaemon*)daemon)->is_connected = event.connectivity_job.connected;
+      if (daemon->providers.httpc->set_connected != NULL) {
+        daemon->providers.httpc->set_connected(
+            daemon->providers.httpc, event.connectivity_job.connected);
       }
       break;
 
@@ -328,13 +342,15 @@ void mw_iota_daemon_set_event_callback(IotaDaemon* daemon,
 }
 
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
-  MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
-  IOTA_LOG_INFO("Daemon %sconnected", is_connected ? "" : "dis");
-  mw_daemon->is_connected = is_connected;
-  if (daemon->providers.httpc->set_connected != NULL) {
-    daemon->providers.httpc->set_connected(daemon->providers.httpc,
-                                           is_connected);
-  }
+  DaemonEvent set_connected_event = {
+      .type = kDaemonEventTypeConnectivityJob,
+      .connectivity_job =
+          {
+              .connected = is_connected,
+          },
+  };
+
+  os_queue_send(&daemon_queue_, &set_connected_event, OS_WAIT_FOREVER);
 }
 
 void mw_iota_daemon_queue_application_job(
