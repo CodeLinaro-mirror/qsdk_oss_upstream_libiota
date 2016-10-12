@@ -326,18 +326,21 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
 void http_response_callback_(void* context,
                              A_INT32 response_state,
                              void* response_data) {
-  int request_id = (int)context;
+  IotaHttpClientRequestId request_id = (int)context;
 
-  IotaQcResponse iota_qc_response = iota_qc_response_create(
-      (IotaHttpClientRequestId)request_id, response_state, response_data);
+  IotaQcResponse iota_qc_response =
+      iota_qc_response_create(request_id, response_state, response_data);
 
   UINT result =
       tx_queue_send(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
   if (result == TX_QUEUE_FULL) {
-    // TODO(borthakur): Handle this more gracefully.
-    IOTA_LOG_WARN("No Space in response queue, dropping response");
+    IOTA_LOG_WARN("Response queue full, dropping response for request: %d",
+                  request_id);
+    iota_qc_response_destroy(iota_qc_response);
   } else if (result != TX_SUCCESS) {
-    IOTA_LOG_WARN("Response could not be enqueued");
+    IOTA_LOG_WARN(
+        "Response could not be enqueued, dropping response for request: %d",
+        request_id);
   }
 }
 
