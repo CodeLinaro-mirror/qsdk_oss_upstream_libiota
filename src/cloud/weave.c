@@ -86,6 +86,8 @@ static void reset_state_(IotaWeaveCloud* cloud) {
       .command_queue = cloud->command_queue,
       .gcm_ack_queue = cloud->gcm_ack_queue,
       .scratch_buf = cloud->scratch_buf,
+      .event_callback = cloud->event_callback,
+      .event_callback_user_data = cloud->event_callback_user_data,
   };
 
   iota_gcm_ack_queue_clear_all(cloud->gcm_ack_queue);
@@ -801,5 +803,17 @@ void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
 
   // Reset the entire state machine and start fresh.
   reset_state_(cloud);
+
+  if (cloud->event_callback) {
+    cloud->event_callback(kIotaWeaveCloudWipeoutCompletedEvent, NULL,
+                          cloud->event_callback_user_data);
+  }
   IOTA_LOG_INFO("Wipeout complete");
+}
+
+void iota_weave_cloud_set_event_callback(IotaWeaveCloud* cloud,
+                                         IotaWeaveCloudEventCallback callback,
+                                         void* callback_user_data) {
+  cloud->event_callback = callback;
+  cloud->event_callback_user_data = callback_user_data;
 }

@@ -72,6 +72,14 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
 void mw_iota_daemon_wipeout(IotaDaemon* daemon);
 
 /**
+ * Set the weave event callback for the application. This can be called from any
+ * thread.
+ */
+void mw_iota_daemon_set_event_callback(IotaDaemon* daemon,
+                                       IotaWeaveCloudEventCallback callback,
+                                       void* callback_data);
+
+/**
  * Notifies the daemon when connectivity changes.
  */
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);

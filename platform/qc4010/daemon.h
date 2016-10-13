@@ -70,6 +70,14 @@ IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
 void qc_iota_daemon_wipeout(IotaDaemon* daemon);
 
 /**
+ * Set the weave event callback for the application. This can be called from any
+ * thread.
+ */
+void qc_iota_daemon_set_event_callback(IotaDaemon* daemon,
+                                       IotaWeaveCloudEventCallback callback,
+                                       void* callback_data);
+
+/**
  * Notifies the daemon when connectivity changes.
  */
 void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected);
