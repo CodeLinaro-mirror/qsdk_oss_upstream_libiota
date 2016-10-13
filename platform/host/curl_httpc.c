@@ -27,6 +27,7 @@
 #include "iota/alloc.h"
 #include "iota/log.h"
 #include "iota/status.h"
+#include "platform/host/posix_time.h"
 
 #define CURL_VERSION_7_50_3 0x073203
 #define IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH 1024
@@ -401,9 +402,14 @@ IotaHttpClientProvider* curl_iota_httpc_create(void) {
 void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
   CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
 
+  IotaCurlRequest* next_request = curl_provider->first_request;
+  if (next_request == NULL) {
+    usleep(timeout_ms * 1000);
+    return;
+  }
+
   // Test if there was a send failure and if so, make a final callback with
   // error request_status.
-  IotaCurlRequest* next_request = curl_provider->first_request;
   while (next_request != NULL) {
     IotaCurlRequest* current_request = next_request;
     // Keep a pointer to the next request so that if the current request is
