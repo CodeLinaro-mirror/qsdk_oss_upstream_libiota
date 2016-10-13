@@ -103,6 +103,11 @@ static size_t write_response_data_(void* contents,
     iota_buffer_append(&response->data_buf, contents, realsize);
   }
 
+  long curl_response_status_code = 0;
+  curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
+                    &curl_response_status_code);
+  request->response->http_status_code = curl_response_status_code;
+
   if (request->stream_response_callback != NULL) {
     // Request status is always success here as stream callbacks are possible
     // only if the request has been sent out successfully.
@@ -181,7 +186,6 @@ static void complete_request_(IotaStatus request_status,
                               IotaHttpClientProvider* iota_provider,
                               IotaCurlRequest* request) {
   long curl_response_status_code;
-
   curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
                     &curl_response_status_code);
   request->response->http_status_code = curl_response_status_code;
