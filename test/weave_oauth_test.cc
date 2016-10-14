@@ -32,6 +32,7 @@
 
 using ::testing::InSequence;
 using ::testing::Return;
+using ::testing::StartsWith;
 using ::testing::_;
 
 namespace iota {
@@ -114,8 +115,9 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
 
   // Once the oauth is refreshed, the device will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
   // And it will update the device state.
@@ -168,8 +170,9 @@ TEST(WeaveOAuthTest, OAuth2RefreshRequestErrorResponse) {
 
   // Once the oauth is refreshed, the device will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
   // And it will update the device state.
@@ -234,8 +237,9 @@ TEST(WeaveOAuthTest, OAuth2RefreshJsonErrorResponse) {
 
   // Once the oauth is refreshed, the device will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
   // And it will update the device state.
@@ -281,8 +285,9 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
 
   // Initial command queue query.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
   daemon.RunUntilInactive();
@@ -370,8 +375,9 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandQueue) {
 
   // Failing command queue fetch.
   TestHttpcAuthFailureResponse auth_failure;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&auth_failure))
       .RetiresOnSaturation();
 
@@ -382,8 +388,9 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandQueue) {
 
   // Successful command queue query.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
   daemon.RunUntilInactive();
@@ -409,8 +416,9 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
 
   // Initial command queue with command.
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
   // Failure to update command state.

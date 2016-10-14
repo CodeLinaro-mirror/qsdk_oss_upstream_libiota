@@ -519,7 +519,8 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
   IotaHttpFormValue values[] = {
       iota_http_form_value("deviceId", cloud->settings->device_id),
       iota_http_form_value("maxResults", "3"),
-  };
+      iota_http_form_value("reason",
+                           iota_gcm_state_to_string(cloud->gcm_fsm.state))};
 
   iota_weave_cloud_command_queue_state_set_pending(&cloud->cmdq_fsm,
                                                    cloud->providers->time);
