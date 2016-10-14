@@ -397,7 +397,7 @@ class TestHttpcProvider {
   // failures.
   void SendRequestInternal(IotaHttpClientRequest* request,
                            IotaHttpClientRequestId* request_id);
-  ProviderHeader provider_;
+  ProviderHeader provider_ = {};
 
   bool is_connected_ = true;
 

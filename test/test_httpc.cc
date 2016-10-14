@@ -122,6 +122,7 @@ TestHttpcProvider::TestHttpcProvider() {
   provider_.self = this;
   provider_.httpc.send_request = &send_request_;
   provider_.httpc.set_connected = &set_connected_;
+  provider_.httpc.flush_requests = NULL;
   provider_.httpc.destroy = &destroy_;
 }
 
