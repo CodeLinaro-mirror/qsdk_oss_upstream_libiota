@@ -64,7 +64,7 @@ static const int kMaxScanRetryCount = 5;
 
 // Number of seconds to wait for SNTP acquisition before proceeding without
 // a time fix
-static const int kMaxSntpWaitSeconds = 9;
+static const int kMaxSntpWaitSeconds = 5;
 
 // IP assigned by DHCP.
 static A_INT32 g_iota_ip_address_ = 0;
