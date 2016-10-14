@@ -697,6 +697,8 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
                                         cloud->providers->time);
     if (is_iota_http_auth_failure(response)) {
       iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+    } else {
+      iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
     }
     return -1;
   }
