@@ -168,8 +168,6 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 
   float target_brightness = IOTA_MAP_GET(params, brightness);
 
-  dimmer_set_state_(self, target_brightness);
-
   GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
   GoogOnOff_OnOffState on_off_state =
       IOTA_MAP_GET(GoogOnOff_get_state(on_off), state);
@@ -178,10 +176,12 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
     IOTA_LOG_INFO("Brightness is zero, turning light off.");
     onoff_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
 
-  } else if (target_brightness != 0 &&
-             on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
-    IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
-    onoff_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
+  } else if (target_brightness != 0) {
+    if (on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
+      IOTA_LOG_INFO("Brightness is non-zero, turning light on.");
+      onoff_set_state_(on_off, GoogOnOff_ON_OFF_STATE_ON);
+    }
+    dimmer_set_state_(self, target_brightness);
   }
   return kIotaTraitCallbackStatusSuccess;
 }
