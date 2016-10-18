@@ -18,6 +18,7 @@
 #include "iota/string_utils.h"
 #include "src/jsmn_utils.h"
 #include "src/log.h"
+#include "src/macro.h"
 
 #include <stdio.h>
 #include <stdlib.h>
