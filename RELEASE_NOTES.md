@@ -1,3 +1,96 @@
+# 2016-10-18, 1.0.0-beta-9
+
+Our original intention was to call this 1.0.0-rc1 (release candidate 1), however
+we've encountered some stability issues on Qualcomm 4010 boards. We suspect
+this to be an issue with the .64 version of the Qualcomm SDK, but we're still
+in the process of diagnosing the problem.
+
+So we're releasing this as beta-9 with the caveat that 4010 users may encounter
+random crashes. Users of other platforms should not be affected by the
+instability. Users on the 4010 should be able to build light devices with full
+ColorXy/ColorTemp support, they just won't be ready for production use.
+
+We're working with Qualcomm to find and fix the root cause. Please contact your
+Qualcomm representative for more information.
+
+## Dependency changes
+
+*   QCA4010 requires firmware version 5.0.0.64. This addresses the issues with
+    maximum HTTP payload size that prevented full ColorXy/ColorTemp lights from
+    working. However, as noted above, it seems to have regressed in terms of
+    stability.
+
+    You will need to change your tunable_input.txt file (from the Qualcomm SDK)
+    in order to select an appropriate maximum HTTP payload size. We recommend
+    8192 bytes. Please see the `Create a Flash Image` section of
+    [platform/qc4010/README.md](/platform/qc4010/README.md) for more
+    information.
+
+## Changes in libiota
+
+*   Added the ability to register a callback for iota events.
+
+    We added the platform specific daemon methods
+    `host_iota_daemon_set_event_callback`, `mw_iota_daemon_set_event_callback`,
+    and `qc_iota_daemon_set_event_callback`. These can be used to register a
+    function which will be notified of iota events. The current set of events is
+    defined in [include/iota/cloud/weave.h](/include/iota/cloud/weave.h), and
+    includes `kIotaWeaveCloudRegistrationFailedEvent`,
+    `kIotaWeaveCloudRegistrationSucceededEvent`, and
+    `kIotaWeaveCloudWipeoutCompletedEvent`.
+
+*   Fixed the code generated for the ColorXy trait.
+
+*   Added ColorXy and ColorTemp traits to the [host based light
+    example](/examples/host/light/]. Includes code to interpolate out-of-bounds
+    color coordinates, and to properly handle the ColorMode trait.
+
+*   Fixes for the `iota-wipeout` CLI command on MW302 and QC4010 devices.
+
+*   Fixed an issue where libiota uses a large amount of CPU on Linux before
+    device registration.
+
+*   Improved handling of device creation failures, such as when a device is
+    created with the wrong model manifest prefix.
+
+*   Added an [mw302 based outlet example](/examples/mw302/outlet).
+
+*   Added a simplified [mw302 based thermostat
+    example](/examples/mw302/hvac_controller). This example does not yet respect
+    the device guide.
+
+*   Corrected the handling of `brightness = 0` on the [host based light
+    example](/examples/host/light/) to match the device guide.
+
+*   Improved our handling of HTTP errors on the notification channel.
+
+*   We now disconnect and reconnect the notification channel if we fail to parse
+    a notification.
+
+## Required changes to third party code
+
+*   QC4010 users must update to the 5.0.0.64 firmware and modify their
+    tunable_input.txt file to specific a maximum HTTP payload of 8192 bytes.
+    Please see the `Create a Flash Image` section of
+    [platform/qc4010/README.md](/platform/qc4010/README.md) for more
+    information.
+
+    Note that there are known stability issues on the QC4010 which we are
+    currently diagnosing.
+
+## Known issues
+
+*   We're missing an event to signal the online/offline of our notification
+    channel. We're working on this for the next release.
+
+*   This version of libiota, running on the latest 5.0.0.64 QC4010 firmware, has
+    known stability issues. We're actively working on this with Qualcomm.
+
+*   The Qualcomm SDK has a known issue with snprintf which can result in
+    an improper (but still "safe") NULL termination of the resulting string.
+    This can cause issues serializing floats in libiota.  Qualcomm has
+    prepared a fix in firmware version 5.0.0.65.
+
 # 2016-10-05, 1.0.0-beta-8
 
 Please read through these release notes carefully before upgrading from a
@@ -71,10 +164,10 @@ We've made the following changes to code that libiota depends on:
     samples, and means that third parties don't need to reinvent logging if they
     don't want to.
 
-*   Log messages now include a timestamp that contains the last 7 digits of
-    unix time followed by a dot, followed by 3 digits of milliseconds since the
-    last tick.
-    
+*   Log messages now include a timestamp that contains the last 7 digits of unix
+    time followed by a dot, followed by 3 digits of milliseconds since the last
+    tick.
+
 *   Applications can now post a callback to be invoked in the context of the
     daemon thread.
 
@@ -255,6 +348,6 @@ We've made the following changes to code that libiota depends on:
     to accommodate larger request payloads. This issue does not affect the
     "host" or MW302 platforms.
 
-*   Only one instance of the host light example can run per machine. This
-    is due to some file name assumptions. We expect to address this issue in the
-    next release.
+*   Only one instance of the host light example can run per machine. This is due
+    to some file name assumptions. We expect to address this issue in the next
+    release.
