@@ -276,7 +276,7 @@ static ssize_t oauth_refresh_callback_(IotaStatus request_status,
   } else {
     if (is_iota_weave_oauth_account_removed(&result_bytes)) {
       IOTA_LOG_WARN("OAuth Credentials Removed, wiping registration");
-      iota_weave_cloud_wipeout(cloud);
+      cloud->state = kIotaWeaveCloudStateWipeout;
     } else {
       if (is_iota_http_success_ignore_truncation(response)) {
         IOTA_LOG_ERROR("OAuth Response too large, retrying.");
