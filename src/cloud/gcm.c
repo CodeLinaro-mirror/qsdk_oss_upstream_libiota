@@ -725,6 +725,10 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
     iota_http_backoff_state_set_success(&cloud->gcm_backoff);
   }
 
+  if (cloud->gcm_fsm.state == kIotaGcmConnectionPending) {
+    iota_gcm_state_set_connected(&cloud->gcm_fsm);
+  }
+
   return processed_length;
 }
 

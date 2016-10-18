@@ -40,9 +40,15 @@ typedef enum {
   kIotaWeaveCloudRegistrationFailedEvent = 0,
   kIotaWeaveCloudRegistrationSucceededEvent = 1,
   kIotaWeaveCloudWipeoutCompletedEvent = 2,
+  kIotaWeaveCloudOnlineStatusChangedEvent = 3,
 } IotaWeaveCloudEventType;
 
 typedef struct {
+  union {
+    struct {
+      bool online;
+    } online_status_changed;
+  };
 } IotaWeaveEventData;
 
 typedef void (*IotaWeaveCloudRegistrationComplete)(IotaWeaveCloud* cloud,
@@ -60,6 +66,7 @@ struct IotaWeaveCloud_ {
   IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;
   IotaGcmStateMachine gcm_fsm;
+  IotaGcmState last_gcm_fsm_state;
   IotaGcmAckQueue* gcm_ack_queue;
 
   IotaSettings* settings;

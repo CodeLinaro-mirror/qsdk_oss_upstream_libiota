@@ -240,6 +240,19 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     }
   }
 
+  if ((cloud->gcm_fsm.state != cloud->last_gcm_fsm_state) &&
+      (cloud->gcm_fsm.state == kIotaGcmConnected ||
+       cloud->last_gcm_fsm_state == kIotaGcmConnected)) {
+    IotaWeaveEventData weave_event_data;
+    weave_event_data.online_status_changed.online =
+        (cloud->gcm_fsm.state == kIotaGcmConnected);
+    if (cloud->event_callback) {
+      cloud->event_callback(kIotaWeaveCloudOnlineStatusChangedEvent,
+                            &weave_event_data, cloud->event_callback_user_data);
+    }
+    cloud->last_gcm_fsm_state = cloud->gcm_fsm.state;
+  }
+
   if (iota_weave_cloud_should_poll_command_queue(cloud)) {
     iota_weave_cloud_get_command_queue(cloud);
     return true;
