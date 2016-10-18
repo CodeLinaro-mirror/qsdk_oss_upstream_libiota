@@ -145,6 +145,23 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
             *(field_table[j].field_pointer.integer_value) = value;
             break;
           }
+          case kIotaFieldTypeUnsignedInteger: {
+            if (!is_iota_status_success(
+                    status = check_type(JSMN_PRIMITIVE, token->type,
+                                        field_table[j].tag))) {
+              return status;
+            }
+            uint32_t value = strtoul(json_bytes + token->start, NULL, 10);
+            if (value < field_table[j].minimum.unsigned_integer_value ||
+                value > field_table[j].maximum.unsigned_integer_value) {
+              IOTA_LOG_WARN("Range violation for %s: %d", field_table[j].tag,
+                            value);
+              return kIotaStatusJsonParserRangeViolation;
+            }
+            field_table[j].is_present = true;
+            *(field_table[j].field_pointer.unsigned_integer_value) = value;
+            break;
+          }
           case kIotaFieldTypeFloat: {
             if (!is_iota_status_success(
                     status = check_type(JSMN_PRIMITIVE, token->type,
@@ -155,7 +172,8 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
             float value = iota_strtof(json_bytes + token->start, NULL);
             if (value < field_table[j].minimum.float_value ||
                 value > field_table[j].maximum.float_value) {
-              IOTA_LOG_WARN("Range violation for %s: %f", field_table[j].tag, value);
+              IOTA_LOG_WARN("Range violation for %s: %f", field_table[j].tag,
+                            value);
               return kIotaStatusJsonParserRangeViolation;
             }
 
@@ -334,6 +352,19 @@ IotaField iota_field_integer(const char* tag,
                      .field_pointer.integer_value = output_ptr,
                      .minimum.integer_value = min,
                      .maximum.integer_value = max,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_unsigned_integer(const char* tag,
+                                      uint32_t* output_ptr,
+                                      IotaFieldRequiredType is_required,
+                                      uint32_t min,
+                                      uint32_t max) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeInteger,
+                     .field_pointer.unsigned_integer_value = output_ptr,
+                     .minimum.unsigned_integer_value = min,
+                     .maximum.unsigned_integer_value = max,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 

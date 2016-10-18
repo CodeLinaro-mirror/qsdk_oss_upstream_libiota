@@ -77,24 +77,18 @@ iota_json_object_pair(
 %% elif is_field(field, 'ENUM')
       iota_json_string({{ c_type(field, 'value_to_str') }}(
         {{ field_data(identifier, field) }}))
-%% elif c_type(field) == 'char'
+%% elif is_field(field, 'STRING')
       iota_json_string({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'bool'
+%% elif is_field(field, 'BOOL')
       iota_json_boolean({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'uint16_t'
-      iota_json_uint16({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'int16_t'
-      iota_json_int16({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'uint32_t'
-      iota_json_uint32({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'int32_t'
+%% elif is_field(field, 'INT32')
       iota_json_int32({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'float'
+%% elif is_field(field, 'UINT32')
+      iota_json_uint32({{ field_data(identifier, field) }})
+%% elif is_field(field, 'FLOAT')
       iota_json_float({{ field_data(identifier, field) }})
-%% elif c_type(field) == 'double'
-      iota_json_double({{ field_data(identifier, field) }})
 %%     else
-      {{ error('Unknown c_type: ' + c_type(field)) }}
+      {{ error('Unknown field type: ' + field.data_type) }}
 %%     endif
   )
 %% endmacro
@@ -143,7 +137,14 @@ iota_json_object_pair(
        {{ field.metadata.max_value if field.metadata.max_value != None
              else 'INT32_MAX' }})
 %% elif is_field(field, 'UINT32')
-{{ error('TODO(rginda): Implement iota_field_uinteger32.') }}
+     iota_field_unsigned_integer(
+       {{ quote(field.camel_name) }},
+       &{{ field_data(identifier, field) }},
+       {{ iota_field_required_type(field) }},
+       {{ field.metadata.min_value if field.metadata.min_value != None
+             else '0' }},
+       {{ field.metadata.max_value if field.metadata.max_value != None
+             else 'UINT32_MAX' }})
 %% elif is_field(field, 'INT64')
 {{ error('TODO(rginda): Implement iota_field_integer64.') }}
 %% elif is_field(field, 'UINT64')
