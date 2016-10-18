@@ -382,7 +382,7 @@ static IotaDaemon* create_daemon_(void) {
   onoff_set_state_(onoff, GoogOnOff_ON_OFF_STATE_OFF);
 
   GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
-  dimmer_set_state_(dimmer, 0);
+  dimmer_set_state_(dimmer, 0.5);
   GoogBrightness_set_callbacks(
       dimmer, NULL,
       (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
