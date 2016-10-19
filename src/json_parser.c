@@ -216,8 +216,22 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
           }
           case kIotaFieldTypeBoolean: {
             field_table[j].is_present = true;
-            *(field_table[j].field_pointer.boolean_value) = iota_json_strcmp(
-                &json_context->json, &(json_context->tokens[i]), "true");
+            if (token->type == JSMN_PRIMITIVE &&
+                token->end - token->start == 4 &&
+                strncmp(json_bytes + token->start, "true", 4) == 0) {
+              *(field_table[j].field_pointer.boolean_value) = true;
+            } else if (token->type == JSMN_PRIMITIVE &&
+                       token->end - token->start == 5 &&
+                       strncmp(json_bytes + token->start, "false", 5) == 0) {
+              *(field_table[j].field_pointer.boolean_value) = false;
+            } else {
+              char buffer[TOKEN_BUFFER_SIZE];
+              IOTA_LOG_WARN(
+                  "Unexpected boolean for %s. Token value [[%s]]",
+                  field_table[j].tag,
+                  token_to_string(buffer, sizeof(buffer), json_bytes, token));
+              return kIotaStatusJsonUnexpectedValue;
+            }
             break;
           }
           case kIotaFieldTypeEnum: {
