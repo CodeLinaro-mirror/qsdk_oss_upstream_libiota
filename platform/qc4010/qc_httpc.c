@@ -602,6 +602,9 @@ static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
   qc_httpc->is_wifi_connected = is_connected;
+  if (!is_connected) {
+    qc_iota_httpc_run_once(provider, 0);
+  }
 }
 
 static void destroy_(IotaHttpClientProvider* provider) {
