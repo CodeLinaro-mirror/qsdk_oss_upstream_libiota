@@ -30,6 +30,7 @@
 #include <pthread.h>
 #include <unistd.h>
 #include <inttypes.h>
+#include <errno.h>
 
 #include "iota/log.h"
 #include "iota/oauth_keys.h"
@@ -43,7 +44,7 @@ static GoogLightDevice* g_light_;
 /**
  * Signals the handler to gracefully shut down the daemon.
  */
-void signal_handler(int sig) {
+static void signal_handler_(int sig) {
   // Reset the handler to default for this signal so that future attempts
   // kill the program.
   struct sigaction action;
@@ -59,9 +60,9 @@ void signal_handler(int sig) {
   }
 }
 
-void register_signal_handler() {
+static void register_signal_handler_() {
   struct sigaction action;
-  action.sa_handler = signal_handler;
+  action.sa_handler = signal_handler_;
   if (sigemptyset(&action.sa_mask) != 0) {
     perror("sigemptyset failed: ");
     exit(1);
@@ -569,6 +570,136 @@ static void connectivity_event_register_(void* args) {
   }
 }
 
+#define HOST_CLI_MAX_COMMAND_NAME 256
+#define HOST_CLI_MAX_ARGS 16
+
+#define GOOG_COUNT_OF(arr_) (sizeof(arr_) / sizeof(arr_[0]))
+
+typedef struct host_cli_command_ {
+  char name[HOST_CLI_MAX_COMMAND_NAME];
+  const char* help;
+  void (*function)(int argc, const char** argv);
+} host_cli_command;
+
+static void host_cli_help_(int argc, const char** argv);
+static void host_cli_update_power_switch_(int argc, const char** argv);
+
+static host_cli_command host_cli_commands[] = {
+    {.name = "help", .help = "Display help menu", .function = host_cli_help_},
+    {.name = "?", .help = "Display help menu", .function = host_cli_help_},
+    {.name = "iota-update-power-switch",
+     .help = "Turn on/off power switch",
+     .function = host_cli_update_power_switch_},
+};
+
+static void host_cli_help_(int argc, const char** argv) {
+  int i;
+  int cmd_count = GOOG_COUNT_OF(host_cli_commands);
+  fprintf(stdout, "Help menu:\n");
+  for (i = 0; i < cmd_count; i++) {
+    host_cli_command cmd = host_cli_commands[i];
+    fprintf(stdout, "%30s\t%s\n", cmd.name, cmd.help);
+  }
+}
+
+static void host_set_power_switch_on_(void* context) {
+  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
+  onoff_set_state_(power_switch, GoogOnOff_ON_OFF_STATE_ON);
+}
+
+static void host_set_power_switch_off_(void* context) {
+  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
+  onoff_set_state_(power_switch, GoogOnOff_ON_OFF_STATE_OFF);
+}
+
+static void host_cli_update_power_switch_(int argc, const char** argv) {
+  if (argc != 2) {
+    IOTA_LOG_INFO("Expected on / off state");
+    return;
+  }
+
+  if (!strcasecmp(argv[1], "on")) {
+    host_iota_daemon_queue_application_job(g_iota_daemon_,
+                                           host_set_power_switch_on_, NULL);
+  } else if (!strcasecmp(argv[1], "off")) {
+    host_iota_daemon_queue_application_job(g_iota_daemon_,
+                                           host_set_power_switch_off_, NULL);
+  } else {
+    IOTA_LOG_INFO("Invalid power switch state");
+  }
+
+  return;
+}
+
+static host_cli_command* host_lookup_cli_command_(const char* name) {
+  int i;
+  int cmd_count = GOOG_COUNT_OF(host_cli_commands);
+
+  for (i = 0; i < cmd_count; i++) {
+    host_cli_command* cmd = &(host_cli_commands[i]);
+    if (strcmp(name, cmd->name) == 0) {
+      return cmd;
+    }
+  }
+  return NULL;
+}
+
+static void host_process_cli_command_(char* str) {
+  int argc = 0;
+  const char* argv[HOST_CLI_MAX_ARGS];
+  host_cli_command* cmd = NULL;
+
+  char* ptr = strtok(str, " \t\n");
+  while (ptr) {
+    argv[argc] = ptr;
+    argc++;
+    ptr = strtok(NULL, " \t\n");
+  }
+
+  if (argc) {
+    cmd = host_lookup_cli_command_(argv[0]);
+    if (cmd) {
+      cmd->function(argc, argv);
+    } else {
+      IOTA_LOG_WARN("Invalid cli command: %s", argv[0]);
+    }
+  }
+}
+
+static void handle_cli_fn_(void* args) {
+  char* str = NULL;
+  size_t n = 0;
+  ssize_t read;
+  fprintf(stdout, "\n");
+
+  while (1) {
+    fprintf(stdout, "> ");
+    read = getline(&str, &n, stdin);
+    if (read > 1) {
+      host_process_cli_command_(str);
+    } else if (read == -1) {
+      IOTA_LOG_ERROR("Error reading cli, err: %s", strerror(errno));
+      exit(1);
+    }
+  }
+
+  if (str) {
+    free(str);
+  }
+}
+
+static void host_cli_init_() {
+  pthread_t cli_thread;
+
+  if (pthread_create(&cli_thread, NULL, (void*)&handle_cli_fn_, NULL)) {
+    IOTA_LOG_ERROR("Failed to create CLI thread, err: %s", strerror(errno));
+    exit(1);
+  }
+  pthread_detach(cli_thread);
+
+  return;
+}
+
 int main(int argc, char** argv) {
   IOTA_LOG_INFO("Starting light example.");
 
@@ -590,7 +721,9 @@ int main(int argc, char** argv) {
   }
 
   // Register signal handler to catch interrupt.
-  register_signal_handler();
+  register_signal_handler_();
+
+  host_cli_init_();
 
   // Create the daemon and run it.
   host_iota_daemon_create_and_run((void*)create_daemon_);
@@ -606,8 +739,13 @@ int main(int argc, char** argv) {
                                    connectivity_check_(network_iface));
 
     // Start thread to observe connectivity events.
-    pthread_create(&connectivity_thread, NULL,
-                   (void*)&connectivity_event_register_, (void*)network_iface);
+    if (pthread_create(&connectivity_thread, NULL,
+                       (void*)&connectivity_event_register_,
+                       (void*)network_iface)) {
+      IOTA_LOG_ERROR("Failed to create connectivity thread, err: %s",
+                     strerror(errno));
+      exit(1);
+    }
     pthread_detach(connectivity_thread);
   } else {
     // If no interface is specified, force state to connected.
