@@ -16,8 +16,6 @@
 
 #include "platform/host/daemon.h"
 
-#include <errno.h>
-#include <mqueue.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
@@ -30,19 +28,7 @@
 #include "platform/host/posix_time.h"
 #include "src/log.h"
 
-#define HOST_IOTA_JOB_QUEUE_NAME "/iota-jobs"
-
-typedef struct {
-  IotaDaemon base;
-
-  // TODO(prashanthsw):
-  // Replace mqueue with a more appropriate in-process work queue.
-  mqd_t writer_queue;
-  mqd_t reader_queue;
-  sem_t* exit_semaphore;
-  volatile bool is_connected;
-  bool provider_ownership;
-} HostIotaDaemon;
+#define HOST_IOTA_MAX_JOBS 5
 
 typedef enum {
   kDaemonEventTypeUnknown = 0,
@@ -76,8 +62,20 @@ typedef struct {
 } DaemonEvent;
 
 typedef struct {
+  IotaDaemon base;
+
+  DaemonEvent event_queue[HOST_IOTA_MAX_JOBS];
+  unsigned int reader_event;
+  unsigned int writer_event;
+  sem_t producer_lock;
+
+  sem_t* exit_semaphore;
+  volatile bool is_connected;
+  bool provider_ownership;
+} HostIotaDaemon;
+
+typedef struct {
   HostIotaDaemonBuilderCallback builder;
-  mqd_t writer_queue;
   sem_t* semaphore;
 } CreateArgs_;
 
@@ -88,59 +86,76 @@ typedef struct {
   sem_t semaphore;
 } RegistrationResult_;
 
+static IotaStatus enqueue_job_(IotaDaemon* daemon, DaemonEvent* event) {
+  HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
+  unsigned int next_event =
+      (host_daemon->writer_event + 1) % HOST_IOTA_MAX_JOBS;
+  if (!host_daemon) {
+    IOTA_LOG_ERROR("Daemon not initialized.");
+    return kIotaStatusJobQueueEnqueueFailure;
+  } else if (host_daemon->reader_event == next_event) {
+    IOTA_LOG_ERROR("Not enough space in queue to add job.");
+    return kIotaStatusJobQueueInsufficientSpace;
+  } else if (sem_wait(&host_daemon->producer_lock) != 0) {
+    IOTA_LOG_ERROR("Failed to add job to queue.");
+    return kIotaStatusJobQueueEnqueueFailure;
+  }
+  host_daemon->event_queue[next_event] = *event;
+  host_daemon->writer_event = next_event;
+  sem_post(&host_daemon->producer_lock);
+  return kIotaStatusSuccess;
+}
+
 static void process_queue_(IotaDaemon* daemon) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
-
   DaemonEvent event;
-  struct mq_attr attr;
-  unsigned int priority;
 
-  mq_getattr(host_daemon->reader_queue, &attr);
-  if (attr.mq_curmsgs != 0) {
-    while (mq_receive(host_daemon->reader_queue, (char*)&event,
-                      sizeof(DaemonEvent), &priority) != -1) {
-      switch (event.type) {
-        case kDaemonEventTypeApplicationJob:
-          event.u.application_job.callback(event.u.application_job.user_data);
-          break;
-        case kDaemonEventTypeRegistrationJob: {
-          RegistrationResult_* result = event.u.registration_job.user_data;
-          if (!host_daemon->is_connected) {
-            IOTA_LOG_INFO("No network connection, unable to register.");
-            result->callback(kIotaStatusRegistrationFailedInit,
-                             result->user_data);
-          } else {
-            IOTA_LOG_INFO("Registering with ticket %s",
-                          event.u.registration_job.ticket);
-            iota_weave_cloud_register(
-                daemon->cloud, event.u.registration_job.ticket,
-                event.u.registration_job.callback, result);
-          }
-          break;
+  while (host_daemon->reader_event != host_daemon->writer_event) {
+    host_daemon->reader_event =
+        (host_daemon->reader_event + 1) % HOST_IOTA_MAX_JOBS;
+    event = host_daemon->event_queue[host_daemon->reader_event];
+    switch (event.type) {
+      case kDaemonEventTypeApplicationJob:
+        event.u.application_job.callback(event.u.application_job.user_data);
+        break;
+      case kDaemonEventTypeRegistrationJob: {
+        RegistrationResult_* result = event.u.registration_job.user_data;
+        if (!host_daemon->is_connected) {
+          IOTA_LOG_INFO("No network connection, unable to register.");
+          result->callback(kIotaStatusRegistrationFailedInit,
+                           result->user_data);
+        } else {
+          IOTA_LOG_INFO("Registering with ticket %s",
+                        event.u.registration_job.ticket);
+          iota_weave_cloud_register(daemon->cloud,
+                                    event.u.registration_job.ticket,
+                                    event.u.registration_job.callback, result);
         }
-        case kDaemonEventTypeConnectivityJob:
-          host_daemon->is_connected = event.u.connectivity_job.is_connected;
-          if (daemon->providers.httpc->set_connected != NULL) {
-            daemon->providers.httpc->set_connected(
-                daemon->providers.httpc, event.u.connectivity_job.is_connected);
-          }
-          IOTA_LOG_INFO("Daemon %sconnected.", host_daemon->is_connected ? "" : "dis");
-          break;
-
-        case kDaemonEventTypeWipeoutJob:
-          iota_weave_cloud_wipeout(daemon->cloud);
-          break;
-
-        case kDaemonEventTypeSetEventCallback:
-          iota_weave_cloud_set_event_callback(daemon->cloud,
-                                              event.u.set_callback_job.callback,
-                                              event.u.set_callback_job.callback_data);
-          break;
-
-        default:
-          IOTA_LOG_ERROR("Unknown job type posted to queue.");
-          break;
+        break;
       }
+      case kDaemonEventTypeConnectivityJob:
+        host_daemon->is_connected = event.u.connectivity_job.is_connected;
+        if (daemon->providers.httpc->set_connected != NULL) {
+          daemon->providers.httpc->set_connected(
+              daemon->providers.httpc, event.u.connectivity_job.is_connected);
+        }
+        IOTA_LOG_INFO("Daemon %sconnected.",
+                      host_daemon->is_connected ? "" : "dis");
+        break;
+
+      case kDaemonEventTypeWipeoutJob:
+        iota_weave_cloud_wipeout(daemon->cloud);
+        break;
+
+      case kDaemonEventTypeSetEventCallback:
+        iota_weave_cloud_set_event_callback(
+            daemon->cloud, event.u.set_callback_job.callback,
+            event.u.set_callback_job.callback_data);
+        break;
+
+      default:
+        IOTA_LOG_ERROR("Unknown job type posted to queue.");
+        break;
     }
   }
 }
@@ -171,10 +186,10 @@ static void provider_destroy_(IotaProviders* providers) {
 
 static void host_iota_daemon_destroy_(IotaDaemon* daemon) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
-  mq_unlink(HOST_IOTA_JOB_QUEUE_NAME);
   if (host_daemon->provider_ownership) {
     provider_destroy_(&daemon->providers);
   }
+  sem_destroy(&host_daemon->producer_lock);
   iota_daemon_destroy(daemon);
 }
 
@@ -182,25 +197,14 @@ static void host_iota_daemon_run_(void* args) {
   IOTA_LOG_INFO("Daemon thread started.");
   CreateArgs_* create_args = (CreateArgs_*)args;
 
-  mqd_t reader_queue = mq_open(HOST_IOTA_JOB_QUEUE_NAME, O_RDWR | O_NONBLOCK);
-  if (reader_queue == -1) {
-    IOTA_LOG_ERROR("Unable to open POSIX queue: %s", strerror(errno));
-    sem_post(create_args->semaphore);
-    // TODO(prashanthsw): Add a status field to CreateArgs to return.
-    return;
-  }
-
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)create_args->builder();
   IotaDaemon* daemon = (IotaDaemon*)host_daemon;
 
-  if (!host_daemon) {
-    IOTA_LOG_ERROR("Daemon was not created.");
+  if (sem_init(&host_daemon->producer_lock, 0, 1) == -1) {
+    IOTA_LOG_ERROR("Unable to create POSIX semaphore");
     sem_post(create_args->semaphore);
     return;
   }
-
-  host_daemon->writer_queue = create_args->writer_queue;
-  host_daemon->reader_queue = reader_queue;
 
   if (!host_daemon->is_connected) {
     IOTA_LOG_INFO("Daemon not connected, check your internet connection.");
@@ -229,7 +233,6 @@ IotaStatus host_iota_daemon_register(
     const char* ticket,
     HostIotaDaemonRegistrationCallback callback,
     void* context) {
-  HostIotaDaemon* host_daemon = (HostIotaDaemon*) daemon;
   RegistrationResult_ result = {.callback = callback, .user_data = context};
 
   if (sem_init(&result.semaphore, 0, 0) == -1) {
@@ -243,11 +246,10 @@ IotaStatus host_iota_daemon_register(
                              .callback = registration_callback_,
                              .user_data = (void*)&result}};
 
-  if (mq_send(host_daemon->writer_queue, (char*)&registration_event,
-              sizeof(DaemonEvent), 0)) {
-    IOTA_LOG_ERROR("Unable to place message in queue: %s", strerror(errno));
+  IotaStatus status = enqueue_job_(daemon, &registration_event);
+  if (!is_iota_status_success(status)) {
     sem_destroy(&result.semaphore);
-    return kIotaStatusRegistrationFailedInit;
+    return status;
   }
 
   IOTA_LOG_INFO("Waiting for registration message to be sent.");
@@ -256,34 +258,27 @@ IotaStatus host_iota_daemon_register(
   return result.status;
 }
 
-void host_iota_daemon_queue_application_job(IotaDaemon* daemon, HostIotaDaemonApplicationCallback callback, void* context) {
-  HostIotaDaemon* host_daemon = (HostIotaDaemon*) daemon;
+IotaStatus host_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    HostIotaDaemonApplicationCallback callback,
+    void* context) {
   DaemonEvent application_event = {
     .type = kDaemonEventTypeApplicationJob,
     .u.application_job = { .callback = callback,
                            .user_data = context }
   };
-  if (mq_send(host_daemon->writer_queue, (char*)&application_event,
-              sizeof(DaemonEvent), 0)) {
-    IOTA_LOG_ERROR("Unable to place message in queue");
-    return;
-  }
+  return enqueue_job_(daemon, &application_event);
 }
 
-void host_iota_daemon_wipeout(IotaDaemon* daemon) {
-  HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
+IotaStatus host_iota_daemon_wipeout(IotaDaemon* daemon) {
   DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeoutJob};
-  if (mq_send(host_daemon->writer_queue, (char*)&wipeout_event,
-              sizeof(DaemonEvent), 0)) {
-    IOTA_LOG_ERROR("Unable to place message in queue");
-    return;
-  }
+  return enqueue_job_(daemon, &wipeout_event);
 }
 
-void host_iota_daemon_set_event_callback(IotaDaemon* daemon,
-                                         IotaWeaveCloudEventCallback callback,
-                                         void* callback_data) {
-  HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
+IotaStatus host_iota_daemon_set_event_callback(
+    IotaDaemon* daemon,
+    IotaWeaveCloudEventCallback callback,
+    void* callback_data) {
   DaemonEvent set_callback_event = {
     .type = kDaemonEventTypeSetEventCallback,
     .u.set_callback_job = {
@@ -291,29 +286,15 @@ void host_iota_daemon_set_event_callback(IotaDaemon* daemon,
       .callback_data = callback_data
     }
   };
-  if (mq_send(host_daemon->writer_queue, (char*)&set_callback_event,
-              sizeof(DaemonEvent), 0)) {
-    IOTA_LOG_ERROR("Unable to place message in queue");
-    return;
-  }
+  return enqueue_job_(daemon, &set_callback_event);
 }
 
-void host_iota_daemon_set_connected(IotaDaemon* daemon, bool state) {
-  HostIotaDaemon* host_daemon = (HostIotaDaemon*) daemon;
-  if (daemon == NULL) {
-    IOTA_LOG_ERROR("Daemon is not initialized");
-    return;
-  }
-
+IotaStatus host_iota_daemon_set_connected(IotaDaemon* daemon, bool state) {
   DaemonEvent connectivity_event = {
     .type = kDaemonEventTypeConnectivityJob,
     .u.connectivity_job = { .is_connected = state }
   };
-  if (mq_send(host_daemon->writer_queue, (char*)&connectivity_event,
-              sizeof(DaemonEvent), 0)) {
-    IOTA_LOG_ERROR("Unable to place message in queue");
-    return;
-  }
+  return enqueue_job_(daemon, &connectivity_event);
 }
 
 void host_iota_daemon_stop_and_destroy(IotaDaemon* daemon) {
@@ -389,7 +370,9 @@ IotaDaemon* host_iota_daemon_create_with_providers(
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)IOTA_ALLOC(sizeof(HostIotaDaemon));
   *host_daemon = (HostIotaDaemon){
-      .base = (IotaDaemon){.device = device, .providers = providers}};
+      .base = (IotaDaemon){.device = device, .providers = providers},
+      .reader_event = 0,
+      .writer_event = 0};
 
   IotaDaemon* daemon = (IotaDaemon*)host_daemon;
 
@@ -403,35 +386,15 @@ IotaDaemon* host_iota_daemon_create_with_providers(
 }
 
 void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback builder) {
-  struct mq_attr attr;
-  mqd_t writer_queue;
-  int rv;
-
-  // Creating POSIX message queue.
-  attr.mq_maxmsg = 10;
-  attr.mq_msgsize = sizeof(DaemonEvent);
-  attr.mq_flags = 0;
-
-  writer_queue = mq_open(HOST_IOTA_JOB_QUEUE_NAME, O_RDWR | O_CREAT,
-                         S_IRUSR | S_IWUSR, &attr);
-
-  if (writer_queue == -1) {
-    IOTA_LOG_ERROR("Unable to create POSIX queue: %s", strerror(errno));
-    return;
-  }
-
   // Creating POSIX semaphore.
   sem_t semaphore;
-  rv = sem_init(&semaphore, 0, 0);
-  if (rv == -1) {
+  if (sem_init(&semaphore, 0, 0) == -1) {
     IOTA_LOG_ERROR("Unable to create POSIX sempahore.");
     return;
   }
 
   // Creating POSIX thread.
-  CreateArgs_ create_args = {.builder = builder,
-                             .semaphore = &semaphore,
-                             .writer_queue = writer_queue};
+  CreateArgs_ create_args = {.builder = builder, .semaphore = &semaphore};
 
   pthread_t tid;
   if (pthread_create(&tid, NULL, (void*)host_iota_daemon_run_, &create_args)) {

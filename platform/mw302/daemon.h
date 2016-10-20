@@ -69,20 +69,21 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
 /**
  * Clears all registration and state information.
  */
-void mw_iota_daemon_wipeout(IotaDaemon* daemon);
+IotaStatus mw_iota_daemon_wipeout(IotaDaemon* daemon);
 
 /**
  * Set the weave event callback for the application. This can be called from any
  * thread.
  */
-void mw_iota_daemon_set_event_callback(IotaDaemon* daemon,
-                                       IotaWeaveCloudEventCallback callback,
-                                       void* callback_data);
+IotaStatus mw_iota_daemon_set_event_callback(
+    IotaDaemon* daemon,
+    IotaWeaveCloudEventCallback callback,
+    void* callback_data);
 
 /**
  * Notifies the daemon when connectivity changes.
  */
-void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+IotaStatus mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
 
 /**
  * Makes a callback to an application callback function in the
@@ -90,7 +91,7 @@ void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
  * mechanism to update device state within that callback. The
  * callback is fired only once.
  */
-void mw_iota_daemon_queue_application_job(
+IotaStatus mw_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
     MwIotaDaemonApplicationCallback callback,
     void* context);

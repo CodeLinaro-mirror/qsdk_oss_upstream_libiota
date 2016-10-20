@@ -100,6 +100,15 @@ static os_thread_t daemon_event_thread_;
 static os_queue_pool_define(daemon_queue_pool_, 2 * sizeof(DaemonEvent));
 static os_queue_t daemon_queue_;
 
+static IotaStatus enqueue_job_(DaemonEvent* event) {
+  int rv = os_queue_send(&daemon_queue_, &event, OS_WAIT_FOREVER);
+  if (rv == WM_SUCCESS) {
+    IOTA_LOG_ERROR("Failed to add job to queue.");
+    return kIotaStatusJobQueueEnqueueFailure;
+  }
+  return kIotaStatusSuccess;
+}
+
 static void process_queue_(IotaDaemon* daemon) {
   DaemonEvent event;
   int rv = os_queue_recv(&daemon_queue_, &event, OS_NO_WAIT);
@@ -315,7 +324,10 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
                        .callback = register_callback_,
                        .user_data = (void*)&result}};
 
-  os_queue_send(&daemon_queue_, &registration_event, OS_WAIT_FOREVER);
+  IotaStatus status = enqueue_job_(&registration_event);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
 
   IOTA_LOG_INFO("Waiting for registration");
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
@@ -323,14 +335,15 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
   return result.status;
 }
 
-void mw_iota_daemon_wipeout(IotaDaemon* daemon) {
+IotaStatus mw_iota_daemon_wipeout(IotaDaemon* daemon) {
   DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeout};
-  os_queue_send(&daemon_queue_, &wipeout_event, OS_WAIT_FOREVER);
+  return enqueue_job_(&wipeout_event);
 }
 
-void mw_iota_daemon_set_event_callback(IotaDaemon* daemon,
-                                       IotaWeaveCloudEventCallback callback,
-                                       void* callback_data) {
+IotaStatus mw_iota_daemon_set_event_callback(
+    IotaDaemon* daemon,
+    IotaWeaveCloudEventCallback callback,
+    void* callback_data) {
   DaemonEvent set_callback_event = {
     .type = kDaemonEventTypeSetEventCallback,
     .set_callback_job = {
@@ -338,22 +351,20 @@ void mw_iota_daemon_set_event_callback(IotaDaemon* daemon,
       .callback_data  = callback_data
     }
   };
-  os_queue_send(&daemon_queue_, &set_callback_event, OS_WAIT_FOREVER);
+  return enqueue_job_(&set_callback_event);
 }
 
-void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
+IotaStatus mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
   DaemonEvent set_connected_event = {
       .type = kDaemonEventTypeConnectivityJob,
-      .connectivity_job =
-          {
-              .connected = is_connected,
-          },
+      .connectivity_job = {
+        .connected = is_connected,
+      },
   };
-
-  os_queue_send(&daemon_queue_, &set_connected_event, OS_WAIT_FOREVER);
+  return enqueue_job_(&set_connected_event);
 }
 
-void mw_iota_daemon_queue_application_job(
+IotaStatus mw_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
     MwIotaDaemonApplicationCallback callback,
     void* context) {
@@ -365,7 +376,7 @@ void mw_iota_daemon_queue_application_job(
           },
   };
 
-  os_queue_send(&daemon_queue_, &application_job_event, OS_WAIT_FOREVER);
+  return enqueue_job_(&application_job_event);
 }
 
 void mw_iota_daemon_destroy(IotaDaemon* daemon) {

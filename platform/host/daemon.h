@@ -100,24 +100,26 @@ IotaStatus host_iota_daemon_register(
 /**
  * Clears all registration and state information.
  */
-void host_iota_daemon_wipeout(IotaDaemon* daemon);
+IotaStatus host_iota_daemon_wipeout(IotaDaemon* daemon);
 
 /**
  * Set the weave event callback for the application. This can be called from any
  * thread.
  */
-void host_iota_daemon_set_event_callback(IotaDaemon* daemon,
-                                         IotaWeaveCloudEventCallback callback,
-                                         void* callback_data);
+IotaStatus host_iota_daemon_set_event_callback(
+    IotaDaemon* daemon,
+    IotaWeaveCloudEventCallback callback,
+    void* callback_data);
 /**
  * Sets the network connection state of the daemon.
  */
-void host_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+IotaStatus host_iota_daemon_set_connected(IotaDaemon* daemon,
+                                          bool is_connected);
 
 /**
  * Runs application callback in the daemon thread context.
  */
-void host_iota_daemon_queue_application_job(
+IotaStatus host_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
     HostIotaDaemonApplicationCallback callback,
     void* context);
