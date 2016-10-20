@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/lock.proto
 
-#include "iota/schema/traits/goog_lock.h"
+#include "include/iota/schema/traits/goog_lock.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"

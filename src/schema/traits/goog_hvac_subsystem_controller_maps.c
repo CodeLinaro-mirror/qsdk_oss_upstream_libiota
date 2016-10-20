@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_hvac_subsystem_controller_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogHvacSubsystemController_SetConfig_Params_on_change_(
     GoogHvacSubsystemController_SetConfig_Params* self) {
   if (self->on_change_) {

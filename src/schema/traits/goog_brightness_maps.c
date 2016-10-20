@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_brightness_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogBrightness_SetConfig_Params_on_change_(
     GoogBrightness_SetConfig_Params* self) {
   if (self->on_change_) {

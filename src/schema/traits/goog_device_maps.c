@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_device_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogDevice_SetConfig_Params_on_change_(GoogDevice_SetConfig_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);

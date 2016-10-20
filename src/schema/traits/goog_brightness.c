@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/brightness.proto
 
-#include "iota/schema/traits/goog_brightness.h"
+#include "include/iota/schema/traits/goog_brightness.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"

@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_color_mode_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogColorMode_State_on_change_(GoogColorMode_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);

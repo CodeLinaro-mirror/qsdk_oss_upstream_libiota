@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_temp_setting_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogTempSetting_SetConfig_Params_on_change_(
     GoogTempSetting_SetConfig_Params* self) {
   if (self->on_change_) {

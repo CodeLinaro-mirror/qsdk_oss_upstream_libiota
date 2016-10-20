@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/color_temp.proto
 
-#include "iota/schema/traits/goog_color_temp.h"
+#include "include/iota/schema/traits/goog_color_temp.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"

@@ -35,6 +35,13 @@
 extern "C" {
 #endif
 
+typedef struct GoogColorXy_ColorCoordinate_Array_
+    GoogColorXy_ColorCoordinate_Array;
+
+typedef void (*GoogColorXy_ColorCoordinate_Array_OnChange)(
+    GoogColorXy_ColorCoordinate_Array* self,
+    void* data);
+
 typedef struct GoogColorXy_ColorCoordinate_ GoogColorXy_ColorCoordinate;
 
 typedef void (*GoogColorXy_ColorCoordinate_OnChange)(
@@ -107,6 +114,22 @@ struct GoogColorXy_ColorCoordinate_ {
 
   void (*del_color_x_)(GoogColorXy_ColorCoordinate* self);
 };
+
+struct GoogColorXy_ColorCoordinate_Array_ {
+  GoogColorXy_ColorCoordinate** items;
+  uint32_t count;
+  GoogColorXy_ColorCoordinate_Array_OnChange on_change_;
+  void* on_change_data_;
+};
+
+void GoogColorXy_ColorCoordinate_Array_init(
+    GoogColorXy_ColorCoordinate_Array* self,
+    GoogColorXy_ColorCoordinate_Array_OnChange on_change,
+    void* on_change_data);
+
+IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
+    GoogColorXy_ColorCoordinate_Array* self,
+    uint32_t count);
 
 typedef struct GoogColorXy_SetConfig_Params_ GoogColorXy_SetConfig_Params;
 

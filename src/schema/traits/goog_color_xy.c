@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/color_xy.proto
 
-#include "iota/schema/traits/goog_color_xy.h"
+#include "include/iota/schema/traits/goog_color_xy.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"

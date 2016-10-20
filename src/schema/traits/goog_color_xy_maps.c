@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_color_xy_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogColorXy_ColorCoordinate_on_change_(GoogColorXy_ColorCoordinate* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
@@ -161,6 +163,89 @@ void GoogColorXy_ColorCoordinate_init(
       .set_color_x_ = GoogColorXy_ColorCoordinate_set_color_x_,
       .del_color_x_ = GoogColorXy_ColorCoordinate_del_color_x_,
   };
+}
+
+void GoogColorXy_ColorCoordinate_Array_init(
+    GoogColorXy_ColorCoordinate_Array* self,
+    GoogColorXy_ColorCoordinate_Array_OnChange on_change,
+    void* on_change_data) {
+  self->items = NULL;
+  self->count = 0;
+  self->on_change_ = on_change;
+  self->on_change_data_ = on_change_data;
+}
+
+void GoogColorXy_ColorCoordinate_Array_on_item_change_(
+    GoogColorXy_ColorCoordinate* item,
+    void* data) {
+  GoogColorXy_ColorCoordinate_Array* self =
+      (GoogColorXy_ColorCoordinate_Array*)data;
+  if (self->on_change_) {
+    self->on_change_(self, self->on_change_data_);
+  }
+}
+
+IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
+    GoogColorXy_ColorCoordinate_Array* self,
+    uint32_t count) {
+  if (self->count == count) {
+    return kIotaStatusSuccess;
+  }
+
+  if (count == 0) {
+    for (uint32_t i = 0; i < self->count; i++) {
+      IOTA_FREE(self->items[i]);
+    }
+
+    IOTA_FREE(self->items);
+    self->count = 0;
+  } else if (count < self->count) {
+    for (uint32_t i = self->count - 1; i >= count; i--) {
+      IOTA_FREE(self->items[i]);
+      self->items[i] = NULL;
+    }
+    self->count = count;
+  } else {
+    self->items = IOTA_REALLOC(
+        self->items, count * sizeof(GoogColorXy_ColorCoordinate_Array*));
+    if (!self->items) {
+      return kIotaStatusNullPointer;
+    }
+
+    for (uint32_t i = self->count; i < count; i++) {
+      self->items[i] = IOTA_ALLOC(sizeof(GoogColorXy_ColorCoordinate));
+      if (!self->items[i]) {
+        return kIotaStatusNullPointer;
+      }
+
+      // Update count in this loop so that we keep an accurate track of
+      // what to free in the event that IOTA_ALLOC fails on the next iteration
+      // of this loop.
+      self->count = i + 1;
+      GoogColorXy_ColorCoordinate_init(
+          self->items[i], GoogColorXy_ColorCoordinate_Array_on_item_change_,
+          self);
+    }
+  }
+
+  if (self->on_change_) {
+    self->on_change_(self, self->on_change_data_);
+  }
+
+  return kIotaStatusSuccess;
+}
+bool GoogColorXy_ColorCoordinate_Array_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  // TODO(rginda)
+  return true;
+}
+IotaStatus GoogColorXy_ColorCoordinate_Array_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data) {
+  // TODO(rginda)
+  return kIotaStatusSuccess;
 }
 
 void GoogColorXy_SetConfig_Params_on_change_(

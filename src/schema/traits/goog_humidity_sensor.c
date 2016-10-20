@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/humidity_sensor.proto
 
-#include "iota/schema/traits/goog_humidity_sensor.h"
+#include "include/iota/schema/traits/goog_humidity_sensor.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"

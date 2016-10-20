@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/temp_units_setting.proto
 
-#include "iota/schema/traits/goog_temp_units_setting.h"
+#include "include/iota/schema/traits/goog_temp_units_setting.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"

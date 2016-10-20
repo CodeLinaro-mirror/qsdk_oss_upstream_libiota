@@ -234,7 +234,7 @@ static void qc_daemon_event_main_(ULONG arg) {
 
   if (!qc_daemon) {
     IOTA_LOG_ERROR("Daemon create failed, thread exiting.");
-    create_args->create_status = kIotaStatusNullPtr;
+    create_args->create_status = kIotaStatusNullPointer;
     tx_semaphore_put(&create_args->start_semaphore);
     return;
   }

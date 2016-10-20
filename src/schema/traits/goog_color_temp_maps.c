@@ -19,6 +19,8 @@
 
 #include "include/iota/schema/traits/goog_color_temp_maps.h"
 
+#include "iota/alloc.h"
+
 void GoogColorTemp_SetConfig_Params_on_change_(
     GoogColorTemp_SetConfig_Params* self) {
   if (self->on_change_) {
