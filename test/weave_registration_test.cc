@@ -90,8 +90,31 @@ static void registration_callback_(IotaWeaveCloud* cloud,
   callback_data->registration_status = status;
 }
 
+typedef std::vector<std::pair<int, IotaWeaveEventData>>
+    WeaveEventCallbackVector;
+static void weave_callback_(IotaWeaveCloudEventType event_type,
+                            IotaWeaveEventData* event_callback_weave_data,
+                            void* event_callback_user_data) {
+  if (!event_callback_user_data) {
+    return;
+  }
+  WeaveEventCallbackVector* weave_event_callbacks =
+      (WeaveEventCallbackVector*)event_callback_user_data;
+  if (event_callback_weave_data) {
+    weave_event_callbacks->push_back(
+        std::make_pair(event_type, *event_callback_weave_data));
+  } else {
+    IotaWeaveEventData event_data;
+    weave_event_callbacks->push_back(std::make_pair(event_type, event_data));
+  }
+}
+
 TEST(WeaveRegistrationTest, RegistrationFlow) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
   TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
             iota_weave_cloud_get_state(daemon.cloud()));
@@ -185,16 +208,31 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
 
   // Verify registration status is preserved.
   daemon.Reset();
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(daemon.cloud()));
   EXPECT_NE(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
 
   // Verify that the wipeout function wipes registration.
   iota_weave_cloud_wipeout(daemon.cloud());
-  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+  ASSERT_EQ(kIotaWeaveCloudStateUnknown,
             iota_weave_cloud_get_state(daemon.cloud()));
-  EXPECT_EQ(kIotaWeaveCloudOAuthStateUnknown, daemon.cloud()->oauth_state);
-  EXPECT_EQ(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
+  ASSERT_EQ(kIotaWeaveCloudOAuthStateUnknown, daemon.cloud()->oauth_state);
+  ASSERT_EQ(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
+
+  // Verify that the correct number of event_callbacks were sent
+  ASSERT_EQ(weave_event_callbacks.size(), 3);
+
+  // Verify that the correct callbacks were sent
+  EXPECT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudRegistrationSucceededEvent);
+  EXPECT_EQ(weave_event_callbacks[1].first,
+            kIotaWeaveCloudOnlineStatusChangedEvent);
+  IotaWeaveEventData event_data = weave_event_callbacks[1].second;
+  EXPECT_TRUE(event_data.online_status_changed.online);
+  EXPECT_EQ(weave_event_callbacks[2].first,
+            kIotaWeaveCloudWipeoutCompletedEvent);
 }
 
 TEST(WeaveRegistrationTest, RegisterInProgress) {
@@ -247,7 +285,11 @@ TEST(WeaveRegistrationTest, AlreadyRegistered) {
 }
 
 TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
   TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
 
   EXPECT_EQ(kIotaWeaveCloudStateUnknown,
             iota_weave_cloud_get_state(daemon.cloud()));
@@ -272,6 +314,13 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
             callback_data.registration_status);
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
             iota_weave_cloud_get_state(daemon.cloud()));
+
+  // Verify that only one callback was sent.
+  ASSERT_EQ(weave_event_callbacks.size(), 1);
+
+  // Verify that the registration failed callback was sent.
+  ASSERT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudRegistrationFailedEvent);
 }
 
 TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationRequestErrorResponse) {

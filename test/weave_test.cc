@@ -1235,6 +1235,72 @@ TEST(WeaveTest, GcmQueueSynchronization) {
   daemon.RunUntilInactive();
   EXPECT_FALSE(daemon.cloud()->gcm_fsm.queue_desynchronized);
 }
+
+typedef std::vector<std::pair<int, IotaWeaveEventData>>
+    WeaveEventCallbackVector;
+static void weave_callback_(IotaWeaveCloudEventType event_type,
+                            IotaWeaveEventData* event_callback_weave_data,
+                            void* event_callback_user_data) {
+  if (!event_callback_user_data) {
+    return;
+  }
+  WeaveEventCallbackVector* weave_event_callbacks =
+      (WeaveEventCallbackVector*)event_callback_user_data;
+  if (event_callback_weave_data) {
+    weave_event_callbacks->push_back(
+        std::make_pair(event_type, *event_callback_weave_data));
+  } else {
+    IotaWeaveEventData event_data;
+    weave_event_callbacks->push_back(std::make_pair(event_type, event_data));
+  }
+}
+
+TEST(WeaveTest, OnlineStatusEventCallback) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
+  TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
+
+  daemon.FakeGcmRegister();
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillRepeatedly(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+      .WillOnce(Return(&server_state));
+  daemon.RunUntilInactive();
+  daemon.FakeGcmConnect();
+  daemon.RunUntilInactive();
+
+  iota_gcm_state_set_disconnected(&daemon.cloud()->gcm_fsm);
+  daemon.RunUntilInactive();
+
+  // Verify that the online callback  was sent.
+  ASSERT_EQ(weave_event_callbacks.size(), 2);
+  EXPECT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudOnlineStatusChangedEvent);
+  IotaWeaveEventData event_data = weave_event_callbacks[0].second;
+  EXPECT_TRUE(event_data.online_status_changed.online);
+  EXPECT_EQ(weave_event_callbacks[1].first,
+            kIotaWeaveCloudOnlineStatusChangedEvent);
+  event_data = weave_event_callbacks[1].second;
+  EXPECT_FALSE(event_data.online_status_changed.online);
+}
+
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota
