@@ -155,8 +155,8 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
             uint32_t value = strtoul(json_bytes + token->start, NULL, 10);
             if (value < field_table[j].minimum.unsigned_integer_value ||
                 value > field_table[j].maximum.unsigned_integer_value) {
-              IOTA_LOG_WARN("Range violation for %s: %d", field_table[j].tag,
-                            value);
+              IOTA_LOG_WARN("Range violation for %s: %" PRIu32,
+                            field_table[j].tag, value);
               return kIotaStatusJsonParserRangeViolation;
             }
             field_table[j].is_present = true;
