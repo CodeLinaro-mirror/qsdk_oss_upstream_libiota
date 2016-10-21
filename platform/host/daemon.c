@@ -106,9 +106,17 @@ static IotaStatus enqueue_job_(IotaDaemon* daemon, DaemonEvent* event) {
   return kIotaStatusSuccess;
 }
 
-static void process_queue_(IotaDaemon* daemon) {
+static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
   DaemonEvent event;
+
+  struct timespec spec = {
+      .tv_sec = (wait_ms / 1000), .tv_nsec = ((wait_ms % 1000) * 1000000L),
+  };
+
+  if (host_daemon->reader_event == host_daemon->writer_event) {
+    nanosleep(&spec, NULL);
+  }
 
   while (host_daemon->reader_event != host_daemon->writer_event) {
     host_daemon->reader_event =
@@ -213,9 +221,9 @@ static void host_iota_daemon_run_(void* args) {
   sem_post(create_args->semaphore);
   host_daemon->exit_semaphore = NULL;
   while (host_daemon->exit_semaphore == NULL) {
-    process_queue_(daemon);
+    process_queue_(daemon, 0);
     if (!host_daemon->is_connected) {
-      sleep(5);
+      process_queue_(daemon, 5000);
       continue;
     }
     if (!iota_weave_cloud_run_once(daemon->cloud)) {
