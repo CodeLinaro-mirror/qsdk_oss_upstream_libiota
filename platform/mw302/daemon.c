@@ -101,8 +101,8 @@ static os_queue_pool_define(daemon_queue_pool_, 2 * sizeof(DaemonEvent));
 static os_queue_t daemon_queue_;
 
 static IotaStatus enqueue_job_(DaemonEvent* event) {
-  int rv = os_queue_send(&daemon_queue_, &event, OS_WAIT_FOREVER);
-  if (rv == WM_SUCCESS) {
+  int rv = os_queue_send(&daemon_queue_, event, OS_WAIT_FOREVER);
+  if (rv != WM_SUCCESS) {
     IOTA_LOG_ERROR("Failed to add job to queue.");
     return kIotaStatusJobQueueEnqueueFailure;
   }
