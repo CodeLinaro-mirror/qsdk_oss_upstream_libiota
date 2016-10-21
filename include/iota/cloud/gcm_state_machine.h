@@ -47,6 +47,11 @@ typedef struct {
   char latest_notified_command_id[IOTA_WEAVE_COMMAND_ID_SIZE];
 } IotaGcmStateMachine;
 
+/**
+ * Convert an IotaGcmStateMachine enum to a string.
+ */
+const char* iota_gcm_state_to_string(IotaGcmState state);
+
 #ifdef __cplusplus
 }
 #endif

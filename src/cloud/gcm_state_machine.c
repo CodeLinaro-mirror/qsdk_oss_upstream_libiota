@@ -16,6 +16,31 @@
 
 #include "src/cloud/gcm_state_machine.h"
 
+const char* iota_gcm_state_to_string(IotaGcmState state) {
+  switch (state) {
+    case kIotaGcmUnknown:
+      return "GcmUnknown";
+
+    case kIotaGcmRegistrationPending:
+      return "GcmRegistrationPending";
+
+    case kIotaGcmDisconnected:
+      return "GcmDisconnected";
+
+    case kIotaGcmConnectionPending:
+      return "GcmConnectionPending";
+
+    case kIotaGcmConnected:
+      return "GcmConnected";
+
+    case kIotaGcmConnectionDraining:
+      return "GcmConnectionDraining";
+
+    default:
+      return "GcmInvalidEnum";
+  }
+}
+
 bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
                                    IotaTimeProvider* time_provider) {
   return gcm_fsm->state == kIotaGcmDisconnected ||

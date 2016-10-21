@@ -326,18 +326,21 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
 void http_response_callback_(void* context,
                              A_INT32 response_state,
                              void* response_data) {
-  int request_id = (int)context;
+  IotaHttpClientRequestId request_id = (int)context;
 
-  IotaQcResponse iota_qc_response = iota_qc_response_create(
-      (IotaHttpClientRequestId)request_id, response_state, response_data);
+  IotaQcResponse iota_qc_response =
+      iota_qc_response_create(request_id, response_state, response_data);
 
   UINT result =
       tx_queue_send(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
   if (result == TX_QUEUE_FULL) {
-    // TODO(borthakur): Handle this more gracefully.
-    IOTA_LOG_WARN("No Space in response queue, dropping response");
+    IOTA_LOG_WARN("Response queue full, dropping response for request: %d",
+                  request_id);
+    iota_qc_response_destroy(iota_qc_response);
   } else if (result != TX_SUCCESS) {
-    IOTA_LOG_WARN("Response could not be enqueued");
+    IOTA_LOG_WARN(
+        "Response could not be enqueued, dropping response for request: %d",
+        request_id);
   }
 }
 
@@ -585,6 +588,16 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
   }
 }
 
+static void flush_requests_(IotaHttpClientProvider* provider) {
+  QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
+  IotaQcRequest* next = qc_httpc->request;
+  while (next != NULL) {
+    IotaQcRequest* req = next;
+    next = next->next;
+    release_request_(qc_httpc, req);
+  }
+}
+
 static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
@@ -638,6 +651,7 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
           (IotaHttpClientProvider){
               .send_request = &send_request_,
               .set_connected = &set_connected_,
+              .flush_requests = &flush_requests_,
               .destroy = &destroy_,
           },
       .is_wifi_connected = false,

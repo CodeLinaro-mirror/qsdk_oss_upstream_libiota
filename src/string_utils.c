@@ -17,6 +17,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+static const int kIotaFloatParserMaxDigits = 9;
+
 typedef enum {
   kIotaFloatParserStateInit,
   kIotaFloatParserStateSignFound,      // +/- is found
@@ -82,12 +84,13 @@ float iota_strtof(const char* float_str, char** endptr) {
 
   float result = 0.0;
   int sign = 1;
-  int integer_part = 0;
-  int mantissa = 0;
+  long integer_part = 0;
+  long mantissa = 0;
 
   // Mantissa from the input is computed with integer arithmatic and is divided
   // by this divisor to get a fractional part.
-  int mantissa_divisor = 1;
+  long mantissa_divisor = 1;
+  int num_digits = 0;
 
   IotaFloatParserState state = kIotaFloatParserStateInit;
 
@@ -171,6 +174,18 @@ float iota_strtof(const char* float_str, char** endptr) {
 
     if (state == kIotaFloatParserStateComplete) {
       break;  // Break from the for loop.
+    }
+
+    // If number of integer digits are more than max, then set
+    // result to 0. If number of total digits (integer + mantissa)
+    // is more than 9, then ignore the remaining mantissa digits.
+    if (++num_digits > kIotaFloatParserMaxDigits) {
+      if (is_digit_(current_char)) {
+        if (state == kIotaFloatParserStateIntegerDigit) {
+          integer_part = 0;
+        }
+        break;  // break from for loop.
+      }
     }
   }
 

@@ -55,8 +55,9 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
 
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
@@ -90,8 +91,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
           {TestCommand::BuildOnOff("TEST_DEVICE_ID_error", "on", "error"),
            TestCommand::BuildOnOff("TEST_DEVICE_ID_good", "on", "queued")})
           .ToString());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&error_queue));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
@@ -134,8 +136,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
 
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
@@ -176,8 +179,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
   TestHttpcJsonResponse multi_cmdq(
       TestCommandQueue({first_command, second_command}).ToString());
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&multi_cmdq))
       .RetiresOnSaturation();
 
@@ -230,8 +234,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
 
     // Set up the command queue to return an on/off command.
     TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
-    EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+    EXPECT_CALL(
+        daemon.httpc(),
+        GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
         .WillOnce(Return(&command_queue))
         .RetiresOnSaturation();
 
@@ -372,8 +377,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
   TestCommand cmd = TestCommand::BuildOnOff("THE_ONE_COMMAND_ID");
 
   TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&command_queue));
 
   std::string expected = CompactJson(R"'({
@@ -394,8 +400,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
 
   // Polling this time returns the same command queue with the same command in
   // it.
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&command_queue));
 
   // The device polls the queue again, but doesn't dispatch the duplicate
@@ -466,8 +473,9 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
       .WillOnce(Return(&gcm_connect_response));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
@@ -479,8 +487,9 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
 
   // After the initial empty command queue, return what hasn't been acked.
   TestHttpcCommandQueueResponse queue_response(&cmdq);
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillRepeatedly(Return(&queue_response));
 
   // We notify the first chunk of commands that will overflow the command queue
@@ -567,8 +576,9 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
       .WillOnce(Return(&gcm_connect_response));
 
   TestHttpcCommandQueueResponse queue_response(&cmdq);
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillRepeatedly(Return(&queue_response));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
@@ -612,8 +622,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchRequestErrorResponse) {
   TestCommand cmd = TestCommand::BuildOnOff("SOME_COMMAND_ID");
 
   TestHttpcRequestErrorResponse error_response;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&error_response));
 
   std::string expected = CompactJson(R"'({
@@ -638,8 +649,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchRequestErrorResponse) {
   // Advance time by 1 second past the backoff interval.
   daemon.time().AdvanceTime(2);
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&error_response));
   daemon.RunOnce();
 }
@@ -653,8 +665,9 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
 
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
@@ -711,8 +724,9 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
       TestCommandQueue({TestCommand("cmd1", "foo", "dont.Care", {}, "queued")})
           .ToString());
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet, kDefaultCommandQueueUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
   // State encoding will fail because of the small scratch buffer.

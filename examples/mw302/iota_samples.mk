@@ -13,6 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+subdir-y += hvac_controller
 subdir-y += light
+subdir-y += outlet
 subdir-y += sanity
 subdir-y += iota_dimmer_codelab_solution

@@ -38,6 +38,28 @@ bool iota_json_strcmp(const IotaConstBuffer* json,
   return iota_const_buffer_strcmp(&slice, str) == 0;
 }
 
+// Converts UTF-8 codepoint pointed to by @p code_point and writes the
+// corresponding byte array to @p dest. As per the JSON standard, the code point
+// is expected to be exactly four hex digits long. The return value is the
+// number of bytes that were written to dest, at max three, and it expected that
+// the destination has enough space.
+size_t code_point_str_to_utf8_(char* code_point_str, char* dest) {
+  int hex_value = strtol(code_point_str, NULL, 16);
+  if (hex_value >= 0x0800) {
+    dest[0] = (0xE0 | ((hex_value >> 12) & 0xF));
+    dest[1] = (0x80 | ((hex_value >> 6) & 0x3F));
+    dest[2] = (0x80 | (hex_value & 0x3F));
+    return 3;
+  } else if (hex_value >= 0x0080) {
+    dest[0] = (0xC0 | ((hex_value >> 6) & 0x3F));
+    dest[1] = (0x80 | (hex_value & 0x3F));
+    return 2;
+  } else {
+    dest[0] = (hex_value & 0x7F);
+    return 1;
+  }
+}
+
 IotaStatus iota_json_copy_and_unescape(const IotaConstBuffer* json,
                                        const jsmntok_t* token,
                                        char* dst,
@@ -74,12 +96,10 @@ IotaStatus iota_json_copy_and_unescape(const IotaConstBuffer* json,
           break;
         case 'u':
         {
-          wchar_t unicode_char;
-          char code_point[4];
+          char code_point_str[5] = {0};
           if (i + 4 < len) {
-            memcpy(code_point, &sub.bytes[i+1], 4);
-            unicode_char = strtol(code_point, NULL, 16);
-            dst += wcstombs(dst, &unicode_char, 1);
+            memcpy(code_point_str, &sub.bytes[i+1], 4);
+            dst += code_point_str_to_utf8_(code_point_str, dst);
             i += 4;
             break;
           }

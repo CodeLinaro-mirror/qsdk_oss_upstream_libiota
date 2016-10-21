@@ -164,7 +164,6 @@ IotaDaemon* create_daemon_() {
   IOTA_MAP_SET(device_state, firmware_version,
                "Example Light v95, libiota " IOTA_VERSION_STRING);
 
-  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
   return g_iota_daemon;
 }
 
@@ -237,6 +236,7 @@ int main(void) {
   IOTA_LOG_INFO("Iota Light: application started");
 
   mw_iota_daemon_create_and_run(create_daemon_);
+  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
 
   // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.

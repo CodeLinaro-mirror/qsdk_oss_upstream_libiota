@@ -215,6 +215,11 @@ typedef void (*IotaHttpClientSetConnected)(IotaHttpClientProvider* provider,
                                            bool is_connected);
 
 /**
+ * Aborts any ongoing requests and releases resources associated with them.
+ */
+typedef void (*IotaHttpClientFlushRequests)(IotaHttpClientProvider* provider);
+
+/**
  * Cleans up anything that was created with the IotaHttpClientProvider.
  */
 typedef void (*IotaHttpClientDestroy)(IotaHttpClientProvider* provider);
@@ -222,6 +227,7 @@ typedef void (*IotaHttpClientDestroy)(IotaHttpClientProvider* provider);
 struct IotaHttpClientProvider_ {
   IotaHttpClientSendRequest send_request;
   IotaHttpClientSetConnected set_connected;
+  IotaHttpClientFlushRequests flush_requests;
   IotaHttpClientDestroy destroy;
 };
 

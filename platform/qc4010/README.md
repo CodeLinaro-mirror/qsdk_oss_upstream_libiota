@@ -1,7 +1,7 @@
 ## Prerequisites
 
 -   Download and install tensilica tool chain version RE-2013.3
--   Download and install Qualcomm SDK 2.0 firmware version >= 5.0.0.57
+-   Download and install Qualcomm SDK 2.0 firmware version >= 5.0.0.64
 -   Install a serial terminal for logs like minicom, putty or screen
 -   Review QC SDK Release Notes
     (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
@@ -50,8 +50,8 @@ This directory contains a simple iota light example.
 
 ## Create API keys
 
-Before building, [API keys](/docs/API_KEYS.md) must be created,
-and your environment should be set up as outlined in the document.
+Before building, [API keys](/docs/API_KEYS.md) must be created, and your
+environment should be set up as outlined in the document.
 
 ## Compile Iota Samples
 
@@ -68,6 +68,17 @@ make clean && make -j8
 
 The binary is created in `$QC_SDK_ROOT/target/image/` directory with the name
 iota_light.out.
+
+## Create a Flash Image
+
+The qonstruct tool converts the .out file to a flash image that can be installed
+to the device. Change the qonstruct config file, usually located at
+`$QC_SDK_ROOT/target/tools/tunable/tunable_input.txt` to increase the httpc body
+size to 8192 bytes. After this change the configuration parameter in the config
+file should look like `HTTPC_BODY_MAXLEN 8192`.
+
+Follow instructions in QC 4010 SDK release notes about how to use the qonstruct
+tool.
 
 ## Installation
 
@@ -194,4 +205,3 @@ for non-libiota connections, and will take an additional 75K more heap space.
 
 *   Only the following authentication schemes: WPA2 w/PSK, WPA w/PSK, WEP and
     following encryption schemes: AES, TKIP are supported for a secured AP.
-*   No support for wide character sets in strings.

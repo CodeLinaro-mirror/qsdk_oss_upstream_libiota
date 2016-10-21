@@ -168,6 +168,11 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
     // Flush the registration settings.
     iota_settings_clear_registration(cloud->settings);
     cloud->state = kIotaWeaveCloudStateRegistrationFailed;
+
+    if (cloud->event_callback) {
+      cloud->event_callback(kIotaWeaveCloudRegistrationFailedEvent, NULL,
+                            cloud->event_callback_user_data);
+    }
   }
 }
 
@@ -269,6 +274,11 @@ ssize_t advance_registration_(IotaStatus request_status,
       iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
       // Not really a failure.
       register_failure_(cloud, kIotaStatusSuccess);
+
+      if (cloud->event_callback) {
+        cloud->event_callback(kIotaWeaveCloudRegistrationSucceededEvent, NULL,
+                              cloud->event_callback_user_data);
+      }
       break;
     }
     default: { break; }

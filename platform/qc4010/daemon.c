@@ -36,6 +36,8 @@ typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
   kDaemonEventTypeApplicationJob = 2,
+  kDaemonEventTypeWipeout = 3,
+  kDaemonEventTypeSetEventCallback = 4,
 } DaemonEventType;
 
 typedef struct {
@@ -50,6 +52,10 @@ typedef struct {
       QcIotaDaemonApplicationCallback callback;
       void* user_data;
     } application_job;
+    struct {
+      IotaWeaveCloudEventCallback callback;
+      void* callback_data;
+    } set_callback_job;
   } u;
 } DaemonEvent;
 
@@ -101,10 +107,29 @@ static void* daemon_pool_memory_;
 static TX_THREAD daemon_event_thread_;
 static TX_BYTE_POOL iota_daemon_pool_;
 
+/**
+ * Hold the event callback and data until the daemon has been created
+ * and we can process the job.
+ * TODO(awolter): Remove global event callback variables.
+ * Currently on QC, blocking on a thread causes a crash. For this reason, we
+ * cannot handle the the set_event_callback in a job by blocking on the daemon
+ * create. When blocking in the main thread becomes available, this should be
+ * fixed.
+ */
+static IotaWeaveCloudEventCallback event_callback_ = NULL;
+static void* event_callback_data_ = NULL;
+
 static void process_queue_(IotaDaemon* daemon) {
   DaemonEvent event;
 
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+
+  if (event_callback_ != NULL) {
+    iota_weave_cloud_set_event_callback(daemon->cloud, event_callback_,
+                                        event_callback_data_);
+    event_callback_ = NULL;
+    event_callback_data_ = NULL;
+  }
 
   int rv = tx_queue_receive(&qc_daemon->daemon_queue, &event, TX_NO_WAIT);
   if (rv == TX_QUEUE_EMPTY) {
@@ -132,6 +157,16 @@ static void process_queue_(IotaDaemon* daemon) {
       if (event.u.application_job.callback != NULL) {
         event.u.application_job.callback(event.u.application_job.user_data);
       }
+      break;
+
+    case kDaemonEventTypeWipeout:
+      iota_weave_cloud_wipeout(daemon->cloud);
+      break;
+
+    case kDaemonEventTypeSetEventCallback:
+      iota_weave_cloud_set_event_callback(daemon->cloud,
+                                          event.u.set_callback_job.callback,
+                                          event.u.set_callback_job.callback_data);
       break;
 
     default:
@@ -382,6 +417,31 @@ static void qc_iota_daemon_disconnect_callback_(void* user_data) {
     qc_iota_httpc_run_once(daemon->providers.httpc, 0);
   }
   qc_daemon->is_connected = false;
+}
+
+void qc_iota_daemon_wipeout(IotaDaemon* daemon) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+  DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeout};
+  tx_queue_send(&qc_daemon->daemon_queue, &wipeout_event, TX_WAIT_FOREVER);
+}
+
+void qc_iota_daemon_set_event_callback(IotaDaemon* daemon,
+                                       IotaWeaveCloudEventCallback callback,
+                                       void* callback_data) {
+  // Do not post a job if the daemon is not created yet. In the future, the
+  // creation of the daemon should be blocking and this should not be a problem.
+  if (daemon == NULL) {
+    event_callback_ = callback;
+    event_callback_data_ = callback_data;
+  } else {
+    QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+    DaemonEvent set_callback_event = {
+        .type = kDaemonEventTypeSetEventCallback,
+        .u.set_callback_job = {.callback = callback,
+                               .callback_data = callback_data}};
+    tx_queue_send(&qc_daemon->daemon_queue, &set_callback_event,
+                  TX_WAIT_FOREVER);
+  }
 }
 
 void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected) {

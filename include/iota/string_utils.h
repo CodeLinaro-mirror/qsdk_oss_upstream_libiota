@@ -28,6 +28,8 @@ size_t iota_strnlen(const char* s, size_t maxlen);
 
 // Convert a float in string format to a float number. The integral part and the
 // mantissa part are computed seperately using integer arithmatic.
+// If number of integer digits is more than 9, then it returns 0.
+// Ignores any mantissa digits after 9 total (integer + mantissa) digits.
 // TODO(borthakur): Handle strings with E/e, hexa decimal values, inf and NaN.
 float iota_strtof(const char* float_str, char** endptr);
 

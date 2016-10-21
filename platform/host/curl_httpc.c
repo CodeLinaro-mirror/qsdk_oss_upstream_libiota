@@ -15,16 +15,19 @@
  */
 
 #include "platform/host/curl_httpc.h"
+#include "iota/root_certs_pem.h"
 
 #include <assert.h>
 #include <stddef.h>
 #include <string.h>
 #include <unistd.h>
+#include <openssl/ssl.h>
 #include <curl/curl.h>
 
 #include "iota/alloc.h"
 #include "iota/log.h"
 #include "iota/status.h"
+#include "platform/host/posix_time.h"
 
 #define CURL_VERSION_7_50_3 0x073203
 #define IOTA_CURL_HTTP_MAX_HEADER_LINE_LENGTH 1024
@@ -42,7 +45,7 @@ typedef struct {
   IotaHttpClientProvider iota_provider;
   CURLM* curl;
   IotaCurlRequest* first_request;
-  char* cacert_file;
+  char** cacert_list;
   bool is_connected;
 } CurlHttpClientProvider;
 
@@ -55,7 +58,7 @@ struct IotaCurlRequest_ {
   void* user_data;
   IotaHttpClientCallback final_callback;
   IotaHttpClientCallback stream_response_callback;
-  bool is_error;
+  IotaStatus request_status;
   IotaCurlRequest* next;
 };
 
@@ -99,6 +102,11 @@ static size_t write_response_data_(void* contents,
   } else {
     iota_buffer_append(&response->data_buf, contents, realsize);
   }
+
+  long curl_response_status_code = 0;
+  curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
+                    &curl_response_status_code);
+  request->response->http_status_code = curl_response_status_code;
 
   if (request->stream_response_callback != NULL) {
     // Request status is always success here as stream callbacks are possible
@@ -178,7 +186,6 @@ static void complete_request_(IotaStatus request_status,
                               IotaHttpClientProvider* iota_provider,
                               IotaCurlRequest* request) {
   long curl_response_status_code;
-
   curl_easy_getinfo(request->curl_handle, CURLINFO_RESPONSE_CODE,
                     &curl_response_status_code);
   request->response->http_status_code = curl_response_status_code;
@@ -188,6 +195,37 @@ static void complete_request_(IotaStatus request_status,
                             request->user_data);
   }
   release_request_(iota_provider, request);
+}
+
+static CURLcode ssl_ctx_addcert_(CURL* curl, void* ssl_ctx, void* user_data) {
+  X509_STORE* store = X509_STORE_new();
+  X509* cert = NULL;
+  BIO* bio = NULL;
+
+  char** cert_list = (char**)user_data;
+  char* root_cert;
+  size_t root_cert_len;
+  for (int i = 0; i < kIotaRootCertsPemCount; ++i) {
+    root_cert = cert_list[i];
+    if (i + 1 < kIotaRootCertsPemCount) {
+      root_cert_len = cert_list[i + 1] - root_cert;
+    } else {
+      root_cert_len = kIotaRootCertsPem + kIotaRootCertsPemSize - root_cert;
+    }
+    bio = BIO_new_mem_buf(root_cert, root_cert_len);
+    PEM_read_bio_X509(bio, &cert, 0, NULL);
+    if (cert != NULL && X509_STORE_add_cert(store, cert) != 0) {
+      BIO_free(bio);
+      X509_free(cert);
+    } else {
+      IOTA_LOG_WARN((cert == NULL) ? "Certificate read failed, bad format?"
+                                   : "Certificate store failed.");
+    }
+    bio = NULL;
+    cert = NULL;
+  }
+  SSL_CTX_set_cert_store(ssl_ctx, store);
+  return CURLE_OK;
 }
 
 static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
@@ -208,7 +246,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .user_data = iota_request->user_data,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
-      .is_error = false,
+      .request_status = kIotaStatusSuccess,
       .next = provider->first_request,
   };
 
@@ -258,22 +296,21 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     IotaStatus header_status = add_request_header_(
         request, iota_request->headers[i].name, iota_request->headers[i].value);
     if (!is_iota_status_success(header_status)) {
-      request->is_error = true;
+      request->request_status = kIotaStatusHttpRequestFailure;
     }
   }
 
-  if (provider->cacert_file) {
-    curl_easy_setopt(request->curl_handle, CURLOPT_CAINFO,
-                     provider->cacert_file);
-    curl_easy_setopt(request->curl_handle, CURLOPT_CAPATH, NULL);
-  }
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CTX_DATA,
+                   (void*)provider->cacert_list);
+  curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CTX_FUNCTION,
+                   &ssl_ctx_addcert_);
   curl_easy_setopt(request->curl_handle, CURLOPT_SSL_VERIFYPEER, 1L);
 
   CURLMcode res = curl_multi_add_handle(provider->curl, request->curl_handle);
   if (res != CURLM_OK) {
     // TODO(mcolagrosso): Handle errors and populate error struct.
     IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(res));
-    request->is_error = true;
+    request->request_status = kIotaStatusHttpRequestFailure;
   }
 
   if (request_id != NULL) {
@@ -281,6 +318,17 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   }
 
   return kIotaStatusSuccess;
+}
+
+static void flush_requests_(IotaHttpClientProvider* provider) {
+  CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
+  IotaCurlRequest* next = curl_provider->first_request;
+  while (next != NULL) {
+    IotaCurlRequest* req = next;
+    next = next->next;
+    curl_multi_remove_handle(curl_provider->curl, req->curl_handle);
+    release_request_(provider, req);
+  }
 }
 
 static void set_connected_(IotaHttpClientProvider* provider,
@@ -308,11 +356,29 @@ static void destroy_(IotaHttpClientProvider* iota_provider) {
   }
 
   curl_multi_cleanup(provider->curl);
-  IOTA_FREE(provider->cacert_file);
+  IOTA_FREE(provider->cacert_list);
   IOTA_FREE(provider);
 }
 
-IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
+static void load_certs_(char** cacert_list) {
+  char end_marker[] = "-----END CERTIFICATE-----\n";
+  size_t marker_len = strlen(end_marker);
+
+  char* cacert_start = (char*)kIotaRootCertsPem;
+  unsigned int pos = 0;
+  while (cacert_start != NULL && pos < kIotaRootCertsPemCount) {
+    char* cacert_end = strstr(cacert_start, end_marker);
+    if (cacert_end == NULL) {
+      IOTA_LOG_WARN("Certificates were not loaded properly, markers missing.");
+      cacert_list[pos] = NULL;
+      break;
+    }
+    cacert_list[pos++] = cacert_start;
+    cacert_start = cacert_end + marker_len;
+  }
+}
+
+IotaHttpClientProvider* curl_iota_httpc_create(void) {
   curl_global_init(CURL_GLOBAL_ALL);
 
   // Warn the user to update cURL if necessary. Older versions of cURL may
@@ -334,15 +400,17 @@ IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
           (IotaHttpClientProvider){
               .send_request = &send_request_,
               .set_connected = &set_connected_,
+              .flush_requests = &flush_requests_,
               .destroy = &destroy_,
           },
-      // File location is dup'ed so as to avoid trusting the caller to not
-      // delete the filename before the daemon starts, and also enables us
-      // to clean this variable from the provider struct ourselves.
-      .cacert_file = (cacert_file) ? strdup(cacert_file) : NULL,
+      .cacert_list = (char**)IOTA_ALLOC(kIotaRootCertsPemCount * sizeof(char*)),
   };
 
   assert(provider->curl != NULL);
+  assert(provider->cacert_list != NULL);
+
+  // Populate cacert list with certificate start and end boundaries.
+  load_certs_(provider->cacert_list);
 
   return (IotaHttpClientProvider*)provider;
 }
@@ -350,15 +418,20 @@ IotaHttpClientProvider* curl_iota_httpc_create(const char* cacert_file) {
 void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
   CurlHttpClientProvider* curl_provider = (CurlHttpClientProvider*)provider;
 
+  IotaCurlRequest* next_request = curl_provider->first_request;
+  if (next_request == NULL) {
+    usleep(timeout_ms * 1000);
+    return;
+  }
+
   // Test if there was a send failure and if so, make a final callback with
   // error request_status.
-  IotaCurlRequest* next_request = curl_provider->first_request;
   while (next_request != NULL) {
     IotaCurlRequest* current_request = next_request;
     // Keep a pointer to the next request so that if the current request is
     // deleted looping through the remaining requests would be possible.
     next_request = next_request->next;
-    if (current_request->is_error) {
+    if (current_request->request_status == kIotaStatusHttpRequestFailure) {
       complete_request_(kIotaStatusHttpRequestFailure, provider,
                         current_request);
     }
@@ -404,7 +477,7 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
       }
 
       if (m->data.result != CURLE_OK) {
-        IOTA_LOG_ERROR("curl error: %s\n", curl_easy_strerror(m->data.result));
+        IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(m->data.result));
       }
       complete_request_(status, provider, request);
     }

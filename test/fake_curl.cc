@@ -273,6 +273,11 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
                   "Must use the approved cipher list\n");
       break;
     }
+    case CURLOPT_SSL_CTX_FUNCTION:
+    case CURLOPT_SSL_CTX_DATA: {
+      // Nothing to check.
+      break;
+    }
     case CURLOPT_CAPATH: {
       v = va_arg(ap, void*);
       IOTA_ASSERT(!v, "CA root cert path should not be set\n");

@@ -37,6 +37,8 @@ typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
   kDaemonEventTypeApplicationJob = 2,
+  kDaemonEventTypeWipeout = 3,
+  kDaemonEventTypeSetEventCallback = 4,
 } DaemonEventType;
 
 typedef struct {
@@ -51,6 +53,10 @@ typedef struct {
       MwIotaDaemonApplicationCallback callback;
       void* user_data;
     } application_job;
+    struct {
+      IotaWeaveCloudEventCallback callback;
+      void* callback_data;
+    } set_callback_job;
   };
 } DaemonEvent;
 
@@ -109,6 +115,16 @@ static void process_queue_(IotaDaemon* daemon) {
       }
       break;
 
+    case kDaemonEventTypeWipeout:
+      iota_weave_cloud_wipeout(daemon->cloud);
+      break;
+
+    case kDaemonEventTypeSetEventCallback:
+      iota_weave_cloud_set_event_callback(daemon->cloud,
+                                          event.set_callback_job.callback,
+                                          event.set_callback_job.callback_data);
+      break;
+
     default:
       IOTA_LOG_ERROR("unknown event type %d", event.type);
       break;
@@ -121,11 +137,9 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   IotaDaemon* daemon = create_args->builder();
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
 
-  // Indicate to caller thread to proceed.
-  os_semaphore_put(&create_args->sem);
-
   if (!daemon) {
     IOTA_LOG_INFO("Daemon create failed, thread exiting.");
+    os_semaphore_put(&create_args->sem);
     // Delete the current thread by passing NULL.
     os_thread_delete(NULL);
     return;
@@ -136,6 +150,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   if (rv) {
     IOTA_LOG_INFO("Daemon queue creation failed: %d", rv);
     iota_daemon_destroy(daemon);
+    os_semaphore_put(&create_args->sem);
     // Delete the current thread by passing NULL.
     os_thread_delete(NULL);
     return;
@@ -146,6 +161,9 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   if (!mw_daemon->is_connected) {
     IOTA_LOG_INFO("Daemon not connected, try iota-connect");
   }
+
+  // Indicate to caller thread to proceed.
+  os_semaphore_put(&create_args->sem);
 
   while (!mw_daemon->exit_semaphore) {
     // Process any events.
@@ -289,6 +307,24 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
   os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
   os_semaphore_delete(&result.sem);
   return result.status;
+}
+
+void mw_iota_daemon_wipeout(IotaDaemon* daemon) {
+  DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeout};
+  os_queue_send(&daemon_queue_, &wipeout_event, OS_WAIT_FOREVER);
+}
+
+void mw_iota_daemon_set_event_callback(IotaDaemon* daemon,
+                                       IotaWeaveCloudEventCallback callback,
+                                       void* callback_data) {
+  DaemonEvent set_callback_event = {
+    .type = kDaemonEventTypeSetEventCallback,
+    .set_callback_job = {
+      .callback = callback,
+      .callback_data  = callback_data
+    }
+  };
+  os_queue_send(&daemon_queue_, &set_callback_event, OS_WAIT_FOREVER);
 }
 
 void mw_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {

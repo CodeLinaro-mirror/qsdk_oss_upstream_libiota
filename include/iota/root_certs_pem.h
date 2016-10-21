@@ -16,3 +16,4 @@
 
 extern const char kIotaRootCertsPem[];
 extern const unsigned int kIotaRootCertsPemSize;
+extern const unsigned int kIotaRootCertsPemCount;

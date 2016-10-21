@@ -47,7 +47,6 @@ typedef void (*HostIotaDaemonRegistrationCallback)(IotaStatus status,
  */
 typedef struct {
   const IotaOauth2Keys* oauth2_keys;
-  const char* cacert_file;
   const char* storage_base_path;
 } HostIotaDaemonOptions;
 
@@ -98,6 +97,18 @@ IotaStatus host_iota_daemon_register(
     HostIotaDaemonRegistrationCallback callback,
     void* context);
 
+/**
+ * Clears all registration and state information.
+ */
+void host_iota_daemon_wipeout(IotaDaemon* daemon);
+
+/**
+ * Set the weave event callback for the application. This can be called from any
+ * thread.
+ */
+void host_iota_daemon_set_event_callback(IotaDaemon* daemon,
+                                         IotaWeaveCloudEventCallback callback,
+                                         void* callback_data);
 /**
  * Sets the network connection state of the daemon.
  */

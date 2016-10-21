@@ -49,6 +49,8 @@ typedef enum {
   kDaemonEventTypeApplicationJob = 1,
   kDaemonEventTypeRegistrationJob = 2,
   kDaemonEventTypeConnectivityJob = 3,
+  kDaemonEventTypeWipeoutJob = 4,
+  kDaemonEventTypeSetEventCallback = 5,
 } DaemonEventType;
 
 typedef struct {
@@ -66,6 +68,10 @@ typedef struct {
     struct {
       bool is_connected;
     } connectivity_job;
+    struct {
+      IotaWeaveCloudEventCallback callback;
+      void* callback_data;
+    } set_callback_job;
   } u;
 } DaemonEvent;
 
@@ -120,6 +126,17 @@ static void process_queue_(IotaDaemon* daemon) {
           }
           IOTA_LOG_INFO("Daemon %sconnected.", host_daemon->is_connected ? "" : "dis");
           break;
+
+        case kDaemonEventTypeWipeoutJob:
+          iota_weave_cloud_wipeout(daemon->cloud);
+          break;
+
+        case kDaemonEventTypeSetEventCallback:
+          iota_weave_cloud_set_event_callback(daemon->cloud,
+                                              event.u.set_callback_job.callback,
+                                              event.u.set_callback_job.callback_data);
+          break;
+
         default:
           IOTA_LOG_ERROR("Unknown job type posted to queue.");
           break;
@@ -253,6 +270,34 @@ void host_iota_daemon_queue_application_job(IotaDaemon* daemon, HostIotaDaemonAp
   }
 }
 
+void host_iota_daemon_wipeout(IotaDaemon* daemon) {
+  HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
+  DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeoutJob};
+  if (mq_send(host_daemon->writer_queue, (char*)&wipeout_event,
+              sizeof(DaemonEvent), 0)) {
+    IOTA_LOG_ERROR("Unable to place message in queue");
+    return;
+  }
+}
+
+void host_iota_daemon_set_event_callback(IotaDaemon* daemon,
+                                         IotaWeaveCloudEventCallback callback,
+                                         void* callback_data) {
+  HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
+  DaemonEvent set_callback_event = {
+    .type = kDaemonEventTypeSetEventCallback,
+    .u.set_callback_job = {
+      .callback = callback,
+      .callback_data = callback_data
+    }
+  };
+  if (mq_send(host_daemon->writer_queue, (char*)&set_callback_event,
+              sizeof(DaemonEvent), 0)) {
+    IOTA_LOG_ERROR("Unable to place message in queue");
+    return;
+  }
+}
+
 void host_iota_daemon_set_connected(IotaDaemon* daemon, bool state) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*) daemon;
   if (daemon == NULL) {
@@ -327,7 +372,7 @@ IotaDaemon* host_iota_daemon_create(IotaDevice* device,
   }
 
   providers.time = posix_iota_time_provider_create();
-  providers.httpc = curl_iota_httpc_create(options.cacert_file);
+  providers.httpc = curl_iota_httpc_create();
 
   HostIotaDaemon* host_daemon =
       (HostIotaDaemon*)host_iota_daemon_create_with_providers(

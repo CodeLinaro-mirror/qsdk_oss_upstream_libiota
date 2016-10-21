@@ -28,6 +28,9 @@ extern "C" {
 /** Allocates and initializes an ack queue. */
 IotaGcmAckQueue* iota_gcm_ack_queue_create();
 
+/** Removes all acks from queue and resets in/out indeces. */
+void iota_gcm_ack_queue_clear_all(IotaGcmAckQueue* q);
+
 /** Destroys the ack queue. */
 void iota_gcm_ack_queue_destroy(IotaGcmAckQueue* q);
 

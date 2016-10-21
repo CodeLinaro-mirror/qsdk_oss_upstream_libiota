@@ -36,9 +36,22 @@ extern "C" {
 
 typedef struct IotaWeaveCloud_ IotaWeaveCloud;
 
+typedef enum {
+  kIotaWeaveCloudRegistrationFailedEvent = 0,
+  kIotaWeaveCloudRegistrationSucceededEvent = 1,
+  kIotaWeaveCloudWipeoutCompletedEvent = 2,
+} IotaWeaveCloudEventType;
+
+typedef struct {
+} IotaWeaveEventData;
+
 typedef void (*IotaWeaveCloudRegistrationComplete)(IotaWeaveCloud* cloud,
                                                    IotaStatus status,
                                                    void* data);
+
+typedef void (*IotaWeaveCloudEventCallback)(IotaWeaveCloudEventType event_type,
+                                            IotaWeaveEventData* event_callback_weave_data,
+                                            void* event_callback_user_data);
 
 struct IotaWeaveCloud_ {
   IotaWeaveCloudState state;
@@ -67,12 +80,19 @@ struct IotaWeaveCloud_ {
 
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;
+
+  IotaWeaveCloudEventCallback event_callback;
+  void* event_callback_user_data;
 };
 
 /** Returns an initialized cloud weave pointer. */
 IotaWeaveCloud* iota_weave_cloud_create(IotaSettings* settings,
                                         IotaDevice* device,
                                         IotaProviders* providers);
+
+void iota_weave_cloud_set_event_callback(IotaWeaveCloud* cloud,
+                                         IotaWeaveCloudEventCallback callback,
+                                         void* callback_data);
 
 /** Destroys any allocated objects in the instance and the instance itself. */
 void iota_weave_cloud_destroy(IotaWeaveCloud* cloud);

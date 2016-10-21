@@ -162,14 +162,15 @@ void cli_register_(int argc, char** argv) {
 }
 
 void cli_wipeout_(int argc, char** argv) {
-  if (g_iota_daemon == NULL) {
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
+
+  if (daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return;
   }
 
-  IOTA_LOG_INFO("Wiping out all settings");
-  iota_weave_cloud_wipeout(g_iota_daemon->cloud);
-  IOTA_LOG_INFO("Cloud settings cleared");
+  IOTA_LOG_INFO("Wiping out state and settings");
+  mw_iota_daemon_wipeout(daemon);
 }
 
 void cli_daemon_create_(int argc, char** argv) {
