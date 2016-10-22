@@ -123,28 +123,37 @@ TEST(HttpUtilTest, HttpBackoffState) {
   TestTimeProvider time;
   IotaHttpBackoffState backoff = {};
 
+  uint32_t backoff_time = 32;
+
   EXPECT_EQ(0, iota_http_backoff_state_next_retry(&backoff));
 
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 1, iota_http_backoff_state_next_retry(&backoff));
 
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 2, iota_http_backoff_state_next_retry(&backoff));
 
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 4, iota_http_backoff_state_next_retry(&backoff));
 
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 8, iota_http_backoff_state_next_retry(&backoff));
 
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 16, iota_http_backoff_state_next_retry(&backoff));
 
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 32, iota_http_backoff_state_next_retry(&backoff));
 
   // Saturation.
-  iota_http_backoff_state_add_failure(&backoff, time.provider());
+  iota_http_backoff_state_increase_count(&backoff, backoff_time,
+                                         time.provider());
   EXPECT_EQ(time.ticks() + 32, iota_http_backoff_state_next_retry(&backoff));
 
   iota_http_backoff_state_set_success(&backoff);

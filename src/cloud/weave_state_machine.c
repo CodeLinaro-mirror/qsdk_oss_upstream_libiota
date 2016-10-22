@@ -55,9 +55,13 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
         cloud->gcm_fsm.state == kIotaGcmConnectionDraining) {
       return false;
     }
-    if (cloud->cmdq_fsm.cmdq_next_poll != 0) {
-      return cloud->providers->time->get_ticks(cloud->providers->time) >=
-             cloud->cmdq_fsm.cmdq_next_poll;
+
+    const time_t now_ticks =
+        cloud->providers->time->get_ticks(cloud->providers->time);
+    const time_t next_poll_request =
+        iota_http_backoff_state_next_retry(&cloud->poll_backoff);
+    if (next_poll_request < now_ticks) {
+      return true;
     }
   }
 
@@ -67,7 +71,6 @@ bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud) {
 void iota_weave_cloud_command_queue_state_request_fetch(
     IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm) {
   cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateUnknown;
-  cmdq_fsm->cmdq_next_poll = 0;
 }
 
 void iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
@@ -82,8 +85,6 @@ void iota_weave_cloud_command_queue_state_set_pending(
     IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
     IotaTimeProvider* time_provider) {
   cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStatePending;
-  // The next polling time is set on query completion.
-  cmdq_fsm->cmdq_next_poll = 0;
   cmdq_fsm->fetch_start_ms = time_provider->get_ticks_ms(time_provider);
 }
 
@@ -91,8 +92,6 @@ void iota_weave_cloud_command_queue_state_set_complete(
     IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
     IotaTimeProvider* time_provider) {
   cmdq_fsm->cmdq_fetch_state = kIotaWeaveCloudCommandQueueFetchStateComplete;
-  cmdq_fsm->cmdq_next_poll = time_provider->get_ticks(time_provider) +
-                             kIotaWeaveCloudCommandQueuePollingIntervalSeconds;
   iota_weave_cloud_log_timing("CommandQueueFetch", cmdq_fsm->fetch_start_ms,
                               time_provider);
 }

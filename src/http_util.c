@@ -130,17 +130,21 @@ void iota_http_backoff_state_set_success(IotaHttpBackoffState* state) {
   *state = (IotaHttpBackoffState){};
 }
 
-void iota_http_backoff_state_add_failure(IotaHttpBackoffState* state,
-                                         IotaTimeProvider* time_provider) {
-  uint32_t exponent = ++state->failure_count - 1;
+void iota_http_backoff_state_increase_count(IotaHttpBackoffState* state,
+                                            uint32_t max_time_seconds,
+                                            IotaTimeProvider* time_provider) {
+  uint32_t exponent = ++state->backoff_count - 1;
 
-  // Max of 32 seconds.
-  if (exponent > 5) {
-    exponent = 5;
+  // Limit the exponent to the maximum allowed for uint32_t.
+  if (exponent > 31) {
+    exponent = 31;
   }
 
   // TODO(jmccullough): Randomization.
   uint32_t delta = 1 << exponent;
+  if (delta > max_time_seconds) {
+    delta = max_time_seconds;
+  }
 
   state->next_retry_ticks = time_provider->get_ticks(time_provider) + delta;
 }

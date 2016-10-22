@@ -797,8 +797,8 @@ TEST(WeaveTest, CommandQueuePolling) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  // Advancing by the polling interval should trigger another poll.
-  daemon.time().AdvanceTime(kIotaWeaveCloudCommandQueuePollingIntervalSeconds);
+  // Advancing by the first polling interval should trigger another poll.
+  daemon.time().AdvanceTime(1);
 
   EXPECT_TRUE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
   daemon.RunUntilInactive();

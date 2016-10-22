@@ -21,9 +21,6 @@
 extern "C" {
 #endif
 
-// TODO(jmccullough): Make this a setting/config/something.
-static const int kIotaWeaveCloudCommandQueuePollingIntervalSeconds = 7;
-
 // TODO(jmccullough): Encapsulate the individual state machines.
 typedef enum {
   kIotaWeaveCloudStateUnknown = 0,
@@ -64,7 +61,6 @@ typedef enum {
 
 typedef struct {
   IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
-  time_t cmdq_next_poll;
   int64_t fetch_start_ms;
 } IotaWeaveCloudCommandQueueStateMachine;
 

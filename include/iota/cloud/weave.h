@@ -80,6 +80,7 @@ struct IotaWeaveCloud_ {
   // Track device state separately from the rest of weave.
   IotaHttpBackoffState device_state_backoff;
   IotaHttpBackoffState gcm_backoff;
+  IotaHttpBackoffState poll_backoff;
 
   // A heap allocated scratch buffer.
   // Must be reset after use.
