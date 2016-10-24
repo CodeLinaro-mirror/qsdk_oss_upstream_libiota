@@ -1,0 +1,311 @@
+#!/usr/bin/python
+#
+# Copyright 2016 Google Inc. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Test framework code."""
+
+import argparse
+import re
+import subprocess
+import time
+import common
+import pexpect.fdpexpect
+
+WEAVE_CLIENT = 'weave_client.sh'
+WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
+TICKET_COMMAND = ['device', '-n']
+WLAN_CONNECT_TIMEOUT_SECS = 30
+WAIT_AFTER_REGISTRATION_SECS = 10
+COMMAND_TIMEOUT_SECS = 10
+WIFI_SSID = 'GoogleGuest-Legacy'
+WIFI_PASSWORD = None
+NUM_MITM_ATTACKS = 10
+MAX_REGISTRATION_TRIES = 3
+
+
+class TestContext(object):
+  """TestContext handles test framework and device interactions.
+
+  Some methods in this class would raise Exception on failure if those are
+  critical to continue the test.
+  """
+
+  def __init__(self, custom_arg=None):
+    self.args = parse_args(custom_arg)
+    self.__args_validation()
+
+    self.tests = self.args.tests
+
+    self.wifi_ssid = self.args.wifi_ssid
+    if self.wifi_ssid is None:
+      self.wifi_ssid = WIFI_SSID
+
+    self.wifi_pwd = self.args.wifi_pwd
+    if self.wifi_pwd is None:
+      self.wifi_pwd = WIFI_PASSWORD
+
+    self.devobj = common.init_device_type(self.args.device_type,
+                                          self.args.usb_port,
+                                          self.args.sdk_root)
+
+    self.devobj.connect(self.args.log_file)
+
+    if self.args.wipeout:
+      self.device_iota_wipeout()
+
+    self.__test_reset()
+    print 'TestContext initialized'
+
+  def __test_reset(self):
+    self.devobj.reset()
+
+    if not self.devobj.wait_for_shell():
+      raise RuntimeError('Unable to get shell interface')
+
+  def test_setup(self):
+    if self.args.reset_test:
+      self.__test_reset()
+    return True
+
+  def test_teardown(self):
+    time.sleep(self.get_delay())
+
+  def __args_validation(self):
+    """Validate arguments passed to test framework."""
+    return None
+
+  def __get_ticket(self):
+    """Use weave_client.sh and generate a regisration ticket."""
+    ticket_command = [self.get_weave_client()]
+    ticket_command.extend(TICKET_COMMAND)
+    print ticket_command
+
+    weave_output = subprocess.check_output(ticket_command)
+    print weave_output
+
+    m = re.match('.*Ticket ID: *([-0-9a-f]+)', weave_output)
+    if m:
+      return m.group(1)
+
+    raise RuntimeError('Failed to get registration ticket')
+
+  def __register(self):
+    """Internal function to register a device."""
+    # Get a registration ticket
+    ticket = self.__get_ticket()
+
+    self.device_iota_wipeout()
+    print 'Attempting to register device'
+    device_fd = self.get_device_fd()
+    cmd = 'iota-register %s\r' % ticket
+    self.device_send_and_expect(cmd,
+                                [[WEAVE_ROOT +
+                                  r'commands/queue\?deviceId=([-a-f0-9]{10,})',
+                                  WEAVE_ROOT + r'commands/([-a-f0-9]{10,})',
+                                  WEAVE_ROOT + r'devices/([-a-f0-9]{10,})']])
+
+    device_id = ''
+    if device_fd.match:
+      device_id = device_fd.match.group(1)
+      print 'Registration successful.  The device id is %s' % device_id
+      return device_id
+    else:
+      print 'Device id not found in ' + device_fd.before
+      return None
+
+  def register(self):
+    """Method to register a device to weave_server."""
+    device_id = None
+    tries = 0
+    while device_id is None:
+      if tries > 0:
+        print 'Retry #%d to register device.' % (tries)
+      device_id = self.__register()
+      tries += 1
+      if tries > MAX_REGISTRATION_TRIES:
+        raise RuntimeError('Exhausted max tries for registration')
+    time.sleep(WAIT_AFTER_REGISTRATION_SECS)
+    self.device_id = device_id
+    return self.device_id
+
+  def get_iterations(self):
+    if self.args:
+      return self.args.iterations
+    else:
+      return 0
+
+  def get_delay(self):
+    if self.args:
+      return self.args.delay
+    else:
+      return 0
+
+  def get_weave_client(self):
+    if self.args:
+      return self.args.weave_client
+    else:
+      return None
+
+  def get_device_fd(self):
+    if self.devobj:
+      return self.devobj.get_device_fd()
+    else:
+      return None
+
+  def device_send_and_expect(self, command, expect_pattern,
+                             tmout=COMMAND_TIMEOUT_SECS):
+    return send_and_expect(self.get_device_fd(), command, expect_pattern, tmout)
+
+  def weave_client_send_and_expect(self, command, expect_pattern,
+                                   tmout=COMMAND_TIMEOUT_SECS):
+    """Send commands through weave_client and expect using device_fd."""
+    cmd = [self.get_weave_client()] + command + [self.device_id]
+    print 'Sending weave_client command: %s' % cmd
+    subprocess.check_output(cmd)
+    device_fd = self.get_device_fd()
+    return expect_pattern_list(device_fd, expect_pattern, tmout)
+
+  def connect_to_wifi(self):
+    """Method to connect platform to wifi using credentials passed."""
+    if not self.devobj.wait_for_shell():
+      raise RuntimeError('Unable to get shell interface')
+
+    if not self.devobj.disconnect_wifi():
+      raise RuntimeError('Unable to disconnect wifi')
+
+    cmd = ''
+    if self.wifi_pwd:
+      cmd = 'iota-connect %s %s\r' % (self.wifi_ssid, self.wifi_pwd)
+    else:
+      cmd = 'iota-connect %s\r' % self.wifi_ssid
+
+    if self.device_send_and_expect(cmd, [r'\[.*\] Daemon connected'],
+                                   WLAN_CONNECT_TIMEOUT_SECS) is False:
+      raise RuntimeError('Unable to connect to wifi')
+    print 'Connected to WLAN'
+
+  def device_iota_wipeout(self):
+    if not self.devobj.wait_for_shell():
+      raise RuntimeError('Unable to get shell interface')
+    if self.device_send_and_expect(
+        'iota-wipeout\r', [r'\[.*\] Wipeout complete']) is False:
+      raise RuntimeError('Unable to wipeout')
+    if not self.devobj.wait_for_shell():
+      raise RuntimeError('Unable to get shell interface')
+
+
+def expect_pattern_list(device_fd, expect_pattern, tmout):
+  for pattern in expect_pattern:
+    try:
+      device_fd.expect(pattern, timeout=tmout)
+    except pexpect.TIMEOUT:
+      print 'Command timed out.'
+      return False
+
+  print 'Command succeeded.'
+  return True
+
+
+def send_and_expect(device_fd, command, expect_pattern,
+                    tmout=COMMAND_TIMEOUT_SECS):
+  """Send and expect commands using device_fd."""
+  print 'Sending device cmd: %s' % command
+  device_fd.send(command)
+
+  return expect_pattern_list(device_fd, expect_pattern, tmout)
+
+
+def reset_expect():
+  return [r'\[.*\] Iota Daemon created']
+
+
+def weave_cmd_arg_constructor(category, field, value):
+  cmd = []
+  cmd.append('command')
+  cmd.append('-n')
+  cmd.append(category + '.setConfig')
+  cmd.append(field + '=' + value)
+  cmd.append('-d')
+  return cmd
+
+
+def parse_args(custom_arg=None):
+  """Parse command line."""
+  parser = argparse.ArgumentParser(
+      description='Iota Test Framework.')
+
+  parser = common.common_args(parser)
+
+  parser.add_argument(
+      '-w', '--weave_client',
+      help='path to weave_client.sh if it is not in $PATH',
+      type=str, default=WEAVE_CLIENT)
+
+  parser.add_argument('--delay', type=int, default=0)
+  parser.add_argument('--iterations',
+                      help='number of test iterations, -1 for infinity',
+                      type=int, default=1)
+
+  parser.add_argument(
+      '--wipeout', dest='wipeout', action='store_true')
+  parser.add_argument(
+      '--no_wipeout', dest='wipeout', action='store_false')
+  parser.set_defaults(wipeout=False)
+
+  parser.add_argument(
+      '-l', '--log_file',
+      help='interaction log file',
+      type=str, default='/tmp/iotatest-log.txt')
+
+  parser.add_argument('tests', metavar='tests', nargs='+',
+                      help='tests to run')
+
+  parser.add_argument(
+      '--num_mitm_attacks',
+      help='number of MITM attacks nogotofail.mitm is configured to run.',
+      type=int, default=NUM_MITM_ATTACKS)
+
+  parser.add_argument(
+      '--libiota_light_dir', help='Directory holding the libiota code (required'
+      ' if building light example code)',
+      type=str)
+
+  parser.add_argument(
+      '--wifi_ssid', help='wifi AP', type=str)
+  parser.add_argument(
+      '--wifi_pwd', help='wifi pwd', type=str)
+
+  parser.add_argument(
+      '--reset_before_each_test', dest='reset_test', action='store_true')
+  parser.add_argument(
+      '--no_reset_before_each_test', dest='test_test', action='store_false')
+  parser.set_defaults(reset_test=False)
+
+  # MW302 specific args
+  parser.add_argument(
+      '--marvell_sdk_root', help='Directory holding the Marvell SDK (required'
+      ' if building or flashing)',
+      type=str)
+
+  parser.add_argument(
+      '-p', '--usb_port',
+      help='USB device',
+      type=str)
+
+  if custom_arg:
+    return parser.parse_args(custom_arg)
+  else:
+    return parser.parse_args()
+
