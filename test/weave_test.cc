@@ -1290,7 +1290,7 @@ TEST(WeaveTest, OnlineStatusEventCallback) {
   daemon.RunUntilInactive();
 
   // Verify that the online callback  was sent.
-  ASSERT_EQ(weave_event_callbacks.size(), 2);
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)2);
   EXPECT_EQ(weave_event_callbacks[0].first,
             kIotaWeaveCloudOnlineStatusChangedEvent);
   IotaWeaveEventData event_data = weave_event_callbacks[0].second;

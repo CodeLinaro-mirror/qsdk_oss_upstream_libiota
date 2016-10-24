@@ -222,7 +222,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
   ASSERT_EQ(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
 
   // Verify that the correct number of event_callbacks were sent
-  ASSERT_EQ(weave_event_callbacks.size(), 3);
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)3);
 
   // Verify that the correct callbacks were sent
   EXPECT_EQ(weave_event_callbacks[0].first,
@@ -316,7 +316,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
             iota_weave_cloud_get_state(daemon.cloud()));
 
   // Verify that only one callback was sent.
-  ASSERT_EQ(weave_event_callbacks.size(), 1);
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
 
   // Verify that the registration failed callback was sent.
   ASSERT_EQ(weave_event_callbacks[0].first,
