@@ -167,6 +167,8 @@ def connect_to_wifi(device):
 
   # Connect to the WLAN
   device.send('iota-connect GoogleGuest\r')
+  # wait for 15 seconds to get connected to dhpc/wifi
+  time.sleep(15)
   device.expect(r'\[.*\] Daemon connected',
                 timeout=WLAN_CONNECT_TIMEOUT_SECS)
   print('Connected to WLAN')
@@ -204,6 +206,12 @@ def main(args):
     device.close()
     return -1
   time.sleep(WAIT_AFTER_REGISTRATION_SECS)
+
+  # check QC SDK firmware version number
+  device.send('wmiconfig --version\r')
+  # enable free memory check for every 10 minutes
+  device.send('iota-debug-stats 600000\r')
+
   on_command = [weave_client] + ON_COMMAND + [device_id]
   print('Sending on command %s' % on_command)
   subprocess.check_output(on_command)
