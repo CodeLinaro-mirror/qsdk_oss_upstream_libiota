@@ -112,6 +112,19 @@ void GoogHumiditySensor_State_del_value_(GoogHumiditySensor_State* self) {
   GoogHumiditySensor_State_on_change_(self);
 }
 
+GoogHumiditySensor_State* GoogHumiditySensor_State_create(
+    GoogHumiditySensor_State_OnChange on_change,
+    void* on_change_data) {
+  GoogHumiditySensor_State* self = IOTA_ALLOC(sizeof(GoogHumiditySensor_State));
+  GoogHumiditySensor_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogHumiditySensor_State_destroy(GoogHumiditySensor_State* self) {
+  GoogHumiditySensor_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogHumiditySensor_State_init(GoogHumiditySensor_State* self,
                                    GoogHumiditySensor_State_OnChange on_change,
                                    void* on_change_data) {
@@ -123,3 +136,5 @@ void GoogHumiditySensor_State_init(GoogHumiditySensor_State* self,
       .del_value_ = GoogHumiditySensor_State_del_value_,
   };
 }
+
+void GoogHumiditySensor_State_deinit(GoogHumiditySensor_State* self) {}

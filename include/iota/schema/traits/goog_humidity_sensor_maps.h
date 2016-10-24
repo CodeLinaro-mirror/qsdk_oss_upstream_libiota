@@ -41,10 +41,21 @@ typedef void (*GoogHumiditySensor_State_OnChange)(
     GoogHumiditySensor_State* self,
     void* data);
 
+/** Allocate and initialize a new GoogHumiditySensor_State instance. */
+GoogHumiditySensor_State* GoogHumiditySensor_State_create(
+    GoogHumiditySensor_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogHumiditySensor_State instance. */
+void GoogHumiditySensor_State_destroy(GoogHumiditySensor_State* self);
+
 /** Initializes the given GoogHumiditySensor_State instance. */
 void GoogHumiditySensor_State_init(GoogHumiditySensor_State* self,
                                    GoogHumiditySensor_State_OnChange on_change,
                                    void* on_change_data);
+
+/** De-initializes the given GoogHumiditySensor_State instance. */
+void GoogHumiditySensor_State_deinit(GoogHumiditySensor_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

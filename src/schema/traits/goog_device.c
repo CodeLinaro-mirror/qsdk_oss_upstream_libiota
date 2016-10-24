@@ -47,23 +47,27 @@ struct GoogDevice_ {
 IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
                                           IotaTraitCommandContext* command,
                                           IotaBuffer* result_buffer) {
+  if (self->handlers.set_config == NULL) {
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return kIotaStatusTraitNoHandlerForCommand;
+  }
+
   GoogDevice_SetConfig_Params params = {};
   GoogDevice_SetConfig_Params_init(&params, NULL, NULL);
   GoogDevice_SetConfig_Results results = {};
   GoogDevice_SetConfig_Results_init(&results, NULL, NULL);
   GoogDevice_Errors error = 0;
-  if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogDevice_SetConfig_Params_json_decode_callback(
-        (const IotaJsonContext*)command, command->parameter_index, &params);
-    if (!is_iota_status_success(status)) {
-      return status;
-    }
 
+  IotaStatus status = GoogDevice_SetConfig_Params_json_decode_callback(
+      (const IotaJsonContext*)command, command->parameter_index, &params);
+  if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
         self->handlers.set_config(self, &params, &results, &error,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
-    if (callback_status != kIotaTraitCallbackStatusSuccess) {
+    if (callback_status == kIotaTraitCallbackStatusSuccess) {
+      // No results map defined for GoogDevice_SetConfig, nothing to encode.
+    } else {
       IotaJsonObjectPair values[] = {
           iota_json_object_pair(
               "code", iota_json_string(GoogDevice_Errors_value_to_str(error))),
@@ -73,18 +77,17 @@ IotaStatus GoogDevice_SetConfig_dispatch_(GoogDevice* self,
           iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
 
       if (!iota_json_encode_object(&object, result_buffer)) {
-        return kIotaStatusTraitErrorEncodingFailure;
+        status = kIotaStatusTraitErrorEncodingFailure;
+      } else {
+        status = kIotaStatusTraitCallbackFailure;
       }
-      return kIotaStatusTraitCallbackFailure;
-    } else {
-      // No results
     }
-  } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
-    return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  return kIotaStatusSuccess;
+  GoogDevice_SetConfig_Params_deinit(&params);
+  GoogDevice_SetConfig_Results_deinit(&results);
+
+  return status;
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */
@@ -135,6 +138,7 @@ GoogDevice* GoogDevice_create(const char* name) {
 
 /** GoogDevice specific destroy method. */
 void GoogDevice_destroy(GoogDevice* self) {
+  GoogDevice_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

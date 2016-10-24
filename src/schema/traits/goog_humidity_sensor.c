@@ -98,6 +98,7 @@ GoogHumiditySensor* GoogHumiditySensor_create(const char* name) {
 
 /** GoogHumiditySensor specific destroy method. */
 void GoogHumiditySensor_destroy(GoogHumiditySensor* self) {
+  GoogHumiditySensor_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

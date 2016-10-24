@@ -40,10 +40,21 @@ typedef struct GoogTempSensor_State_ GoogTempSensor_State;
 typedef void (*GoogTempSensor_State_OnChange)(GoogTempSensor_State* self,
                                               void* data);
 
+/** Allocate and initialize a new GoogTempSensor_State instance. */
+GoogTempSensor_State* GoogTempSensor_State_create(
+    GoogTempSensor_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogTempSensor_State instance. */
+void GoogTempSensor_State_destroy(GoogTempSensor_State* self);
+
 /** Initializes the given GoogTempSensor_State instance. */
 void GoogTempSensor_State_init(GoogTempSensor_State* self,
                                GoogTempSensor_State_OnChange on_change,
                                void* on_change_data);
+
+/** De-initializes the given GoogTempSensor_State instance. */
+void GoogTempSensor_State_deinit(GoogTempSensor_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

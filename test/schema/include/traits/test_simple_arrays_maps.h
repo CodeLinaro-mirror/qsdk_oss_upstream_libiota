@@ -48,11 +48,25 @@ typedef void (*TestSimpleArrays_SomeNestedData_OnChange)(
     TestSimpleArrays_SomeNestedData* self,
     void* data);
 
+/** Allocate and initialize a new TestSimpleArrays_SomeNestedData instance. */
+TestSimpleArrays_SomeNestedData* TestSimpleArrays_SomeNestedData_create(
+    TestSimpleArrays_SomeNestedData_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestSimpleArrays_SomeNestedData
+ * instance. */
+void TestSimpleArrays_SomeNestedData_destroy(
+    TestSimpleArrays_SomeNestedData* self);
+
 /** Initializes the given TestSimpleArrays_SomeNestedData instance. */
 void TestSimpleArrays_SomeNestedData_init(
     TestSimpleArrays_SomeNestedData* self,
     TestSimpleArrays_SomeNestedData_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given TestSimpleArrays_SomeNestedData instance. */
+void TestSimpleArrays_SomeNestedData_deinit(
+    TestSimpleArrays_SomeNestedData* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -151,11 +165,22 @@ typedef void (*TestSimpleArrays_SomeData_OnChange)(
     TestSimpleArrays_SomeData* self,
     void* data);
 
+/** Allocate and initialize a new TestSimpleArrays_SomeData instance. */
+TestSimpleArrays_SomeData* TestSimpleArrays_SomeData_create(
+    TestSimpleArrays_SomeData_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestSimpleArrays_SomeData instance. */
+void TestSimpleArrays_SomeData_destroy(TestSimpleArrays_SomeData* self);
+
 /** Initializes the given TestSimpleArrays_SomeData instance. */
 void TestSimpleArrays_SomeData_init(
     TestSimpleArrays_SomeData* self,
     TestSimpleArrays_SomeData_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given TestSimpleArrays_SomeData instance. */
+void TestSimpleArrays_SomeData_deinit(TestSimpleArrays_SomeData* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -243,11 +268,25 @@ typedef void (*TestSimpleArrays_SetConfig_Params_OnChange)(
     TestSimpleArrays_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new TestSimpleArrays_SetConfig_Params instance. */
+TestSimpleArrays_SetConfig_Params* TestSimpleArrays_SetConfig_Params_create(
+    TestSimpleArrays_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestSimpleArrays_SetConfig_Params
+ * instance. */
+void TestSimpleArrays_SetConfig_Params_destroy(
+    TestSimpleArrays_SetConfig_Params* self);
+
 /** Initializes the given TestSimpleArrays_SetConfig_Params instance. */
 void TestSimpleArrays_SetConfig_Params_init(
     TestSimpleArrays_SetConfig_Params* self,
     TestSimpleArrays_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given TestSimpleArrays_SetConfig_Params instance. */
+void TestSimpleArrays_SetConfig_Params_deinit(
+    TestSimpleArrays_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -320,11 +359,26 @@ typedef void (*TestSimpleArrays_SetConfig_Results_OnChange)(
     TestSimpleArrays_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new TestSimpleArrays_SetConfig_Results instance.
+ */
+TestSimpleArrays_SetConfig_Results* TestSimpleArrays_SetConfig_Results_create(
+    TestSimpleArrays_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestSimpleArrays_SetConfig_Results
+ * instance. */
+void TestSimpleArrays_SetConfig_Results_destroy(
+    TestSimpleArrays_SetConfig_Results* self);
+
 /** Initializes the given TestSimpleArrays_SetConfig_Results instance. */
 void TestSimpleArrays_SetConfig_Results_init(
     TestSimpleArrays_SetConfig_Results* self,
     TestSimpleArrays_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given TestSimpleArrays_SetConfig_Results instance. */
+void TestSimpleArrays_SetConfig_Results_deinit(
+    TestSimpleArrays_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -378,10 +432,21 @@ typedef struct TestSimpleArrays_State_ TestSimpleArrays_State;
 typedef void (*TestSimpleArrays_State_OnChange)(TestSimpleArrays_State* self,
                                                 void* data);
 
+/** Allocate and initialize a new TestSimpleArrays_State instance. */
+TestSimpleArrays_State* TestSimpleArrays_State_create(
+    TestSimpleArrays_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestSimpleArrays_State instance. */
+void TestSimpleArrays_State_destroy(TestSimpleArrays_State* self);
+
 /** Initializes the given TestSimpleArrays_State instance. */
 void TestSimpleArrays_State_init(TestSimpleArrays_State* self,
                                  TestSimpleArrays_State_OnChange on_change,
                                  void* on_change_data);
+
+/** De-initializes the given TestSimpleArrays_State instance. */
+void TestSimpleArrays_State_deinit(TestSimpleArrays_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

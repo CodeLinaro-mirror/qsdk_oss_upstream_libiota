@@ -170,6 +170,21 @@ void TestSimpleArrays_SomeNestedData_del_one_nested_string_(
   TestSimpleArrays_SomeNestedData_on_change_(self);
 }
 
+TestSimpleArrays_SomeNestedData* TestSimpleArrays_SomeNestedData_create(
+    TestSimpleArrays_SomeNestedData_OnChange on_change,
+    void* on_change_data) {
+  TestSimpleArrays_SomeNestedData* self =
+      IOTA_ALLOC(sizeof(TestSimpleArrays_SomeNestedData));
+  TestSimpleArrays_SomeNestedData_init(self, on_change, on_change_data);
+  return self;
+}
+
+void TestSimpleArrays_SomeNestedData_destroy(
+    TestSimpleArrays_SomeNestedData* self) {
+  TestSimpleArrays_SomeNestedData_deinit(self);
+  IOTA_FREE(self);
+}
+
 void TestSimpleArrays_SomeNestedData_init(
     TestSimpleArrays_SomeNestedData* self,
     TestSimpleArrays_SomeNestedData_OnChange on_change,
@@ -188,6 +203,9 @@ void TestSimpleArrays_SomeNestedData_init(
           TestSimpleArrays_SomeNestedData_del_one_nested_string_,
   };
 }
+
+void TestSimpleArrays_SomeNestedData_deinit(
+    TestSimpleArrays_SomeNestedData* self) {}
 
 void TestSimpleArrays_SomeNestedData_Array_init(
     TestSimpleArrays_SomeNestedData_Array* self,
@@ -223,6 +241,7 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
 
     IOTA_FREE(self->items);
     self->count = 0;
+    self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
       IOTA_FREE(self->items[i]);
@@ -425,6 +444,20 @@ void TestSimpleArrays_SomeData_on_nested_data_list_change_(
   TestSimpleArrays_SomeData_on_change_(outer_map);
 }
 
+TestSimpleArrays_SomeData* TestSimpleArrays_SomeData_create(
+    TestSimpleArrays_SomeData_OnChange on_change,
+    void* on_change_data) {
+  TestSimpleArrays_SomeData* self =
+      IOTA_ALLOC(sizeof(TestSimpleArrays_SomeData));
+  TestSimpleArrays_SomeData_init(self, on_change, on_change_data);
+  return self;
+}
+
+void TestSimpleArrays_SomeData_destroy(TestSimpleArrays_SomeData* self) {
+  TestSimpleArrays_SomeData_deinit(self);
+  IOTA_FREE(self);
+}
+
 void TestSimpleArrays_SomeData_init(
     TestSimpleArrays_SomeData* self,
     TestSimpleArrays_SomeData_OnChange on_change,
@@ -447,6 +480,11 @@ void TestSimpleArrays_SomeData_init(
   TestSimpleArrays_SomeNestedData_Array_init(
       self->data_.nested_data_list,
       TestSimpleArrays_SomeData_on_nested_data_list_change_, self);
+}
+
+void TestSimpleArrays_SomeData_deinit(TestSimpleArrays_SomeData* self) {
+  TestSimpleArrays_SomeNestedData_deinit(self->data_.one_nested_data);
+  TestSimpleArrays_SomeNestedData_Array_resize(self->data_.nested_data_list, 0);
 }
 
 void TestSimpleArrays_SomeData_Array_init(
@@ -483,6 +521,7 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
 
     IOTA_FREE(self->items);
     self->count = 0;
+    self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
       IOTA_FREE(self->items[i]);
@@ -684,6 +723,21 @@ void TestSimpleArrays_SetConfig_Params_on_data_list_change_(
   TestSimpleArrays_SetConfig_Params_on_change_(outer_map);
 }
 
+TestSimpleArrays_SetConfig_Params* TestSimpleArrays_SetConfig_Params_create(
+    TestSimpleArrays_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  TestSimpleArrays_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(TestSimpleArrays_SetConfig_Params));
+  TestSimpleArrays_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void TestSimpleArrays_SetConfig_Params_destroy(
+    TestSimpleArrays_SetConfig_Params* self) {
+  TestSimpleArrays_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void TestSimpleArrays_SetConfig_Params_init(
     TestSimpleArrays_SetConfig_Params* self,
     TestSimpleArrays_SetConfig_Params_OnChange on_change,
@@ -706,6 +760,12 @@ void TestSimpleArrays_SetConfig_Params_init(
   TestSimpleArrays_SomeData_Array_init(
       self->data_.data_list,
       TestSimpleArrays_SetConfig_Params_on_data_list_change_, self);
+}
+
+void TestSimpleArrays_SetConfig_Params_deinit(
+    TestSimpleArrays_SetConfig_Params* self) {
+  TestSimpleArrays_SomeData_deinit(self->data_.one_data);
+  TestSimpleArrays_SomeData_Array_resize(self->data_.data_list, 0);
 }
 
 void TestSimpleArrays_SetConfig_Results_on_change_(
@@ -755,6 +815,21 @@ IotaStatus TestSimpleArrays_SetConfig_Results_update_from_json(
                                                                  0, self);
 }
 
+TestSimpleArrays_SetConfig_Results* TestSimpleArrays_SetConfig_Results_create(
+    TestSimpleArrays_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  TestSimpleArrays_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(TestSimpleArrays_SetConfig_Results));
+  TestSimpleArrays_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void TestSimpleArrays_SetConfig_Results_destroy(
+    TestSimpleArrays_SetConfig_Results* self) {
+  TestSimpleArrays_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void TestSimpleArrays_SetConfig_Results_init(
     TestSimpleArrays_SetConfig_Results* self,
     TestSimpleArrays_SetConfig_Results_OnChange on_change,
@@ -765,6 +840,9 @@ void TestSimpleArrays_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void TestSimpleArrays_SetConfig_Results_deinit(
+    TestSimpleArrays_SetConfig_Results* self) {}
 
 void TestSimpleArrays_State_on_change_(TestSimpleArrays_State* self) {
   if (self->on_change_) {
@@ -909,6 +987,19 @@ void TestSimpleArrays_State_on_data_list_change_(
   TestSimpleArrays_State_on_change_(outer_map);
 }
 
+TestSimpleArrays_State* TestSimpleArrays_State_create(
+    TestSimpleArrays_State_OnChange on_change,
+    void* on_change_data) {
+  TestSimpleArrays_State* self = IOTA_ALLOC(sizeof(TestSimpleArrays_State));
+  TestSimpleArrays_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void TestSimpleArrays_State_destroy(TestSimpleArrays_State* self) {
+  TestSimpleArrays_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void TestSimpleArrays_State_init(TestSimpleArrays_State* self,
                                  TestSimpleArrays_State_OnChange on_change,
                                  void* on_change_data) {
@@ -928,4 +1019,9 @@ void TestSimpleArrays_State_init(TestSimpleArrays_State* self,
   self->data_.data_list = &self->data_.store_data_list;
   TestSimpleArrays_SomeData_Array_init(
       self->data_.data_list, TestSimpleArrays_State_on_data_list_change_, self);
+}
+
+void TestSimpleArrays_State_deinit(TestSimpleArrays_State* self) {
+  TestSimpleArrays_SomeData_deinit(self->data_.one_data);
+  TestSimpleArrays_SomeData_Array_resize(self->data_.data_list, 0);
 }

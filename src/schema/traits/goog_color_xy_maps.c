@@ -150,6 +150,20 @@ void GoogColorXy_ColorCoordinate_del_color_x_(
   GoogColorXy_ColorCoordinate_on_change_(self);
 }
 
+GoogColorXy_ColorCoordinate* GoogColorXy_ColorCoordinate_create(
+    GoogColorXy_ColorCoordinate_OnChange on_change,
+    void* on_change_data) {
+  GoogColorXy_ColorCoordinate* self =
+      IOTA_ALLOC(sizeof(GoogColorXy_ColorCoordinate));
+  GoogColorXy_ColorCoordinate_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorXy_ColorCoordinate_destroy(GoogColorXy_ColorCoordinate* self) {
+  GoogColorXy_ColorCoordinate_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorXy_ColorCoordinate_init(
     GoogColorXy_ColorCoordinate* self,
     GoogColorXy_ColorCoordinate_OnChange on_change,
@@ -164,6 +178,8 @@ void GoogColorXy_ColorCoordinate_init(
       .del_color_x_ = GoogColorXy_ColorCoordinate_del_color_x_,
   };
 }
+
+void GoogColorXy_ColorCoordinate_deinit(GoogColorXy_ColorCoordinate* self) {}
 
 void GoogColorXy_ColorCoordinate_Array_init(
     GoogColorXy_ColorCoordinate_Array* self,
@@ -199,6 +215,7 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
 
     IOTA_FREE(self->items);
     self->count = 0;
+    self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
       IOTA_FREE(self->items[i]);
@@ -353,6 +370,20 @@ void GoogColorXy_SetConfig_Params_on_color_setting_change_(
   GoogColorXy_SetConfig_Params_on_change_(outer_map);
 }
 
+GoogColorXy_SetConfig_Params* GoogColorXy_SetConfig_Params_create(
+    GoogColorXy_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogColorXy_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogColorXy_SetConfig_Params));
+  GoogColorXy_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorXy_SetConfig_Params_destroy(GoogColorXy_SetConfig_Params* self) {
+  GoogColorXy_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorXy_SetConfig_Params_init(
     GoogColorXy_SetConfig_Params* self,
     GoogColorXy_SetConfig_Params_OnChange on_change,
@@ -369,6 +400,10 @@ void GoogColorXy_SetConfig_Params_init(
   GoogColorXy_ColorCoordinate_init(
       self->data_.color_setting,
       GoogColorXy_SetConfig_Params_on_color_setting_change_, self);
+}
+
+void GoogColorXy_SetConfig_Params_deinit(GoogColorXy_SetConfig_Params* self) {
+  GoogColorXy_ColorCoordinate_deinit(self->data_.color_setting);
 }
 
 void GoogColorXy_SetConfig_Results_on_change_(
@@ -418,6 +453,21 @@ IotaStatus GoogColorXy_SetConfig_Results_update_from_json(
                                                             self);
 }
 
+GoogColorXy_SetConfig_Results* GoogColorXy_SetConfig_Results_create(
+    GoogColorXy_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogColorXy_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogColorXy_SetConfig_Results));
+  GoogColorXy_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorXy_SetConfig_Results_destroy(
+    GoogColorXy_SetConfig_Results* self) {
+  GoogColorXy_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorXy_SetConfig_Results_init(
     GoogColorXy_SetConfig_Results* self,
     GoogColorXy_SetConfig_Results_OnChange on_change,
@@ -427,6 +477,9 @@ void GoogColorXy_SetConfig_Results_init(
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
+}
+
+void GoogColorXy_SetConfig_Results_deinit(GoogColorXy_SetConfig_Results* self) {
 }
 
 void GoogColorXy_State_on_change_(GoogColorXy_State* self) {
@@ -651,6 +704,19 @@ void GoogColorXy_State_on_color_setting_change_(
   GoogColorXy_State_on_change_(outer_map);
 }
 
+GoogColorXy_State* GoogColorXy_State_create(
+    GoogColorXy_State_OnChange on_change,
+    void* on_change_data) {
+  GoogColorXy_State* self = IOTA_ALLOC(sizeof(GoogColorXy_State));
+  GoogColorXy_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorXy_State_destroy(GoogColorXy_State* self) {
+  GoogColorXy_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorXy_State_init(GoogColorXy_State* self,
                             GoogColorXy_State_OnChange on_change,
                             void* on_change_data) {
@@ -684,4 +750,11 @@ void GoogColorXy_State_init(GoogColorXy_State* self,
   GoogColorXy_ColorCoordinate_init(self->data_.color_setting,
                                    GoogColorXy_State_on_color_setting_change_,
                                    self);
+}
+
+void GoogColorXy_State_deinit(GoogColorXy_State* self) {
+  GoogColorXy_ColorCoordinate_deinit(self->data_.color_cap_red);
+  GoogColorXy_ColorCoordinate_deinit(self->data_.color_cap_green);
+  GoogColorXy_ColorCoordinate_deinit(self->data_.color_cap_blue);
+  GoogColorXy_ColorCoordinate_deinit(self->data_.color_setting);
 }

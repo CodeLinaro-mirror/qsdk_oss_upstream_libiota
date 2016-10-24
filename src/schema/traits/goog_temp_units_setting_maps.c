@@ -123,6 +123,22 @@ void GoogTempUnitsSetting_SetConfig_Params_del_units_(
   GoogTempUnitsSetting_SetConfig_Params_on_change_(self);
 }
 
+GoogTempUnitsSetting_SetConfig_Params*
+GoogTempUnitsSetting_SetConfig_Params_create(
+    GoogTempUnitsSetting_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogTempUnitsSetting_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogTempUnitsSetting_SetConfig_Params));
+  GoogTempUnitsSetting_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempUnitsSetting_SetConfig_Params_destroy(
+    GoogTempUnitsSetting_SetConfig_Params* self) {
+  GoogTempUnitsSetting_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempUnitsSetting_SetConfig_Params_init(
     GoogTempUnitsSetting_SetConfig_Params* self,
     GoogTempUnitsSetting_SetConfig_Params_OnChange on_change,
@@ -135,6 +151,9 @@ void GoogTempUnitsSetting_SetConfig_Params_init(
       .del_units_ = GoogTempUnitsSetting_SetConfig_Params_del_units_,
   };
 }
+
+void GoogTempUnitsSetting_SetConfig_Params_deinit(
+    GoogTempUnitsSetting_SetConfig_Params* self) {}
 
 void GoogTempUnitsSetting_SetConfig_Results_on_change_(
     GoogTempUnitsSetting_SetConfig_Results* self) {
@@ -183,6 +202,22 @@ IotaStatus GoogTempUnitsSetting_SetConfig_Results_update_from_json(
       &json_context, 0, self);
 }
 
+GoogTempUnitsSetting_SetConfig_Results*
+GoogTempUnitsSetting_SetConfig_Results_create(
+    GoogTempUnitsSetting_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogTempUnitsSetting_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogTempUnitsSetting_SetConfig_Results));
+  GoogTempUnitsSetting_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempUnitsSetting_SetConfig_Results_destroy(
+    GoogTempUnitsSetting_SetConfig_Results* self) {
+  GoogTempUnitsSetting_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempUnitsSetting_SetConfig_Results_init(
     GoogTempUnitsSetting_SetConfig_Results* self,
     GoogTempUnitsSetting_SetConfig_Results_OnChange on_change,
@@ -193,6 +228,9 @@ void GoogTempUnitsSetting_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogTempUnitsSetting_SetConfig_Results_deinit(
+    GoogTempUnitsSetting_SetConfig_Results* self) {}
 
 void GoogTempUnitsSetting_State_on_change_(GoogTempUnitsSetting_State* self) {
   if (self->on_change_) {
@@ -293,6 +331,20 @@ void GoogTempUnitsSetting_State_del_units_(GoogTempUnitsSetting_State* self) {
   GoogTempUnitsSetting_State_on_change_(self);
 }
 
+GoogTempUnitsSetting_State* GoogTempUnitsSetting_State_create(
+    GoogTempUnitsSetting_State_OnChange on_change,
+    void* on_change_data) {
+  GoogTempUnitsSetting_State* self =
+      IOTA_ALLOC(sizeof(GoogTempUnitsSetting_State));
+  GoogTempUnitsSetting_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempUnitsSetting_State_destroy(GoogTempUnitsSetting_State* self) {
+  GoogTempUnitsSetting_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempUnitsSetting_State_init(
     GoogTempUnitsSetting_State* self,
     GoogTempUnitsSetting_State_OnChange on_change,
@@ -305,3 +357,5 @@ void GoogTempUnitsSetting_State_init(
       .del_units_ = GoogTempUnitsSetting_State_del_units_,
   };
 }
+
+void GoogTempUnitsSetting_State_deinit(GoogTempUnitsSetting_State* self) {}

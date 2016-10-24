@@ -223,6 +223,20 @@ void GoogDevice_SetConfig_Params_del_description_(
   GoogDevice_SetConfig_Params_on_change_(self);
 }
 
+GoogDevice_SetConfig_Params* GoogDevice_SetConfig_Params_create(
+    GoogDevice_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogDevice_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogDevice_SetConfig_Params));
+  GoogDevice_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogDevice_SetConfig_Params_destroy(GoogDevice_SetConfig_Params* self) {
+  GoogDevice_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogDevice_SetConfig_Params_init(
     GoogDevice_SetConfig_Params* self,
     GoogDevice_SetConfig_Params_OnChange on_change,
@@ -239,6 +253,8 @@ void GoogDevice_SetConfig_Params_init(
       .del_description_ = GoogDevice_SetConfig_Params_del_description_,
   };
 }
+
+void GoogDevice_SetConfig_Params_deinit(GoogDevice_SetConfig_Params* self) {}
 
 void GoogDevice_SetConfig_Results_on_change_(
     GoogDevice_SetConfig_Results* self) {
@@ -287,6 +303,20 @@ IotaStatus GoogDevice_SetConfig_Results_update_from_json(
                                                            self);
 }
 
+GoogDevice_SetConfig_Results* GoogDevice_SetConfig_Results_create(
+    GoogDevice_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogDevice_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogDevice_SetConfig_Results));
+  GoogDevice_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogDevice_SetConfig_Results_destroy(GoogDevice_SetConfig_Results* self) {
+  GoogDevice_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogDevice_SetConfig_Results_init(
     GoogDevice_SetConfig_Results* self,
     GoogDevice_SetConfig_Results_OnChange on_change,
@@ -297,6 +327,8 @@ void GoogDevice_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogDevice_SetConfig_Results_deinit(GoogDevice_SetConfig_Results* self) {}
 
 void GoogDevice_State_on_change_(GoogDevice_State* self) {
   if (self->on_change_) {
@@ -631,6 +663,18 @@ void GoogDevice_State_del_firmware_version_(GoogDevice_State* self) {
   GoogDevice_State_on_change_(self);
 }
 
+GoogDevice_State* GoogDevice_State_create(GoogDevice_State_OnChange on_change,
+                                          void* on_change_data) {
+  GoogDevice_State* self = IOTA_ALLOC(sizeof(GoogDevice_State));
+  GoogDevice_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogDevice_State_destroy(GoogDevice_State* self) {
+  GoogDevice_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogDevice_State_init(GoogDevice_State* self,
                            GoogDevice_State_OnChange on_change,
                            void* on_change_data) {
@@ -652,3 +696,5 @@ void GoogDevice_State_init(GoogDevice_State* self,
       .del_firmware_version_ = GoogDevice_State_del_firmware_version_,
   };
 }
+
+void GoogDevice_State_deinit(GoogDevice_State* self) {}

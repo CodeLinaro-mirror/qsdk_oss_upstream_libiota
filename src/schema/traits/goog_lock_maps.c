@@ -119,6 +119,20 @@ void GoogLock_SetConfig_Params_del_locked_state_(
   GoogLock_SetConfig_Params_on_change_(self);
 }
 
+GoogLock_SetConfig_Params* GoogLock_SetConfig_Params_create(
+    GoogLock_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogLock_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogLock_SetConfig_Params));
+  GoogLock_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogLock_SetConfig_Params_destroy(GoogLock_SetConfig_Params* self) {
+  GoogLock_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogLock_SetConfig_Params_init(
     GoogLock_SetConfig_Params* self,
     GoogLock_SetConfig_Params_OnChange on_change,
@@ -131,6 +145,8 @@ void GoogLock_SetConfig_Params_init(
       .del_locked_state_ = GoogLock_SetConfig_Params_del_locked_state_,
   };
 }
+
+void GoogLock_SetConfig_Params_deinit(GoogLock_SetConfig_Params* self) {}
 
 void GoogLock_SetConfig_Results_on_change_(GoogLock_SetConfig_Results* self) {
   if (self->on_change_) {
@@ -178,6 +194,20 @@ IotaStatus GoogLock_SetConfig_Results_update_from_json(
                                                          self);
 }
 
+GoogLock_SetConfig_Results* GoogLock_SetConfig_Results_create(
+    GoogLock_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogLock_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogLock_SetConfig_Results));
+  GoogLock_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogLock_SetConfig_Results_destroy(GoogLock_SetConfig_Results* self) {
+  GoogLock_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogLock_SetConfig_Results_init(
     GoogLock_SetConfig_Results* self,
     GoogLock_SetConfig_Results_OnChange on_change,
@@ -188,6 +218,8 @@ void GoogLock_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogLock_SetConfig_Results_deinit(GoogLock_SetConfig_Results* self) {}
 
 void GoogLock_State_on_change_(GoogLock_State* self) {
   if (self->on_change_) {
@@ -316,6 +348,18 @@ void GoogLock_State_del_is_locking_supported_(GoogLock_State* self) {
   GoogLock_State_on_change_(self);
 }
 
+GoogLock_State* GoogLock_State_create(GoogLock_State_OnChange on_change,
+                                      void* on_change_data) {
+  GoogLock_State* self = IOTA_ALLOC(sizeof(GoogLock_State));
+  GoogLock_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogLock_State_destroy(GoogLock_State* self) {
+  GoogLock_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogLock_State_init(GoogLock_State* self,
                          GoogLock_State_OnChange on_change,
                          void* on_change_data) {
@@ -329,3 +373,5 @@ void GoogLock_State_init(GoogLock_State* self,
       .del_is_locking_supported_ = GoogLock_State_del_is_locking_supported_,
   };
 }
+
+void GoogLock_State_deinit(GoogLock_State* self) {}

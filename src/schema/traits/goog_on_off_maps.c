@@ -116,6 +116,20 @@ void GoogOnOff_SetConfig_Params_del_state_(GoogOnOff_SetConfig_Params* self) {
   GoogOnOff_SetConfig_Params_on_change_(self);
 }
 
+GoogOnOff_SetConfig_Params* GoogOnOff_SetConfig_Params_create(
+    GoogOnOff_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogOnOff_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogOnOff_SetConfig_Params));
+  GoogOnOff_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogOnOff_SetConfig_Params_destroy(GoogOnOff_SetConfig_Params* self) {
+  GoogOnOff_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogOnOff_SetConfig_Params_init(
     GoogOnOff_SetConfig_Params* self,
     GoogOnOff_SetConfig_Params_OnChange on_change,
@@ -128,6 +142,8 @@ void GoogOnOff_SetConfig_Params_init(
       .del_state_ = GoogOnOff_SetConfig_Params_del_state_,
   };
 }
+
+void GoogOnOff_SetConfig_Params_deinit(GoogOnOff_SetConfig_Params* self) {}
 
 void GoogOnOff_SetConfig_Results_on_change_(GoogOnOff_SetConfig_Results* self) {
   if (self->on_change_) {
@@ -175,6 +191,20 @@ IotaStatus GoogOnOff_SetConfig_Results_update_from_json(
                                                           self);
 }
 
+GoogOnOff_SetConfig_Results* GoogOnOff_SetConfig_Results_create(
+    GoogOnOff_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogOnOff_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogOnOff_SetConfig_Results));
+  GoogOnOff_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogOnOff_SetConfig_Results_destroy(GoogOnOff_SetConfig_Results* self) {
+  GoogOnOff_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogOnOff_SetConfig_Results_init(
     GoogOnOff_SetConfig_Results* self,
     GoogOnOff_SetConfig_Results_OnChange on_change,
@@ -185,6 +215,8 @@ void GoogOnOff_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogOnOff_SetConfig_Results_deinit(GoogOnOff_SetConfig_Results* self) {}
 
 void GoogOnOff_State_on_change_(GoogOnOff_State* self) {
   if (self->on_change_) {
@@ -277,6 +309,18 @@ void GoogOnOff_State_del_state_(GoogOnOff_State* self) {
   GoogOnOff_State_on_change_(self);
 }
 
+GoogOnOff_State* GoogOnOff_State_create(GoogOnOff_State_OnChange on_change,
+                                        void* on_change_data) {
+  GoogOnOff_State* self = IOTA_ALLOC(sizeof(GoogOnOff_State));
+  GoogOnOff_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogOnOff_State_destroy(GoogOnOff_State* self) {
+  GoogOnOff_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogOnOff_State_init(GoogOnOff_State* self,
                           GoogOnOff_State_OnChange on_change,
                           void* on_change_data) {
@@ -288,3 +332,5 @@ void GoogOnOff_State_init(GoogOnOff_State* self,
       .del_state_ = GoogOnOff_State_del_state_,
   };
 }
+
+void GoogOnOff_State_deinit(GoogOnOff_State* self) {}

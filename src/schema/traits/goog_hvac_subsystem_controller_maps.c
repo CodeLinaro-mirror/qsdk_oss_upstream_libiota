@@ -126,6 +126,23 @@ void GoogHvacSubsystemController_SetConfig_Params_del_controller_mode_(
   GoogHvacSubsystemController_SetConfig_Params_on_change_(self);
 }
 
+GoogHvacSubsystemController_SetConfig_Params*
+GoogHvacSubsystemController_SetConfig_Params_create(
+    GoogHvacSubsystemController_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogHvacSubsystemController_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogHvacSubsystemController_SetConfig_Params));
+  GoogHvacSubsystemController_SetConfig_Params_init(self, on_change,
+                                                    on_change_data);
+  return self;
+}
+
+void GoogHvacSubsystemController_SetConfig_Params_destroy(
+    GoogHvacSubsystemController_SetConfig_Params* self) {
+  GoogHvacSubsystemController_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogHvacSubsystemController_SetConfig_Params_init(
     GoogHvacSubsystemController_SetConfig_Params* self,
     GoogHvacSubsystemController_SetConfig_Params_OnChange on_change,
@@ -140,6 +157,9 @@ void GoogHvacSubsystemController_SetConfig_Params_init(
           GoogHvacSubsystemController_SetConfig_Params_del_controller_mode_,
   };
 }
+
+void GoogHvacSubsystemController_SetConfig_Params_deinit(
+    GoogHvacSubsystemController_SetConfig_Params* self) {}
 
 void GoogHvacSubsystemController_SetConfig_Results_on_change_(
     GoogHvacSubsystemController_SetConfig_Results* self) {
@@ -188,6 +208,23 @@ IotaStatus GoogHvacSubsystemController_SetConfig_Results_update_from_json(
       &json_context, 0, self);
 }
 
+GoogHvacSubsystemController_SetConfig_Results*
+GoogHvacSubsystemController_SetConfig_Results_create(
+    GoogHvacSubsystemController_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogHvacSubsystemController_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogHvacSubsystemController_SetConfig_Results));
+  GoogHvacSubsystemController_SetConfig_Results_init(self, on_change,
+                                                     on_change_data);
+  return self;
+}
+
+void GoogHvacSubsystemController_SetConfig_Results_destroy(
+    GoogHvacSubsystemController_SetConfig_Results* self) {
+  GoogHvacSubsystemController_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogHvacSubsystemController_SetConfig_Results_init(
     GoogHvacSubsystemController_SetConfig_Results* self,
     GoogHvacSubsystemController_SetConfig_Results_OnChange on_change,
@@ -198,6 +235,9 @@ void GoogHvacSubsystemController_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogHvacSubsystemController_SetConfig_Results_deinit(
+    GoogHvacSubsystemController_SetConfig_Results* self) {}
 
 void GoogHvacSubsystemController_State_on_change_(
     GoogHvacSubsystemController_State* self) {
@@ -458,6 +498,21 @@ void GoogHvacSubsystemController_State_del_supports_mode_auto_(
   GoogHvacSubsystemController_State_on_change_(self);
 }
 
+GoogHvacSubsystemController_State* GoogHvacSubsystemController_State_create(
+    GoogHvacSubsystemController_State_OnChange on_change,
+    void* on_change_data) {
+  GoogHvacSubsystemController_State* self =
+      IOTA_ALLOC(sizeof(GoogHvacSubsystemController_State));
+  GoogHvacSubsystemController_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogHvacSubsystemController_State_destroy(
+    GoogHvacSubsystemController_State* self) {
+  GoogHvacSubsystemController_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogHvacSubsystemController_State_init(
     GoogHvacSubsystemController_State* self,
     GoogHvacSubsystemController_State_OnChange on_change,
@@ -488,3 +543,6 @@ void GoogHvacSubsystemController_State_init(
           GoogHvacSubsystemController_State_del_supports_mode_auto_,
   };
 }
+
+void GoogHvacSubsystemController_State_deinit(
+    GoogHvacSubsystemController_State* self) {}

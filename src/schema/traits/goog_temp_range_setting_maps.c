@@ -156,6 +156,22 @@ void GoogTempRangeSetting_SetConfig_Params_del_high_set_point_c_(
   GoogTempRangeSetting_SetConfig_Params_on_change_(self);
 }
 
+GoogTempRangeSetting_SetConfig_Params*
+GoogTempRangeSetting_SetConfig_Params_create(
+    GoogTempRangeSetting_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogTempRangeSetting_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogTempRangeSetting_SetConfig_Params));
+  GoogTempRangeSetting_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempRangeSetting_SetConfig_Params_destroy(
+    GoogTempRangeSetting_SetConfig_Params* self) {
+  GoogTempRangeSetting_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempRangeSetting_SetConfig_Params_init(
     GoogTempRangeSetting_SetConfig_Params* self,
     GoogTempRangeSetting_SetConfig_Params_OnChange on_change,
@@ -174,6 +190,9 @@ void GoogTempRangeSetting_SetConfig_Params_init(
           GoogTempRangeSetting_SetConfig_Params_del_high_set_point_c_,
   };
 }
+
+void GoogTempRangeSetting_SetConfig_Params_deinit(
+    GoogTempRangeSetting_SetConfig_Params* self) {}
 
 void GoogTempRangeSetting_SetConfig_Results_on_change_(
     GoogTempRangeSetting_SetConfig_Results* self) {
@@ -222,6 +241,22 @@ IotaStatus GoogTempRangeSetting_SetConfig_Results_update_from_json(
       &json_context, 0, self);
 }
 
+GoogTempRangeSetting_SetConfig_Results*
+GoogTempRangeSetting_SetConfig_Results_create(
+    GoogTempRangeSetting_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogTempRangeSetting_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogTempRangeSetting_SetConfig_Results));
+  GoogTempRangeSetting_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempRangeSetting_SetConfig_Results_destroy(
+    GoogTempRangeSetting_SetConfig_Results* self) {
+  GoogTempRangeSetting_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempRangeSetting_SetConfig_Results_init(
     GoogTempRangeSetting_SetConfig_Results* self,
     GoogTempRangeSetting_SetConfig_Results_OnChange on_change,
@@ -232,6 +267,9 @@ void GoogTempRangeSetting_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogTempRangeSetting_SetConfig_Results_deinit(
+    GoogTempRangeSetting_SetConfig_Results* self) {}
 
 void GoogTempRangeSetting_State_on_change_(GoogTempRangeSetting_State* self) {
   if (self->on_change_) {
@@ -554,6 +592,20 @@ void GoogTempRangeSetting_State_del_minimum_delta_c_(
   GoogTempRangeSetting_State_on_change_(self);
 }
 
+GoogTempRangeSetting_State* GoogTempRangeSetting_State_create(
+    GoogTempRangeSetting_State_OnChange on_change,
+    void* on_change_data) {
+  GoogTempRangeSetting_State* self =
+      IOTA_ALLOC(sizeof(GoogTempRangeSetting_State));
+  GoogTempRangeSetting_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempRangeSetting_State_destroy(GoogTempRangeSetting_State* self) {
+  GoogTempRangeSetting_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempRangeSetting_State_init(
     GoogTempRangeSetting_State* self,
     GoogTempRangeSetting_State_OnChange on_change,
@@ -586,3 +638,5 @@ void GoogTempRangeSetting_State_init(
       .del_minimum_delta_c_ = GoogTempRangeSetting_State_del_minimum_delta_c_,
   };
 }
+
+void GoogTempRangeSetting_State_deinit(GoogTempRangeSetting_State* self) {}

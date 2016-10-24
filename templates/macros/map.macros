@@ -214,11 +214,27 @@ iota_json_object_pair(
   ({{ self_ptr(struct_name) }})
 %% endmacro
 
+%% macro declare_map_create(struct_name)
+## Emit the signature for a map create.
+{{ map_ptr(struct_name) }} {{ map_type(struct_name, 'create') }}(
+  {{ map_on_change_t(struct_name) }} on_change, void* on_change_data)
+%% endmacro
+
+%% macro declare_map_destroy(struct_name)
+## Emit the signature for a map destroy.
+void {{ map_type(struct_name, 'destroy') }}({{ self_ptr(struct_name) }})
+%% endmacro
+
 %% macro declare_map_init(struct_name)
 ## Emit the signature for a map initializer.
 void {{ map_type(struct_name, 'init') }}(
   {{ self_ptr(struct_name) }},
   {{ map_on_change_t(struct_name) }} on_change, void* on_change_data)
+%% endmacro
+
+%% macro declare_map_deinit(struct_name)
+## Emit the signature for a map de-initializer.
+void {{ map_type(struct_name, 'deinit') }}({{ self_ptr(struct_name) }})
 %% endmacro
 
 %% macro declare_map_json_encode_callback(struct_name)
@@ -303,8 +319,17 @@ typedef struct {{ map_type(struct_name) }}_ {{ map_type(struct_name) }};
 typedef void (*{{ map_on_change_t(struct_name) }})(
   {{ self_ptr(struct_name) }}, void* data);
 
+/** Allocate and initialize a new {{ struct_name }} instance. */
+{{- declare_map_create(struct_name) }};
+
+/** Deinitialize and deallocate the given {{ struct_name }} instance. */
+{{- declare_map_destroy(struct_name) }};
+
 /** Initializes the given {{ struct_name }} instance. */
 {{- declare_map_init(struct_name) }};
+
+/** De-initializes the given {{ struct_name }} instance. */
+{{- declare_map_deinit(struct_name) }};
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -434,6 +459,7 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
 
     IOTA_FREE(self->items);
     self->count = 0;
+    self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
       IOTA_FREE(self->items[i]);
@@ -649,6 +675,17 @@ void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
 %% endfor
 ## ENDFOR: for field in field_list
 
+{{ declare_map_create(struct_name) }} {
+  {{ self_ptr(struct_name) }} = IOTA_ALLOC(sizeof({{ map_type(struct_name) }}));
+  {{ map_type(struct_name, 'init') }}(self, on_change, on_change_data);
+  return self;
+}
+
+{{ declare_map_destroy(struct_name) }} {
+  {{ map_type(struct_name, 'deinit') }}(self);
+  IOTA_FREE(self);
+}
+
 {{ declare_map_init(struct_name) }} {
   *self = ({{ map_type(struct_name) }}) {
     .data_ = ({{ map_data_type(struct_name) }}){},
@@ -678,6 +715,17 @@ void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
 %% endif
 %% endfor
 }
+
+{{ declare_map_deinit(struct_name) }} {
+%% for field in field_list
+%% if is_field(field, 'STRUCT')
+    {{ map_type(c_type(field)) }}_deinit({{ field_data('self', field) }});
+%% elif is_field(field, 'STRUCT_ARRAY')
+    {{ array_type(c_type(field)) }}_resize({{ field_data('self', field) }}, 0);
+%% endif
+%% endfor
+}
+
 
 %% endmacro
 ## ENDMACRO: implement_map

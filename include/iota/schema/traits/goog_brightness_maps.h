@@ -41,11 +41,25 @@ typedef void (*GoogBrightness_SetConfig_Params_OnChange)(
     GoogBrightness_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogBrightness_SetConfig_Params instance. */
+GoogBrightness_SetConfig_Params* GoogBrightness_SetConfig_Params_create(
+    GoogBrightness_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogBrightness_SetConfig_Params
+ * instance. */
+void GoogBrightness_SetConfig_Params_destroy(
+    GoogBrightness_SetConfig_Params* self);
+
 /** Initializes the given GoogBrightness_SetConfig_Params instance. */
 void GoogBrightness_SetConfig_Params_init(
     GoogBrightness_SetConfig_Params* self,
     GoogBrightness_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogBrightness_SetConfig_Params instance. */
+void GoogBrightness_SetConfig_Params_deinit(
+    GoogBrightness_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -111,11 +125,25 @@ typedef void (*GoogBrightness_SetConfig_Results_OnChange)(
     GoogBrightness_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogBrightness_SetConfig_Results instance. */
+GoogBrightness_SetConfig_Results* GoogBrightness_SetConfig_Results_create(
+    GoogBrightness_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogBrightness_SetConfig_Results
+ * instance. */
+void GoogBrightness_SetConfig_Results_destroy(
+    GoogBrightness_SetConfig_Results* self);
+
 /** Initializes the given GoogBrightness_SetConfig_Results instance. */
 void GoogBrightness_SetConfig_Results_init(
     GoogBrightness_SetConfig_Results* self,
     GoogBrightness_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogBrightness_SetConfig_Results instance. */
+void GoogBrightness_SetConfig_Results_deinit(
+    GoogBrightness_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -169,10 +197,21 @@ typedef struct GoogBrightness_State_ GoogBrightness_State;
 typedef void (*GoogBrightness_State_OnChange)(GoogBrightness_State* self,
                                               void* data);
 
+/** Allocate and initialize a new GoogBrightness_State instance. */
+GoogBrightness_State* GoogBrightness_State_create(
+    GoogBrightness_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogBrightness_State instance. */
+void GoogBrightness_State_destroy(GoogBrightness_State* self);
+
 /** Initializes the given GoogBrightness_State instance. */
 void GoogBrightness_State_init(GoogBrightness_State* self,
                                GoogBrightness_State_OnChange on_change,
                                void* on_change_data);
+
+/** De-initializes the given GoogBrightness_State instance. */
+void GoogBrightness_State_deinit(GoogBrightness_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

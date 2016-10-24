@@ -119,6 +119,21 @@ void GoogColorTemp_SetConfig_Params_del_color_temp_(
   GoogColorTemp_SetConfig_Params_on_change_(self);
 }
 
+GoogColorTemp_SetConfig_Params* GoogColorTemp_SetConfig_Params_create(
+    GoogColorTemp_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogColorTemp_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogColorTemp_SetConfig_Params));
+  GoogColorTemp_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorTemp_SetConfig_Params_destroy(
+    GoogColorTemp_SetConfig_Params* self) {
+  GoogColorTemp_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorTemp_SetConfig_Params_init(
     GoogColorTemp_SetConfig_Params* self,
     GoogColorTemp_SetConfig_Params_OnChange on_change,
@@ -131,6 +146,9 @@ void GoogColorTemp_SetConfig_Params_init(
       .del_color_temp_ = GoogColorTemp_SetConfig_Params_del_color_temp_,
   };
 }
+
+void GoogColorTemp_SetConfig_Params_deinit(
+    GoogColorTemp_SetConfig_Params* self) {}
 
 void GoogColorTemp_SetConfig_Results_on_change_(
     GoogColorTemp_SetConfig_Results* self) {
@@ -179,6 +197,21 @@ IotaStatus GoogColorTemp_SetConfig_Results_update_from_json(
                                                               self);
 }
 
+GoogColorTemp_SetConfig_Results* GoogColorTemp_SetConfig_Results_create(
+    GoogColorTemp_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogColorTemp_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogColorTemp_SetConfig_Results));
+  GoogColorTemp_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorTemp_SetConfig_Results_destroy(
+    GoogColorTemp_SetConfig_Results* self) {
+  GoogColorTemp_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorTemp_SetConfig_Results_init(
     GoogColorTemp_SetConfig_Results* self,
     GoogColorTemp_SetConfig_Results_OnChange on_change,
@@ -189,6 +222,9 @@ void GoogColorTemp_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogColorTemp_SetConfig_Results_deinit(
+    GoogColorTemp_SetConfig_Results* self) {}
 
 void GoogColorTemp_State_on_change_(GoogColorTemp_State* self) {
   if (self->on_change_) {
@@ -349,6 +385,19 @@ void GoogColorTemp_State_del_max_color_temp_(GoogColorTemp_State* self) {
   GoogColorTemp_State_on_change_(self);
 }
 
+GoogColorTemp_State* GoogColorTemp_State_create(
+    GoogColorTemp_State_OnChange on_change,
+    void* on_change_data) {
+  GoogColorTemp_State* self = IOTA_ALLOC(sizeof(GoogColorTemp_State));
+  GoogColorTemp_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorTemp_State_destroy(GoogColorTemp_State* self) {
+  GoogColorTemp_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorTemp_State_init(GoogColorTemp_State* self,
                               GoogColorTemp_State_OnChange on_change,
                               void* on_change_data) {
@@ -364,3 +413,5 @@ void GoogColorTemp_State_init(GoogColorTemp_State* self,
       .del_max_color_temp_ = GoogColorTemp_State_del_max_color_temp_,
   };
 }
+
+void GoogColorTemp_State_deinit(GoogColorTemp_State* self) {}

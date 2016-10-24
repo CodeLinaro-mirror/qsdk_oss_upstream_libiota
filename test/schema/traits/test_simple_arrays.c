@@ -48,23 +48,28 @@ IotaStatus TestSimpleArrays_SetConfig_dispatch_(
     TestSimpleArrays* self,
     IotaTraitCommandContext* command,
     IotaBuffer* result_buffer) {
+  if (self->handlers.set_config == NULL) {
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return kIotaStatusTraitNoHandlerForCommand;
+  }
+
   TestSimpleArrays_SetConfig_Params params = {};
   TestSimpleArrays_SetConfig_Params_init(&params, NULL, NULL);
   TestSimpleArrays_SetConfig_Results results = {};
   TestSimpleArrays_SetConfig_Results_init(&results, NULL, NULL);
   TestSimpleArrays_Errors error = 0;
-  if (self->handlers.set_config != NULL) {
-    IotaStatus status = TestSimpleArrays_SetConfig_Params_json_decode_callback(
-        (const IotaJsonContext*)command, command->parameter_index, &params);
-    if (!is_iota_status_success(status)) {
-      return status;
-    }
 
+  IotaStatus status = TestSimpleArrays_SetConfig_Params_json_decode_callback(
+      (const IotaJsonContext*)command, command->parameter_index, &params);
+  if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
         self->handlers.set_config(self, &params, &results, &error,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
-    if (callback_status != kIotaTraitCallbackStatusSuccess) {
+    if (callback_status == kIotaTraitCallbackStatusSuccess) {
+      // No results map defined for TestSimpleArrays_SetConfig, nothing to
+      // encode.
+    } else {
       IotaJsonObjectPair values[] = {
           iota_json_object_pair(
               "code",
@@ -75,18 +80,17 @@ IotaStatus TestSimpleArrays_SetConfig_dispatch_(
           iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
 
       if (!iota_json_encode_object(&object, result_buffer)) {
-        return kIotaStatusTraitErrorEncodingFailure;
+        status = kIotaStatusTraitErrorEncodingFailure;
+      } else {
+        status = kIotaStatusTraitCallbackFailure;
       }
-      return kIotaStatusTraitCallbackFailure;
-    } else {
-      // No results
     }
-  } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
-    return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  return kIotaStatusSuccess;
+  TestSimpleArrays_SetConfig_Params_deinit(&params);
+  TestSimpleArrays_SetConfig_Results_deinit(&results);
+
+  return status;
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */
@@ -142,6 +146,7 @@ TestSimpleArrays* TestSimpleArrays_create(const char* name) {
 
 /** TestSimpleArrays specific destroy method. */
 void TestSimpleArrays_destroy(TestSimpleArrays* self) {
+  TestSimpleArrays_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

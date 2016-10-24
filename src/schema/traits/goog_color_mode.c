@@ -94,6 +94,7 @@ GoogColorMode* GoogColorMode_create(const char* name) {
 
 /** GoogColorMode specific destroy method. */
 void GoogColorMode_destroy(GoogColorMode* self) {
+  GoogColorMode_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

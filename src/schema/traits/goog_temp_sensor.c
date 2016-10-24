@@ -95,6 +95,7 @@ GoogTempSensor* GoogTempSensor_create(const char* name) {
 
 /** GoogTempSensor specific destroy method. */
 void GoogTempSensor_destroy(GoogTempSensor* self) {
+  GoogTempSensor_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

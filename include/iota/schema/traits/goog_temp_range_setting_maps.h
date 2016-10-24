@@ -42,11 +42,27 @@ typedef void (*GoogTempRangeSetting_SetConfig_Params_OnChange)(
     GoogTempRangeSetting_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogTempRangeSetting_SetConfig_Params
+ * instance. */
+GoogTempRangeSetting_SetConfig_Params*
+GoogTempRangeSetting_SetConfig_Params_create(
+    GoogTempRangeSetting_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogTempRangeSetting_SetConfig_Params
+ * instance. */
+void GoogTempRangeSetting_SetConfig_Params_destroy(
+    GoogTempRangeSetting_SetConfig_Params* self);
+
 /** Initializes the given GoogTempRangeSetting_SetConfig_Params instance. */
 void GoogTempRangeSetting_SetConfig_Params_init(
     GoogTempRangeSetting_SetConfig_Params* self,
     GoogTempRangeSetting_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogTempRangeSetting_SetConfig_Params instance. */
+void GoogTempRangeSetting_SetConfig_Params_deinit(
+    GoogTempRangeSetting_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -119,11 +135,27 @@ typedef void (*GoogTempRangeSetting_SetConfig_Results_OnChange)(
     GoogTempRangeSetting_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogTempRangeSetting_SetConfig_Results
+ * instance. */
+GoogTempRangeSetting_SetConfig_Results*
+GoogTempRangeSetting_SetConfig_Results_create(
+    GoogTempRangeSetting_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogTempRangeSetting_SetConfig_Results
+ * instance. */
+void GoogTempRangeSetting_SetConfig_Results_destroy(
+    GoogTempRangeSetting_SetConfig_Results* self);
+
 /** Initializes the given GoogTempRangeSetting_SetConfig_Results instance. */
 void GoogTempRangeSetting_SetConfig_Results_init(
     GoogTempRangeSetting_SetConfig_Results* self,
     GoogTempRangeSetting_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogTempRangeSetting_SetConfig_Results instance. */
+void GoogTempRangeSetting_SetConfig_Results_deinit(
+    GoogTempRangeSetting_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -178,11 +210,23 @@ typedef void (*GoogTempRangeSetting_State_OnChange)(
     GoogTempRangeSetting_State* self,
     void* data);
 
+/** Allocate and initialize a new GoogTempRangeSetting_State instance. */
+GoogTempRangeSetting_State* GoogTempRangeSetting_State_create(
+    GoogTempRangeSetting_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogTempRangeSetting_State instance.
+ */
+void GoogTempRangeSetting_State_destroy(GoogTempRangeSetting_State* self);
+
 /** Initializes the given GoogTempRangeSetting_State instance. */
 void GoogTempRangeSetting_State_init(
     GoogTempRangeSetting_State* self,
     GoogTempRangeSetting_State_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogTempRangeSetting_State instance. */
+void GoogTempRangeSetting_State_deinit(GoogTempRangeSetting_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
