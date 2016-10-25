@@ -172,7 +172,7 @@ void debug_timer_callback_(unsigned int unknown, void* context) {
 }
 
 void daemon_create_and_connect_(void) {
-  qc_iota_daemon_create_and_run(config_.builder);
+  qc_iota_daemon_create_and_run(config_.base.builder);
   attempt_wifi_reconnect_();
 }
 
@@ -477,8 +477,8 @@ void iota_console_setup(ULONG thread_context) {
 
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
-  if (config_.num_commands) {
-    console_reg_cmds(config_.cli_commands, config_.num_commands);
+  if (config_.base.num_commands) {
+    console_reg_cmds(config_.base.cli_commands, config_.base.num_commands);
   }
 
   report_mem_stats_("Iota dev framework initialized");
@@ -512,7 +512,7 @@ void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {
             (IotaFrameworkConfig){
                 .builder = config->builder,
                 .num_commands = config->num_commands,
-                .cil_commands = IOTA_ALLOC(cli_command_size_in_bytes),
+                .cli_commands = IOTA_ALLOC(cli_command_size_in_bytes),
             },
         .user_data = framework_config->user_data,
     };

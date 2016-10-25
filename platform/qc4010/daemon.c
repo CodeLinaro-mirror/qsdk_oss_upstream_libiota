@@ -152,7 +152,6 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
     event_callback_data_ = NULL;
   }
 
-  IOTA_LOG_INFO("Starting job execution");
   unsigned long wait_ticks =
       (unsigned long)((wait_ms / 1000.0) * XT_TICK_PER_SEC);
   while (tx_queue_receive(&qc_daemon->daemon_queue, &event, wait_ticks) ==
