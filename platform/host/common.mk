@@ -31,14 +31,18 @@ $(PLATFORM_STATIC_LIB): $(PLATFORM_OBJECTS)
 	$(LINK.a)
 
 # Check for cURL version required by documentation.
+ifneq ($(MAKECMDGOALS), clean)
+ifneq ($(MAKECMDGOALS), clang-format)
 ifneq ($(shell pkg-config "libcurl >= 7.50.3"; echo $$?), 0)
 $(warning WARNING: Please update cURL to at least version 7.50.3. \
 	See docs/UPDATING_CURL.md for more details.)
+endif
+endif
 endif
 
 # Update flags for platform build.
 COMMON_FLAGS += -DSUPPORTS_FLOATING_POINT_FORMAT
 COMMON_FLAGS += $(shell pkg-config libcurl --cflags)
-LDLIBS += $(shell pkg-config libcurl --libs --static)
+PLATFORM_LDLIBS += $(shell pkg-config libcurl --libs --static)
 
 -include $(PLATFORM_OBJECTS:.o=.d)

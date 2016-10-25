@@ -39,7 +39,7 @@ $(EXAMPLE_OUT_DIR)/%.o: $(EXAMPLE_SRC_DIR)/%.c | $(EXAMPLE_OUT_DIR)
 $(EXAMPLE_BIN): $(LIBIOTA_STATIC_LIB) $(PLATFORM_STATIC_LIB) \
 	$(EXAMPLES_COMMON_LIB) $(HOST_DEVFW_LIB) \
 	$(EXAMPLE_OBJECTS) | $(EXAMPLE_OUT_DIR)
-	$(CC) -Wl,--start-group $^ -Wl,--end-group -o $@ $(LDLIBS)
+	$(CC) -Wl,--start-group $^ -Wl,--end-group -o $@ $(LDLIBS) $(PLATFORM_LDLIBS)
 
 all: $(EXAMPLE_BIN)
 
