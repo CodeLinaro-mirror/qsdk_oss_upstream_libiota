@@ -318,7 +318,7 @@ TEST_F(MapsTest, MapArrayBasics) {
   EXPECT_TRUE(IOTA_MAP_HAS(state, data_list));
 
   TestSimpleArrays_SomeData_Array* data_list = IOTA_MAP_GET(state, data_list);
-  EXPECT_EQ(data_list->count, 0);
+  EXPECT_EQ(data_list->count, 0u);
   EXPECT_TRUE(data_list->items == NULL);
 
   // DEL on the data_list should mark it as no longer present.
@@ -328,7 +328,7 @@ TEST_F(MapsTest, MapArrayBasics) {
   // Our previous pointer to the data_list is still valid (DEL only marked it
   // as not present in the parent map).
   TestSimpleArrays_SomeData_Array_resize(data_list, 3);
-  EXPECT_EQ(data_list->count, 3);
+  EXPECT_EQ(data_list->count, 3u);
   EXPECT_TRUE(data_list->items != NULL);
 
   // Resizing it should mark it as present.
@@ -340,7 +340,7 @@ TEST_F(MapsTest, MapArrayBasics) {
     TestSimpleArrays_SomeNestedData* nested_data = NULL;
     nested_data = IOTA_MAP_GET(data_list->items[i], one_nested_data);
     IOTA_MAP_SET(nested_data, one_nested_int, 10 * i);
-    EXPECT_EQ(IOTA_MAP_GET(nested_data, one_nested_int), 10 * i);
+    EXPECT_EQ(IOTA_MAP_GET(nested_data, one_nested_int), (size_t)(10 * i));
 
     EXPECT_TRUE(IOTA_MAP_HAS(data_list->items[i], one_nested_data));
   }
@@ -351,7 +351,7 @@ TEST_F(MapsTest, MapArrayBasics) {
   // Resizing to zero should mark it as not present.
   TestSimpleArrays_SomeData_Array_resize(data_list, 0);
   EXPECT_FALSE(IOTA_MAP_HAS(state, data_list));
-  EXPECT_EQ(data_list->count, 0);
+  EXPECT_EQ(data_list->count, 0u);
   EXPECT_TRUE(data_list->items == NULL);
 
   // Destroy should free the array.

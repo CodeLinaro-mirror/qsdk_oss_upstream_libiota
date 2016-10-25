@@ -89,7 +89,7 @@ iota_json_object_pair(
           {{ map_type(c_type(field)) + '_json_encode_callback' }},
           {{ field_data(identifier, field) }})
 %% elif is_field(field, 'STRUCT_ARRAY')
-      iota_json_object_callback(
+      iota_json_array_callback(
           {{ array_type(c_type(field)) + '_json_encode_callback' }},
           {{ field_data(identifier, field) }})
 %% elif is_field(field, 'ENUM')
@@ -125,7 +125,7 @@ iota_json_object_pair(
        {{ field_data(identifier, field) }},
        {{ iota_field_required_type(field) }})
 %% elif is_field(field, 'STRUCT_ARRAY')
-     iota_field_decode_callback(
+     iota_field_array_decode_callback(
        {{ quote(field.camel_name) }},
        {{ array_type(c_type(field), 'json_decode_callback') }},
        {{ field_data(identifier, field) }},
@@ -255,7 +255,7 @@ IotaStatus {{ map_type(struct_name, 'json_decode_callback') }}(
 %% macro declare_array_json_encode_callback(struct_name)
 ## Emit the signature for the json_encode_callback function of an array.
 bool {{ array_type(struct_name, 'json_encode_callback') }}(
-  IotaJsonObjectCallbackContext* context,
+  IotaJsonArrayCallbackContext* context,
   const void* data)
 %% endmacro
 
@@ -264,6 +264,7 @@ bool {{ array_type(struct_name, 'json_encode_callback') }}(
 IotaStatus {{ array_type(struct_name, 'json_decode_callback') }}(
     const IotaJsonContext* json_context,
     size_t parent_token,
+    int size,
     void* data)
 %% endmacro
 
@@ -454,7 +455,7 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
 
   if (count == 0) {
     for (uint32_t i = 0; i < self->count; i++) {
-      IOTA_FREE(self->items[i]);
+      {{ map_type(struct_name, 'destroy') }}(self->items[i]);
     }
 
     IOTA_FREE(self->items);
@@ -462,7 +463,7 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
     self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
-      IOTA_FREE(self->items[i]);
+      {{ map_type(struct_name, 'destroy') }}(self->items[i]);
       self->items[i] = NULL;
     }
     self->count = count;
@@ -474,7 +475,8 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
     }
 
     for (uint32_t i = self->count; i < count; i++) {
-      self->items[i] = IOTA_ALLOC(sizeof({{ map_type(struct_name) }}));
+      self->items[i] = {{ map_type(struct_name, 'create') }}(
+        {{ array_type(struct_name, 'on_item_change_') }}, self);
       if (!self->items[i]) {
         return kIotaStatusNullPointer;
       }
@@ -483,8 +485,6 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
       // what to free in the event that IOTA_ALLOC fails on the next iteration
       // of this loop.
       self->count = i + 1;
-      {{ map_type(struct_name, 'init') }}(self->items[i],
-         {{ array_type(struct_name, 'on_item_change_') }}, self);
     }
   }
 
@@ -496,12 +496,49 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
 }
 
 {{- declare_array_json_encode_callback(struct_name) }} {
-  // TODO(rginda)
+  const {{ array_type(struct_name) }}* self = (
+    const {{ array_type(struct_name) }}*) data;
+  IotaJsonValue value = {};
+
+  for (uint32_t i = 0; i < self->count; ++i) {
+    value = iota_json_object_callback(
+      {{ map_type(struct_name, 'json_encode_callback') }}, self->items[i]);
+    if (!iota_json_array_callback_append(context, &value)) {
+      return false;
+    }
+  }
   return true;
 }
 
+IOTA_PRAGMA_DIAG_PUSH;
+#if IOTA_GCC_VER_REQ(4, 7)
+IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
+#endif
 {{- declare_array_json_decode_callback(struct_name) }} {
-  // TODO(rginda)
+  {{ array_type(struct_name) }}* self = (
+    {{ array_type(struct_name) }}*) data;
+  if (self->count != size) {
+    {{ array_type(struct_name, 'resize') }}(self, size);
+    if (self == NULL) {
+      return kIotaStatusJsonParserFailed;
+    }
+  }
+
+  IotaField config_params_table[self->count];
+  for (uint32_t i = 0; i < self->count; ++i) {
+    const IotaField element_callback =
+      iota_field_decode_callback("",
+        {{ map_type(struct_name, 'json_decode_callback') }},
+        self->items[i], kIotaFieldRequired);
+    memcpy(&config_params_table[i], &element_callback, sizeof(IotaField));
+  }
+
+  IotaStatus status = iota_scan_json(
+    json_context, config_params_table,
+    self->count, parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
   return kIotaStatusSuccess;
 }
 

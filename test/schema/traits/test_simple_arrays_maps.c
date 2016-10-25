@@ -236,7 +236,7 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
 
   if (count == 0) {
     for (uint32_t i = 0; i < self->count; i++) {
-      IOTA_FREE(self->items[i]);
+      TestSimpleArrays_SomeNestedData_destroy(self->items[i]);
     }
 
     IOTA_FREE(self->items);
@@ -244,7 +244,7 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
     self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
-      IOTA_FREE(self->items[i]);
+      TestSimpleArrays_SomeNestedData_destroy(self->items[i]);
       self->items[i] = NULL;
     }
     self->count = count;
@@ -256,7 +256,8 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
     }
 
     for (uint32_t i = self->count; i < count; i++) {
-      self->items[i] = IOTA_ALLOC(sizeof(TestSimpleArrays_SomeNestedData));
+      self->items[i] = TestSimpleArrays_SomeNestedData_create(
+          TestSimpleArrays_SomeNestedData_Array_on_item_change_, self);
       if (!self->items[i]) {
         return kIotaStatusNullPointer;
       }
@@ -265,9 +266,6 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
       // what to free in the event that IOTA_ALLOC fails on the next iteration
       // of this loop.
       self->count = i + 1;
-      TestSimpleArrays_SomeNestedData_init(
-          self->items[i], TestSimpleArrays_SomeNestedData_Array_on_item_change_,
-          self);
     }
   }
 
@@ -278,16 +276,50 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
   return kIotaStatusSuccess;
 }
 bool TestSimpleArrays_SomeNestedData_Array_json_encode_callback(
-    IotaJsonObjectCallbackContext* context,
+    IotaJsonArrayCallbackContext* context,
     const void* data) {
-  // TODO(rginda)
+  const TestSimpleArrays_SomeNestedData_Array* self =
+      (const TestSimpleArrays_SomeNestedData_Array*)data;
+  IotaJsonValue value = {};
+
+  for (uint32_t i = 0; i < self->count; ++i) {
+    value = iota_json_object_callback(
+        TestSimpleArrays_SomeNestedData_json_encode_callback, self->items[i]);
+    if (!iota_json_array_callback_append(context, &value)) {
+      return false;
+    }
+  }
   return true;
 }
+
+#pragma GCC diagnostic ignored "-Wstack-usage="
 IotaStatus TestSimpleArrays_SomeNestedData_Array_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
+    int size,
     void* data) {
-  // TODO(rginda)
+  TestSimpleArrays_SomeNestedData_Array* self =
+      (TestSimpleArrays_SomeNestedData_Array*)data;
+  if (self->count != size) {
+    TestSimpleArrays_SomeNestedData_Array_resize(self, size);
+    if (self == NULL) {
+      return kIotaStatusJsonParserFailed;
+    }
+  }
+
+  IotaField config_params_table[self->count];
+  for (uint32_t i = 0; i < self->count; ++i) {
+    const IotaField element_callback = iota_field_decode_callback(
+        "", TestSimpleArrays_SomeNestedData_json_decode_callback,
+        self->items[i], kIotaFieldRequired);
+    memcpy(&config_params_table[i], &element_callback, sizeof(IotaField));
+  }
+
+  IotaStatus status = iota_scan_json(json_context, config_params_table,
+                                     self->count, parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
   return kIotaStatusSuccess;
 }
 
@@ -318,7 +350,7 @@ bool TestSimpleArrays_SomeData_json_encode_callback(
   if (self->data_.has_nested_data_list) {
     pair = iota_json_object_pair(
         "nestedDataList",
-        iota_json_object_callback(
+        iota_json_array_callback(
             TestSimpleArrays_SomeNestedData_Array_json_encode_callback,
             self->data_.nested_data_list));
     if (!iota_json_object_callback_append(context, &pair)) {
@@ -339,7 +371,7 @@ IotaStatus TestSimpleArrays_SomeData_json_decode_callback(
           "oneNestedData", TestSimpleArrays_SomeNestedData_json_decode_callback,
           self->data_.one_nested_data, kIotaFieldOptional),
 
-      iota_field_decode_callback(
+      iota_field_array_decode_callback(
           "nestedDataList",
           TestSimpleArrays_SomeNestedData_Array_json_decode_callback,
           self->data_.nested_data_list, kIotaFieldOptional),
@@ -516,7 +548,7 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
 
   if (count == 0) {
     for (uint32_t i = 0; i < self->count; i++) {
-      IOTA_FREE(self->items[i]);
+      TestSimpleArrays_SomeData_destroy(self->items[i]);
     }
 
     IOTA_FREE(self->items);
@@ -524,7 +556,7 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
     self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
-      IOTA_FREE(self->items[i]);
+      TestSimpleArrays_SomeData_destroy(self->items[i]);
       self->items[i] = NULL;
     }
     self->count = count;
@@ -536,7 +568,8 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
     }
 
     for (uint32_t i = self->count; i < count; i++) {
-      self->items[i] = IOTA_ALLOC(sizeof(TestSimpleArrays_SomeData));
+      self->items[i] = TestSimpleArrays_SomeData_create(
+          TestSimpleArrays_SomeData_Array_on_item_change_, self);
       if (!self->items[i]) {
         return kIotaStatusNullPointer;
       }
@@ -545,9 +578,6 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
       // what to free in the event that IOTA_ALLOC fails on the next iteration
       // of this loop.
       self->count = i + 1;
-      TestSimpleArrays_SomeData_init(
-          self->items[i], TestSimpleArrays_SomeData_Array_on_item_change_,
-          self);
     }
   }
 
@@ -558,16 +588,50 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
   return kIotaStatusSuccess;
 }
 bool TestSimpleArrays_SomeData_Array_json_encode_callback(
-    IotaJsonObjectCallbackContext* context,
+    IotaJsonArrayCallbackContext* context,
     const void* data) {
-  // TODO(rginda)
+  const TestSimpleArrays_SomeData_Array* self =
+      (const TestSimpleArrays_SomeData_Array*)data;
+  IotaJsonValue value = {};
+
+  for (uint32_t i = 0; i < self->count; ++i) {
+    value = iota_json_object_callback(
+        TestSimpleArrays_SomeData_json_encode_callback, self->items[i]);
+    if (!iota_json_array_callback_append(context, &value)) {
+      return false;
+    }
+  }
   return true;
 }
+
+#pragma GCC diagnostic ignored "-Wstack-usage="
 IotaStatus TestSimpleArrays_SomeData_Array_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
+    int size,
     void* data) {
-  // TODO(rginda)
+  TestSimpleArrays_SomeData_Array* self =
+      (TestSimpleArrays_SomeData_Array*)data;
+  if (self->count != size) {
+    TestSimpleArrays_SomeData_Array_resize(self, size);
+    if (self == NULL) {
+      return kIotaStatusJsonParserFailed;
+    }
+  }
+
+  IotaField config_params_table[self->count];
+  for (uint32_t i = 0; i < self->count; ++i) {
+    const IotaField element_callback = iota_field_decode_callback(
+        "", TestSimpleArrays_SomeData_json_decode_callback, self->items[i],
+        kIotaFieldRequired);
+    memcpy(&config_params_table[i], &element_callback, sizeof(IotaField));
+  }
+
+  IotaStatus status = iota_scan_json(json_context, config_params_table,
+                                     self->count, parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
   return kIotaStatusSuccess;
 }
 
@@ -597,7 +661,7 @@ bool TestSimpleArrays_SetConfig_Params_json_encode_callback(
   }
   if (self->data_.has_data_list) {
     pair = iota_json_object_pair(
-        "dataList", iota_json_object_callback(
+        "dataList", iota_json_array_callback(
                         TestSimpleArrays_SomeData_Array_json_encode_callback,
                         self->data_.data_list));
     if (!iota_json_object_callback_append(context, &pair)) {
@@ -619,7 +683,7 @@ IotaStatus TestSimpleArrays_SetConfig_Params_json_decode_callback(
                                  TestSimpleArrays_SomeData_json_decode_callback,
                                  self->data_.one_data, kIotaFieldOptional),
 
-      iota_field_decode_callback(
+      iota_field_array_decode_callback(
           "dataList", TestSimpleArrays_SomeData_Array_json_decode_callback,
           self->data_.data_list, kIotaFieldOptional),
   };
@@ -868,7 +932,7 @@ bool TestSimpleArrays_State_json_encode_callback(
   }
   if (self->data_.has_data_list) {
     pair = iota_json_object_pair(
-        "dataList", iota_json_object_callback(
+        "dataList", iota_json_array_callback(
                         TestSimpleArrays_SomeData_Array_json_encode_callback,
                         self->data_.data_list));
     if (!iota_json_object_callback_append(context, &pair)) {
@@ -889,7 +953,7 @@ IotaStatus TestSimpleArrays_State_json_decode_callback(
                                  TestSimpleArrays_SomeData_json_decode_callback,
                                  self->data_.one_data, kIotaFieldOptional),
 
-      iota_field_decode_callback(
+      iota_field_array_decode_callback(
           "dataList", TestSimpleArrays_SomeData_Array_json_decode_callback,
           self->data_.data_list, kIotaFieldOptional),
   };

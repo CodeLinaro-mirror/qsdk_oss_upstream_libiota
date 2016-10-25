@@ -107,6 +107,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
                           size_t table_size,
                           size_t parent_id) {
   int required_parameters_count = 0;
+  int current_array_index = 0;
   IotaStatus status;
 
   // Initialize the key index table
@@ -190,13 +191,25 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
             break;
           }
           case kIotaFieldTypeDecodeCallback: {
-            field_table[j].is_present = true;
             status = field_table[j].field_pointer.decode_callback(
                 json_context, i, field_table[j].decode_callback_data);
             if (!is_iota_status_success(status)) {
               return status;
             }
-
+            field_table[j].is_present = true;
+            break;
+          }
+          case kIotaFieldTypeArrayDecodeCallback: {
+            if (!is_iota_status_success(
+                  status = check_type(JSMN_ARRAY, token->type, field_table[j].tag))) {
+              return status;
+            }
+            status = field_table[j].field_pointer.array_decode_callback(
+                json_context, i, token->size, field_table[j].array_decode_callback_data);
+            if (!is_iota_status_success(status)) {
+              return status;
+            }
+            field_table[j].is_present = true;
             break;
           }
           case kIotaFieldTypeString: {
@@ -277,7 +290,18 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
     }
 
     for (int j = 0; j < table_size; ++j) {
-      if (iota_json_strcmp(&json_context->json, &(json_context->tokens[i]),
+      if (json_context->tokens[parent_id].type == JSMN_ARRAY) {
+        if (key_index_table[j] != -1) {
+          key_index_table[j] = -1;
+          ++i;
+        } else if (j == current_array_index) {
+          key_index_table[j] = parent_id;
+          ++current_array_index;
+          --required_parameters_count;
+          --i;
+          break;
+        }
+      } else if (iota_json_strcmp(&json_context->json, &(json_context->tokens[i]),
                            field_table[j].tag)) {
         if (key_index_table[j] != -1) {
           IOTA_LOG_WARN("Duplicate key found %s", field_table[j].tag);
@@ -321,6 +345,17 @@ IotaField iota_field_decode_callback(const char* tag,
                      .type = kIotaFieldTypeDecodeCallback,
                      .field_pointer.decode_callback = decode_callback,
                      .decode_callback_data = data,
+                     .is_required = (is_required == kIotaFieldRequired)};
+}
+
+IotaField iota_field_array_decode_callback(const char* tag,
+                                     IotaJsonArrayDecodeCallback array_decode_callback,
+                                     void* data,
+                                     IotaFieldRequiredType is_required) {
+  return (IotaField){.tag = tag,
+                     .type = kIotaFieldTypeArrayDecodeCallback,
+                     .field_pointer.array_decode_callback = array_decode_callback,
+                     .array_decode_callback_data = data,
                      .is_required = (is_required == kIotaFieldRequired)};
 }
 
@@ -376,7 +411,7 @@ IotaField iota_field_unsigned_integer(const char* tag,
                                       uint32_t min,
                                       uint32_t max) {
   return (IotaField){.tag = tag,
-                     .type = kIotaFieldTypeInteger,
+                     .type = kIotaFieldTypeUnsignedInteger,
                      .field_pointer.unsigned_integer_value = output_ptr,
                      .minimum.unsigned_integer_value = min,
                      .maximum.unsigned_integer_value = max,

@@ -210,7 +210,7 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
 
   if (count == 0) {
     for (uint32_t i = 0; i < self->count; i++) {
-      IOTA_FREE(self->items[i]);
+      GoogColorXy_ColorCoordinate_destroy(self->items[i]);
     }
 
     IOTA_FREE(self->items);
@@ -218,7 +218,7 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
     self->items = NULL;
   } else if (count < self->count) {
     for (uint32_t i = self->count - 1; i >= count; i--) {
-      IOTA_FREE(self->items[i]);
+      GoogColorXy_ColorCoordinate_destroy(self->items[i]);
       self->items[i] = NULL;
     }
     self->count = count;
@@ -230,7 +230,8 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
     }
 
     for (uint32_t i = self->count; i < count; i++) {
-      self->items[i] = IOTA_ALLOC(sizeof(GoogColorXy_ColorCoordinate));
+      self->items[i] = GoogColorXy_ColorCoordinate_create(
+          GoogColorXy_ColorCoordinate_Array_on_item_change_, self);
       if (!self->items[i]) {
         return kIotaStatusNullPointer;
       }
@@ -239,9 +240,6 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
       // what to free in the event that IOTA_ALLOC fails on the next iteration
       // of this loop.
       self->count = i + 1;
-      GoogColorXy_ColorCoordinate_init(
-          self->items[i], GoogColorXy_ColorCoordinate_Array_on_item_change_,
-          self);
     }
   }
 
@@ -252,16 +250,50 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
   return kIotaStatusSuccess;
 }
 bool GoogColorXy_ColorCoordinate_Array_json_encode_callback(
-    IotaJsonObjectCallbackContext* context,
+    IotaJsonArrayCallbackContext* context,
     const void* data) {
-  // TODO(rginda)
+  const GoogColorXy_ColorCoordinate_Array* self =
+      (const GoogColorXy_ColorCoordinate_Array*)data;
+  IotaJsonValue value = {};
+
+  for (uint32_t i = 0; i < self->count; ++i) {
+    value = iota_json_object_callback(
+        GoogColorXy_ColorCoordinate_json_encode_callback, self->items[i]);
+    if (!iota_json_array_callback_append(context, &value)) {
+      return false;
+    }
+  }
   return true;
 }
+
+#pragma GCC diagnostic ignored "-Wstack-usage="
 IotaStatus GoogColorXy_ColorCoordinate_Array_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
+    int size,
     void* data) {
-  // TODO(rginda)
+  GoogColorXy_ColorCoordinate_Array* self =
+      (GoogColorXy_ColorCoordinate_Array*)data;
+  if (self->count != size) {
+    GoogColorXy_ColorCoordinate_Array_resize(self, size);
+    if (self == NULL) {
+      return kIotaStatusJsonParserFailed;
+    }
+  }
+
+  IotaField config_params_table[self->count];
+  for (uint32_t i = 0; i < self->count; ++i) {
+    const IotaField element_callback = iota_field_decode_callback(
+        "", GoogColorXy_ColorCoordinate_json_decode_callback, self->items[i],
+        kIotaFieldRequired);
+    memcpy(&config_params_table[i], &element_callback, sizeof(IotaField));
+  }
+
+  IotaStatus status = iota_scan_json(json_context, config_params_table,
+                                     self->count, parent_token);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
   return kIotaStatusSuccess;
 }
 

@@ -41,6 +41,7 @@ typedef enum {
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
   kIotaFieldTypeDecodeCallback,
+  kIotaFieldTypeArrayDecodeCallback,
   kIotaFieldTypeString,
   kIotaFieldTypeBoolean,
   kIotaFieldTypeIndex,
@@ -57,6 +58,11 @@ typedef IotaStatus (*IotaJsonDecodeCallback)(
     size_t parent_token,
     void* data);
 
+typedef IotaStatus (*IotaJsonArrayDecodeCallback)(
+    const IotaJsonContext* json_context,
+    size_t parent_token, int size,
+    void* data);
+
 typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
 
 typedef union {
@@ -68,6 +74,7 @@ typedef union {
   bool* boolean_value;
   IotaConstBuffer* buffer_value;
   IotaJsonDecodeCallback decode_callback;
+  IotaJsonArrayDecodeCallback array_decode_callback;
 } IotaFieldPointer;
 
 typedef struct {
@@ -96,6 +103,7 @@ typedef struct {
 
   IotaFieldPointer field_pointer;
   void* decode_callback_data;
+  void* array_decode_callback_data;
 } IotaField;
 
 IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
@@ -134,6 +142,11 @@ IotaField iota_field_decode_callback(const char* tag,
                                     IotaJsonDecodeCallback decode_callback,
                                     void* data,
                                     IotaFieldRequiredType is_required);
+
+IotaField iota_field_array_decode_callback(const char* tag,
+                                           IotaJsonArrayDecodeCallback array_decode_callback,
+                                           void* data,
+                                           IotaFieldRequiredType is_required);
 
 IotaField iota_field_float(const char* tag,
                            float* output_ptr,
