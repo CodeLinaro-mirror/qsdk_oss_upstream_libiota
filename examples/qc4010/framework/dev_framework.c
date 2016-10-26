@@ -33,6 +33,7 @@
 #include "iota/log.h"
 
 #include <stdbool.h>
+#include <stdio.h>
 
 // Console stack and thread related declarations.
 static const ULONG kConsolePoolSize = 4 * 1024 + 256;
@@ -485,6 +486,29 @@ void iota_console_setup(ULONG thread_context) {
 
   daemon_create_and_connect_();
   task_execute_cli_cmd(); /* Never returns */
+}
+
+int qc_iota_sdk_version_compare(const char* version) {
+  A_CHAR ignore[20];
+  A_CHAR fw_version[20];
+
+  memset(fw_version, 0, 20);
+  qcom_firmware_version_get(ignore, ignore, fw_version, ignore);
+
+  int sdk_version[4];
+  int cmp_version[4];
+
+  sscanf(fw_version, "%i.%i.%i.%i", &sdk_version[0], &sdk_version[1],
+         &sdk_version[2], &sdk_version[3]);
+  sscanf(version, "%i.%i.%i.%i", &cmp_version[0], &cmp_version[1],
+         &cmp_version[2], &cmp_version[3]);
+
+  for (int i = 0; i < 4; ++i) {
+    if (sdk_version[i] != cmp_version[i]) {
+      return sdk_version[i] - cmp_version[i];
+    }
+  }
+  return 0;
 }
 
 void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {

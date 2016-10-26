@@ -81,6 +81,13 @@ extern bool g_is_qc_iota_dev_connected;
  */
 void qc_iota_dev_framework_init(QcIotaFrameworkConfig* config);
 
+/*
+ * Compares 'version' against the sdk version. Return value is positive if sdk
+ * version is greater than 'version', and negative if less than 'version'. If
+ * the versions match, the return value is zero.
+ */
+int qc_iota_sdk_version_compare(const char* version);
+
 #ifdef __cplusplus
 }
 #endif

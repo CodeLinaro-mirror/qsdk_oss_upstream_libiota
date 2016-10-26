@@ -74,7 +74,14 @@ static console_cmd_t iota_light_cli_commands[] = {
 IotaDaemon* create_daemon_(void) {
   IOTA_LOG_INFO("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_ALL_COMPONENTS);
+  // If the SDK version is not at least 5.0.0.64, create a simple light device
+  // as larger body lengths are not supported until this version.
+  int optional_components = GoogLightDevice_WITH_DIMMER;
+  if (qc_iota_sdk_version_compare("5.0.0.64") >= 0) {
+    optional_components = GoogLightDevice_WITH_ALL_COMPONENTS;
+  }
+
+  g_light_ = GoogLightDevice_create(optional_components);
 
   // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(

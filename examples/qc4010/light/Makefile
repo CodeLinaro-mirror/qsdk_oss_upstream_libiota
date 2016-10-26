@@ -47,7 +47,7 @@ all: $(EXAMPLE_OUT)
 
 clean:
 	rm -rf $(OUT_DIR)
-	rm $(EXAMPLE_OUT)
+	rm -f $(EXAMPLE_OUT)
 
 mkdbg:
 	@echo pwd=`pwd`
