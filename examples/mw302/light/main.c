@@ -86,8 +86,7 @@ static struct cli_command app_cli_commands_[] = {
 };
 
 IotaDaemon* create_daemon_(void) {
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER |
-                                    GoogLightDevice_WITH_COLOR_XY);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_ALL_COMPONENTS);
 
   // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(

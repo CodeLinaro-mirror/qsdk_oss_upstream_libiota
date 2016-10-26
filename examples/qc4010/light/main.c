@@ -74,8 +74,7 @@ static console_cmd_t iota_light_cli_commands[] = {
 IotaDaemon* create_daemon_(void) {
   IOTA_LOG_INFO("Inside create_daemon_");
 
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER |
-                                    GoogLightDevice_WITH_COLOR_XY);
+  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_ALL_COMPONENTS);
 
   // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(
