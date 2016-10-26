@@ -573,12 +573,12 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
           break;
         }
         case kIotaGcmNotificationTypeCommandCancelled: {
-          IOTA_LOG_INFO("GCM connect: Command cancelled");
+          IOTA_LOG_INFO("GCM connect: Command cancelled not supported");
           // TODO(awolter): Handle command cancelled
           break;
         }
         case kIotaGcmNotificationTypeCommandExpired: {
-          IOTA_LOG_INFO("GCM connect: Command expired");
+          IOTA_LOG_INFO("GCM connect: Command expired not supported");
           // TODO(awolter): Handle command expired
           break;
         }

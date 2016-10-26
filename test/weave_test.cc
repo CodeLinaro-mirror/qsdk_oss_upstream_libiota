@@ -780,7 +780,7 @@ TEST(WeaveTest, CommandQueuePolling) {
   TestHttpcTransportErrorResponse gcm_registration_error;
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost, kGcmSubscribeUrl, _))
-      .WillOnce(Return(&gcm_registration_error));
+      .WillRepeatedly(Return(&gcm_registration_error));
 
   daemon.RunUntilInactive();
 
