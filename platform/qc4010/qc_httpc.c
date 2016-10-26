@@ -86,7 +86,7 @@ struct IotaQcResponse_ {
 // context. At most 8 responses can be queued up. When a response callback
 // is received from SDK, a job is enqueued to this message queue. The deamon
 // thread periodically checks for jobs from this queue.
-static char qc_response_queue_pool_[8 * sizeof(IotaQcResponse)];
+static char qc_response_queue_pool_[12 * sizeof(IotaQcResponse)];
 static TX_QUEUE qc_response_queue_;
 
 void disconnect_(QcHttpClientProvider* qc_httpc,
