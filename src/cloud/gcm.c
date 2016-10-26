@@ -68,6 +68,12 @@ static const char kGcmTypeName[] = "type";
 // The GCM value that specifies this is a notification for a command created.
 static const char kGcmCommandCreated[] = "COMMAND_CREATED";
 
+// The GCM value that specifies this is a notification for a command cancelled.
+static const char kGcmCommandCancelled[] = "COMMAND_CANCELLED";
+
+// The GCM value that specifies this is a notification for a command expired.
+static const char kGcmCommandExpired[] = "COMMAND_EXPIRED";
+
 // The GCM field key for the command.
 static const char kGcmCommandName[] = "command";
 
@@ -101,10 +107,14 @@ typedef enum {
   kIotaGcmNotificationTypeUnknown = 0,
   // "type": "COMMAND_CREATED"
   kIotaGcmNotificationTypeCommandCreated = 1,
+  // "type": "COMMAND_CANCELLED"
+  kIotaGcmNotificationTypeCommandCancelled = 2,
+  // "type": "COMMAND_EXPIRED"
+  kIotaGcmNotificationTypeCommandExpired = 3,
   // "type": "DEVICE_DELETED"
-  kIotaGcmNotificationTypeDeviceDeleted = 2,
+  kIotaGcmNotificationTypeDeviceDeleted = 4,
   // "type": "DEVICE_ACL_UPDATED"
-  kIotaGcmNotificationTypeDeviceAclUpdated = 3,
+  kIotaGcmNotificationTypeDeviceAclUpdated = 5,
 } IotaGcmNotificationType;
 
 static bool iota_gcm_get_gcm_registration_id_(
@@ -313,6 +323,16 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
       iota_const_buffer_strcmp(&type_buf, kGcmCommandCreated) == 0) {
     return kIotaGcmNotificationTypeCommandCreated;
   }
+  // TODO(awolter): Add further parsing and handling for COMMAND_CANCELLED and
+  // COMMAND_EXPIRED GCM notifications.
+  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
+      iota_const_buffer_strcmp(&type_buf, kGcmCommandCancelled) == 0) {
+    return kIotaGcmNotificationTypeCommandCancelled;
+  }
+  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
+      iota_const_buffer_strcmp(&type_buf, kGcmCommandExpired) == 0) {
+    return kIotaGcmNotificationTypeCommandExpired;
+  }
   if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
       iota_const_buffer_strcmp(&type_buf, kGcmDeviceDeleted) == 0) {
     IotaConstBuffer device_id_buf = {};
@@ -365,6 +385,7 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
     }
     return kIotaGcmNotificationTypeDeviceAclUpdated;
   }
+
   return kIotaGcmNotificationTypeUnknown;
 }
 
@@ -549,6 +570,16 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
               return dispatch_status;
             }
           }
+          break;
+        }
+        case kIotaGcmNotificationTypeCommandCancelled: {
+          IOTA_LOG_INFO("GCM connect: Command cancelled");
+          // TODO(awolter): Handle command cancelled
+          break;
+        }
+        case kIotaGcmNotificationTypeCommandExpired: {
+          IOTA_LOG_INFO("GCM connect: Command expired");
+          // TODO(awolter): Handle command expired
           break;
         }
         case kIotaGcmNotificationTypeDeviceDeleted: {
