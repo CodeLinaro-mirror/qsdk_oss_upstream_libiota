@@ -36,6 +36,11 @@ typedef struct {
   IotaDaemonBuilderCallback builder;
 } IotaFrameworkConfig;
 
+extern IotaStatus (*iota_daemon_queue_application_job)(
+    IotaDaemon* daemon,
+    IotaDaemonApplicationCallback callback,
+    void* context);
+
 #ifdef __cplusplus
 }
 #endif

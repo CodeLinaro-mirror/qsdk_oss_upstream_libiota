@@ -35,6 +35,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 
+IotaStatus (*iota_daemon_queue_application_job)(
+    IotaDaemon* daemon,
+    IotaDaemonApplicationCallback callback,
+    void* context) = qc_iota_daemon_queue_application_job;
+
 // Console stack and thread related declarations.
 static const ULONG kConsolePoolSize = 4 * 1024 + 256;
 static const ULONG kConsoleStackSize = 4 * 1024;

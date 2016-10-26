@@ -31,11 +31,138 @@
 #include <string.h>
 #include <pthread.h>
 #include <unistd.h>
+#include <errno.h>
 
 #include "iota/log.h"
 #include "platform/host/daemon.h"
 
+#define HOST_CLI_MAX_COMMANDS 256
+#define HOST_CLI_MAX_ARGS 16
+
 extern IotaDaemon* g_iota_daemon;
+IotaStatus (*iota_daemon_queue_application_job)(
+    IotaDaemon* daemon,
+    IotaDaemonApplicationCallback callback,
+    void* context) = host_iota_daemon_queue_application_job;
+
+static char network_iface[IFNAMSIZ];
+
+static host_cli_command host_cli_commands[HOST_CLI_MAX_COMMANDS];
+static int registered_cmds;
+
+static void host_cli_help_(int argc, const char** argv);
+static void host_cli_wifi_connect_(int argc, const char** argv);
+static void host_cli_register_(int argc, const char** argv);
+static void host_cli_wipeout_(int argc, const char** argv);
+
+static host_cli_command host_cli_common_commands[] = {
+    {.name = "help", .help = "Display help menu", .function = host_cli_help_},
+    {.name = "?", .help = "Display help menu", .function = host_cli_help_},
+    {.name = "iota-connect",
+     .help = "<SSID> [pass phrase]",
+     .function = host_cli_wifi_connect_},
+    {.name = "iota-register",
+     .help = "<ticket_id>",
+     .function = host_cli_register_},
+    {.name = "iota-wipeout", .function = host_cli_wipeout_},
+};
+
+static int host_cli_register_cmd_(host_cli_command cmd) {
+  if (!cmd.name[0] || !cmd.function) {
+    return -1;
+  }
+
+  if (registered_cmds < HOST_CLI_MAX_COMMANDS) {
+    host_cli_commands[registered_cmds] = cmd;
+    registered_cmds++;
+    return 0;
+  }
+
+  return 1;
+}
+
+void host_cli_register_cmds(host_cli_command* cmd, size_t count) {
+  size_t i;
+  for (i = 0; i < count; i++) {
+    if (host_cli_register_cmd_(cmd[i]) > 0) {
+      IOTA_LOG_WARN(
+          "Max CLI commands for host registered, cannot register anymore "
+          "CLI's");
+      break;
+    }
+  }
+}
+
+static host_cli_command* host_lookup_cli_command_(const char* name) {
+  int i;
+
+  for (i = 0; i < registered_cmds; i++) {
+    host_cli_command* cmd = &(host_cli_commands[i]);
+    if (strcmp(name, cmd->name) == 0) {
+      return cmd;
+    }
+  }
+  return NULL;
+}
+
+static void host_process_cli_command_(char* str) {
+  int argc = 0;
+  const char* argv[HOST_CLI_MAX_ARGS];
+  host_cli_command* cmd = NULL;
+
+  char* ptr = strtok(str, " \t\n");
+  while (ptr) {
+    argv[argc] = ptr;
+    argc++;
+    ptr = strtok(NULL, " \t\n");
+  }
+
+  if (argc) {
+    cmd = host_lookup_cli_command_(argv[0]);
+    if (cmd) {
+      cmd->function(argc, argv);
+    } else {
+      IOTA_LOG_WARN("Invalid cli command: %s", argv[0]);
+    }
+  }
+}
+
+static void handle_cli_fn_(void* args) {
+  char* str = NULL;
+  size_t n = 0;
+  ssize_t read;
+  fprintf(stdout, "\n");
+
+  while (1) {
+    fprintf(stdout, "> ");
+    read = getline(&str, &n, stdin);
+    if (read > 1) {
+      host_process_cli_command_(str);
+    } else if (read == -1) {
+      IOTA_LOG_ERROR("Error reading cli, err: %s", strerror(errno));
+      exit(1);
+    }
+  }
+
+  if (str) {
+    free(str);
+  }
+}
+
+static void host_cli_init_() {
+  pthread_t cli_thread;
+
+  host_cli_register_cmds(host_cli_common_commands,
+                         COUNT_OF(host_cli_common_commands));
+
+  if (pthread_create(&cli_thread, NULL, (void*)&handle_cli_fn_, NULL)) {
+    IOTA_LOG_ERROR("Failed to create CLI thread, err: %s", strerror(errno));
+    exit(1);
+  }
+  pthread_detach(cli_thread);
+
+  return;
+}
 
 static void registration_complete_(IotaStatus status, void* context) {
   if (!is_iota_status_success(status)) {
@@ -43,7 +170,6 @@ static void registration_complete_(IotaStatus status, void* context) {
   } else {
     IOTA_LOG_INFO("Registration Succeeded.");
   }
-  free(context);
 }
 
 /**
@@ -113,7 +239,6 @@ static void connectivity_event_register_(void* args) {
   char buffer[4096];
   int rv, msglen;
 
-  char network_iface[IFNAMSIZ];
   strncpy(network_iface, (char*)args, IFNAMSIZ);
   free(args);
 
@@ -230,5 +355,64 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   if (registration_ticket != NULL) {
     host_iota_daemon_register(g_iota_daemon, registration_ticket,
                               registration_complete_, registration_ticket);
+    free(registration_ticket);
+  }
+
+  host_cli_init_();
+}
+
+static void host_cli_help_(int argc, const char** argv) {
+  int i;
+
+  fprintf(stdout, "Help menu:\n");
+  for (i = 0; i < registered_cmds; i++) {
+    host_cli_command cmd = host_cli_commands[i];
+    fprintf(stdout, "%30s\t%s\n", cmd.name, cmd.help ? cmd.help : "");
   }
 }
+
+// This is a dummy method to satisfy the test as we don't expect host to connect
+// to wifi
+static void host_cli_wifi_connect_(int argc, const char** argv) {
+  if (argc < 2) {
+    IOTA_LOG_ERROR("Expected ssid");
+    return;
+  }
+
+  IOTA_LOG_WARN(
+      "Dummy function for wifi_connect. The host may not be connected to the "
+      "provided wifi AP");
+  if (network_iface[0]) {
+    host_iota_daemon_set_connected(g_iota_daemon,
+                                   connectivity_check_(network_iface));
+  } else {
+    host_iota_daemon_set_connected(g_iota_daemon, true);
+  }
+}
+
+static void host_cli_register_(int argc, const char** argv) {
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return;
+  }
+  if (argc != 2) {
+    IOTA_LOG_ERROR("Expected registration token");
+    return;
+  }
+  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
+  host_iota_daemon_register(g_iota_daemon, argv[1], registration_complete_,
+                            (void*)argv[1]);
+}
+
+static void host_cli_wipeout_(int argc, const char** argv) {
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
+
+  if (daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return;
+  }
+
+  IOTA_LOG_INFO("Wiping out state and settings");
+  host_iota_daemon_wipeout(daemon);
+}
+

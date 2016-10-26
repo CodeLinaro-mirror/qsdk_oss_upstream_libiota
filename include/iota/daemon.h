@@ -76,4 +76,4 @@ IotaStatus iota_daemon_write_device_state(IotaDaemon* daemon,
 }
 #endif
 
-#endif  // LIBIOTA_PLATFORM_HOST_DAEMON_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_DAEMON_H_

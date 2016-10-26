@@ -26,6 +26,11 @@
 #include "iota/provider/log.h"
 #include "platform/mw302/mw_log.h"
 
+IotaStatus (*iota_daemon_queue_application_job)(
+    IotaDaemon* daemon,
+    IotaDaemonApplicationCallback callback,
+    void* context) = mw_iota_daemon_queue_application_job;
+
 static MwIotaFrameworkConfig config_;
 static bool is_mw_iota_dev_connected_ = false;
 

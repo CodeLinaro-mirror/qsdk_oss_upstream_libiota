@@ -14,8 +14,10 @@
  * limitations under the License.
  */
 #include "examples/common/devices/light.h"
+#include "examples/common/utils.h"
 
 #include "iota/log.h"
+#include "iota/provider/daemon.h"
 #include "iota/status.h"
 #include "iota/version.h"
 
@@ -23,6 +25,9 @@ extern IotaStatus (*app_onoff_set_state)(GoogOnOff_OnOffState onoff);
 extern IotaStatus (*app_dimmer_set_state)(float brightness);
 extern IotaStatus (*app_color_xy_set_state)(float color_x, float color_y);
 extern IotaStatus (*app_color_temp_set_state)(int32_t color_temp);
+
+extern IotaDaemon* g_iota_daemon;
+extern GoogLightDevice* g_light;
 
 void example_light_onoff_set_state(GoogOnOff* on_off,
                                    GoogOnOff_OnOffState on_off_state) {
@@ -428,4 +433,48 @@ void example_light_configure(GoogLightDevice* light,
     IOTA_MAP_SET(color_temp_state, min_color_temp, 500);
     IOTA_MAP_SET(color_temp_state, max_color_temp, 153);
   }
+}
+
+static void example_set_power_switch_callback_(void* context) {
+  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light);
+  example_light_onoff_set_state(power_switch, (GoogOnOff_OnOffState)context);
+}
+
+int32_t example_light_update_power_switch_with_status(int32_t argc,
+                                                      const char** argv) {
+  if (!g_iota_daemon) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return -1;
+  }
+
+  if (!g_light) {
+    IOTA_LOG_ERROR("Light not initialized");
+    return -1;
+  }
+
+  if (argc != 2) {
+    IOTA_LOG_INFO("Expected on / off state");
+    return -1;
+  }
+
+  GoogOnOff_OnOffState onoff_state;
+  if (!strcasecmp(argv[1], "on")) {
+    onoff_state = GoogOnOff_ON_OFF_STATE_ON;
+  } else if (!strcasecmp(argv[1], "off")) {
+    onoff_state = GoogOnOff_ON_OFF_STATE_OFF;
+  } else {
+    IOTA_LOG_INFO("Invalid power switch state");
+    return -1;
+  }
+
+  if (iota_daemon_queue_application_job) {
+    iota_daemon_queue_application_job(
+        g_iota_daemon, example_set_power_switch_callback_, (void*)onoff_state);
+  }
+
+  return 0;
+}
+
+void example_light_update_power_switch_cli(int argc, const char** argv) {
+  example_light_update_power_switch_with_status((int32_t) argc, argv);
 }

@@ -37,30 +37,18 @@ IotaStatus (*app_dimmer_set_state)(float brightness) = NULL;
 IotaStatus (*app_color_xy_set_state)(float color_x, float color_y) = NULL;
 IotaStatus (*app_color_temp_set_state)(int32_t color_temp) = NULL;
 
-static GoogLightDevice* g_light_ = NULL;
-
-static void set_power_switch_callback_(void* context) {
-  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light_);
-  example_light_onoff_set_state(power_switch, (GoogOnOff_OnOffState)context);
-}
+GoogLightDevice* g_light = NULL;
 
 /**
  * CLI function to handle power switch on off toggle.
  */
 static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]) {
-  if (argc != 2) {
-    IOTA_LOG_INFO("Expected on/off state");
-  } else if (stricmp(argv[1], "on") == 0 || stricmp(argv[1], "off") == 0) {
-    GoogOnOff_OnOffState onoff_state =
-        ((stricmp(argv[1], "on") == 0) ? GoogOnOff_ON_OFF_STATE_ON
-                                       : GoogOnOff_ON_OFF_STATE_OFF);
-    qc_iota_daemon_queue_application_job(
-        g_iota_daemon, set_power_switch_callback_, (void*)onoff_state);
+  if (example_light_update_power_switch_with_status(
+          argc, (const char**)argv) == 0) {
     return A_OK;
   } else {
-    IOTA_LOG_INFO("Invalid power switch state");
+    return A_ERROR;
   }
-  return A_ERROR;
 }
 
 static console_cmd_t iota_light_cli_commands[] = {
@@ -81,14 +69,14 @@ IotaDaemon* create_daemon_(void) {
     optional_components = GoogLightDevice_WITH_ALL_COMPONENTS;
   }
 
-  g_light_ = GoogLightDevice_create(optional_components);
+  g_light = GoogLightDevice_create(optional_components);
 
   // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light, (IotaModelManifestId){"AIAAA"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogLightDevice_destroy(g_light_);
+    GoogLightDevice_destroy(g_light);
     return NULL;
   }
 
@@ -103,7 +91,7 @@ IotaDaemon* create_daemon_(void) {
   // once it is finished initializing.
   g_iota_daemon = qc_iota_daemon_create(iota_device, "light", &oauth2_keys);
 
-  example_light_configure(g_light_, g_iota_daemon, "QC4010 Light");
+  example_light_configure(g_light, g_iota_daemon, "QC4010 Light");
   return g_iota_daemon;
 }
 

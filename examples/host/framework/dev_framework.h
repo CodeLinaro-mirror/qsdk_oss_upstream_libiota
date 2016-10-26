@@ -24,6 +24,11 @@ extern "C" {
 #include "examples/common/utils.h"
 #include "iota/daemon.h"
 
+#define HOST_CLI_MAX_COMMAND_NAME 256
+#define HOST_CLI_MAX_ARGS 16
+
+#define COUNT_OF(arr_) (sizeof(arr_) / sizeof(arr_[0]))
+
 typedef struct {
   IotaFrameworkConfig base;
   int argc;
@@ -33,6 +38,14 @@ typedef struct {
 
 /* Initializes developer framework for host. */
 void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config);
+
+typedef struct host_cli_command_ {
+  char name[HOST_CLI_MAX_COMMAND_NAME];
+  const char* help;
+  void (*function)(int argc, const char** argv);
+} host_cli_command;
+
+void host_cli_register_cmds(host_cli_command* cmd, size_t count);
 
 #ifdef __cplusplus
 }
