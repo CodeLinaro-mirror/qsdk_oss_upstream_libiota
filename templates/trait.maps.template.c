@@ -22,6 +22,7 @@
 #include "{{ env.include_dir }}/traits/{{ c_header(trait, 'maps') }}"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 {% import "macros/map.macros" as map_macros %}
 

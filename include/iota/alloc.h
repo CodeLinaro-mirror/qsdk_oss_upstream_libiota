@@ -26,12 +26,13 @@ extern "C" {
 #ifdef __FREERTOS
 #include <wm_os.h>
 #define IOTA_ALLOC(size) os_mem_alloc(size)
-#define IOTA_REALLOC(ptr, size) os_mem_free(ptr, size)
+#define IOTA_REALLOC(ptr, size) os_mem_realloc(ptr, size)
 #define IOTA_FREE(ptr) os_mem_free(ptr)
 #elif __QCOM_IOTA_PLATFORM
 #include <qcom/qcom_mem.h>
+#include "platform/qc4010/system/alloc.h"
 #define IOTA_ALLOC(size) qcom_mem_alloc(size)
-#define IOTA_REALLOC(ptr, size) qcom_mem_realloc(ptr, size)
+#define IOTA_REALLOC(ptr, size) iota_mem_realloc(ptr, size)
 #define IOTA_FREE(ptr) qcom_mem_free(ptr)
 #else
 #include <stdlib.h>

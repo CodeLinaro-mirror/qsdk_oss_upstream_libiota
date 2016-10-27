@@ -20,6 +20,7 @@
 #include "include/iota/schema/traits/goog_on_off_maps.h"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 void GoogOnOff_SetConfig_Params_on_change_(GoogOnOff_SetConfig_Params* self) {
   if (self->on_change_) {

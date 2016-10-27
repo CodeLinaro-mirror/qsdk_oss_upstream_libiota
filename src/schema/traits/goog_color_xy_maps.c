@@ -20,6 +20,7 @@
 #include "include/iota/schema/traits/goog_color_xy_maps.h"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 void GoogColorXy_ColorCoordinate_on_change_(GoogColorXy_ColorCoordinate* self) {
   if (self->on_change_) {
@@ -266,7 +267,10 @@ bool GoogColorXy_ColorCoordinate_Array_json_encode_callback(
   return true;
 }
 
-#pragma GCC diagnostic ignored "-Wstack-usage="
+IOTA_PRAGMA_DIAG_PUSH;
+#if IOTA_GCC_VER_REQ(4, 7)
+IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
+#endif
 IotaStatus GoogColorXy_ColorCoordinate_Array_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,

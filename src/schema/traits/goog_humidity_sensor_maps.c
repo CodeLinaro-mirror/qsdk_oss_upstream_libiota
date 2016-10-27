@@ -20,6 +20,7 @@
 #include "include/iota/schema/traits/goog_humidity_sensor_maps.h"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 void GoogHumiditySensor_State_on_change_(GoogHumiditySensor_State* self) {
   if (self->on_change_) {

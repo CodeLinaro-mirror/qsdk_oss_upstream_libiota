@@ -20,6 +20,7 @@
 #include "include/iota/schema/traits/goog_temp_range_setting_maps.h"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 void GoogTempRangeSetting_SetConfig_Params_on_change_(
     GoogTempRangeSetting_SetConfig_Params* self) {

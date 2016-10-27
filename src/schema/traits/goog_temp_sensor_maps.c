@@ -20,6 +20,7 @@
 #include "include/iota/schema/traits/goog_temp_sensor_maps.h"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 void GoogTempSensor_State_on_change_(GoogTempSensor_State* self) {
   if (self->on_change_) {

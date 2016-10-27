@@ -20,6 +20,7 @@
 #include "test/schema/include/traits/test_simple_arrays_maps.h"
 
 #include "iota/alloc.h"
+#include "iota/macro.h"
 
 void TestSimpleArrays_SomeNestedData_on_change_(
     TestSimpleArrays_SomeNestedData* self) {
@@ -292,7 +293,10 @@ bool TestSimpleArrays_SomeNestedData_Array_json_encode_callback(
   return true;
 }
 
-#pragma GCC diagnostic ignored "-Wstack-usage="
+IOTA_PRAGMA_DIAG_PUSH;
+#if IOTA_GCC_VER_REQ(4, 7)
+IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
+#endif
 IotaStatus TestSimpleArrays_SomeNestedData_Array_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
@@ -604,7 +608,10 @@ bool TestSimpleArrays_SomeData_Array_json_encode_callback(
   return true;
 }
 
-#pragma GCC diagnostic ignored "-Wstack-usage="
+IOTA_PRAGMA_DIAG_PUSH;
+#if IOTA_GCC_VER_REQ(4, 7)
+IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
+#endif
 IotaStatus TestSimpleArrays_SomeData_Array_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,

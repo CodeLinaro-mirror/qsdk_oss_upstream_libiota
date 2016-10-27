@@ -15,10 +15,10 @@
  */
 
 #include "iota/json_parser.h"
+#include "iota/macro.h"
 #include "iota/string_utils.h"
 #include "src/jsmn_utils.h"
 #include "src/log.h"
-#include "src/macro.h"
 
 #include <stdio.h>
 #include <stdlib.h>
