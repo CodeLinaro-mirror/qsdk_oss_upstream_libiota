@@ -59,6 +59,7 @@ static int dev_event_handler_(int event, void* data) {
       // Initialize cli.
       psm_cli_init(sys_psm_get_handle(), NULL);
       wlan_cli_init();
+      pm_cli_init();
       break;
     }
     case AF_EVT_NORMAL_CONNECTED: {
