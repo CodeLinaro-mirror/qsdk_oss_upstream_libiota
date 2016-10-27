@@ -1,9 +1,85 @@
+# 2016-10-28, 1.0.0-rc-1
+
+This is our first official Release Candidate for libiota. If this version is
+found to be stable, we'll essentially rename this to 1.0.0 without making
+changes to the production portions of the codebase. We may still change tests,
+documentation, or examples between now and 1.0.0, but the code that runs on real
+devices will not change unless we find critical bugs.
+
+If your platform is qc4010, we recommend moving to Qualcomm Firmware version
+5.0.0.71, which fixes some stability issues.
+
+## Changes in libiota
+
+*   Added command polling backoff logic.
+
+    If gcm notification channel cannot be established, libiota falls back on
+    polling with an exponential backoff periodicity capped at 5 minutes.
+
+*   Refactored example code.
+
+    The code layout for examples have been changed to enable reuse across
+    multiple platforms and multiple device types.
+    [examples/common](examples/common) directory contains code that is common to
+    all platforms.
+
+    [examples/common/devices](examples/common/devices) contains a definition of
+    a light component with all its traits. In the next release we intend to move
+    all our example device definitions (like outlet and hvac) to this directory.
+
+    [examples/qc4010](examples/qc4010), [examples/mw302](examples/mw302) and
+    [examples/host](examples/host) contain example code that is specific to each
+    platform. Let's use the qc4010 platform for the discussion below. Other
+    platforms follow a similar directory organization.
+
+    The [examples/qc4010/framework](examples/qc4010/framework) directory
+    contains code common to all examples for qc4010 platform, like connecting to
+    Wifi and initializing CLIs. The main entry point to the libiota example
+    application is within the directory with the name of the component. For
+    example, [examples/qc4010/light](examples/qc4010/light) contains the main
+    function for light device example. If you choose to use our example dev
+    framework, then most of your changes will be in this directory. However,
+    please note that all the code within the examples directory are samples and
+    could change in future releases.
+
+*   Added a CLI to the host example application framework.
+
+    It currently supports one CLI command `iota-update-power-switch`. We intend
+    to unify CLI commands across all examples in future releases at which point
+    more CLI commands will be available for the host.
+
+*   Replaced POSIX queue with our queue implementation on host platform.
+
+*   Optimized libiota to be responsive to local commands during offline mode (no
+    Wifi connectivity).
+
+*   Improved handling of Wifi connectivity loss on MW302 and QC4010 platforms.
+
+*   Added ColorXY and ColorTemp traits to the light example.
+
+*   Added an iota event `kIotaWeaveCloudOnlineStatusChangedEvent` to indicate
+    whether GCM notification channel is up.
+
+    Refer to [include/iota/cloud/weave.h](/include/iota/cloud/weave.h) for the
+    complete list of iota events and use the existing daemon APIs
+    `host_iota_daemon_set_event_callback`, `mw_iota_daemon_set_event_callback`,
+    and `qc_iota_daemon_set_event_callback` to register for events.
+
+## Known Issues
+
+*   Only one instance of the host light example can run per machine. This is due
+    to file name assumptions. We expect to address this issue in the next
+    release.
+
+*   QC4010 firmware 5.0.0.71 has known stability issues particularly when lots
+    of https requests are made. We are actively working on this with Qualcomm.
+
 # 2016-10-18, 1.0.0-beta-9
 
 Our original intention was to call this 1.0.0-rc1 (release candidate 1), however
-we've encountered some stability issues on Qualcomm 4010 boards. We suspect
-this to be an issue with the .64 version of the Qualcomm SDK, but we're still
-in the process of diagnosing the problem.
+we've encountered some stability issues on Qualcomm 4010 boards. We suspect this
+to be an issue with the .64 version of the Qualcomm SDK, but we're still in the
+process of diagnosing the problem.
 
 So we're releasing this as beta-9 with the caveat that 4010 users may encounter
 random crashes. Users of other platforms should not be affected by the
@@ -86,10 +162,10 @@ Qualcomm representative for more information.
 *   This version of libiota, running on the latest 5.0.0.64 QC4010 firmware, has
     known stability issues. We're actively working on this with Qualcomm.
 
-*   The Qualcomm SDK has a known issue with snprintf which can result in
-    an improper (but still "safe") NULL termination of the resulting string.
-    This can cause issues serializing floats in libiota.  Qualcomm has
-    prepared a fix in firmware version 5.0.0.65.
+*   The Qualcomm SDK has a known issue with snprintf which can result in an
+    improper (but still "safe") NULL termination of the resulting string. This
+    can cause issues serializing floats in libiota. Qualcomm has prepared a fix
+    in firmware version 5.0.0.65.
 
 # 2016-10-05, 1.0.0-beta-8
 
