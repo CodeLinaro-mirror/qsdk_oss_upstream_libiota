@@ -468,11 +468,13 @@ void {{ array_type(struct_name, 'on_item_change_') }}(
     }
     self->count = count;
   } else {
-    self->items = IOTA_REALLOC(self->items, count *
-                               sizeof({{ array_ptr(struct_name)}}));
-    if (!self->items) {
+    void* items = IOTA_ALLOC(count * sizeof({{ array_ptr(struct_name) }}));
+    if (!items) {
       return kIotaStatusNullPointer;
     }
+    memcpy(items, self->items, self->count * sizeof({{ array_ptr(struct_name) }}));
+    IOTA_FREE(self->items);
+    self->items = items;
 
     for (uint32_t i = self->count; i < count; i++) {
       self->items[i] = {{ map_type(struct_name, 'create') }}(
@@ -541,6 +543,7 @@ IOTA_PRAGMA_DIAG_IGNORE("-Wstack-usage=");
   }
   return kIotaStatusSuccess;
 }
+IOTA_PRAGMA_DIAG_POP;
 
 %% endmacro
 

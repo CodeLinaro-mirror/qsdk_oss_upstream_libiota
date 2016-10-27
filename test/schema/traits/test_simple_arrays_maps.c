@@ -250,11 +250,15 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_resize(
     }
     self->count = count;
   } else {
-    self->items = IOTA_REALLOC(
-        self->items, count * sizeof(TestSimpleArrays_SomeNestedData_Array*));
-    if (!self->items) {
+    void* items =
+        IOTA_ALLOC(count * sizeof(TestSimpleArrays_SomeNestedData_Array*));
+    if (!items) {
       return kIotaStatusNullPointer;
     }
+    memcpy(items, self->items,
+           self->count * sizeof(TestSimpleArrays_SomeNestedData_Array*));
+    IOTA_FREE(self->items);
+    self->items = items;
 
     for (uint32_t i = self->count; i < count; i++) {
       self->items[i] = TestSimpleArrays_SomeNestedData_create(
@@ -326,6 +330,7 @@ IotaStatus TestSimpleArrays_SomeNestedData_Array_json_decode_callback(
   }
   return kIotaStatusSuccess;
 }
+IOTA_PRAGMA_DIAG_POP;
 
 void TestSimpleArrays_SomeData_on_change_(TestSimpleArrays_SomeData* self) {
   if (self->on_change_) {
@@ -565,11 +570,14 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
     }
     self->count = count;
   } else {
-    self->items = IOTA_REALLOC(
-        self->items, count * sizeof(TestSimpleArrays_SomeData_Array*));
-    if (!self->items) {
+    void* items = IOTA_ALLOC(count * sizeof(TestSimpleArrays_SomeData_Array*));
+    if (!items) {
       return kIotaStatusNullPointer;
     }
+    memcpy(items, self->items,
+           self->count * sizeof(TestSimpleArrays_SomeData_Array*));
+    IOTA_FREE(self->items);
+    self->items = items;
 
     for (uint32_t i = self->count; i < count; i++) {
       self->items[i] = TestSimpleArrays_SomeData_create(
@@ -641,6 +649,7 @@ IotaStatus TestSimpleArrays_SomeData_Array_json_decode_callback(
   }
   return kIotaStatusSuccess;
 }
+IOTA_PRAGMA_DIAG_POP;
 
 void TestSimpleArrays_SetConfig_Params_on_change_(
     TestSimpleArrays_SetConfig_Params* self) {

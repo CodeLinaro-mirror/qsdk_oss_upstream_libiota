@@ -224,11 +224,15 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
     }
     self->count = count;
   } else {
-    self->items = IOTA_REALLOC(
-        self->items, count * sizeof(GoogColorXy_ColorCoordinate_Array*));
-    if (!self->items) {
+    void* items =
+        IOTA_ALLOC(count * sizeof(GoogColorXy_ColorCoordinate_Array*));
+    if (!items) {
       return kIotaStatusNullPointer;
     }
+    memcpy(items, self->items,
+           self->count * sizeof(GoogColorXy_ColorCoordinate_Array*));
+    IOTA_FREE(self->items);
+    self->items = items;
 
     for (uint32_t i = self->count; i < count; i++) {
       self->items[i] = GoogColorXy_ColorCoordinate_create(
@@ -300,6 +304,7 @@ IotaStatus GoogColorXy_ColorCoordinate_Array_json_decode_callback(
   }
   return kIotaStatusSuccess;
 }
+IOTA_PRAGMA_DIAG_POP;
 
 void GoogColorXy_SetConfig_Params_on_change_(
     GoogColorXy_SetConfig_Params* self) {
