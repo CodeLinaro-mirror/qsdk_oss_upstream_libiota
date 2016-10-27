@@ -288,6 +288,11 @@ std::string TestDaemon::DeviceChannelUpdate(
   })'");
 }
 
+std::string TestDaemon::GcmRegistrationToken(std::string token) {
+  return CompactJson(StringPrintf(
+      R"'({"token":"%s"})'", token.c_str()));
+}
+
 TestDaemon::TestDaemon() : TestDaemon(nullptr) {}
 
 TestDaemon::TestDaemon(TraitCreationFunction trait_creator)
@@ -390,6 +395,10 @@ void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
   strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);
   settings()->oauth2_expiration_time = access_expiration_time;
+}
+
+void TestDaemon::FakeGcmReset() {
+  iota_gcm_state_set_unknown(&cloud()->gcm_fsm);
 }
 
 void TestDaemon::FakeGcmRegister() {

@@ -47,6 +47,24 @@ namespace iota {
 namespace testing {
 namespace {
 
+static void CheckPollingIntervals(TestDaemon* daemon) {
+  // Test past the 300 second max interval
+  for (int i = 1; i < 512; i = i * 2) {
+    EXPECT_EQ(daemon->cloud()->cmdq_fsm.cmdq_fetch_state,
+              kIotaWeaveCloudCommandQueueFetchStateComplete);
+
+    unsigned int polling_interval = (i < 300) ? i : 300;
+    unsigned int polling_interval_middle = polling_interval / 2;
+
+    daemon->time().AdvanceTime(polling_interval_middle);
+    EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon->cloud()));
+
+    daemon->time().AdvanceTime(polling_interval - polling_interval_middle + 1);
+    EXPECT_TRUE(iota_weave_cloud_should_poll_command_queue(daemon->cloud()));
+    daemon->RunUntilInactive();
+  }
+}
+
 TEST(WeaveTest, GcmConnectionDraining) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
@@ -107,28 +125,57 @@ TEST(WeaveTest, GcmRegisterRequestError) {
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue))
-      .RetiresOnSaturation();
+      .WillRepeatedly(Return(&empty_command_queue));
 
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state))
-      .RetiresOnSaturation();
+      .WillRepeatedly(Return(&server_state));
 
   TestHttpcRequestErrorResponse error_response;
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, _, _))
-      .WillOnce(Return(&error_response));
+      .WillRepeatedly(Return(&error_response));
 
   daemon.RunUntilInactive();
 
   EXPECT_TRUE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
 
+  CheckPollingIntervals(&daemon);
+  daemon.time().AdvanceTime(32);
+
+  TestHttpcJsonResponse gcm_register_response(TestDaemon::GcmRegistrationToken(TestDaemon::kTestGcmRegistrationId));
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, StartsWith(kGcmSubscribeUrl), _))
+      .WillOnce(Return(&gcm_register_response));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
+      .WillRepeatedly(Return(&empty_command_queue));
+
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
+      .WillRepeatedly(Return(&server_state));
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillRepeatedly(Return(&gcm_connect_response));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
+  EXPECT_EQ(daemon.cloud()->gcm_backoff.backoff_count, 0);
+
+  daemon.FakeGcmReset();
+
   TestHttpcAuthFailureResponse auth_failure_response;
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, _, _))
       .WillOnce(Return(&auth_failure_response));
 
-  daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();
 
   EXPECT_TRUE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
@@ -144,25 +191,45 @@ TEST(WeaveTest, GcmConnectionRequestError) {
   TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+      .WillRepeatedly(Return(&server_state));
 
   TestHttpcRequestErrorResponse error_response;
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet,
                   BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
-      .WillOnce(Return(&error_response));
+      .WillRepeatedly(Return(&error_response));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
+      .WillRepeatedly(Return(&empty_command_queue));
 
   daemon.RunUntilInactive();
 
   EXPECT_TRUE(iota_gcm_state_should_connect(&daemon.cloud()->gcm_fsm,
                                             daemon.cloud()->providers->time));
+
+  CheckPollingIntervals(&daemon);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  daemon.time().AdvanceTime(32);
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_gcm_state_should_connect(&daemon.cloud()->gcm_fsm,
+                                             daemon.cloud()->providers->time));
+  EXPECT_EQ(daemon.cloud()->gcm_backoff.backoff_count, 0);
+
+  daemon.FakeGcmRegister();
 
   TestHttpcAuthFailureResponse auth_failure_response;
   EXPECT_CALL(
@@ -171,7 +238,6 @@ TEST(WeaveTest, GcmConnectionRequestError) {
                   BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
       .WillOnce(Return(&auth_failure_response));
 
-  daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();
 
   EXPECT_TRUE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));

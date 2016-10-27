@@ -86,6 +86,12 @@ class TestDaemon {
       IotaWeaveCloudDeviceChannelType device_channel_type,
       std::string gcm_registration_id);
 
+  /**
+   * Returns a hard-coded GCM registration response corresponding to the
+   * specified token.
+   */
+  static std::string GcmRegistrationToken(std::string token);
+
   TestDaemon();
 
   /** Initializes the test daemon with a specific trait creation function. */
@@ -133,6 +139,8 @@ class TestDaemon {
   bool RunOnce();
 
   void FakeOAuthRegister(time_t access_expiration_time);
+
+  void FakeGcmReset();
 
   void FakeGcmRegister();
 
