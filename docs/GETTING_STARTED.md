@@ -8,12 +8,13 @@ to extend its functionality.
 Guides for working with specific platforms can be found in the
 respective platform directories:
 
-* [Marvell mw300](/platform/mw302/README.md)
+* [Marvell mw302](/platform/mw302/README.md)
+* [Qualcomm qc4010](/platform/qc4010/README.md)
 
 ## Prerequisites
 
 Iota is designed to be portable to a variety of systems. Host mode is
-meant to run on Linux or other UNIX systems.
+meant to run on Linux or other POSIX systems.
 
 To build the `host device` for a Linux system, you will need to
 install the curl library with openssl support. We recommend [building the
@@ -50,7 +51,7 @@ $ git clone https://weave.googlesource.com/weave/libiota
 ```
 
 Additionally, if you plan on regenerating the traits (not normally
-required), you will need to checkout the weave-scheme source:
+required), you will need to checkout the weave-schema source:
 
 ```
 $ git clone https://weave.googlesource.com/weave/schema
@@ -129,9 +130,12 @@ Expires on: 2016-04-25 07:56:55
 Finally run:
 
 ```
-mkdir -p ~/.iota/light -m 0700
+mkdir -p ~/.iota -m 0700
 ./out/host/examples/light/light -r xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 ```
+
+Note that the `~/.iota` directory is where all the state information for any iota
+device is maintained and the directory needs to be created only once.
 
 This command will register the device and then continue listening to commands
 from the server as well as notifications from GCM.
@@ -144,6 +148,11 @@ no longer needed and host mode light example can be started simply by running:
 ./out/host/examples/light/light
 ```
 
+Note that `-r` parameter should not be used on an already registered device.
+If you want to cleanup the registration information for this device, stop the
+light example and remove the `~/.iota/light/` directory and then you can
+re-register the device with a new registration ticket.
+
 # Send commands to the device
 
 ## Send commands from the Weave Developer Console
@@ -155,7 +164,7 @@ Developer Console.
 *   Log into the [Weave developer console](https://weave.google.com/console)
 using the same email used to register the device.
 *   Select the *Your devices* tab.
-*   Select the device called *HAL*.
+*   Select the device called *Host Light*.
 *   Click *onOff.setConfig* and set the state to either *on* or *off* then click
     *Run Command*
 *   The light example should reflect the new state as ASCII art in the light
@@ -196,14 +205,14 @@ between 0 and 1
 
 The light example console should show something similar to the following:
 ```
-[I main.c:102] Starting light example.
-[I main.c:69]  _
-[I main.c:71] (1)
-[I main.c:72]  =
-[I main.c:69]  _
-[I main.c:71] (0)
-[I main.c:72]  =
-[I main.c:95] Bright: |***       |
+[(7611028.331)I light.c:30]  _
+[(7611028.331)I light.c:31] (1)
+[(7611028.331)I light.c:32]  =
+[(7611028.331)I light.c:33] turning light on
+[(7611028.331)I light.c:57] Bright: |*****     |
+[(7611028.331)I light.c:105] ColorMode: colorXy
+[(7611028.331)I light.c:74] ColorXy * 100: (31,32)
+[(7611028.331)I light.c:89] ColorTemp: 370
 ```
 
 *** note

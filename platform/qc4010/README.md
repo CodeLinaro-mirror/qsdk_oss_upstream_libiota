@@ -1,7 +1,7 @@
 ## Prerequisites
 
 -   Download and install tensilica tool chain version RE-2013.3
--   Download and install Qualcomm SDK 2.0 firmware version >= 5.0.0.64
+-   Download and install Qualcomm SDK 2.0 firmware version >= 5.0.0.71
 -   Install a serial terminal for logs like minicom, putty or screen
 -   Review QC SDK Release Notes
     (80-ya116-4_b_i-wsr_4_1_cs_hostless_sdk_release_notes_non-nda.pdf)
@@ -23,31 +23,6 @@ cd "$QC_SDK_ROOT/target"
 source sdkenv.sh
 ```
 
-## QC4010 libiota Source Layout
-
-$LIBIOTA_ROOT_DIR refers to the root directory where libiota code is installed.
-Refer to [toplevel README](/README.md) for overall code layout.
-
-### $LIBIOTA_ROOT_DIR/platform/qc4010/
-
-This directory contains QC4010 platform specific code.
-
-#### $LIBIOTA_ROOT_DIR/platform/qc4010/system/
-
-In order to achieve c99 compliance, libiota port for QC 4010 overrides the
-compiler definitions for some integer types. This is achieved by adding the
-directory $LIBIOTA_ROOT_DIR/platform/qc4010/system to the includes path in the
-makefile and having the overrides in this directory.
-
-### $LIBIOTA_ROOT_DIR/examples/qc4010/common/
-
-This directory contains common code required for any application on the qc4010
-platform and ties the main entry point with iota daemon.
-
-### $LIBIOTA_ROOT_DIR/examples/qc4010/light/
-
-This directory contains a simple iota light example.
-
 ## Create API keys
 
 Before building, [API keys](/docs/API_KEYS.md) must be created, and your
@@ -55,8 +30,8 @@ environment should be set up as outlined in the document.
 
 ## Compile Iota Samples
 
-This sample acts as a simple light device with support for on/off commands from
-the server.
+This sample acts as light device with support for on/off, brightness, colorXY
+and color temperature traits.
 
 Ensure that tensilica compiler tools xt-xcc and xt-ar are added to the path
 environment variable.
@@ -118,31 +93,32 @@ following logs on the serial prompt window
 
 ```
 CLI:
-shell> Free Mem:        444280  Iota dev framework initialized
-[(0.0)I daemon.c:242] 32768 Bytes allocated for daemon stack
-[(0.0)I daemon.c:173] Daemon thread started
-[(0.0)I iota_light.c:190] Inside create_daemon_
-[(0.0)I iota_light.c:76] Bright: |*****     |
-[(0.0)I iota_light.c:50]  _
-[(0.0)I iota_light.c:52] (0)
-[(0.0)I iota_light.c:53]  =
-[(0.0)I iota_light.c:56] turning light off
-[(9428000.110)I daemon.c:314] Daemon queue created
-[(9428000.110)W qc_storage.c:42] dataset:65536 not found error code:10
-[(9428000.111)I daemon.c:321] Iota Daemon created, version: 1.0.0-beta-8
-[(9428000.112)W qc_storage.c:42] dataset:65539 not found error code:10
-[(9428000.112)I daemon.c:388] Daemon disconnected
-[(9428000.113)I daemon.c:191] Running iota_daemon, registration=0, is_connected=0
-[(9428000.113)W qc_storage.c:42] dataset:131173 not found error code:10
-[(9428000.114)W daemon.c:193] Daemon not connected, try iota-connect
-[(9428000.114)W dev_framework.c:442] Previous wifi configuration not present
-[(9428000.115)I daemon.c:118] Starting job execution
+shell> Free Mem:    439984  Iota dev framework initialized
+[(0.0)I daemon.c:298] 32768 Bytes allocated for daemon stack
+[(0.0)I daemon.c:229] Daemon thread started
+[(0.0)I main.c:75] Inside create_daemon_
+[(9428000.506)I daemon.c:370] Daemon queue created
+[(9428000.506)W qc_storage.c:42] dataset:65536 not found error code:10
+[(9428000.507)I daemon.c:377] Iota Daemon created, version: 1.0.0-rc-1
+[(9428000.508)W qc_storage.c:42] dataset:65539 not found error code:10
+[(9428000.508)W light.c:370] Unable to restore device state: 113
+[(9428000.509)I light.c:30]  _
+[(9428000.509)I light.c:31] (1)
+[(9428000.509)I light.c:32]  =
+[(9428000.510)I light.c:33] turning light on
+[(9428000.510)I light.c:57] Bright: |*****     |
+[(9428000.510)I light.c:105] ColorMode: colorXy
+[(9428000.511)I light.c:74] ColorXy * 100: (31,32)
+[(9428000.511)I light.c:89] ColorTemp: 370
+[(9428000.512)I daemon.c:247] Running iota_daemon, registration=0, is_connected=0
+[(9428000.512)W qc_storage.c:42] dataset:131173 not found error code:10
+[(9428000.513)W daemon.c:249] Daemon not connected, try iota-connect
 ```
 
 ### Connect to Wifi
 
 On the serial terminal command prompt window type the following command to
-connect to an open wifi network.
+connect to a wifi network.
 
 ```
 iota-connect <SSID> [<optional-password>]
@@ -152,20 +128,21 @@ In a few seconds the following logs can be seen indicating that the iota_light
 device is connected to wifi.
 
 ```
-[(9428000.444)I dev_framework.c:223] Found AP with ssid: <SSID>, rssi: 27
-[(9428000.452)I dev_framework.c:288] connecting to : <SSID>
-[(9428000.676)I dev_framework.c:151] Acquiring DHCP IP address
-[(9428000.677)I dev_framework.c:461] Saving connection info
-[(9428000.680)I qc_storage.c:102] Data stored to dataset:131173
+shell> iota-connect someAP
+
+[(9428000.73)I dev_framework.c:224] Found AP with ssid: someAP, rssi: 19
+[(9428000.80)I dev_framework.c:289] connecting to : someAP
+[(9428000.711)I dev_framework.c:152] Acquiring DHCP IP address
+[(9428000.712)I dev_framework.c:457] Saving connection info
+[(9428000.715)I qc_storage.c:102] Data stored to dataset:131173
 _dhc_setip Got IP address x.x.x.x
-[(9428000.856)I dev_framework.c:93] Acquired dhcp
-[(9428000.857)I dev_framework.c:98] Starting SNTP client
-[(9428000.857)I dev_framework.c:101] Waiting for time sync
- . . . .host found via DNS (x.x.x.x)
+[(9428000.957)I dev_framework.c:94] Acquired dhcp
+[(9428000.957)I dev_framework.c:99] Starting SNTP client
+[(9428000.958)I dev_framework.c:102] Waiting for time sync
+ . . . .host found via DNS (y.y.y.y)
  .
-[(5709630.978)I dev_framework.c:107] Time acquired 1475709630
-[(5709630.979)I daemon.c:388] Daemon connected
-[(5709635.710)I daemon.c:118] Starting job execution
+[(7608775.79)I dev_framework.c:108] Time acquired 1477608775
+[(7608775.80)I daemon.c:177] Daemon connected
 ```
 
 ### Register as a Weave device
@@ -201,7 +178,14 @@ clean && make EXTRA_COMMON_FLAGS="-DQC_IOTA_MAX_CONCURRENT_CONNECTIONS=3"`. This
 will speed up the weave protocol, but will leave only one available http client
 for non-libiota connections, and will take an additional 75K more heap space.
 
+## System Time
+
+Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information on system time
+requirements.
+
 ## Known Issues
 
 *   Only the following authentication schemes: WPA2 w/PSK, WPA w/PSK, WEP and
     following encryption schemes: AES, TKIP are supported for a secured AP.
+*   QC4010 firmware 5.0.0.71 has known stability issues particularly when lots
+    of https requests are made. We are actively working on this with Qualcomm.
