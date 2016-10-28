@@ -180,8 +180,8 @@ for non-libiota connections, and will take an additional 75K more heap space.
 
 ## System Time
 
-Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information on system time
-requirements.
+Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information on system
+time requirements.
 
 ## Known Issues
 
@@ -189,3 +189,10 @@ requirements.
     following encryption schemes: AES, TKIP are supported for a secured AP.
 *   QC4010 firmware 5.0.0.71 has known stability issues particularly when lots
     of https requests are made. We are actively working on this with Qualcomm.
+    The crash is suspected to be happening in the QC SDK due to too many calls
+    to system time, which is used in our log messages. In order to reduce the
+    chance of a crash during load, turn off libiota logging by building libiota
+    with the following make option: `make -j
+    EXTRA_COMMON_FLAGS="-DIOTA_LOG_LEVEL=IOTA_LOG_LEVEL_NONE"`. Note that this
+    workaround will turn off all logging on the serial console and is recommended
+    only for load testing.
