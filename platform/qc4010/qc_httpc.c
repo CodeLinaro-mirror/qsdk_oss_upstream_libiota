@@ -38,6 +38,7 @@
 
 // SSL port.
 static A_UINT32 qc_iota_http_port = 443;
+static bool queue_full_failure_ = false;
 
 typedef struct IotaQcRequest_ IotaQcRequest;
 typedef struct IotaQcResponse_ IotaQcResponse;
@@ -337,6 +338,9 @@ void http_response_callback_(void* context,
   if (result == TX_QUEUE_FULL) {
     IOTA_LOG_WARN("Response queue full, dropping response for request: %d",
                   request_id);
+    if (response_state <= 0) {
+      queue_full_failure_ = true;
+    }
     iota_qc_response_destroy(iota_qc_response);
   } else if (result != TX_SUCCESS) {
     IOTA_LOG_WARN(
@@ -572,7 +576,7 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
       if (result != TX_QUEUE_EMPTY) {
         IOTA_LOG_ERROR("Error receiving from queue %d", result);
       }
-      return;
+      break;
     }
 
     // Found a response message.
@@ -586,6 +590,19 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
     }
 
     iota_qc_response_destroy(iota_qc_response);
+  }
+
+  if (queue_full_failure_) {
+    IOTA_LOG_WARN("Response queue full, failing remaining requests");
+    IotaQcRequest* next = qc_httpc->request;
+    while (next != NULL) {
+      IotaQcRequest* req = next;
+      next = next->next;
+      if (!is_request_complete_(req)) {
+        req->request_status = kIotaStatusHttpRequestFailure;
+      }
+    }
+    queue_full_failure_ = false;
   }
 }
 
