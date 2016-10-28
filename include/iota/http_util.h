@@ -81,7 +81,7 @@ IotaStatus iota_http_build_url(IotaConstBuffer url_parts[],
  * State tracking for retrying operations against a service entry point.
  */
 typedef struct {
-  int failure_count;
+  int backoff_count;
   time_t next_retry_ticks;
 } IotaHttpBackoffState;
 
@@ -93,8 +93,9 @@ void iota_http_backoff_state_set_success(IotaHttpBackoffState* state);
 /**
  * Records a failure and sets the next_retry_ticks value.
  */
-void iota_http_backoff_state_add_failure(IotaHttpBackoffState* state,
-                                         IotaTimeProvider* time_provider);
+void iota_http_backoff_state_increase_count(IotaHttpBackoffState* state,
+                                            uint32_t max_time_seconds,
+                                            IotaTimeProvider* time_provider);
 
 /**
  * Returns the next retry time, or zero, if no delay is needed.

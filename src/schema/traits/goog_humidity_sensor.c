@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/humidity_sensor.proto
 
-#include "iota/schema/traits/goog_humidity_sensor.h"
+#include "include/iota/schema/traits/goog_humidity_sensor.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
@@ -98,6 +98,7 @@ GoogHumiditySensor* GoogHumiditySensor_create(const char* name) {
 
 /** GoogHumiditySensor specific destroy method. */
 void GoogHumiditySensor_destroy(GoogHumiditySensor* self) {
+  GoogHumiditySensor_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

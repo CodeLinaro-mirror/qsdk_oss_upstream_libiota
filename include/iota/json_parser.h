@@ -37,9 +37,11 @@ typedef struct {
 typedef enum {
   kIotaFieldTypeUnknown = 0,
   kIotaFieldTypeInteger,
+  kIotaFieldTypeUnsignedInteger,
   kIotaFieldTypeFloat,
   kIotaFieldTypeByteArray,
   kIotaFieldTypeDecodeCallback,
+  kIotaFieldTypeArrayDecodeCallback,
   kIotaFieldTypeString,
   kIotaFieldTypeBoolean,
   kIotaFieldTypeIndex,
@@ -56,16 +58,23 @@ typedef IotaStatus (*IotaJsonDecodeCallback)(
     size_t parent_token,
     void* data);
 
+typedef IotaStatus (*IotaJsonArrayDecodeCallback)(
+    const IotaJsonContext* json_context,
+    size_t parent_token, int size,
+    void* data);
+
 typedef int (*EnumParserCallback)(const IotaConstBuffer* buffer);
 
 typedef union {
   void* unknown_value;
   int32_t* integer_value;
+  uint32_t* unsigned_integer_value;
   float* float_value;
   char* string_value;
   bool* boolean_value;
   IotaConstBuffer* buffer_value;
   IotaJsonDecodeCallback decode_callback;
+  IotaJsonArrayDecodeCallback array_decode_callback;
 } IotaFieldPointer;
 
 typedef struct {
@@ -75,11 +84,13 @@ typedef struct {
 
   union {
     int integer_value;
+    uint32_t unsigned_integer_value;
     float float_value;
   } minimum;
 
   union {
     int integer_value;
+    uint32_t unsigned_integer_value;
     float float_value;
   } maximum;
 
@@ -92,6 +103,7 @@ typedef struct {
 
   IotaFieldPointer field_pointer;
   void* decode_callback_data;
+  void* array_decode_callback_data;
 } IotaField;
 
 IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
@@ -131,6 +143,11 @@ IotaField iota_field_decode_callback(const char* tag,
                                     void* data,
                                     IotaFieldRequiredType is_required);
 
+IotaField iota_field_array_decode_callback(const char* tag,
+                                           IotaJsonArrayDecodeCallback array_decode_callback,
+                                           void* data,
+                                           IotaFieldRequiredType is_required);
+
 IotaField iota_field_float(const char* tag,
                            float* output_ptr,
                            IotaFieldRequiredType is_required,
@@ -142,6 +159,12 @@ IotaField iota_field_integer(const char* tag,
                              IotaFieldRequiredType is_required,
                              int min,
                              int max);
+
+IotaField iota_field_unsigned_integer(const char* tag,
+                                      uint32_t* output_ptr,
+                                      IotaFieldRequiredType is_required,
+                                      uint32_t min,
+                                      uint32_t max);
 
 IotaField iota_field_boolean(const char* tag,
                              bool* output_ptr,

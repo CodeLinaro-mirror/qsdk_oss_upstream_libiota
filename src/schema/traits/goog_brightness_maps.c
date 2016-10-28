@@ -19,6 +19,9 @@
 
 #include "include/iota/schema/traits/goog_brightness_maps.h"
 
+#include "iota/alloc.h"
+#include "iota/macro.h"
+
 void GoogBrightness_SetConfig_Params_on_change_(
     GoogBrightness_SetConfig_Params* self) {
   if (self->on_change_) {
@@ -118,6 +121,21 @@ void GoogBrightness_SetConfig_Params_del_brightness_(
   GoogBrightness_SetConfig_Params_on_change_(self);
 }
 
+GoogBrightness_SetConfig_Params* GoogBrightness_SetConfig_Params_create(
+    GoogBrightness_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogBrightness_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogBrightness_SetConfig_Params));
+  GoogBrightness_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogBrightness_SetConfig_Params_destroy(
+    GoogBrightness_SetConfig_Params* self) {
+  GoogBrightness_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogBrightness_SetConfig_Params_init(
     GoogBrightness_SetConfig_Params* self,
     GoogBrightness_SetConfig_Params_OnChange on_change,
@@ -130,6 +148,9 @@ void GoogBrightness_SetConfig_Params_init(
       .del_brightness_ = GoogBrightness_SetConfig_Params_del_brightness_,
   };
 }
+
+void GoogBrightness_SetConfig_Params_deinit(
+    GoogBrightness_SetConfig_Params* self) {}
 
 void GoogBrightness_SetConfig_Results_on_change_(
     GoogBrightness_SetConfig_Results* self) {
@@ -178,6 +199,21 @@ IotaStatus GoogBrightness_SetConfig_Results_update_from_json(
                                                                self);
 }
 
+GoogBrightness_SetConfig_Results* GoogBrightness_SetConfig_Results_create(
+    GoogBrightness_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogBrightness_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogBrightness_SetConfig_Results));
+  GoogBrightness_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogBrightness_SetConfig_Results_destroy(
+    GoogBrightness_SetConfig_Results* self) {
+  GoogBrightness_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogBrightness_SetConfig_Results_init(
     GoogBrightness_SetConfig_Results* self,
     GoogBrightness_SetConfig_Results_OnChange on_change,
@@ -188,6 +224,9 @@ void GoogBrightness_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogBrightness_SetConfig_Results_deinit(
+    GoogBrightness_SetConfig_Results* self) {}
 
 void GoogBrightness_State_on_change_(GoogBrightness_State* self) {
   if (self->on_change_) {
@@ -280,6 +319,19 @@ void GoogBrightness_State_del_brightness_(GoogBrightness_State* self) {
   GoogBrightness_State_on_change_(self);
 }
 
+GoogBrightness_State* GoogBrightness_State_create(
+    GoogBrightness_State_OnChange on_change,
+    void* on_change_data) {
+  GoogBrightness_State* self = IOTA_ALLOC(sizeof(GoogBrightness_State));
+  GoogBrightness_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogBrightness_State_destroy(GoogBrightness_State* self) {
+  GoogBrightness_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogBrightness_State_init(GoogBrightness_State* self,
                                GoogBrightness_State_OnChange on_change,
                                void* on_change_data) {
@@ -291,3 +343,5 @@ void GoogBrightness_State_init(GoogBrightness_State* self,
       .del_brightness_ = GoogBrightness_State_del_brightness_,
   };
 }
+
+void GoogBrightness_State_deinit(GoogBrightness_State* self) {}

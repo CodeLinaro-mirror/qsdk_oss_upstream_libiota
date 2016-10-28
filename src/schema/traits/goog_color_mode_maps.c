@@ -19,6 +19,9 @@
 
 #include "include/iota/schema/traits/goog_color_mode_maps.h"
 
+#include "iota/alloc.h"
+#include "iota/macro.h"
+
 void GoogColorMode_State_on_change_(GoogColorMode_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
@@ -111,6 +114,19 @@ void GoogColorMode_State_del_mode_(GoogColorMode_State* self) {
   GoogColorMode_State_on_change_(self);
 }
 
+GoogColorMode_State* GoogColorMode_State_create(
+    GoogColorMode_State_OnChange on_change,
+    void* on_change_data) {
+  GoogColorMode_State* self = IOTA_ALLOC(sizeof(GoogColorMode_State));
+  GoogColorMode_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogColorMode_State_destroy(GoogColorMode_State* self) {
+  GoogColorMode_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogColorMode_State_init(GoogColorMode_State* self,
                               GoogColorMode_State_OnChange on_change,
                               void* on_change_data) {
@@ -122,3 +138,5 @@ void GoogColorMode_State_init(GoogColorMode_State* self,
       .del_mode_ = GoogColorMode_State_del_mode_,
   };
 }
+
+void GoogColorMode_State_deinit(GoogColorMode_State* self) {}

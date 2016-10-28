@@ -25,7 +25,7 @@ extern "C" {
 #include "iota/const_buffer.h"
 #include "iota/config.h"
 #include "iota/log_levels.h"
-#include "src/macro.h"
+#include "iota/macro.h"
 
 #ifdef __GNUC__
 #define IOTA_PRINTFLIKE(n_, m_) __attribute__((format(printf, n_, m_)))

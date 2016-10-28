@@ -45,6 +45,21 @@ def main():
        '-t', os.path.join(IOTA_ROOT, 'templates'),
        '-o', IOTA_ROOT])
 
+  subprocess.check_call(
+      [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
+       '-p', os.path.join(schema_root,
+                          'test/proto/gwv/test/basic_arrays.proto'),
+       '--proto_root', os.path.join(schema_root, 'test/proto/'),
+       '-D', 'src_dir=test/schema',
+       '-D', 'include_dir=test/schema/include',
+       '-t', os.path.join(IOTA_ROOT, 'templates'),
+       '-o', IOTA_ROOT])
+
+  subprocess.check_call(
+      [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
+       '-t', os.path.join(schema_root, 'templates/md'),
+       '-o', IOTA_ROOT])
+
 
 if __name__ == '__main__':
   main()

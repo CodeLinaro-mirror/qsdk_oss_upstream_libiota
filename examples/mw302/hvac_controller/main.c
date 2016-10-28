@@ -19,7 +19,7 @@
 #include <wm_os.h>
 #include <wmstdio.h>
 
-#include "examples/mw302/common/dev_framework.h"
+#include "examples/mw302/framework/dev_framework.h"
 #include "iota/log.h"
 #include "iota/oauth_keys.h"
 #include "iota/provider/log.h"
@@ -29,6 +29,7 @@
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
 
+IotaDaemon* g_iota_daemon = NULL;
 static GoogHvacControllerDevice* g_hvac_ = NULL;
 
 static IotaTraitCallbackStatus device_setconfig_(
@@ -216,28 +217,19 @@ IotaDaemon* create_daemon_() {
 }
 
 int main(void) {
-  int rv = wmstdio_init(UART0_ID, 0);
-  if (rv < 0) {
-    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
-    return rv;
-  }
-  iota_set_log_function(&mw_iota_log);
+  MwIotaFrameworkConfig config = (MwIotaFrameworkConfig){
+      .base =
+          (IotaFrameworkConfig){
+              .cli_commands = NULL,
+              .num_commands = 0,
+              .builder = create_daemon_,
+          },
+      .user_data = NULL,
+  };
 
-  cli_init();
-  mw_iota_dev_framework_init();
+  mw_iota_dev_framework_init(&config);
 
-  rv = wmtime_init();
-  if (rv < 0) {
-    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
-    return rv;
-  }
-
-  IOTA_LOG_INFO("Iota Hvac: application started");
-
-  mw_iota_daemon_create_and_run(create_daemon_);
-  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected);
-
-  // A busy loop for the example. The daemon is running on a separate thread at
+  // A busy loop for the example.  The daemon is running on a separate thread at
   // this point and any additional application code can execute.
   while (1) {
     /* Sleep 10 seconds */

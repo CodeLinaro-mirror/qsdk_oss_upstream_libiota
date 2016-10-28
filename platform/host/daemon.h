@@ -27,11 +27,10 @@ extern "C" {
 #include "iota/device.h"
 #include "iota/settings.h"
 #include "iota/cloud/weave.h"
+#include "iota/provider/daemon.h"
 #include "iota/provider/providers.h"
 #include "iota/schema/trait.h"
 
-typedef IotaDaemon* (*HostIotaDaemonBuilderCallback)(void);
-typedef void (*HostIotaDaemonApplicationCallback)(void* context);
 typedef void (*HostIotaDaemonRegistrationCallback)(IotaStatus status,
                                                    void* context);
 
@@ -76,7 +75,7 @@ IotaDaemon* host_iota_daemon_create_with_providers(
     const IotaOauth2Keys* oauth2_keys,
     IotaProviders providers);
 
-void host_iota_daemon_create_and_run(HostIotaDaemonBuilderCallback callback);
+void host_iota_daemon_create_and_run(IotaDaemonBuilderCallback callback);
 
 /**
  * Returns the daemon device.
@@ -100,26 +99,28 @@ IotaStatus host_iota_daemon_register(
 /**
  * Clears all registration and state information.
  */
-void host_iota_daemon_wipeout(IotaDaemon* daemon);
+IotaStatus host_iota_daemon_wipeout(IotaDaemon* daemon);
 
 /**
  * Set the weave event callback for the application. This can be called from any
  * thread.
  */
-void host_iota_daemon_set_event_callback(IotaDaemon* daemon,
-                                         IotaWeaveCloudEventCallback callback,
-                                         void* callback_data);
+IotaStatus host_iota_daemon_set_event_callback(
+    IotaDaemon* daemon,
+    IotaWeaveCloudEventCallback callback,
+    void* callback_data);
 /**
  * Sets the network connection state of the daemon.
  */
-void host_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected);
+IotaStatus host_iota_daemon_set_connected(IotaDaemon* daemon,
+                                          bool is_connected);
 
 /**
  * Runs application callback in the daemon thread context.
  */
-void host_iota_daemon_queue_application_job(
+IotaStatus host_iota_daemon_queue_application_job(
     IotaDaemon* daemon,
-    HostIotaDaemonApplicationCallback callback,
+    IotaDaemonApplicationCallback callback,
     void* context);
 
 /**

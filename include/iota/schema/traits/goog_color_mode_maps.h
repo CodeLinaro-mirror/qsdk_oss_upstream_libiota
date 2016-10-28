@@ -40,10 +40,21 @@ typedef struct GoogColorMode_State_ GoogColorMode_State;
 typedef void (*GoogColorMode_State_OnChange)(GoogColorMode_State* self,
                                              void* data);
 
+/** Allocate and initialize a new GoogColorMode_State instance. */
+GoogColorMode_State* GoogColorMode_State_create(
+    GoogColorMode_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogColorMode_State instance. */
+void GoogColorMode_State_destroy(GoogColorMode_State* self);
+
 /** Initializes the given GoogColorMode_State instance. */
 void GoogColorMode_State_init(GoogColorMode_State* self,
                               GoogColorMode_State_OnChange on_change,
                               void* on_change_data);
+
+/** De-initializes the given GoogColorMode_State instance. */
+void GoogColorMode_State_deinit(GoogColorMode_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

@@ -36,3 +36,13 @@ The executable will be created as
 `$LIBIOTA_ROOT_DIR/out/host/examples/light/light`. You can refer to the
 [GETTING_STARTED](/docs/GETTING_STARTED.md) docs to understand how this binary
 is used.
+
+## System Time
+
+Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information
+on system time requirements.
+
+## Known Issues
+* Only one instance of the binary can be run at any given time on one device.
+  If you want to run multiple instances, please make sure to pass in a different
+  name to `host_iota_daemon_create` API.

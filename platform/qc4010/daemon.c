@@ -36,8 +36,9 @@ typedef enum {
   kDaemonEventTypeUnknown = 0,
   kDaemonEventTypeRegister = 1,
   kDaemonEventTypeApplicationJob = 2,
-  kDaemonEventTypeWipeout = 3,
-  kDaemonEventTypeSetEventCallback = 4,
+  kDaemonEventTypeConnectivityJob = 3,
+  kDaemonEventTypeWipeout = 4,
+  kDaemonEventTypeSetEventCallback = 5,
 } DaemonEventType;
 
 typedef struct {
@@ -49,9 +50,12 @@ typedef struct {
       void* user_data;
     } registration;
     struct {
-      QcIotaDaemonApplicationCallback callback;
+      IotaDaemonApplicationCallback callback;
       void* user_data;
     } application_job;
+    struct {
+      bool connected;
+    } connectivity_job;
     struct {
       IotaWeaveCloudEventCallback callback;
       void* callback_data;
@@ -76,7 +80,7 @@ struct QcIotaDaemon_ {
  * completion.
  */
 typedef struct {
-  QcIotaDaemonBuilderCallback builder;
+  IotaDaemonBuilderCallback builder;
   TX_SEMAPHORE start_semaphore;
   IotaStatus create_status;
 } CreateArgs_;
@@ -119,7 +123,24 @@ static TX_BYTE_POOL iota_daemon_pool_;
 static IotaWeaveCloudEventCallback event_callback_ = NULL;
 static void* event_callback_data_ = NULL;
 
-static void process_queue_(IotaDaemon* daemon) {
+static IotaStatus enqueue_job_(IotaDaemon* daemon, DaemonEvent* event) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+  if (!qc_daemon) {
+    IOTA_LOG_ERROR("Daemon not initialized.");
+    return kIotaStatusJobQueueEnqueueFailure;
+  }
+  int rv = tx_queue_send(&qc_daemon->daemon_queue, event, TX_WAIT_FOREVER);
+  if (rv == TX_QUEUE_FULL) {
+    IOTA_LOG_ERROR("Not enough space in queue to add job.");
+    return kIotaStatusJobQueueInsufficientSpace;
+  } else if (rv != TX_SUCCESS) {
+    IOTA_LOG_ERROR("Failed to add job to queue.");
+    return kIotaStatusJobQueueEnqueueFailure;
+  }
+  return kIotaStatusSuccess;
+}
+
+static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
   DaemonEvent event;
 
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
@@ -131,53 +152,53 @@ static void process_queue_(IotaDaemon* daemon) {
     event_callback_data_ = NULL;
   }
 
-  int rv = tx_queue_receive(&qc_daemon->daemon_queue, &event, TX_NO_WAIT);
-  if (rv == TX_QUEUE_EMPTY) {
-    return;
-  }
-  if (rv != TX_SUCCESS) {
-    IOTA_LOG_ERROR("Error receiving from queue %d", rv);
-    return;
-  }
+  unsigned long wait_ticks =
+      (unsigned long)((wait_ms / 1000.0) * XT_TICK_PER_SEC);
+  while (tx_queue_receive(&qc_daemon->daemon_queue, &event, wait_ticks) ==
+         TX_SUCCESS) {
+    switch (event.type) {
+      case kDaemonEventTypeRegister:
+        iota_weave_cloud_register(daemon->cloud, event.u.registration.ticket,
+                                  event.u.registration.callback,
+                                  event.u.registration.user_data);
 
-  IOTA_LOG_INFO("Starting job execution");
-  switch (event.type) {
-    case kDaemonEventTypeRegister:
-      iota_weave_cloud_register(daemon->cloud, event.u.registration.ticket,
-                                event.u.registration.callback,
-                                event.u.registration.user_data);
-
-      RegistrationResult_* result =
-          (RegistrationResult_*)event.u.registration.user_data;
-      // Finished sending registration request, unblock calling thread.
-      tx_semaphore_put(&result->registration_semaphore);
-      break;
-
-    case kDaemonEventTypeApplicationJob:
-      if (event.u.application_job.callback != NULL) {
-        event.u.application_job.callback(event.u.application_job.user_data);
-      }
-      break;
-
-    case kDaemonEventTypeWipeout:
-      iota_weave_cloud_wipeout(daemon->cloud);
-      break;
-
-    case kDaemonEventTypeSetEventCallback:
-      iota_weave_cloud_set_event_callback(daemon->cloud,
-                                          event.u.set_callback_job.callback,
-                                          event.u.set_callback_job.callback_data);
-      break;
-
-    default:
-      IOTA_LOG_INFO("unknown event type %d", event.type);
-      break;
+        RegistrationResult_* result =
+            (RegistrationResult_*)event.u.registration.user_data;
+        // Finished sending registration request, unblock calling thread.
+        tx_semaphore_put(&result->registration_semaphore);
+        break;
+      case kDaemonEventTypeApplicationJob:
+        if (event.u.application_job.callback != NULL) {
+          event.u.application_job.callback(event.u.application_job.user_data);
+        }
+        break;
+      case kDaemonEventTypeConnectivityJob:
+        IOTA_LOG_INFO("Daemon %sconnected",
+                      event.u.connectivity_job.connected ? "" : "dis");
+        qc_daemon->is_connected = event.u.connectivity_job.connected;
+        if (daemon->providers.httpc->set_connected != NULL) {
+          daemon->providers.httpc->set_connected(
+              daemon->providers.httpc, event.u.connectivity_job.connected);
+        }
+        break;
+      case kDaemonEventTypeWipeout:
+        iota_weave_cloud_wipeout(daemon->cloud);
+        break;
+      case kDaemonEventTypeSetEventCallback:
+        iota_weave_cloud_set_event_callback(
+            daemon->cloud, event.u.set_callback_job.callback,
+            event.u.set_callback_job.callback_data);
+        break;
+      default:
+        IOTA_LOG_INFO("unknown event type %d", event.type);
+        break;
+    }
   }
 }
 
-void qc_iota_daemon_destroy_(QcIotaDaemon* qc_daemon) {
+void qc_iota_daemon_destroy_(IotaDaemon* daemon) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
   if (qc_daemon != NULL) {
-    IotaDaemon* daemon = &qc_daemon->base;
     // Destroy the providers.
     if (daemon->providers.httpc != NULL) {
       daemon->providers.httpc->destroy(daemon->providers.httpc);
@@ -189,7 +210,7 @@ void qc_iota_daemon_destroy_(QcIotaDaemon* qc_daemon) {
       qc_iota_time_provider_destroy(daemon->providers.time);
     }
     tx_queue_delete(&qc_daemon->daemon_queue);
-    iota_daemon_destroy((IotaDaemon*)qc_daemon);
+    iota_daemon_destroy(daemon);
   }
   IOTA_LOG_INFO("Daemon destroyed");
 }
@@ -213,7 +234,7 @@ static void qc_daemon_event_main_(ULONG arg) {
 
   if (!qc_daemon) {
     IOTA_LOG_ERROR("Daemon create failed, thread exiting.");
-    create_args->create_status = kIotaStatusNullPtr;
+    create_args->create_status = kIotaStatusNullPointer;
     tx_semaphore_put(&create_args->start_semaphore);
     return;
   }
@@ -230,10 +251,10 @@ static void qc_daemon_event_main_(ULONG arg) {
 
   while (!qc_daemon->stop_semaphore) {
     // Process any events.
-    process_queue_(daemon);
+    process_queue_(daemon, TX_NO_WAIT);
 
     if (!qc_daemon->is_connected) {
-      qcom_thread_msleep(5000);
+      process_queue_(daemon, 5000);
       continue;
     }
 
@@ -248,7 +269,7 @@ static void qc_daemon_event_main_(ULONG arg) {
 
   // Save the semaphore pointer for signaling the CLI thread.
   TX_SEMAPHORE* daemon_stop_semaphore = qc_daemon->stop_semaphore;
-  qc_iota_daemon_destroy_(qc_daemon);
+  qc_iota_daemon_destroy_(daemon);
   tx_semaphore_put(daemon_stop_semaphore);
   IOTA_LOG_INFO("Daemon thread terminated");
 }
@@ -278,7 +299,7 @@ CHAR* qc_iota_daemon_context_create_() {
   return daemon_stack;
 }
 
-bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
+bool qc_iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
   CHAR* daemon_stack = qc_iota_daemon_context_create_();
   if (daemon_stack == NULL) {
     return false;
@@ -316,9 +337,9 @@ bool qc_iota_daemon_create_and_run(QcIotaDaemonBuilderCallback builder) {
   return true;
 }
 
-QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
-                                    const char* name,
-                                    const IotaOauth2Keys* oauth2_keys) {
+IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
+                                  const char* name,
+                                  const IotaOauth2Keys* oauth2_keys) {
   QcIotaDaemon* qc_daemon = (QcIotaDaemon*)IOTA_ALLOC(sizeof(QcIotaDaemon));
   IotaDaemon* daemon = (IotaDaemon*)qc_daemon;
   *qc_daemon = (QcIotaDaemon){
@@ -354,7 +375,7 @@ QcIotaDaemon* qc_iota_daemon_create(IotaDevice* device,
       iota_weave_cloud_create(&daemon->settings, device, &daemon->providers);
 
   IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
-  return qc_daemon;
+  return (IotaDaemon*)qc_daemon;
 }
 
 static void register_callback_(IotaWeaveCloud* cloud,
@@ -371,8 +392,9 @@ static void register_callback_(IotaWeaveCloud* cloud,
   result->status = status;
 }
 
-IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
+IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
   if (!qc_daemon->is_connected) {
     IOTA_LOG_INFO("refusing to register without wifi connection");
     return kIotaStatusRegistrationFailedInit;
@@ -392,7 +414,10 @@ IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
                          .callback = register_callback_,
                          .user_data = (void*)&result}};
 
-  tx_queue_send(&qc_daemon->daemon_queue, &registration_event, TX_WAIT_FOREVER);
+  IotaStatus status = enqueue_job_((IotaDaemon*)qc_daemon, &registration_event);
+  if (!is_iota_status_success(status)) {
+    return status;
+  }
 
   IOTA_LOG_INFO("Waiting for sending registration request");
   tx_semaphore_get(&result.registration_semaphore, TX_WAIT_FOREVER);
@@ -400,65 +425,43 @@ IotaStatus qc_iota_daemon_register(QcIotaDaemon* qc_daemon,
   return result.status;
 }
 
-static void qc_iota_daemon_connect_callback_(void* user_data) {
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)user_data;
-  if (daemon->providers.httpc->set_connected != NULL) {
-    daemon->providers.httpc->set_connected(daemon->providers.httpc, true);
-  }
-  qc_daemon->is_connected = true;
-}
-
-static void qc_iota_daemon_disconnect_callback_(void* user_data) {
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)user_data;
-  if (daemon->providers.httpc->set_connected != NULL) {
-    daemon->providers.httpc->set_connected(daemon->providers.httpc, false);
-    qc_iota_httpc_run_once(daemon->providers.httpc, 0);
-  }
-  qc_daemon->is_connected = false;
-}
-
-void qc_iota_daemon_wipeout(IotaDaemon* daemon) {
-  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
+IotaStatus qc_iota_daemon_wipeout(IotaDaemon* daemon) {
   DaemonEvent wipeout_event = {.type = kDaemonEventTypeWipeout};
-  tx_queue_send(&qc_daemon->daemon_queue, &wipeout_event, TX_WAIT_FOREVER);
+  return enqueue_job_(daemon, &wipeout_event);
 }
 
-void qc_iota_daemon_set_event_callback(IotaDaemon* daemon,
-                                       IotaWeaveCloudEventCallback callback,
-                                       void* callback_data) {
+IotaStatus qc_iota_daemon_set_event_callback(
+    IotaDaemon* daemon,
+    IotaWeaveCloudEventCallback callback,
+    void* callback_data) {
   // Do not post a job if the daemon is not created yet. In the future, the
   // creation of the daemon should be blocking and this should not be a problem.
   if (daemon == NULL) {
     event_callback_ = callback;
     event_callback_data_ = callback_data;
   } else {
-    QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
     DaemonEvent set_callback_event = {
         .type = kDaemonEventTypeSetEventCallback,
         .u.set_callback_job = {.callback = callback,
                                .callback_data = callback_data}};
-    tx_queue_send(&qc_daemon->daemon_queue, &set_callback_event,
-                  TX_WAIT_FOREVER);
+    return enqueue_job_(daemon, &set_callback_event);
   }
+  return kIotaStatusSuccess;
 }
 
-void qc_iota_daemon_set_connected(QcIotaDaemon* qc_daemon, bool is_connected) {
-  IOTA_LOG_INFO("Daemon %sconnected", is_connected ? "" : "dis");
-  if (is_connected) {
-    qc_iota_daemon_queue_application_job(
-        qc_daemon, qc_iota_daemon_connect_callback_, (void*)qc_daemon);
-  } else {
-    qc_iota_daemon_queue_application_job(
-        qc_daemon, qc_iota_daemon_disconnect_callback_, (void*)qc_daemon);
-  }
+IotaStatus qc_iota_daemon_set_connected(IotaDaemon* daemon, bool is_connected) {
+  DaemonEvent set_connected_event = {
+      .type = kDaemonEventTypeConnectivityJob,
+      .u.connectivity_job = {.connected = is_connected},
+  };
+  return enqueue_job_(daemon, &set_connected_event);
 }
 
-void qc_iota_daemon_queue_application_job(
-    QcIotaDaemon* qc_daemon,
-    QcIotaDaemonApplicationCallback callback,
+IotaStatus qc_iota_daemon_queue_application_job(
+    IotaDaemon* daemon,
+    IotaDaemonApplicationCallback callback,
     void* context) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
   DaemonEvent application_job_event = {
       .type = kDaemonEventTypeApplicationJob,
       .u.application_job =
@@ -466,12 +469,11 @@ void qc_iota_daemon_queue_application_job(
               .callback = callback, .user_data = context,
           },
   };
-
-  tx_queue_send(&qc_daemon->daemon_queue, &application_job_event,
-                TX_WAIT_FOREVER);
+  return enqueue_job_((IotaDaemon*)qc_daemon, &application_job_event);
 }
 
-void qc_iota_daemon_stop_and_destroy(QcIotaDaemon* qc_daemon) {
+void qc_iota_daemon_stop_and_destroy(IotaDaemon* daemon) {
+  QcIotaDaemon* qc_daemon = (QcIotaDaemon*)daemon;
   if (qc_daemon) {
     if (qc_daemon->stop_semaphore != NULL) {
       return;

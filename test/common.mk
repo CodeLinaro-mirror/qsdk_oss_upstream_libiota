@@ -13,10 +13,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-include $(DEPTH)/platform/host/common.mk
+include $(IOTA_ROOT)/platform/host/common.mk
 
 TEST_OUT_DIR := $(ARCH_OUT_DIR)/test
 TEST_SRC_DIR := $(IOTA_ROOT)/test
+
+include $(IOTA_ROOT)/test/schema/common.mk
 
 TEST_SOURCES := $(wildcard $(TEST_SRC_DIR)/*.cc)
 TEST_OBJECTS := $(addprefix $(TEST_OUT_DIR)/,$(notdir $(TEST_SOURCES:.cc=.o)))
@@ -44,6 +46,9 @@ $(TEST_OUT_DIR)/%.o: $(TEST_SRC_DIR)/%.cc | $(TEST_OUT_DIR)
 $(TEST_RUNNER_BIN): LDLIBS += $(TEST_LIBS)
 $(TEST_RUNNER_BIN): \
   $(TEST_OBJECTS) \
+  $(TEST_SCHEMA_OBJECTS) \
+  $(TEST_SCHEMA_INTERFACES_OBJECTS) \
+  $(TEST_SCHEMA_TRAITS_OBJECTS) \
   $(PLATFORM_OBJECTS) \
   $(LIBIOTA_STATIC_LIB) \
   $(LIBGMOCK) \

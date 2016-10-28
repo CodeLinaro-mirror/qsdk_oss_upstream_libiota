@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/color_temp.proto
 
-#include "iota/schema/traits/goog_color_temp.h"
+#include "include/iota/schema/traits/goog_color_temp.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
@@ -47,23 +47,27 @@ struct GoogColorTemp_ {
 IotaStatus GoogColorTemp_SetConfig_dispatch_(GoogColorTemp* self,
                                              IotaTraitCommandContext* command,
                                              IotaBuffer* result_buffer) {
+  if (self->handlers.set_config == NULL) {
+    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+    return kIotaStatusTraitNoHandlerForCommand;
+  }
+
   GoogColorTemp_SetConfig_Params params = {};
   GoogColorTemp_SetConfig_Params_init(&params, NULL, NULL);
   GoogColorTemp_SetConfig_Results results = {};
   GoogColorTemp_SetConfig_Results_init(&results, NULL, NULL);
   GoogColorTemp_Errors error = 0;
-  if (self->handlers.set_config != NULL) {
-    IotaStatus status = GoogColorTemp_SetConfig_Params_json_decode_callback(
-        (const IotaJsonContext*)command, command->parameter_index, &params);
-    if (!is_iota_status_success(status)) {
-      return status;
-    }
 
+  IotaStatus status = GoogColorTemp_SetConfig_Params_json_decode_callback(
+      (const IotaJsonContext*)command, command->parameter_index, &params);
+  if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
         self->handlers.set_config(self, &params, &results, &error,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
-    if (callback_status != kIotaTraitCallbackStatusSuccess) {
+    if (callback_status == kIotaTraitCallbackStatusSuccess) {
+      // No results map defined for GoogColorTemp_SetConfig, nothing to encode.
+    } else {
       IotaJsonObjectPair values[] = {
           iota_json_object_pair(
               "code",
@@ -74,18 +78,17 @@ IotaStatus GoogColorTemp_SetConfig_dispatch_(GoogColorTemp* self,
           iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
 
       if (!iota_json_encode_object(&object, result_buffer)) {
-        return kIotaStatusTraitErrorEncodingFailure;
+        status = kIotaStatusTraitErrorEncodingFailure;
+      } else {
+        status = kIotaStatusTraitCallbackFailure;
       }
-      return kIotaStatusTraitCallbackFailure;
-    } else {
-      // No results
     }
-  } else {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
-    return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  return kIotaStatusSuccess;
+  GoogColorTemp_SetConfig_Params_deinit(&params);
+  GoogColorTemp_SetConfig_Results_deinit(&results);
+
+  return status;
 }
 
 /** Generic destroy callback for the IotaTrait vtable. */
@@ -139,6 +142,7 @@ GoogColorTemp* GoogColorTemp_create(const char* name) {
 
 /** GoogColorTemp specific destroy method. */
 void GoogColorTemp_destroy(GoogColorTemp* self) {
+  GoogColorTemp_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

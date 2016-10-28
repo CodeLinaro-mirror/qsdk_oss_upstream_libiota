@@ -18,48 +18,47 @@ default: all
 DEPTH := ../../..
 
 include $(DEPTH)/build/qc_common.mk
-include $(DEPTH)/examples/qc4010/common.mk
+include $(DEPTH)/platform/qc4010/common.mk
+include $(DEPTH)/examples/common/common.mk
+include $(DEPTH)/examples/qc4010/framework/common.mk
 
-LIGHT_OUT = $(IMAGEDIR)/iota_light.out
-LIGHT_LIB = $(LIBDIR)/libiota_light.a
+EXAMPLE := light
 
-LIGHT_OUT_DIR := $(ARCH_OUT_DIR)/examples/light
-LIGHT_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/light
+EXAMPLE_OUT_DIR := $(ARCH_OUT_DIR)/examples/$(EXAMPLE)
+EXAMPLE_SRC_DIR := $(IOTA_ROOT)/examples/qc4010/$(EXAMPLE)
 
-LIGHT_SOURCES := $(wildcard $(LIGHT_SRC_DIR)/*.c)
-LIGHT_OBJECTS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.o)))
-LIGHT_DEPENDS := $(addprefix $(LIGHT_OUT_DIR)/,$(notdir $(LIGHT_SOURCES:.c=.d)))
+EXAMPLE_SOURCES := $(wildcard $(EXAMPLE_SRC_DIR)/*.c)
+EXAMPLE_OBJECTS := $(addprefix $(EXAMPLE_OUT_DIR)/,$(notdir $(EXAMPLE_SOURCES:.c=.o)))
 
-$(LIGHT_OUT_DIR):
+EXAMPLE_OUT = $(IMAGEDIR)/iota_$(EXAMPLE).out
+
+$(EXAMPLE_OUT_DIR):
 	@mkdir -p $@
 
-$(LIGHT_OUT_DIR)/%.o : $(LIGHT_SRC_DIR)/%.c | $(LIGHT_OUT_DIR)
+$(EXAMPLE_OUT_DIR)/%.o : $(EXAMPLE_SRC_DIR)/%.c | $(EXAMPLE_OUT_DIR)
 	$(COMPILE.cc)
 
-$(LIGHT_LIB): $(LIGHT_OBJECTS) | $(LIBDIR)
-	$(LINK.a)
+$(EXAMPLE_OUT): $(LIBIOTA_STATIC_LIB) $(PLATFORM_STATIC_LIB) \
+	$(EXAMPLES_COMMON_LIB) $(QC_DEVFW_LIB) \
+	$(EXAMPLE_OBJECTS) | $(IMAGEDIR)
+	$(LINK.cc)
 
-$(LIGHT_OUT): $(LIGHT_LIB) iotalibs | $(IMAGEDIR)
-	$(CC) -Wl,--start-group $(LIGHT_LIB) $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
+all: $(EXAMPLE_OUT)
 
-all: $(LIGHT_OBJECTS) $(LIGHT_LIB) $(LIGHT_OUT)
-
-clean: iotalibs
-	$(RMDIR) $(LIGHT_OUT_DIR)
-	$(RM) $(LIGHT_LIB)
-	$(RM) $(LIGHT_OUT)
-
-.PHONY: all clean mkdbg
+clean:
+	rm -rf $(OUT_DIR)
+	rm -f $(EXAMPLE_OUT)
 
 mkdbg:
 	@echo pwd=`pwd`
-	@echo LIGHT_OUT = $(LIGHT_OUT)
-	@echo LIGHT_LIB = $(LIGHT_LIB)
-	@echo LIGHT_SRC_DIR = $(LIGHT_SRC_DIR)
-	@echo LIGHT_OUT_DIR = $(LIGHT_OUT_DIR)
-	@echo LIGHT_SOURCES = $(LIGHT_SOURCES)
+	@echo EXAMPLE_OUT = $(EXAMPLE_OUT)
+	@echo EXAMPLE_LIB = $(EXAMPLE_LIB)
+	@echo EXAMPLE_SRC_DIR = $(EXAMPLE_SRC_DIR)
+	@echo EXAMPLE_OUT_DIR = $(EXAMPLE_OUT_DIR)
+	@echo EXAMPLE_SOURCES = $(EXAMPLE_SOURCES)
 	@echo COMPILE.cc = $(COMPILE.cc)
 	@echo LINK.a = $(LINK.a)
 	@echo LDFLAGS = $(LDFLAGS)
 
--include $(LIGHT_DEPENDS)
+.PHONY: all clean mkdbg
+-include $(EXAMPLE_OBJECTS:.o=.d)

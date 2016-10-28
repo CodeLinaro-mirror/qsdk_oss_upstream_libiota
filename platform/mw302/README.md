@@ -18,6 +18,9 @@ In the following sections, the `MARVELL_SDK_ROOT` refers to installed marvell
 root directory the parent of the 'sdk' directory, e.g.,
 `~/Downloads/wmsdk_bundle-3.5.22`.
 
+Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information on system
+time requirements.
+
 ### Add ARM GCC to PATH
 
 ```
@@ -66,8 +69,8 @@ make mw300_defconfig
 
 ## Create API keys
 
-Before building, [API keys](/docs/API_KEYS.md) must be created,
-and your environment should be set up as outlined in the document.
+Before building, [API keys](/docs/API_KEYS.md) must be created, and your
+environment should be set up as outlined in the document.
 
 ## Compilation
 
@@ -85,12 +88,12 @@ directory.
 
 ### One time installation of layout and secondary boot image
 
-**Note** you must connect the JTAG UART mini USB port (not the micro USB OTG port) on
-the dev kit to the host machine.
+**Note** you must connect the JTAG UART mini USB port (not the micro USB OTG
+port) on the dev kit to the host machine.
 
 ```
 ./sdk/tools/OpenOCD/flashprog.py \
-  -l sdk/libiota/examples/mw302/common/layout.txt \
+  -l sdk/libiota/examples/mw302/framework/layout.txt \
   --boot2 bin/mw300_defconfig/boot2.bin \
   --wififw wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz
 ```
@@ -163,9 +166,9 @@ arm-none-eabi-gdb --command=sdk/tools/OpenOCD/gdbinit
 # Building a device outside of the Iota source tree
 
 Once you have built and run the light example, you are ready to build an Iota
-app outside of the Iota source tree.  The easiest method is to copy the light
-example to a directory of your choosing and name it as you see fit.  In this
-example, we'll create a project called `my_iota_light`.  *Note: Iota is not
+app outside of the Iota source tree. The easiest method is to copy the light
+example to a directory of your choosing and name it as you see fit. In this
+example, we'll create a project called `my_iota_light`. *Note: Iota is not
 required to be part of the name*.
 
 ```
@@ -174,7 +177,8 @@ cp examples/mw302/light/* ~/src/my_iota_light
 ```
 
 Next, edit `~/src/my_iota_light/build.mk` and change `iota_light` to be the
-desired name of your project, for example, here it is changed to `my_iota_light`:
+desired name of your project, for example, here it is changed to
+`my_iota_light`:
 
 ```
 exec-y += my_iota_light
@@ -182,8 +186,8 @@ my_iota_light-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
 my_iota_light-objs-y := main.c
 ```
 
-Finally, cd to the top of the MW SDK bundle and build your app.  *Note: the
-`make clean` step is optional*.
+Finally, cd to the top of the MW SDK bundle and build your app. *Note: the `make
+clean` step is optional*.
 
 ```
 cd ~/Downloads/wmsdk_bundle-3.5.22
@@ -201,9 +205,9 @@ Developer Console.
 
 *   Make sure the light example is running
 *   Log into the [Weave developer console](https://weave.google.com/console)
-using the same email used to register the device.
+    using the same email used to register the device.
 *   Select the *Your devices* tab.
-*   Select the device called *SAL*.
+*   Select the device called *MW302 Light*.
 *   Click *onOff.setConfig* and set the state to either *on* or *off* then click
     *Run Command*
 *   The onboard LED of the MW302 should light on and off accordingly.

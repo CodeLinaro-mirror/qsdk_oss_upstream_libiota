@@ -14,21 +14,20 @@
  * limitations under the License.
  */
 
-#ifndef LIBIOTA_EXAMPLES_QC_COMMON_DEV_FRAMEWORK_H_
-#define LIBIOTA_EXAMPLES_QC_COMMON_DEV_FRAMEWORK_H_
+#ifndef LIBIOTA_EXAMPLES_MW302_COMMON_DEV_FRAMEWORK_H_
+#define LIBIOTA_EXAMPLES_MW302_COMMON_DEV_FRAMEWORK_H_
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#include "platform/qc4010/daemon.h"
-
-#include "qcom_cli.h"
-
 #include <stdbool.h>
 
+#include "examples/common/utils.h"
+#include "platform/mw302/daemon.h"
+
 /*
- * Provides a base development interface for libiota on the qc4010 platform.
+ * Provides a base development interface for libiota on the mw302 platform.
  *
  * Provides logic to initialize the framework and block until it is sufficiently
  * initialized.
@@ -36,11 +35,8 @@ extern "C" {
  * Provides several extra cli commands:
  *   iota-connect <ssid> [<wpa2 passphrase>]
  *   iota-register <registration ticket>
- *   iota-wipeout
- *   iota-debug-stats <time-interval>
  *   iota-daemon-create
  *   iota-daemon-destroy
- *   wmiconfig
  *
  * iota-connect will connect to the specified ssid and save it in storage.
  * Subsequent calls should overwrite the old ssid state.
@@ -49,54 +45,34 @@ extern "C" {
  * device cannot be re-registered without first clearing the associated
  * registration.
  *
- * iota-wipeout removes all libiota settings and keys. The registration will be
- * cleared.
- *
- * iota-debug-stats periodically prints the available ram at the rate specified
- * in the first argument in milliseconds. A period of zero stops the process.
- *
  * iota-daemon-create initializes and starts the daemon
  *
  * iota-daemon-destroy deallocates and destroys the daemon and its resources.
- *
- * wmiconfig retrieves wireless connection settings and status.
- *
  */
 
 /**
  * Represents the connectivity state for pre-iota daemon initialization network
  * events.
  */
-extern bool g_is_qc_iota_dev_connected;
+extern bool is_mw_iota_dev_connected;
 
 /**
  * Global IotaDaemon pointer for use in the dev framework callbacks.
  */
-extern QcIotaDaemon* g_qc_iota_daemon;
+extern IotaDaemon* g_iota_daemon;
 
-/**
- * Application configuration parameters and callback functions
- * registered with the dev framework.
- */
 typedef struct {
-  console_cmd_t*
-      cli_commands;  // Array of application specific cli commands and handlers
-  size_t num_commands;  // Number of commands in the cli_commands list.
-  QcIotaDaemonBuilderCallback create_daemon;  // Callback function to create a
-                                              // daemon with component specific
-                                              // traits.
-} QcIotaAppConfig;
+  IotaFrameworkConfig base;
+  void* user_data;
+} MwIotaFrameworkConfig;
 
 /**
- * Initializes the qc app framework and blocks for network
- * initialization.
- * @param config contains the application specific configuration
- *               parameters and function callbacks.
+ * Initializes the mw app framework and blocks for network initialization.
  */
-void qc_iota_dev_framework_init(QcIotaAppConfig* config);
+void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // LIBIOTA_EXAMPLES_QC_COMMON_DEV_FRAMEWORK_H_
+#endif  // LIBIOTA_EXAMPLES_MW302_COMMON_DEV_FRAMEWORK_H_

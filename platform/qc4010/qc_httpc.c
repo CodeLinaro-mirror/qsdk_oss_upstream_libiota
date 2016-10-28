@@ -38,6 +38,7 @@
 
 // SSL port.
 static A_UINT32 qc_iota_http_port = 443;
+static bool queue_full_failure_ = false;
 
 typedef struct IotaQcRequest_ IotaQcRequest;
 typedef struct IotaQcResponse_ IotaQcResponse;
@@ -86,7 +87,7 @@ struct IotaQcResponse_ {
 // context. At most 8 responses can be queued up. When a response callback
 // is received from SDK, a job is enqueued to this message queue. The deamon
 // thread periodically checks for jobs from this queue.
-static char qc_response_queue_pool_[8 * sizeof(IotaQcResponse)];
+static char qc_response_queue_pool_[12 * sizeof(IotaQcResponse)];
 static TX_QUEUE qc_response_queue_;
 
 void disconnect_(QcHttpClientProvider* qc_httpc,
@@ -204,7 +205,8 @@ void release_request_(QcHttpClientProvider* qc_httpc, IotaQcRequest* request) {
 
 // Tests whether a request is complete to make a final callback.
 static bool is_request_complete_(IotaQcRequest* request) {
-  return request->is_complete || (request->request_status != kIotaStatusSuccess);
+  return request->is_complete ||
+         (request->request_status != kIotaStatusSuccess);
 }
 
 // Extracts the hostname from url and start index of the path.
@@ -336,6 +338,9 @@ void http_response_callback_(void* context,
   if (result == TX_QUEUE_FULL) {
     IOTA_LOG_WARN("Response queue full, dropping response for request: %d",
                   request_id);
+    if (response_state <= 0) {
+      queue_full_failure_ = true;
+    }
     iota_qc_response_destroy(iota_qc_response);
   } else if (result != TX_SUCCESS) {
     IOTA_LOG_WARN(
@@ -571,7 +576,7 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
       if (result != TX_QUEUE_EMPTY) {
         IOTA_LOG_ERROR("Error receiving from queue %d", result);
       }
-      return;
+      break;
     }
 
     // Found a response message.
@@ -585,6 +590,19 @@ void process_response_queue_(QcHttpClientProvider* qc_httpc, int timeout) {
     }
 
     iota_qc_response_destroy(iota_qc_response);
+  }
+
+  if (queue_full_failure_) {
+    IOTA_LOG_WARN("Response queue full, failing remaining requests");
+    IotaQcRequest* next = qc_httpc->request;
+    while (next != NULL) {
+      IotaQcRequest* req = next;
+      next = next->next;
+      if (!is_request_complete_(req)) {
+        req->request_status = kIotaStatusHttpRequestFailure;
+      }
+    }
+    queue_full_failure_ = false;
   }
 }
 
@@ -602,6 +620,9 @@ static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
   QcHttpClientProvider* qc_httpc = (QcHttpClientProvider*)provider;
   qc_httpc->is_wifi_connected = is_connected;
+  if (!is_connected) {
+    qc_iota_httpc_run_once(provider, 0);
+  }
 }
 
 static void destroy_(IotaHttpClientProvider* provider) {
@@ -689,8 +710,8 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
       return NULL;
     }
     if (qcom_SSL_setCaList(iota_ssl_ctx->ssl_ctx,
-                          (A_UINT8*)kIotaRootCertsSharkBin,
-                          kIotaRootCertsSharkBinSize) < A_OK) {
+                           (A_UINT8*)kIotaRootCertsSharkBin,
+                           kIotaRootCertsSharkBinSize) < A_OK) {
       IOTA_LOG_ERROR("Unable to set ca list for ssl context");
       destroy_((IotaHttpClientProvider*)provider);
       return NULL;

@@ -35,17 +35,36 @@
 extern "C" {
 #endif
 
+typedef struct GoogColorXy_ColorCoordinate_Array_
+    GoogColorXy_ColorCoordinate_Array;
+
+typedef void (*GoogColorXy_ColorCoordinate_Array_OnChange)(
+    GoogColorXy_ColorCoordinate_Array* self,
+    void* data);
+
 typedef struct GoogColorXy_ColorCoordinate_ GoogColorXy_ColorCoordinate;
 
 typedef void (*GoogColorXy_ColorCoordinate_OnChange)(
     GoogColorXy_ColorCoordinate* self,
     void* data);
 
+/** Allocate and initialize a new GoogColorXy_ColorCoordinate instance. */
+GoogColorXy_ColorCoordinate* GoogColorXy_ColorCoordinate_create(
+    GoogColorXy_ColorCoordinate_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogColorXy_ColorCoordinate instance.
+ */
+void GoogColorXy_ColorCoordinate_destroy(GoogColorXy_ColorCoordinate* self);
+
 /** Initializes the given GoogColorXy_ColorCoordinate instance. */
 void GoogColorXy_ColorCoordinate_init(
     GoogColorXy_ColorCoordinate* self,
     GoogColorXy_ColorCoordinate_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogColorXy_ColorCoordinate instance. */
+void GoogColorXy_ColorCoordinate_deinit(GoogColorXy_ColorCoordinate* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -108,17 +127,45 @@ struct GoogColorXy_ColorCoordinate_ {
   void (*del_color_x_)(GoogColorXy_ColorCoordinate* self);
 };
 
+struct GoogColorXy_ColorCoordinate_Array_ {
+  GoogColorXy_ColorCoordinate** items;
+  uint32_t count;
+  GoogColorXy_ColorCoordinate_Array_OnChange on_change_;
+  void* on_change_data_;
+};
+
+void GoogColorXy_ColorCoordinate_Array_init(
+    GoogColorXy_ColorCoordinate_Array* self,
+    GoogColorXy_ColorCoordinate_Array_OnChange on_change,
+    void* on_change_data);
+
+IotaStatus GoogColorXy_ColorCoordinate_Array_resize(
+    GoogColorXy_ColorCoordinate_Array* self,
+    uint32_t count);
+
 typedef struct GoogColorXy_SetConfig_Params_ GoogColorXy_SetConfig_Params;
 
 typedef void (*GoogColorXy_SetConfig_Params_OnChange)(
     GoogColorXy_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogColorXy_SetConfig_Params instance. */
+GoogColorXy_SetConfig_Params* GoogColorXy_SetConfig_Params_create(
+    GoogColorXy_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogColorXy_SetConfig_Params instance.
+ */
+void GoogColorXy_SetConfig_Params_destroy(GoogColorXy_SetConfig_Params* self);
+
 /** Initializes the given GoogColorXy_SetConfig_Params instance. */
 void GoogColorXy_SetConfig_Params_init(
     GoogColorXy_SetConfig_Params* self,
     GoogColorXy_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogColorXy_SetConfig_Params instance. */
+void GoogColorXy_SetConfig_Params_deinit(GoogColorXy_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -183,11 +230,23 @@ typedef void (*GoogColorXy_SetConfig_Results_OnChange)(
     GoogColorXy_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogColorXy_SetConfig_Results instance. */
+GoogColorXy_SetConfig_Results* GoogColorXy_SetConfig_Results_create(
+    GoogColorXy_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogColorXy_SetConfig_Results
+ * instance. */
+void GoogColorXy_SetConfig_Results_destroy(GoogColorXy_SetConfig_Results* self);
+
 /** Initializes the given GoogColorXy_SetConfig_Results instance. */
 void GoogColorXy_SetConfig_Results_init(
     GoogColorXy_SetConfig_Results* self,
     GoogColorXy_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogColorXy_SetConfig_Results instance. */
+void GoogColorXy_SetConfig_Results_deinit(GoogColorXy_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -240,10 +299,21 @@ typedef struct GoogColorXy_State_ GoogColorXy_State;
 
 typedef void (*GoogColorXy_State_OnChange)(GoogColorXy_State* self, void* data);
 
+/** Allocate and initialize a new GoogColorXy_State instance. */
+GoogColorXy_State* GoogColorXy_State_create(
+    GoogColorXy_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogColorXy_State instance. */
+void GoogColorXy_State_destroy(GoogColorXy_State* self);
+
 /** Initializes the given GoogColorXy_State instance. */
 void GoogColorXy_State_init(GoogColorXy_State* self,
                             GoogColorXy_State_OnChange on_change,
                             void* on_change_data);
+
+/** De-initializes the given GoogColorXy_State instance. */
+void GoogColorXy_State_deinit(GoogColorXy_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

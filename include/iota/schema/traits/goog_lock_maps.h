@@ -41,11 +41,22 @@ typedef void (*GoogLock_SetConfig_Params_OnChange)(
     GoogLock_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogLock_SetConfig_Params instance. */
+GoogLock_SetConfig_Params* GoogLock_SetConfig_Params_create(
+    GoogLock_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogLock_SetConfig_Params instance. */
+void GoogLock_SetConfig_Params_destroy(GoogLock_SetConfig_Params* self);
+
 /** Initializes the given GoogLock_SetConfig_Params instance. */
 void GoogLock_SetConfig_Params_init(
     GoogLock_SetConfig_Params* self,
     GoogLock_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogLock_SetConfig_Params instance. */
+void GoogLock_SetConfig_Params_deinit(GoogLock_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -109,11 +120,23 @@ typedef void (*GoogLock_SetConfig_Results_OnChange)(
     GoogLock_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogLock_SetConfig_Results instance. */
+GoogLock_SetConfig_Results* GoogLock_SetConfig_Results_create(
+    GoogLock_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogLock_SetConfig_Results instance.
+ */
+void GoogLock_SetConfig_Results_destroy(GoogLock_SetConfig_Results* self);
+
 /** Initializes the given GoogLock_SetConfig_Results instance. */
 void GoogLock_SetConfig_Results_init(
     GoogLock_SetConfig_Results* self,
     GoogLock_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogLock_SetConfig_Results instance. */
+void GoogLock_SetConfig_Results_deinit(GoogLock_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -165,10 +188,20 @@ typedef struct GoogLock_State_ GoogLock_State;
 
 typedef void (*GoogLock_State_OnChange)(GoogLock_State* self, void* data);
 
+/** Allocate and initialize a new GoogLock_State instance. */
+GoogLock_State* GoogLock_State_create(GoogLock_State_OnChange on_change,
+                                      void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogLock_State instance. */
+void GoogLock_State_destroy(GoogLock_State* self);
+
 /** Initializes the given GoogLock_State instance. */
 void GoogLock_State_init(GoogLock_State* self,
                          GoogLock_State_OnChange on_change,
                          void* on_change_data);
+
+/** De-initializes the given GoogLock_State instance. */
+void GoogLock_State_deinit(GoogLock_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

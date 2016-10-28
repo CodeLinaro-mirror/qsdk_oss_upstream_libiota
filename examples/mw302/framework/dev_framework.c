@@ -13,27 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "examples/mw302/common/dev_framework.h"
+#include "examples/mw302/framework/dev_framework.h"
 
 #include <app_framework.h>
 #include <cli.h>
+#include <led_indicator.h>
 #include <psm.h>
 #include <psm-utils.h>
 #include <wmsysinfo.h>
 
 #include "iota/log.h"
-#include "platform/mw302/daemon.h"
+#include "iota/provider/log.h"
+#include "platform/mw302/mw_log.h"
 
-bool is_mw_iota_dev_connected = false;
-
-/** An internal pointer to communicate with the daemon across callbacks. */
-IotaDaemon* g_iota_daemon = NULL;
+static MwIotaFrameworkConfig config_;
+static bool is_mw_iota_dev_connected_ = false;
 
 /** Synchronizes application framework and device startup. */
 static os_semaphore_t wlan_sem;
-
-extern IotaDaemon* create_daemon_(void);
 
 /**
  * Handles app framework events for early development.
@@ -68,7 +65,7 @@ static int dev_event_handler_(int event, void* data) {
       // Notify the daemon that we have connected.  If the initialization has
       // not yet finished, signal that the daemon should start now that the
       // device is connected.
-      is_mw_iota_dev_connected = true;
+      is_mw_iota_dev_connected_ = true;
       if (g_iota_daemon != NULL) {
         mw_iota_daemon_set_connected(g_iota_daemon, true);
       }
@@ -79,7 +76,7 @@ static int dev_event_handler_(int event, void* data) {
     case AF_EVT_NORMAL_CONNECTING:
     // Fall through intended.
     case AF_EVT_NORMAL_LINK_LOST: {
-      is_mw_iota_dev_connected = false;
+      is_mw_iota_dev_connected_ = false;
       if (g_iota_daemon != NULL) {
         mw_iota_daemon_set_connected(g_iota_daemon, false);
       }
@@ -149,12 +146,10 @@ void cli_register_(int argc, char** argv) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return;
   }
-
   if (argc != 2) {
     IOTA_LOG_ERROR("Expected registration token");
     return;
   }
-
   IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
   IotaStatus status = mw_iota_daemon_register(g_iota_daemon, argv[1]);
   IOTA_LOG_INFO("Registration success=%d status_code=%d",
@@ -176,7 +171,7 @@ void cli_wipeout_(int argc, char** argv) {
 void cli_daemon_create_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
     IOTA_LOG_INFO("Creating the Iota daemon");
-    mw_iota_daemon_create_and_run(create_daemon_);
+    mw_iota_daemon_create_and_run(config_.base.builder);
   } else {
     IOTA_LOG_INFO("Iota daemon is already running");
   }
@@ -203,14 +198,32 @@ static struct cli_command dev_cli_commands[] = {
     {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
 };
 
-/** Registers the iota-* cli commands. */
-static void dev_cli_() {
+/** Performs common framework initialization for the development logic. */
+void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
+  int rv = wmstdio_init(UART0_ID, 0);
+  if (rv < 0) {
+    IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
+    return;
+  }
+  iota_set_log_function(&mw_iota_log);
+
+  cli_init();
+  app_framework_init_();
+
+  // At the moment, a shallow copy is sufficient.
+  IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
+  config_ = *framework_config;
+
   cli_register_commands(dev_cli_commands,
                         sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
-}
+  cli_register_commands((struct cli_command*)config->cli_commands,
+                        config->num_commands);
 
-/** Performs common framework initialization for the development logic. */
-void mw_iota_dev_framework_init() {
-  app_framework_init_();
-  dev_cli_();
+  rv = wmtime_init();
+  if (rv < 0) {
+    IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
+    return;
+  }
+  mw_iota_daemon_create_and_run((void*)config->builder);
+  mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
 }

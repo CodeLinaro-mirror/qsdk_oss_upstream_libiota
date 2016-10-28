@@ -57,8 +57,9 @@ static ssize_t iota_gcm_handle_ack_complete_(IotaStatus request_status,
 
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("GCM Ack error: status_code=%d", request_status);
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
+    iota_http_backoff_state_increase_count(
+        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        cloud->providers->time);
     out->state = kIotaGcmAckEnqueued;
     return 0;
   }

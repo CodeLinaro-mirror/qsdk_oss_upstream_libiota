@@ -42,12 +42,29 @@ typedef void (*GoogHvacSubsystemController_SetConfig_Params_OnChange)(
     GoogHvacSubsystemController_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogHvacSubsystemController_SetConfig_Params
+ * instance. */
+GoogHvacSubsystemController_SetConfig_Params*
+GoogHvacSubsystemController_SetConfig_Params_create(
+    GoogHvacSubsystemController_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given
+ * GoogHvacSubsystemController_SetConfig_Params instance. */
+void GoogHvacSubsystemController_SetConfig_Params_destroy(
+    GoogHvacSubsystemController_SetConfig_Params* self);
+
 /** Initializes the given GoogHvacSubsystemController_SetConfig_Params instance.
  */
 void GoogHvacSubsystemController_SetConfig_Params_init(
     GoogHvacSubsystemController_SetConfig_Params* self,
     GoogHvacSubsystemController_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogHvacSubsystemController_SetConfig_Params
+ * instance. */
+void GoogHvacSubsystemController_SetConfig_Params_deinit(
+    GoogHvacSubsystemController_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -115,12 +132,29 @@ typedef void (*GoogHvacSubsystemController_SetConfig_Results_OnChange)(
     GoogHvacSubsystemController_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogHvacSubsystemController_SetConfig_Results
+ * instance. */
+GoogHvacSubsystemController_SetConfig_Results*
+GoogHvacSubsystemController_SetConfig_Results_create(
+    GoogHvacSubsystemController_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given
+ * GoogHvacSubsystemController_SetConfig_Results instance. */
+void GoogHvacSubsystemController_SetConfig_Results_destroy(
+    GoogHvacSubsystemController_SetConfig_Results* self);
+
 /** Initializes the given GoogHvacSubsystemController_SetConfig_Results
  * instance. */
 void GoogHvacSubsystemController_SetConfig_Results_init(
     GoogHvacSubsystemController_SetConfig_Results* self,
     GoogHvacSubsystemController_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogHvacSubsystemController_SetConfig_Results
+ * instance. */
+void GoogHvacSubsystemController_SetConfig_Results_deinit(
+    GoogHvacSubsystemController_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -176,11 +210,25 @@ typedef void (*GoogHvacSubsystemController_State_OnChange)(
     GoogHvacSubsystemController_State* self,
     void* data);
 
+/** Allocate and initialize a new GoogHvacSubsystemController_State instance. */
+GoogHvacSubsystemController_State* GoogHvacSubsystemController_State_create(
+    GoogHvacSubsystemController_State_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogHvacSubsystemController_State
+ * instance. */
+void GoogHvacSubsystemController_State_destroy(
+    GoogHvacSubsystemController_State* self);
+
 /** Initializes the given GoogHvacSubsystemController_State instance. */
 void GoogHvacSubsystemController_State_init(
     GoogHvacSubsystemController_State* self,
     GoogHvacSubsystemController_State_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogHvacSubsystemController_State instance. */
+void GoogHvacSubsystemController_State_deinit(
+    GoogHvacSubsystemController_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

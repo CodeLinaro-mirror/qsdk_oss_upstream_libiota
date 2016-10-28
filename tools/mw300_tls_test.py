@@ -92,9 +92,9 @@ def build_and_flash(args):
     sys.exit(1)
 
   flash_command = [
-      FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/common/layout.txt',
+      FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/framework/layout.txt',
       '--boot2', boot2_loc,
-      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p84.bin.xz',
+      '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz',
       '--mcufw',
       'bin/mw300_defconfig/mw300_rd/iota_dimmer_codelab_solution.bin',
       '-r']

@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/temp_sensor.proto
 
-#include "iota/schema/traits/goog_temp_sensor.h"
+#include "include/iota/schema/traits/goog_temp_sensor.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
@@ -95,6 +95,7 @@ GoogTempSensor* GoogTempSensor_create(const char* name) {
 
 /** GoogTempSensor specific destroy method. */
 void GoogTempSensor_destroy(GoogTempSensor* self) {
+  GoogTempSensor_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

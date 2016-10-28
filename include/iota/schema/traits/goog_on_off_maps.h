@@ -41,11 +41,23 @@ typedef void (*GoogOnOff_SetConfig_Params_OnChange)(
     GoogOnOff_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogOnOff_SetConfig_Params instance. */
+GoogOnOff_SetConfig_Params* GoogOnOff_SetConfig_Params_create(
+    GoogOnOff_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogOnOff_SetConfig_Params instance.
+ */
+void GoogOnOff_SetConfig_Params_destroy(GoogOnOff_SetConfig_Params* self);
+
 /** Initializes the given GoogOnOff_SetConfig_Params instance. */
 void GoogOnOff_SetConfig_Params_init(
     GoogOnOff_SetConfig_Params* self,
     GoogOnOff_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogOnOff_SetConfig_Params instance. */
+void GoogOnOff_SetConfig_Params_deinit(GoogOnOff_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -109,11 +121,23 @@ typedef void (*GoogOnOff_SetConfig_Results_OnChange)(
     GoogOnOff_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogOnOff_SetConfig_Results instance. */
+GoogOnOff_SetConfig_Results* GoogOnOff_SetConfig_Results_create(
+    GoogOnOff_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogOnOff_SetConfig_Results instance.
+ */
+void GoogOnOff_SetConfig_Results_destroy(GoogOnOff_SetConfig_Results* self);
+
 /** Initializes the given GoogOnOff_SetConfig_Results instance. */
 void GoogOnOff_SetConfig_Results_init(
     GoogOnOff_SetConfig_Results* self,
     GoogOnOff_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogOnOff_SetConfig_Results instance. */
+void GoogOnOff_SetConfig_Results_deinit(GoogOnOff_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -165,10 +189,20 @@ typedef struct GoogOnOff_State_ GoogOnOff_State;
 
 typedef void (*GoogOnOff_State_OnChange)(GoogOnOff_State* self, void* data);
 
+/** Allocate and initialize a new GoogOnOff_State instance. */
+GoogOnOff_State* GoogOnOff_State_create(GoogOnOff_State_OnChange on_change,
+                                        void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogOnOff_State instance. */
+void GoogOnOff_State_destroy(GoogOnOff_State* self);
+
 /** Initializes the given GoogOnOff_State instance. */
 void GoogOnOff_State_init(GoogOnOff_State* self,
                           GoogOnOff_State_OnChange on_change,
                           void* on_change_data);
+
+/** De-initializes the given GoogOnOff_State instance. */
+void GoogOnOff_State_deinit(GoogOnOff_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

@@ -68,6 +68,12 @@ static const char kGcmTypeName[] = "type";
 // The GCM value that specifies this is a notification for a command created.
 static const char kGcmCommandCreated[] = "COMMAND_CREATED";
 
+// The GCM value that specifies this is a notification for a command cancelled.
+static const char kGcmCommandCancelled[] = "COMMAND_CANCELLED";
+
+// The GCM value that specifies this is a notification for a command expired.
+static const char kGcmCommandExpired[] = "COMMAND_EXPIRED";
+
 // The GCM field key for the command.
 static const char kGcmCommandName[] = "command";
 
@@ -101,10 +107,14 @@ typedef enum {
   kIotaGcmNotificationTypeUnknown = 0,
   // "type": "COMMAND_CREATED"
   kIotaGcmNotificationTypeCommandCreated = 1,
+  // "type": "COMMAND_CANCELLED"
+  kIotaGcmNotificationTypeCommandCancelled = 2,
+  // "type": "COMMAND_EXPIRED"
+  kIotaGcmNotificationTypeCommandExpired = 3,
   // "type": "DEVICE_DELETED"
-  kIotaGcmNotificationTypeDeviceDeleted = 2,
+  kIotaGcmNotificationTypeDeviceDeleted = 4,
   // "type": "DEVICE_ACL_UPDATED"
-  kIotaGcmNotificationTypeDeviceAclUpdated = 3,
+  kIotaGcmNotificationTypeDeviceAclUpdated = 5,
 } IotaGcmNotificationType;
 
 static bool iota_gcm_get_gcm_registration_id_(
@@ -141,8 +151,9 @@ static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("Error registering with GCM: status_code=%d",
                    request_status);
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
+    iota_http_backoff_state_increase_count(
+        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        cloud->providers->time);
     iota_gcm_state_set_unknown(&cloud->gcm_fsm);
     return 0;
   }
@@ -151,8 +162,10 @@ static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
     IOTA_LOG_ERROR("Error registering with GCM: status_code=%d response=%s",
                    response->http_status_code,
                    iota_buffer_str_ptr(&response->data_buf));
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
+    iota_http_backoff_state_increase_count(
+        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        cloud->providers->time);
+    iota_gcm_state_set_unknown(&cloud->gcm_fsm);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -161,8 +174,10 @@ static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
 
   IotaConstBuffer gcm_registration_id;
   if (!iota_gcm_get_gcm_registration_id_(&result_bytes, &gcm_registration_id)) {
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
+    iota_http_backoff_state_increase_count(
+        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        cloud->providers->time);
+    iota_gcm_state_set_unknown(&cloud->gcm_fsm);
     return iota_buffer_get_length(&response->data_buf);
   }
 
@@ -170,12 +185,15 @@ static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
       cloud->settings, &gcm_registration_id);
 
   if (!is_iota_status_success(settings_status)) {
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
+    iota_http_backoff_state_increase_count(
+        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        cloud->providers->time);
+    iota_gcm_state_set_unknown(&cloud->gcm_fsm);
     return iota_buffer_get_length(&response->data_buf);
   }
 
   iota_http_backoff_state_set_success(&cloud->gcm_backoff);
+  iota_http_backoff_state_set_success(&cloud->poll_backoff);
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
   IOTA_LOG_INFO("Registering with GCM succeeded");
 
@@ -305,6 +323,16 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
       iota_const_buffer_strcmp(&type_buf, kGcmCommandCreated) == 0) {
     return kIotaGcmNotificationTypeCommandCreated;
   }
+  // TODO(awolter): Add further parsing and handling for COMMAND_CANCELLED and
+  // COMMAND_EXPIRED GCM notifications.
+  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
+      iota_const_buffer_strcmp(&type_buf, kGcmCommandCancelled) == 0) {
+    return kIotaGcmNotificationTypeCommandCancelled;
+  }
+  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
+      iota_const_buffer_strcmp(&type_buf, kGcmCommandExpired) == 0) {
+    return kIotaGcmNotificationTypeCommandExpired;
+  }
   if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
       iota_const_buffer_strcmp(&type_buf, kGcmDeviceDeleted) == 0) {
     IotaConstBuffer device_id_buf = {};
@@ -357,6 +385,7 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
     }
     return kIotaGcmNotificationTypeDeviceAclUpdated;
   }
+
   return kIotaGcmNotificationTypeUnknown;
 }
 
@@ -543,6 +572,16 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
           }
           break;
         }
+        case kIotaGcmNotificationTypeCommandCancelled: {
+          IOTA_LOG_INFO("GCM connect: Command cancelled not supported");
+          // TODO(awolter): Handle command cancelled
+          break;
+        }
+        case kIotaGcmNotificationTypeCommandExpired: {
+          IOTA_LOG_INFO("GCM connect: Command expired not supported");
+          // TODO(awolter): Handle command expired
+          break;
+        }
         case kIotaGcmNotificationTypeDeviceDeleted: {
           cloud->state = kIotaWeaveCloudStateWipeout;
           break;
@@ -669,8 +708,9 @@ static bool iota_gcm_extract_and_process_json_payloads_(
 }
 
 static void iota_gcm_handle_connect_failure_(IotaWeaveCloud* cloud) {
-  iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                      cloud->providers->time);
+  iota_http_backoff_state_increase_count(
+      &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+      cloud->providers->time);
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
 }
 
@@ -693,8 +733,9 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
     IOTA_LOG_ERROR("GCM connect response error: status_code=%d",
                    response->http_status_code);
     IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
-    iota_http_backoff_state_add_failure(&cloud->gcm_backoff,
-                                        cloud->providers->time);
+    iota_http_backoff_state_increase_count(
+        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        cloud->providers->time);
     if (is_iota_http_auth_failure(response)) {
       iota_gcm_state_set_unknown(&cloud->gcm_fsm);
     } else {
@@ -723,6 +764,11 @@ static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
   // Keep the connection marked as healthy.
   if (response->request_id == cloud->gcm_fsm.current_request_id) {
     iota_http_backoff_state_set_success(&cloud->gcm_backoff);
+    iota_http_backoff_state_set_success(&cloud->poll_backoff);
+  }
+
+  if (cloud->gcm_fsm.state == kIotaGcmConnectionPending) {
+    iota_gcm_state_set_connected(&cloud->gcm_fsm);
   }
 
   return processed_length;

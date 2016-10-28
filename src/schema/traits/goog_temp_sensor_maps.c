@@ -19,6 +19,9 @@
 
 #include "include/iota/schema/traits/goog_temp_sensor_maps.h"
 
+#include "iota/alloc.h"
+#include "iota/macro.h"
+
 void GoogTempSensor_State_on_change_(GoogTempSensor_State* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
@@ -110,6 +113,19 @@ void GoogTempSensor_State_del_degrees_celsius_(GoogTempSensor_State* self) {
   GoogTempSensor_State_on_change_(self);
 }
 
+GoogTempSensor_State* GoogTempSensor_State_create(
+    GoogTempSensor_State_OnChange on_change,
+    void* on_change_data) {
+  GoogTempSensor_State* self = IOTA_ALLOC(sizeof(GoogTempSensor_State));
+  GoogTempSensor_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempSensor_State_destroy(GoogTempSensor_State* self) {
+  GoogTempSensor_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempSensor_State_init(GoogTempSensor_State* self,
                                GoogTempSensor_State_OnChange on_change,
                                void* on_change_data) {
@@ -121,3 +137,5 @@ void GoogTempSensor_State_init(GoogTempSensor_State* self,
       .del_degrees_celsius_ = GoogTempSensor_State_del_degrees_celsius_,
   };
 }
+
+void GoogTempSensor_State_deinit(GoogTempSensor_State* self) {}

@@ -27,7 +27,7 @@ typedef enum {
   kIotaStatusUnknown = -1,
   kIotaStatusSuccess = 0,
   kIotaStatusBufferTooSmall = 1,
-  kIotaStatusNullPtr = 2,
+  kIotaStatusNullPointer = 2,
 
   // Command Parsing Status Codes.
   kIotaStatusCommandParseFailure = 100,
@@ -92,6 +92,10 @@ typedef enum {
   // Oauth2 Status Codes.
   kIotaStatusOAuthInsufficientSpace = 2000,
   kIotaStatusOAuthCredentialsMissing = 2001,
+
+  // Job Queue Status Codes.
+  kIotaStatusJobQueueInsufficientSpace = 2500,
+  kIotaStatusJobQueueEnqueueFailure = 2501,
 } IotaStatus;
 
 static inline bool is_iota_status_success(IotaStatus status) {

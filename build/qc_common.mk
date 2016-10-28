@@ -15,33 +15,37 @@
 
 HEAPCHECK ?= normal
 
-# Compliation and cleanup tools
-CC = xt-xcc
-AR = xt-ar
-RM = rm -f
-RMDIR = rm -rf
+AR := xt-ar
+CC := xt-xcc
 
-# Output directory variables
 ARCH ?= qc4010
 
 IOTA_ROOT := $(abspath $(DEPTH))
 OUT_DIR := $(IOTA_ROOT)/out
 ARCH_OUT_DIR := $(OUT_DIR)/$(ARCH)
+IMAGEDIR := $(SRC_IOE)/image
 
-LIBIOTA_LIB = $(LIBDIR)/libiota.a
+export IOTA_ROOT
+
+DESTDIR ?=
+PREFIX ?= /usr
+INCLUDEDIR ?= $(PREFIX)/include
+LIBSUBDIR ?= lib
+LIBDIR ?= $(PREFIX)/$(LIBSUBDIR)
 
 # TODO(borthakur): Investigate c99 flag option.
-IOTA_COPTS := -g3
-IOTA_COPTS += -Os
-IOTA_COPTS += -Wall
-IOTA_COPTS += -Wpointer-arith
-IOTA_COPTS += -Wundef
-IOTA_COPTS += -Werror
-IOTA_COPTS += -Wl,-EL
-IOTA_COPTS += -fno-inline-functions
-IOTA_COPTS += -mlongcalls
-IOTA_COPTS += -ffunction-sections
-IOTA_COPTS += -std=gnu99
+COMMON_FLAGS := -g3
+COMMON_FLAGS += -Os
+COMMON_FLAGS += -Wall
+COMMON_FLAGS += -Wpointer-arith
+COMMON_FLAGS += -Wundef
+COMMON_FLAGS += -Werror
+COMMON_FLAGS += -Wl,-EL
+COMMON_FLAGS += -fno-inline-functions
+COMMON_FLAGS += -mlongcalls
+COMMON_FLAGS += -ffunction-sections
+COMMON_FLAGS += -std=gnu99
+COMMON_FLAGS += $(EXTRA_COMMON_FLAGS)
 
 # IOTA_BUILD_TIME gets its own := variable so it's not expanded each time
 # IOTA_DEFINES is referenced.
@@ -113,14 +117,64 @@ IOTA_INCLUDES += -I$(INTERNALDIR)/include
 IOTA_INCLUDES += -I$(INTERNALDIR)/include/os
 IOTA_INCLUDES += -I$(INTERNALDIR)/include/wh
 
-# Generic compilation behaviors
-CFLAGS = $(IOTA_COPTS) $(EXTRA_COMMON_FLAGS) $(IOTA_DEFINES) $(IOTA_INCLUDES)
-COMPILE.cc = $(CC) $(CFLAGS) -MD -MF $(patsubst %.o,%.d,$@) -c $< -o $@
-LINK.a = $(AR) r $@ $^
+CFLAGS += $(COMMON_FLAGS)
+CFLAGS += $(IOTA_DEFINES)
+CFLAGS += $(IOTA_INCLUDES)
 
-$(LIBDIR):
-	@mkdir -p $@
+# TODO(borthakur): Remove unncessary libraries once
+# providers are in place.
+SDK_LIBS := libsdk_shell.a
+SDK_LIBS += libadc.a
+SDK_LIBS += libramcust.a
+SDK_LIBS += libserport.a
+SDK_LIBS += libuartserp.a
+SDK_LIBS += libconsole.a
+SDK_LIBS += libpatches_iot.a
+SDK_LIBS += libpatches.a
+SDK_LIBS += libhost_dset_api.a
+SDK_LIBS += libhttppatches.a
+SDK_LIBS += libsntppatches.a
+SDK_LIBS += libdnspatches.a
+SDK_LIBS += libotapatches.a
+SDK_LIBS += libstrrclpatches.a
+SDK_LIBS += libipv6patches.a
+SDK_LIBS += libsslpatches.a
+SDK_LIBS += libqcomcrypto.a
+SDK_LIBS += libcryptopatches.a
+SDK_LIBS += libcrypto_mgmt.a
+SDK_LIBS += libcrypto_aes.a
+SDK_LIBS += libcrypto_chacha20_poly1305.a
+SDK_LIBS += libcrypto_des.a
+SDK_LIBS += libcrypto_srp.a
+SDK_LIBS += libcrypto_hmacsha384.a
+SDK_LIBS += libcrypto_hmacsha256.a
+SDK_LIBS += libcrypto_hmacsha1.a
+SDK_LIBS += libwhalpatches.a
+SDK_LIBS += libjson.a
+SDK_LIBS += lib_ezxml.a
+SDK_LIBS += libssdp.a
+ifneq (,$(wildcard $(LIBDIR)/libbtcoex.a))
+SDK_LIBS += libbtcoex.a
+SDK_LIBS += libcustpatches.a
+endif
+COMMON_LIBS := $(addprefix $(LIBDIR)/,$(SDK_LIBS))
 
-include $(DEPTH)/src/cloud/common.mk
-include $(DEPTH)/src/schema/common.mk
-include $(DEPTH)/src/provider/common.mk
+LDFLAGS += -g
+LDFLAGS += -nostdlib
+LDFLAGS += -Wl,-EL
+LDFLAGS += -Wl,--gc-sections
+LDFLAGS += -L$(IMAGEDIR)
+LDFLAGS += -L.
+LDFLAGS += -T$(IOTA_ROOT)/examples/qc4010/framework/iota.ld
+LDFLAGS += -u app_start
+LDFLAGS += -Wl,-static
+LDFLAGS += $(IMAGEDIR)/rom.addrs.ld
+LDFLAGS += -lgcc
+
+COMPILE.cc = $(CC) $(CFLAGS) -MD -MF $(patsubst %.o,%.d,$@) -c -o $@ $<
+
+LINK.a = $(AR) rcsu $@ $^
+LINK.cc = $(CC) $(CFLAGS) -Wl,--start-group $^ $(COMMON_LIBS) -Wl,--end-group -o $@ $(LDFLAGS)
+
+include $(IOTA_ROOT)/third_party/common.mk
+include $(IOTA_ROOT)/src/common.mk

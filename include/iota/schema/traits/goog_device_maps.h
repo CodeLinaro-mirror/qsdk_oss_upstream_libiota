@@ -41,11 +41,23 @@ typedef void (*GoogDevice_SetConfig_Params_OnChange)(
     GoogDevice_SetConfig_Params* self,
     void* data);
 
+/** Allocate and initialize a new GoogDevice_SetConfig_Params instance. */
+GoogDevice_SetConfig_Params* GoogDevice_SetConfig_Params_create(
+    GoogDevice_SetConfig_Params_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogDevice_SetConfig_Params instance.
+ */
+void GoogDevice_SetConfig_Params_destroy(GoogDevice_SetConfig_Params* self);
+
 /** Initializes the given GoogDevice_SetConfig_Params instance. */
 void GoogDevice_SetConfig_Params_init(
     GoogDevice_SetConfig_Params* self,
     GoogDevice_SetConfig_Params_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogDevice_SetConfig_Params instance. */
+void GoogDevice_SetConfig_Params_deinit(GoogDevice_SetConfig_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -133,11 +145,23 @@ typedef void (*GoogDevice_SetConfig_Results_OnChange)(
     GoogDevice_SetConfig_Results* self,
     void* data);
 
+/** Allocate and initialize a new GoogDevice_SetConfig_Results instance. */
+GoogDevice_SetConfig_Results* GoogDevice_SetConfig_Results_create(
+    GoogDevice_SetConfig_Results_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogDevice_SetConfig_Results instance.
+ */
+void GoogDevice_SetConfig_Results_destroy(GoogDevice_SetConfig_Results* self);
+
 /** Initializes the given GoogDevice_SetConfig_Results instance. */
 void GoogDevice_SetConfig_Results_init(
     GoogDevice_SetConfig_Results* self,
     GoogDevice_SetConfig_Results_OnChange on_change,
     void* on_change_data);
+
+/** De-initializes the given GoogDevice_SetConfig_Results instance. */
+void GoogDevice_SetConfig_Results_deinit(GoogDevice_SetConfig_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
@@ -190,10 +214,20 @@ typedef struct GoogDevice_State_ GoogDevice_State;
 
 typedef void (*GoogDevice_State_OnChange)(GoogDevice_State* self, void* data);
 
+/** Allocate and initialize a new GoogDevice_State instance. */
+GoogDevice_State* GoogDevice_State_create(GoogDevice_State_OnChange on_change,
+                                          void* on_change_data);
+
+/** Deinitialize and deallocate the given GoogDevice_State instance. */
+void GoogDevice_State_destroy(GoogDevice_State* self);
+
 /** Initializes the given GoogDevice_State instance. */
 void GoogDevice_State_init(GoogDevice_State* self,
                            GoogDevice_State_OnChange on_change,
                            void* on_change_data);
+
+/** De-initializes the given GoogDevice_State instance. */
+void GoogDevice_State_deinit(GoogDevice_State* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in

@@ -43,6 +43,9 @@ static const char kGcmSenderIdName[] = "gcmSenderId";
 // The entity that is allowed to send notifications to the device.
 static const char kGcmSenderId[] = "800881107873";
 
+// If GCM fails, continue retrying at a max of this period.
+static const uint32_t kIotaWeaveCloudGcmBackoffMaxIntervalSeconds = 32;
+
 /**
  * Registers the device with GCM and stores the GCM registration ID in settings.
  */

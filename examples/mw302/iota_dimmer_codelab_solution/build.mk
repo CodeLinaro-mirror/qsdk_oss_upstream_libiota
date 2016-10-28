@@ -15,7 +15,7 @@
 
 IOTA_ROOT ?= sdk/libiota
 # Include the dev-framework example.
-real-subdir-y += $(IOTA_ROOT)/examples/mw302/common
+real-subdir-y += $(IOTA_ROOT)/examples/mw302/framework
 
 # Set the name of your project here.
 exec-y += iota_dimmer_codelab_solution

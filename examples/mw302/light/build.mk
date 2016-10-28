@@ -14,8 +14,9 @@
 # limitations under the License.
 
 IOTA_ROOT ?= sdk/libiota
-# Include the dev-framework example.
-real-subdir-y += $(IOTA_ROOT)/examples/mw302/common
+# Include the common examples and dev-framework.
+real-subdir-y += $(IOTA_ROOT)/examples/common
+real-subdir-y += $(IOTA_ROOT)/examples/mw302/framework
 
 exec-y += iota_light
 iota_light-cflags-y := -I$(d)/. --std=c99

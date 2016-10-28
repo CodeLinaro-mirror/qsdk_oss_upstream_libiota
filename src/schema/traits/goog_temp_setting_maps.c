@@ -19,6 +19,9 @@
 
 #include "include/iota/schema/traits/goog_temp_setting_maps.h"
 
+#include "iota/alloc.h"
+#include "iota/macro.h"
+
 void GoogTempSetting_SetConfig_Params_on_change_(
     GoogTempSetting_SetConfig_Params* self) {
   if (self->on_change_) {
@@ -118,6 +121,21 @@ void GoogTempSetting_SetConfig_Params_del_degrees_celsius_(
   GoogTempSetting_SetConfig_Params_on_change_(self);
 }
 
+GoogTempSetting_SetConfig_Params* GoogTempSetting_SetConfig_Params_create(
+    GoogTempSetting_SetConfig_Params_OnChange on_change,
+    void* on_change_data) {
+  GoogTempSetting_SetConfig_Params* self =
+      IOTA_ALLOC(sizeof(GoogTempSetting_SetConfig_Params));
+  GoogTempSetting_SetConfig_Params_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempSetting_SetConfig_Params_destroy(
+    GoogTempSetting_SetConfig_Params* self) {
+  GoogTempSetting_SetConfig_Params_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempSetting_SetConfig_Params_init(
     GoogTempSetting_SetConfig_Params* self,
     GoogTempSetting_SetConfig_Params_OnChange on_change,
@@ -132,6 +150,9 @@ void GoogTempSetting_SetConfig_Params_init(
           GoogTempSetting_SetConfig_Params_del_degrees_celsius_,
   };
 }
+
+void GoogTempSetting_SetConfig_Params_deinit(
+    GoogTempSetting_SetConfig_Params* self) {}
 
 void GoogTempSetting_SetConfig_Results_on_change_(
     GoogTempSetting_SetConfig_Results* self) {
@@ -180,6 +201,21 @@ IotaStatus GoogTempSetting_SetConfig_Results_update_from_json(
                                                                 0, self);
 }
 
+GoogTempSetting_SetConfig_Results* GoogTempSetting_SetConfig_Results_create(
+    GoogTempSetting_SetConfig_Results_OnChange on_change,
+    void* on_change_data) {
+  GoogTempSetting_SetConfig_Results* self =
+      IOTA_ALLOC(sizeof(GoogTempSetting_SetConfig_Results));
+  GoogTempSetting_SetConfig_Results_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempSetting_SetConfig_Results_destroy(
+    GoogTempSetting_SetConfig_Results* self) {
+  GoogTempSetting_SetConfig_Results_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempSetting_SetConfig_Results_init(
     GoogTempSetting_SetConfig_Results* self,
     GoogTempSetting_SetConfig_Results_OnChange on_change,
@@ -190,6 +226,9 @@ void GoogTempSetting_SetConfig_Results_init(
       .on_change_data_ = on_change_data,
   };
 }
+
+void GoogTempSetting_SetConfig_Results_deinit(
+    GoogTempSetting_SetConfig_Results* self) {}
 
 void GoogTempSetting_State_on_change_(GoogTempSetting_State* self) {
   if (self->on_change_) {
@@ -358,6 +397,19 @@ void GoogTempSetting_State_del_maximum_degrees_celsius_(
   GoogTempSetting_State_on_change_(self);
 }
 
+GoogTempSetting_State* GoogTempSetting_State_create(
+    GoogTempSetting_State_OnChange on_change,
+    void* on_change_data) {
+  GoogTempSetting_State* self = IOTA_ALLOC(sizeof(GoogTempSetting_State));
+  GoogTempSetting_State_init(self, on_change, on_change_data);
+  return self;
+}
+
+void GoogTempSetting_State_destroy(GoogTempSetting_State* self) {
+  GoogTempSetting_State_deinit(self);
+  IOTA_FREE(self);
+}
+
 void GoogTempSetting_State_init(GoogTempSetting_State* self,
                                 GoogTempSetting_State_OnChange on_change,
                                 void* on_change_data) {
@@ -377,3 +429,5 @@ void GoogTempSetting_State_init(GoogTempSetting_State* self,
           GoogTempSetting_State_del_maximum_degrees_celsius_,
   };
 }
+
+void GoogTempSetting_State_deinit(GoogTempSetting_State* self) {}

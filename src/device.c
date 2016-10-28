@@ -176,6 +176,10 @@ size_t iota_device_get_trait_count(const IotaDevice* device) {
   return device->trait_count;
 }
 
+IotaInterface* iota_device_get_interface(const IotaDevice* device) {
+  return device->interface;
+}
+
 const char* iota_device_get_kind_name(const IotaDevice* device) {
   return device->device_kind_name;
 }

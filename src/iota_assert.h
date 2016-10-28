@@ -23,8 +23,8 @@ extern "C" {
 
 #include <assert.h>
 
+#include "iota/macro.h"
 #include "src/log.h"
-#include "src/macro.h"
 
 #ifdef NDEBUG
 #define IOTA_ASSERT(cond_, format_, ...)

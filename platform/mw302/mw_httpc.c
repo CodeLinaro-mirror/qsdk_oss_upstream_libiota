@@ -252,13 +252,9 @@ static void flush_requests_(IotaHttpClientProvider* provider) {
 static void set_connected_(IotaHttpClientProvider* provider,
                            bool is_connected) {
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
-  if (is_connected != mw_httpc->is_connected) {
-    mw_httpc->is_connected = is_connected;
-    IotaMwRequest* req = mw_httpc->first_request;
-    while (req != NULL) {
-      req->request_status = kIotaStatusHttpWifiLoss;
-      req = req->next;
-    }
+  mw_httpc->is_connected = is_connected;
+  if (!is_connected) {
+    mw_iota_httpc_run_once(provider, 0);
   }
 }
 
@@ -319,54 +315,62 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
 void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   MwHttpClientProvider* mw_httpc = (MwHttpClientProvider*)provider;
 
-  if (mw_httpc->first_request == NULL) {
+  IotaMwRequest* request = mw_httpc->first_request;
+  if (request == NULL) {
     // Avoid busy-spinning if no work is present.
     // All requests are initiated from elsewhere in the daemon loop.
     os_thread_sleep(os_msec_to_ticks(wait_ms));
-    return;
   }
 
+  // Determine the file descriptors being watched.
   fd_set read_fds;
   FD_ZERO(&read_fds);
-
   int max_fd = -1;
-  for (IotaMwRequest* req = mw_httpc->first_request; req != NULL;
-       req = req->next) {
-    int s = http_get_sockfd_from_handle(req->handle);
-    if (s < 0) {
-      req->request_status = kIotaStatusHttpRequestFailure;
-      continue;
+  while (request != NULL) {
+    int sockfd = http_get_sockfd_from_handle(request->handle);
+    if (sockfd < 0) {
+      request->request_status = kIotaStatusHttpRequestFailure;
+    } else {
+      FD_SET(sockfd, &read_fds);
+      if (max_fd < sockfd) {
+        max_fd = sockfd;
+      }
     }
-    FD_SET(s, &read_fds);
-    if (max_fd < s) {
-      max_fd = s;
-    }
+    request = request->next;
   }
 
+  // Monitor the file descriptors for available reads and exceptions.
   struct timeval timeout = {.tv_usec = wait_ms * 1000};
-  int rv = select(max_fd + 1, &read_fds, NULL, NULL, &timeout);
-
-  if (rv < 0) {
+  int num_sockets = select(max_fd + 1, &read_fds, NULL, NULL, &timeout);
+  if (num_sockets <= 0 && mw_httpc->is_connected) {
     return;
   }
 
-  // Keep a pointer to the next element so that we can easily remove elements.
-  IotaMwRequest* next = mw_httpc->first_request;
-  while (next != NULL) {
-    IotaMwRequest* req = next;
-    next = next->next;
-
-    int s = http_get_sockfd_from_handle(req->handle);
+  request = mw_httpc->first_request;
+  while (request != NULL) {
     // Data available, or the request has failed for some reason.
-    if (s >= 0 && FD_ISSET(s, &read_fds)) {
-      read_from_request_(provider, req);
+    int sockfd = http_get_sockfd_from_handle(request->handle);
+    if (sockfd >= 0 && FD_ISSET(sockfd, &read_fds)) {
+      read_from_request_(provider, request);
     }
-    if (is_request_complete_(req)) {
-      release_sdk_handles_from_request_(req);
-      if (req->final_callback != NULL) {
-        req->final_callback(req->request_status, req->response, req->user_data);
+
+    bool request_complete = is_request_complete_(request);
+    if (request_complete || !mw_httpc->is_connected) {
+      if (!mw_httpc->is_connected) {
+        request->request_status = kIotaStatusHttpWifiLoss;
       }
-      release_request_(provider, req);
+
+      release_sdk_handles_from_request_(request);
+      if (request->final_callback != NULL) {
+        request->final_callback(request->request_status, request->response,
+                                request->user_data);
+      }
+
+      IotaMwRequest* next = request->next;
+      release_request_(provider, request);
+      request = next;
+    } else {
+      request = request->next;
     }
   }
 }

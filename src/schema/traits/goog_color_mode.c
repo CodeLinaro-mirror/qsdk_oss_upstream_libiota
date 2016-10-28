@@ -17,7 +17,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: gwv/goog/traits/color_mode.proto
 
-#include "iota/schema/traits/goog_color_mode.h"
+#include "include/iota/schema/traits/goog_color_mode.h"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
@@ -94,6 +94,7 @@ GoogColorMode* GoogColorMode_create(const char* name) {
 
 /** GoogColorMode specific destroy method. */
 void GoogColorMode_destroy(GoogColorMode* self) {
+  GoogColorMode_State_deinit(&self->state);
   IOTA_FREE(self);
 }
 

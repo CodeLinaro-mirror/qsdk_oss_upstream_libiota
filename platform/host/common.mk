@@ -19,22 +19,30 @@ PLATFORM_SRC_DIR := $(IOTA_ROOT)/platform/host
 PLATFORM_SOURCES := $(wildcard $(PLATFORM_SRC_DIR)/*.c)
 PLATFORM_OBJECTS := $(addprefix $(PLATFORM_OUT_DIR)/,$(notdir $(PLATFORM_SOURCES:.c=.o)))
 
-
-PKG_CONFIG_RET := $(shell pkg-config "libcurl >= 7.50.3"; echo $$?)
-ifneq ($(PKG_CONFIG_RET), 0)
-$(warning WARNING: Please update cURL to at least version 7.50.3. \
-	See docs/UPDATING_CURL.md for more details.)
-endif
-
-COMMON_FLAGS += -DSUPPORTS_FLOATING_POINT_FORMAT
-COMMON_FLAGS += $(shell pkg-config libcurl --cflags)
-
-PLATFORM_LIBS += $(shell pkg-config libcurl --libs --static)
+PLATFORM_STATIC_LIB := $(PLATFORM_OUT_DIR)/libiota-platform.a
 
 $(PLATFORM_OUT_DIR):
 	@mkdir -p $@
 
 $(PLATFORM_OUT_DIR)/%.o: $(PLATFORM_SRC_DIR)/%.c | $(PLATFORM_OUT_DIR)
 	$(COMPILE.cc)
+
+$(PLATFORM_STATIC_LIB): $(PLATFORM_OBJECTS)
+	$(LINK.a)
+
+# Check for cURL version required by documentation.
+ifneq ($(MAKECMDGOALS), clean)
+ifneq ($(MAKECMDGOALS), clang-format)
+ifneq ($(shell pkg-config "libcurl >= 7.50.3"; echo $$?), 0)
+$(warning WARNING: Please update cURL to at least version 7.50.3. \
+	See docs/UPDATING_CURL.md for more details.)
+endif
+endif
+endif
+
+# Update flags for platform build.
+COMMON_FLAGS += -DSUPPORTS_FLOATING_POINT_FORMAT
+COMMON_FLAGS += $(shell pkg-config libcurl --cflags)
+PLATFORM_LDLIBS += $(shell pkg-config libcurl --libs --static)
 
 -include $(PLATFORM_OBJECTS:.o=.d)

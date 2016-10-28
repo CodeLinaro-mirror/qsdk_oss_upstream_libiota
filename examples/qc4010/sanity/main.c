@@ -74,7 +74,7 @@ void iota_host_entry(ULONG which_thread) {
   task_execute_cli_cmd(); /* Never returns */
 }
 
-void iota_user_main(void) {
+void qc_iota_app_main(void) {
   extern void task_execute_cli_cmd();
   tx_byte_pool_create(&iota_pool, "iota pool", TX_POOL_CREATE_DYNAMIC,
                       BYTE_POOL_SIZE);

@@ -19,7 +19,7 @@
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{trait.source_file}}
 
-#include "iota/schema/traits/{{ c_header(trait) }}"
+#include "{{ env.include_dir }}/traits/{{ c_header(trait) }}"
 
 #include "iota/alloc.h"
 #include "iota/const_buffer.h"
@@ -52,19 +52,23 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
     {{ c_type(trait) }}* self,
     IotaTraitCommandContext *command,
     IotaBuffer* result_buffer) {
+
+  if (self->handlers.{{ command.underscore_name }} == NULL) {
+    IOTA_LOG_WARN("No handler for command: %s",
+                  {{ quote(command.underscore_name) }});
+    return kIotaStatusTraitNoHandlerForCommand;
+  }
+
   {{ c_type(command.parameter_list) }} params = {};
   {{ c_type(command.parameter_list, 'init') }}(&params, NULL, NULL);
   {{ c_type(command.result_list) }} results = {};
   {{ c_type(command.result_list, 'init') }}(&results, NULL, NULL);
   {{ c_type(trait.error_list) }} error = 0;
-  if (self->handlers.{{ command.underscore_name }} != NULL) {
-    IotaStatus status = {{
-        c_type(command.parameter_list, 'json_decode_callback')}}(
-        (const IotaJsonContext*)command, command->parameter_index, &params);
-    if (!is_iota_status_success(status)) {
-      return status;
-    }
 
+  IotaStatus status = {{
+      c_type(command.parameter_list, 'json_decode_callback')}}(
+      (const IotaJsonContext*)command, command->parameter_index, &params);
+  if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
           self->handlers.{{ command.underscore_name }}(
         self,
@@ -73,7 +77,20 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
         &error,
         iota_trait_get_user_data((IotaTrait*)self));
 
-    if (callback_status != kIotaTraitCallbackStatusSuccess) {
+    if (callback_status == kIotaTraitCallbackStatusSuccess) {
+%% if command.result_list
+      IotaJsonValue value =
+          iota_json_object_callback(
+              {{ c_type(command.result_list, 'json_encode_callback') }},
+              (void*)self);
+
+      if (!iota_json_encode_value(&value, result_buffer)) {
+        status = kIotaStatusTraitErrorEncodingFailure;
+      }
+%% else
+      // No results map defined for {{ c_type(command) }}, nothing to encode.
+%% endif
+    } else {
       IotaJsonObjectPair values[] = {
         iota_json_object_pair(
             "code", iota_json_string(
@@ -84,30 +101,17 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
           iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
 
       if (!iota_json_encode_object(&object, result_buffer)) {
-        return kIotaStatusTraitErrorEncodingFailure;
+        status = kIotaStatusTraitErrorEncodingFailure;
+      } else {
+        status = kIotaStatusTraitCallbackFailure;
       }
-      return kIotaStatusTraitCallbackFailure;
-    } else {
-%% if command.result_list
-      IotaJsonValue value =
-          iota_json_object_callback(
-              {{ c_type(command.result_list, 'json_encode_callback') }},
-              (void*)self);
-
-      if (!iota_json_encode_value(&value, result_buffer)) {
-        return kIotaStatusTraitErrorEncodingFailure;
-      }
-%% else
-          // No results
-%% endif
     }
-  } else {
-    IOTA_LOG_WARN("No handler for command: %s",
-                  {{ quote(command.underscore_name) }});
-    return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  return kIotaStatusSuccess;
+  {{ c_type(command.parameter_list, 'deinit') }}(&params);
+  {{ c_type(command.result_list, 'deinit') }}(&results);
+
+  return status;
 }
 %% endfor
 ## END COMMANDS
@@ -175,6 +179,7 @@ static const IotaTraitVtable {{ c_const(trait, 'vtable') }} = {
 
 /** {{ c_type(trait) }} specific destroy method. */
 void {{ c_type(trait, 'destroy') }}({{ c_type(trait) }}* self) {
+  {{ c_type(trait.state_list, 'deinit') }}(&self->state);
   IOTA_FREE(self);
 }
 
