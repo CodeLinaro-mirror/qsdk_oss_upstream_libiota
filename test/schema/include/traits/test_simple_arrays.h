@@ -37,7 +37,7 @@ extern "C" {
 #endif
 
 static const uint32_t kTestSimpleArrays_Id = 0x00000001;
-static const char kTestSimpleArrays_Name[] = "simpleArrays";
+static const char kTestSimpleArrays_Name[] = "_simpleArrays";
 
 // Forward declaration of main trait struct.
 typedef struct TestSimpleArrays_ TestSimpleArrays;

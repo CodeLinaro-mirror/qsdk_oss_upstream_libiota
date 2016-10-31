@@ -172,7 +172,7 @@ IotaStatus TestSimpleArrays_dispatch(TestSimpleArrays* self,
   }
 
   if (iota_const_buffer_strcmp(&command->command_name,
-                               "simpleArrays.setConfig") == 0) {
+                               "_simpleArrays.setConfig") == 0) {
     return TestSimpleArrays_SetConfig_dispatch_(self, command, result);
   }
   return kIotaStatusTraitCommandNotFound;
