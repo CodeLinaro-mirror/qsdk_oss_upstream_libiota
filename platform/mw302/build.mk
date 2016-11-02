@@ -49,7 +49,7 @@ global-cflags-y += \
                    -DMWSDK_API_VERSION=$(MWSDK_API_VERSION) \
                    $(IOTA_DEBUG_FLAG)
 
-libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS
+libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS $(EXTRA_COMMON_FLAGS)
 libiota-platform-cflags-y += $(libiota-cflags-y)
 
 LIBIOTA_SRC_DIRS := src \
