@@ -123,6 +123,7 @@ static int app_framework_init_() {
   return rv;
 }
 
+#ifndef DISABLE_CLI
 static void cli_wifi_connect_(int argc, char** argv) {
   if (argc < 2) {
     IOTA_LOG_ERROR("Expected ssid");
@@ -204,6 +205,7 @@ static struct cli_command dev_cli_commands[] = {
     {.name = "iota-daemon-create", .function = cli_daemon_create_},
     {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
 };
+#endif
 
 /** Performs common framework initialization for the development logic. */
 void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
@@ -214,17 +216,18 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   }
   iota_set_log_function(&mw_iota_log);
 
-  cli_init();
-  app_framework_init_();
-
   // At the moment, a shallow copy is sufficient.
   IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
   config_ = *framework_config;
 
+#ifndef DISABLE_CLI
+  cli_init();
   cli_register_commands(dev_cli_commands,
                         sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
   cli_register_commands((struct cli_command*)config->cli_commands,
                         config->num_commands);
+#endif
+  app_framework_init_();
 
   rv = wmtime_init();
   if (rv < 0) {

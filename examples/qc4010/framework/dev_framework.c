@@ -46,10 +46,6 @@ static const ULONG kConsoleStackSize = 4 * 1024;
 static TX_THREAD iota_console_thread_;
 static TX_BYTE_POOL iota_console_pool_;
 
-// Timer for logging debug information like memory stats.
-static qcom_timer_t debug_timer_;
-static bool is_debug_timer_active_ = false;
-
 // Redefine dhcp constant here as inlcuding qcom_internal.h causes compilation
 // errors.
 static const A_INT32 IP_CONFIG_DHCP = 2;
@@ -300,6 +296,53 @@ A_INT32 attempt_wifi_connect_(A_CHAR* ssid, A_CHAR* password) {
   return A_OK;
 }
 
+A_INT32 attempt_wifi_reconnect_(void) {
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return A_ERROR;
+  }
+
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
+  size_t length;
+
+  if (daemon->providers.storage) {
+    if (daemon->providers.storage->get(
+            daemon->providers.storage, kIotaStorageFileNameWifiConfig,
+            (uint8_t*)last_connect_config, sizeof(last_connect_config),
+            &length) != kIotaStatusSuccess) {
+      IOTA_LOG_WARN("Previous wifi configuration not present");
+      return A_ERROR;
+    }
+    return attempt_wifi_connect_(last_connect_config,
+                                 last_connect_config + MAX_SSID_LEN + 1);
+  }
+
+  return A_ERROR;
+}
+
+A_INT32 store_wifi_credentials_(void) {
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return A_ERROR;
+  }
+
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
+
+  if (daemon->providers.storage) {
+    IOTA_LOG_INFO("Saving connection info");
+    if (daemon->providers.storage->put(
+            daemon->providers.storage, kIotaStorageFileNameWifiConfig,
+            (uint8_t*)last_connect_config,
+            sizeof(last_connect_config)) != kIotaStatusSuccess) {
+      IOTA_LOG_ERROR("Connection info could not be saved");
+      return A_ERROR;
+    }
+  }
+
+  return A_OK;
+}
+
+#ifndef DISABLE_CLI
 A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
   if (argc < 2) {
     IOTA_LOG_ERROR("Expected ssid");
@@ -337,6 +380,10 @@ A_INT32 cli_wipeout_(A_INT32 argc, A_CHAR* argv[]) {
   IOTA_LOG_INFO("Wiping out state and settings");
   qc_iota_daemon_wipeout(daemon);
 }
+
+// Timer for logging debug information like memory stats.
+static qcom_timer_t debug_timer_;
+static bool is_debug_timer_active_ = false;
 
 // Display debug stats. argv[1] contains the periodicity of debug stats
 // output. A periodicity of 0 means stop stats display.
@@ -425,72 +472,24 @@ static console_cmd_t dev_cli_commands[] = {
                              "deallocate its resources.",
      .execute = cli_daemon_destroy_},
 };
-
-A_INT32 attempt_wifi_reconnect_(void) {
-  if (g_iota_daemon == NULL) {
-    IOTA_LOG_ERROR("Daemon not initialized");
-    return A_ERROR;
-  }
-
-  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
-  size_t length;
-
-  if (daemon->providers.storage) {
-    if (daemon->providers.storage->get(
-            daemon->providers.storage, kIotaStorageFileNameWifiConfig,
-            (uint8_t*)last_connect_config, sizeof(last_connect_config),
-            &length) != kIotaStatusSuccess) {
-      IOTA_LOG_WARN("Previous wifi configuration not present");
-      return A_ERROR;
-    }
-    return attempt_wifi_connect_(last_connect_config,
-                                 last_connect_config + MAX_SSID_LEN + 1);
-  }
-
-  return A_ERROR;
-}
-
-A_INT32 store_wifi_credentials_(void) {
-  if (g_iota_daemon == NULL) {
-    IOTA_LOG_ERROR("Daemon not initialized");
-    return A_ERROR;
-  }
-
-  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
-
-  if (daemon->providers.storage) {
-    IOTA_LOG_INFO("Saving connection info");
-    if (daemon->providers.storage->put(
-            daemon->providers.storage, kIotaStorageFileNameWifiConfig,
-            (uint8_t*)last_connect_config,
-            sizeof(last_connect_config)) != kIotaStatusSuccess) {
-      IOTA_LOG_ERROR("Connection info could not be saved");
-      return A_ERROR;
-    }
-  }
-
-  return A_OK;
-}
+#endif
 
 // Set up Iota console.
 void iota_console_setup(ULONG thread_context) {
   user_pre_init();
-  qcom_enable_print(1);
-
   report_mem_stats_("iota app start");
+  daemon_create_and_connect_();
 
+#ifndef DISABLE_CLI
+  qcom_enable_print(1);
   console_setup();
-
   console_reg_cmds(dev_cli_commands,
                    sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
   if (config_.base.num_commands) {
     console_reg_cmds(config_.base.cli_commands, config_.base.num_commands);
   }
-
-  report_mem_stats_("Iota dev framework initialized");
-
-  daemon_create_and_connect_();
-  task_execute_cli_cmd(); /* Never returns */
+  task_execute_cli_cmd();
+#endif
 }
 
 int qc_iota_sdk_version_compare(const char* version) {

@@ -50,6 +50,10 @@ static char host_instance_name_[NAME_MAX + 1];
 
 static HostIotaFrameworkConfig config_;
 
+static bool connectivity_check_(char* network_iface);
+static void registration_complete_(IotaStatus status, void* context);
+
+#ifndef DISABLE_CLI
 static host_cli_command cli_commands[HOST_CLI_MAX_COMMANDS];
 static int registered_cmds;
 
@@ -86,22 +90,8 @@ static int cli_register_cmd_(host_cli_command cmd) {
   return 1;
 }
 
-void host_cli_register_cmds(host_cli_command* cmd, size_t count) {
-  size_t i;
-  for (i = 0; i < count; i++) {
-    if (cli_register_cmd_(cmd[i]) > 0) {
-      IOTA_LOG_WARN(
-          "Max CLI commands for host registered, cannot register anymore "
-          "CLI's");
-      break;
-    }
-  }
-}
-
 static host_cli_command* lookup_cli_command_(const char* name) {
-  int i;
-
-  for (i = 0; i < registered_cmds; i++) {
+  for (int i = 0; i < registered_cmds; i++) {
     host_cli_command* cmd = &(cli_commands[i]);
     if (strcmp(name, cmd->name) == 0) {
       return cmd;
@@ -154,6 +144,81 @@ static void handle_cli_fn_(void* args) {
   }
 }
 
+static void cli_help_(int argc, char** argv) {
+  fprintf(stdout, "Help menu:\n");
+  for (int i = 0; i < registered_cmds; i++) {
+    host_cli_command cmd = cli_commands[i];
+    fprintf(stdout, "%30s\t%s\n", cmd.name, cmd.help ? cmd.help : "");
+  }
+}
+
+// This is a dummy method to satisfy the test as we don't expect host to connect
+// to wifi
+static void cli_wifi_connect_(int argc, char** argv) {
+  if (argc < 2) {
+    IOTA_LOG_ERROR("Expected ssid");
+    return;
+  }
+
+  IOTA_LOG_WARN(
+      "Dummy function for wifi_connect. The host may not be connected to the "
+      "provided wifi AP");
+  if (network_iface[0]) {
+    host_iota_daemon_set_connected(g_iota_daemon,
+                                   connectivity_check_(network_iface));
+  } else {
+    host_iota_daemon_set_connected(g_iota_daemon, true);
+  }
+}
+
+static void cli_register_(int argc, char** argv) {
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return;
+  }
+  if (argc != 2) {
+    IOTA_LOG_ERROR("Expected registration token");
+    return;
+  }
+  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
+  host_iota_daemon_register(g_iota_daemon, argv[1], registration_complete_,
+                            (void*)argv[1]);
+}
+
+static void cli_wipeout_(int argc, char** argv) {
+  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
+
+  if (daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
+    return;
+  }
+
+  IOTA_LOG_INFO("Wiping out state and settings");
+  host_iota_daemon_wipeout(daemon);
+}
+
+static void cli_daemon_create_(int argc, char** argv) {
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_INFO("Creating the Iota daemon");
+    host_iota_daemon_create_and_run(config_.base.builder);
+    host_iota_daemon_set_connected(
+        g_iota_daemon,
+        (network_iface[0]) ? connectivity_check_(network_iface) : true);
+  } else {
+    IOTA_LOG_INFO("Iota daemon is already running");
+  }
+}
+
+static void cli_daemon_destroy_(int argc, char** argv) {
+  if (g_iota_daemon != NULL) {
+    IOTA_LOG_INFO("Destroying the Iota daemon");
+    host_iota_daemon_stop_and_destroy(g_iota_daemon);
+    g_iota_daemon = NULL;
+  } else {
+    IOTA_LOG_INFO("Iota daemon is not running");
+  }
+}
+
 static void cli_init_() {
   pthread_t cli_thread;
 
@@ -166,6 +231,22 @@ static void cli_init_() {
   pthread_detach(cli_thread);
 
   return;
+}
+#endif
+
+void host_cli_register_cmds(host_cli_command* cmd, size_t count) {
+#ifndef DISABLE_CLI
+  for (size_t i = 0; i < count; i++) {
+    if (cli_register_cmd_(cmd[i]) > 0) {
+      IOTA_LOG_WARN(
+          "Max CLI commands for host registered, cannot register anymore "
+          "CLI's");
+      break;
+    }
+  }
+#else
+  IOTA_LOG_WARN("CLI was disabled for this build.");
+#endif
 }
 
 static void registration_complete_(IotaStatus status, void* context) {
@@ -370,82 +451,7 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
     free(registration_ticket);
   }
 
+#ifndef DISABLE_CLI
   cli_init_();
-}
-
-static void cli_help_(int argc, char** argv) {
-  int i;
-
-  fprintf(stdout, "Help menu:\n");
-  for (i = 0; i < registered_cmds; i++) {
-    host_cli_command cmd = cli_commands[i];
-    fprintf(stdout, "%30s\t%s\n", cmd.name, cmd.help ? cmd.help : "");
-  }
-}
-
-// This is a dummy method to satisfy the test as we don't expect host to connect
-// to wifi
-static void cli_wifi_connect_(int argc, char** argv) {
-  if (argc < 2) {
-    IOTA_LOG_ERROR("Expected ssid");
-    return;
-  }
-
-  IOTA_LOG_WARN(
-      "Dummy function for wifi_connect. The host may not be connected to the "
-      "provided wifi AP");
-  if (network_iface[0]) {
-    host_iota_daemon_set_connected(g_iota_daemon,
-                                   connectivity_check_(network_iface));
-  } else {
-    host_iota_daemon_set_connected(g_iota_daemon, true);
-  }
-}
-
-static void cli_register_(int argc, char** argv) {
-  if (g_iota_daemon == NULL) {
-    IOTA_LOG_ERROR("Daemon not initialized");
-    return;
-  }
-  if (argc != 2) {
-    IOTA_LOG_ERROR("Expected registration token");
-    return;
-  }
-  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
-  host_iota_daemon_register(g_iota_daemon, argv[1], registration_complete_,
-                            (void*)argv[1]);
-}
-
-static void cli_wipeout_(int argc, char** argv) {
-  IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
-
-  if (daemon == NULL) {
-    IOTA_LOG_ERROR("Daemon not initialized");
-    return;
-  }
-
-  IOTA_LOG_INFO("Wiping out state and settings");
-  host_iota_daemon_wipeout(daemon);
-}
-
-static void cli_daemon_create_(int argc, char** argv) {
-  if (g_iota_daemon == NULL) {
-    IOTA_LOG_INFO("Creating the Iota daemon");
-    host_iota_daemon_create_and_run(config_.base.builder);
-    host_iota_daemon_set_connected(
-        g_iota_daemon,
-        (network_iface[0]) ? connectivity_check_(network_iface) : true);
-  } else {
-    IOTA_LOG_INFO("Iota daemon is already running");
-  }
-}
-
-static void cli_daemon_destroy_(int argc, char** argv) {
-  if (g_iota_daemon != NULL) {
-    IOTA_LOG_INFO("Destroying the Iota daemon");
-    host_iota_daemon_stop_and_destroy(g_iota_daemon);
-    g_iota_daemon = NULL;
-  } else {
-    IOTA_LOG_INFO("Iota daemon is not running");
-  }
+#endif
 }
