@@ -14,10 +14,11 @@
 # limitations under the License.
 
 IOTA_ROOT ?= sdk/libiota
-# Include the dev-framework example.
+# Include the common examples and dev-framework.
+real-subdir-y += $(IOTA_ROOT)/examples/common
 real-subdir-y += $(IOTA_ROOT)/examples/mw302/framework
 
-exec-y += iota_hvac_controller
-iota_hvac_controller-cflags-y := -I$(d)/. --std=c99
-iota_hvac_controller-lflags-y := --specs=nosys.specs
-iota_hvac_controller-objs-y := main.c
+exec-y += iota_hvac
+iota_hvac-cflags-y := $(libiota-cflags-y)
+iota_hvac-lflags-y := --specs=nosys.specs
+iota_hvac-objs-y := main.c
