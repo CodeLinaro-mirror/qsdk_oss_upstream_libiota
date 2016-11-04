@@ -50,10 +50,10 @@ static char network_iface[IFNAMSIZ];
 static host_cli_command host_cli_commands[HOST_CLI_MAX_COMMANDS];
 static int registered_cmds;
 
-static void host_cli_help_(int argc, const char** argv);
-static void host_cli_wifi_connect_(int argc, const char** argv);
-static void host_cli_register_(int argc, const char** argv);
-static void host_cli_wipeout_(int argc, const char** argv);
+static void host_cli_help_(int argc, char** argv);
+static void host_cli_wifi_connect_(int argc, char** argv);
+static void host_cli_register_(int argc, char** argv);
+static void host_cli_wipeout_(int argc, char** argv);
 
 static host_cli_command host_cli_common_commands[] = {
     {.name = "help", .help = "Display help menu", .function = host_cli_help_},
@@ -107,7 +107,7 @@ static host_cli_command* host_lookup_cli_command_(const char* name) {
 
 static void host_process_cli_command_(char* str) {
   int argc = 0;
-  const char* argv[HOST_CLI_MAX_ARGS];
+  char* argv[HOST_CLI_MAX_ARGS];
   host_cli_command* cmd = NULL;
 
   char* ptr = strtok(str, " \t\n");
@@ -361,7 +361,7 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   host_cli_init_();
 }
 
-static void host_cli_help_(int argc, const char** argv) {
+static void host_cli_help_(int argc, char** argv) {
   int i;
 
   fprintf(stdout, "Help menu:\n");
@@ -373,7 +373,7 @@ static void host_cli_help_(int argc, const char** argv) {
 
 // This is a dummy method to satisfy the test as we don't expect host to connect
 // to wifi
-static void host_cli_wifi_connect_(int argc, const char** argv) {
+static void host_cli_wifi_connect_(int argc, char** argv) {
   if (argc < 2) {
     IOTA_LOG_ERROR("Expected ssid");
     return;
@@ -390,7 +390,7 @@ static void host_cli_wifi_connect_(int argc, const char** argv) {
   }
 }
 
-static void host_cli_register_(int argc, const char** argv) {
+static void host_cli_register_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return;
@@ -404,7 +404,7 @@ static void host_cli_register_(int argc, const char** argv) {
                             (void*)argv[1]);
 }
 
-static void host_cli_wipeout_(int argc, const char** argv) {
+static void host_cli_wipeout_(int argc, char** argv) {
   IotaDaemon* daemon = (IotaDaemon*)g_iota_daemon;
 
   if (daemon == NULL) {

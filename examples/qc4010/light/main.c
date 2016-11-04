@@ -43,8 +43,7 @@ GoogLightDevice* g_light = NULL;
  * CLI function to handle power switch on off toggle.
  */
 static A_INT32 cli_update_power_switch_(A_INT32 argc, A_CHAR* argv[]) {
-  if (example_light_update_power_switch_with_status(
-          argc, (const char**)argv) == 0) {
+  if (example_light_update_power_switch_with_status(argc, argv) == 0) {
     return A_OK;
   } else {
     return A_ERROR;

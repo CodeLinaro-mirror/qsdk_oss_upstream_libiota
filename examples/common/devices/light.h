@@ -61,9 +61,9 @@ void example_light_color_temp_set_state(GoogColorTemp* color_temp,
                                         int32_t new_color_temp);
 
 int32_t example_light_update_power_switch_with_status(int32_t argc,
-                                                      const char** argv);
+                                                      char** argv);
 
-void example_light_update_power_switch_cli(int argc, const char** argv);
+void example_light_update_power_switch_cli(int argc, char** argv);
 #ifdef __cplusplus
 }
 #endif

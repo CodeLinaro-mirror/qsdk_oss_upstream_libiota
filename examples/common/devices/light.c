@@ -441,7 +441,7 @@ static void example_set_power_switch_callback_(void* context) {
 }
 
 int32_t example_light_update_power_switch_with_status(int32_t argc,
-                                                      const char** argv) {
+                                                      char** argv) {
   if (!g_iota_daemon) {
     IOTA_LOG_ERROR("Daemon not initialized");
     return -1;
@@ -475,6 +475,6 @@ int32_t example_light_update_power_switch_with_status(int32_t argc,
   return 0;
 }
 
-void example_light_update_power_switch_cli(int argc, const char** argv) {
-  example_light_update_power_switch_with_status((int32_t) argc, argv);
+void example_light_update_power_switch_cli(int argc, char** argv) {
+  example_light_update_power_switch_with_status(argc, argv);
 }

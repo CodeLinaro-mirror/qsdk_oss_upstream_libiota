@@ -42,7 +42,7 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config);
 typedef struct host_cli_command_ {
   char name[HOST_CLI_MAX_COMMAND_NAME];
   const char* help;
-  void (*function)(int argc, const char** argv);
+  void (*function)(int argc, char** argv);
 } host_cli_command;
 
 void host_cli_register_cmds(host_cli_command* cmd, size_t count);
