@@ -80,8 +80,7 @@ static IotaStatus add_request_header_(IotaMwRequest* request,
 }
 
 static bool is_request_complete_(IotaMwRequest* request) {
-  return request->is_complete ||
-         (request->request_status == kIotaStatusHttpRequestFailure);
+  return (request->is_complete || !is_iota_status_success(request->request_status));
 }
 
 static void read_from_request_(IotaHttpClientProvider* iota_provider,
@@ -167,6 +166,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .next = mw_httpc->first_request,
+      .request_status = kIotaStatusSuccess,
   };
 
   mw_httpc->httpc_config.socket_timeout = iota_request->timeout;
@@ -326,6 +326,8 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   fd_set read_fds;
   FD_ZERO(&read_fds);
   int max_fd = -1;
+
+  bool should_process = !mw_httpc->is_connected;
   while (request != NULL) {
     int sockfd = http_get_sockfd_from_handle(request->handle);
     if (sockfd < 0) {
@@ -336,13 +338,15 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
         max_fd = sockfd;
       }
     }
+    should_process |= is_request_complete_(request);
     request = request->next;
   }
 
   // Monitor the file descriptors for available reads and exceptions.
   struct timeval timeout = {.tv_usec = wait_ms * 1000};
   int num_sockets = select(max_fd + 1, &read_fds, NULL, NULL, &timeout);
-  if (num_sockets <= 0 && mw_httpc->is_connected) {
+  // If no sockets to read from, WiFi is connected, and no failures, return.
+  if (num_sockets <= 0 && !should_process) {
     return;
   }
 
