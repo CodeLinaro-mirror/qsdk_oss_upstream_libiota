@@ -1,3 +1,18 @@
+# 2016-11-07, 1.0.0-rc-2
+
+This is a bug fix release and changes are restricted to MW302 platform.
+
+## Changes in libiota
+
+*   Improved connection failure handling in MW302.
+
+    If https connection failures occurred due to SSL failures or other reasons,
+    libiota was not giving correct failure callbacks causing that connection to
+    stay in progress until the next successful connection was made. This has
+    been addressed in this release.
+
+*   Added support for makefile command line arguments for MW302.
+
 # 2016-10-28, 1.0.0-rc-1
 
 This is our first official Release Candidate for libiota. If this version is
