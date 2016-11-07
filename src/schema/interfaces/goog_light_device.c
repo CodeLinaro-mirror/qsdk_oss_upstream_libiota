@@ -97,6 +97,7 @@ GoogLightDevice* GoogLightDevice_create(uint32_t optional_components) {
     self->color_mode = GoogColorMode_create("colorMode");
   }
 
+  IOTA_LOG_MEMORY_STATS("GoogLightDevice_interface_create");
   return self;
 }
 

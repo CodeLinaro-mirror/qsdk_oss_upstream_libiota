@@ -139,6 +139,7 @@ IotaDevice* iota_device_create_from_interface(
     return NULL;
   }
 
+  IOTA_LOG_MEMORY_STATS("device_create");
   return device;
 }
 

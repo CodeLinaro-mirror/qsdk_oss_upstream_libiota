@@ -134,6 +134,7 @@ GoogHvacControllerDevice* GoogHvacControllerDevice_create(
     self->display_units = GoogTempUnitsSetting_create("displayUnits");
   }
 
+  IOTA_LOG_MEMORY_STATS("GoogHvacControllerDevice_interface_create");
   return self;
 }
 

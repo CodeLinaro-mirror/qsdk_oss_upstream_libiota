@@ -477,8 +477,6 @@ static console_cmd_t dev_cli_commands[] = {
 // Set up Iota console.
 void iota_console_setup(ULONG thread_context) {
   user_pre_init();
-  report_mem_stats_("iota app start");
-  daemon_create_and_connect_();
 
 #ifndef DISABLE_CLI
   qcom_enable_print(1);
@@ -488,7 +486,12 @@ void iota_console_setup(ULONG thread_context) {
   if (config_.base.num_commands) {
     console_reg_cmds(config_.base.cli_commands, config_.base.num_commands);
   }
-  task_execute_cli_cmd();
+  IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
+  daemon_create_and_connect_();
+  task_execute_cli_cmd(); /* Never returns */
+#else
+  IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
+  daemon_create_and_connect_();
 #endif
 }
 

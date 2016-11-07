@@ -24,6 +24,9 @@ extern "C" {
 #include "iota/daemon.h"
 #include "iota/provider/daemon.h"
 
+#define IOTA_APP_START_LOG_STR "app_start"
+#define IOTA_DEV_FRAMEWORK_INIT_LOG_STR "dev_framework_init"
+
 typedef struct {
   char* command_name;
   char* helper_string;

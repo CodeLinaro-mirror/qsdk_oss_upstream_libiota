@@ -242,20 +242,24 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
 
   IotaCurlRequest* request =
       (IotaCurlRequest*)IOTA_ALLOC(sizeof(IotaCurlRequest));
+
   *request = (IotaCurlRequest){
       .curl_handle = curl_easy_init(),
       .slist = NULL,
       .response = iota_httpc_response_create(
           iota_request->status_only ? 0 : IOTA_HTTP_MAX_DATA_LENGTH),
-      .post_data =
-          (iota_request->post_data != NULL ? strdup(iota_request->post_data)
-                                           : NULL),
+      .post_data = NULL,
       .user_data = iota_request->user_data,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .request_status = kIotaStatusSuccess,
       .next = provider->first_request,
   };
+
+  if (iota_request->post_data != NULL) {
+    request->post_data = (char*)IOTA_ALLOC(strlen(iota_request->post_data));
+    strcpy(request->post_data, iota_request->post_data);
+  }
 
   provider->first_request = request;
 

@@ -33,6 +33,7 @@
 #include <unistd.h>
 #include <errno.h>
 
+#include "iota/alloc.h"
 #include "iota/log.h"
 #include "platform/host/daemon.h"
 
@@ -253,6 +254,7 @@ static void registration_complete_(IotaStatus status, void* context) {
   if (!is_iota_status_success(status)) {
     IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
   } else {
+    IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_REGISTERED_LOG_STR);
     IOTA_LOG_INFO("Registration Succeeded.");
   }
 }
@@ -423,6 +425,7 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
       }
     }
   }
+  IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
 
   config_ = *framework_config;
   host_iota_daemon_create_and_run(config_.base.builder);

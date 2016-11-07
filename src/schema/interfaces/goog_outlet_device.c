@@ -83,6 +83,7 @@ GoogOutletDevice* GoogOutletDevice_create(uint32_t optional_components) {
     self->dimmer = GoogBrightness_create("dimmer");
   }
 
+  IOTA_LOG_MEMORY_STATS("GoogOutletDevice_interface_create");
   return self;
 }
 

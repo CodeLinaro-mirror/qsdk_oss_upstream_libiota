@@ -22,6 +22,7 @@
 #include <psm-utils.h>
 #include <wmsysinfo.h>
 
+#include "iota/alloc.h"
 #include "iota/log.h"
 #include "iota/provider/log.h"
 #include "platform/mw302/mw_log.h"
@@ -215,6 +216,7 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
     return;
   }
   iota_set_log_function(&mw_iota_log);
+  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
 
   // At the moment, a shallow copy is sufficient.
   IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
@@ -234,6 +236,7 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
     IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
     return;
   }
+  IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
   mw_iota_daemon_create_and_run((void*)config->builder);
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
 }

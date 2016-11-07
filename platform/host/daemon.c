@@ -143,6 +143,7 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
       }
       case kDaemonEventTypeConnectivityJob:
         host_daemon->is_connected = event.u.connectivity_job.is_connected;
+        IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CONNECTED_LOG_STR);
         if (daemon->providers.httpc->set_connected != NULL) {
           daemon->providers.httpc->set_connected(
               daemon->providers.httpc, event.u.connectivity_job.is_connected);
@@ -199,6 +200,7 @@ static void host_iota_daemon_destroy_(IotaDaemon* daemon) {
   }
   sem_destroy(&host_daemon->producer_lock);
   iota_daemon_destroy(daemon);
+  IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_DESTROY_LOG_STR);
 }
 
 static void host_iota_daemon_run_(void* args) {
@@ -384,6 +386,7 @@ IotaDaemon* host_iota_daemon_create_with_providers(
                                           &daemon->providers);
 
   IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
   return daemon;
 }
 

@@ -99,6 +99,7 @@ IotaDaemon* create_daemon_(void) {
  * called from app_start.
  */
 void qc_iota_app_main(void) {
+  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
   QcIotaFrameworkConfig config = (QcIotaFrameworkConfig){
       .base =
           (IotaFrameworkConfig){

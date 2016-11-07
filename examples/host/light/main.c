@@ -27,6 +27,7 @@
 #include "examples/common/devices/light.h"
 #include "examples/host/framework/dev_framework.h"
 
+#include "iota/alloc.h"
 #include "iota/log.h"
 #include "iota/oauth_keys.h"
 #include "platform/host/daemon.h"
@@ -80,6 +81,7 @@ static host_cli_command host_cli_light_commands[] = {
 
 int main(int argc, char** argv) {
   IOTA_LOG_INFO("Starting light example.");
+  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
   HostIotaFrameworkConfig config = (HostIotaFrameworkConfig){
       .base =
           (IotaFrameworkConfig){

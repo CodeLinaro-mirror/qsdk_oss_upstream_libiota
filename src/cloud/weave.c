@@ -130,6 +130,7 @@ IotaWeaveCloud* iota_weave_cloud_create(IotaSettings* settings,
   };
   load_settings_(settings, providers->storage, &cloud->scratch_buf);
   reset_state_(cloud);
+  IOTA_LOG_MEMORY_STATS("weave_cloud_create");
   return cloud;
 }
 
@@ -857,6 +858,7 @@ void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
     cloud->event_callback(kIotaWeaveCloudWipeoutCompletedEvent, NULL,
                           cloud->event_callback_user_data);
   }
+  IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_WIPEOUT_LOG_STR);
   IOTA_LOG_INFO("Wipeout complete");
 }
 

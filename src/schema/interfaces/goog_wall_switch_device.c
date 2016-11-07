@@ -84,6 +84,7 @@ GoogWallSwitchDevice* GoogWallSwitchDevice_create(
     self->dimmer = GoogBrightness_create("dimmer");
   }
 
+  IOTA_LOG_MEMORY_STATS("GoogWallSwitchDevice_interface_create");
   return self;
 }
 

@@ -76,7 +76,6 @@ const IotaDeviceKindCode {{ c_const(iface, 'DeviceKindCode') }} = {
 
 {{ c_type(iface) }}* {{ c_type(iface, 'create') }}(
     uint32_t optional_components) {
-
   {{ c_type(iface) }}* self = ({{ c_type(iface) }}*)IOTA_ALLOC(sizeof(
     {{ c_type(iface) }}));
   IOTA_ASSERT(self != NULL, "Allocation failure");
@@ -102,7 +101,8 @@ const IotaDeviceKindCode {{ c_const(iface, 'DeviceKindCode') }} = {
 %%   endif
 %% endfor
 
-  return self;
+   IOTA_LOG_MEMORY_STATS({{quote(c_type(iface) + "_interface_create")}});
+   return self;
 }
 
 void {{ c_type(iface, 'destroy') }}({{ c_type(iface) }}* self)

@@ -131,6 +131,7 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
                       event.u.connectivity_job.connected ? "" : "dis");
         ((MwIotaDaemon*)daemon)->is_connected =
             event.u.connectivity_job.connected;
+        IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CONNECTED_LOG_STR);
         if (daemon->providers.httpc->set_connected != NULL) {
           daemon->providers.httpc->set_connected(
               daemon->providers.httpc, event.u.connectivity_job.connected);
@@ -282,6 +283,7 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
   IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
 
   return daemon;
 }
@@ -295,6 +297,7 @@ static void register_callback_(IotaWeaveCloud* cloud,
     IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
   } else {
     IOTA_LOG_INFO("Registration Succeeded.");
+    IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_REGISTERED_LOG_STR);
   }
 
   result->status = status;
@@ -396,4 +399,6 @@ void mw_iota_daemon_destroy(IotaDaemon* daemon) {
   // Wait for daemon to destroy exit event loop and destroy its resources.
   os_semaphore_get(&daemon_exit_semaphore, OS_WAIT_FOREVER);
   os_semaphore_delete(&daemon_exit_semaphore);
+
+  IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_DESTROY_LOG_STR);
 }

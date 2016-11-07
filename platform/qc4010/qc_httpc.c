@@ -109,7 +109,10 @@ IotaQcResponse iota_qc_response_create(
   };
 
   if (qc_response_state >= 0 && iota_qc_response.length > 0) {
-    iota_qc_response.data = (uint8_t*)IOTA_ALLOC(iota_qc_response.length);
+    // Use the platform specific alloc instead of IOTA_ALLOC because this is
+    // called in the SDK thread.
+    iota_qc_response.data =
+        (uint8_t*)IOTA_PLATFORM_ALLOC(iota_qc_response.length);
     strncpy((char*)iota_qc_response.data, (char*)qc_response->data,
             iota_qc_response.length);
   }
@@ -119,7 +122,9 @@ IotaQcResponse iota_qc_response_create(
 
 void iota_qc_response_destroy(IotaQcResponse iota_qc_response) {
   if (iota_qc_response.data) {
-    IOTA_FREE(iota_qc_response.data);
+    // Use the platform specific free instead of IOTA_FREE because the
+    // iota_qc_response was not created with IOTA_ALLOC.
+    IOTA_PLATFORM_FREE(iota_qc_response.data);
     iota_qc_response.data = NULL;
   }
 }
