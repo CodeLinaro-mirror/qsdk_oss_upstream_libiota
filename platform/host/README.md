@@ -19,8 +19,8 @@ This directory contains a simple iota light example.
 
 ## Create API keys
 
-Before building, [API keys](/docs/API_KEYS.md) must be created,
-and your environment should be set up as outlined in the document.
+Before building, [API keys](/docs/API_KEYS.md) must be created, and your
+environment should be set up as outlined in the document.
 
 ## Compile Iota Samples
 
@@ -28,8 +28,8 @@ This sample acts as a simple light device with support for on/off and brightness
 setting commands from the server.
 
 ```
-cd "$LIBIOTA_ROOT_DIR/examples/host/light"
-make clean && make -j8
+cd "$LIBIOTA_ROOT_DIR/"
+make clean && make -C examples/host/light -j8
 ```
 
 The executable will be created as
@@ -37,12 +37,26 @@ The executable will be created as
 [GETTING_STARTED](/docs/GETTING_STARTED.md) docs to understand how this binary
 is used.
 
+### Production Build
+
+To build for production mode, use the `NDEBUG` compile flag as follows to turn
+off logs and asserts in libiota and example code.
+
+```
+cd "$LIBIOTA_ROOT_DIR/"
+make clean && make -C examples/host/light EXTRA_COMMON_FLAGS="-DNDEBUG" -j8
+```
+
+Note that in this mode, you should not override the `-DIOTA_LOG_LEVEL` explicitly
+on make command line arguments.
+
 ## System Time
 
-Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information
-on system time requirements.
+Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information on system
+time requirements.
 
 ## Known Issues
-* Only one instance of the binary can be run at any given time on one device.
-  If you want to run multiple instances, please make sure to pass in a different
-  name to `host_iota_daemon_create` API.
+
+*   Only one instance of the binary can be run at any given time on one device.
+    If you want to run multiple instances, please make sure to pass in a
+    different name to `host_iota_daemon_create` API.
