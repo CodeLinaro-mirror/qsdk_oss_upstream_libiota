@@ -78,11 +78,24 @@ environment should be set up as outlined in the document.
 
 ```
 cd "$MARVELL_SDK_ROOT"
-make APP=sdk/libiota/examples/mw302/iota_samples.mk CYASSL_FEATURE_PACK=fp5
+make clean && make APP=sdk/libiota/examples/mw302/iota_samples.mk CYASSL_FEATURE_PACK=fp5 -j8
 ```
 
 **Note** that the binaries are created in `bin/mw300_defconfig/mw300_rd/`
 directory.
+
+### Production Build
+
+To build for production mode, use the `NDEBUG` compile flag as follows to turn
+off logs and asserts in libiota and example code.
+
+```
+cd "$MARVELL_SDK_ROOT"
+make clean && make APP=sdk/libiota/examples/mw302/iota_samples.mk CYASSL_FEATURE_PACK=fp5 EXTRA_COMMON_FLAGS="-DNDEBUG" -j8
+```
+
+Note that in this mode, you should not override the `-DIOTA_LOG_LEVEL` explicitly
+on make command line arguments.
 
 ## Installation
 

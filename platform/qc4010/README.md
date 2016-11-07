@@ -44,6 +44,19 @@ make clean && make -j8
 The binary is created in `$QC_SDK_ROOT/target/image/` directory with the name
 iota_light.out.
 
+### Production Build
+
+To build for production mode, use the `NDEBUG` compile flag as follows to turn
+off logs and asserts in libiota and example code.
+
+```
+cd "$LIBIOTA_ROOT_DIR/examples/qc4010/light"
+make clean && make EXTRA_COMMON_FLAGS="-DNDEBUG" -j8
+```
+
+Note that in this mode, you should not override the `-DIOTA_LOG_LEVEL` explicitly
+on make command line arguments.
+
 ## Create a Flash Image
 
 The qonstruct tool converts the .out file to a flash image that can be installed
@@ -192,7 +205,4 @@ time requirements.
     The crash is suspected to be happening in the QC SDK due to too many calls
     to system time, which is used in our log messages. In order to reduce the
     chance of a crash during load, turn off libiota logging by building libiota
-    with the following make option: `make -j
-    EXTRA_COMMON_FLAGS="-DIOTA_LOG_LEVEL=IOTA_LOG_LEVEL_NONE"`. Note that this
-    workaround will turn off all logging on the serial console and is recommended
-    only for load testing.
+    with in [production mode](#Production-Build).
