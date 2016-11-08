@@ -76,6 +76,13 @@ static void remove_request_from_list_(CurlHttpClientProvider* provider,
   }
 }
 
+static size_t silence_response_data_(void* contents,
+                                     size_t size,
+                                     size_t nmemb,
+                                     void* userp) {
+  return size * nmemb;
+}
+
 static size_t write_response_data_(void* contents,
                                    size_t size,
                                    size_t nmemb,
@@ -279,6 +286,9 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
     curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
                      &write_response_data_);
     curl_easy_setopt(request->curl_handle, CURLOPT_WRITEDATA, request);
+  } else {
+    curl_easy_setopt(request->curl_handle, CURLOPT_WRITEFUNCTION,
+                     &silence_response_data_);
   }
 
   curl_easy_setopt(request->curl_handle, CURLOPT_PRIVATE, (void*)request);
