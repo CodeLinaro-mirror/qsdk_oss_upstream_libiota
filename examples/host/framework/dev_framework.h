@@ -47,6 +47,8 @@ typedef struct host_cli_command_ {
 
 void host_cli_register_cmds(host_cli_command* cmd, size_t count);
 
+const char* host_get_instance_name(void);
+
 #ifdef __cplusplus
 }
 #endif

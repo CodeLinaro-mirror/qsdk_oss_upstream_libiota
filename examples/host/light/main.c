@@ -60,8 +60,10 @@ IotaDaemon* create_daemon_(void) {
       .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
   };
 
+  const char* instance_name = host_get_instance_name();
+
   g_iota_daemon = host_iota_daemon_create(
-      iota_device, "light",
+      iota_device, instance_name ? instance_name : "light",
       (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys});
 
   // Set default state of traits on the light.

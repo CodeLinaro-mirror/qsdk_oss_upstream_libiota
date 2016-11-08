@@ -46,6 +46,7 @@ IotaStatus (*iota_daemon_queue_application_job)(
     void* context) = host_iota_daemon_queue_application_job;
 
 static char network_iface[IFNAMSIZ];
+static char host_instance_name_[NAME_MAX + 1];
 
 static host_cli_command host_cli_commands[HOST_CLI_MAX_COMMANDS];
 static int registered_cmds;
@@ -308,6 +309,10 @@ static void connectivity_event_register_(void* args) {
   }
 }
 
+const char* host_get_instance_name(void) {
+  return host_instance_name_[0] ? host_instance_name_ : NULL;
+}
+
 void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   char* registration_ticket = NULL;
   char* network_iface = NULL;
@@ -320,7 +325,7 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
 
   int opt;
   while ((opt = getopt(framework_config->argc, framework_config->argv,
-                       "r:i:")) != -1) {
+                       "r:i:n:")) != -1) {
     switch (opt) {
       case 'r': {
         registration_ticket = strdup(optarg);
@@ -328,6 +333,11 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
       }
       case 'i': {
         network_iface = strdup(optarg);
+      }
+      case 'n': {
+        // host_instance_name_ is in BSS and hence explicit null termination of
+        // string is not required.
+        strncpy(host_instance_name_, optarg, sizeof(host_instance_name_) - 1);
       }
     }
   }
