@@ -1,6 +1,8 @@
 # 2016-11-07, 1.0.0-rc-2
 
-This is a bug fix release and changes are restricted to MW302 platform.
+This is a bug fix release and changes are restricted to MW302 platform. If you
+are not using MW302 platform, these changes do not affect you and you can choose
+to continue with libiota-v1.0.0-rc-1.
 
 ## Changes in libiota
 
