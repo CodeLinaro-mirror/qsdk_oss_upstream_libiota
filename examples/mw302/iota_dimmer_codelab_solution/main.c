@@ -265,6 +265,8 @@ IotaDaemon* create_daemon_() {
 
   IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
   IOTA_MAP_SET(device_state, serial_number, "1");
+  // The firmware version should start with your version number and end with
+  // 'libiota IOTA_VERSION_STRING' as shown below.
   IOTA_MAP_SET(device_state, firmware_version,
                "Example Light v95, libiota " IOTA_VERSION_STRING);
 
