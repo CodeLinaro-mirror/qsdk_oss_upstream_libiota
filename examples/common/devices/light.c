@@ -380,6 +380,8 @@ void example_light_configure(GoogLightDevice* light,
 
   IOTA_MAP_SET(device_state, hardware_id, "123456789");
   IOTA_MAP_SET(device_state, serial_number, "1");
+  // The firmware version should start with your version number and end with
+  // 'libiota IOTA_VERSION_STRING' as shown below.
   IOTA_MAP_SET(device_state, firmware_version, "libiota " IOTA_VERSION_STRING);
 
   // Set default power switch configuration.
