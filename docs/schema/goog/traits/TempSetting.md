@@ -27,7 +27,6 @@ devices.
 
 | Number | Error | Comments |
 | ------ | ----- | -------- |
-| 0| UNKNOWN| The error is not defined in this enumeration.|
 | 1| UNEXPECTED_ERROR| An unexpected error was encountered while changing the state.|
 | 2| VALUE_OUT_OF_RANGE| The requested value was out of the expected range.|
 | 4| INVALID_STATE| The combination of values provided is not valid.|
