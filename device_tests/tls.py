@@ -18,6 +18,7 @@
 
 import os
 import sys
+import unittest
 
 # Locate the libiota root directory and set up the python include path so
 # we can find the iota_certs library.
@@ -26,7 +27,6 @@ sys.path.append(os.path.join(IOTA_ROOT, 'tools/lib/iota/test'))
 
 # pylint: disable=g-import-not-at-top
 from test_context import TestContext
-import unittest
 
 
 class TestTlsMethods(unittest.TestCase):

@@ -46,8 +46,6 @@ class TestContext(object):
     self.args = parse_args(custom_arg)
     self.__args_validation()
 
-    self.tests = self.args.tests
-
     self.wifi_ssid = self.args.wifi_ssid
     if self.wifi_ssid is None:
       self.wifi_ssid = WIFI_SSID
@@ -268,9 +266,6 @@ def parse_args(custom_arg=None):
       '-l', '--log_file',
       help='interaction log file',
       type=str, default='/tmp/iotatest-log.txt')
-
-  parser.add_argument('tests', metavar='tests', nargs='+',
-                      help='tests to run')
 
   parser.add_argument(
       '--num_mitm_attacks',
