@@ -1,3 +1,42 @@
+# 2016-11-11, 1.0.0
+
+Version 1.0.0 is our first release which is suitable for use on production devices.
+There is no code change in the iota library since 1.0.0-rc-2 release.
+
+## Changes in libiota
+
+*   Added comments to existing examples regarding firmware version.
+*   Updated READMEs regarding production build option.
+*   Added a TV schema and a TV example.
+
+## Guidelines for Production Devices with libiota
+
+*   Follow instructions in section `Production Build` in the platform-specific
+    READMEs to create a build for production devices.
+*   The `firmware version` field within the Device Traits should start with your
+    version number and end with 'libiota IOTA_VERSION_STRING' as shown in
+    `examples/mw302/iota_dimmer_codelab/main.c`. This helps us track the libiota
+    versions used by the firmware.
+*   Ensure that CTS test cases pass for your device. Refer to your Google point
+    of contact to get details about CTS requirements.
+*   Turn on watchdog using platform sdk APIs.
+
+## Known Issues
+
+*   QC4010 firmware 5.0.0.71 has rare Wifi connectivity issues, where a previously
+    working and connected device loses Wifi connectivity and cannot reconnect
+    without a device reset. We are working with Qualcomm on characterizing the
+    issue.
+
+*   QC4010 firmware 5.0.0.71 has known stability issues particularly when
+    numerous https requests are made within a short timespan. We are actively
+    working on this with Qualcomm.
+
+*   Only one instance of the host light example can run per machine. This is due
+    to file name assumptions. We expect to address this issue in the next
+    release.
+
+
 # 2016-11-07, 1.0.0-rc-2
 
 This is a bug fix release and changes are restricted to MW302 platform. If you
