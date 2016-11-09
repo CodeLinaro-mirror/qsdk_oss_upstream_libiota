@@ -43,6 +43,9 @@ extern "C" {
 #define IOTA_PLATFORM_HEAP_FREE() 0
 #endif
 
+#define IOTA_LOG_MEMORY_STATS_FORMAT \
+  "Heap state at %s: free=%d, iota_allocated=%d, iota_max_allocated=%d"
+
 #if IOTA_TRACE_MEMORY
 void* iota_debug_alloc(size_t size);
 void iota_debug_free(void* ptr);
@@ -50,9 +53,7 @@ size_t iota_debug_get_currently_allocated();
 size_t iota_debug_get_max_allocated();
 #define IOTA_ALLOC(size) iota_debug_alloc(size)
 #define IOTA_FREE(ptr) iota_debug_free(ptr)
-#define IOTA_LOG_MEMORY_STATS(tag)                                           \
-  IOTA_LOG_INFO(                                                             \
-      "Heap state at %s: free=%d, iota_allocated=%d, iota_max_allocated=%d", \
+#define IOTA_LOG_MEMORY_STATS(tag) IOTA_LOG_INFO(IOTA_LOG_MEMORY_STATS_FORMAT, \
       tag, IOTA_PLATFORM_HEAP_FREE(),                                        \
       (unsigned int)iota_debug_get_currently_allocated(),                    \
       (unsigned int)iota_debug_get_max_allocated());

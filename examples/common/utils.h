@@ -26,6 +26,7 @@ extern "C" {
 
 #define IOTA_APP_START_LOG_STR "app_start"
 #define IOTA_DEV_FRAMEWORK_INIT_LOG_STR "dev_framework_init"
+#define IOTA_DEBUG_STATS_LOG_STR "debug_stats"
 
 typedef struct {
   char* command_name;

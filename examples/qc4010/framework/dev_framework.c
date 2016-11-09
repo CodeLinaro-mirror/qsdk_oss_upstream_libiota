@@ -162,15 +162,16 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
   }
 }
 
-void report_mem_stats_(const char* message) {
-  // Use A_PRINTF here instead of IOTA_LOG_INFO because IOTA_LOG_INFO calls
-  // time() to get the current time, and time() cannot be called within a
-  // timer handler.
-  A_PRINTF("Free Mem:\t%d\t%s\n", qcom_mem_heap_get_free_size(), message);
-}
-
 void debug_timer_callback_(unsigned int unknown, void* context) {
-  report_mem_stats_("");
+#if IOTA_TRACE_MEMORY
+  A_PRINTF(IOTA_LOG_MEMORY_STATS_FORMAT, IOTA_DEBUG_STATS_LOG_STR,
+           IOTA_PLATFORM_HEAP_FREE(), iota_debug_get_currently_allocated(),
+           iota_debug_get_max_allocated());
+#else
+  A_PRINTF(IOTA_LOG_MEMORY_STATS_FORMAT, IOTA_DEBUG_STATS_LOG_STR,
+           IOTA_PLATFORM_HEAP_FREE(), 0, 0);
+#endif
+  A_PRINTF("\n");
 }
 
 void daemon_create_and_connect_(void) {
@@ -388,9 +389,9 @@ static bool is_debug_timer_active_ = false;
 // Display debug stats. argv[1] contains the periodicity of debug stats
 // output. A periodicity of 0 means stop stats display.
 A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
-  if (argc != 2) {
-    IOTA_LOG_ERROR("Expected periodicity in milliseconds");
-    return A_ERROR;
+  if (argc < 2) {
+    IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
+    return A_OK;
   }
 
   int periodicity = atoi(argv[1]);
@@ -406,8 +407,8 @@ A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
     return A_OK;
   }
 
-  if (qcom_timer_init(&debug_timer_, debug_timer_callback_, NULL, periodicity,
-                      PERIODIC) != 0) {
+  if (qcom_timer_init(&debug_timer_, debug_timer_callback_, NULL,
+                      periodicity * 1000, PERIODIC) != 0) {
     IOTA_LOG_ERROR("Failed to create debug timer");
     return A_ERROR;
   }
@@ -417,8 +418,8 @@ A_INT32 cli_debug_stats_(A_INT32 argc, A_CHAR* argv[]) {
   }
   is_debug_timer_active_ = true;
 
-  IOTA_LOG_INFO("Enabled debug stats with periodicity %d ms", periodicity);
-  report_mem_stats_("");
+  IOTA_LOG_INFO("Enabled debug stats with periodicity %d s", periodicity);
+  IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
 }
 
 A_INT32 cli_daemon_create_(A_INT32 argc, A_CHAR* argv[]) {
@@ -460,8 +461,10 @@ static console_cmd_t dev_cli_commands[] = {
      .description = (A_CHAR*)"iota-wipeout: wipeout all settings and keys",
      .execute = cli_wipeout_},
     {.name = (A_CHAR*)"iota-debug-stats",
-     .description = (A_CHAR*)"iota-debug-stats <periodicity in ms>: print RAM "
-                             "stats. Periodicity of 0 implies stop.",
+     .description =
+         (A_CHAR*)"iota-debug-stats <periodicity in s>: print memory "
+                  "stats. Periodicity of 0 implies stop. No argument "
+                  "prints the memory stats once.",
      .execute = cli_debug_stats_},
     {.name = (A_CHAR*)"iota-daemon-create",
      .description = (A_CHAR*)"iota-daemon-create: initialize and start the "

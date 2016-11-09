@@ -40,6 +40,8 @@ IotaStatus (*app_color_temp_set_state)(int32_t color_temp) = NULL;
 
 GoogLightDevice* g_light;
 
+extern volatile bool app_should_run;
+
 IotaDaemon* create_daemon_(void) {
   IOTA_LOG_INFO("Inside create_daemon_");
 
@@ -99,7 +101,9 @@ int main(int argc, char** argv) {
 
   // Wait until handled signal arrives. The daemon is running on a separate
   // thread at this point and any additional application code can execute.
-  pause();
+  while (app_should_run) {
+    pause();
+  }
   host_iota_daemon_stop_and_destroy(g_iota_daemon);
   return 0;
 }

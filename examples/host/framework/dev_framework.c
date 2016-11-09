@@ -41,10 +41,14 @@
 #define HOST_CLI_MAX_ARGS 16
 
 extern IotaDaemon* g_iota_daemon;
+volatile bool app_should_run = true;
 IotaStatus (*iota_daemon_queue_application_job)(
     IotaDaemon* daemon,
     IotaDaemonApplicationCallback callback,
     void* context) = host_iota_daemon_queue_application_job;
+
+static timer_t debug_timer_;
+static bool is_debug_timer_active_ = false;
 
 static char network_iface[IFNAMSIZ];
 static char host_instance_name_[NAME_MAX + 1];
@@ -64,6 +68,7 @@ static void cli_register_(int argc, char** argv);
 static void cli_wipeout_(int argc, char** argv);
 static void cli_daemon_create_(int argc, char** argv);
 static void cli_daemon_destroy_(int argc, char** argv);
+static void cli_debug_stats_(int argc, char** argv);
 
 static host_cli_command cli_common_commands[] = {
     {.name = "help", .help = "Display help menu", .function = cli_help_},
@@ -75,6 +80,7 @@ static host_cli_command cli_common_commands[] = {
     {.name = "iota-wipeout", .function = cli_wipeout_},
     {.name = "iota-daemon-create", .function = cli_daemon_create_},
     {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
+    {.name = "iota-debug-stats", .function = cli_debug_stats_},
 };
 
 static int cli_register_cmd_(host_cli_command cmd) {
@@ -220,6 +226,41 @@ static void cli_daemon_destroy_(int argc, char** argv) {
   }
 }
 
+static void cli_debug_stats_(int argc, char** argv) {
+  if (argc < 2) {
+    IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
+    return;
+  }
+
+  int periodicity = atoi(argv[1]);
+
+  if (is_debug_timer_active_) {
+    timer_delete(debug_timer_);
+    is_debug_timer_active_ = false;
+  }
+
+  if (periodicity == 0) {
+    IOTA_LOG_INFO("Stopped debug stats");
+    return;
+  }
+
+  struct sigevent sevp;
+  struct itimerspec its;
+  sevp.sigev_notify = SIGEV_SIGNAL;
+  sevp.sigev_signo = SIGUSR1;
+  sevp.sigev_value.sival_ptr = &debug_timer_;
+  timer_create(CLOCK_REALTIME, &sevp, &debug_timer_);
+
+  its.it_value.tv_sec = periodicity;
+  its.it_value.tv_nsec = 0;
+  its.it_interval.tv_sec = its.it_value.tv_sec;
+  its.it_interval.tv_nsec = its.it_value.tv_nsec;
+  timer_settime(debug_timer_, 0, &its, NULL);
+
+  IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
+  is_debug_timer_active_ = true;
+}
+
 static void cli_init_() {
   pthread_t cli_thread;
 
@@ -262,7 +303,7 @@ static void registration_complete_(IotaStatus status, void* context) {
 /**
  * Signals the handler to gracefully shut down the daemon.
  */
-void signal_handler(int sig) {
+void kill_signal_handler(int sig) {
   // Reset the handler so that future attempts kill the program.
   struct sigaction action;
   action.sa_handler = SIG_DFL;
@@ -275,20 +316,34 @@ void signal_handler(int sig) {
     perror("sigaction failed in handler: ");
     exit(1);
   }
+  app_should_run = false;
+}
+
+void timer_signal_handler(int sig) {
+  IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
 }
 
 void register_signal_handler() {
-  struct sigaction action;
-  action.sa_handler = signal_handler;
-  if (sigemptyset(&action.sa_mask) != 0) {
+  struct sigaction kill_action, timer_action;
+  kill_action.sa_handler = kill_signal_handler;
+  timer_action.sa_handler = timer_signal_handler;
+  if (sigemptyset(&kill_action.sa_mask) != 0) {
     perror("sigemptyset failed: ");
     exit(1);
   }
-  action.sa_flags = 0;
+  if (sigemptyset(&timer_action.sa_mask) != 0) {
+    perror("timer sigemptyset failed: ");
+  }
+  kill_action.sa_flags = 0;
+  timer_action.sa_flags = 0;
 
-  if (sigaction(SIGINT, &action, NULL) != 0) {
-    perror("Setting signal failed\n");
+  if (sigaction(SIGINT, &kill_action, NULL) != 0) {
+    perror("Setting kill signal failed\n");
     exit(1);
+  }
+
+  if (sigaction(SIGUSR1, &timer_action, NULL) != 0) {
+    perror("Setting timer signal failed\n");
   }
 }
 
@@ -458,3 +513,4 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   cli_init_();
 #endif
 }
+

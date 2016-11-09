@@ -38,6 +38,10 @@ static bool is_mw_iota_dev_connected_ = false;
 /** Synchronizes application framework and device startup. */
 static os_semaphore_t wlan_sem;
 
+// Timer for logging debug information like memory stats.
+static bool is_debug_timer_active_ = false;
+static os_timer_t debug_timer_;
+
 /**
  * Handles app framework events for early development.
  *
@@ -196,6 +200,38 @@ void cli_daemon_destroy_(int argc, char** argv) {
   }
 }
 
+void timer_handler(os_timer_arg_t timer) {
+  IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
+}
+
+void cli_debug_stats_(int argc, char** argv) {
+  if (argc < 2) {
+    IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
+    return;
+  }
+
+  int periodicity = atoi(argv[1]);
+
+  if (periodicity == 0) {
+    IOTA_LOG_INFO("Stopped debug stats");
+    os_timer_deactivate(&debug_timer_);
+    os_timer_delete(&debug_timer_);
+    is_debug_timer_active_ = false;
+    return;
+  }
+
+  if (is_debug_timer_active_) {
+    os_timer_change(&debug_timer_, os_msec_to_ticks(periodicity * 1000), 0);
+  } else {
+    os_timer_create(&debug_timer_, "debug_timer",
+                    os_msec_to_ticks(periodicity * 1000), timer_handler, NULL,
+                    OS_TIMER_PERIODIC, OS_TIMER_AUTO_ACTIVATE);
+  }
+
+  is_debug_timer_active_ = true;
+  IOTA_LOG_MEMORY_STATS(IOTA_DEBUG_STATS_LOG_STR);
+}
+
 // Statically declared struct to ensure it is alive for cli interaction.
 static struct cli_command dev_cli_commands[] = {
     {.name = "iota-register", .help = "<ticket_id>", .function = cli_register_},
@@ -205,6 +241,9 @@ static struct cli_command dev_cli_commands[] = {
     {.name = "iota-wipeout", .function = cli_wipeout_},
     {.name = "iota-daemon-create", .function = cli_daemon_create_},
     {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
+    {.name = "iota-debug-stats",
+     .help = "<periodicity in s>: 0 implies stop. No argument prints once.",
+     .function = cli_debug_stats_},
 };
 #endif
 
