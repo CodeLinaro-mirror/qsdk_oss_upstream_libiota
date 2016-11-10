@@ -178,6 +178,7 @@ void cli_daemon_create_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
     IOTA_LOG_INFO("Creating the Iota daemon");
     mw_iota_daemon_create_and_run(config_.base.builder);
+    mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
   } else {
     IOTA_LOG_INFO("Iota daemon is already running");
   }
