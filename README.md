@@ -1,12 +1,9 @@
 # Iota Library
 
-Weave is an open standard for secure device setup and message passing and is
-described in detail on the
-[Google Weave homepage](https://developers.google.com/weave/).
-
-Iota is an implementation of the Weave protocol intended for use on
-microcontroller scale devices. The Iota codebase is open source and distributed
-under Apache 2.0 license available in the [LICENSE](/LICENSE) file.
+Iota is an implementation of [Weave](https://developers.google.com/weave/)
+intended for use on microcontroller scale devices. The Iota codebase is open
+source and distributed under Apache 2.0 license available in the
+[LICENSE](/LICENSE) file.
 
 The [Getting Started](/docs/GETTING_STARTED.md) guide can help you figure out
 how to build and use the Iota library.
@@ -25,13 +22,18 @@ access.
 
 ### platform/
 
-The [platform/](/platform/) directory contains platform specific code. Under
+The [platform/](/platform/) directory contains platform-specific code. Under
 here you'll find directories for SoC makers and a
 [host device](/platform/host) which can be used to run Iota on a Linux-based machine
 (including embedded Linux devices such as the Raspberry Pi, BeagleBone, etc.).
 
 Platform specific examples exist in the [examples/](/examples/) directory within
 directories corresponding to the platform type.
+
+Please refer to platform-specific READMEs below for details about each platform.
+*   [QC4010 README](/platform/qc4010/README.md)
+*   [MW302 README](/platform/mw302/README.md)
+*   [Host README](/platform/host/README.md)
 
 ### docs/
 
