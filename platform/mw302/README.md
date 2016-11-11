@@ -232,3 +232,8 @@ sent the command.
 
 Follow the [MW300 codelab](/platform/mw302/CODELAB.md) to learn how to implement
 the brightness trait.
+
+## Known Issues
+
+*   Marvell SDK has limitations with usage of format specifiers and varg
+    interpretation. Refer to SDK documentation for proper usage.

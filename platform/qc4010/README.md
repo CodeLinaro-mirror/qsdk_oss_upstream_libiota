@@ -206,3 +206,5 @@ time requirements.
     to system time, which is used in our log messages. In order to reduce the
     chance of a crash during load, turn off libiota logging by building libiota
     with in [production mode](#Production-Build).
+*   Qualcomm SDK has limitations with usage of format specifiers and varg
+    interpretation. Refer to SDK documentation for proper usage.

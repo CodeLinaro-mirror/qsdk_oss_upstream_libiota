@@ -23,6 +23,13 @@
 extern "C" {
 #endif
 
+
+/**
+ * The log provider function makes use of mw platform's vsnprintf that has
+ * limitations wrt format specifier usage and varg interpretation.
+ * Make sure to check SDK document for proper usage.
+ * Log messages are also restricted to MAX_MSG_LEN specified by the SDK.
+ */
 int mw_iota_log(const char* format, va_list args);
 
 #ifdef __cplusplus

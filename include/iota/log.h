@@ -33,6 +33,11 @@ extern "C" {
 #define IOTA_PRINTFLIKE(n_, m_)
 #endif
 
+/**
+ * The log macros depend on the underlying platform's format specifier usage and
+ * varg interpretation. Make sure to check platform SDK for proper usage.
+ */
+
 #define IOTA_LOG(file_, line_, level_, format_, ...)                       \
   IOTA_MACRO_BEGIN                                                         \
   if (level_ <= IOTA_LOG_LEVEL) {                                          \

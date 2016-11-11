@@ -23,6 +23,12 @@
 #define QCOM_IOTA_MAX_MSG_LEN 128
 static char log_msg_buf_[QCOM_IOTA_MAX_MSG_LEN];
 
+/**
+ * These provider functions makes use of qc platform's vsnprintf that has
+ * limitations wrt format specifier usage and varg interpretation.
+ * Make sure to check SDK document for proper usage.
+ */
+
 int vprintf(const char* format, va_list args) {
   qcom_vsnprintf(log_msg_buf_, sizeof(log_msg_buf_), format, args);
   return A_PRINTF("%s", log_msg_buf_);
