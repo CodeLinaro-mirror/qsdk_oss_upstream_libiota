@@ -42,7 +42,8 @@ IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
   iota_const_buffer_get_bytes(&json_context->json, &bytes, &length);
 
   json_context->token_count = jsmn_parse(&parser, (const char*)bytes, length,
-                                         json_context->tokens, MAX_TOKENS);
+                                         json_context->tokens,
+                                         IOTA_JSON_MAX_TOKEN_COUNT);
 
   if (json_context->token_count <= 0) {
     IOTA_LOG_ERROR("Failed to parse json");

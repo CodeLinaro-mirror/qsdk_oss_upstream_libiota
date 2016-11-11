@@ -26,9 +26,8 @@ extern "C" {
 #include <unistd.h>
 
 #include "iota/buffer.h"
+#include "iota/config.h"
 #include "iota/status.h"
-
-#define IOTA_HTTP_MAX_DATA_LENGTH 8192
 
 typedef struct IotaHttpClientProvider_ IotaHttpClientProvider;
 

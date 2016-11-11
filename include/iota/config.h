@@ -81,6 +81,18 @@ extern "C" {
 #define IOTA_DEFAULT_HTTP_TIMEOUT_MS 30000
 #endif
 
+#ifndef IOTA_HTTP_MAX_DATA_LENGTH
+#define IOTA_HTTP_MAX_DATA_LENGTH 8192
+#elif IOTA_HTTP_MAX_DATA_LENGTH < 8192
+#error IOTA_HTTP_MAX_DATA_LENGTH should be at least 8192.
+#endif
+
+#ifndef IOTA_JSON_MAX_TOKEN_COUNT
+#define IOTA_JSON_MAX_TOKEN_COUNT 512
+#elif IOTA_JSON_MAX_TOKEN_COUNT < 512
+#error IOTA_JSON_MAX_TOKEN_COUNT should be at least 512.
+#endif
+
 #ifdef __cplusplus
 }
 #endif

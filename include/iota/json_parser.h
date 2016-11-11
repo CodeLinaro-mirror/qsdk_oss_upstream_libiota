@@ -18,6 +18,7 @@
 #define LIBIOTA_IOTA_JSON_PARSER_H_
 
 #include "iota/status.h"
+#include "iota/config.h"
 #include "iota/const_buffer.h"
 
 #include "jsmn.h"
@@ -26,11 +27,9 @@
 extern "C" {
 #endif
 
-#define MAX_TOKENS 512
-
 typedef struct {
   IotaConstBuffer json;
-  jsmntok_t tokens[MAX_TOKENS];
+  jsmntok_t tokens[IOTA_JSON_MAX_TOKEN_COUNT];
   int token_count;
 } IotaJsonContext;
 
