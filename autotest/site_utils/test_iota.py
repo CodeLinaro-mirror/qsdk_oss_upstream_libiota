@@ -29,7 +29,7 @@ except ImportError:
     build_externals_path = os.path.join(
             os.path.dirname(os.path.dirname(os.path.realpath(__file__))),
             'utils', 'build_externals.py')
-    subprocess.check_call([build_externals_path, 'chromiterepo', 'django'])
+    subprocess.check_call([build_externals_path])
     # Restart the script so python now finds the autotest site-packages.
     sys.exit(os.execv(__file__, sys.argv))
 
