@@ -222,8 +222,6 @@ static GoogColorXy_ColorCoordinate get_interpolated_color_xy_(
   return min_point;
 }
 
-// TODO(shyamsundarp): device setConfig method should be moved out of light.c as
-// it is applicable for all device types.
 static IotaTraitCallbackStatus device_setconfig_(
     GoogDevice* self,
     GoogDevice_SetConfig_Params* params,

@@ -112,6 +112,18 @@ static IotaTraitCallbackStatus device_setconfig_(
   IotaStatus status = iota_daemon_write_device_state(daemon, device_state);
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Unable to save device state: %d\n", status);
+  } else {
+    if (IOTA_MAP_HAS(params, name)) {
+      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
+    }
+    if (IOTA_MAP_HAS(params, location)) {
+      IOTA_LOG_INFO("Device Location set to %s",
+                    IOTA_MAP_GET(params, location));
+    }
+    if (IOTA_MAP_HAS(params, description)) {
+      IOTA_LOG_INFO("Device Description set to %s",
+                    IOTA_MAP_GET(params, description));
+    }
   }
   return kIotaTraitCallbackStatusSuccess;
 }
