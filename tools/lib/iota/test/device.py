@@ -41,7 +41,7 @@ class Device(object):
   def flash(self):
     raise NotImplementedError
 
-  def connect(self, log_file):
+  def connect(self, log_file, instance_name):
     raise NotImplementedError
 
   # Common functionality for all devices

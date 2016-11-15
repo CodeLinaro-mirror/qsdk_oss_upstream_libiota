@@ -35,7 +35,7 @@ class TestDeviceMethods(unittest.TestCase):
 
   @classmethod
   def setUpClass(cls):
-    with open('/tmp/devicestate.conf', 'r') as myfile:
+    with open('/tmp/device_state.conf', 'r') as myfile:
       data = myfile.read().replace('\n', '')
       args = data.split(' ')
     cls.tctxt = TestContext(args)

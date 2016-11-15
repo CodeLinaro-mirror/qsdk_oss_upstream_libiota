@@ -127,7 +127,7 @@ class Qc4010(Device):
     time.sleep(WAIT_AFTER_RESET_SECS)
     return rv
 
-  def connect(self, log_file):
+  def connect(self, log_file, instance_name):
     # Open a connection to the qc
     print 'Connecting to qc'
     self.ser = self.__open_serial(self.usb_port)

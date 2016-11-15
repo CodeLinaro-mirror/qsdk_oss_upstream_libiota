@@ -52,10 +52,14 @@ class Host(Device):
   def wait_for_shell(self):
     return test_context.send_and_expect(self.device_fd, '\r\r', '> ')
 
-  def connect(self, log_file):
+  def connect(self, log_file, instance_name):
     # Open a connection to the host
     print 'Connecting to host'
-    self.device_fd = pexpect.spawn(self.sdk_dir + LIGHT_BINARY)
+    cmd = self.sdk_dir + LIGHT_BINARY
+    if instance_name:
+      cmd = ' '.join([cmd, '-n', instance_name])
+
+    self.device_fd = pexpect.spawn(cmd)
     if self.device_fd is None:
       raise IOError('Failed to create pexpect object')
     self.device_fd.logfile = file(log_file, 'w')

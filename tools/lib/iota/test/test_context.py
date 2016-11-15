@@ -29,6 +29,7 @@ TICKET_COMMAND = ['device', '-n']
 WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 COMMAND_TIMEOUT_SECS = 10
+REGISTRATION_TIMEOUT_SECS = 20
 WIFI_SSID = 'GoogleGuest-Legacy'
 WIFI_PASSWORD = None
 NUM_MITM_ATTACKS = 10
@@ -52,7 +53,7 @@ class TestContext(object):
                                                args.usb_port,
                                                args.sdk_root)
 
-    self.devobj.connect(args.log_file)
+    self.devobj.connect(args.log_file, args.instance_name)
 
     if args.wipeout:
       self.device_iota_wipeout()
@@ -129,7 +130,8 @@ class TestContext(object):
                                 [[WEAVE_ROOT +
                                   r'commands/queue\?deviceId=([-a-f0-9]{10,})',
                                   WEAVE_ROOT + r'commands/([-a-f0-9]{10,})',
-                                  WEAVE_ROOT + r'devices/([-a-f0-9]{10,})']])
+                                  WEAVE_ROOT + r'devices/([-a-f0-9]{10,})']],
+                                REGISTRATION_TIMEOUT_SECS)
 
     device_id = ''
     if device_fd.match:
@@ -145,12 +147,12 @@ class TestContext(object):
     device_id = None
     tries = 0
     while device_id is None:
+      if tries > MAX_REGISTRATION_TRIES:
+        raise RuntimeError('Exhausted max tries for registration')
       if tries > 0:
         print 'Retry #%d to register device.' % (tries)
       device_id = self.__register()
       tries += 1
-      if tries > MAX_REGISTRATION_TRIES:
-        raise RuntimeError('Exhausted max tries for registration')
     time.sleep(WAIT_AFTER_REGISTRATION_SECS)
     self.device_id = device_id
     return self.device_id
@@ -286,11 +288,8 @@ def parse_args(custom_arg=None):
       '--no_reset_before_each_test', dest='test_test', action='store_false')
   parser.set_defaults(reset_test=False)
 
-  # MW302 specific args
-  parser.add_argument(
-      '--marvell_sdk_root', help='Directory holding the Marvell SDK (required'
-      ' if building or flashing)',
-      type=str)
+  parser.add_argument('--instance_name', help='instance name of host binary',
+                      type=str)
 
   parser.add_argument(
       '-p', '--usb_port',
