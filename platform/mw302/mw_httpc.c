@@ -43,6 +43,7 @@ struct IotaMwRequest_ {
   http_resp_t* resp;
 
   bool is_complete;
+  uint64_t timeout_ticks;
   IotaStatus request_status;
 
   IotaHttpClientResponse* response;
@@ -167,9 +168,9 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .stream_response_callback = iota_request->stream_response_callback,
       .next = mw_httpc->first_request,
       .request_status = kIotaStatusSuccess,
+      .timeout_ticks =
+          (os_total_ticks_get() + os_msec_to_ticks(iota_request->timeout)),
   };
-
-  mw_httpc->httpc_config.socket_timeout = iota_request->timeout;
 
   int ret = http_open_session(&request->handle, iota_request->url,
                               &mw_httpc->httpc_config);
@@ -327,15 +328,20 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
   FD_ZERO(&read_fds);
   int max_fd = -1;
 
+  uint64_t current_ticks = os_total_ticks_get();
   bool should_process = !mw_httpc->is_connected;
   while (request != NULL) {
     int sockfd = http_get_sockfd_from_handle(request->handle);
-    if (sockfd < 0) {
-      request->request_status = kIotaStatusHttpRequestFailure;
-    } else {
-      FD_SET(sockfd, &read_fds);
-      if (max_fd < sockfd) {
-        max_fd = sockfd;
+    if (is_iota_status_success(request->request_status)) {
+      if (sockfd < 0) {
+        request->request_status = kIotaStatusHttpRequestFailure;
+      } else if (current_ticks > request->timeout_ticks) {
+        request->request_status = kIotaStatusHttpRequestTimeout;
+      } else {
+        FD_SET(sockfd, &read_fds);
+        if (max_fd < sockfd) {
+          max_fd = sockfd;
+        }
       }
     }
     should_process |= is_request_complete_(request);
