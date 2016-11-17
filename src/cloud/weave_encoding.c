@@ -26,6 +26,10 @@ static const char kModelManifestIdName[] = "modelManifestId";
 static const char kUiDeviceKind[] = "uiDeviceKind";
 static const char kChannelName[] = "channel";
 
+static const char kPatches[] = "patches";
+static const char kComponent[] = "component";
+static const char kPatch[] = "patch";
+
 static bool device_definition_trait_callback_(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
@@ -71,6 +75,60 @@ static bool is_any_trait_newer_(const IotaDevice* device,
   }
 
   return false;
+}
+
+static bool trait_state_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  const IotaTrait* trait = (const IotaTrait*)data;
+
+  IotaJsonObjectPair component_pair =
+        iota_json_object_pair(kComponent, iota_json_string(iota_trait_get_name(trait)));
+
+  if (!iota_json_object_callback_append(context, &component_pair)) {
+    return false;
+  }
+
+  IotaJsonObjectPair state_data[] = {
+        iota_json_object_pair(iota_trait_get_trait_name(trait),
+                              iota_json_object_callback(iota_trait_encode_state,
+                                                        (const void*)trait)),
+  };
+  IotaJsonObjectPair patch_pair =
+        iota_json_object_pair(kPatch,
+            iota_json_object_value(iota_json_object(
+                state_data, iota_json_object_pair_count(sizeof(state_data)))));
+  if (!iota_json_object_callback_append(context, &patch_pair)) {
+    return false;
+  }
+
+  return true;
+}
+
+static bool patch_state_component_callback_(IotaJsonArrayCallbackContext* context,
+                                            const void* data) {
+  const IotaWeaveEncoderContext* state_context =
+      (const IotaWeaveEncoderContext*)data;
+  const IotaDevice* device = state_context->cloud->device;
+
+  size_t trait_count = iota_device_get_trait_count(device);
+
+  for (size_t i = 0; i < trait_count; ++i) {
+    const IotaTrait* trait = iota_device_get_trait_const(device, i);
+    if (state_context->partial &&
+        is_iota_state_version_before_equal(iota_trait_get_state_version(trait),
+                                           state_context->since)) {
+      continue;
+    }
+
+    IotaJsonValue value = iota_json_object_callback(
+        trait_state_callback_, (const void *) trait);
+
+    if (!iota_json_array_callback_append(context, &value)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 static bool component_callback_(IotaJsonObjectCallbackContext* context,
@@ -149,6 +207,18 @@ static bool device_channel_callback_(IotaJsonObjectCallbackContext* context,
   return iota_json_object_callback_append(context, &channel_pull_type);
 }
 
+static bool patch_state_callback_(IotaJsonObjectCallbackContext* context,
+                                        const void* data) {
+  IotaJsonObjectPair patches = iota_json_object_pair(
+      kPatches, iota_json_array_callback(patch_state_component_callback_, data));
+
+  if (!iota_json_object_callback_append(context, &patches)) {
+    return false;
+  }
+
+  return true;
+}
+
 static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
                                         const void* data) {
   const IotaWeaveEncoderContext* encoder_context =
@@ -209,5 +279,11 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
 IotaJsonValue iota_weave_cloud_device_definition_value_(
     const IotaWeaveEncoderContext* context) {
   return iota_json_object_callback(device_definition_callback_,
+                                   (const void*)context);
+}
+
+IotaJsonValue iota_weave_cloud_device_patch_state_value_(
+    const IotaWeaveEncoderContext* context) {
+  return iota_json_object_callback(patch_state_callback_,
                                    (const void*)context);
 }

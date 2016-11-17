@@ -79,6 +79,20 @@ class TestDaemon {
   static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
 
   /**
+   * Returns a hard-coded patch state update string corresponding to the
+   * specified state.
+   */
+  static std::string OnOffPatchStateUpdate(GoogOnOff_OnOffState state);
+
+  /**
+   * Returns a hard-coded patch state update string corresponding to the
+   * specified state.
+   */
+  static std::string OnOffBrightnessPatchStateUpdate(
+      GoogOnOff_OnOffState onoff_state,
+      GoogBrightness_State* brightness_state);
+
+  /**
    * Returns a hard-coded device channel update corresponding to the specified
    * channel type.
    */

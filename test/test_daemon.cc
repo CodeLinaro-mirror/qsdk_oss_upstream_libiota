@@ -270,6 +270,45 @@ std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
                    (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
 }
 
+std::string TestDaemon::OnOffPatchStateUpdate(GoogOnOff_OnOffState state) {
+  return CompactJson(
+      StringPrintf(R"'({
+        "patches": [
+          {
+            "component": "powerSwitch",
+            "patch": {
+                "onOff":{"state":"%s"}
+            }
+          }
+        ]
+      })'",
+                   (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
+}
+
+std::string TestDaemon::OnOffBrightnessPatchStateUpdate(
+    GoogOnOff_OnOffState onoff_state,
+    GoogBrightness_State* brightness_state) {
+  return CompactJson(
+      StringPrintf(R"'({
+        "patches": [
+          {
+            "component": "powerSwitch",
+            "patch": {
+                "onOff":{"state":"%s"}
+            }
+          },
+          {
+            "component": "dimmer",
+            "patch": {
+                "brightness":{"brightness":%f}
+            }
+          }
+        ]
+      })'",
+                   (onoff_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"),
+                   IOTA_MAP_GET(brightness_state, brightness)));
+}
+
 std::string TestDaemon::DeviceChannelUpdate(
     IotaWeaveCloudDeviceChannelType device_channel_type,
     std::string gcm_registration_id) {

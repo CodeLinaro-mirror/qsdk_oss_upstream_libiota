@@ -299,10 +299,10 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
                GoogOnOff_ON_OFF_STATE_OFF);
 
   // Verify that the only the on off state is propagated.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_OFF)))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
+                          TestDaemon::OnOffPatchStateUpdate(
+                              GoogOnOff_ON_OFF_STATE_OFF)))
       .WillOnce(Return(&auth_failure))
       .RetiresOnSaturation();
 
@@ -311,10 +311,10 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
       .WillOnce(Return(&token_response));
 
   // Successful state update.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_OFF)))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
+                          TestDaemon::OnOffPatchStateUpdate(
+                              GoogOnOff_ON_OFF_STATE_OFF)))
       .WillOnce(Return(&server_state))
       .RetiresOnSaturation();
 

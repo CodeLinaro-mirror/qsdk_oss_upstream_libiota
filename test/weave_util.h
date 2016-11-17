@@ -62,6 +62,9 @@ static constexpr char kDefaultCommandQueueUrl[] =
 static constexpr char kDefaultDeviceStateUrl[] =
     "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID";
 
+static constexpr char kDefaultDevicePatchStateUrl[] =
+    "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID/patchState";
+
 }  // namespace testing
 }  // namespace iota
 
