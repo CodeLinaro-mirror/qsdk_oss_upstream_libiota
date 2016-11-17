@@ -58,9 +58,17 @@ IotaStatus iota_weave_cloud_encode_full_device_definition(IotaWeaveCloud* cloud,
                                                           IotaBuffer* buffer);
 
 /**
- * Encodes state for all trait changes that came after since_version.
+ * Encodes state for trait and non-trait changes after since_version.
  */
 IotaStatus iota_weave_cloud_encode_partial_device_state(
+    IotaWeaveCloud* cloud,
+    IotaStateVersion since_version,
+    IotaBuffer* buffer);
+
+/**
+ * Encodes state for only trait changes that came after since_version.
+ */
+IotaStatus iota_weave_cloud_encode_patch_state(
     IotaWeaveCloud* cloud,
     IotaStateVersion since_version,
     IotaBuffer* buffer);

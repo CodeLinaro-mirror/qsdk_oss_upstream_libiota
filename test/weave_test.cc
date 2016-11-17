@@ -1021,11 +1021,11 @@ TEST(WeaveTest, StateUpdateTest) {
   GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
   IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
 
-  // Verify that the only the on off state is propagated.
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_OFF)))
+  // Verify that only the on off state is propagated.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
+                          TestDaemon::OnOffPatchStateUpdate(
+                              GoogOnOff_ON_OFF_STATE_OFF)))
       .Times(1)
       .WillRepeatedly(Return(&server_state));
 
@@ -1043,6 +1043,54 @@ TEST(WeaveTest, StateUpdateTest) {
   IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_ON);
 
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+}
+
+TEST(WeaveTest, TwoPatchesInPatchStateTest) {
+  TestDaemon daemon;
+  daemon.FakeGcmConnect();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
+                          TestDaemon::FullDeviceUpdate()))
+      .WillOnce(Return(&server_state));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  // Set brightness and on-off state
+  GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
+  GoogBrightness_State* brightness_state =
+      GoogBrightness_get_state(daemon.brightness());
+  IOTA_MAP_SET(brightness_state, brightness, 0.2);
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
+
+  // Verify that both on off and brightness state is propagated in a single
+  // patchState message.
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
+                          TestDaemon::OnOffBrightnessPatchStateUpdate(
+                              GoogOnOff_ON_OFF_STATE_OFF, brightness_state)))
+      .Times(1)
+      .WillRepeatedly(Return(&server_state));
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }
 
 TEST(WeaveTest, LargeFullStateUpdateFailure) {
@@ -1313,8 +1361,8 @@ TEST(WeaveTest, StateFailureToFullUpdate) {
   TestHttpcFatalResponse fatal_response;
   EXPECT_CALL(
       daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl,
-                  TestDaemon::OnOffStateUpdate(GoogOnOff_ON_OFF_STATE_ON)))
+      GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
+                  TestDaemon::OnOffPatchStateUpdate(GoogOnOff_ON_OFF_STATE_ON)))
       .WillOnce(Return(&fatal_response))
       .RetiresOnSaturation();
 
