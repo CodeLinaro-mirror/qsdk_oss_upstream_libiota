@@ -40,6 +40,9 @@
 static A_UINT32 qc_iota_http_port = 443;
 static bool queue_full_failure_ = false;
 
+static const int ssl_inbuf_size_ = 4000;
+static const int ssl_outbuf_size_ = 4000;
+
 typedef struct IotaQcRequest_ IotaQcRequest;
 typedef struct IotaQcResponse_ IotaQcResponse;
 typedef struct IotaSslContext_ IotaSslContext;
@@ -178,7 +181,8 @@ static IotaQcRequest* find_request_in_list(QcHttpClientProvider* qc_httpc,
 // reached, this method will return a null context.
 static SSL_CTX* create_ssl_ctx_(QcHttpClientProvider* qc_httpc) {
   if (qc_httpc->concurrent_connections < QC_IOTA_MAX_CONCURRENT_CONNECTIONS) {
-    SSL_CTX* ssl_ctx = qcom_SSL_ctx_new(SSL_CLIENT, 6000, 3500, 0);
+    SSL_CTX* ssl_ctx =
+        qcom_SSL_ctx_new(SSL_CLIENT, ssl_inbuf_size_, ssl_outbuf_size_, 0);
     if (ssl_ctx) {
       if (qcom_SSL_reuseCert(ssl_ctx, qc_httpc->ssl_ctx) == 1) {
         qc_httpc->concurrent_connections++;
@@ -691,7 +695,8 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
                       .domain = true, .timeValidity = true, .sendAlert = true,
                   },
           },
-      .ssl_ctx = qcom_SSL_ctx_new(SSL_CLIENT, 6000, 3500, 0),
+      .ssl_ctx =
+          qcom_SSL_ctx_new(SSL_CLIENT, ssl_inbuf_size_, ssl_outbuf_size_, 0),
       .concurrent_connections = 0,
   };
 
