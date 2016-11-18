@@ -208,7 +208,7 @@ IotaStatus {{ c_type(trait, 'dispatch') }}(
 %% for command in trait.command_list
   if (iota_const_buffer_strcmp(
       &command->command_name,
-      {{ quote(('_' if trait.parent.number == 0 else '') +
+      {{ quote(('_' if has_visibility(trait, 'ADHOC') else '') +
                trait.camel_name + '.' + command.camel_name) }}) == 0) {
     return {{ c_type(command, 'dispatch_') }}(
         self, command, result);

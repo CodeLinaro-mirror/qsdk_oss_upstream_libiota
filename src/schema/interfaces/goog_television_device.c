@@ -87,6 +87,7 @@ GoogTelevisionDevice* GoogTelevisionDevice_create(
     self->video_inputs = GoogVideoInputs_create("videoInputs");
   }
 
+  IOTA_LOG_MEMORY_STATS("GoogTelevisionDevice_interface_create");
   return self;
 }
 

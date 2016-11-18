@@ -40,7 +40,8 @@ extern "C" {
 
 static const uint32_t {{ c_const(trait, 'Id') }} = {{ full_id(trait) }};
 static const char {{ c_const(trait, 'Name') }}[] = {{
-  quote(('_' if trait.parent.number == 0 else '') + trait.camel_name) }};
+    quote(('_' if has_visibility(trait, 'ADHOC') else '') + trait.camel_name)
+}};
 
 // Forward declaration of main trait struct.
 typedef struct {{ c_type(trait) }}_ {{ c_type(trait) }};
