@@ -1,3 +1,13 @@
+# 2016-11-18, 1.0.1
+
+This release optimizes device state updates to the server. No changes to third
+party code are required for this release.
+
+## Changes in libiota
+*   Optimized device state updates by using a different server API as the old
+    mechanism is not recommended by the weave server. This change will also
+    reduce the bandwidth usage.
+
 # 2016-11-11, 1.0.0
 
 Version 1.0.0 is our first release which is suitable for use on production devices.
