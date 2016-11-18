@@ -25,7 +25,7 @@ extern "C" {
 
 #define IOTA_VERSION_MAJOR 1
 #define IOTA_VERSION_MINOR 0
-#define IOTA_VERSION_PATCH 0
+#define IOTA_VERSION_PATCH 1
 #define IOTA_VERSION_SUFFIX ""
 
 #define IOTA_VERSION_STRING                                  \
