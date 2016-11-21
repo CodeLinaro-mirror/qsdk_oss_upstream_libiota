@@ -66,6 +66,10 @@ def _parse_arguments_internal(argv):
 
     parser = argparse.ArgumentParser(description='Run remote tests.')
 
+    parser.add_argument('-b', '--board', metavar='BOARD', required=True,
+                        action='store', help='Board type test will run on.')
+    parser.add_argument('-l', '--label', help='String label for local run.',
+                        action='append')
     parser.add_argument('-r', '--remote', metavar='REMOTE',
                         default='localhost',
                         help='hostname[:port] if the device is connected '
@@ -97,8 +101,10 @@ def main(argv):
     site_utils_path = os.path.join(autotest_path, 'site_utils')
     realpath = os.path.realpath(__file__)
     site_utils_path = os.path.realpath(site_utils_path)
-    host_attributes = {'os_type' : 'linux',
-                       'ssh_user' : arguments.ssh_user}
+    host_attributes = {'os_type': 'iota'}
+    labels = arguments.label or []
+    if 'os:iota' not in labels:
+        labels.append('os:iota')
 
     fb_service = None
     try:
@@ -117,6 +123,7 @@ def main(argv):
 
         return test_runner_utils.perform_run_from_autotest_root(
                     autotest_path, argv, arguments.tests, arguments.remote,
+                    board=arguments.board, labels=labels,
                     args=arguments.args, ignore_deps=not arguments.enforce_deps,
                     results_directory=results_directory,
                     iterations=arguments.iterations,
