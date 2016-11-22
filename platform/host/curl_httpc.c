@@ -257,8 +257,10 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   };
 
   if (iota_request->post_data != NULL) {
-    request->post_data = (char*)IOTA_ALLOC(strlen(iota_request->post_data));
-    strcpy(request->post_data, iota_request->post_data);
+    request->post_data = (char*)IOTA_ALLOC(strlen(iota_request->post_data) + 1);
+    if (request->post_data) {
+      strcpy(request->post_data, iota_request->post_data);
+    }
   }
 
   provider->first_request = request;
