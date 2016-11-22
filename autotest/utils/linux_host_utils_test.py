@@ -52,7 +52,7 @@ class ParseIotaTestLogLineTest(unittest.TestCase):
     def testNominal(self):
         """Test typical no-error usage.
         """
-        line = '[T foo.c:42] Test message'
+        line = '[(0.0)T foo.c:42] Test message'
         entry = linux_host_utils.parse_iota_test_log_line(line)
         self.assertEqual(entry.filename, 'foo.c')
         self.assertEqual(entry.line, 42)
@@ -69,38 +69,38 @@ class ParseIotaTestLogLineTest(unittest.TestCase):
     def testWrongLogType(self):
         """Confirm that non-test-type logs result in an error.
         """
-        error_line = '[E foo.c:42] Test message'
+        error_line = '[(0.0)E foo.c:42] Test message'
         self._wrongLogTypeHelper(error_line)
-        debug_line = '[D foo.c:42] Test message'
+        debug_line = '[(0.0)D foo.c:42] Test message'
         self._wrongLogTypeHelper(debug_line)
-        info_line = '[I foo.c:42] Test message'
+        info_line = '[(0.0)I foo.c:42] Test message'
         self._wrongLogTypeHelper(info_line)
-        warn_line = '[W foo.c:42] Test message'
+        warn_line = '[(0.0)W foo.c:42] Test message'
         self._wrongLogTypeHelper(warn_line)
-        junk_line = '[Z foo.c:42] Test message'
+        junk_line = '[(0.0)Z foo.c:42] Test message'
         self._wrongLogTypeHelper(junk_line)
 
 
     def testNoLogType(self):
         """Confirm that a missing log type field results in an error.
         """
-        with_space = '[ foo.c:42] Test message'
+        with_space = '[(0.0) foo.c:42] Test message'
         self._wrongLogTypeHelper(with_space)
-        no_field = '[foo.c:42] Test message'
+        no_field = '[(0.0)foo.c:42] Test message'
         self._wrongLogTypeHelper(no_field)
 
 
     def testNoCloseBracket(self):
         """Confirm that a missing header termination character is an error.
         """
-        line = '[T foo.c:42 Test message'
+        line = '[(0.0)T foo.c:42 Test message'
         self._wrongLogTypeHelper(line)
 
 
     def testSpacesInFilename(self):
         """Confirm that a file name with spaces is not an error.
         """
-        line = '[T foo bar baz.c:42] Test message'
+        line = '[(0.0)T foo bar baz.c:42] Test message'
         entry = linux_host_utils.parse_iota_test_log_line(line)
         self.assertEqual('foo bar baz.c', entry.filename)
         self.assertEqual(42, entry.line)
@@ -110,25 +110,25 @@ class ParseIotaTestLogLineTest(unittest.TestCase):
     def testNoColon(self):
         """Confirm that a malformed header without a colon is an error.
         """
-        with_space = '[T foo.c 42] Test message'
+        with_space = '[(0.0)T foo.c 42] Test message'
         self._wrongLogTypeHelper(with_space)
-        no_space = '[T foo.c42] Test message'
+        no_space = '[(0.0)T foo.c42] Test message'
         self._wrongLogTypeHelper(no_space)
 
 
     def testNoLineNumber(self):
         """Confirm that a header without a line number is an error.
         """
-        with_colon = '[T foo.c:] Test message'
+        with_colon = '[(0.0)T foo.c:] Test message'
         self._wrongLogTypeHelper(with_colon)
-        no_colon = '[T foo.c] Test message'
+        no_colon = '[(0.0)T foo.c] Test message'
         self._wrongLogTypeHelper(no_colon)
 
 
     def testBadLineNumber(self):
         """Confirm that a line number that isn't a number is an error.
         """
-        line = '[T foo.c:NOTALINENUMBER] Test message'
+        line = '[(0.0)T foo.c:NOTALINENUMBER] Test message'
         self._wrongLogTypeHelper(line)
 
 
@@ -139,13 +139,13 @@ class ParseIotaTestLogLineTest(unittest.TestCase):
         expect_line = 42
         expect_message = ''
 
-        space = '[T foo.c:42] '
+        space = '[(0.0)T foo.c:42] '
         space_entry = linux_host_utils.parse_iota_test_log_line(space)
         self.assertEqual(expect_filename, space_entry.filename)
         self.assertEqual(expect_line, space_entry.line)
         self.assertEqual(expect_message, space_entry.message)
 
-        no_space = '[T foo.c:42]'
+        no_space = '[(0.0)T foo.c:42]'
         no_space_entry = linux_host_utils.parse_iota_test_log_line(no_space)
         self.assertEqual(expect_filename, no_space_entry.filename)
         self.assertEqual(expect_line, no_space_entry.line)
@@ -166,7 +166,7 @@ class ParseIotaTestLogTest(unittest.TestCase):
         expect_filename_2 = 'bar.cc'
         expect_line_2 = 78
         expect_message_2 = 'bar communication'
-        log = '[T foo.c:42] foo message\n[T bar.cc:78] bar communication\n'
+        log = '[(0.0)T foo.c:42] foo message\n[(0.0)T bar.cc:78] bar communication\n'
         entries = linux_host_utils.parse_iota_test_log(log)
         self.assertIsNotNone(entries)
         self.assertEqual(2, len(entries))
@@ -189,7 +189,7 @@ class ParseIotaTestLogTest(unittest.TestCase):
     def testMalformedInput(self):
         """Confirm that malformed input is an error.
         """
-        log = '[T foo.c:42] foo message\n[Z bar.cc:78] bar communication\n'
+        log = '[(0.0)T foo.c:42] foo message\n[(0.0)Z bar.cc:78] bar communication\n'
         with self.assertRaises(ValueError):
             entries = linux_host_utils.parse_iota_test_log(log)
 

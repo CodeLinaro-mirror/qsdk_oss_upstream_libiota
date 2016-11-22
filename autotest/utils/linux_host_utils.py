@@ -54,12 +54,13 @@ def parse_iota_test_log_line(line):
              passing a debug or error log message.  Raises a ValueError if the
              line is malformed.
     """
-    if line[1] != 'T':
+    tindex = line.index(')')
+    if line[tindex + 1] != 'T':
         raise ValueError('Iota test log malformed:%s' % line)
-    colon = line.index(':')
+    colon = line.index(':', tindex + 1)
     entry = TestLogEntry()
-    entry.filename = line[3:colon]
-    bracket = line.index(']')
+    entry.filename = line[tindex + 3:colon]
+    bracket = line.index(']', colon + 1)
     entry.line = int(line[colon+1:bracket])
     entry.message = line[bracket+2:]
     return entry
