@@ -20,7 +20,7 @@ import argparse
 import re
 import subprocess
 import time
-import common
+import iota_common
 import pexpect.fdpexpect
 
 WEAVE_CLIENT = 'weave_client.sh'
@@ -42,47 +42,64 @@ class TestContext(object):
   critical to continue the test.
   """
 
-  def __init__(self, custom_arg=None):
-    self.args = parse_args(custom_arg)
-    self.__args_validation()
+  def _init(self, args):
+    """Initialize Test Context object."""
 
-    self.wifi_ssid = self.args.wifi_ssid
-    if self.wifi_ssid is None:
-      self.wifi_ssid = WIFI_SSID
+    self.wifi_ssid = args.wifi_ssid
+    self.wifi_pwd = args.wifi_pwd
 
-    self.wifi_pwd = self.args.wifi_pwd
-    if self.wifi_pwd is None:
-      self.wifi_pwd = WIFI_PASSWORD
+    self.devobj = iota_common.init_device_type(args.device_type,
+                                               args.usb_port,
+                                               args.sdk_root)
 
-    self.devobj = common.init_device_type(self.args.device_type,
-                                          self.args.usb_port,
-                                          self.args.sdk_root)
+    self.devobj.connect(args.log_file)
 
-    self.devobj.connect(self.args.log_file)
-
-    if self.args.wipeout:
+    if args.wipeout:
       self.device_iota_wipeout()
 
-    self.__test_reset()
+    self.reset_test = args.reset_test
+    if self.reset_test:
+      self.__reset_test()
+
+    self.iterations = args.iterations
+    self.delay = args.delay
+    self.weave_client = args.weave_client
+
     print 'TestContext initialized'
 
-  def __test_reset(self):
+  def __init__(self, custom_arg=None, device_type=None, sdk_root=None,
+               log_file=None, weave_client=WEAVE_CLIENT, wifi_ssid=WIFI_SSID,
+               wifi_pwd=WIFI_PASSWORD, usb_port=None, reset_test=False,
+               wipeout=False, force=False):
+    if custom_arg:
+      args = parse_args(custom_arg)
+    else:
+      args = argparse.Namespace()
+      args.device_type = device_type
+      args.sdk_root = sdk_root
+      args.log_file = log_file
+      args.weave_client = weave_client
+      args.wifi_ssid = wifi_ssid
+      args.wifi_pwd = wifi_pwd
+      args.usb_port = usb_port
+      args.reset_test = reset_test
+      args.wipeout = wipeout
+      args.force = force
+    self._init(args)
+
+  def __reset_test(self):
     self.devobj.reset()
 
     if not self.devobj.wait_for_shell():
       raise RuntimeError('Unable to get shell interface')
 
   def test_setup(self):
-    if self.args.reset_test:
-      self.__test_reset()
+    if self.reset_test:
+      self.__reset_test()
     return True
 
   def test_teardown(self):
-    time.sleep(self.get_delay())
-
-  def __args_validation(self):
-    """Validate arguments passed to test framework."""
-    return None
+    time.sleep(self.delay)
 
   def __get_ticket(self):
     """Use weave_client.sh and generate a regisration ticket."""
@@ -139,22 +156,13 @@ class TestContext(object):
     return self.device_id
 
   def get_iterations(self):
-    if self.args:
-      return self.args.iterations
-    else:
-      return 0
+    return self.iterations
 
   def get_delay(self):
-    if self.args:
-      return self.args.delay
-    else:
-      return 0
+    return self.delay
 
   def get_weave_client(self):
-    if self.args:
-      return self.args.weave_client
-    else:
-      return None
+    return self.weave_client
 
   def get_device_fd(self):
     if self.devobj:
@@ -244,7 +252,7 @@ def parse_args(custom_arg=None):
   parser = argparse.ArgumentParser(
       description='Iota Test Framework.')
 
-  parser = common.common_args(parser)
+  parser = iota_common.common_args(parser)
 
   parser.add_argument(
       '-w', '--weave_client',
@@ -268,19 +276,9 @@ def parse_args(custom_arg=None):
       type=str, default='/tmp/iotatest-log.txt')
 
   parser.add_argument(
-      '--num_mitm_attacks',
-      help='number of MITM attacks nogotofail.mitm is configured to run.',
-      type=int, default=NUM_MITM_ATTACKS)
-
+      '--wifi_ssid', help='wifi AP', type=str, default=WIFI_SSID)
   parser.add_argument(
-      '--libiota_light_dir', help='Directory holding the libiota code (required'
-      ' if building light example code)',
-      type=str)
-
-  parser.add_argument(
-      '--wifi_ssid', help='wifi AP', type=str)
-  parser.add_argument(
-      '--wifi_pwd', help='wifi pwd', type=str)
+      '--wifi_pwd', help='wifi pwd', type=str, default=WIFI_PASSWORD)
 
   parser.add_argument(
       '--reset_before_each_test', dest='reset_test', action='store_true')

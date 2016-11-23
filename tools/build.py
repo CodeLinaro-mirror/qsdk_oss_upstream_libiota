@@ -25,7 +25,7 @@ IOTA_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), '../'))
 sys.path.append(os.path.join(IOTA_ROOT, 'tools/lib/iota/test'))
 
 # pylint: disable=g-import-not-at-top
-import common
+import iota_common
 
 
 def parse_args():
@@ -33,7 +33,7 @@ def parse_args():
   parser = argparse.ArgumentParser(
       description='Iota Build Framework.')
 
-  parser = common.common_args(parser)
+  parser = iota_common.common_args(parser)
 
   parser.add_argument(
       '--build_source', dest='build_source', action='store_true')
@@ -45,7 +45,7 @@ def parse_args():
 
 
 def main(args):
-  devobj = common.init_device_type(args.device_type, None, args.sdk_root)
+  devobj = iota_common.init_device_type(args.device_type, None, args.sdk_root)
 
   if args.build_source:
     devobj.build()
