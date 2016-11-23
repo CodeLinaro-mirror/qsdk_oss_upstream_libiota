@@ -12,8 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-AUTHOR = 'bryanlew'
-NAME = 'host_Light'
+AUTHOR = 'shyamsundarp'
+NAME = 'iota_Light'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
@@ -24,6 +24,6 @@ Executes the Linux host version of the light integration test.
 """
 
 def run(machine):
-    job.run_test('host_Light', host=hosts.create_host(machine))
+    job.run_test('iota_Light', host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

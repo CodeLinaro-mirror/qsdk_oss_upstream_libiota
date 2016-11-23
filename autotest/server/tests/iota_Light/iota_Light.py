@@ -16,22 +16,30 @@ import common
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import linux_host_utils
+from autotest_lib.utils import test_context
 
-class host_Light(test.test):
-    """Runs the Linux host version of the light integration test."""
+class iota_Light(test.test):
+    """Runs the light integration test."""
     version = 1
 
 
     def run_once(self, host=None):
-        """Exercise the light example schema on a Linux host.
+        """Exercise the light example schema on an iota device.
 
         @param host: host object representing the device under test.
         """
         if host is None:
-            raise error.TestFail('host_Light test executed without a host')
+            raise error.TestFail('iota_Light test executed without a host')
         self.host = host
 
-        if not linux_host_utils.sample_linux_host_util(self.host):
-            raise error.TestFail('Sample library call unsuccessful')
+        tctxt = self.host.tctxt
+        if tctxt is None:
+            raise error.TestFail('test context is not initialized for the host object.')
 
-        raise error.TestFail('Test not implemented')
+        tctxt.connect_to_wifi()
+        device_id = tctxt.register()
+
+        # Sample test
+        cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on')
+        if tctxt.weave_client_send_and_expect(cmd, [r'\[.*\] turning light on']) is False:
+            raise error.TestFail('Turning light on test failed')
