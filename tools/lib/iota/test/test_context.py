@@ -32,6 +32,8 @@ COMMAND_TIMEOUT_SECS = 10
 REGISTRATION_TIMEOUT_SECS = 20
 WIFI_SSID = 'GoogleGuest-Legacy'
 WIFI_PASSWORD = None
+DELAY_DEFAULT = 0
+LOGFILE_DEFAULT = '/tmp/iotatest-log.txt'
 NUM_MITM_ATTACKS = 10
 MAX_REGISTRATION_TRIES = 3
 
@@ -62,30 +64,34 @@ class TestContext(object):
     if self.reset_test:
       self.__reset_test()
 
-    self.iterations = args.iterations
     self.delay = args.delay
     self.weave_client = args.weave_client
 
     print 'TestContext initialized'
 
-  def __init__(self, custom_arg=None, device_type=None, sdk_root=None,
-               log_file=None, weave_client=WEAVE_CLIENT, wifi_ssid=WIFI_SSID,
-               wifi_pwd=WIFI_PASSWORD, usb_port=None, reset_test=False,
-               wipeout=False, force=False):
+  def __init__(self, custom_arg=None, arg_dict=None):
     if custom_arg:
       args = parse_args(custom_arg)
-    else:
+    elif isinstance(arg_dict, dict):
       args = argparse.Namespace()
-      args.device_type = device_type
-      args.sdk_root = sdk_root
-      args.log_file = log_file
-      args.weave_client = weave_client
-      args.wifi_ssid = wifi_ssid
-      args.wifi_pwd = wifi_pwd
-      args.usb_port = usb_port
-      args.reset_test = reset_test
-      args.wipeout = wipeout
-      args.force = force
+      def_dict = {'device_type': None,
+                  'sdk_root': None,
+                  'log_file': LOGFILE_DEFAULT,
+                  'weave_client': WEAVE_CLIENT,
+                  'wifi_ssid': WIFI_SSID,
+                  'wifi_pwd': WIFI_PASSWORD,
+                  'usb_port': None,
+                  'reset_test': False,
+                  'wipeout': False,
+                  'force': False,
+                  'instance_name': None,
+                  'delay': DELAY_DEFAULT}
+      nm_dict = vars(args)
+      nm_dict.update(def_dict)
+      nm_dict.update(arg_dict)
+    else:
+      raise RuntimeError('Wrong arguments passed')
+
     self._init(args)
 
   def __reset_test(self):
@@ -156,9 +162,6 @@ class TestContext(object):
     time.sleep(WAIT_AFTER_REGISTRATION_SECS)
     self.device_id = device_id
     return self.device_id
-
-  def get_iterations(self):
-    return self.iterations
 
   def get_delay(self):
     return self.delay
@@ -261,10 +264,7 @@ def parse_args(custom_arg=None):
       help='path to weave_client.sh if it is not in $PATH',
       type=str, default=WEAVE_CLIENT)
 
-  parser.add_argument('--delay', type=int, default=0)
-  parser.add_argument('--iterations',
-                      help='number of test iterations, -1 for infinity',
-                      type=int, default=1)
+  parser.add_argument('--delay', type=int, default=DELAY_DEFAULT)
 
   parser.add_argument(
       '--wipeout', dest='wipeout', action='store_true')
@@ -275,7 +275,7 @@ def parse_args(custom_arg=None):
   parser.add_argument(
       '-l', '--log_file',
       help='interaction log file',
-      type=str, default='/tmp/iotatest-log.txt')
+      type=str, default=LOGFILE_DEFAULT)
 
   parser.add_argument(
       '--wifi_ssid', help='wifi AP', type=str, default=WIFI_SSID)
