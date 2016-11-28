@@ -83,7 +83,7 @@ void iota_log_header_(const char* source_path,
 
   // Displays the time as the amount of seconds since Unix epoch rounded to 7
   // digits (~115 days) and the current number of ticks in the current second.
-  call_vprintf_("[(%i.%i)%c %s:%i] ", (int)(time % 10000000),
+  call_vprintf_("[(%07i.%03i)%c %s:%i] ", (int)(time % 10000000),
                 (int)(ticks_ms % 1000), level_name, basename, line);
 }
 
