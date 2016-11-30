@@ -171,7 +171,10 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
 
 static void registration_callback_(IotaWeaveCloud* cloud, IotaStatus status, void* context) {
   RegistrationResult_* result = (RegistrationResult_*)context;
-  result->callback(status, result->user_data);
+  result->status = status;
+  if (result->callback != NULL) {
+    result->callback(result->status, result->user_data);
+  }
   sem_post(&result->semaphore);
 }
 

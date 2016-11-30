@@ -161,11 +161,6 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
         iota_weave_cloud_register(daemon->cloud, event.u.registration.ticket,
                                   event.u.registration.callback,
                                   event.u.registration.user_data);
-
-        RegistrationResult_* result =
-            (RegistrationResult_*)event.u.registration.user_data;
-        // Finished sending registration request, unblock calling thread.
-        tx_semaphore_put(&result->registration_semaphore);
         break;
       case kDaemonEventTypeApplicationJob:
         if (event.u.application_job.callback != NULL) {
@@ -393,6 +388,7 @@ static void register_callback_(IotaWeaveCloud* cloud,
   }
 
   result->status = status;
+  tx_semaphore_put(&result->registration_semaphore);
 }
 
 IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
@@ -419,6 +415,7 @@ IotaStatus qc_iota_daemon_register(IotaDaemon* daemon,
 
   IotaStatus status = enqueue_job_((IotaDaemon*)qc_daemon, &registration_event);
   if (!is_iota_status_success(status)) {
+    tx_semaphore_delete(&result.registration_semaphore);
     return status;
   }
 
