@@ -337,6 +337,14 @@ static IotaTraitCallbackStatus color_xy_setconfig_(
   example_light_color_mode_set_state(GoogLightDevice_get_color_mode(light),
                                      GoogColorMode_COLOR_MODE_ENUM_COLOR_XY);
 
+  GoogOnOff* onoff = GoogLightDevice_get_power_switch(light);
+  GoogOnOff_OnOffState onoff_state =
+      IOTA_MAP_GET(GoogOnOff_get_state(onoff), state);
+  if (onoff_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    IOTA_LOG_INFO("ColorXy value changed, turning light on.");
+    example_light_onoff_set_state(onoff, GoogOnOff_ON_OFF_STATE_ON);
+  }
+
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -356,7 +364,7 @@ static IotaTraitCallbackStatus color_temp_setconfig_(
   int32_t max_color_temp = IOTA_MAP_GET(state, max_color_temp);
   int32_t color_temp = IOTA_MAP_GET(params, color_temp);
 
-  if (color_temp > min_color_temp || color_temp < max_color_temp) {
+  if (color_temp < min_color_temp || color_temp > max_color_temp) {
     IOTA_LOG_WARN("ColorTemp: %" PRId32 " out of specified bounds", color_temp);
     *error = GoogColorTemp_ERROR_VALUE_OUT_OF_RANGE;
     return kIotaTraitCallbackStatusFailure;
@@ -369,6 +377,13 @@ static IotaTraitCallbackStatus color_temp_setconfig_(
   example_light_color_mode_set_state(GoogLightDevice_get_color_mode(light),
                                      GoogColorMode_COLOR_MODE_ENUM_COLOR_TEMP);
 
+  GoogOnOff* onoff = GoogLightDevice_get_power_switch(light);
+  GoogOnOff_OnOffState onoff_state =
+      IOTA_MAP_GET(GoogOnOff_get_state(onoff), state);
+  if (onoff_state == GoogOnOff_ON_OFF_STATE_OFF) {
+    IOTA_LOG_INFO("ColorTemp value changed, turning light on.");
+    example_light_onoff_set_state(onoff, GoogOnOff_ON_OFF_STATE_ON);
+  }
   return kIotaTraitCallbackStatusSuccess;
 }
 
@@ -444,8 +459,8 @@ void example_light_configure(GoogLightDevice* light,
     GoogColorTemp_State* color_temp_state =
         GoogColorTemp_get_state(color_temp_trait);
     example_light_color_temp_set_state(color_temp_trait, 370);
-    IOTA_MAP_SET(color_temp_state, min_color_temp, 500);
-    IOTA_MAP_SET(color_temp_state, max_color_temp, 153);
+    IOTA_MAP_SET(color_temp_state, min_color_temp, 153);
+    IOTA_MAP_SET(color_temp_state, max_color_temp, 500);
   }
 }
 
