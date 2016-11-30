@@ -12,19 +12,20 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+"""Dummy auto test."""
+
 import logging
 import os
 
-import common
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import linux_host_utils
+
 
 class host_Dummy(test.test):
     """Runs a minimal Linux host test to verify test infrastructure.
     """
     version = 1
-
 
     def run_once(self, host=None):
         """Minimal test for verifying test infrastructure.

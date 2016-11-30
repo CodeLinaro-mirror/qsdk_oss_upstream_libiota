@@ -1,13 +1,13 @@
 #!/usr/bin/python
-# Copyright 2016 The Chromium OS Authors. All rights reserved.
+# Copyright 2016 Google Inc. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
 import argparse
+import logging
 import os
 import sys
 
-import logging
 # Turn the logging level to INFO before importing other autotest
 # code, to avoid having failed import logging messages confuse the
 # test_droid user.
@@ -68,6 +68,18 @@ def _parse_arguments_internal(argv):
 
     parser.add_argument('-b', '--board', metavar='BOARD', required=True,
                         action='store', help='Board type test will run on.')
+    parser.add_argument('--binary_path', metavar='binary path',
+                        action='store', help='Location of binary to test.')
+    parser.add_argument('--usb_port', metavar='usb port',
+                        action='store', help='usb port for serial communication.')
+    parser.add_argument('--weave_client', metavar='weave client',
+                        action='store', help='weave_client binary path.')
+    parser.add_argument('--wifi_ssid', metavar='wifi ssid',
+                        action='store', help='wifi ssid.')
+    parser.add_argument('--wifi_pwd', metavar='wifi pwd',
+                        action='store', help='wifi pwd.')
+    parser.add_argument('--instance_name', metavar='instance name',
+                        action='store', help='Instance name of the device.')
     parser.add_argument('-l', '--label', help='String label for local run.',
                         action='append')
     parser.add_argument('-r', '--remote', metavar='REMOTE',
@@ -101,7 +113,14 @@ def main(argv):
     site_utils_path = os.path.join(autotest_path, 'site_utils')
     realpath = os.path.realpath(__file__)
     site_utils_path = os.path.realpath(site_utils_path)
-    host_attributes = {'os_type': 'iota'}
+    host_attributes = {'os_type': 'iota',
+                       'device_type': arguments.board,
+                       'binary_path': arguments.binary_path,
+                       'usb_port': arguments.usb_port,
+                       'weave_client': arguments.weave_client,
+                       'wifi_ssid': arguments.wifi_ssid,
+                       'wifi_pwd': arguments.wifi_pwd,
+                       'instance_name': arguments.instance_name}
     labels = arguments.label or []
     if 'os:iota' not in labels:
         labels.append('os:iota')
