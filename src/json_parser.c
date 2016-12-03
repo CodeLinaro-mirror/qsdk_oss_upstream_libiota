@@ -46,7 +46,7 @@ IotaStatus iota_tokenize_json(IotaJsonContext* json_context,
                                          IOTA_JSON_MAX_TOKEN_COUNT);
 
   if (json_context->token_count <= 0) {
-    IOTA_LOG_ERROR("Failed to parse json");
+    IOTA_LOG_ERROR("Failed to parse json err_code(%d)", json_context->token_count);
     IOTA_LOG_LINES_ERROR(*json);
     return kIotaStatusCommandParseFailure;
   }
