@@ -106,7 +106,7 @@ class Mw300(Device):
     time.sleep(WAIT_AFTER_RESET_SECS)
     return rv
 
-  def connect(self, log_file, instance_name):
+  def connect(self, log_file, binary_path=None, instance_name=None):
     # Open a connection to the mw302
     print 'Connecting to mw302'
     self.ser = self.__open_serial(self.usb_port)

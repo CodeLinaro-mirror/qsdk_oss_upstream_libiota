@@ -55,7 +55,7 @@ class TestContext(object):
                                                args.usb_port,
                                                args.sdk_root)
 
-    self.devobj.connect(args.log_file, args.instance_name)
+    self.devobj.connect(args.log_file, args.binary_path, args.instance_name)
 
     if args.wipeout:
       self.device_iota_wipeout()
@@ -84,6 +84,7 @@ class TestContext(object):
                   'reset_test': False,
                   'wipeout': False,
                   'force': False,
+                  'binary_path': None,
                   'instance_name': None,
                   'delay': DELAY_DEFAULT}
       nm_dict = vars(args)
@@ -288,6 +289,8 @@ def parse_args(custom_arg=None):
       '--no_reset_before_each_test', dest='test_test', action='store_false')
   parser.set_defaults(reset_test=False)
 
+  parser.add_argument('--binary_path', help='path of host binary',
+                      type=str)
   parser.add_argument('--instance_name', help='instance name of host binary',
                       type=str)
 
