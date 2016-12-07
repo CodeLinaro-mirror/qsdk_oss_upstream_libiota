@@ -24,8 +24,8 @@ environment should be set up as outlined in the document.
 
 ## Compile Iota Samples
 
-This sample acts as a simple light device with support for on/off and brightness
-setting commands from the server.
+This sample acts as a simple light device with support for on/off, brightness,
+colorXY and color temperature traits.
 
 ```
 cd "$LIBIOTA_ROOT_DIR/"
