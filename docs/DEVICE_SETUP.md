@@ -66,8 +66,8 @@ to give the ticket to the Iota library running on the device. The ticket should
 be sent to the device over a secure channel. If it is intercepted in flight, the
 eavesdropper could redeem the ticket and impersonate your device.
 
-Our sample code accepts the registration ticket as a command line flag on Linux.
-On the MW302 and QC4010, we add an `iota-register` command to the serial interface.
+Our examples accept the registration ticket using `iota-register` CLI command
+over the serial interface.
 
 5.  Pass the Registration Ticket to Iota.
 

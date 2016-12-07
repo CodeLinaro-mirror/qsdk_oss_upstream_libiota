@@ -10,6 +10,7 @@ respective platform directories:
 
 * [Marvell mw302](/platform/mw302/README.md)
 * [Qualcomm qc4010](/platform/qc4010/README.md)
+* [Posix Host](/platform/host/README.md)
 
 ## Prerequisites
 
