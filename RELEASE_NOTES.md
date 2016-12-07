@@ -1,17 +1,51 @@
+# 2016-12-12, 1.1.0
+
+This release includes bug fixes, enhancements and optimizations. The only
+interface change is in the example host dev-framework related to passing a
+device name.
+
+This release passes all functional CTS test cases.
+
+## Changes in libiota
+
+*   Fixed a bug related to iota_daemon_register which was not returning correct
+    status due to a race condition.
+*   Added support for logging heap usage using iota-debug-stats CLI command.
+    Refer to [docs/TRACING_MEMORY.md](docs/TRACING_MEMORY.md) for more details.
+*   Added television interface and trait support.
+*   Enhanced Host examples to add more CLI-commands.
+*   Added support in the host dev-framework to take device name as input in
+    order to enable running multiple instances of a device type on the same
+    host.
+*   Optimized usage of qc4010 SSL context, saving around 50K of RAM.
+*   Fixed a bug related to https connection timeouts in MW302.
+*   Fixed CTS test failures in light example.
+
+## Known Issues
+
+*   QC4010 firmware 5.0.0.71 has rare Wifi connectivity issues, where a
+    previously working and connected device loses Wifi connectivity and cannot
+    reconnect without a device reset.
+
+*   QC4010 firmware 5.0.0.71 has known stability issues particularly when
+    numerous https requests are made within a short timespan. We are actively
+    working on this with Qualcomm.
+
 # 2016-11-18, 1.0.1
 
 This release optimizes device state updates to the server. No changes to third
 party code are required for this release.
 
 ## Changes in libiota
+
 *   Optimized device state updates by using a different server API as the old
     mechanism is not recommended by the weave server. This change will also
     reduce the bandwidth usage.
 
 # 2016-11-11, 1.0.0
 
-Version 1.0.0 is our first release which is suitable for use on production devices.
-There is no code change in the iota library since 1.0.0-rc-2 release.
+Version 1.0.0 is our first release which is suitable for use on production
+devices. There is no code change in the iota library since 1.0.0-rc-2 release.
 
 ## Changes in libiota
 
@@ -33,10 +67,10 @@ There is no code change in the iota library since 1.0.0-rc-2 release.
 
 ## Known Issues
 
-*   QC4010 firmware 5.0.0.71 has rare Wifi connectivity issues, where a previously
-    working and connected device loses Wifi connectivity and cannot reconnect
-    without a device reset. We are working with Qualcomm on characterizing the
-    issue.
+*   QC4010 firmware 5.0.0.71 has rare Wifi connectivity issues, where a
+    previously working and connected device loses Wifi connectivity and cannot
+    reconnect without a device reset. We are working with Qualcomm on
+    characterizing the issue.
 
 *   QC4010 firmware 5.0.0.71 has known stability issues particularly when
     numerous https requests are made within a short timespan. We are actively
@@ -45,7 +79,6 @@ There is no code change in the iota library since 1.0.0-rc-2 release.
 *   Only one instance of the host light example can run per machine. This is due
     to file name assumptions. We expect to address this issue in the next
     release.
-
 
 # 2016-11-07, 1.0.0-rc-2
 
