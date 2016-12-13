@@ -13,7 +13,7 @@ This release passes all functional CTS test cases.
 *   Added support for logging heap usage using iota-debug-stats CLI command.
     Refer to [docs/TRACING_MEMORY.md](docs/TRACING_MEMORY.md) for more details.
 *   Added television interface and trait support.
-*   Enhanced Host examples to add more CLI-commands.
+*   Enhanced host examples to add more CLI-commands.
 *   Added support in the host dev-framework to take device name as input in
     order to enable running multiple instances of a device type on the same
     host.
