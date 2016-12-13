@@ -2,14 +2,14 @@
 
 Trait ID: 0x00010011
 
+
 ## States
 
 | State | Type | Comments |
 | ----- | ---- | -------- |
 | volume| Int32 (0 - 100)| **Required**<br><br>Current volume setting.|
 | muted| Bool| **Required**<br><br>Whether or not the volume is muted.|
-**Note:** No structs defined for this trait.<br>
-**Note:** No enums defined for this trait.<br>
+
 ## Commands
 
 ### SetConfig
@@ -19,7 +19,7 @@ Trait ID: 0x00010011
 | muted| Bool| **Optional**<br><br>Whether or not the volume is muted.|
 <br>
 
-**Note:** No results defined for this command.<br>
+
 ## Errors
 
 | Number | Error | Comments |

@@ -2,12 +2,13 @@
 
 Trait ID: 0x0001000c
 
+
 ## States
 
 | State | Type | Comments |
 | ----- | ---- | -------- |
 | units| [TemperatureUnits](#TemperatureUnits)| **Required**<br><br>Current display units setting.|
-**Note:** No structs defined for this trait.<br>
+
 ## Enums
 
 ### TemperatureUnits
@@ -16,6 +17,7 @@ Trait ID: 0x0001000c
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
 | 1| FAHRENHEIT| Degrees Fahrenheit.|
 | 2| CELSIUS| Degrees Celsius.|
+
 ## Commands
 
 ### SetConfig
@@ -24,7 +26,7 @@ Trait ID: 0x0001000c
 | units| [TemperatureUnits](#TemperatureUnits)| **Optional**<br><br>Current display units setting.|
 <br>
 
-**Note:** No results defined for this command.<br>
+
 ## Errors
 
 | Number | Error | Comments |

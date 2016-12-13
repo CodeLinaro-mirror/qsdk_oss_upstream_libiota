@@ -11,12 +11,14 @@ capability flag that determines whether or not the free form label can be
 changed via the SetConfig command. 
 
 The current input should be reflected in the current_input state.
+
 ## States
 
 | State | Type | Comments |
 | ----- | ---- | -------- |
 | current_input| uInt32| **Required**<br><br>The active video input.|
 | input_list| | **Required**<br><br>The list of supported video inputs.|
+
 ## Structs
 
 ### InputConfig struct
@@ -31,6 +33,7 @@ The current input should be reflected in the current_input state.
 | supports_label_writes| Bool| **Required**<br><br>True if the label of this input can be overwritten by the SetConfig commands.|
 | type| [InputType](#InputType)| **Required**<br><br>The type of this input.|
 | type_index| uInt32 (> 1)| **Required**<br><br>One-based index per VideoInputType, so that the user can distinguish HDMI 1 from HDMI 2, regardless of the label.|
+
 ## Enums
 
 ### InputType
@@ -46,6 +49,7 @@ The current input should be reflected in the current_input state.
 | 7| SVIDEO| Super-Video.|
 | 8| TUNER| Internal RF Tuner.|
 | 9| USB| USB-C or similar.|
+
 ## Commands
 
 ### SetConfig
@@ -55,7 +59,7 @@ The current input should be reflected in the current_input state.
 | input_list| | **Optional**<br><br>Zero or more InputConfigs representing changes to the input_list array in the State struct.|
 <br>
 
-**Note:** No results defined for this command.<br>
+
 ## Errors
 
 | Number | Error | Comments |

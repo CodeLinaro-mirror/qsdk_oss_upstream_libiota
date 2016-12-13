@@ -2,13 +2,13 @@
 
 Trait ID: 0x00010006
 
+
 ## States
 
 | State | Type | Comments |
 | ----- | ---- | -------- |
 | brightness| Float (0.0 - 1.0)| **Required**<br><br>Current brightness of the light source.|
-**Note:** No structs defined for this trait.<br>
-**Note:** No enums defined for this trait.<br>
+
 ## Commands
 
 ### SetConfig
@@ -17,7 +17,7 @@ Trait ID: 0x00010006
 | brightness| Float (0.0 - 1.0)| **Optional**<br><br>Current brightness of the light source.|
 <br>
 
-**Note:** No results defined for this command.<br>
+
 ## Errors
 
 | Number | Error | Comments |
