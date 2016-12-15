@@ -142,9 +142,8 @@ static void cli_wifi_connect_(int argc, char** argv) {
   strcpy(wlan_config.ssid, argv[1]);
 
   if (argc > 2) {
-    IOTA_LOG_INFO("Trying to connect w/WPA2");
-    // global_network_config.security.type = WLAN_SECURITY_WILDCARD;
-    wlan_config.security.type = WLAN_SECURITY_WPA2;
+    IOTA_LOG_INFO("Trying to connect to secure WIFI");
+    wlan_config.security.type = WLAN_SECURITY_WILDCARD;
     strcpy(wlan_config.security.psk, argv[2]);
     wlan_config.security.psk_len = strlen(argv[2]);
   }
