@@ -77,7 +77,7 @@ class Certificate(object):
 
     # Verify that the fingerprint in the comment matches the output of openssl.
     m = re.search(r'SHA1 Fingerprint: (.*)', self.comments)
-    if fingerprint_text.lower() != m.group(1):
+    if fingerprint_text.lower() != m.group(1).lower():
       raise Exception('Fingerprint does not match comment:\n %s != %s' %
                       (self.fingerprint_bytes, m.group(1)))
 
