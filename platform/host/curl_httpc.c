@@ -305,8 +305,12 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
   curl_easy_setopt(request->curl_handle, CURLOPT_SSL_CIPHER_LIST,
                    IOTA_CURL_SSL_CIPHER_LIST);
 
-  curl_easy_setopt(request->curl_handle, CURLOPT_TIMEOUT_MS,
-                   iota_request->timeout);
+  // Enforce inactivity timeout by checking whether received data
+  // rate is lower than CURLOPT_LOW_SPEED_LIMIT for over
+  // CURLOPT_LOW_SPEED_TIME period.
+  curl_easy_setopt(request->curl_handle, CURLOPT_LOW_SPEED_LIMIT, 1L);
+  curl_easy_setopt(request->curl_handle, CURLOPT_LOW_SPEED_TIME,
+                   iota_request->timeout / 1000);
 
   for (size_t i = 0; i < iota_request->header_count; ++i) {
     IotaStatus header_status = add_request_header_(
@@ -493,7 +497,8 @@ void curl_iota_httpc_execute(IotaHttpClientProvider* provider, int timeout_ms) {
       }
 
       if (m->data.result != CURLE_OK) {
-        IOTA_LOG_ERROR("curl error: %s", curl_easy_strerror(m->data.result));
+        IOTA_LOG_ERROR("curl error: %s error_code: %d",
+                       curl_easy_strerror(m->data.result), m->data.result);
       }
       complete_request_(status, provider, request);
     }

@@ -288,6 +288,13 @@ CURLcode curl_easy_setopt(CURL* curl, CURLoption option, ...) {
       IOTA_ASSERT(i == 1L, "Curl disabled peer verification\n");
       break;
     }
+    case CURLOPT_LOW_SPEED_LIMIT: {
+      // Not simulated in test framework, hence no op.
+      break;
+    }
+    case CURLOPT_LOW_SPEED_TIME:
+    // TODO(borthakur): Enhance the test framework to support low speed time.
+    // For now, treat this as timeout.
     case CURLOPT_TIMEOUT_MS: {
       t = va_arg(ap, unsigned int);
       fake_easy->timeout = t;

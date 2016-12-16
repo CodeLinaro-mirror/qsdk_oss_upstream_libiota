@@ -44,6 +44,7 @@ struct IotaMwRequest_ {
 
   bool is_complete;
   uint64_t timeout_ticks;
+  uint32_t timeout;
   IotaStatus request_status;
 
   IotaHttpClientResponse* response;
@@ -120,6 +121,9 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
   if (ret > 0) {
     iota_buffer_set_length(&response->data_buf,
                            iota_buffer_get_length(&response->data_buf) + ret);
+    request->timeout_ticks =
+        os_total_ticks_get() + os_msec_to_ticks(request->timeout);
+
     if (request->stream_response_callback != NULL) {
       ssize_t consumed = request->stream_response_callback(
           request->request_status, response, request->user_data);
@@ -168,6 +172,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .stream_response_callback = iota_request->stream_response_callback,
       .next = mw_httpc->first_request,
       .request_status = kIotaStatusSuccess,
+      .timeout = iota_request->timeout,
       .timeout_ticks =
           (os_total_ticks_get() + os_msec_to_ticks(iota_request->timeout)),
   };
