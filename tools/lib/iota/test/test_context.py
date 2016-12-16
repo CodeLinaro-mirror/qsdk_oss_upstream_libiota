@@ -36,6 +36,10 @@ DELAY_DEFAULT = 0
 LOGFILE_DEFAULT = '/tmp/iotatest-log.txt'
 NUM_MITM_ATTACKS = 10
 MAX_REGISTRATION_TRIES = 3
+IOTA_DAEMON_CREATE_CLI_CMD = 'iota-daemon-create\r'
+IOTA_DAEMON_DESTROY_CLI_CMD = 'iota-daemon-destroy\r'
+ON_CLI_COMMAND = 'iota-update-power-switch on\r'
+OFF_CLI_COMMAND = 'iota-update-power-switch off\r'
 
 
 class TestContext(object):
@@ -62,7 +66,7 @@ class TestContext(object):
 
     self.reset_test = args.reset_test
     if self.reset_test:
-      self.__reset_test()
+      self.reset_device()
 
     self.delay = args.delay
     self.weave_client = args.weave_client
@@ -95,7 +99,7 @@ class TestContext(object):
 
     self._init(args)
 
-  def __reset_test(self):
+  def reset_device(self):
     self.devobj.reset()
 
     if not self.devobj.wait_for_shell():
@@ -103,7 +107,7 @@ class TestContext(object):
 
   def test_setup(self):
     if self.reset_test:
-      self.__reset_test()
+      self.reset_device()
     return True
 
   def test_teardown(self):
@@ -216,6 +220,52 @@ class TestContext(object):
       raise RuntimeError('Unable to wipeout')
     if not self.devobj.wait_for_shell():
       raise RuntimeError('Unable to get shell interface')
+
+  def verify_device_resource_output(self, test_delay, out_file, expect_list):
+    test_success = True
+    device_fd = self.get_device_fd()
+    weave_client_cmd = ' '.join([self.get_weave_client(), 'device', '-s',
+                                 '-v', '-d', self.device_id])
+
+    # As we don't expect specific output when a command is sent. We need the below
+    # block of code to fetch serial output to logfile.
+    try:
+      device_fd.expect(pexpect.EOF, timeout=test_delay)
+      raise error.TestFail('Failed due to unexpected error in serial output')
+    except pexpect.TIMEOUT:
+      # Normal behavior
+      pass
+    except:
+      raise error.TestFail('Failed due to unexpected error in serial output')
+
+    # Check server state after delay so that enough time is provided for
+    # state to be updated.
+    weave_client_output = pexpect.spawn(weave_client_cmd,
+                                        logfile=file(out_file, 'a'))
+    try:
+      for pattern in expect_list:
+        weave_client_output.expect(pattern)
+    except:
+      test_success = False
+    finally:
+      weave_client_output.expect(pexpect.EOF)
+    return test_success
+
+  def verify_powerswitch_server_changes(self, test_delay, out_file, is_on):
+    expect_list = ['\'components\'', '\'powerSwitch\'']
+    if is_on:
+      expect_list.append('\'state\': \'on\'')
+    else:
+      expect_list.append('\'state\': \'off\'')
+    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+
+  def verify_firmware_version(self, test_delay, out_file, ver):
+    expect_list = ['\'components\'', '\'device\'', '\'firmwareVersion\': \'%s\'' % ver]
+    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+
+  def verify_connection_status_online(self, test_delay, out_file):
+    expect_list = [r'Connection status:.*online']
+    return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
 
 def expect_pattern_list(device_fd, expect_pattern, tmout):

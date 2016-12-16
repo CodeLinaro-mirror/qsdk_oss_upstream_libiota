@@ -236,9 +236,9 @@ static void host_iota_daemon_run_(void* args) {
     }
   }
 
-  IOTA_LOG_INFO("Exited daemon loop.");
   host_iota_daemon_destroy_(daemon);
   sem_post(host_daemon->exit_semaphore);
+  IOTA_LOG_INFO("Daemon thread terminated.");
 }
 
 IotaStatus host_iota_daemon_register(

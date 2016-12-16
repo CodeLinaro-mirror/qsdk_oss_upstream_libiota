@@ -12,18 +12,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-AUTHOR = 'shyamsundarp'
-NAME = 'iota_Light'
+AUTHOR = 'bryanlew'
+NAME = 'host_dummy'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
 ATTRIBUTES = 'suite:host-all'
 
 DOC = """
-Executes the Linux host version of the light integration test.
+Executes a dummy minimal test for to verify test infrastructure.
 """
 
 def run(machine):
-    job.run_test('iota_Light', host=hosts.create_host(machine))
+    job.run_test('host_dummy', host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

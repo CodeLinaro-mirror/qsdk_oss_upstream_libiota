@@ -58,6 +58,12 @@ class Host(Device):
       raise IOError('binary path is not defined')
     if os.path.isfile(binary_path) is False:
       raise IOError('%s doesn\'t exist' % binary_path)
+
+    # Cache binary path and instance name to the host object
+    self.binary_path = binary_path
+    self.instance_name = instance_name
+    self.log_file = log_file
+
     cmd = binary_path
     if instance_name:
       cmd = ' '.join([cmd, '-n', instance_name])
@@ -65,5 +71,11 @@ class Host(Device):
     self.device_fd = pexpect.spawn(cmd)
     if self.device_fd is None:
       raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'w')
+    self.device_fd.logfile = file(log_file, 'a')
+
+  def reset(self):
+    self.device_fd.sendcontrol('c')
+    self.device_fd.expect(pexpect.EOF)
+    self.connect(self.log_file, self.binary_path, self.instance_name)
+    return True
 

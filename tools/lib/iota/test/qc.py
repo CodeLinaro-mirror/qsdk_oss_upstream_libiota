@@ -135,5 +135,5 @@ class Qc4010(Device):
                                                timeout=SERIAL_TIMEOUT_SECS)
     if self.device_fd is None:
       raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'w')
+    self.device_fd.logfile = file(log_file, 'a')
 
