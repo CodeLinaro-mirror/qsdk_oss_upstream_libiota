@@ -32,7 +32,7 @@ args_dict = utils.args_to_dict(args)
 
 def run(machine):
     cts_binary = args_dict.pop('cts_binary', 'cts') # Expects cts binary in PATH if not passed by user
-    use_strict = args_dict.pop('strict', True)
+    use_strict = args_dict.pop('strict', 'True')
     verbosity = args_dict.pop('verbosity', 'info')
     job.run_test('cts_test', cts_binary=cts_binary, test_mode='standard',
                  test_timeout=600, strict=use_strict,

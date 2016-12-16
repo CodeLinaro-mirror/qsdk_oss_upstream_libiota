@@ -45,9 +45,6 @@ class cts_test(test.test):
             raise error.TestFail('cts_test executed without a host')
         self.host = host
 
-        print 'strict: ' + str(strict)
-        print 'cts_binary: ' + cts_binary
-        print 'verbosity: ' + str(verbosity)
         tctxt = TestContext(arg_dict=self.host.test_args)
         tctxt.connect_to_wifi()
         device_id = tctxt.register()
