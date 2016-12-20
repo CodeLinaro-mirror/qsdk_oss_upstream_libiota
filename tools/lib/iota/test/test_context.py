@@ -184,10 +184,13 @@ class TestContext(object):
                              tmout=COMMAND_TIMEOUT_SECS):
     return send_and_expect(self.get_device_fd(), command, expect_pattern, tmout)
 
+  def build_weave_client_cmd(self, command):
+    return [self.get_weave_client()] + command + [self.device_id]
+
   def weave_client_send_and_expect(self, command, expect_pattern,
                                    tmout=COMMAND_TIMEOUT_SECS):
     """Send commands through weave_client and expect using device_fd."""
-    cmd = [self.get_weave_client()] + command + [self.device_id]
+    cmd = self.build_weave_client_cmd(command)
     print 'Sending weave_client command: %s' % cmd
     subprocess.check_output(cmd)
     device_fd = self.get_device_fd()

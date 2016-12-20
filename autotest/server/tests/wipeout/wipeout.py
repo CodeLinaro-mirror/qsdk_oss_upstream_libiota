@@ -39,11 +39,11 @@ class wipeout(test.test):
     self.host = host
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    tctxt.connect_to_wifi()
 
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
 
-      tctxt.connect_to_wifi()
       tctxt.register()
 
       if device_traits.check_name_success(tctxt,

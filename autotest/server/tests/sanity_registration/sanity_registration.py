@@ -17,7 +17,6 @@
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils.test_context import TestContext
-import pexpect.fdpexpect
 
 
 # pylint: disable=invalid-name
@@ -44,7 +43,7 @@ class sanity_registration(test.test):
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
       # wipeout and register
-      device_id = tctxt.register()
+      tctxt.register()
 
       # verify online status
       print 'Verifying online status: '
