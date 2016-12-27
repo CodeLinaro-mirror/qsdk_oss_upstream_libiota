@@ -66,7 +66,7 @@ class cts_test(test.test):
         else:
           cts_output.expect(r'FAIL.*\n', timeout=5)
         test_failed = True
-      except pexpect.TIMEOUT:
+      except (pexpect.TIMEOUT, pexpect.EOF) as e:
         pass
       cts_output.expect(pexpect.EOF)
     finally:
