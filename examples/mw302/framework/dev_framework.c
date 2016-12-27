@@ -38,10 +38,6 @@ static bool is_mw_iota_dev_connected_ = false;
 /** Synchronizes application framework and device startup. */
 static os_semaphore_t wlan_sem;
 
-// Timer for logging debug information like memory stats.
-static bool is_debug_timer_active_ = false;
-static os_timer_t debug_timer_;
-
 /**
  * Handles app framework events for early development.
  *
@@ -129,6 +125,10 @@ static int app_framework_init_() {
 }
 
 #ifndef DISABLE_CLI
+// Timer for logging debug information like memory stats.
+static bool is_debug_timer_active_ = false;
+static os_timer_t debug_timer_;
+
 static void cli_wifi_connect_(int argc, char** argv) {
   if (argc < 2) {
     IOTA_LOG_ERROR("Expected ssid");

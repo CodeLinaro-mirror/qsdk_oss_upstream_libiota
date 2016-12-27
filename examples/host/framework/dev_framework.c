@@ -47,9 +47,6 @@ IotaStatus (*iota_daemon_queue_application_job)(
     IotaDaemonApplicationCallback callback,
     void* context) = host_iota_daemon_queue_application_job;
 
-static timer_t debug_timer_;
-static bool is_debug_timer_active_ = false;
-
 static char network_iface[IFNAMSIZ];
 static char host_instance_name_[NAME_MAX + 1];
 
@@ -59,6 +56,9 @@ static bool connectivity_check_(char* network_iface);
 static void registration_complete_(IotaStatus status, void* context);
 
 #ifndef DISABLE_CLI
+static timer_t debug_timer_;
+static bool is_debug_timer_active_ = false;
+
 static host_cli_command cli_commands[HOST_CLI_MAX_COMMANDS];
 static int registered_cmds;
 
