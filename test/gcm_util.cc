@@ -57,8 +57,7 @@ std::string BuildGcmCommandChunk(const std::string& json_command,
   std::string payload_str = payload_buf.ToString();
 
   IotaJsonObjectPair data[] = {
-      iota_json_object_pair("key", iota_json_string("notification")),
-      iota_json_object_pair("value",
+      iota_json_object_pair("notification",
                             iota_json_string_with_length(payload_str.c_str(),
                                                          payload_str.size())),
   };
@@ -70,10 +69,10 @@ std::string BuildGcmCommandChunk(const std::string& json_command,
       iota_json_object_pair("category", iota_json_string("js")),
       iota_json_object_pair("collapse_key",
                             iota_json_string("do_not_collapse")),
-      iota_json_object_pair("data", iota_json_array(&data_value, 1)),
+      iota_json_object_pair("data", data_value),
       iota_json_object_pair("message_id", iota_json_string_with_length(
                                               msg_id.c_str(), msg_id.size())),
-    iota_json_object_pair("sent", iota_json_uint32(123456778)), 
+      iota_json_object_pair("sent", iota_json_uint32(123456778)),
       iota_json_object_pair("time_to_live", iota_json_uint32(299))};
 
   TestBuffer message_buf;

@@ -800,14 +800,12 @@ TEST(WeaveTest, GcmDeviceDeletedNotifcation) {
   std::string device_deleted_gcm_message = CompactJson(R"'({
       "category": "js",
       "collapse_key": "do_not_collapse",
-      "data": [
+      "data":
           {
-              "key": "notification",
-              "value": "{\"kind\":\"weave#notification\",
+              "notification": "{\"kind\":\"weave#notification\",
               \"type\":\"DEVICE_DELETED\",
               \"deviceId\":\"TEST_DEVICE_ID\"}",
-          }
-      ],
+          },
       "message_id": "0:1466444322807000%00000d49f9fd7ece",
       "from": "800881107874",
       "time_to_live": 300
@@ -863,14 +861,12 @@ TEST(WeaveTest, GcmDeviceDeletedNotificationWrongDeviceId) {
   std::string wrong_device_deleted_gcm_message = CompactJson(R"'({
       "category": "js",
       "collapse_key": "do_not_collapse",
-      "data": [
+      "data":
           {
-              "key": "notification",
-              "value": "{\"kind\":\"weave#notification\",
+              "notification": "{\"kind\":\"weave#notification\",
               \"type\":\"DEVICE_DELETED\",
               \"deviceId\":\"WRONG_DEVICE_ID\"}",
-          }
-      ],
+          },
       "message_id": "0:1466444322807000%00000d49f9fd7ecd",
       "from": "800881107873",
       "time_to_live": 300

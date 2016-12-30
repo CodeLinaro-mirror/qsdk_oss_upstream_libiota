@@ -40,19 +40,13 @@
 static const unsigned kGcmConnectInactivityTimeout = 62000;
 
 static const char kGcmRegisterPath[] = "subscribe";
-static const char kGcmConnectPath[] = "bind";
+static const char kGcmConnectPath[] = "connect/bind";
 
 // The GCM field key for authorized entities in the register request.
 static const char kGcmAuthorizedEntityName[] = "authorizedEntity";
 
 // The GCM field key for the data array with the Weave notification.
 static const char kGcmDataName[] = "data";
-
-// The GCM literal "key" in the data key/value pair.
-static const char kGcmKeyName[] = "key";
-
-// The GCM field key for the value in the data key/value pair.
-static const char kGcmValueName[] = "value";
 
 // The GCM text value that denotes a notification in the data key/value pair,
 // i.e., {"key":"notification","value":"..."}
@@ -396,16 +390,14 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
                                                  IotaBuffer* dest) {
   int data_index = iota_gcm_scan_data_field_(json_context, payload_id);
 
-  IotaConstBuffer key = {};
   IotaField data_table[] = {
-      iota_field_byte_array(kGcmKeyName, &key, kIotaFieldRequired),
-      iota_field_string(kGcmValueName, (char*)dest->bytes, kIotaFieldRequired,
-                        dest->capacity),
+      iota_field_string(kGcmNotification, (char*)dest->bytes,
+                        kIotaFieldRequired, dest->capacity),
   };
 
-  IotaStatus status = iota_scan_json(json_context, data_table,
-                          iota_field_count(sizeof(data_table)),
-                          data_index + 1);
+  IotaStatus status =
+      iota_scan_json(json_context, data_table,
+                     iota_field_count(sizeof(data_table)), data_index);
 
   // We must set the length manually because iota_field_string() doesn't know
   // the string is part of an IotaBuffer.
@@ -413,15 +405,7 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
 
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR(
-        "GCM connect: Failed to find key/value pair in data. Status: %d",
-        status);
-    IOTA_LOG_LINES_ERROR(json_context->json);
-    return false;
-  }
-
-  if (iota_const_buffer_strcmp(&key, kGcmNotification) != 0) {
-    IOTA_LOG_ERROR(
-        "GCM connect: Failed to find notification in key/value. Status: %d",
+        "GCM connect: Failed to find notification in gcm message. Status: %d",
         status);
     IOTA_LOG_LINES_ERROR(json_context->json);
     return false;

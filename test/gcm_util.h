@@ -26,7 +26,7 @@ namespace iota {
 namespace testing {
 
 static const char kGcmAckUrl[] = IOTA_GCM_URL "/ack";
-static const char kGcmBindUrl[] = IOTA_GCM_URL "/bind";
+static const char kGcmBindUrl[] = IOTA_GCM_URL "/connect/bind";
 static const char kGcmSubscribeUrl[] = IOTA_GCM_URL "/subscribe";
 
 /** Builds the GCM connect URL for the given registration ID. */
