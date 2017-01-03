@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -261,10 +261,21 @@ static void cli_debug_stats_(int argc, char** argv) {
   is_debug_timer_active_ = true;
 }
 
+static void host_cli_register_cmds_(host_cli_command* cmd, size_t count) {
+  for (size_t i = 0; i < count; i++) {
+    if (cli_register_cmd_(cmd[i]) > 0) {
+      IOTA_LOG_WARN(
+          "Max CLI commands for host registered, cannot register anymore "
+          "CLI's");
+      break;
+    }
+  }
+}
+
 static void cli_init_() {
   pthread_t cli_thread;
 
-  host_cli_register_cmds(cli_common_commands, COUNT_OF(cli_common_commands));
+  host_cli_register_cmds_(cli_common_commands, COUNT_OF(cli_common_commands));
 
   if (pthread_create(&cli_thread, NULL, (void*)&handle_cli_fn_, NULL)) {
     IOTA_LOG_ERROR("Failed to create CLI thread, err: %s", strerror(errno));
@@ -274,22 +285,8 @@ static void cli_init_() {
 
   return;
 }
-#endif
 
-void host_cli_register_cmds(host_cli_command* cmd, size_t count) {
-#ifndef DISABLE_CLI
-  for (size_t i = 0; i < count; i++) {
-    if (cli_register_cmd_(cmd[i]) > 0) {
-      IOTA_LOG_WARN(
-          "Max CLI commands for host registered, cannot register anymore "
-          "CLI's");
-      break;
-    }
-  }
-#else
-  IOTA_LOG_WARN("CLI was disabled for this build.");
 #endif
-}
 
 static void registration_complete_(IotaStatus status, void* context) {
   if (!is_iota_status_success(status)) {
@@ -511,6 +508,7 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
 
 #ifndef DISABLE_CLI
   cli_init_();
+  host_cli_register_cmds_(config_.base.cli_commands, config_.base.num_commands);
 #endif
 }
 

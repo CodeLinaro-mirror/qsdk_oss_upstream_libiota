@@ -12,7 +12,7 @@ project folder.
 
 ```
 mkdir -p ~/src/iota_dimmer_codelab
-cp examples/mw302/iota_dimmer_codelab/{build.mk,main.c} ~/src/iota_dimmer_codelab
+cp examples/mw302/dimmer_codelab/{build.mk,main.c} ~/src/iota_dimmer_codelab
 ```
 
 # Handle the hardware state

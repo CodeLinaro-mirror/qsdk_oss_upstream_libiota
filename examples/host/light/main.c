@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,16 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include <ifaddrs.h>
-#include <signal.h>
-#include <stdio.h>
-#include <string.h>
-#include <pthread.h>
-#include <unistd.h>
-#include <inttypes.h>
-#include <errno.h>
-
 #include "examples/common/utils.h"
 #include "examples/common/devices/light.h"
 #include "examples/host/framework/dev_framework.h"
@@ -32,8 +22,8 @@
 #include "iota/oauth_keys.h"
 #include "platform/host/daemon.h"
 
-IotaDaemon* g_iota_daemon;
-GoogLightDevice* g_light;
+IotaDaemon* g_iota_daemon = NULL;
+GoogLightDevice* g_light = NULL;
 
 extern volatile bool app_should_run;
 
@@ -82,8 +72,8 @@ int main(int argc, char** argv) {
   HostIotaFrameworkConfig config = (HostIotaFrameworkConfig){
       .base =
           (IotaFrameworkConfig){
-              .cli_commands = NULL,
-              .num_commands = 0,
+              .cli_commands = host_cli_light_commands,
+              .num_commands = COUNT_OF(host_cli_light_commands),
               .builder = create_daemon_,
           },
       .argc = argc,
@@ -91,8 +81,6 @@ int main(int argc, char** argv) {
       .user_data = NULL,
   };
   host_iota_dev_framework_init(&config);
-  host_cli_register_cmds(host_cli_light_commands,
-                         COUNT_OF(host_cli_light_commands));
 
   // Wait until handled signal arrives. The daemon is running on a separate
   // thread at this point and any additional application code can execute.
