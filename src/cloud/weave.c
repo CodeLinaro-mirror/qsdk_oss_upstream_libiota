@@ -46,7 +46,6 @@
 
 static const char kWeaveServiceUrl[] = IOTA_WEAVE_URL;
 static const char kCommandsPiece[] = "commands";
-static const char kDevicesPiece[] = "devices";
 static const char kQueuePiece[] = "queue";
 static const char kPatchState[] = "patchState";
 
@@ -129,6 +128,9 @@ IotaWeaveCloud* iota_weave_cloud_create(IotaSettings* settings,
       .gcm_ack_queue = iota_gcm_ack_queue_create(),
       .scratch_buf = iota_buffer(scratch_buf, 0, IOTA_WEAVE_SCRATCH_LEN - 1),
   };
+
+  iota_settings_init(cloud->settings);
+
   load_settings_(settings, providers->storage, &cloud->scratch_buf);
   reset_state_(cloud);
   IOTA_LOG_MEMORY_STATS("weave_cloud_create");
@@ -675,13 +677,12 @@ static ssize_t patch_device_state_callback_(IotaStatus request_status,
 IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Updating Device State");
 
-  static const size_t url_parts_without_patchstate = 3;
-  static const size_t url_parts_with_patchstate = 4;
+  static const size_t url_parts_without_patchstate = 2;
+  static const size_t url_parts_with_patchstate = 3;
 
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kWeaveServiceUrl),
-      iota_const_buffer_from_string(kDevicesPiece),
-      iota_const_buffer_from_string(cloud->settings->device_id),
+      iota_const_buffer_from_string(cloud->settings->device_name),
       iota_const_buffer_from_string(kPatchState),
   };
   size_t url_parts_cnt = url_parts_without_patchstate;

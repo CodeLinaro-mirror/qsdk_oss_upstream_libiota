@@ -31,6 +31,12 @@ static const char kAccessTokenName[] = "oauth2_access_token";
 static const char kExpirationName[] = "oauth2_expiration_time";
 static const char kGcmRegistrationId[] = "gcm_registration_id";
 
+void iota_settings_init(IotaSettings* settings) {
+  strncpy(settings->device_name, kDeviceIdPrefix,
+          sizeof(settings->device_name) - 1);
+  settings->device_id = settings->device_name + strlen(kDeviceIdPrefix);
+}
+
 bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings) {
   if (settings->oauth2_keys.oauth2_api_key == NULL) {
     IOTA_LOG_ERROR("Missing oauth2 api key");
@@ -48,7 +54,7 @@ bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings) {
 }
 
 IotaStatus iota_settings_clear_registration(IotaSettings* settings) {
-  memset(settings->device_id, 0, sizeof(settings->device_id));
+  memset(settings->device_id, 0, IOTA_MAX_DEVICE_ID_LEN);
   memset(settings->oauth2_refresh_token, 0,
          sizeof(settings->oauth2_refresh_token));
   memset(settings->oauth2_access_token, 0,
@@ -63,7 +69,7 @@ IotaStatus iota_settings_clear_registration(IotaSettings* settings) {
 IotaStatus iota_settings_set_device_id(IotaSettings* settings,
                                        const IotaConstBuffer* device_id) {
   IotaStatus status = iota_const_buffer_copy(device_id, settings->device_id,
-                                             sizeof(settings->device_id));
+                                             IOTA_MAX_DEVICE_ID_LEN);
   if (is_iota_status_success(status)) {
     ++settings->version;
   }
@@ -143,7 +149,7 @@ IotaStatus iota_settings_parse(const IotaConstBuffer* json_settings,
 
   if (!is_iota_const_buffer_null(&device_id)) {
     IotaStatus set_status = iota_const_buffer_copy(
-        &device_id, settings->device_id, sizeof(settings->device_id));
+        &device_id, settings->device_id, IOTA_MAX_DEVICE_ID_LEN);
     if (!is_iota_status_success(set_status)) {
       return set_status;
     }
