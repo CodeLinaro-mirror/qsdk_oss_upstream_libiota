@@ -107,7 +107,7 @@ class load_test(test.test):
     weave_client_output = pexpect.spawn(cmd,
                                         logfile=file(final_cmd_log, 'a'))
     try:
-      weave_client_output.expect('State: \x1b\[0mdone\r\n')
+      weave_client_output.expect(r'State: \x1b\[0mdone\r\n')
     except:
       raise error.TestFail('Final command is not done')
 

@@ -51,6 +51,15 @@ class Host(Device):
   def wait_for_shell(self):
     return test_context.send_and_expect(self.device_fd, '\r\r', '> ')
 
+  def device_delete(self):
+    if self.instance_name is None:
+      print 'Cannot delete device without instance name'
+      return
+    device_filename = os.path.expanduser('~/.iota/' + self.instance_name +
+                                         '/goog_device')
+    if os.path.exists(device_filename):
+      os.remove(device_filename)
+
   def connect(self, log_file, binary_path=None, instance_name=None):
     # Open a connection to the host
     print 'Connecting to host'

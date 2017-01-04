@@ -14,6 +14,8 @@
 
 """Daemon create and destroy test."""
 
+import time
+
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import test_context
@@ -55,3 +57,4 @@ class daemon_create_destroy(test.test):
           create_cmd, ['Iota Daemon created', 'Connecting to GCM']) is False:
         raise error.TestFail('daemon create failed')
 
+      time.sleep(test_delay)

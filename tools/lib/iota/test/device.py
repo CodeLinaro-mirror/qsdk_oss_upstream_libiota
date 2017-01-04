@@ -55,6 +55,10 @@ class Device(object):
     self.__print_msg("reset")
     return True
 
+  def device_delete(self):
+    self.__print_msg("device_delete")
+    return True
+
   def wait_for_shell(self):
     self.__print_msg("wait_for_shell")
     return True

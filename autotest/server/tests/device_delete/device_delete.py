@@ -14,7 +14,8 @@
 
 """Device delete test."""
 
-import subprocess
+import time
+
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import device_traits
@@ -44,14 +45,15 @@ class device_delete(test.test):
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
 
-      device_id = tctxt.register()
+      tctxt.register()
 
       if device_traits.check_name_success(tctxt,
                                           'pass name ' + str(i)) is False:
         raise error.TestFail('Command failure before device delete.')
 
-      cmd = [tctxt.get_weave_client(), 'device', '-r', '-d', device_id]
-      subprocess.check_output(cmd)
+      tctxt.device_delete()
 
       if device_traits.check_name_success(tctxt, 'fail name ' + str(i)) is True:
         raise error.TestFail('Command success after device delete.')
+
+      time.sleep(test_delay)

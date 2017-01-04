@@ -25,7 +25,6 @@ import pexpect.fdpexpect
 import serial
 import test_context
 
-SERIAL_DEVICE = '/dev/ttyUSB0'
 SERIAL_TIMEOUT_SECS = 10
 WAIT_AFTER_RESET_SECS = 3
 VM_SCRIPT_COMMAND = ['ssh', 'iota', '--', '/home/iota/vm_script.sh']
@@ -81,11 +80,7 @@ class Qc4010(Device):
 
   def __init__(self, usb_port):
     Device.__init__(self, 'qc', 'Qualcomm - Qc4010')
-
     self.usb_port = usb_port
-    # Set default usb port if not present
-    if not self.usb_port:
-      self.usb_port = SERIAL_DEVICE
 
   def flash(self):
     print 'Flashing Qualcomm board'

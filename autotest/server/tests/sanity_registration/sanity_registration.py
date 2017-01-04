@@ -51,3 +51,6 @@ class sanity_registration(test.test):
         raise error.TestFail('Registration test failed - device offline')
       else:
         print 'Device is online'
+
+      # Delete device on success
+      tctxt.device_delete()

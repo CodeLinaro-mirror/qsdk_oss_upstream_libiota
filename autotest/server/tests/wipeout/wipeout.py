@@ -14,6 +14,7 @@
 
 """Wipeout test."""
 
+import time
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
@@ -54,3 +55,7 @@ class wipeout(test.test):
 
       if device_traits.check_name_success(tctxt, 'fail name ' + str(i)) is True:
         raise error.TestFail('Command success after wipeout.')
+
+      # Delete device on success
+      tctxt.device_delete()
+      time.sleep(test_delay)

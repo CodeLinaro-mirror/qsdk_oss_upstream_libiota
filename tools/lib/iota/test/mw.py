@@ -24,7 +24,6 @@ import pexpect.fdpexpect
 import serial
 import test_context
 
-SERIAL_DEVICE = '/dev/ttyUSB2'
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
                  'CYASSL_FEATURE_PACK=fp5']
 CLEAN_COMMAND = ['make', '-j', 'clean']
@@ -41,11 +40,7 @@ class Mw300(Device):
   def __init__(self, usb_port, marvell_sdk_root):
     Device.__init__(self, 'mw', 'Marvell - Mw300')
     self.sdk_dir = marvell_sdk_root
-
     self.usb_port = usb_port
-    # Set default usb port if not present
-    if not self.usb_port:
-      self.usb_port = SERIAL_DEVICE
 
   def __get_sdk_dir(self):
     # make sure the sdk_directory exists
