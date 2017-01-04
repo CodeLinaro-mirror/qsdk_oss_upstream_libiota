@@ -15,6 +15,6 @@
 
 DEPTH := ../../..
 
-EXAMPLE := hvac
+EXAMPLE := hvac_controller
 include $(DEPTH)/examples/qc4010/common.mk
 

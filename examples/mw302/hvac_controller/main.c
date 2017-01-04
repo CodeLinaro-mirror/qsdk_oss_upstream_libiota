@@ -18,7 +18,7 @@
 #include <led_indicator.h>
 #include <wm_os.h>
 
-#include "examples/common/devices/hvac.h"
+#include "examples/common/devices/hvac_controller.h"
 #include "examples/common/utils.h"
 #include "examples/mw302/framework/dev_framework.h"
 
@@ -27,35 +27,18 @@
 #include "platform/mw302/daemon.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-
-/**
- * These methods should be implemented by the application to
- * change the physical state of the device. These methods are
- * called by the hvac device implemented in
- * examples/common/devices/hvac.c
- *
- * Returning a failure status will abort the state update and
- * send a failure to the weave server.
- */
-
-IotaStatus (*app_subsystem_set_controller_mode)(
-    GoogHvacSubsystemController_ControllerMode controller_mode) = NULL;
-IotaStatus (*app_subsystem_set_display_units)(
-    GoogTempUnitsSetting_TemperatureUnits units) = NULL;
-IotaStatus(*app_subsystem_set_temperature_setting)(float degrees_celsius) = NULL;
-
-GoogHvacControllerDevice* g_hvac = NULL;
+GoogHvacControllerDevice* g_hvac_controller = NULL;
 
 IotaDaemon* create_daemon_(void) {
-  g_hvac = GoogHvacControllerDevice_create(
+  g_hvac_controller = GoogHvacControllerDevice_create(
       GoogHvacControllerDevice_WITH_ALL_COMPONENTS);
 
   // A hvac device must have a model manifest id prefix of AH.
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_hvac, (IotaModelManifestId){"AHAAA"});
+      (IotaInterface*)g_hvac_controller, (IotaModelManifestId){"AHAAA"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogHvacControllerDevice_destroy(g_hvac);
+    GoogHvacControllerDevice_destroy(g_hvac_controller);
     return NULL;
   }
 
@@ -67,7 +50,7 @@ IotaDaemon* create_daemon_(void) {
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "hvac", &oauth2_keys);
 
-  example_hvac_configure(g_hvac, g_iota_daemon, "MW302 Hvac");
+  example_hvac_configure(g_hvac_controller, g_iota_daemon, "MW302 Hvac");
   return g_iota_daemon;
 }
 

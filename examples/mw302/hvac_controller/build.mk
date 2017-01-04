@@ -15,5 +15,5 @@
 
 DEPTH := sdk/libiota
 
-EXAMPLE := hvac
+EXAMPLE := hvac_controller
 include $(DEPTH)/examples/mw302/common.mk

@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,22 +13,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "examples/common/devices/hvac.h"
+
+#include "examples/common/devices/hvac_controller_traits.h"
 
 #include "iota/log.h"
 #include "iota/status.h"
 #include "iota/version.h"
 
-// Extern methods implemented by application to change the physical state of the
-// device.
-extern IotaStatus (*app_subsystem_set_controller_mode)(
-    GoogHvacSubsystemController_ControllerMode controller_mode);
-extern IotaStatus (*app_subsystem_set_display_units)(
-    GoogTempUnitsSetting_TemperatureUnits units);
-extern IotaStatus (*app_subsystem_set_temperature_setting)(float degrees_celsius);
+// Application may extern and implement these methods to respond to state
+// changes from the server.
+IotaStatus (*hvac_controller_app_subsystem_set_controller_mode)(
+    GoogHvacSubsystemController_ControllerMode controller_mode) = NULL;
+IotaStatus (*hvac_controller_app_subsystem_set_display_units)(
+    GoogTempUnitsSetting_TemperatureUnits units) = NULL;
+IotaStatus (*hvac_controller_app_subsystem_set_temperature_setting)(
+    float degrees_celsius) = NULL;
 
-extern IotaDaemon* g_iota_daemon;
-extern GoogHvacControllerDevice* g_hvac;
+extern GoogHvacControllerDevice* g_hvac_controller;
 
 static void display_subsystem_state_(
     const char* subsystem_name,
@@ -43,9 +44,10 @@ static void display_subsystem_state_(
 void example_hvac_set_controller_mode(
     GoogHvacSubsystemController* subsystem,
     GoogHvacSubsystemController_ControllerMode controller_mode) {
-  IotaStatus status = (app_subsystem_set_controller_mode)
-                          ? app_subsystem_set_controller_mode(controller_mode)
-                          : kIotaStatusSuccess;
+  IotaStatus status =
+      (hvac_controller_app_subsystem_set_controller_mode)
+          ? hvac_controller_app_subsystem_set_controller_mode(controller_mode)
+          : kIotaStatusSuccess;
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Unable to set controller mode to %s",
                    GoogHvacSubsystemController_ControllerMode_value_to_str(
@@ -68,9 +70,10 @@ void example_hvac_set_controller_mode(
 void example_hvac_set_display_units(
     GoogTempUnitsSetting* temp_setting,
     GoogTempUnitsSetting_TemperatureUnits units) {
-  IotaStatus status = (app_subsystem_set_display_units)
-                          ? app_subsystem_set_display_units(units)
-                          : kIotaStatusSuccess;
+  IotaStatus status =
+      (hvac_controller_app_subsystem_set_display_units)
+          ? hvac_controller_app_subsystem_set_display_units(units)
+          : kIotaStatusSuccess;
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Unable to set temp setting unit %s",
                    GoogTempUnitsSetting_TemperatureUnits_value_to_str(units));
@@ -84,9 +87,11 @@ void example_hvac_set_display_units(
 
 void example_hvac_set_temp_setting(GoogTempSetting* temp_setting,
                                    float degrees_celsius) {
-  IotaStatus status = (app_subsystem_set_temperature_setting)
-      ? app_subsystem_set_temperature_setting(degrees_celsius)
-      : kIotaStatusSuccess;
+  IotaStatus status =
+      (hvac_controller_app_subsystem_set_temperature_setting)
+          ? hvac_controller_app_subsystem_set_temperature_setting(
+                degrees_celsius)
+          : kIotaStatusSuccess;
   if (!is_iota_status_success(status)) {
     IOTA_LOG_ERROR("Unable to set temp setting");
     return;
@@ -97,7 +102,7 @@ void example_hvac_set_temp_setting(GoogTempSetting* temp_setting,
                degrees_celsius);
 }
 
-static IotaTraitCallbackStatus device_setconfig_(
+IotaTraitCallbackStatus hvac_controller_device_trait_setconfig(
     GoogDevice* self,
     GoogDevice_SetConfig_Params* params,
     GoogDevice_SetConfig_Results* result,
@@ -133,75 +138,15 @@ static void multi_hvac_subsystem_controllers_set_(
     GoogHvacSubsystemController_ControllerMode cool,
     GoogHvacSubsystemController_ControllerMode heat_cool) {
   example_hvac_set_controller_mode(
-      GoogHvacControllerDevice_get_heat_subsystem(g_hvac), heat);
+      GoogHvacControllerDevice_get_heat_subsystem(g_hvac_controller), heat);
   example_hvac_set_controller_mode(
-      GoogHvacControllerDevice_get_cool_subsystem(g_hvac), cool);
+      GoogHvacControllerDevice_get_cool_subsystem(g_hvac_controller), cool);
   example_hvac_set_controller_mode(
-      GoogHvacControllerDevice_get_heat_cool_subsystem(g_hvac), heat_cool);
+      GoogHvacControllerDevice_get_heat_cool_subsystem(g_hvac_controller),
+      heat_cool);
 }
 
-static void hvac_subsystem_controller_set_state_(
-    GoogHvacSubsystemController_State* state,
-    GoogHvacSubsystemController_ControllerMode controller_mode,
-    GoogHvacSubsystemController_SubsystemState subsystem_state,
-    bool supports_mode_disabled,
-    bool supports_mode_always_on,
-    bool supports_mode_auto) {
-  IOTA_MAP_SET(state, controller_mode, controller_mode);
-  IOTA_MAP_SET(state, subsystem_state, subsystem_state);
-  IOTA_MAP_SET(state, supports_mode_disabled, supports_mode_disabled);
-  IOTA_MAP_SET(state, supports_mode_always_on, supports_mode_always_on);
-  IOTA_MAP_SET(state, supports_mode_auto, supports_mode_auto);
-}
-
-static void initialize_hvac_subsystem_controller_(
-    GoogHvacSubsystemController* hvac_subsystem_controller,
-    GoogHvacSubsystemController_SetConfig_Handler
-        hvac_subsystem_controller_set_config_) {
-  GoogHvacSubsystemController_set_callbacks(
-      hvac_subsystem_controller, NULL,
-      (GoogHvacSubsystemController_Handlers){
-          .set_config = hvac_subsystem_controller_set_config_});
-
-  if (hvac_subsystem_controller ==
-      GoogHvacControllerDevice_get_fan_subsystem(g_hvac)) {
-    hvac_subsystem_controller_set_state_(
-        GoogHvacSubsystemController_get_state(hvac_subsystem_controller),
-        GoogHvacSubsystemController_CONTROLLER_MODE_DISABLED,
-        GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF, false, true, true);
-  } else {
-    hvac_subsystem_controller_set_state_(
-        GoogHvacSubsystemController_get_state(hvac_subsystem_controller),
-        GoogHvacSubsystemController_CONTROLLER_MODE_DISABLED,
-        GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF, true, false, true);
-  }
-}
-
-static void temp_setting_set_state_(GoogTempSetting_State* temp_setting_state,
-                                    float minimum_degrees_celsius,
-                                    float maximum_degrees_celsius) {
-  IOTA_MAP_SET(temp_setting_state, minimum_degrees_celsius,
-               minimum_degrees_celsius);
-  IOTA_MAP_SET(temp_setting_state, maximum_degrees_celsius,
-               maximum_degrees_celsius);
-}
-
-static void initialize_hvac_subsystem_controller_with_temp_setting_(
-    GoogHvacSubsystemController* hvac_subsystem_controller,
-    GoogHvacSubsystemController_SetConfig_Handler
-        hvac_subsystem_controller_set_config_,
-    GoogTempSetting* temp_setting,
-    GoogTempSetting_SetConfig_Handler temp_setting_set_config_) {
-  initialize_hvac_subsystem_controller_(hvac_subsystem_controller,
-                                        hvac_subsystem_controller_set_config_);
-  GoogTempSetting_set_callbacks(
-      temp_setting, NULL,
-      (GoogTempSetting_Handlers){.set_config = temp_setting_set_config_});
-  temp_setting_set_state_(GoogTempSetting_get_state(temp_setting), 9, 32);
-  example_hvac_set_temp_setting(temp_setting, 20);
-}
-
-static IotaTraitCallbackStatus heat_subsystem_setconfig_(
+IotaTraitCallbackStatus hvac_controller_heat_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
     GoogHvacSubsystemController_SetConfig_Results* result,
@@ -227,7 +172,7 @@ static IotaTraitCallbackStatus heat_subsystem_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus fan_subsystem_setconfig_(
+IotaTraitCallbackStatus hvac_controller_fan_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
     GoogHvacSubsystemController_SetConfig_Results* result,
@@ -255,7 +200,7 @@ static IotaTraitCallbackStatus fan_subsystem_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus heat_cool_subsystem_setconfig_(
+IotaTraitCallbackStatus hvac_controller_heat_cool_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
     GoogHvacSubsystemController_SetConfig_Results* result,
@@ -281,7 +226,7 @@ static IotaTraitCallbackStatus heat_cool_subsystem_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus cool_subsystem_setconfig_(
+IotaTraitCallbackStatus hvac_controller_cool_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
     GoogHvacSubsystemController_SetConfig_Results* result,
@@ -307,7 +252,11 @@ static IotaTraitCallbackStatus cool_subsystem_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus heat_setting_setconfig_(
+static bool is_covered_(float minimum, float value, float maximum) {
+    return minimum<=value && value<=maximum;
+}
+
+IotaTraitCallbackStatus hvac_controller_heat_setting_trait_setconfig(
     GoogTempSetting* self,
     GoogTempSetting_SetConfig_Params* params,
     GoogTempSetting_SetConfig_Results* result,
@@ -332,7 +281,7 @@ static IotaTraitCallbackStatus heat_setting_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus heat_cool_setting_setconfig_(
+IotaTraitCallbackStatus hvac_controller_heat_cool_setting_trait_setconfig(
     GoogTempRangeSetting* self,
     GoogTempRangeSetting_SetConfig_Params* params,
     GoogTempRangeSetting_SetConfig_Results* result,
@@ -341,34 +290,79 @@ static IotaTraitCallbackStatus heat_cool_setting_setconfig_(
   GoogTempRangeSetting_State* temp_range_setting_state =
       GoogTempRangeSetting_get_state(self);
 
-  if (IOTA_MAP_GET(params, low_set_point_c) <
-          IOTA_MAP_GET(temp_range_setting_state, minimum_low_set_point_c) ||
-      IOTA_MAP_GET(temp_range_setting_state, maximum_low_set_point_c) <
-          IOTA_MAP_GET(params, low_set_point_c) ||
-      IOTA_MAP_GET(params, high_set_point_c) <
-          IOTA_MAP_GET(temp_range_setting_state, minimum_high_set_point_c) ||
-      IOTA_MAP_GET(temp_range_setting_state, maximum_high_set_point_c) <
-          IOTA_MAP_GET(params, high_set_point_c) ||
-      IOTA_MAP_GET(params, high_set_point_c) -
-              IOTA_MAP_GET(params, low_set_point_c) <
-          IOTA_MAP_GET(temp_range_setting_state, minimum_delta_c)) {
+  float low_set_point = IOTA_MAP_GET(temp_range_setting_state, low_set_point_c);
+  if (IOTA_MAP_GET(params, has_low_set_point_c)) {
+    low_set_point = IOTA_MAP_GET(params, low_set_point_c);
+    float minimum_low_set_point =
+        IOTA_MAP_GET(temp_range_setting_state, minimum_low_set_point_c);
+    float maximum_low_set_point =
+        IOTA_MAP_GET(temp_range_setting_state, maximum_low_set_point_c);
+    if (!is_covered_(minimum_low_set_point, low_set_point,
+                    maximum_low_set_point)) {
+      *errors = GoogTempRangeSetting_ERROR_VALUE_OUT_OF_RANGE;
+      return kIotaTraitCallbackStatusFailure;
+    }
+  }
+
+  float high_set_point =
+      IOTA_MAP_GET(temp_range_setting_state, high_set_point_c);
+  if (IOTA_MAP_GET(params, has_high_set_point_c)) {
+    high_set_point = IOTA_MAP_GET(params, high_set_point_c);
+    float minimum_high_set_point =
+        IOTA_MAP_GET(temp_range_setting_state, minimum_high_set_point_c);
+    float maximum_high_set_point =
+        IOTA_MAP_GET(temp_range_setting_state, maximum_high_set_point_c);
+    if (!is_covered_(minimum_high_set_point, high_set_point,
+                    maximum_high_set_point)) {
+      *errors = GoogTempRangeSetting_ERROR_VALUE_OUT_OF_RANGE;
+      return kIotaTraitCallbackStatusFailure;
+    }
+  }
+  float minimum_delta = IOTA_MAP_GET(temp_range_setting_state, minimum_delta_c);
+
+  if (high_set_point - low_set_point < minimum_delta) {
     *errors = GoogTempRangeSetting_ERROR_VALUE_OUT_OF_RANGE;
     return kIotaTraitCallbackStatusFailure;
   }
-  IOTA_MAP_SET(temp_range_setting_state, low_set_point_c,
-               IOTA_MAP_GET(params, low_set_point_c));
-  IOTA_MAP_SET(temp_range_setting_state, high_set_point_c,
-               IOTA_MAP_GET(params, high_set_point_c));
+
+  IOTA_MAP_SET(temp_range_setting_state, low_set_point_c, low_set_point);
+  IOTA_MAP_SET(temp_range_setting_state, high_set_point_c, high_set_point);
 
   multi_hvac_subsystem_controllers_set_(
       GoogHvacSubsystemController_CONTROLLER_MODE_DISABLED,
       GoogHvacSubsystemController_CONTROLLER_MODE_DISABLED,
       GoogHvacSubsystemController_CONTROLLER_MODE_AUTO);
 
+  float degrees_celsius =
+      IOTA_MAP_GET(GoogTempSensor_get_state(
+                       GoogHvacControllerDevice_get_ambient_air_temperature(
+                           g_hvac_controller)),
+                   degrees_celsius);
+
+  IOTA_MAP_SET(
+      GoogHvacSubsystemController_get_state(
+          GoogHvacControllerDevice_get_heat_subsystem(g_hvac_controller)),
+      subsystem_state, GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF);
+  IOTA_MAP_SET(
+      GoogHvacSubsystemController_get_state(
+          GoogHvacControllerDevice_get_cool_subsystem(g_hvac_controller)),
+      subsystem_state, GoogHvacSubsystemController_SUBSYSTEM_STATE_OFF);
+  if (degrees_celsius > high_set_point) {
+    IOTA_MAP_SET(
+        GoogHvacSubsystemController_get_state(
+            GoogHvacControllerDevice_get_cool_subsystem(g_hvac_controller)),
+        subsystem_state, GoogHvacSubsystemController_SUBSYSTEM_STATE_ON);
+  } else if (degrees_celsius < low_set_point) {
+    IOTA_MAP_SET(
+        GoogHvacSubsystemController_get_state(
+            GoogHvacControllerDevice_get_heat_subsystem(g_hvac_controller)),
+        subsystem_state, GoogHvacSubsystemController_SUBSYSTEM_STATE_ON);
+  }
+
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus cool_setting_setconfig_(
+IotaTraitCallbackStatus hvac_controller_cool_setting_trait_setconfig(
     GoogTempSetting* self,
     GoogTempSetting_SetConfig_Params* params,
     GoogTempSetting_SetConfig_Results* result,
@@ -393,7 +387,7 @@ static IotaTraitCallbackStatus cool_setting_setconfig_(
   return kIotaTraitCallbackStatusSuccess;
 }
 
-static IotaTraitCallbackStatus display_units_setconfig_(
+IotaTraitCallbackStatus hvac_controller_display_units_trait_setconfig(
     GoogTempUnitsSetting* self,
     GoogTempUnitsSetting_SetConfig_Params* params,
     GoogTempUnitsSetting_SetConfig_Results* result,
@@ -401,84 +395,4 @@ static IotaTraitCallbackStatus display_units_setconfig_(
     void* user_data) {
   example_hvac_set_display_units(self, IOTA_MAP_GET(params, units));
   return kIotaTraitCallbackStatusSuccess;
-}
-
-void example_hvac_configure(GoogHvacControllerDevice* hvac,
-                            IotaDaemon* daemon,
-                            const char* name) {
-  // Set default device configuration.
-  GoogDevice* device_trait = GoogHvacControllerDevice_get_device(hvac);
-  GoogDevice_set_callbacks(
-      device_trait, daemon,
-      (GoogDevice_Handlers){.set_config = &device_setconfig_});
-
-  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
-  IotaStatus status = iota_daemon_read_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_WARN("Unable to restore device state: %i", status);
-  }
-
-  IOTA_MAP_SET_DEFAULT(device_state, name, name);
-  IOTA_MAP_SET_DEFAULT(device_state, description, "Iota Example Hvac Device");
-
-  IOTA_MAP_SET(device_state, hardware_id, "123456789");
-  IOTA_MAP_SET(device_state, serial_number, "1");
-  IOTA_MAP_SET(device_state, firmware_version, "libiota " IOTA_VERSION_STRING);
-
-  initialize_hvac_subsystem_controller_with_temp_setting_(
-      GoogHvacControllerDevice_get_heat_subsystem(g_hvac),
-      &heat_subsystem_setconfig_,
-      GoogHvacControllerDevice_get_heat_setting(g_hvac),
-      &heat_setting_setconfig_);
-
-  initialize_hvac_subsystem_controller_with_temp_setting_(
-      GoogHvacControllerDevice_get_cool_subsystem(g_hvac),
-      &cool_subsystem_setconfig_,
-      GoogHvacControllerDevice_get_cool_setting(g_hvac),
-      &cool_setting_setconfig_);
-
-  initialize_hvac_subsystem_controller_(
-      GoogHvacControllerDevice_get_heat_cool_subsystem(g_hvac),
-      &heat_cool_subsystem_setconfig_);
-
-  GoogTempRangeSetting* heat_cool_setting =
-      GoogHvacControllerDevice_get_heat_cool_setting(g_hvac);
-  GoogTempRangeSetting_set_callbacks(
-      heat_cool_setting, NULL,
-      (GoogTempRangeSetting_Handlers){.set_config =
-                                          &heat_cool_setting_setconfig_});
-  GoogTempRangeSetting_State* heat_cool_setting_state =
-      GoogTempRangeSetting_get_state(heat_cool_setting);
-  IOTA_MAP_SET(heat_cool_setting_state, low_set_point_c, 15);
-  IOTA_MAP_SET(heat_cool_setting_state, high_set_point_c, 25);
-  IOTA_MAP_SET(heat_cool_setting_state, minimum_low_set_point_c, 9);
-  IOTA_MAP_SET(heat_cool_setting_state, maximum_low_set_point_c, 32);
-  IOTA_MAP_SET(heat_cool_setting_state, minimum_high_set_point_c, 9);
-  IOTA_MAP_SET(heat_cool_setting_state, maximum_high_set_point_c, 32);
-  IOTA_MAP_SET(heat_cool_setting_state, minimum_delta_c, 3);
-
-  initialize_hvac_subsystem_controller_(
-      GoogHvacControllerDevice_get_fan_subsystem(g_hvac),
-      &fan_subsystem_setconfig_);
-
-  GoogTempSensor* ambient_air_temperature =
-      GoogHvacControllerDevice_get_ambient_air_temperature(g_hvac);
-  GoogTempSensor_State* ambient_air_temperature_state =
-      GoogTempSensor_get_state(ambient_air_temperature);
-  IOTA_MAP_SET(ambient_air_temperature_state, degrees_celsius, 20);
-
-  GoogHumiditySensor* ambient_air_humidity =
-      GoogHvacControllerDevice_get_ambient_air_humidity(g_hvac);
-  GoogHumiditySensor_State* ambient_air_humidity_state =
-      GoogHumiditySensor_get_state(ambient_air_humidity);
-  IOTA_MAP_SET(ambient_air_humidity_state, value, 0.5);
-
-  GoogTempUnitsSetting* display_units =
-      GoogHvacControllerDevice_get_display_units(g_hvac);
-  GoogTempUnitsSetting_set_callbacks(
-      display_units, NULL,
-      (GoogTempUnitsSetting_Handlers){.set_config = &display_units_setconfig_});
-
-  example_hvac_set_display_units(
-      display_units, GoogTempUnitsSetting_TEMPERATURE_UNITS_CELSIUS);
 }
