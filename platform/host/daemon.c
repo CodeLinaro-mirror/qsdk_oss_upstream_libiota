@@ -16,6 +16,7 @@
 
 #include "platform/host/daemon.h"
 
+#include <errno.h>
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
@@ -67,7 +68,9 @@ typedef struct {
   DaemonEvent event_queue[HOST_IOTA_MAX_JOBS];
   unsigned int reader_event;
   unsigned int writer_event;
-  sem_t producer_lock;
+  unsigned int jobs_posted;
+  sem_t event_queue_lock;
+  sem_t jobs_available;
 
   sem_t* exit_semaphore;
   volatile bool is_connected;
@@ -88,39 +91,65 @@ typedef struct {
 
 static IotaStatus enqueue_job_(IotaDaemon* daemon, DaemonEvent* event) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
-  unsigned int next_event =
-      (host_daemon->writer_event + 1) % HOST_IOTA_MAX_JOBS;
   if (!host_daemon) {
     IOTA_LOG_ERROR("Daemon not initialized.");
     return kIotaStatusJobQueueEnqueueFailure;
-  } else if (host_daemon->reader_event == next_event) {
-    IOTA_LOG_ERROR("Not enough space in queue to add job.");
-    return kIotaStatusJobQueueInsufficientSpace;
-  } else if (sem_wait(&host_daemon->producer_lock) != 0) {
-    IOTA_LOG_ERROR("Failed to add job to queue.");
+  } else if (sem_wait(&host_daemon->event_queue_lock) != 0) {
+    IOTA_LOG_ERROR("sem_wait error %d: failed to add job to queue", errno);
     return kIotaStatusJobQueueEnqueueFailure;
   }
-  host_daemon->event_queue[next_event] = *event;
-  host_daemon->writer_event = next_event;
-  sem_post(&host_daemon->producer_lock);
-  return kIotaStatusSuccess;
+
+  IotaStatus result;
+  if (host_daemon->jobs_posted != HOST_IOTA_MAX_JOBS) {
+    host_daemon->event_queue[host_daemon->writer_event] = *event;
+    host_daemon->writer_event =
+        (host_daemon->writer_event + 1) % HOST_IOTA_MAX_JOBS;
+
+    int jobs_available = 0;
+    sem_getvalue(&host_daemon->jobs_available, &jobs_available);
+    if (jobs_available == 0) {
+      sem_post(&host_daemon->jobs_available);
+    }
+
+    host_daemon->jobs_posted++;
+    result = kIotaStatusSuccess;
+  } else {
+    IOTA_LOG_ERROR("Not enough space in queue to add job.");
+    result = kIotaStatusJobQueueInsufficientSpace;
+  }
+
+  sem_post(&host_daemon->event_queue_lock);
+  return result;
 }
 
 static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
   DaemonEvent event;
+  unsigned int jobs_posted = 0;
 
   struct timespec spec = {
       .tv_sec = (wait_ms / 1000), .tv_nsec = ((wait_ms % 1000) * 1000000L),
   };
 
-  if (host_daemon->reader_event == host_daemon->writer_event) {
-    nanosleep(&spec, NULL);
+  if (sem_timedwait(&host_daemon->jobs_available, &spec) == -1) {
+    if (errno != ETIMEDOUT) {
+      IOTA_LOG_WARN("sem_timedwait error: %d", errno);
+    }
+    return;
+  } else if (sem_wait(&host_daemon->event_queue_lock) != 0) {
+    IOTA_LOG_ERROR(
+        "sem_wait error %d: failed to acquire event queue lock, jobs not "
+        "processed",
+        errno);
+    sem_post(&host_daemon->jobs_available);
+    return;
   }
 
-  while (host_daemon->reader_event != host_daemon->writer_event) {
-    host_daemon->reader_event =
-        (host_daemon->reader_event + 1) % HOST_IOTA_MAX_JOBS;
+  jobs_posted = host_daemon->jobs_posted;
+  sem_post(&host_daemon->event_queue_lock);
+
+  unsigned int jobs_completed = 0;
+  while (jobs_completed != jobs_posted) {
     event = host_daemon->event_queue[host_daemon->reader_event];
     switch (event.type) {
       case kDaemonEventTypeApplicationJob:
@@ -166,7 +195,22 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
         IOTA_LOG_ERROR("Unknown job type posted to queue.");
         break;
     }
+    host_daemon->reader_event =
+        (host_daemon->reader_event + 1) % HOST_IOTA_MAX_JOBS;
+    jobs_completed++;
   }
+
+  while (sem_wait(&host_daemon->event_queue_lock) != 0) {
+    if (errno != EINTR) {
+      IOTA_LOG_ERROR(
+          "sem_wait error %d: failed to acquire event queue lock, queue size "
+          "truncated!",
+          errno);
+      return;
+    }
+  }
+  host_daemon->jobs_posted -= jobs_posted;
+  sem_post(&host_daemon->event_queue_lock);
 }
 
 static void registration_callback_(IotaWeaveCloud* cloud, IotaStatus status, void* context) {
@@ -201,7 +245,8 @@ static void host_iota_daemon_destroy_(IotaDaemon* daemon) {
   if (host_daemon->provider_ownership) {
     provider_destroy_(&daemon->providers);
   }
-  sem_destroy(&host_daemon->producer_lock);
+  sem_destroy(&host_daemon->event_queue_lock);
+  sem_destroy(&host_daemon->jobs_available);
   iota_daemon_destroy(daemon);
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_DESTROY_LOG_STR);
 }
@@ -213,8 +258,17 @@ static void host_iota_daemon_run_(void* args) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)create_args->builder();
   IotaDaemon* daemon = (IotaDaemon*)host_daemon;
 
-  if (sem_init(&host_daemon->producer_lock, 0, 1) == -1) {
-    IOTA_LOG_ERROR("Unable to create POSIX semaphore");
+  bool create_failed = false;
+  if (sem_init(&host_daemon->event_queue_lock, 0, 1) == -1) {
+    IOTA_LOG_ERROR("Unable to create event queue sempahore.");
+    create_failed = true;
+  } else if (sem_init(&host_daemon->jobs_available, 0, 0) == -1) {
+    IOTA_LOG_ERROR("Unable to create jobs availability sempahore.");
+    sem_destroy(&host_daemon->event_queue_lock);
+    create_failed = true;
+  }
+
+  if (create_failed) {
     sem_post(create_args->semaphore);
     return;
   }
@@ -249,7 +303,7 @@ IotaStatus host_iota_daemon_register(
   RegistrationResult_ result = {.callback = callback, .user_data = context};
 
   if (sem_init(&result.semaphore, 0, 0) == -1) {
-    IOTA_LOG_ERROR("Unable to create POSIX semaphore");
+    IOTA_LOG_ERROR("Unable to create registration semaphore");
     return kIotaStatusRegistrationFailedInit;
   }
 
@@ -313,7 +367,7 @@ void host_iota_daemon_stop_and_destroy(IotaDaemon* daemon) {
 
   sem_t exit_semaphore;
   if (sem_init(&exit_semaphore, 0, 0) == -1) {
-    IOTA_LOG_ERROR("Unable to create POSIX semaphore");
+    IOTA_LOG_ERROR("Unable to create daemon exit semaphore");
     return;
   }
 
@@ -394,19 +448,19 @@ IotaDaemon* host_iota_daemon_create_with_providers(
 }
 
 void host_iota_daemon_create_and_run(IotaDaemonBuilderCallback builder) {
-  // Creating POSIX semaphore.
+  // Creating builder semaphore.
   sem_t semaphore;
   if (sem_init(&semaphore, 0, 0) == -1) {
-    IOTA_LOG_ERROR("Unable to create POSIX sempahore.");
+    IOTA_LOG_ERROR("Unable to create builder sempahore.");
     return;
   }
 
-  // Creating POSIX thread.
+  // Creating builder thread.
   CreateArgs_ create_args = {.builder = builder, .semaphore = &semaphore};
 
   pthread_t tid;
   if (pthread_create(&tid, NULL, (void*)host_iota_daemon_run_, &create_args)) {
-    IOTA_LOG_ERROR("Unable to create POSIX thread.");
+    IOTA_LOG_ERROR("Unable to create builder thread.");
     return;
   }
 
