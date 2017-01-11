@@ -50,7 +50,7 @@ extern "C" {
 #endif
 
 #ifndef IOTA_GCM_URL
-#define IOTA_GCM_URL "https://fcm-stream.googleapis.com/fcm"
+#define IOTA_GCM_URL "https://fcm.googleapis.com/fcm"
 #endif
 
 #ifndef IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD
