@@ -50,7 +50,8 @@ IotaDaemon* create_daemon_(void) {
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "hvac", &oauth2_keys);
 
-  example_hvac_configure(g_hvac_controller, g_iota_daemon, "MW302 Hvac");
+  example_hvac_controller_configure(g_hvac_controller, g_iota_daemon,
+                                    "MW302 Hvac");
   return g_iota_daemon;
 }
 
