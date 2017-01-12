@@ -182,6 +182,14 @@ class TestContext(object):
       print 'Device id not found in ' + device_fd.before
       return None
 
+  # Device id printed in logs could be stripped due to platform limitations.
+  def __get_full_deviceid(self, device_id):
+    """API to fetch full deviceid."""
+    cmd = [self.get_weave_client()] + ['device', '-s', '-d'] + [device_id]
+    out = subprocess.check_output(cmd)
+    m = re.search('ID:(.*)\n', out)
+    return m.group(1).strip()
+
   def register(self):
     """Method to register a device to weave_server."""
     device_id = None
@@ -195,7 +203,7 @@ class TestContext(object):
       tries += 1
     time.sleep(WAIT_AFTER_REGISTRATION_SECS)
     self.device_status = DeviceStatus.DEVICE_REGISTERED
-    self.device_id = device_id
+    self.device_id = self.__get_full_deviceid(device_id)
     return self.device_id
 
   def get_delay(self):
@@ -222,7 +230,11 @@ class TestContext(object):
     """Send commands through weave_client and expect using device_fd."""
     cmd = self.build_weave_client_cmd(command)
     print 'Sending weave_client command: %s' % cmd
-    subprocess.check_output(cmd)
+    try:
+      subprocess.check_output(cmd)
+    except subprocess.CalledProcessError:
+      print 'Failed to send weave_client command: %s' % cmd
+      return False
     device_fd = self.get_device_fd()
     return expect_pattern_list(device_fd, expect_pattern, tmout)
 
@@ -314,6 +326,9 @@ def expect_pattern_list(device_fd, expect_pattern, tmout):
       device_fd.expect(pattern, timeout=tmout)
     except pexpect.TIMEOUT:
       print 'Command timed out.'
+      return False
+    except pexpect.EOF:
+      print 'Expected output not found.'
       return False
 
   print 'Command succeeded.'
