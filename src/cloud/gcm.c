@@ -230,8 +230,8 @@ IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
   iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
   return iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
-      false /* status_only */, iota_gcm_handle_register_);
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, NULL, 0,
+      &cloud->scratch_buf, false /* status_only */, iota_gcm_handle_register_);
 }
 
 static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context,
@@ -830,7 +830,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
 
   IotaStatus url_status =
       iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
-                          &registration_value, 1, &url_buf);
+                          NULL, &registration_value, 1, &url_buf);
   if (!is_iota_status_success(url_status)) {
     return url_status;
   }

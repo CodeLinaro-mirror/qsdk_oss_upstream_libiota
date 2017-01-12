@@ -78,7 +78,7 @@ IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
 
   return iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), url_params,
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, url_params,
       iota_http_form_value_count(sizeof(url_params)), &cloud->scratch_buf,
       false /* status_only */, advance_registration_);
 }
@@ -123,7 +123,7 @@ IotaStatus send_finalize_registration_(
 
   return iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), url_params,
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, url_params,
       iota_http_form_value_count(sizeof(url_params)), NULL,
       false /* status_only */, advance_registration_);
 }

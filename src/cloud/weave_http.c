@@ -29,6 +29,7 @@ static IotaStatus send_(IotaHttpMethod method,
                         IotaWeaveCloud* cloud,
                         IotaConstBuffer url_parts[],
                         size_t url_parts_len,
+                        IotaConstBuffer* verb,
                         IotaHttpFormValue* get_params,
                         size_t get_param_count,
                         IotaBuffer* data,
@@ -40,7 +41,7 @@ static IotaStatus send_(IotaHttpMethod method,
   IotaBuffer url_buf =
       iota_buffer((uint8_t*)url_bytes, 0, sizeof(url_bytes) - 1);
   IotaStatus url_status = iota_http_build_url(
-      url_parts, url_parts_len, get_params, get_param_count, &url_buf);
+      url_parts, url_parts_len, verb, get_params, get_param_count, &url_buf);
   if (!is_iota_status_success(url_status)) {
     return url_status;
   }
@@ -106,12 +107,13 @@ IotaStatus iota_weave_cloud_send_without_oauth(
     IotaWeaveCloud* cloud,
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
+    IotaConstBuffer* verb,
     IotaHttpFormValue* get_params,
     size_t get_param_count,
     IotaBuffer* data,
     bool status_only,
     IotaHttpClientCallback callback) {
-  return send_(method, content_type, cloud, url_parts, url_parts_len,
+  return send_(method, content_type, cloud, url_parts, url_parts_len, verb,
                get_params, get_param_count, data, false /* use_oauth */,
                status_only, callback);
 }
@@ -120,11 +122,12 @@ IotaStatus iota_weave_cloud_send_get_with_oauth_(
     IotaWeaveCloud* cloud,
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
+    IotaConstBuffer* verb,
     IotaHttpFormValue* get_params,
     size_t get_param_count,
     IotaHttpClientCallback callback) {
   return send_(kIotaHttpMethodGet, kIotaHttpContentTypeNone, cloud, url_parts,
-               url_parts_len, get_params, get_param_count, NULL,
+               url_parts_len, verb, get_params, get_param_count, NULL,
                true /* use_oauth */, false /* status_only */, callback);
 }
 
@@ -134,9 +137,10 @@ IotaStatus iota_weave_cloud_send_body_with_oauth_(
     IotaWeaveCloud* cloud,
     IotaConstBuffer url_parts[],
     size_t url_parts_len,
+    IotaConstBuffer* verb,
     IotaBuffer* data,
     IotaHttpClientCallback callback,
     bool status_only) {
-  return send_(method, content_type, cloud, url_parts, url_parts_len, NULL, 0,
-               data, true /* use_oauth */, status_only, callback);
+  return send_(method, content_type, cloud, url_parts, url_parts_len, verb,
+               NULL, 0, data, true /* use_oauth */, status_only, callback);
 }

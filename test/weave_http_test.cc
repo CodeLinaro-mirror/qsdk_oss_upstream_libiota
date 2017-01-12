@@ -53,7 +53,7 @@ TEST(WeaveHttpTest, GetFailEarlyUrl) {
   EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_get_with_oauth_(
                                     daemon.cloud(), url_pieces,
                                     sizeof(url_pieces) / sizeof(url_pieces[0]),
-                                    nullptr, 0, unreachable_callback_));
+                                    NULL, nullptr, 0, unreachable_callback_));
 }
 
 }  //  namespace

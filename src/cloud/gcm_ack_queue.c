@@ -103,8 +103,9 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
 
   iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, 0, &cloud->scratch_buf,
-      true /* status_only */, iota_gcm_handle_ack_complete_);
+      sizeof(url_parts) / sizeof(url_parts[0]), NULL, NULL, 0,
+      &cloud->scratch_buf, true /* status_only */,
+      iota_gcm_handle_ack_complete_);
 }
 
 IotaStatus iota_gcm_ack(IotaWeaveCloud* cloud) {
