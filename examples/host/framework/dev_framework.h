@@ -33,6 +33,7 @@ typedef struct {
   IotaFrameworkConfig base;
   int argc;
   char** argv;
+  const char* name;
   void* user_data;
 } HostIotaFrameworkConfig;
 
@@ -46,6 +47,11 @@ typedef struct host_cli_command_ {
 } host_cli_command;
 
 const char* host_get_instance_name(void);
+
+int host_framework_main(HostIotaFrameworkConfig* framework_config);
+
+IotaDaemon* host_framework_create_daemon(const char* default_name,
+                                         IotaDevice* iota_device);
 
 #ifdef __cplusplus
 }

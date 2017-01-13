@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2016-2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,22 +14,13 @@
  * limitations under the License.
  */
 
+#include "examples/common/devices/light.h"
 #include "examples/qc4010/framework/dev_framework.h"
 
-#include "iota/alloc.h"
 #include "iota/log.h"
-#include "iota/oauth_keys.h"
-#include "iota/version.h"
-
-#include "examples/common/devices/light.h"
-#include "platform/qc4010/daemon.h"
 
 #include "base.h"
 #include "qcom_cli.h"
-#include "qcom_system.h"
-#include "targaddrs.h"
-
-#include "threadx/tx_api.h"
 
 IotaDaemon* g_iota_daemon = NULL;
 GoogLightDevice* g_light = NULL;
@@ -53,8 +44,8 @@ static console_cmd_t iota_light_cli_commands[] = {
      .execute = cli_update_power_switch_},
 };
 
-IotaDaemon* create_daemon_(void) {
-  IOTA_LOG_INFO("Inside create_daemon_");
+static IotaDaemon* create_light_daemon_(void) {
+  IOTA_LOG_INFO("Inside create_light_daemon_");
 
   // If the SDK version is not at least 5.0.0.64, create a simple light device
   // as larger body lengths are not supported until this version.
@@ -74,16 +65,10 @@ IotaDaemon* create_daemon_(void) {
     return NULL;
   }
 
-  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
-      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
-      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
-  };
-
   // TODO(awolter): OEM code should not directly assign the daemon.
   // Instead, the daemon thread should callback to the main thread
   // once it is finished initializing.
-  g_iota_daemon = qc_iota_daemon_create(iota_device, "light", &oauth2_keys);
+  g_iota_daemon = qc_fraemwork_create_daemon("light", iota_device);
 
   example_light_configure(g_light, g_iota_daemon, "QC4010 Light");
   return g_iota_daemon;
@@ -94,17 +79,17 @@ IotaDaemon* create_daemon_(void) {
  * called from app_start.
  */
 void qc_iota_app_main(void) {
-  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
   QcIotaFrameworkConfig config = (QcIotaFrameworkConfig){
       .base =
           (IotaFrameworkConfig){
               .cli_commands = iota_light_cli_commands,
               .num_commands =
                   sizeof(iota_light_cli_commands) / sizeof(console_cmd_t),
-              .builder = create_daemon_,
+              .builder = create_light_daemon_,
           },
       .user_data = NULL,
+      .name = "light",
   };
 
-  qc_iota_dev_framework_init(&config);
+  qc_framework_main(&config);
 }

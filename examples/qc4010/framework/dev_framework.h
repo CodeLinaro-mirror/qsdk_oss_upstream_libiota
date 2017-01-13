@@ -64,6 +64,7 @@ extern "C" {
 
 typedef struct {
   IotaFrameworkConfig base;
+  const char* name;
   void* user_data;
 } QcIotaFrameworkConfig;
 
@@ -87,6 +88,11 @@ void qc_iota_dev_framework_init(QcIotaFrameworkConfig* config);
  * the versions match, the return value is zero.
  */
 int qc_iota_sdk_version_compare(const char* version);
+
+void qc_framework_main(QcIotaFrameworkConfig* config);
+
+IotaDaemon* qc_fraemwork_create_daemon(const char* name,
+                                       IotaDevice* iota_device);
 
 #ifdef __cplusplus
 }

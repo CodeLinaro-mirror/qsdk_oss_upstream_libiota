@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2016-2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,21 +14,15 @@
  * limitations under the License.
  */
 
+#include "examples/common/devices/hvac_controller.h"
 #include "examples/qc4010/framework/dev_framework.h"
 
-#include "iota/alloc.h"
 #include "iota/log.h"
-#include "iota/oauth_keys.h"
-#include "iota/version.h"
-
-#include "examples/common/devices/hvac_controller.h"
-#include "platform/qc4010/daemon.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-
 GoogHvacControllerDevice* g_hvac_controller = NULL;
 
-IotaDaemon* create_daemon_(void) {
+static IotaDaemon* create_hvac_controller_daemon_(void) {
   g_hvac_controller = GoogHvacControllerDevice_create(
       GoogHvacControllerDevice_WITH_ALL_COMPONENTS);
 
@@ -41,20 +35,15 @@ IotaDaemon* create_daemon_(void) {
     return NULL;
   }
 
-  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
-      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
-      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
-  };
-
-  g_iota_daemon = qc_iota_daemon_create(iota_device, "hvac", &oauth2_keys);
-  example_hvac_controller_configure(g_hvac_controller, g_iota_daemon, "QC4010 Hvac");
+  g_iota_daemon = qc_fraemwork_create_daemon("hvac_controller", iota_device);
+  example_hvac_controller_configure(g_hvac_controller, g_iota_daemon,
+                                    "QC4010 Hvac");
 
   return g_iota_daemon;
 }
 
 /**
- * Entry point to iota light application. This function is
+ * Entry point to iota hvac controller application. This function is
  * called from app_start.
  */
 void qc_iota_app_main(void) {
@@ -63,10 +52,11 @@ void qc_iota_app_main(void) {
           (IotaFrameworkConfig){
               .cli_commands = NULL,
               .num_commands = 0,
-              .builder = create_daemon_,
+              .builder = create_hvac_controller_daemon_,
           },
       .user_data = NULL,
+      .name = "hvac controller",
   };
 
-  qc_iota_dev_framework_init(&config);
+  qc_framework_main(&config);
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2016-2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,25 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include <unistd.h>
-
-#include "examples/common/utils.h"
 #include "examples/common/devices/television.h"
 #include "examples/host/framework/dev_framework.h"
 
 #include "iota/log.h"
-#include "iota/oauth_keys.h"
-#include "iota/version.h"
-#include "platform/host/daemon.h"
 
 IotaDaemon* g_iota_daemon = NULL;
 GoogTelevisionDevice* g_television = NULL;
 
-extern volatile bool app_should_run;
-
-static IotaDaemon* create_daemon_(void) {
-  IOTA_LOG_INFO("Inside create_daemon_");
+static IotaDaemon* create_television_daemon_(void) {
+  IOTA_LOG_INFO("Inside create_television_daemon_");
 
   // Create a new goog.TelevisionDevice interface.
   g_television = GoogTelevisionDevice_create(
@@ -45,17 +36,7 @@ static IotaDaemon* create_daemon_(void) {
     return NULL;
   }
 
-  // Create the platform daemon.
-  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
-      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
-      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
-  };
-
-  const char* instance_name = host_get_instance_name();
-  g_iota_daemon = host_iota_daemon_create(
-      iota_device, instance_name ? instance_name : "television",
-      (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys});
+  g_iota_daemon = host_framework_create_daemon("television", iota_device);
 
   // Set default state of traits on the television.
   example_television_configure(g_television, g_iota_daemon, "Host Television");
@@ -64,25 +45,17 @@ static IotaDaemon* create_daemon_(void) {
 }
 
 int main(int argc, char** argv) {
-  IOTA_LOG_INFO("Starting television example.");
   HostIotaFrameworkConfig config = (HostIotaFrameworkConfig){
       .base =
           (IotaFrameworkConfig){
               .cli_commands = NULL,
               .num_commands = 0,
-              .builder = create_daemon_,
+              .builder = create_television_daemon_,
           },
       .argc = argc,
       .argv = argv,
       .user_data = NULL,
+      .name = "television",
   };
-  host_iota_dev_framework_init(&config);
-
-  // Wait until handled signal arrives. The daemon is running on a separate
-  // thread at this point and any additional application code can execute.
-  while (app_should_run) {
-    pause();
-  }
-  host_iota_daemon_stop_and_destroy(g_iota_daemon);
-  return 0;
+  return host_framework_main(&config);
 }

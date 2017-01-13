@@ -63,6 +63,7 @@ extern IotaDaemon* g_iota_daemon;
 
 typedef struct {
   IotaFrameworkConfig base;
+  const char* name;
   void* user_data;
 } MwIotaFrameworkConfig;
 
@@ -70,6 +71,10 @@ typedef struct {
  * Initializes the mw app framework and blocks for network initialization.
  */
 void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config);
+
+IotaDaemon* mw_framework_create_daemon(const char* name,
+                                       IotaDevice* iota_device);
+int mw_framework_main(MwIotaFrameworkConfig* config);
 
 #ifdef __cplusplus
 }

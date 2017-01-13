@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2016-2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,19 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include <app_framework.h>
+#include <board.h>
 #include <cli.h>
 #include <led_indicator.h>
-#include <wm_os.h>
 
 #include "examples/common/devices/light.h"
-#include "examples/common/devices/light_traits.h"
-#include "examples/common/utils.h"
 #include "examples/mw302/framework/dev_framework.h"
 
 #include "iota/log.h"
-#include "iota/oauth_keys.h"
-#include "platform/mw302/daemon.h"
 
 IotaDaemon* g_iota_daemon = NULL;
 GoogLightDevice* g_light = NULL;
@@ -67,7 +62,9 @@ static struct cli_command app_cli_commands_[] = {
     },
 };
 
-IotaDaemon* create_daemon_(void) {
+static IotaDaemon* create_light_daemon_(void) {
+  IOTA_LOG_INFO("Inside create_light_daemon_");
+
   g_light = GoogLightDevice_create(GoogLightDevice_WITH_ALL_COMPONENTS);
 
   // A light device must have a model manifest id prefix of AI.
@@ -79,15 +76,10 @@ IotaDaemon* create_daemon_(void) {
     return NULL;
   }
 
-  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
-      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
-      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
-      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
-  };
-
-  g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
+  g_iota_daemon = mw_framework_create_daemon("light", iota_device);
 
   example_light_configure(g_light, g_iota_daemon, "MW302 Light");
+
   return g_iota_daemon;
 }
 
@@ -98,21 +90,14 @@ int main(void) {
               .cli_commands = app_cli_commands_,
               .num_commands =
                   sizeof(app_cli_commands_) / sizeof(struct cli_command),
-              .builder = create_daemon_,
+              .builder = create_light_daemon_,
           },
       .user_data = NULL,
+      .name = "light",
   };
 
   light_app_on_off_trait_set_state = &set_power_switch_;
   light_app_brightness_trait_set_state = &set_dimmer_;
 
-  mw_iota_dev_framework_init(&config);
-
-  // A busy loop for the example.  The daemon is running on a separate thread at
-  // this point and any additional application code can execute.
-  while (1) {
-    /* Sleep 10 seconds */
-    os_thread_sleep(os_msec_to_ticks(10000));
-  }
-  return 0;
+  return mw_framework_main(&config);
 }

@@ -35,6 +35,7 @@
 
 #include "iota/alloc.h"
 #include "iota/log.h"
+#include "iota/oauth_keys.h"
 #include "platform/host/daemon.h"
 
 #define HOST_CLI_MAX_COMMANDS 256
@@ -512,3 +513,36 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
 #endif
 }
 
+int host_framework_main(HostIotaFrameworkConfig* config) {
+  if (config->name) {
+    IOTA_LOG_INFO("Starting %s example.", config->name);
+  }
+
+  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
+  host_iota_dev_framework_init(config);
+
+  // Wait until handled signal arrives. The daemon is running on a separate
+  // thread at this point and any additional application code can execute.
+  while (app_should_run) {
+    pause();
+  }
+
+  host_iota_daemon_stop_and_destroy(g_iota_daemon);
+  return 0;
+}
+
+IotaDaemon* host_framework_create_daemon(const char* default_name,
+                                         IotaDevice* iota_device) {
+  // Create the platform daemon.
+  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
+  };
+
+  const char* instance_name = host_get_instance_name();
+
+  return host_iota_daemon_create(
+      iota_device, instance_name ? instance_name : default_name,
+      (HostIotaDaemonOptions){.oauth2_keys = &oauth2_keys});
+}

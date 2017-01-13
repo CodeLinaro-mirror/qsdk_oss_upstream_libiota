@@ -46,9 +46,9 @@ export FW=/home/iota/4010.tx.2.0_sdk/target
 export OLDPWD=/home/iota/4010.tx.2.0_sdk/target/tool
 export IOTA_OAUTH2_KEYS_HEADER=/home/iota/iota_keys_header_file.h
 
-# Build libiota light example.
-cd ~/libiota/examples/qc4010/light/
-make clean && make -j8
+# Build libiota binaries.
+cd ~/libiota/
+make clean && make -C examples/qc4010/ -j
 
 # Check if tunable file exist, if exist delete the file.
 if [ -f /home/iota/4010.tx.2.0_sdk/target/tool/tunable/tunable ]; then
