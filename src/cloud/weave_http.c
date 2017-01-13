@@ -16,6 +16,7 @@
 
 #include "src/cloud/weave_http.h"
 
+#include "src/http_util.h"
 #include "src/log.h"
 
 #define URL_BUFFER_LEN 512
@@ -23,6 +24,7 @@
 
 static const char kAuthorizationHeader[] = "Authorization";
 static const char kContentTypeHeader[] = "Content-Type";
+static const char kIotaPlatformHeader[] = "X-Goog-Api-Client";
 
 static IotaStatus send_(IotaHttpMethod method,
                         IotaHttpContentType content_type,
@@ -62,7 +64,7 @@ static IotaStatus send_(IotaHttpMethod method,
   uint8_t auth_bytes[AUTH_BUFFER_LEN] = {};
   IotaBuffer auth_header = iota_buffer(auth_bytes, 0, sizeof(auth_bytes) - 1);
 
-  IotaHttpClientHeaderPair headers[2] = {};
+  IotaHttpClientHeaderPair headers[3] = {};
   size_t header_count = 0;
 
   if (use_oauth) {
@@ -81,6 +83,13 @@ static IotaStatus send_(IotaHttpMethod method,
   if (content_type_str != NULL) {
     headers[header_count++] = (IotaHttpClientHeaderPair){
         .name = kContentTypeHeader, .value = content_type_str,
+    };
+  }
+
+  const char* user_agent_str = iota_http_get_user_agent();
+  if (user_agent_str != NULL) {
+    headers[header_count++] = (IotaHttpClientHeaderPair){
+        .name = kIotaPlatformHeader, .value = user_agent_str,
     };
   }
 

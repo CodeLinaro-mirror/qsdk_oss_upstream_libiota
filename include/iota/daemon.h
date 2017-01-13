@@ -53,6 +53,12 @@ IotaWeaveCloud* iota_daemon_get_weave_cloud(IotaDaemon* daemon);
  */
 void iota_daemon_destroy(IotaDaemon* daemon);
 
+/**
+ * Sets platform information.
+ */
+void iota_daemon_set_platform_info(const char* platform_name,
+                                   const char* sdk_version);
+
 #ifdef __cplusplus
 }
 #endif

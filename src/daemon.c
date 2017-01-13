@@ -19,7 +19,10 @@
 #include "iota/alloc.h"
 #include "iota/json_parser.h"
 #include "iota/json_encoder.h"
+#include "src/http_util.h"
 #include "src/log.h"
+
+#include <stdio.h>
 
 IotaDevice* iota_daemon_get_device(IotaDaemon* daemon) {
   return daemon->device;
@@ -42,4 +45,13 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
   iota_device_destroy(daemon->device);
 
   IOTA_FREE(daemon);
+}
+
+void iota_daemon_set_platform_info(const char* platform_name,
+                                   const char* sdk_version) {
+  char system_info_str[32];
+  snprintf(system_info_str, sizeof(system_info_str), "%s/%s", platform_name,
+           sdk_version);
+  iota_http_set_user_agent_platform_info(system_info_str);
+  IOTA_LOG_INFO("Firmware Info: %s", iota_http_get_user_agent());
 }

@@ -282,7 +282,9 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
   daemon->settings.oauth2_keys = *oauth2_keys;
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
-  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  iota_daemon_set_platform_info("mw302", SDK_VERSION);
+  IOTA_LOG_INFO("Iota Daemon created");
+
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
 
   return daemon;

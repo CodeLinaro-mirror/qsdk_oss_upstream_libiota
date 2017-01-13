@@ -17,7 +17,8 @@
 #include <string>
 
 #include "gtest/gtest.h"
-#include "iota/http_util.h"
+#include "iota/version.h"
+#include "src/http_util.h"
 #include "test/buffer_util.h"
 #include "test/test_time.h"
 
@@ -201,6 +202,15 @@ TEST(HttpUtilTest, HttpBackoffState) {
 
   iota_http_backoff_state_set_success(&backoff);
   EXPECT_EQ(0, iota_http_backoff_state_next_retry(&backoff));
+}
+
+TEST(HttpUtilTest, UserAgent) {
+  std::string platform_info("mw302 3.5.22");
+  std::string expected_user_info =
+      "iota/" IOTA_VERSION_STRING + (" " + platform_info);
+
+  iota_http_set_user_agent_platform_info(platform_info.c_str());
+  EXPECT_STREQ(expected_user_info.c_str(), iota_http_get_user_agent());
 }
 
 }  //  namespace

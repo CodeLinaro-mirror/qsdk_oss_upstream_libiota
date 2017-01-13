@@ -13,13 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "iota/http_util.h"
+#include "src/http_util.h"
 
 #include <stdio.h>
 #include <string.h>
 
+#include "iota/version.h"
 #include "src/log.h"
+
+#define IOTA_MAX_USER_AGENT_LEN 100
+static char user_agent_header_value_[IOTA_MAX_USER_AGENT_LEN] =
+    "iota/" IOTA_VERSION_STRING;
 
 IotaHttpFormValue iota_http_form_buffer_value(
     const char* name,
@@ -159,4 +163,13 @@ void iota_http_backoff_state_increase_count(IotaHttpBackoffState* state,
   }
 
   state->next_retry_ticks = time_provider->get_ticks(time_provider) + delta;
+}
+
+void iota_http_set_user_agent_platform_info(const char* platform_info) {
+  snprintf(user_agent_header_value_, IOTA_MAX_USER_AGENT_LEN, "iota/%s %s",
+           IOTA_VERSION_STRING, platform_info);
+}
+
+const char* iota_http_get_user_agent() {
+  return &user_agent_header_value_[0];
 }

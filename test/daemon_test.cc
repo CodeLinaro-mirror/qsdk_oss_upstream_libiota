@@ -15,7 +15,10 @@
  */
 
 #include "gtest/gtest.h"
+#include "iota/daemon.h"
+#include "iota/version.h"
 #include "platform/host/daemon.h"
+#include "src/http_util.h"
 #include "test/test_daemon.h"
 #include "test/test_httpc.h"
 #include "test/test_storage.h"
@@ -46,6 +49,14 @@ TEST(DaemonTest, Constructor) {
       host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
 
   iota_daemon_destroy(daemon);
+}
+
+TEST(DaemonTest, PlatformInfo) {
+  iota_daemon_set_platform_info("qc4010", "2.1.74.9999");
+  const char* expected_user_info =
+      "iota/" IOTA_VERSION_STRING " qc4010/2.1.74.9999";
+
+  EXPECT_STREQ(expected_user_info, iota_http_get_user_agent());
 }
 
 }  //  namespace

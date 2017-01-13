@@ -20,6 +20,7 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
+#include <sys/utsname.h>
 #include <unistd.h>
 
 #include "iota/alloc.h"
@@ -442,7 +443,14 @@ IotaDaemon* host_iota_daemon_create_with_providers(
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
 
-  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  struct utsname system_info;
+  if (uname(&system_info) == 0) {
+    iota_daemon_set_platform_info(system_info.sysname, system_info.release);
+  } else {
+    IOTA_LOG_ERROR("Could not get system information errno:%i", errno);
+  }
+
+  IOTA_LOG_INFO("Iota Daemon created");
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
   return daemon;
 }
