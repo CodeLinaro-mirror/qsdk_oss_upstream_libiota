@@ -33,8 +33,10 @@ from test_context import TestContext
 class TestLongRunMethods(unittest.TestCase):
 
   def test_10min_inf_lighton_host(self):
-    tctxt = TestContext(arg_dict={'device_type': 'host',
-                                  'sdk_root': IOTA_ROOT})
+    tctxt = TestContext(arg_dict={
+        'device_type': 'host',
+        'binary_path': IOTA_ROOT + '/out/host/examples/light/light'
+        })
     tctxt.connect_to_wifi()
     tctxt.register()
 

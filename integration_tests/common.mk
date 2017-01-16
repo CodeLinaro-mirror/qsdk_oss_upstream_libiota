@@ -17,6 +17,7 @@ AUTOTEST_ROOT := $(IOTA_ROOT)/../autotest
 AUTOTEST_OUT_DIR := $(OUT_DIR)/autotest
 AUTOTEST_OUT_UTILS_DIR := $(AUTOTEST_OUT_DIR)/utils
 AUTOTEST_TEST_DIR := $(IOTA_ROOT)/autotest
+IOTA_DEVICE_TESTS_DIR := $(IOTA_ROOT)/device_tests
 IOTA_SCRIPTS_DIR := $(IOTA_ROOT)/tools/lib/iota/test
 
 INTEGRATION_TEST := $(ARCH)_Dummy
@@ -48,6 +49,7 @@ autotest_dirs:
 	rsync -r $(AUTOTEST_ROOT)/* $(AUTOTEST_OUT_DIR)
 	rsync -r $(AUTOTEST_TEST_DIR)/* $(AUTOTEST_OUT_DIR)
 	rsync -r $(IOTA_SCRIPTS_DIR)/* $(AUTOTEST_OUT_UTILS_DIR)
+	rsync -r $(IOTA_DEVICE_TESTS_DIR)/* $(AUTOTEST_OUT_UTILS_DIR)
 
 test_additional_autotest_utilities: autotest_dirs
 	python $(AUTOTEST_OUT_DIR)/utils/linux_host_utils_test.py

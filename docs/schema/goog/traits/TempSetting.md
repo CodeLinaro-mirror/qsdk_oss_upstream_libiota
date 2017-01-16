@@ -5,6 +5,7 @@ Trait ID: 0x0001000b
 This trait represents a generic temperature setting which may control 
 a heating unit, air conditioner, refrigeration unit, or other similar 
 devices.
+
 ## States
 
 | State | Type | Comments |
@@ -12,8 +13,7 @@ devices.
 | degrees_celsius| Float| **Required**<br><br>The temperature setting in degrees Celsius.|
 | minimum_degrees_celsius| Float| **Optional**<br><br>The minimum acceptable temperature setting in degrees Celsius.|
 | maximum_degrees_celsius| Float| **Optional**<br><br>The maximum acceptable temperature setting in degrees Celsius.|
-**Note:** No structs defined for this trait.<br>
-**Note:** No enums defined for this trait.<br>
+
 ## Commands
 
 ### SetConfig
@@ -22,7 +22,7 @@ devices.
 | degrees_celsius| Float| **Optional**<br><br>The temperature setting in degrees Celsius.|
 <br>
 
-**Note:** No results defined for this command.<br>
+
 ## Errors
 
 | Number | Error | Comments |

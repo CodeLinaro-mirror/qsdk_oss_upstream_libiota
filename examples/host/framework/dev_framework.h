@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,8 +44,6 @@ typedef struct host_cli_command_ {
   const char* help;
   void (*function)(int argc, char** argv);
 } host_cli_command;
-
-void host_cli_register_cmds(host_cli_command* cmd, size_t count);
 
 const char* host_get_instance_name(void);
 

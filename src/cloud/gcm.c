@@ -37,6 +37,8 @@
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
 
+static const unsigned kGcmConnectInactivityTimeout = 62000;
+
 static const char kGcmRegisterPath[] = "subscribe";
 static const char kGcmConnectPath[] = "bind";
 
@@ -841,7 +843,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
       .final_callback = iota_gcm_handle_connect_complete_,
       .stream_response_callback = iota_gcm_handle_connect_stream_,
       .user_data = cloud,
-      .timeout = 900000};
+      .timeout = kGcmConnectInactivityTimeout};
 
   iota_gcm_state_set_connection_pending(&cloud->gcm_fsm);
   return cloud->providers->httpc->send_request(

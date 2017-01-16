@@ -1,0 +1,38 @@
+# Copyright 2016 Google Inc. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from autotest_lib.client.common_lib import utils
+
+AUTHOR = 'shyamsundarp'
+NAME = 'local_onoff'
+TIME = 'FAST'
+TEST_TYPE = 'Server'
+DEPENDENCIES = 'os:linux'
+ATTRIBUTES = 'suite:host-all'
+
+DOC = """
+Executes the Local on-off test.
+Usage: --args='test_delay=<delay>' # Set delay between commands
+       --args='test_cnt=<cnt>'     # Set number of iterations the test should run
+"""
+
+args_dict = utils.args_to_dict(args)
+
+def run(machine):
+    dsec = int(args_dict.pop('test_delay', 10))
+    cnt = int(args_dict.pop('test_cnt', 200))
+    job.run_test('local_onoff', test_delay=dsec, test_cnt=cnt,
+                 host=hosts.create_host(machine))
+
+parallel_simple(run, machines)

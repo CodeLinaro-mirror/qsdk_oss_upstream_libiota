@@ -11,6 +11,7 @@ decision.
 
 When the controller is disabled it should transition the subsystem to the 
 OFF state.
+
 ## States
 
 | State | Type | Comments |
@@ -20,7 +21,7 @@ OFF state.
 | supports_mode_disabled| Bool| **Required**<br><br>This controller supports CONTROLLER_MODE_DISABLED.|
 | supports_mode_always_on| Bool| **Required**<br><br>This controller supports CONTROLLER_MODE_ALWAYS_ON.|
 | supports_mode_auto| Bool| **Required**<br><br>This controller supports CONTROLLER_MODE_AUTO.|
-**Note:** No structs defined for this trait.<br>
+
 ## Enums
 
 ### ControllerMode
@@ -36,6 +37,7 @@ OFF state.
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
 | 1| OFF| The subsystem is currently off.|
 | 2| ON| The subsystem is currently on.|
+
 ## Commands
 
 ### SetConfig
@@ -44,7 +46,7 @@ OFF state.
 | controller_mode| [ControllerMode](#ControllerMode)| **Optional**<br><br>The controller mode, as requested by the user.|
 <br>
 
-**Note:** No results defined for this command.<br>
+
 ## Errors
 
 | Number | Error | Comments |

@@ -25,7 +25,6 @@ import pexpect.fdpexpect
 import serial
 import test_context
 
-SERIAL_DEVICE = '/dev/ttyUSB0'
 SERIAL_TIMEOUT_SECS = 10
 WAIT_AFTER_RESET_SECS = 3
 VM_SCRIPT_COMMAND = ['ssh', 'iota', '--', '/home/iota/vm_script.sh']
@@ -81,11 +80,7 @@ class Qc4010(Device):
 
   def __init__(self, usb_port):
     Device.__init__(self, 'qc', 'Qualcomm - Qc4010')
-
     self.usb_port = usb_port
-    # Set default usb port if not present
-    if not self.usb_port:
-      self.usb_port = SERIAL_DEVICE
 
   def flash(self):
     print 'Flashing Qualcomm board'
@@ -127,7 +122,7 @@ class Qc4010(Device):
     time.sleep(WAIT_AFTER_RESET_SECS)
     return rv
 
-  def connect(self, log_file, instance_name):
+  def connect(self, log_file, binary_path=None, instance_name=None):
     # Open a connection to the qc
     print 'Connecting to qc'
     self.ser = self.__open_serial(self.usb_port)
@@ -135,5 +130,5 @@ class Qc4010(Device):
                                                timeout=SERIAL_TIMEOUT_SECS)
     if self.device_fd is None:
       raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'w')
+    self.device_fd.logfile = file(log_file, 'a')
 

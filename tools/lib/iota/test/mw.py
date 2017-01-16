@@ -24,7 +24,6 @@ import pexpect.fdpexpect
 import serial
 import test_context
 
-SERIAL_DEVICE = '/dev/ttyUSB2'
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
                  'CYASSL_FEATURE_PACK=fp5']
 CLEAN_COMMAND = ['make', '-j', 'clean']
@@ -41,11 +40,7 @@ class Mw300(Device):
   def __init__(self, usb_port, marvell_sdk_root):
     Device.__init__(self, 'mw', 'Marvell - Mw300')
     self.sdk_dir = marvell_sdk_root
-
     self.usb_port = usb_port
-    # Set default usb port if not present
-    if not self.usb_port:
-      self.usb_port = SERIAL_DEVICE
 
   def __get_sdk_dir(self):
     # make sure the sdk_directory exists
@@ -106,7 +101,7 @@ class Mw300(Device):
     time.sleep(WAIT_AFTER_RESET_SECS)
     return rv
 
-  def connect(self, log_file, instance_name):
+  def connect(self, log_file, binary_path=None, instance_name=None):
     # Open a connection to the mw302
     print 'Connecting to mw302'
     self.ser = self.__open_serial(self.usb_port)
@@ -114,5 +109,5 @@ class Mw300(Device):
                                                timeout=SERIAL_TIMEOUT_SECS)
     if self.device_fd is None:
       raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'w')
+    self.device_fd.logfile = file(log_file, 'a')
 

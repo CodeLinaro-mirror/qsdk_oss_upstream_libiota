@@ -40,12 +40,11 @@
 static A_UINT32 qc_iota_http_port = 443;
 static bool queue_full_failure_ = false;
 
-static const int ssl_inbuf_size_ = 4000;
-static const int ssl_outbuf_size_ = 4000;
+static const int ssl_inbuf_size_ = 18000;
+static const int ssl_outbuf_size_ = 3500;
 
 typedef struct IotaQcRequest_ IotaQcRequest;
 typedef struct IotaQcResponse_ IotaQcResponse;
-typedef struct IotaSslContext_ IotaSslContext;
 
 struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
@@ -59,22 +58,18 @@ struct IotaQcRequest_ {
                        // sufficient for hostname.
   A_UINT8* path;
   SSL_CTX* ssl_ctx;
+  SSL_CONFIG ssl_config;
   bool is_http_connected;
   IotaQcRequest* next;
-};
-
-struct IotaSslContext_ {
-  SSL_CTX* ssl_ctx;
-  bool is_available;
 };
 
 typedef struct {
   IotaHttpClientProvider iota_provider;
   bool is_wifi_connected;
-  SSL_CONFIG ssl_config;
   IotaQcRequest* request;
-  SSL_CTX* ssl_ctx;
-  size_t concurrent_connections;
+  SSL_CTX* ref_ssl_ctx;
+  SSL_CONFIG ref_ssl_config;
+  SSL_CTX* ssl_ctx_pool[QC_IOTA_MAX_CONCURRENT_CONNECTIONS];
 } QcHttpClientProvider;
 
 // Response structure for posting jobs onto daemon thread.
@@ -176,30 +171,31 @@ static IotaQcRequest* find_request_in_list(QcHttpClientProvider* qc_httpc,
   return current_request;
 }
 
-// Attempts to initialize SSL context. Contexts will reuse the certificate list
-// of the context in the provider. If the max connection count has already been
-// reached, this method will return a null context.
-static SSL_CTX* create_ssl_ctx_(QcHttpClientProvider* qc_httpc) {
-  if (qc_httpc->concurrent_connections < QC_IOTA_MAX_CONCURRENT_CONNECTIONS) {
-    SSL_CTX* ssl_ctx =
-        qcom_SSL_ctx_new(SSL_CLIENT, ssl_inbuf_size_, ssl_outbuf_size_, 0);
-    if (ssl_ctx) {
-      if (qcom_SSL_reuseCert(ssl_ctx, qc_httpc->ssl_ctx) == 1) {
-        qc_httpc->concurrent_connections++;
-        return ssl_ctx;
-      }
-      qcom_SSL_ctx_free(ssl_ctx);
+// Attempts to acquire SSL context from pool. If all contexts are already in
+// use, this method will return a null context.
+static SSL_CTX* acquire_ssl_ctx_(QcHttpClientProvider* qc_httpc) {
+  for (int i = 0; i < QC_IOTA_MAX_CONCURRENT_CONNECTIONS; ++i) {
+    SSL_CTX* ssl_ctx = qc_httpc->ssl_ctx_pool[i];
+    if (ssl_ctx != NULL) {
+      qc_httpc->ssl_ctx_pool[i] = NULL;
+      return ssl_ctx;
     }
   }
   return NULL;
 }
 
-// Releases SSL context and updates the connection count.
+// Returns the SSL context back to the pool.
 static void release_ssl_ctx_(QcHttpClientProvider* qc_httpc, SSL_CTX* ssl_ctx) {
-  if (ssl_ctx) {
-    qcom_SSL_ctx_free(ssl_ctx);
-    qc_httpc->concurrent_connections--;
+  if (ssl_ctx == NULL) {
+    return;
   }
+  for (int i = 0; i < QC_IOTA_MAX_CONCURRENT_CONNECTIONS; ++i) {
+    if (qc_httpc->ssl_ctx_pool[i] == NULL) {
+      qc_httpc->ssl_ctx_pool[i] = ssl_ctx;
+      return;
+    }
+  }
+  IOTA_LOG_ERROR("No space to return context to pool");
 }
 
 // Releases resources from a request, removes the request from pending request
@@ -363,7 +359,7 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
                      IotaQcRequest* qc_request,
                      IotaHttpClientRequest* iota_request) {
   const char* url = iota_request->url;
-  SSL_CONFIG* ssl_config = &qc_httpc->ssl_config;
+  SSL_CONFIG* ssl_config = &qc_request->ssl_config;
   SSL_CTX* ssl_ctx = qc_request->ssl_ctx;
 
   if (qc_request == NULL) {
@@ -545,7 +541,8 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .stream_response_callback = iota_request->stream_response_callback,
       .is_http_connected = false,
       .next = NULL,
-      .ssl_ctx = create_ssl_ctx_(qc_httpc),
+      .ssl_ctx = acquire_ssl_ctx_(qc_httpc),
+      .ssl_config = qc_httpc->ref_ssl_config,
   };
 
   append_request_to_list_(qc_httpc, request);
@@ -654,7 +651,16 @@ static void destroy_(IotaHttpClientProvider* provider) {
     current = next;
   }
 
-  qcom_SSL_ctx_free(qc_httpc->ssl_ctx);
+  for (int i = 0; i < QC_IOTA_MAX_CONCURRENT_CONNECTIONS; ++i) {
+    if (qc_httpc->ssl_ctx_pool[i] == NULL) {
+      break;
+    }
+    qcom_SSL_ctx_free(qc_httpc->ssl_ctx_pool[i]);
+  }
+
+  if (qc_httpc->ref_ssl_ctx != NULL) {
+    qcom_SSL_ctx_free(qc_httpc->ref_ssl_ctx);
+  }
   IOTA_FREE(qc_httpc);
 }
 
@@ -679,7 +685,7 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
               .destroy = &destroy_,
           },
       .is_wifi_connected = false,
-      .ssl_config =
+      .ref_ssl_config =
           (SSL_CONFIG){
               .protocol = SSL_PROTOCOL_TLS_1_2,
               .cipher = {TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
@@ -695,17 +701,39 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
                       .domain = true, .timeValidity = true, .sendAlert = true,
                   },
           },
-      .ssl_ctx =
-          qcom_SSL_ctx_new(SSL_CLIENT, ssl_inbuf_size_, ssl_outbuf_size_, 0),
-      .concurrent_connections = 0,
+      .ref_ssl_ctx = qcom_SSL_ctx_new(SSL_CLIENT, 0, 0, 0),
   };
 
-  // Initialize SSL context for use in future requests.
-  if (!provider->ssl_ctx
-      || qcom_SSL_setCaList(provider->ssl_ctx,
-                            (A_UINT8*)kIotaRootCertsSharkBin,
-                            kIotaRootCertsSharkBinSize) != 1) {
-    IOTA_LOG_ERROR("Unable to initialize ssl context");
+  // Initialize reference SSL context.
+  if (!provider->ref_ssl_ctx ||
+      qcom_SSL_setCaList(provider->ref_ssl_ctx,
+                         (A_UINT8*)kIotaRootCertsSharkBin,
+                         kIotaRootCertsSharkBinSize) != 1) {
+    IOTA_LOG_ERROR("Unable to initialize reference ssl context");
+    destroy_((IotaHttpClientProvider*)provider);
+    return NULL;
+  }
+
+  // Initialize SSL context pool for use in connections.
+  bool ssl_init_failed = false;
+  provider->ssl_ctx_pool[0] = NULL;
+
+  for (int i = 0; i < QC_IOTA_MAX_CONCURRENT_CONNECTIONS && !ssl_init_failed;
+       ++i) {
+    SSL_CTX* ssl_ctx =
+        qcom_SSL_ctx_new(SSL_CLIENT, ssl_inbuf_size_, ssl_outbuf_size_, 0);
+    if (ssl_ctx == NULL) {
+      ssl_init_failed = true;
+    } else if (qcom_SSL_reuseCert(ssl_ctx, provider->ref_ssl_ctx) != 1) {
+      qcom_SSL_ctx_free(ssl_ctx);
+      ssl_init_failed = true;
+      ssl_ctx = NULL;
+    }
+    provider->ssl_ctx_pool[i] = ssl_ctx;
+  }
+
+  if (ssl_init_failed) {
+    IOTA_LOG_ERROR("Unable to initialize ssl context pool");
     destroy_((IotaHttpClientProvider*)provider);
     return NULL;
   }

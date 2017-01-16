@@ -19,6 +19,7 @@
 #include <wm_os.h>
 
 #include "examples/common/devices/light.h"
+#include "examples/common/devices/light_traits.h"
 #include "examples/common/utils.h"
 #include "examples/mw302/framework/dev_framework.h"
 
@@ -27,12 +28,14 @@
 #include "platform/mw302/daemon.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-IotaStatus (*app_onoff_set_state)(GoogOnOff_OnOffState onoff) = NULL;
-IotaStatus (*app_dimmer_set_state)(float brightness) = NULL;
-IotaStatus (*app_color_xy_set_state)(float color_x, float color_y) = NULL;
-IotaStatus (*app_color_temp_set_state)(int32_t color_temp) = NULL;
-
 GoogLightDevice* g_light = NULL;
+
+// The light traits callback functions are externed here to make it explicit
+// that the methods can be implemented by app developers to perform physical
+// operations on the device.
+extern IotaStatus (*light_app_on_off_trait_set_state)(
+    GoogOnOff_OnOffState onoff);
+extern IotaStatus (*light_app_brightness_trait_set_state)(float brightness);
 
 static IotaStatus set_power_switch_(GoogOnOff_OnOffState onoff) {
   (onoff == GoogOnOff_ON_OFF_STATE_ON) ? led_on(board_led_2())
@@ -100,8 +103,8 @@ int main(void) {
       .user_data = NULL,
   };
 
-  app_onoff_set_state = &set_power_switch_;
-  app_dimmer_set_state = &set_dimmer_;
+  light_app_on_off_trait_set_state = &set_power_switch_;
+  light_app_brightness_trait_set_state = &set_dimmer_;
 
   mw_iota_dev_framework_init(&config);
 

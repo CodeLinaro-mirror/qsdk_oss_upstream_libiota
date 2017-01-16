@@ -32,11 +32,6 @@
 #include "threadx/tx_api.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-IotaStatus (*app_onoff_set_state)(GoogOnOff_OnOffState on) = NULL;
-IotaStatus (*app_dimmer_set_state)(float brightness) = NULL;
-IotaStatus (*app_color_xy_set_state)(float color_x, float color_y) = NULL;
-IotaStatus (*app_color_temp_set_state)(int32_t color_temp) = NULL;
-
 GoogLightDevice* g_light = NULL;
 
 /**

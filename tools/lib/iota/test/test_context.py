@@ -20,6 +20,7 @@ import argparse
 import re
 import subprocess
 import time
+from distutils.spawn import find_executable
 import iota_common
 import pexpect.fdpexpect
 
@@ -36,6 +37,14 @@ DELAY_DEFAULT = 0
 LOGFILE_DEFAULT = '/tmp/iotatest-log.txt'
 NUM_MITM_ATTACKS = 10
 MAX_REGISTRATION_TRIES = 3
+IOTA_DAEMON_CREATE_CLI_CMD = 'iota-daemon-create\r'
+IOTA_DAEMON_DESTROY_CLI_CMD = 'iota-daemon-destroy\r'
+ON_CLI_COMMAND = 'iota-update-power-switch on\r'
+OFF_CLI_COMMAND = 'iota-update-power-switch off\r'
+
+
+class DeviceStatus(object):
+  DEVICE_UNINITIALIZED, DEVICE_REGISTERED, DEVICE_DELETED = range(3)
 
 
 class TestContext(object):
@@ -48,6 +57,25 @@ class TestContext(object):
   def _init(self, args):
     """Initialize Test Context object."""
 
+    # Validate args
+    if args.device_type is None:
+      raise Exception('Cannot run test without device_type')
+
+    if args.device_type == 'host':
+      if args.binary_path is None:
+        raise Exception('Cannot run test on host object without binary path.')
+      if args.instance_name is None:
+        raise Exception('Cannot run test on host object without instance name.')
+    else:
+      if args.usb_port is None:
+        raise Exception('Cannot run test on this device without '
+                        'passing usb port.')
+
+    if find_executable(args.weave_client) is None:
+      raise Exception('Cannot run test without valid path for weave_client.sh. '
+                      'Add weave_client.sh to PATH or pass the path as arg to '
+                      'test.')
+
     self.wifi_ssid = args.wifi_ssid
     self.wifi_pwd = args.wifi_pwd
 
@@ -55,15 +83,16 @@ class TestContext(object):
                                                args.usb_port,
                                                args.sdk_root)
 
-    self.devobj.connect(args.log_file, args.instance_name)
+    self.devobj.connect(args.log_file, args.binary_path, args.instance_name)
 
     if args.wipeout:
       self.device_iota_wipeout()
 
     self.reset_test = args.reset_test
     if self.reset_test:
-      self.__reset_test()
+      self.reset_device()
 
+    self.device_state = DeviceStatus.DEVICE_UNINITIALIZED
     self.delay = args.delay
     self.weave_client = args.weave_client
 
@@ -84,6 +113,7 @@ class TestContext(object):
                   'reset_test': False,
                   'wipeout': False,
                   'force': False,
+                  'binary_path': None,
                   'instance_name': None,
                   'delay': DELAY_DEFAULT}
       nm_dict = vars(args)
@@ -94,7 +124,11 @@ class TestContext(object):
 
     self._init(args)
 
-  def __reset_test(self):
+  def __del__(self):
+    if self.device_state is DeviceStatus.DEVICE_REGISTERED:
+      self.device_delete()
+
+  def reset_device(self):
     self.devobj.reset()
 
     if not self.devobj.wait_for_shell():
@@ -102,7 +136,7 @@ class TestContext(object):
 
   def test_setup(self):
     if self.reset_test:
-      self.__reset_test()
+      self.reset_device()
     return True
 
   def test_teardown(self):
@@ -160,6 +194,7 @@ class TestContext(object):
       device_id = self.__register()
       tries += 1
     time.sleep(WAIT_AFTER_REGISTRATION_SECS)
+    self.device_status = DeviceStatus.DEVICE_REGISTERED
     self.device_id = device_id
     return self.device_id
 
@@ -179,10 +214,13 @@ class TestContext(object):
                              tmout=COMMAND_TIMEOUT_SECS):
     return send_and_expect(self.get_device_fd(), command, expect_pattern, tmout)
 
+  def build_weave_client_cmd(self, command):
+    return [self.get_weave_client()] + command + [self.device_id]
+
   def weave_client_send_and_expect(self, command, expect_pattern,
                                    tmout=COMMAND_TIMEOUT_SECS):
     """Send commands through weave_client and expect using device_fd."""
-    cmd = [self.get_weave_client()] + command + [self.device_id]
+    cmd = self.build_weave_client_cmd(command)
     print 'Sending weave_client command: %s' % cmd
     subprocess.check_output(cmd)
     device_fd = self.get_device_fd()
@@ -213,8 +251,61 @@ class TestContext(object):
     if self.device_send_and_expect(
         'iota-wipeout\r', [r'\[.*\] Wipeout complete']) is False:
       raise RuntimeError('Unable to wipeout')
+    self.device_status = DeviceStatus.DEVICE_DELETED
     if not self.devobj.wait_for_shell():
       raise RuntimeError('Unable to get shell interface')
+
+  def device_delete(self):
+    cmd = self.build_weave_client_cmd(['device', '-r', '-d'])
+    subprocess.check_output(cmd)
+    self.devobj.device_delete()
+    print 'Device deleted'
+    self.device_status = DeviceStatus.DEVICE_DELETED
+
+  def verify_device_resource_output(self, test_delay, out_file, expect_list):
+    """API to check expected item is present in device resource output."""
+    test_success = True
+    device_fd = self.get_device_fd()
+
+    # We don't expect any specific serial output. But we want to
+    # fetch all logs in serial output and write it to logfile.
+    try:
+      device_fd.expect(pexpect.EOF, timeout=test_delay)
+      raise Exception('Failed due to unexpected error in serial output')
+    except pexpect.TIMEOUT:
+      # Normal behavior
+      pass
+    except:
+      raise Exception('Failed due to unexpected error in serial output')
+
+    # Check server state after delay so that enough time is provided for
+    # state to be updated in server.
+    weave_client_cmd = ' '.join(self.build_weave_client_cmd(
+        ['device', '-s', '-v', '-d']))
+    weave_client_output = pexpect.spawn(weave_client_cmd,
+                                        logfile=file(out_file, 'a'))
+    test_success = expect_pattern_list(weave_client_output,
+                                       expect_list,
+                                       COMMAND_TIMEOUT_SECS)
+    weave_client_output.expect(pexpect.EOF)
+    return test_success
+
+  def verify_powerswitch_server_changes(self, test_delay, out_file, is_on):
+    expect_list = ['\'components\'', '\'powerSwitch\'']
+    if is_on:
+      expect_list.append('\'state\': \'on\'')
+    else:
+      expect_list.append('\'state\': \'off\'')
+    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+
+  def verify_firmware_version(self, test_delay, out_file, ver):
+    expect_list = ['\'components\'', '\'device\'',
+                   '\'firmwareVersion\': \'%s\'' % ver]
+    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+
+  def verify_connection_status_online(self, test_delay, out_file):
+    expect_list = [r'Connection status:.*online']
+    return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
 
 def expect_pattern_list(device_fd, expect_pattern, tmout):
@@ -288,6 +379,8 @@ def parse_args(custom_arg=None):
       '--no_reset_before_each_test', dest='test_test', action='store_false')
   parser.set_defaults(reset_test=False)
 
+  parser.add_argument('--binary_path', help='path of host binary',
+                      type=str)
   parser.add_argument('--instance_name', help='instance name of host binary',
                       type=str)
 
