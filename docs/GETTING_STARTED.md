@@ -17,15 +17,25 @@ respective platform directories:
 Iota is designed to be portable to a variety of systems. Host mode is
 meant to run on Linux or other POSIX systems.
 
-To build the `host device` for a Linux system, you will need to
-install the curl library with openssl support. We recommend [building the
-latest version of cURL](/docs/UPDATING_CURL.md). Otherwise, if you cannot
-build from source, on a Debian/Ubuntu computer you can run the following
-command:
+Install the following required libraries:
+
+```
+sudo apt-get install pkg-config libssl-dev
+```
+
+You will also need to install the cURL library with OpenSSL support, and should
+refer to the [UPDATING_CURL](/docs/UPDATING_CURL.md) document for an appropriate
+configuration and build procedure. Building from source is required, as the
+latest cURL has critical bug fixes required to make libiota production-ready. If
+you want to delay building from source, you can alternatively run:
 
 ```
 sudo apt-get install libcurl4-openssl-dev
 ```
+
+This will link the version of cURL installed on your system, but will produce a
+warning message in the build output, requesting you to update cURL. You can
+later follow the instructions in the document to link the latest version.
 
 (Recommended) to build and run the unit tests on the host system, you
 will need to install the Google perftools library:
