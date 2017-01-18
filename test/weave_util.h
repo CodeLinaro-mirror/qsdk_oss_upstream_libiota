@@ -46,9 +46,8 @@ static constexpr char kDefaultCommandQueue[] = R"'({
     }
   ]})'";
 
-static constexpr char kDefaultCommandUrl[] =
-    "https://www.googleapis.com/weave/v1/commands/"
-    "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826";
+static constexpr char kDefaultCommandUrl[] = IOTA_WEAVE_URL
+    "/commands/TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826";
 
 static constexpr char kDefaultOAuthAccessToken[] = "beep beep";
 
@@ -56,14 +55,13 @@ static constexpr char kRegistrationTicket[] =
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
 static constexpr char kDefaultCommandQueueUrl[] =
-    "https://www.googleapis.com/weave/v1/commands/"
-    "queue?deviceId=TEST_DEVICE_ID&maxResults=3";
+    IOTA_WEAVE_URL "/commands/queue?deviceId=TEST_DEVICE_ID&maxResults=3";
 
 static constexpr char kDefaultDeviceStateUrl[] =
-    "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID";
+    IOTA_WEAVE_URL "/devices/TEST_DEVICE_ID";
 
 static constexpr char kDefaultDevicePatchStateUrl[] =
-    "https://www.googleapis.com/weave/v1/devices/TEST_DEVICE_ID/patchState";
+    IOTA_WEAVE_URL "/devices/TEST_DEVICE_ID/patchState";
 
 }  // namespace testing
 }  // namespace iota

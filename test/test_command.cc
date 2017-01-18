@@ -20,6 +20,7 @@
 #include "iota/json_parser.h"
 #include "test/buffer_util.h"
 #include "test/string_util.h"
+#include "test/weave_util.h"
 
 namespace iota {
 namespace testing {
@@ -55,8 +56,7 @@ std::string TestCommand::ToString() const {
 }
 
 std::string TestCommand::GetUrl() const {
-  return StringPrintf("https://www.googleapis.com/weave/v1/commands/%s",
-                      id_.c_str());
+  return StringPrintf(IOTA_WEAVE_URL "/commands/%s", id_.c_str());
 }
 
 void TestCommand::set_command_state(std::string command_state) {

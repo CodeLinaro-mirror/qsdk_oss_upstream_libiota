@@ -64,7 +64,7 @@ static constexpr char kGcmToken[] =
   })'";
 
 static constexpr char kRegisterUrlBase[] =
-    "https://www.googleapis.com/weave/v1/registrationTickets/";
+    IOTA_WEAVE_URL "/registrationTickets/";
 
 static std::string BuildRegistrationUrl(const std::string& ticket,
                                         const std::string& api_key) {
@@ -160,8 +160,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
   // its new device channel.
   EXPECT_CALL(
       daemon.httpc(),
-      GetResponse(kIotaHttpMethodPatch,
-                  "https://www.googleapis.com/weave/v1/devices/elrobot",
+      GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL "/devices/elrobot",
                   TestDaemon::DeviceChannelUpdate(
                       kIotaWeaveCloudDeviceChannelTypeGcm, "my_push_token")))
       .WillOnce(Return(&finalize_response));
@@ -176,12 +175,13 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
 
   // Once the device is GCM registered, it will fetch its command queue.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          ::testing::StartsWith(
-                              "https://www.googleapis.com/weave/v1/commands/"
-                              "queue?deviceId=elrobot&maxResults="),
-                          _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  ::testing::StartsWith(IOTA_WEAVE_URL
+                                        "/commands/"
+                                        "queue?deviceId=elrobot&maxResults="),
+                  _))
       .WillOnce(Return(&empty_command_queue));
 
   iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,

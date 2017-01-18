@@ -291,9 +291,8 @@ TEST(WeaveTest, GcmWeaveNotificationToAckRequestError) {
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/TEST_COMMAND_ID_FROM_GCM",
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
+                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
                                           _))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
@@ -359,9 +358,8 @@ TEST(WeaveTest, GcmDuplicateWeaveNotification) {
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/TEST_COMMAND_ID_FROM_GCM",
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
+                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
                                           _))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
@@ -384,9 +382,8 @@ TEST(WeaveTest, GcmDuplicateWeaveNotification) {
       "0:1462829773509639%00000d49f9fd7ecd"));
 
   // Update the command that we were notified about.
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/TEST_COMMAND_ID_FROM_GCM_",
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
+                                          "/commands/TEST_COMMAND_ID_FROM_GCM_",
                                           _))
       .WillOnce(Return(&patch_result));
 
@@ -450,10 +447,10 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/TEST_COMMAND_ID_FROM_GCM",
-                                          _)).WillOnce(Return(&patch_result));
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
+                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
+                                          _))
+      .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 
   // Add an invalid Weave notification message from GCM.
@@ -631,9 +628,8 @@ TEST(WeaveTest, SplitNotification) {
       .WillOnce(Return(&ack_success));
 
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          "https://www.googleapis.com/weave/v1/"
-                                          "commands/TEST_COMMAND_ID_FROM_GCM",
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
+                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
                                           _))
       .WillOnce(Return(&patch_result));
 
@@ -651,9 +647,8 @@ TEST(WeaveTest, SplitNotification) {
       .WillOnce(Return(&ack_success));
 
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch,
-                          "https://www.googleapis.com/weave/v1/"
-                          "commands/ANOTHER_TEST_COMMAND_ID_FROM_GCM",
+              GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
+                          "/commands/ANOTHER_TEST_COMMAND_ID_FROM_GCM",
                           _))
       .WillOnce(Return(&patch_result));
 

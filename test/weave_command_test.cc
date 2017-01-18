@@ -108,8 +108,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
       "state" : "done"
     })'");
 
-  const char kGoodCommandUrl[] =
-      "https://www.googleapis.com/weave/v1/commands/TEST_DEVICE_ID_good";
+  const char kGoodCommandUrl[] = IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_good";
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, kGoodCommandUrl, good_expected))
       .WillOnce(Return(&patch_result));
@@ -119,7 +118,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
       "state" : "aborted"
     })'");
   const char kErrorCommandUrl[] =
-      "https://www.googleapis.com/weave/v1/commands/TEST_DEVICE_ID_error";
+      IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_error";
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
                                           kErrorCommandUrl, error_expected))
       .WillOnce(Return(&patch_result));
@@ -734,9 +733,7 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch,
-                          "https://www.googleapis.com/weave/v1/"
-                          "commands/cmd1",
+              GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL "/commands/cmd1",
                           ::testing::HasSubstr("Result_encoding_error")))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
