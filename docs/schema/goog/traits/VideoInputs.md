@@ -17,7 +17,7 @@ The current input should be reflected in the current_input state.
 | State | Type | Comments |
 | ----- | ---- | -------- |
 | current_input| uInt32| **Required**<br><br>The active video input.|
-| input_list| | **Required**<br><br>The list of supported video inputs.|
+| input_list| [InputState](#InputState-struct)[ ]| **Required**<br><br>The list of supported video inputs.|
 
 ## Structs
 
@@ -61,7 +61,7 @@ The current input should be reflected in the current_input state.
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | current_input| uInt32| **Optional**<br><br>Zero-based active video input, as in index into the input_list array in the State struct.|
-| input_list| | **Optional**<br><br>Zero or more InputConfigs representing changes to the input_list array in the State struct.|
+| input_list| [InputConfig](#InputConfig-struct)[ ]| **Optional**<br><br>Zero or more InputConfigs representing changes to the input_list array in the State struct.|
 
 ## Errors
 
