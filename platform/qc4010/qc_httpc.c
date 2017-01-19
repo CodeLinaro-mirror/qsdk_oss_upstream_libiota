@@ -698,7 +698,11 @@ IotaHttpClientProvider* qc_iota_httpc_create() {
                          TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384},
               .verify =
                   (SSL_VERIFY_POLICY){
-                      .domain = true, .timeValidity = true, .sendAlert = true,
+                    // STOPSHIP(awolter): Turn on hostname validation. This was
+                    // turned off because the experimental weave server url
+                    // exceeded 40 characters and QC cannot validate urls over
+                    // 40 characters.
+                      .domain = false, .timeValidity = true, .sendAlert = true,
                   },
           },
       .ref_ssl_ctx = qcom_SSL_ctx_new(SSL_CLIENT, 0, 0, 0),
