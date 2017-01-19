@@ -1,4 +1,41 @@
-# 2016-12-12, 1.1.0
+# 2017-01-23, 1.1.0-rc-1
+
+This release includes bug fixes, CTS enhancements and improvements in example
+code. There are no interface changes in core libiota code compared to the
+previous release.
+
+Refer to [docs/BRANCHING_STRATEGY.md](docs/BRANCHING_STRATEGY.md) to understand
+which branch and tag to use for your project.
+
+## Changes in libiota
+
+*   Implemented an inactivity timeout for all http connections to detect and
+    recover from conditions where the server had closed the connection.
+*   Enhanced hvac example to conform to new CTS requirements.
+*   Refactored example code and example makefiles to make them uniform across
+    platforms. This change is not backward compatible and will require changes
+    to application code that uses our platform-specific dev frameworks. However,
+    the changes are minimal.
+*   Increased SSL buffer size to 18K per connection on QC4010 to handle the
+    standard-defined maximum TLS record size. This increases the RAM usage on
+    QC4010 by around 25K.
+*   Fixed a race in the event queue mechanism on host.
+
+## Known Issues
+
+*   QC4010 firmware 5.0.0.71 has the following known issues. Please follow up
+    with Qualcomm for fixes for these issues.
+    *   Rare Wifi connectivity issues are seen, where a previously working and
+        connected device loses Wifi connectivity and cannot reconnect without a
+        device reset.
+    *   A stability issue is seen when numerous https requests are made within a
+        short timespan. This issue has been fixed by Qualcomm but a release has
+        not been posted.
+    *   Time module goes into a bad state on specific dates like Nov 30th, 2016
+        or Jan 31st 2017. Qualcomm has identified a fix for this issue but is
+        not available as part of a released SDK.
+
+# 2016-12-12, 1.1.0-beta-1
 
 This release includes bug fixes, enhancements and optimizations. The only
 interface change is in the example host dev-framework related to passing a
