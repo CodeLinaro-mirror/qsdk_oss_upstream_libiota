@@ -20,119 +20,31 @@
 #include "iota/http_util.h"
 #include "iota/json_parser.h"
 #include "iota/settings.h"
+
 #include "src/cloud/weave_encoding.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_oauth.h"
 #include "src/cloud/weave_state_machine.h"
+#include "src/device.h"
 #include "src/log.h"
 
-static const char kRegistrationTicketsFragment[] = "registrationTickets";
-static const char kFinalizeFragment[] = "finalize";
-
 static const char kOauthClientId[] = "oauthClientId";
-static const char kDeviceDraft[] = "deviceDraft";
+static const char kDevicesFragment[] = "devices";
+static const char kClaimVerb[] = "claim";
+static const char kApiKey[] = "key";
+static const char kSerialNumber[] = "serialNumber";
+static const char kModelManifestId[] = "modelManifestId";
+static const char kInterfaceVersion[] = "interfaceVersion";
+static const char kFirmwareVersion[] = "firmwareVersion";
 
-/** Declaration for the registration state machine. */
-static ssize_t advance_registration_(IotaStatus request_status,
-                                     IotaHttpClientResponse* response,
-                                     void* user_data);
-
-IotaStatus send_registration_request_(IotaWeaveCloud* cloud,
-                                      const char* registration_ticket) {
-  if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
-    return kIotaStatusOAuthCredentialsMissing;
-  }
-
-  IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(IOTA_WEAVE_URL),
-      iota_const_buffer_from_string(kRegistrationTicketsFragment),
-      iota_const_buffer_from_string(registration_ticket),
-  };
-
-  IotaHttpFormValue url_params[] = {
-      iota_http_form_value("key", cloud->settings->oauth2_keys.oauth2_api_key),
-  };
-
-  IotaWeaveEncoderContext state_context = {.cloud = cloud};
-
-  IotaJsonObjectPair values[] = {
-      iota_json_object_pair(
-          kOauthClientId,
-          iota_json_string(cloud->settings->oauth2_keys.oauth2_client_id)),
-      iota_json_object_pair(
-          kDeviceDraft,
-          iota_weave_cloud_device_definition_value_(&state_context)),
-  };
-
-  IotaJsonObject registration_object =
-      iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-  iota_buffer_reset(&cloud->scratch_buf);
-  if (!iota_json_encode_object(&registration_object, &cloud->scratch_buf)) {
-    return kIotaStatusJsonSerializationFailed;
-  }
-
-  // Record what version we started syncing for the registration flow.
-  cloud->device_fsm.pending_state_version =
-      iota_device_get_state_version(cloud->device);
-
-  return iota_weave_cloud_send_without_oauth(
-      kIotaHttpMethodPatch, kIotaHttpContentTypeJson, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, url_params,
-      iota_http_form_value_count(sizeof(url_params)), &cloud->scratch_buf,
-      false /* status_only */, advance_registration_);
-}
-
-bool iota_weave_get_registration_results(const IotaConstBuffer* result_json,
-                                         IotaConstBuffer* registration_ticket) {
-  // Initialize the buffer to null.
-  *registration_ticket = iota_const_buffer(NULL, 0);
-
-  IotaJsonContext json_context;
-  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!is_iota_status_success(tokenize_status)) {
-    return false;
-  }
-
-  IotaField fields[] = {
-      iota_field_byte_array("id", registration_ticket, kIotaFieldRequired),
-  };
-
-  IotaStatus scan_status = iota_scan_json(&json_context, fields,
-                                          iota_field_count(sizeof(fields)), 0);
-
-  return is_iota_status_success(scan_status);
-}
-
-IotaStatus send_finalize_registration_(
-    IotaWeaveCloud* cloud,
-    const IotaConstBuffer* registration_ticket) {
-  if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
-    return kIotaStatusOAuthCredentialsMissing;
-  }
-
-  IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(IOTA_WEAVE_URL),
-      iota_const_buffer_from_string(kRegistrationTicketsFragment),
-      *registration_ticket, iota_const_buffer_from_string(kFinalizeFragment),
-  };
-
-  IotaHttpFormValue url_params[] = {
-      iota_http_form_value("key", cloud->settings->oauth2_keys.oauth2_api_key),
-  };
-
-  return iota_weave_cloud_send_without_oauth(
-      kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, url_params,
-      iota_http_form_value_count(sizeof(url_params)), NULL,
-      false /* status_only */, advance_registration_);
-}
-
-bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
-                                     IotaConstBuffer* auth_code,
-                                     IotaConstBuffer* device_id) {
-  // Initialize the buffer to null.
+bool iota_weave_get_claim_results_(const IotaConstBuffer* result_json,
+                                   IotaConstBuffer* device_id,
+                                   IotaConstBuffer* auth_code,
+                                   IotaConstBuffer* gcm_registration_id) {
+  // Initialize the buffers to null.
+  *device_id = iota_const_buffer(NULL, 0);
   *auth_code = iota_const_buffer(NULL, 0);
+  *gcm_registration_id = iota_const_buffer(NULL, 0);
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
@@ -141,9 +53,10 @@ bool iota_weave_get_finalize_results(const IotaConstBuffer* result_json,
   }
 
   IotaField fields[] = {
-      iota_field_byte_array("robotAccountAuthorizationCode", auth_code,
-                            kIotaFieldRequired),
       iota_field_byte_array("deviceId", device_id, kIotaFieldRequired),
+      iota_field_byte_array("authorizationCode", auth_code, kIotaFieldRequired),
+      iota_field_byte_array("gcmRegistrationId", gcm_registration_id,
+                            kIotaFieldRequired),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -173,52 +86,30 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
       cloud->event_callback(kIotaWeaveCloudRegistrationFailedEvent, NULL,
                             cloud->event_callback_user_data);
     }
+
+    iota_weave_cloud_device_state_set_failure(&cloud->device_fsm, NULL);
   }
 }
 
-ssize_t advance_registration_(IotaStatus request_status,
-                              IotaHttpClientResponse* response,
-                              void* user_data) {
+ssize_t claim_registration_(IotaStatus request_status,
+                            IotaHttpClientResponse* response,
+                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaConstBuffer result_bytes =
       iota_const_buffer_from_buffer(&response->data_buf);
 
   switch (cloud->state) {
     case kIotaWeaveCloudStateRegistrationStarted: {
-      IotaConstBuffer registration_ticket;
-      if (!is_iota_status_success(request_status) ||
-          !iota_weave_get_registration_results(&result_bytes,
-                                               &registration_ticket)) {
-        IOTA_LOG_WARN("Registration Ticket Failed:");
-        IOTA_LOG_LINES_WARN(result_bytes);
-        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        break;
-      }
-
-      // Tickle the device_fsm to note what version was synced as part of the
-      // registration update to avoid changes if anything was done locally
-      // before registration starts.
-      cloud->device_fsm.synced_state_version =
-          cloud->device_fsm.pending_state_version;
-
-      cloud->state = kIotaWeaveCloudStateRegistrationFinalizing;
-      IOTA_LOG_INFO("Sending Registration Finalize Request");
-      IotaStatus status =
-          send_finalize_registration_(cloud, &registration_ticket);
-      if (!is_iota_status_success(status)) {
-        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        break;
-      }
-      break;
-    }
-
-    case kIotaWeaveCloudStateRegistrationFinalizing: {
-      IotaConstBuffer auth_code;
       IotaConstBuffer device_id;
+      IotaConstBuffer auth_code;
+      IotaConstBuffer gcm_registration_id;
       if (!is_iota_status_success(request_status) ||
-          !iota_weave_get_finalize_results(&result_bytes, &auth_code,
-                                           &device_id)) {
-        register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
+          !iota_weave_get_claim_results_(&result_bytes, &device_id, &auth_code,
+                                         &gcm_registration_id)) {
+        IOTA_LOG_WARN("Registration claim failed:");
+        IOTA_LOG_LINES_WARN(result_bytes);
+        // TODO(borthakur): Define new registration failure enums.
+        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }
 
@@ -232,11 +123,12 @@ ssize_t advance_registration_(IotaStatus request_status,
       cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
       IOTA_LOG_INFO("Sending Registration OAuth Request");
       IotaStatus status = iota_weave_oauth_send_initial_request(
-          cloud, &auth_code, advance_registration_);
+          cloud, &auth_code, claim_registration_);
       if (!is_iota_status_success(status)) {
-        register_failure_(cloud, kIotaStatusRegistrationFailedFinalize);
+        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }
+
       break;
     }
 
@@ -272,7 +164,8 @@ ssize_t advance_registration_(IotaStatus request_status,
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Initial update baked into the registration process.
       iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
-      // Not really a failure.
+      // Not really a failure, but forces a callback to the daemon with
+      // success status.
       register_failure_(cloud, kIotaStatusSuccess);
 
       if (cloud->event_callback) {
@@ -281,13 +174,82 @@ ssize_t advance_registration_(IotaStatus request_status,
       }
       break;
     }
-    default: { break; }
+    default:
+      break;
   }
   return iota_buffer_get_length(&response->data_buf);
 }
 
+IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
+                               const char* registration_ticket) {
+  if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
+    return kIotaStatusOAuthCredentialsMissing;
+  }
+
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string(IOTA_WEAVE_URL),
+      iota_const_buffer_from_string(kDevicesFragment),
+  };
+
+  IotaConstBuffer claim_verb = iota_const_buffer_from_string(kClaimVerb);
+
+  IotaHttpFormValue url_params[] = {
+      iota_http_form_value(kApiKey,
+                           cloud->settings->oauth2_keys.oauth2_api_key),
+  };
+
+  IotaStateVersion pending_version =
+      iota_device_get_state_version(cloud->device);
+
+  IotaWeaveEncoderContext state_context = {
+      .cloud = cloud, .partial = false,
+  };
+
+  IotaJsonObjectPair device_details[] = {
+      iota_json_object_pair(
+          kOauthClientId,
+          iota_json_string(cloud->settings->oauth2_keys.oauth2_client_id)),
+      iota_json_object_pair(kSerialNumber,
+                            iota_json_string("temp_serial_number")),
+      iota_json_object_pair(
+          kModelManifestId,
+          iota_json_string(&cloud->device->model_manifest_id.bytes[0])),
+      iota_json_object_pair(kInterfaceVersion, iota_json_string("0")),
+      iota_json_object_pair(kFirmwareVersion,
+                            iota_json_string("temp_firmware_version")),
+      iota_json_object_pair(
+          "state", iota_weave_cloud_full_device_state_value_(&state_context)),
+  };
+
+  IotaJsonObject device = iota_json_object(
+      device_details, iota_json_object_pair_count(sizeof(device_details)));
+
+  IotaJsonObjectPair values[] = {
+      iota_json_object_pair("provisionId",
+                            iota_json_string(registration_ticket)),
+      iota_json_object_pair("device", iota_json_object_value(device)),
+  };
+
+  IotaJsonObject registration_object =
+      iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
+
+  iota_buffer_reset(&cloud->scratch_buf);
+  if (!iota_json_encode_object(&registration_object, &cloud->scratch_buf)) {
+    return kIotaStatusJsonSerializationFailed;
+  }
+
+  iota_weave_cloud_device_state_set_partial_sync_pending(
+      &cloud->device_fsm, pending_version, cloud->providers->time);
+
+  return iota_weave_cloud_send_without_oauth(
+      kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), &claim_verb, url_params,
+      iota_http_form_value_count(sizeof(url_params)), &cloud->scratch_buf,
+      false, claim_registration_);
+}
+
 void iota_weave_cloud_register(IotaWeaveCloud* cloud,
-                               const char* registration_ticket,
+                               const char* provisioned_id,
                                IotaWeaveCloudRegistrationComplete callback,
                                void* callback_data) {
   if (cloud->registration_callback != NULL || callback == NULL) {
@@ -309,7 +271,8 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
 
   cloud->state = kIotaWeaveCloudStateRegistrationStarted;
 
-  IotaStatus status = send_registration_request_(cloud, registration_ticket);
+  IotaStatus status = send_claim_request_(cloud, provisioned_id);
+
   if (!is_iota_status_success(status)) {
     register_failure_(cloud, kIotaStatusRegistrationFailedInit);
     return;

@@ -61,10 +61,10 @@ class TestDaemon {
   using TraitCreationFunction = std::function<std::vector<IotaTrait*>(void)>;
 
   /**
-   * Returns a hard-coded full registration string corresponding to the default
+   * Returns a hard-coded full claim string corresponding to the default
    * traits in the TestDaemon.
    */
-  static std::string FullDeviceRegistration();
+  static std::string DeviceClaim();
 
   /**
    * Returns a hard-coded full state update string corresponding to the default

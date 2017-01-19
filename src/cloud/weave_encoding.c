@@ -276,6 +276,11 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
   return true;
 }
 
+IotaJsonValue iota_weave_cloud_full_device_state_value_(
+    const IotaWeaveEncoderContext* context) {
+  return iota_json_object_callback(component_callback_, (const void*)context);
+}
+
 IotaJsonValue iota_weave_cloud_device_definition_value_(
     const IotaWeaveEncoderContext* context) {
   return iota_json_object_callback(device_definition_callback_,

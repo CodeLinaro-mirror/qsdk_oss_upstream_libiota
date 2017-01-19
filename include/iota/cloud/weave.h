@@ -121,7 +121,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud);
  * failure.
  */
 void iota_weave_cloud_register(IotaWeaveCloud* cloud,
-                               const char* registration_token,
+                               const char* provisioned_id,
                                IotaWeaveCloudRegistrationComplete callback,
                                void* callback_data);
 

@@ -55,10 +55,9 @@ typedef enum {
   kIotaStatusRegistrationInProgress = 1000,
   kIotaStatusRegistrationFailedInit = 1001,
   kIotaStatusRegistrationFailedInitResponse = 1002,
-  kIotaStatusRegistrationFailedFinalize = 1003,
-  kIotaStatusRegistrationFailedOAuth = 1004,
-  kIotaStatusOAuthRefreshFailed = 1005,
-  kIotaStatusRegistrationExists = 1006,
+  kIotaStatusRegistrationFailedOAuth = 1003,
+  kIotaStatusOAuthRefreshFailed = 1004,
+  kIotaStatusRegistrationExists = 1005,
 
   // JSON Processing Codes.
   kIotaStatusJsonParserFailed = 1200,

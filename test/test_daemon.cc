@@ -47,84 +47,26 @@ constexpr const char TestDaemon::kTestOAuthRefreshToken[];
 constexpr const char TestDaemon::kTestOAuthAccessToken[];
 constexpr const char TestDaemon::kTestGcmRegistrationId[];
 
-std::string TestDaemon::FullDeviceRegistration() {
+std::string TestDaemon::DeviceClaim() {
   return CompactJson(R"'({
-    "oauthClientId": "TEST_CLIENT_ID",
-    "deviceDraft": {
-      "traits": {
-        "device":{
-          "commands":{
-            "setConfig":{
-              "parameters":{
-                "name":{"type":"string"},
-                "location":{"type":"string"},
-                "description":{"type":"string"}
-              }
-            }
-          },
-          "state":{
-            "name":{"type":"string","isRequired":true},
-            "location":{"type":"string"},
-            "description":{"type":"string","isRequired":true},
-            "serialNumber":{"type":"string","isRequired":true},
-            "hardwareId":{"type":"string","isRequired":true},
-            "firmwareVersion":{"type":"string","isRequired":true}
-          }
-        },
-        "onOff": {
-          "commands": {
-            "setConfig": {
-              "parameters": {
-                "state": {
-                  "type": "string",
-                  "enum": ["on",
-                  "off"]
-                }
-              }
-            }
-          },
-          "state": {
-            "state": {
-              "type": "string",
-              "enum": ["on",
-              "off"],
-              "isRequired": true
-            }
-          }
-        },
-        "brightness": {
-          "commands": {
-            "setConfig": {
-              "parameters": {
-                "brightness": {
-                  "type": "number",
-                  "maximum": 1.0,
-                  "minimum": 0.0
-                }
-              }
-            }
-          },
-          "state": {
-            "brightness": {
-              "type": "number",
-              "maximum": 1.0,
-              "minimum": 0.0,
-              "isRequired": true
-            }
-          }
-        }
-      },
-      "components": {
+    "provisionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "device": {
+      "oauthClientId": "TEST_CLIENT_ID",
+      "serialNumber": "temp_serial_number",
+      "modelManifestId": "AIAAA",
+      "interfaceVersion": "0",
+      "firmwareVersion": "temp_firmware_version",
+      "state": {
         "device": {
-          "traits":["device"],
-          "state":{
-            "device":{
-              "name":"test_device",
-              "location":"test_location",
-              "description":"test_desc",
-              "serialNumber":"test_serial",
-              "hardwareId":"test_id",
-              "firmwareVersion":"test_ver"
+          "traits": ["device"],
+          "state": {
+            "device": {
+              "name": "test_device",
+              "location": "test_location",
+              "description": "test_desc",
+              "serialNumber": "test_serial",
+              "hardwareId": "test_id",
+              "firmwareVersion": "test_ver"
             }
           }
         },
@@ -144,11 +86,6 @@ std::string TestDaemon::FullDeviceRegistration() {
             }
           }
         }
-      },
-      "modelManifestId": "AIAAA",
-      "uiDeviceKind": "light",
-      "channel": {
-        "supportedType": "pull"
       }
     }
   })'");

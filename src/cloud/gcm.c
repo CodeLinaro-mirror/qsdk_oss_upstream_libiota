@@ -199,9 +199,6 @@ static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
   IOTA_LOG_INFO("Registering with GCM succeeded");
 
-  iota_weave_cloud_device_set_channel_type(cloud,
-                                           kIotaWeaveCloudDeviceChannelTypeGcm);
-
   return iota_buffer_get_length(&response->data_buf);
 }
 
