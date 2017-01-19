@@ -70,7 +70,8 @@ class long_running_test(test.test):
     self.host = host
     tctxt = TestContext(arg_dict=self.host.test_args)
     tctxt.connect_to_wifi()
-    tctxt.register()
+    if tctxt.register() is None:
+      raise error.TestFail('Cannot proceed without successful registration')
 
     log_file = self.job.resultdir + '/long_running_test.log'
     out_file = self.job.resultdir + '/out.log'

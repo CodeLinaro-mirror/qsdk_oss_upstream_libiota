@@ -25,6 +25,9 @@ DOC = """
 Executes the fully populated device test.
 Usage: --args='test_delay=<delay>' # Set delay between commands
        --args='test_cnt=<cnt>'     # Set number of iterations the test should run
+       --args='thresh=0.1'         # Set failure threshold for failure in
+                                   # setting fully populated string values to
+				   # device traits
 """
 
 args_dict = utils.args_to_dict(args)
@@ -32,7 +35,8 @@ args_dict = utils.args_to_dict(args)
 def run(machine):
     dsec = int(args_dict.pop('test_delay', 0))
     cnt = int(args_dict.pop('test_cnt', 1))
+    fail_thresh = float(args_dict.pop('thresh', 0.1))
     job.run_test('fully_populated_device', test_delay=dsec, test_cnt=cnt,
-                 host=hosts.create_host(machine))
+                 fail_thresh=fail_thresh, host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

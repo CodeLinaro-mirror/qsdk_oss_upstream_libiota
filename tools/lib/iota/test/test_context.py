@@ -31,6 +31,7 @@ WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 COMMAND_TIMEOUT_SECS = 10
 REGISTRATION_TIMEOUT_SECS = 20
+FAIL_SLEEP_SECS = 5
 WIFI_SSID = 'GoogleGuest-Legacy'
 WIFI_PASSWORD = None
 DELAY_DEFAULT = 0
@@ -132,11 +133,13 @@ class TestContext(object):
     self.devobj.reset()
 
     if not self.devobj.wait_for_shell():
-      raise RuntimeError('Unable to get shell interface')
+      print 'Unable to get shell interface'
+      return False
+    return True
 
   def test_setup(self):
     if self.reset_test:
-      self.reset_device()
+      return self.reset_device()
     return True
 
   def test_teardown(self):
@@ -162,7 +165,8 @@ class TestContext(object):
     # Get a registration ticket
     ticket = self.__get_ticket()
 
-    self.device_iota_wipeout()
+    if not self.device_iota_wipeout():
+      return None
     print 'Attempting to register device'
     device_fd = self.get_device_fd()
     cmd = 'iota-register %s\r' % ticket
@@ -196,7 +200,8 @@ class TestContext(object):
     tries = 0
     while device_id is None:
       if tries > MAX_REGISTRATION_TRIES:
-        raise RuntimeError('Exhausted max tries for registration')
+        print 'Exhausted max tries for registration.'
+        return device_id
       if tries > 0:
         print 'Retry #%d to register device.' % (tries)
       device_id = self.__register()
@@ -258,14 +263,19 @@ class TestContext(object):
     print 'Connected to WLAN'
 
   def device_iota_wipeout(self):
+    """Method to perform iota wipeout in the device."""
     if not self.devobj.wait_for_shell():
-      raise RuntimeError('Unable to get shell interface')
+      print 'Unable to get shell interface'
+      return False
     if self.device_send_and_expect(
         'iota-wipeout\r', [r'\[.*\] Wipeout complete']) is False:
-      raise RuntimeError('Unable to wipeout')
+      print 'Unable to wipeout'
+      return False
     self.device_status = DeviceStatus.DEVICE_DELETED
     if not self.devobj.wait_for_shell():
-      raise RuntimeError('Unable to get shell interface')
+      print 'Unable to get shell interface'
+      return False
+    return True
 
   def device_delete(self):
     cmd = self.build_weave_client_cmd(['device', '-r', '-d'])
@@ -274,21 +284,24 @@ class TestContext(object):
     print 'Device deleted'
     self.device_status = DeviceStatus.DEVICE_DELETED
 
-  def verify_device_resource_output(self, test_delay, out_file, expect_list):
-    """API to check expected item is present in device resource output."""
-    test_success = True
+  def wait_and_collect_logs(self, delay):
     device_fd = self.get_device_fd()
 
     # We don't expect any specific serial output. But we want to
     # fetch all logs in serial output and write it to logfile.
     try:
-      device_fd.expect(pexpect.EOF, timeout=test_delay)
+      device_fd.expect(pexpect.EOF, timeout=delay)
       raise Exception('Failed due to unexpected error in serial output')
     except pexpect.TIMEOUT:
       # Normal behavior
       pass
     except:
       raise Exception('Failed due to unexpected error in serial output')
+
+  def verify_device_resource_output(self, test_delay, out_file, expect_list):
+    """API to check expected item is present in device resource output."""
+    test_success = True
+    self.wait_and_collect_logs(test_delay)
 
     # Check server state after delay so that enough time is provided for
     # state to be updated in server.
@@ -319,8 +332,62 @@ class TestContext(object):
     expect_list = [r'Connection status:.*online']
     return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
+  def get_cnt_key(self, key):
+    return str(key) + '_cnt'
+
+  def register_failure_threshold(self, fail_thresh, total_tests, strict, error):
+    """Register failure threshold.
+
+    Args:
+      fail_thresh: Dict of threshold. If failures exceed this threshold then the
+      test could be considered as failure.
+      total_tests: Total tests that will be run.
+      strict: strict mode leads to fast failure.
+      error: object used to raise Error on failure.
+    """
+    self.fail_thresh_strict = strict
+    self.fail_thresh = fail_thresh
+    self.fail_cnt = {}
+    self.total_tests = total_tests
+    self.error = error
+    if self.fail_thresh:
+      for key, _ in self.fail_thresh.iteritems():
+        self.fail_cnt[self.get_cnt_key(key)] = 0
+
+  def fail_handle(self, key, msg, timeout=FAIL_SLEEP_SECS):
+    print msg
+    # Wait and collect logs.
+    # This indirectly adds extra delay with an intention to allow the device to
+    # recover from any network related backlogs before the next iteration of
+    # test.
+    self.wait_and_collect_logs(timeout)
+    if self.fail_thresh and key in self.fail_thresh:
+      cnt_key = self.get_cnt_key(key)
+      self.fail_cnt[cnt_key] += 1
+      if self.fail_thresh_strict and self.fail_cnt[cnt_key] > (
+          self.fail_thresh[key] * self.total_tests):
+        raise self.error.TestFail('%s test failed' % str(key))
+
+  def print_test_results(self):
+    if not self.fail_thresh:
+      return
+    for key, _ in self.fail_thresh.iteritems():
+      print '%s test failed %d out of %d times' % (
+          key, self.fail_cnt[self.get_cnt_key(key)], self.total_tests)
+
+  def print_and_check_test_results(self):
+    if not self.fail_thresh:
+      return
+    self.print_test_results()
+    for key, _ in self.fail_thresh.iteritems():
+      if self.fail_cnt[self.get_cnt_key(key)] > (
+          self.fail_thresh[key] * self.total_tests):
+        raise self.error.TestFail(
+            '%s test failed to satisfy threshold requirements' % str(key))
+
 
 def expect_pattern_list(device_fd, expect_pattern, tmout):
+  """List of expected messages in device_fd."""
   for pattern in expect_pattern:
     try:
       device_fd.expect(pattern, timeout=tmout)

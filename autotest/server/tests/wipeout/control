@@ -25,6 +25,8 @@ DOC = """
 Executes the Wipeout test.
 Usage: --args='test_delay=<delay>' # Set delay between commands
        --args='test_cnt=<cnt>'     # Set number of iterations the test should run
+       --args='thresh=0.1'         # Set failure threshold for any failure in
+                                   # wipeout test.
 """
 
 args_dict = utils.args_to_dict(args)
@@ -32,7 +34,9 @@ args_dict = utils.args_to_dict(args)
 def run(machine):
     dsec = int(args_dict.pop('test_delay', 10))
     cnt = int(args_dict.pop('test_cnt', 10))
-    job.run_test('wipeout', test_delay=dsec, test_cnt=cnt,
+    fail_thresh_dict = {}
+    fail_thresh_dict['wipeout'] = float(args_dict.pop('thresh', 0.1))
+    job.run_test('wipeout', test_delay=dsec, test_cnt=cnt, fail_thresh=fail_thresh_dict,
                  host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

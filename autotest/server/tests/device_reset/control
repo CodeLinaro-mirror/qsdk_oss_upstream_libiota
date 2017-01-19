@@ -25,6 +25,8 @@ DOC = """
 Executes the device reset test.
 Usage: --args='test_delay=<delay>' # Set delay between commands
        --args='test_cnt=<cnt>'     # Set number of iterations the test should run
+       --args='local_thresh=0.1'   # Set local failure threshold for test
+       --args='server_thresh=0.2'  # Set server failure threshold for test
 """
 
 args_dict = utils.args_to_dict(args)
@@ -32,7 +34,10 @@ args_dict = utils.args_to_dict(args)
 def run(machine):
     dsec = int(args_dict.pop('test_delay', 10))
     cnt = int(args_dict.pop('test_cnt', 10))
+    fail_thresh_dict = {}
+    fail_thresh_dict['device_reset_local'] = float(args_dict.pop('local_thresh', 0.1))
+    fail_thresh_dict['device_reset_server'] = float(args_dict.pop('server_thresh', 0.2))
     job.run_test('device_reset', test_delay=dsec, test_cnt=cnt,
-                 host=hosts.create_host(machine))
+                 fail_thresh=fail_thresh_dict, host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

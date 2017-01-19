@@ -41,7 +41,8 @@ class daemon_create_destroy(test.test):
 
     tctxt = TestContext(arg_dict=self.host.test_args)
     tctxt.connect_to_wifi()
-    tctxt.register()
+    if tctxt.register() is None:
+      raise error.TestFail('Cannot proceed without successful registration')
 
     create_cmd = test_context.IOTA_DAEMON_CREATE_CLI_CMD
     destroy_cmd = test_context.IOTA_DAEMON_DESTROY_CLI_CMD

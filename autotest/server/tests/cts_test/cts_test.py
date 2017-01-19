@@ -48,6 +48,8 @@ class cts_test(test.test):
     tctxt = TestContext(arg_dict=self.host.test_args)
     tctxt.connect_to_wifi()
     device_id = tctxt.register()
+    if device_id is None:
+      raise error.TestFail('Cannot proceed without successful registration')
 
     cts_log_file = self.job.resultdir + '/cts.log'
     print 'CTS results log file: ' + cts_log_file

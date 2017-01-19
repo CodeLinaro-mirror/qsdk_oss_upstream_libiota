@@ -49,6 +49,8 @@ class load_test(test.test):
     tctxt = TestContext(arg_dict=self.host.test_args)
     tctxt.connect_to_wifi()
     device_id = tctxt.register()
+    if device_id is None:
+      raise error.TestFail('Cannot proceed without successful registration')
 
     power_switch_state = True
     on_cmd = test_context.ON_CLI_COMMAND
