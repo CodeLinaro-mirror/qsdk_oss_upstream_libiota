@@ -104,9 +104,11 @@ static IotaStatus GoogDevice_dispatch_(IotaTrait* self,
 
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogDevice_encode_state_(const IotaTrait* self,
-                                     IotaJsonObjectCallbackContext* context) {
+                                     IotaJsonValue* state) {
   GoogDevice* trait = (GoogDevice*)self;
-  return GoogDevice_State_json_encode_callback(context, (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogDevice_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogDevice_on_state_change_(GoogDevice_State* state, void* data) {

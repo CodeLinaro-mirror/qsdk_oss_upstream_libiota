@@ -104,9 +104,11 @@ static IotaStatus GoogOnOff_dispatch_(IotaTrait* self,
 
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogOnOff_encode_state_(const IotaTrait* self,
-                                    IotaJsonObjectCallbackContext* context) {
+                                    IotaJsonValue* state) {
   GoogOnOff* trait = (GoogOnOff*)self;
-  return GoogOnOff_State_json_encode_callback(context, (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogOnOff_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogOnOff_on_state_change_(GoogOnOff_State* state, void* data) {

@@ -62,10 +62,8 @@ IotaStateVersion iota_trait_get_state_version(const IotaTrait* trait) {
   return trait->state_version;
 }
 
-bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
-                             const void* trait) {
-  const IotaTrait* trait_ptr = (const IotaTrait*)trait;
-  return trait_ptr->vtable->encode_state(trait_ptr, context);
+bool iota_trait_encode_state(const IotaTrait* trait, IotaJsonValue* state) {
+  return trait->vtable->encode_state(trait, state);
 }
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,

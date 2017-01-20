@@ -699,7 +699,7 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
 }
 
 TEST(WeaveCommandTest, CommandResponseSerializationError) {
-  auto empty_state = [](IotaJsonObjectCallbackContext*) { return true; };
+  auto empty_state = [](IotaJsonValue*) { return true; };
   auto dispatch = [](IotaTraitCommandContext*, IotaBuffer* result) {
     std::string long_str(
         IOTA_WEAVE_COMMAND_RESULT_SIZE - 3 /* space for json quotes and \0. */,
