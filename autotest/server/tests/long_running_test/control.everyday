@@ -1,4 +1,4 @@
-# Copyright 2016 Google Inc. All rights reserved.
+# Copyright 2016-2017 Google Inc. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ NAME = 'long_running_test.everyday'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
-ATTRIBUTES = 'suite:host-all'
+ATTRIBUTES = 'suite:host-all, suite:iota-stability'
 
 DOC = """
 Executes the Long running test with 1 command per day.

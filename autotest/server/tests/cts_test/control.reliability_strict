@@ -1,4 +1,4 @@
-# Copyright 2016 Google Inc. All rights reserved.
+# Copyright 2017 Google Inc. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,16 +15,15 @@
 from autotest_lib.client.common_lib import utils
 
 AUTHOR = 'shyamsundarp'
-NAME = 'cts_test.reliability'
+NAME = 'cts_test.reliability_strict'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
-ATTRIBUTES = 'suite:host-all'
+ATTRIBUTES = 'suite:host-all, suite:iota-cts'
 
 DOC = """
 Executes the CTS test.
 Usage: --args='cts_binary=<binary_path>' # Set cts binary
-       --args='strict=True'              # Set True or False for strict option.
        --args='verbosity=<log_level>'    # CTS log level
 
 """
@@ -33,10 +32,9 @@ args_dict = utils.args_to_dict(args)
 
 def run(machine):
     cts_binary = args_dict.pop('cts_binary', 'cts') # Expects cts binary in PATH if not passed by user
-    use_strict = args_dict.pop('strict', 'True')
     verbosity = args_dict.pop('verbosity', 'info')
     job.run_test('cts_test', cts_binary=cts_binary, test_mode='reliability',
-                 test_timeout=7200, strict=use_strict,
+                 test_timeout=7200, strict='True',
                  verbosity=verbosity, host=hosts.create_host(machine))
 
 parallel_simple(run, machines)
