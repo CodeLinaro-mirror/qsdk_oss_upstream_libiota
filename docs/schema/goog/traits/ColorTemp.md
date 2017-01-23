@@ -14,11 +14,10 @@ Trait ID: 0x00010009
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | color_temp| Int32| **Optional**<br><br>The current color setting in units of Mired Color Temperature (10^6/(Temp in Kelvin)) on the BlackBodyLine (BBL). 0 means not on BBL.|
-<br>
-
 
 ## Errors
 

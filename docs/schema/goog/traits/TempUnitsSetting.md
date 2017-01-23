@@ -12,6 +12,7 @@ Trait ID: 0x0001000c
 ## Enums
 
 ### TemperatureUnits
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
@@ -21,11 +22,10 @@ Trait ID: 0x0001000c
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | units| [TemperatureUnits](#TemperatureUnits)| **Optional**<br><br>Current display units setting.|
-<br>
-
 
 ## Errors
 

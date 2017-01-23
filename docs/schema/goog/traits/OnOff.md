@@ -12,6 +12,7 @@ Trait ID: 0x00010005
 ## Enums
 
 ### OnOffState
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
@@ -21,11 +22,10 @@ Trait ID: 0x00010005
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | state| [OnOffState](#OnOffState)| **Optional**<br><br>The power state of the device.|
-<br>
-
 
 ## Errors
 

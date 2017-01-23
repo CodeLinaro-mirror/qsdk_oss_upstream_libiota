@@ -13,6 +13,7 @@ Trait ID: 0x00010004
 ## Enums
 
 ### LockedState
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
@@ -23,11 +24,10 @@ Trait ID: 0x00010004
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | locked_state| [LockedState](#LockedState)| **Optional**<br><br>Indicates the current state of the lock.|
-<br>
-
 
 ## Errors
 

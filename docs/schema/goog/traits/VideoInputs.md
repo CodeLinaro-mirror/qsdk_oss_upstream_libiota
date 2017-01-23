@@ -22,11 +22,14 @@ The current input should be reflected in the current_input state.
 ## Structs
 
 ### InputConfig struct
+
 | Struct field | Type | Comments |
 | ------------ | ---- | -------- |
 | array_index| uInt32| **Required**<br><br>Zero-based array index of the VideoInput struct to change.|
 | label| String| **Optional**<br><br>Freeform string label to associate with this input.|
+
 ### InputState struct
+
 | Struct field | Type | Comments |
 | ------------ | ---- | -------- |
 | label| String| **Required**<br><br>Freeform string label to associate with this input.|
@@ -37,6 +40,7 @@ The current input should be reflected in the current_input state.
 ## Enums
 
 ### InputType
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
@@ -53,12 +57,11 @@ The current input should be reflected in the current_input state.
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | current_input| uInt32| **Optional**<br><br>Zero-based active video input, as in index into the input_list array in the State struct.|
 | input_list| | **Optional**<br><br>Zero or more InputConfigs representing changes to the input_list array in the State struct.|
-<br>
-
 
 ## Errors
 

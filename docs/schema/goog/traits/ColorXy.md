@@ -15,6 +15,7 @@ Trait ID: 0x00010007
 ## Structs
 
 ### ColorCoordinate struct
+
 | Struct field | Type | Comments |
 | ------------ | ---- | -------- |
 | color_y| Float (0.0 - 1.0)| **Required**<br><br>The Y component of the color.|
@@ -23,11 +24,10 @@ Trait ID: 0x00010007
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | color_setting| [ColorCoordinate](#ColorCoordinate-struct)| **Optional**<br><br>The current color of the light in CIE xy.|
-<br>
-
 
 ## Errors
 

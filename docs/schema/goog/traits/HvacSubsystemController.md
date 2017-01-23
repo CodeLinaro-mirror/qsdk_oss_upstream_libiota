@@ -25,13 +25,16 @@ OFF state.
 ## Enums
 
 ### ControllerMode
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
 | 1| DISABLED| The subsystem should transisition to the OFF state and stay there.|
 | 2| ALWAYS_ON| The subsystem should transisition to the ON state and stay there. This may not be supported by all controllers.|
 | 3| AUTO| The controller should place the subsystem under automatic control.|
+
 ### SubsystemState
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|
@@ -41,11 +44,10 @@ OFF state.
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | controller_mode| [ControllerMode](#ControllerMode)| **Optional**<br><br>The controller mode, as requested by the user.|
-<br>
-
 
 ## Errors
 

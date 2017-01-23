@@ -12,6 +12,7 @@ Trait ID: 0x00010010
 ## Enums
 
 ### ColorModeEnum
+
 | Number | Enum field | Comments |
 | ------ | ---------- | -------- |
 | 0| UNKNOWN| The value received is not defined in this enumeration.|

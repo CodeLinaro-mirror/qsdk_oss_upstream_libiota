@@ -17,13 +17,12 @@ Trait ID: 0x00010002
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | name| String| **Optional**<br><br>User readable name of the device.|
 | location| String| **Optional**<br><br>User readable location of the device.|
 | description| String| **Optional**<br><br>User readable description of the device.|
-<br>
-
 
 ## Errors
 
