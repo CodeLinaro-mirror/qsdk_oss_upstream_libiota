@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,30 +44,30 @@ struct TestSimpleArrays_ {
 };
 
 /** TestSimpleArrays specific dispatch method. */
-IotaStatus TestSimpleArrays_SetConfig_dispatch_(
+IotaStatus TestSimpleArrays_NestedParams_dispatch_(
     TestSimpleArrays* self,
     IotaTraitCommandContext* command,
     IotaBuffer* result_buffer) {
-  if (self->handlers.set_config == NULL) {
-    IOTA_LOG_WARN("No handler for command: %s", "set_config");
+  if (self->handlers.nested_params == NULL) {
+    IOTA_LOG_WARN("No handler for command: %s", "nested_params");
     return kIotaStatusTraitNoHandlerForCommand;
   }
 
-  TestSimpleArrays_SetConfig_Params params = {};
-  TestSimpleArrays_SetConfig_Params_init(&params, NULL, NULL);
-  TestSimpleArrays_SetConfig_Results results = {};
-  TestSimpleArrays_SetConfig_Results_init(&results, NULL, NULL);
+  TestSimpleArrays_NestedParams_Params params = {};
+  TestSimpleArrays_NestedParams_Params_init(&params, NULL, NULL);
+  TestSimpleArrays_NestedParams_Results results = {};
+  TestSimpleArrays_NestedParams_Results_init(&results, NULL, NULL);
   TestSimpleArrays_Errors error = 0;
 
-  IotaStatus status = TestSimpleArrays_SetConfig_Params_json_decode_callback(
+  IotaStatus status = TestSimpleArrays_NestedParams_Params_json_decode_callback(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
-    IotaTraitCallbackStatus callback_status =
-        self->handlers.set_config(self, &params, &results, &error,
-                                  iota_trait_get_user_data((IotaTrait*)self));
+    IotaTraitCallbackStatus callback_status = self->handlers.nested_params(
+        self, &params, &results, &error,
+        iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
-      // No results map defined for TestSimpleArrays_SetConfig, nothing to
+      // No results map defined for TestSimpleArrays_NestedParams, nothing to
       // encode.
     } else {
       IotaJsonObjectPair values[] = {
@@ -87,8 +87,8 @@ IotaStatus TestSimpleArrays_SetConfig_dispatch_(
     }
   }
 
-  TestSimpleArrays_SetConfig_Params_deinit(&params);
-  TestSimpleArrays_SetConfig_Results_deinit(&results);
+  TestSimpleArrays_NestedParams_Params_deinit(&params);
+  TestSimpleArrays_NestedParams_Results_deinit(&results);
 
   return status;
 }
@@ -172,15 +172,15 @@ IotaStatus TestSimpleArrays_dispatch(TestSimpleArrays* self,
   }
 
   if (iota_const_buffer_strcmp(&command->command_name,
-                               "_simpleArrays.setConfig") == 0) {
-    return TestSimpleArrays_SetConfig_dispatch_(self, command, result);
+                               "_simpleArrays.nestedParams") == 0) {
+    return TestSimpleArrays_NestedParams_dispatch_(self, command, result);
   }
   return kIotaStatusTraitCommandNotFound;
 }
 
 const char kTestSimpleArrays_JsonSchema[] =
-    "{\"commands\": {\"setConfig\": {\"parameters\": {\"oneData\": {\"type\": "
-    "\"object\", \"additionalProperties\": false, \"properties\": "
+    "{\"commands\": {\"nestedParams\": {\"parameters\": {\"oneData\": "
+    "{\"type\": \"object\", \"additionalProperties\": false, \"properties\": "
     "{\"oneNestedData\": {\"type\": \"object\", \"additionalProperties\": "
     "false, \"properties\": {\"oneNestedInt\": {\"type\": \"integer\"}, "
     "\"oneNestedString\": {\"type\": \"string\"}}}, \"nestedDataList\": "

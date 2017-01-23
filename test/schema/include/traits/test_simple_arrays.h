@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,17 +42,17 @@ static const char kTestSimpleArrays_Name[] = "_simpleArrays";
 // Forward declaration of main trait struct.
 typedef struct TestSimpleArrays_ TestSimpleArrays;
 
-/** Callback for the SetConfig command. */
-typedef IotaTraitCallbackStatus (*TestSimpleArrays_SetConfig_Handler)(
+/** Callback for the NestedParams command. */
+typedef IotaTraitCallbackStatus (*TestSimpleArrays_NestedParams_Handler)(
     TestSimpleArrays* self,
-    TestSimpleArrays_SetConfig_Params* params,
-    TestSimpleArrays_SetConfig_Results* result,
+    TestSimpleArrays_NestedParams_Params* params,
+    TestSimpleArrays_NestedParams_Results* result,
     TestSimpleArrays_Errors* errors,
     void* user_data);
 
 /** Command handlers for the TestSimpleArrays trait. */
 typedef struct {
-  TestSimpleArrays_SetConfig_Handler set_config;
+  TestSimpleArrays_NestedParams_Handler nested_params;
 } TestSimpleArrays_Handlers;
 
 /** Allocate and initialize a new TestSimpleArrays trait. */
