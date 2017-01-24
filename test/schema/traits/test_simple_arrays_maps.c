@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -651,19 +651,19 @@ IotaStatus TestSimpleArrays_SomeData_Array_json_decode_callback(
 }
 IOTA_PRAGMA_DIAG_POP;
 
-void TestSimpleArrays_SetConfig_Params_on_change_(
-    TestSimpleArrays_SetConfig_Params* self) {
+void TestSimpleArrays_NestedParams_Params_on_change_(
+    TestSimpleArrays_NestedParams_Params* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool TestSimpleArrays_SetConfig_Params_json_encode_callback(
+bool TestSimpleArrays_NestedParams_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // The struct we're trying to encode.
-  const TestSimpleArrays_SetConfig_Params* self =
-      (const TestSimpleArrays_SetConfig_Params*)data;
+  const TestSimpleArrays_NestedParams_Params* self =
+      (const TestSimpleArrays_NestedParams_Params*)data;
   IotaJsonObjectPair pair = {};
 
   if (self->data_.has_one_data) {
@@ -687,12 +687,12 @@ bool TestSimpleArrays_SetConfig_Params_json_encode_callback(
   return true;
 }
 
-IotaStatus TestSimpleArrays_SetConfig_Params_json_decode_callback(
+IotaStatus TestSimpleArrays_NestedParams_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
-  TestSimpleArrays_SetConfig_Params* self =
-      (TestSimpleArrays_SetConfig_Params*)data;
+  TestSimpleArrays_NestedParams_Params* self =
+      (TestSimpleArrays_NestedParams_Params*)data;
 
   IotaField config_params_table[] = {
       iota_field_decode_callback("oneData",
@@ -721,11 +721,11 @@ IotaStatus TestSimpleArrays_SetConfig_Params_json_decode_callback(
   return status;
 }
 
-IotaStatus TestSimpleArrays_SetConfig_Params_to_json(
-    const TestSimpleArrays_SetConfig_Params* self,
+IotaStatus TestSimpleArrays_NestedParams_Params_to_json(
+    const TestSimpleArrays_NestedParams_Params* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      TestSimpleArrays_SetConfig_Params_json_encode_callback, self);
+      TestSimpleArrays_NestedParams_Params_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -733,8 +733,8 @@ IotaStatus TestSimpleArrays_SetConfig_Params_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus TestSimpleArrays_SetConfig_Params_update_from_json(
-    TestSimpleArrays_SetConfig_Params* self,
+IotaStatus TestSimpleArrays_NestedParams_Params_update_from_json(
+    TestSimpleArrays_NestedParams_Params* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -742,47 +742,47 @@ IotaStatus TestSimpleArrays_SetConfig_Params_update_from_json(
     return status;
   }
 
-  return TestSimpleArrays_SetConfig_Params_json_decode_callback(&json_context,
-                                                                0, self);
+  return TestSimpleArrays_NestedParams_Params_json_decode_callback(
+      &json_context, 0, self);
 }
 
-void TestSimpleArrays_SetConfig_Params_set_one_data_(
-    TestSimpleArrays_SetConfig_Params* self) {
+void TestSimpleArrays_NestedParams_Params_set_one_data_(
+    TestSimpleArrays_NestedParams_Params* self) {
   if (!self->data_.has_one_data) {
     self->data_.has_one_data = 1;
-    TestSimpleArrays_SetConfig_Params_on_change_(self);
+    TestSimpleArrays_NestedParams_Params_on_change_(self);
   }
 }
 
-void TestSimpleArrays_SetConfig_Params_del_one_data_(
-    TestSimpleArrays_SetConfig_Params* self) {
+void TestSimpleArrays_NestedParams_Params_del_one_data_(
+    TestSimpleArrays_NestedParams_Params* self) {
   if (!self->data_.has_one_data) {
     return;
   }
 
   self->data_.has_one_data = 0;
   self->data_.store_one_data.data_ = (TestSimpleArrays_SomeData_Data){};
-  TestSimpleArrays_SetConfig_Params_on_change_(self);
+  TestSimpleArrays_NestedParams_Params_on_change_(self);
 }
 
-void TestSimpleArrays_SetConfig_Params_on_one_data_change_(
+void TestSimpleArrays_NestedParams_Params_on_one_data_change_(
     TestSimpleArrays_SomeData* nested_map,
     void* data) {
-  TestSimpleArrays_SetConfig_Params* outer_map = data;
+  TestSimpleArrays_NestedParams_Params* outer_map = data;
   outer_map->data_.has_one_data = 1;
-  TestSimpleArrays_SetConfig_Params_on_change_(outer_map);
+  TestSimpleArrays_NestedParams_Params_on_change_(outer_map);
 }
 
-void TestSimpleArrays_SetConfig_Params_set_data_list_(
-    TestSimpleArrays_SetConfig_Params* self) {
+void TestSimpleArrays_NestedParams_Params_set_data_list_(
+    TestSimpleArrays_NestedParams_Params* self) {
   if (!self->data_.has_data_list) {
     self->data_.has_data_list = 1;
-    TestSimpleArrays_SetConfig_Params_on_change_(self);
+    TestSimpleArrays_NestedParams_Params_on_change_(self);
   }
 }
 
-void TestSimpleArrays_SetConfig_Params_del_data_list_(
-    TestSimpleArrays_SetConfig_Params* self) {
+void TestSimpleArrays_NestedParams_Params_del_data_list_(
+    TestSimpleArrays_NestedParams_Params* self) {
   if (!self->data_.has_data_list) {
     return;
   }
@@ -792,77 +792,78 @@ void TestSimpleArrays_SetConfig_Params_del_data_list_(
     self->data_.store_data_list.items[i]->data_ =
         (TestSimpleArrays_SomeData_Data){};
   }
-  TestSimpleArrays_SetConfig_Params_on_change_(self);
+  TestSimpleArrays_NestedParams_Params_on_change_(self);
 }
 
-void TestSimpleArrays_SetConfig_Params_on_data_list_change_(
+void TestSimpleArrays_NestedParams_Params_on_data_list_change_(
     TestSimpleArrays_SomeData_Array* nested_array,
     void* data) {
-  TestSimpleArrays_SetConfig_Params* outer_map = data;
+  TestSimpleArrays_NestedParams_Params* outer_map = data;
   outer_map->data_.has_data_list = (nested_array->count > 0);
-  TestSimpleArrays_SetConfig_Params_on_change_(outer_map);
+  TestSimpleArrays_NestedParams_Params_on_change_(outer_map);
 }
 
-TestSimpleArrays_SetConfig_Params* TestSimpleArrays_SetConfig_Params_create(
-    TestSimpleArrays_SetConfig_Params_OnChange on_change,
+TestSimpleArrays_NestedParams_Params*
+TestSimpleArrays_NestedParams_Params_create(
+    TestSimpleArrays_NestedParams_Params_OnChange on_change,
     void* on_change_data) {
-  TestSimpleArrays_SetConfig_Params* self =
-      IOTA_ALLOC(sizeof(TestSimpleArrays_SetConfig_Params));
-  TestSimpleArrays_SetConfig_Params_init(self, on_change, on_change_data);
+  TestSimpleArrays_NestedParams_Params* self =
+      IOTA_ALLOC(sizeof(TestSimpleArrays_NestedParams_Params));
+  TestSimpleArrays_NestedParams_Params_init(self, on_change, on_change_data);
   return self;
 }
 
-void TestSimpleArrays_SetConfig_Params_destroy(
-    TestSimpleArrays_SetConfig_Params* self) {
-  TestSimpleArrays_SetConfig_Params_deinit(self);
+void TestSimpleArrays_NestedParams_Params_destroy(
+    TestSimpleArrays_NestedParams_Params* self) {
+  TestSimpleArrays_NestedParams_Params_deinit(self);
   IOTA_FREE(self);
 }
 
-void TestSimpleArrays_SetConfig_Params_init(
-    TestSimpleArrays_SetConfig_Params* self,
-    TestSimpleArrays_SetConfig_Params_OnChange on_change,
+void TestSimpleArrays_NestedParams_Params_init(
+    TestSimpleArrays_NestedParams_Params* self,
+    TestSimpleArrays_NestedParams_Params_OnChange on_change,
     void* on_change_data) {
-  *self = (TestSimpleArrays_SetConfig_Params){
-      .data_ = (TestSimpleArrays_SetConfig_Params_Data){},
+  *self = (TestSimpleArrays_NestedParams_Params){
+      .data_ = (TestSimpleArrays_NestedParams_Params_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
-      .set_one_data_ = TestSimpleArrays_SetConfig_Params_set_one_data_,
-      .del_one_data_ = TestSimpleArrays_SetConfig_Params_del_one_data_,
-      .set_data_list_ = TestSimpleArrays_SetConfig_Params_set_data_list_,
-      .del_data_list_ = TestSimpleArrays_SetConfig_Params_del_data_list_,
+      .set_one_data_ = TestSimpleArrays_NestedParams_Params_set_one_data_,
+      .del_one_data_ = TestSimpleArrays_NestedParams_Params_del_one_data_,
+      .set_data_list_ = TestSimpleArrays_NestedParams_Params_set_data_list_,
+      .del_data_list_ = TestSimpleArrays_NestedParams_Params_del_data_list_,
   };
 
   self->data_.one_data = &self->data_.store_one_data;
   TestSimpleArrays_SomeData_init(
       self->data_.one_data,
-      TestSimpleArrays_SetConfig_Params_on_one_data_change_, self);
+      TestSimpleArrays_NestedParams_Params_on_one_data_change_, self);
   self->data_.data_list = &self->data_.store_data_list;
   TestSimpleArrays_SomeData_Array_init(
       self->data_.data_list,
-      TestSimpleArrays_SetConfig_Params_on_data_list_change_, self);
+      TestSimpleArrays_NestedParams_Params_on_data_list_change_, self);
 }
 
-void TestSimpleArrays_SetConfig_Params_deinit(
-    TestSimpleArrays_SetConfig_Params* self) {
+void TestSimpleArrays_NestedParams_Params_deinit(
+    TestSimpleArrays_NestedParams_Params* self) {
   TestSimpleArrays_SomeData_deinit(self->data_.one_data);
   TestSimpleArrays_SomeData_Array_resize(self->data_.data_list, 0);
 }
 
-void TestSimpleArrays_SetConfig_Results_on_change_(
-    TestSimpleArrays_SetConfig_Results* self) {
+void TestSimpleArrays_NestedParams_Results_on_change_(
+    TestSimpleArrays_NestedParams_Results* self) {
   if (self->on_change_) {
     self->on_change_(self, self->on_change_data_);
   }
 }
 
-bool TestSimpleArrays_SetConfig_Results_json_encode_callback(
+bool TestSimpleArrays_NestedParams_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   // No fields.
   return true;
 }
 
-IotaStatus TestSimpleArrays_SetConfig_Results_json_decode_callback(
+IotaStatus TestSimpleArrays_NestedParams_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data) {
@@ -870,11 +871,11 @@ IotaStatus TestSimpleArrays_SetConfig_Results_json_decode_callback(
   return kIotaStatusSuccess;
 }
 
-IotaStatus TestSimpleArrays_SetConfig_Results_to_json(
-    const TestSimpleArrays_SetConfig_Results* self,
+IotaStatus TestSimpleArrays_NestedParams_Results_to_json(
+    const TestSimpleArrays_NestedParams_Results* self,
     IotaBuffer* result) {
   IotaJsonValue json_value = iota_json_object_callback(
-      TestSimpleArrays_SetConfig_Results_json_encode_callback, self);
+      TestSimpleArrays_NestedParams_Results_json_encode_callback, self);
   if (!iota_json_encode_value(&json_value, result)) {
     return kIotaStatusUnknown;
   }
@@ -882,8 +883,8 @@ IotaStatus TestSimpleArrays_SetConfig_Results_to_json(
   return kIotaStatusSuccess;
 }
 
-IotaStatus TestSimpleArrays_SetConfig_Results_update_from_json(
-    TestSimpleArrays_SetConfig_Results* self,
+IotaStatus TestSimpleArrays_NestedParams_Results_update_from_json(
+    TestSimpleArrays_NestedParams_Results* self,
     const IotaConstBuffer* json) {
   IotaJsonContext json_context;
   IotaStatus status = iota_tokenize_json(&json_context, json);
@@ -891,38 +892,39 @@ IotaStatus TestSimpleArrays_SetConfig_Results_update_from_json(
     return status;
   }
 
-  return TestSimpleArrays_SetConfig_Results_json_decode_callback(&json_context,
-                                                                 0, self);
+  return TestSimpleArrays_NestedParams_Results_json_decode_callback(
+      &json_context, 0, self);
 }
 
-TestSimpleArrays_SetConfig_Results* TestSimpleArrays_SetConfig_Results_create(
-    TestSimpleArrays_SetConfig_Results_OnChange on_change,
+TestSimpleArrays_NestedParams_Results*
+TestSimpleArrays_NestedParams_Results_create(
+    TestSimpleArrays_NestedParams_Results_OnChange on_change,
     void* on_change_data) {
-  TestSimpleArrays_SetConfig_Results* self =
-      IOTA_ALLOC(sizeof(TestSimpleArrays_SetConfig_Results));
-  TestSimpleArrays_SetConfig_Results_init(self, on_change, on_change_data);
+  TestSimpleArrays_NestedParams_Results* self =
+      IOTA_ALLOC(sizeof(TestSimpleArrays_NestedParams_Results));
+  TestSimpleArrays_NestedParams_Results_init(self, on_change, on_change_data);
   return self;
 }
 
-void TestSimpleArrays_SetConfig_Results_destroy(
-    TestSimpleArrays_SetConfig_Results* self) {
-  TestSimpleArrays_SetConfig_Results_deinit(self);
+void TestSimpleArrays_NestedParams_Results_destroy(
+    TestSimpleArrays_NestedParams_Results* self) {
+  TestSimpleArrays_NestedParams_Results_deinit(self);
   IOTA_FREE(self);
 }
 
-void TestSimpleArrays_SetConfig_Results_init(
-    TestSimpleArrays_SetConfig_Results* self,
-    TestSimpleArrays_SetConfig_Results_OnChange on_change,
+void TestSimpleArrays_NestedParams_Results_init(
+    TestSimpleArrays_NestedParams_Results* self,
+    TestSimpleArrays_NestedParams_Results_OnChange on_change,
     void* on_change_data) {
-  *self = (TestSimpleArrays_SetConfig_Results){
-      .data_ = (TestSimpleArrays_SetConfig_Results_Data){},
+  *self = (TestSimpleArrays_NestedParams_Results){
+      .data_ = (TestSimpleArrays_NestedParams_Results_Data){},
       .on_change_ = on_change,
       .on_change_data_ = on_change_data,
   };
 }
 
-void TestSimpleArrays_SetConfig_Results_deinit(
-    TestSimpleArrays_SetConfig_Results* self) {}
+void TestSimpleArrays_NestedParams_Results_deinit(
+    TestSimpleArrays_NestedParams_Results* self) {}
 
 void TestSimpleArrays_State_on_change_(TestSimpleArrays_State* self) {
   if (self->on_change_) {

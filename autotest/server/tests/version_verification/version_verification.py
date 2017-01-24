@@ -41,7 +41,8 @@ class version_verification(test.test):
 
     tctxt = TestContext(arg_dict=self.host.test_args)
     tctxt.connect_to_wifi()
-    tctxt.register()
+    if tctxt.register() is None:
+      raise error.TestFail('Cannot proceed without successful registration')
     out_file = self.job.resultdir + '/out.log'
 
     if tctxt.verify_firmware_version(1, out_file, test_version) is False:

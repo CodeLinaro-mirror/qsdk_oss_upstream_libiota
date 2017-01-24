@@ -21,12 +21,11 @@ devices.
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
-| low_set_point_c| Float| **Optional**<br><br>The low set point of the range setting, in degrees Celsius.|
-| high_set_point_c| Float| **Optional**<br><br>The high set point of the range setting, in degrees Celsius.|
-<br>
-
+| low_set_point_c| Float| **Optional**<br><br>The low set point of the range setting, in degrees Celsius. This value should be within `[minimum_low_set_point_c, maximum_low_set_point_c]`|
+| high_set_point_c| Float| **Optional**<br><br>The high set point of the range setting, in degrees Celsius. This value should be within `[minimum_high_set_point_c, maximum_high_set_point_c]`|
 
 ## Errors
 

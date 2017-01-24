@@ -27,12 +27,13 @@ class light_device_traits(test.test):
   """Runs the light device traits integration test."""
   version = 1
 
-  def run_once(self, test_delay=0, test_cnt=0, host=None):
+  def run_once(self, test_delay=0, test_cnt=0, fail_thresh=0, host=None):
     """Exercise the light example schema on an iota device.
 
     Args:
       test_delay: Delay between each command
       test_cnt: Number of times the test should be executed.
+      fail_thresh: Failure Threshold for test.
       host: host object representing the device under test.
     """
     if host is None:
@@ -40,38 +41,48 @@ class light_device_traits(test.test):
     self.host = host
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    fail_thresh_dict = {}
+    sub_tests = ['name', 'description', 'location', 'on', 'off', 'brightness',
+                 'colortemp', 'colorxy']
+    for sub_test in sub_tests:
+      fail_thresh_dict[sub_test] = fail_thresh
+    tctxt.register_failure_threshold(fail_thresh_dict, test_cnt, False, error)
+
     tctxt.connect_to_wifi()
-    tctxt.register()
+    if tctxt.register() is None:
+      raise error.TestFail('Cannot proceed test with registration failure')
 
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
 
       # device tests
       if device_traits.check_name_success(tctxt, 'autotest name') is False:
-        raise error.TestFail('set name test failed.')
+        tctxt.fail_handle('name', 'set name test failed.')
 
       if device_traits.check_description_success(
           tctxt, 'autotest desc') is False:
-        raise error.TestFail('set description test failed.')
+        tctxt.fail_handle('description', 'set description test failed.')
 
       if device_traits.check_location_success(
           tctxt, 'autotest loc') is False:
-        raise error.TestFail('set location test failed.')
+        tctxt.fail_handle('location', 'set location test failed.')
 
       # light tests
       if light_traits.test_light_on(tctxt) is False:
-        raise error.TestFail('light on test failed.')
+        tctxt.fail_handle('on', 'light on test failed.')
 
       if light_traits.test_light_off(tctxt) is False:
-        raise error.TestFail('light off test failed.')
+        tctxt.fail_handle('off', 'light off test failed.')
 
       if light_traits.check_brightness_success(tctxt, 0.4) is False:
-        raise error.TestFail('brightness test failed.')
+        tctxt.fail_handle('brightness', 'brightness test failed.')
 
       if light_traits.check_colortemp_success(tctxt, 300) is False:
-        raise error.TestFail('color temp test failed.')
+        tctxt.fail_handle('colortemp', 'color temp test failed.')
 
       if light_traits.check_colorxy_success(tctxt, 0.35, 0.42) is False:
-        raise error.TestFail('color xy test failed.')
+        tctxt.fail_handle('colorxy', 'color xy test failed.')
 
       time.sleep(test_delay)
+
+    tctxt.print_and_check_test_results()

@@ -27,12 +27,13 @@ class wipeout(test.test):
   """Runs the wipeout test on device."""
   version = 1
 
-  def run_once(self, test_delay=0, test_cnt=0, host=None):
+  def run_once(self, test_delay=0, test_cnt=0, fail_thresh=None, host=None):
     """Exercise the wipeout test on an iota device.
 
     Args:
       test_delay: Delay between commands.
       test_cnt: Number of test iterations.
+      fail_thresh: Failure threshold dict for test.
       host: host object representing the device under test.
     """
     if host is None:
@@ -40,22 +41,29 @@ class wipeout(test.test):
     self.host = host
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
     tctxt.connect_to_wifi()
 
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
+      time.sleep(test_delay)
 
-      tctxt.register()
+      if tctxt.register() is None:
+        tctxt.fail_handle('wipeout', 'Registration failed')
+        continue
 
       if device_traits.check_name_success(tctxt,
                                           'pass name ' + str(i)) is False:
-        raise error.TestFail('Command failure before wipeout.')
+        tctxt.fail_handle('wipeout', 'Command failure before wipeout.')
+        continue
 
       tctxt.device_iota_wipeout()
 
       if device_traits.check_name_success(tctxt, 'fail name ' + str(i)) is True:
-        raise error.TestFail('Command success after wipeout.')
+        tctxt.fail_handle('wipeout', 'Command success after wipeout.')
+        continue
 
       # Delete device on success
       tctxt.device_delete()
-      time.sleep(test_delay)
+
+    tctxt.print_and_check_test_results()

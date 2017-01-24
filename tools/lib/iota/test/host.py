@@ -22,7 +22,7 @@ from device import Device
 import pexpect.fdpexpect
 import test_context
 
-BUILD_LIGHT = ['make', '-C', 'examples/host/light', '-j']
+BUILD_EXAMPLES = ['make', '-C', 'examples/host/', '-j']
 CLEAN_COMMAND = ['make', '-j', 'clean']
 
 
@@ -42,7 +42,7 @@ class Host(Device):
       raise IOError(self.sdk_dir + ' is not a valid directory')
     sdk_dir = self.sdk_dir
     subprocess.check_call(CLEAN_COMMAND, cwd=sdk_dir)
-    subprocess.check_call(BUILD_LIGHT, cwd=sdk_dir)
+    subprocess.check_call(BUILD_EXAMPLES, cwd=sdk_dir)
     print 'Host build done'
 
   def flash(self):

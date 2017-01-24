@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -261,39 +261,41 @@ IotaStatus TestSimpleArrays_SomeData_Array_resize(
     TestSimpleArrays_SomeData_Array* self,
     uint32_t count);
 
-typedef struct TestSimpleArrays_SetConfig_Params_
-    TestSimpleArrays_SetConfig_Params;
+typedef struct TestSimpleArrays_NestedParams_Params_
+    TestSimpleArrays_NestedParams_Params;
 
-typedef void (*TestSimpleArrays_SetConfig_Params_OnChange)(
-    TestSimpleArrays_SetConfig_Params* self,
+typedef void (*TestSimpleArrays_NestedParams_Params_OnChange)(
+    TestSimpleArrays_NestedParams_Params* self,
     void* data);
 
-/** Allocate and initialize a new TestSimpleArrays_SetConfig_Params instance. */
-TestSimpleArrays_SetConfig_Params* TestSimpleArrays_SetConfig_Params_create(
-    TestSimpleArrays_SetConfig_Params_OnChange on_change,
+/** Allocate and initialize a new TestSimpleArrays_NestedParams_Params instance.
+ */
+TestSimpleArrays_NestedParams_Params*
+TestSimpleArrays_NestedParams_Params_create(
+    TestSimpleArrays_NestedParams_Params_OnChange on_change,
     void* on_change_data);
 
-/** Deinitialize and deallocate the given TestSimpleArrays_SetConfig_Params
+/** Deinitialize and deallocate the given TestSimpleArrays_NestedParams_Params
  * instance. */
-void TestSimpleArrays_SetConfig_Params_destroy(
-    TestSimpleArrays_SetConfig_Params* self);
+void TestSimpleArrays_NestedParams_Params_destroy(
+    TestSimpleArrays_NestedParams_Params* self);
 
-/** Initializes the given TestSimpleArrays_SetConfig_Params instance. */
-void TestSimpleArrays_SetConfig_Params_init(
-    TestSimpleArrays_SetConfig_Params* self,
-    TestSimpleArrays_SetConfig_Params_OnChange on_change,
+/** Initializes the given TestSimpleArrays_NestedParams_Params instance. */
+void TestSimpleArrays_NestedParams_Params_init(
+    TestSimpleArrays_NestedParams_Params* self,
+    TestSimpleArrays_NestedParams_Params_OnChange on_change,
     void* on_change_data);
 
-/** De-initializes the given TestSimpleArrays_SetConfig_Params instance. */
-void TestSimpleArrays_SetConfig_Params_deinit(
-    TestSimpleArrays_SetConfig_Params* self);
+/** De-initializes the given TestSimpleArrays_NestedParams_Params instance. */
+void TestSimpleArrays_NestedParams_Params_deinit(
+    TestSimpleArrays_NestedParams_Params* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool TestSimpleArrays_SetConfig_Params_json_encode_callback(
+bool TestSimpleArrays_NestedParams_Params_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -302,7 +304,7 @@ bool TestSimpleArrays_SetConfig_Params_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus TestSimpleArrays_SetConfig_Params_json_decode_callback(
+IotaStatus TestSimpleArrays_NestedParams_Params_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -310,20 +312,20 @@ IotaStatus TestSimpleArrays_SetConfig_Params_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus TestSimpleArrays_SetConfig_Params_to_json(
-    const TestSimpleArrays_SetConfig_Params* self,
+IotaStatus TestSimpleArrays_NestedParams_Params_to_json(
+    const TestSimpleArrays_NestedParams_Params* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus TestSimpleArrays_SetConfig_Params_update_from_json(
-    TestSimpleArrays_SetConfig_Params* self,
+IotaStatus TestSimpleArrays_NestedParams_Params_update_from_json(
+    TestSimpleArrays_NestedParams_Params* self,
     const IotaConstBuffer* json);
 
-// The TestSimpleArrays_SetConfig_Params_Data and
-// TestSimpleArrays_SetConfig_Params structs should only be accessed through the
-// macros defined in include/iota/map.h.
+// The TestSimpleArrays_NestedParams_Params_Data and
+// TestSimpleArrays_NestedParams_Params structs should only be accessed through
+// the macros defined in include/iota/map.h.
 
 typedef struct {
   // These 2 fields should be accessed via IOTA_MAP_HAS,
@@ -336,56 +338,57 @@ typedef struct {
   TestSimpleArrays_SomeData_Array store_data_list;
   unsigned int has_one_data : 1;
   unsigned int has_data_list : 1;
-} TestSimpleArrays_SetConfig_Params_Data;
+} TestSimpleArrays_NestedParams_Params_Data;
 
-struct TestSimpleArrays_SetConfig_Params_ {
-  TestSimpleArrays_SetConfig_Params_Data data_;
-  TestSimpleArrays_SetConfig_Params_OnChange on_change_;
+struct TestSimpleArrays_NestedParams_Params_ {
+  TestSimpleArrays_NestedParams_Params_Data data_;
+  TestSimpleArrays_NestedParams_Params_OnChange on_change_;
   void* on_change_data_;
 
-  void (*set_one_data_)(TestSimpleArrays_SetConfig_Params* self);
+  void (*set_one_data_)(TestSimpleArrays_NestedParams_Params* self);
 
-  void (*del_one_data_)(TestSimpleArrays_SetConfig_Params* self);
+  void (*del_one_data_)(TestSimpleArrays_NestedParams_Params* self);
 
-  void (*set_data_list_)(TestSimpleArrays_SetConfig_Params* self);
+  void (*set_data_list_)(TestSimpleArrays_NestedParams_Params* self);
 
-  void (*del_data_list_)(TestSimpleArrays_SetConfig_Params* self);
+  void (*del_data_list_)(TestSimpleArrays_NestedParams_Params* self);
 };
 
-typedef struct TestSimpleArrays_SetConfig_Results_
-    TestSimpleArrays_SetConfig_Results;
+typedef struct TestSimpleArrays_NestedParams_Results_
+    TestSimpleArrays_NestedParams_Results;
 
-typedef void (*TestSimpleArrays_SetConfig_Results_OnChange)(
-    TestSimpleArrays_SetConfig_Results* self,
+typedef void (*TestSimpleArrays_NestedParams_Results_OnChange)(
+    TestSimpleArrays_NestedParams_Results* self,
     void* data);
 
-/** Allocate and initialize a new TestSimpleArrays_SetConfig_Results instance.
- */
-TestSimpleArrays_SetConfig_Results* TestSimpleArrays_SetConfig_Results_create(
-    TestSimpleArrays_SetConfig_Results_OnChange on_change,
-    void* on_change_data);
-
-/** Deinitialize and deallocate the given TestSimpleArrays_SetConfig_Results
+/** Allocate and initialize a new TestSimpleArrays_NestedParams_Results
  * instance. */
-void TestSimpleArrays_SetConfig_Results_destroy(
-    TestSimpleArrays_SetConfig_Results* self);
-
-/** Initializes the given TestSimpleArrays_SetConfig_Results instance. */
-void TestSimpleArrays_SetConfig_Results_init(
-    TestSimpleArrays_SetConfig_Results* self,
-    TestSimpleArrays_SetConfig_Results_OnChange on_change,
+TestSimpleArrays_NestedParams_Results*
+TestSimpleArrays_NestedParams_Results_create(
+    TestSimpleArrays_NestedParams_Results_OnChange on_change,
     void* on_change_data);
 
-/** De-initializes the given TestSimpleArrays_SetConfig_Results instance. */
-void TestSimpleArrays_SetConfig_Results_deinit(
-    TestSimpleArrays_SetConfig_Results* self);
+/** Deinitialize and deallocate the given TestSimpleArrays_NestedParams_Results
+ * instance. */
+void TestSimpleArrays_NestedParams_Results_destroy(
+    TestSimpleArrays_NestedParams_Results* self);
+
+/** Initializes the given TestSimpleArrays_NestedParams_Results instance. */
+void TestSimpleArrays_NestedParams_Results_init(
+    TestSimpleArrays_NestedParams_Results* self,
+    TestSimpleArrays_NestedParams_Results_OnChange on_change,
+    void* on_change_data);
+
+/** De-initializes the given TestSimpleArrays_NestedParams_Results instance. */
+void TestSimpleArrays_NestedParams_Results_deinit(
+    TestSimpleArrays_NestedParams_Results* self);
 
 /**
  * This function can be used as an IotaJsonObjectCallback (defined in
  * include/iota/json_encoder.h), in order to encode the contents of this map
  * as JSON.
  */
-bool TestSimpleArrays_SetConfig_Results_json_encode_callback(
+bool TestSimpleArrays_NestedParams_Results_json_encode_callback(
     IotaJsonObjectCallbackContext* context,
     const void* data);
 
@@ -394,7 +397,7 @@ bool TestSimpleArrays_SetConfig_Results_json_encode_callback(
  * include/iota/json_parser.h), in order to update the this map with tokenized
  * JSON data.
  */
-IotaStatus TestSimpleArrays_SetConfig_Results_json_decode_callback(
+IotaStatus TestSimpleArrays_NestedParams_Results_json_decode_callback(
     const IotaJsonContext* json_context,
     size_t parent_token,
     void* data);
@@ -402,28 +405,28 @@ IotaStatus TestSimpleArrays_SetConfig_Results_json_decode_callback(
 /**
  * Writes a json represntation of the map to the provided buffer.
  */
-IotaStatus TestSimpleArrays_SetConfig_Results_to_json(
-    const TestSimpleArrays_SetConfig_Results* self,
+IotaStatus TestSimpleArrays_NestedParams_Results_to_json(
+    const TestSimpleArrays_NestedParams_Results* self,
     IotaBuffer* result);
 
 /**
  * Updates the map according to the data in the provided json buffer.
  */
-IotaStatus TestSimpleArrays_SetConfig_Results_update_from_json(
-    TestSimpleArrays_SetConfig_Results* self,
+IotaStatus TestSimpleArrays_NestedParams_Results_update_from_json(
+    TestSimpleArrays_NestedParams_Results* self,
     const IotaConstBuffer* json);
 
-// The TestSimpleArrays_SetConfig_Results_Data and
-// TestSimpleArrays_SetConfig_Results structs should only be accessed through
+// The TestSimpleArrays_NestedParams_Results_Data and
+// TestSimpleArrays_NestedParams_Results structs should only be accessed through
 // the macros defined in include/iota/map.h.
 
 typedef struct {
   char _empty;  // No fields.
-} TestSimpleArrays_SetConfig_Results_Data;
+} TestSimpleArrays_NestedParams_Results_Data;
 
-struct TestSimpleArrays_SetConfig_Results_ {
-  TestSimpleArrays_SetConfig_Results_Data data_;
-  TestSimpleArrays_SetConfig_Results_OnChange on_change_;
+struct TestSimpleArrays_NestedParams_Results_ {
+  TestSimpleArrays_NestedParams_Results_Data data_;
+  TestSimpleArrays_NestedParams_Results_OnChange on_change_;
   void* on_change_data_;
 };
 

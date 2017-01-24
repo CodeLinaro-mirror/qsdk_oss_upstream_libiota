@@ -14,6 +14,8 @@
 
 """Device reset test."""
 
+import time
+
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import device_traits
@@ -26,12 +28,13 @@ class device_reset(test.test):
   """Runs the device reset test on device."""
   version = 1
 
-  def run_once(self, test_delay=0, test_cnt=0, host=None):
+  def run_once(self, test_delay=0, test_cnt=0, fail_thresh=None, host=None):
     """Exercise the device reset test on an iota device.
 
     Args:
       test_delay: Delay between commands.
       test_cnt: Number of test iterations.
+      fail_thresh: Failure threshold dict for test.
       host: host object representing the device under test.
     """
     if host is None:
@@ -39,24 +42,35 @@ class device_reset(test.test):
     self.host = host
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
     tctxt.connect_to_wifi()
-    tctxt.register()
+    if tctxt.register() is None:
+      raise error.TestFail('Cannot proceed without successful registration')
 
     off_cmd = test_context.OFF_CLI_COMMAND
     out_file = self.job.resultdir + '/out.log'
 
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
-
+      time.sleep(test_delay)
       tctxt.reset_device()
 
       if tctxt.device_send_and_expect(off_cmd, ['']) is False:
-        raise error.TestFail('Off command failed in device side')
+        tctxt.fail_handle('device_reset_local',
+                          'Off command failed in device side')
+        continue
 
       if tctxt.verify_powerswitch_server_changes(test_delay, out_file,
                                                  False) is False:
-        raise error.TestFail('Off command test failed in server side')
+        tctxt.fail_handle('device_reset_server',
+                          'Off command test failed in server side')
+        continue
 
       if device_traits.check_name_success(tctxt,
                                           'pass name ' + str(i)) is False:
-        raise error.TestFail('Server command failure after device reset.')
+        tctxt.fail_handle('device_reset_server',
+                          'Server command failure after device reset.')
+        continue
+
+    tctxt.print_and_check_test_results()
+

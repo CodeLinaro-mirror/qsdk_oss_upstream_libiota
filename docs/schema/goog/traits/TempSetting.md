@@ -17,11 +17,10 @@ devices.
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | degrees_celsius| Float| **Optional**<br><br>The temperature setting in degrees Celsius.|
-<br>
-
 
 ## Errors
 

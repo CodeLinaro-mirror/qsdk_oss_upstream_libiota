@@ -14,6 +14,7 @@
 
 """Local on/off test."""
 
+import time
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import test_context
@@ -25,12 +26,13 @@ class local_onoff(test.test):
   """Runs the local on off test on device."""
   version = 1
 
-  def run_once(self, test_delay=0, test_cnt=0, host=None):
+  def run_once(self, test_delay=0, test_cnt=0, fail_thresh=0, host=None):
     """Exercise the local onoff test on an iota device.
 
     Args:
       test_delay: Delay between commands.
       test_cnt: Number of test iterations.
+      fail_thresh: Failure threshold for test.
       host: host object representing the device under test.
     """
     if host is None:
@@ -41,21 +43,37 @@ class local_onoff(test.test):
     off_cmd = test_context.OFF_CLI_COMMAND
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    fail_thresh_dict = {}
+    sub_tests = ['on_cmd', 'on_server_check', 'off_cmd', 'off_server_check']
+    for sub_test in sub_tests:
+      fail_thresh_dict[sub_test] = fail_thresh
+
+    tctxt.register_failure_threshold(fail_thresh_dict, test_cnt, False, error)
+
     tctxt.connect_to_wifi()
-    tctxt.register()
+    if tctxt.register() is None:
+      raise error.TestFail('Cannot proceed test with registration failure')
+
     out_file = self.job.resultdir + '/out.log'
 
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
 
       if tctxt.device_send_and_expect(on_cmd, ['']) is False:
-        raise error.TestFail('on command failed in device side')
+        tctxt.fail_handle('on_cmd',
+                          'on command failed in device side')
       if tctxt.verify_powerswitch_server_changes(test_delay, out_file,
                                                  True) is False:
-        raise error.TestFail('On command test failed in server side')
+        tctxt.fail_handle('on_server_check',
+                          'On command test failed in server side')
 
       if tctxt.device_send_and_expect(off_cmd, ['']) is False:
-        raise error.TestFail('off command failed in device side')
+        tctxt.fail_handle('off_cmd',
+                          'off command failed in device side')
       if tctxt.verify_powerswitch_server_changes(test_delay, out_file,
                                                  False) is False:
-        raise error.TestFail('On command test failed in server side')
+        tctxt.fail_handle('off_server_check',
+                          'On command test failed in server side')
+      time.sleep(test_delay)
+
+    tctxt.print_and_check_test_results()

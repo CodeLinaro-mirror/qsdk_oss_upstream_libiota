@@ -1,4 +1,4 @@
-# Copyright 2016 Google Inc. All rights reserved.
+# Copyright 2016-2017 Google Inc. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,12 +19,14 @@ NAME = 'long_running_test.everyday'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
-ATTRIBUTES = 'suite:host-all'
+ATTRIBUTES = 'suite:host-all, suite:iota-stability'
 
 DOC = """
 Executes the Long running test with 1 command per day.
 Usage: --args='total_test_duration=<test_duration>' # Set total_test_duration
-       --args='step_time=<step_time>'		    # Cadence of cmd execution
+       --args='test_delay=<step_time>'		    # Cadence of cmd execution
+       --args='strict=<True/False>'                 # strict mode
+       --args='tolerance_time=<time>'               # time in seconds
 """
 
 args_dict = utils.args_to_dict(args)
@@ -32,7 +34,10 @@ args_dict = utils.args_to_dict(args)
 def run(machine):
     test_dur = int(args_dict.pop('total_test_duration', 604800)) # def: 7 days
     dsec = int(args_dict.pop('test_delay', 86400))
+    strict_mode = args_dict.pop('strict', 'True')
+    tol_time = int(args_dict.pop('tolerance', 600)) # def: 10 mins
     job.run_test('long_running_test', test_duration=test_dur, test_delay=dsec,
+                 strict=strict_mode, tolerance_time=tol_time,
                  host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

@@ -20,10 +20,12 @@
 #include <led_indicator.h>
 #include <psm.h>
 #include <psm-utils.h>
+#include <wm_os.h>
 #include <wmsysinfo.h>
 
 #include "iota/alloc.h"
 #include "iota/log.h"
+#include "iota/oauth_keys.h"
 #include "iota/provider/log.h"
 #include "platform/mw302/mw_log.h"
 
@@ -142,9 +144,8 @@ static void cli_wifi_connect_(int argc, char** argv) {
   strcpy(wlan_config.ssid, argv[1]);
 
   if (argc > 2) {
-    IOTA_LOG_INFO("Trying to connect w/WPA2");
-    // global_network_config.security.type = WLAN_SECURITY_WILDCARD;
-    wlan_config.security.type = WLAN_SECURITY_WPA2;
+    IOTA_LOG_INFO("Trying to connect to secure WIFI");
+    wlan_config.security.type = WLAN_SECURITY_WILDCARD;
     strcpy(wlan_config.security.psk, argv[2]);
     wlan_config.security.psk_len = strlen(argv[2]);
   }
@@ -278,4 +279,33 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
   mw_iota_daemon_create_and_run((void*)config->builder);
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
+}
+
+int mw_framework_main(MwIotaFrameworkConfig* config) {
+  if (config->name) {
+    IOTA_LOG_INFO("Starting %s example.", config->name);
+  }
+
+  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
+  mw_iota_dev_framework_init(config);
+
+  // A busy loop for the example.  The daemon is running on a separate thread at
+  // this point and any additional application code can execute.
+  while (1) {
+    /* Sleep 10 seconds */
+    os_thread_sleep(os_msec_to_ticks(10000));
+  }
+  return 0;
+}
+
+IotaDaemon* mw_framework_create_daemon(const char* name,
+                                       IotaDevice* iota_device) {
+  // Create the platform daemon.
+  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
+  };
+
+  return mw_iota_daemon_create(iota_device, name, &oauth2_keys);
 }

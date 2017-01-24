@@ -12,11 +12,10 @@ Trait ID: 0x00010006
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | brightness| Float (0.0 - 1.0)| **Optional**<br><br>Current brightness of the light source.|
-<br>
-
 
 ## Errors
 

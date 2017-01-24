@@ -24,11 +24,12 @@ class sanity_registration(test.test):
   """Runs the Registration sanity test on device."""
   version = 1
 
-  def run_once(self, test_cnt=0, host=None):
+  def run_once(self, test_cnt=0, fail_thresh=None, host=None):
     """Exercise the Registration sanity test on an iota device.
 
     Args:
       test_cnt: Number of times the test should be run
+      fail_thresh: Failure threshold dict for test.
       host: host object representing the device under test.
     """
     if host is None:
@@ -36,6 +37,7 @@ class sanity_registration(test.test):
     self.host = host
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
     tctxt.connect_to_wifi()
 
     reg_log_file = self.job.resultdir + '/registration.log'
@@ -43,14 +45,20 @@ class sanity_registration(test.test):
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
       # wipeout and register
-      tctxt.register()
+      if tctxt.register() is None:
+        tctxt.fail_handle('registration', 'Device failed registration.')
+        continue
 
       # verify online status
       print 'Verifying online status: '
       if tctxt.verify_connection_status_online(5, reg_log_file) is False:
-        raise error.TestFail('Registration test failed - device offline')
+        tctxt.fail_handle('online_check',
+                          'Device ' + tctxt.device_id + ' not online.')
+        continue
       else:
         print 'Device is online'
 
       # Delete device on success
       tctxt.device_delete()
+
+    tctxt.print_and_check_test_results()

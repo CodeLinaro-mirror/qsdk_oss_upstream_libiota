@@ -70,9 +70,11 @@
 %% if is_field(field, 'STRING')
 char*
 %% elif is_field(field, 'STRUCT')
+%%   if not field.is_array
 {{- map_ptr(c_type(field.metadata)) -}}
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
 {{- array_ptr(c_type(field.metadata)) + '*' -}}
+%%   endif
 %% elif is_field(field, 'ENUM')
 {{- c_type(field.metadata) -}}
 %% else
@@ -85,13 +87,15 @@ char*
 iota_json_object_pair(
       {{ quote(field.camel_name) }},
 %% if is_field(field, 'STRUCT')
+%%   if not field.is_array
       iota_json_object_callback(
           {{ map_type(c_type(field)) + '_json_encode_callback' }},
           {{ field_data(identifier, field) }})
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
       iota_json_array_callback(
           {{ array_type(c_type(field)) + '_json_encode_callback' }},
           {{ field_data(identifier, field) }})
+%%   endif
 %% elif is_field(field, 'ENUM')
       iota_json_string({{ c_type(field, 'value_to_str') }}(
         {{ field_data(identifier, field) }}))
@@ -119,17 +123,19 @@ iota_json_object_pair(
 %% macro iota_field(identifier, field)
 ## Return an appropriate iota field initializer for the given field.
 %% if is_field(field, 'STRUCT')
+%%   if not field.is_array
      iota_field_decode_callback(
        {{ quote(field.camel_name) }},
        {{ map_type(c_type(field), 'json_decode_callback') }},
        {{ field_data(identifier, field) }},
        {{ iota_field_required_type(field) }})
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
      iota_field_array_decode_callback(
        {{ quote(field.camel_name) }},
        {{ array_type(c_type(field), 'json_decode_callback') }},
        {{ field_data(identifier, field) }},
        {{ iota_field_required_type(field) }})
+%%   endif
 %% elif is_field(field, 'ENUM')
      iota_field_enum(
        {{ quote(field.camel_name) }},
@@ -192,7 +198,7 @@ iota_json_object_pair(
 ##
 ## If is_typedef is true, the signature will be suitable for use as a type,
 ## either in a typedef or anywhere else a type name is expected.
-%% if is_field(field, 'STRUCT') or is_field(field, 'STRUCT_ARRAY')
+%% if is_field(field, 'STRUCT')
   void {{ '(*' if is_typedef else (map_type(struct_name) + '_') -}}
   {{ map_method_name('set', field) }}
   {{- ')' if is_typedef else '' -}}
@@ -387,9 +393,11 @@ typedef struct {
   char {{ field.underscore_name }}[
     {{ struct_name + '_SIZEOF_' + field.macro_name }}];
 %%   elif is_field(field, 'STRUCT')
+%%     if not field.is_array
   {{ map_ptr(c_type(field.metadata)) }} {{ field.underscore_name }};
-%%   elif is_field(field, 'STRUCT_ARRAY')
+%%     else
   {{ array_ptr(c_type(field.metadata)) }} {{ field.underscore_name }};
+%%     endif
 %%   else
   {{ c_type(field) }} {{ field.name }};
 %%   endif
@@ -405,9 +413,11 @@ typedef struct {
 
 %% for field in field_list
 %%   if is_field(field, 'STRUCT')
+%%     if not field.is_array
   {{ map_type(c_type(field.metadata)) }} store_{{ field.underscore_name }};
-%%   elif is_field(field, 'STRUCT_ARRAY')
+%%     else
   {{ array_type(c_type(field.metadata)) }} store_{{ field.underscore_name }};
+%%     endif      
 %%   endif
 %% endfor
 
@@ -653,7 +663,7 @@ void {{ map_type(struct_name, 'on_change_') }}(
   }
 
   return value_len < capacity ? value_len : capacity - 1;
-%% elif is_field(field, 'STRUCT') or is_field(field, 'STRUCT_ARRAY')
+%% elif is_field(field, 'STRUCT')
 ## Struct SET operations don't take a struct value.  Instead they just mark
 ## that the struct exists in the container.
   if (!{{ field_has_data('self', field) }}) {
@@ -678,13 +688,15 @@ void {{ map_type(struct_name, 'on_change_') }}(
 
   {{ field_has_data('self', field) }} = 0;
 %% if is_field(field, 'STRUCT')
+%%   if not field.is_array
   {{ field_data_store('self', field) }}.data_ =
     ({{ map_data_type(c_type(field.metadata)) }}){};
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
   for (uint32_t i = 0; i < {{ field_data('self', field) }}->count; i++) {
     {{ field_data_store('self', field) }}.items[i]->data_ =
       ({{ map_data_type(c_type(field.metadata)) }}){};
   }
+%%   endif
 %% elif is_field(field, 'STRING')
   memset(&{{ field_data('self', field) }}, 0,
          sizeof({{ field_data('self', field) }}));
@@ -698,19 +710,21 @@ void {{ map_type(struct_name, 'on_change_') }}(
 ## for it which marks the struct as present and forwards the change event
 ## up to its parent.
 %% if is_field(field, 'STRUCT')
+%%   if not field.is_array
 void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
   {{ map_type(c_type(field)) }}* nested_map, void* data) {
   {{ map_type(struct_name) }}* outer_map = data;
   {{ field_has_data('outer_map', field) }} = 1;
   {{ map_type(struct_name, 'on_change_') }}(outer_map);
 }
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
 void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
   {{ array_type(c_type(field)) }}* nested_array, void* data) {
   {{ map_type(struct_name) }}* outer_map = data;
   {{ field_has_data('outer_map', field) }} = (nested_array->count > 0);
   {{ map_type(struct_name, 'on_change_') }}(outer_map);
 }
+%%   endif
 %% endif
 %% endfor
 ## ENDFOR: for field in field_list
@@ -741,17 +755,19 @@ void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
 
 %% for field in field_list
 %% if is_field(field, 'STRUCT')
+%%   if not field.is_array
     {{ field_data('self', field) }} = &{{ field_data_store('self', field) }};
     {{ map_type(c_type(field)) }}_init(
       {{ field_data('self', field) }},
       {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }},
       self);
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
     {{ field_data('self', field) }} = &{{ field_data_store('self', field) }};
     {{ array_type(c_type(field)) }}_init(
       {{ field_data('self', field) }},
       {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }},
       self);
+%%   endif
 %% endif
 %% endfor
 }
@@ -759,9 +775,11 @@ void {{ map_type(struct_name, 'on_' + field.underscore_name + '_change_') }}(
 {{ declare_map_deinit(struct_name) }} {
 %% for field in field_list
 %% if is_field(field, 'STRUCT')
+%%   if not field.is_array
     {{ map_type(c_type(field)) }}_deinit({{ field_data('self', field) }});
-%% elif is_field(field, 'STRUCT_ARRAY')
+%%   else
     {{ array_type(c_type(field)) }}_resize({{ field_data('self', field) }}, 0);
+%%   endif
 %% endif
 %% endfor
 }

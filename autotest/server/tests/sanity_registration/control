@@ -1,4 +1,4 @@
-# Copyright 2016 Google Inc. All rights reserved.
+# Copyright 2016-2017 Google Inc. All rights reserved.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,17 +19,23 @@ NAME = 'sanity_registration'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
-ATTRIBUTES = 'suite:host-all'
+ATTRIBUTES = 'suite:host-all, suite:iota-sanity'
 
 DOC = """
 Executes the Registration sanity test for libiota.
 Usage: --args='test_cnt=<cnt>'	# Number of iterations the test should run.
+       --args='reg_thresh=0.1'  # Set failure threshold for registration
+       --args='online_thresh=0.2' # Set failure threshold for online check
 """
 
 args_dict = utils.args_to_dict(args)
 
 def run(machine):
     cnt = int(args_dict.pop('test_cnt', 500))
-    job.run_test('sanity_registration', test_cnt=cnt, host=hosts.create_host(machine))
+    fail_thresh_dict = {}
+    fail_thresh_dict['registration'] = float(args_dict.pop('reg_thresh', 0.1))
+    fail_thresh_dict['online_check'] = float(args_dict.pop('online_thresh', 0.2))
+    job.run_test('sanity_registration', test_cnt=cnt, fail_thresh=fail_thresh_dict,
+                 host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

@@ -282,8 +282,8 @@ TEST_F(MapsJsonTest, NestedMapOptionalDecodeTest) {
 }
 
 TEST_F(MapsJsonTest, ArrayDecodeTest) {
-  TestSimpleArrays_SetConfig_Params* params =
-      TestSimpleArrays_SetConfig_Params_create(NULL, NULL);
+  TestSimpleArrays_NestedParams_Params* params =
+      TestSimpleArrays_NestedParams_Params_create(NULL, NULL);
 
   TestBuffer json(
       "{\"oneData\":{\"oneNestedData\":{\"oneNestedInt\":10,"
@@ -295,7 +295,7 @@ TEST_F(MapsJsonTest, ArrayDecodeTest) {
       "\"oneNestedString\":\"nested-array\"},\"nestedDataList\":"
       "[{\"oneNestedInt\":100}]}]}");
 
-  IotaStatus status = TestSimpleArrays_SetConfig_Params_update_from_json(
+  IotaStatus status = TestSimpleArrays_NestedParams_Params_update_from_json(
       params, &json.const_buf());
   EXPECT_EQ(status, kIotaStatusSuccess);
 
@@ -340,17 +340,17 @@ TEST_F(MapsJsonTest, ArrayDecodeTest) {
   TestSimpleArrays_SomeNestedData_Array_resize(nested_data_list, 0);
   TestSimpleArrays_SomeData_Array_resize(data_list, 0);
 
-  TestSimpleArrays_SetConfig_Params_init(params, NULL, NULL);
+  TestSimpleArrays_NestedParams_Params_init(params, NULL, NULL);
   json = TestBuffer("{}");
 
-  status = TestSimpleArrays_SetConfig_Params_update_from_json(
+  status = TestSimpleArrays_NestedParams_Params_update_from_json(
       params, &json.const_buf());
   EXPECT_EQ(status, kIotaStatusSuccess);
 
   EXPECT_FALSE(IOTA_MAP_HAS(params, one_data));
   EXPECT_FALSE(IOTA_MAP_HAS(params, data_list));
 
-  TestSimpleArrays_SetConfig_Params_destroy(params);
+  TestSimpleArrays_NestedParams_Params_destroy(params);
 }
 
 }  // namespace testing

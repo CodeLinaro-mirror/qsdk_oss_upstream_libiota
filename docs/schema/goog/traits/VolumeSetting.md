@@ -13,12 +13,11 @@ Trait ID: 0x00010011
 ## Commands
 
 ### SetConfig
+
 | Command Parameter | Type | Comments |
 | ----------------- | ---- | -------- |
 | volume| Int32 (0 - 100)| **Optional**<br><br>Current volume setting.|
 | muted| Bool| **Optional**<br><br>Whether or not the volume is muted.|
-<br>
-
 
 ## Errors
 

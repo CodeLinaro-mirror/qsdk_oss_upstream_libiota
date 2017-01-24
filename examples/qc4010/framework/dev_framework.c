@@ -29,8 +29,9 @@
 #include "threadx/tx_api.h"
 
 #include "iota/alloc.h"
-#include "iota/status.h"
 #include "iota/log.h"
+#include "iota/oauth_keys.h"
+#include "iota/status.h"
 
 #include <stdbool.h>
 #include <stdio.h>
@@ -566,4 +567,25 @@ void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {
   }
 
   cdr_threadx_thread_init();
+}
+
+void qc_framework_main(QcIotaFrameworkConfig* config) {
+  if (config->name) {
+    IOTA_LOG_INFO("Starting %s example.", config->name);
+  }
+
+  IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
+  qc_iota_dev_framework_init(config);
+}
+
+IotaDaemon* qc_fraemwork_create_daemon(const char* name,
+                                       IotaDevice* iota_device) {
+  // Create the platform daemon.
+  IotaOauth2Keys oauth2_keys = (IotaOauth2Keys){
+      .oauth2_api_key = IOTA_OAUTH2_API_KEY,
+      .oauth2_client_id = IOTA_OAUTH2_CLIENT_ID,
+      .oauth2_client_secret = IOTA_OAUTH2_CLIENT_SECRET,
+  };
+
+  return qc_iota_daemon_create(iota_device, name, &oauth2_keys);
 }
