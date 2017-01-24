@@ -62,6 +62,7 @@ typedef void (*IotaWeaveCloudEventCallback)(IotaWeaveCloudEventType event_type,
 struct IotaWeaveCloud_ {
   IotaWeaveCloudState state;
   IotaWeaveCloudOAuthState oauth_state;
+  IotaWeaveCloudHelloState hello_state;
 
   IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;

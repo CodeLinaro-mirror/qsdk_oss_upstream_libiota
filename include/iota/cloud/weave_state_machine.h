@@ -32,6 +32,12 @@ typedef enum {
 } IotaWeaveCloudState;
 
 typedef enum {
+  kIotaWeaveCloudHelloUnknown = 0,
+  kIotaWeaveCloudHelloPending = 1,
+  kIotaWeaveCloudHelloComplete = 2
+} IotaWeaveCloudHelloState;
+
+typedef enum {
   kIotaWeaveCloudOAuthStateUnknown = 0,
   kIotaWeaveCloudOAuthStateExpired = 1,
   kIotaWeaveCloudOAuthStatePending = 2,

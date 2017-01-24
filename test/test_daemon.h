@@ -67,12 +67,6 @@ class TestDaemon {
   static std::string DeviceClaim();
 
   /**
-   * Returns a hard-coded full state update string corresponding to the default
-   * device update for the traits in the TestDaemon.
-   */
-  static std::string FullDeviceUpdate();
-
-  /**
    * Returns a hard-coded state update string corresponding to the specified
    * state.
    */

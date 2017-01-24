@@ -63,6 +63,9 @@ static constexpr char kDefaultDeviceStateUrl[] =
 static constexpr char kDefaultDevicePatchStateUrl[] =
     IOTA_WEAVE_URL "/devices/TEST_DEVICE_ID/patchState";
 
+static constexpr char kDefaultHelloUrl[] =
+    IOTA_WEAVE_URL "/devices/TEST_DEVICE_ID:hello";
+
 }  // namespace testing
 }  // namespace iota
 

@@ -110,6 +110,18 @@ bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud) {
   }
 }
 
+void iota_weave_cloud_initial_state_update_set_unknown(IotaWeaveCloud* cloud) {
+  cloud->hello_state = kIotaWeaveCloudHelloUnknown;
+}
+
+void iota_weave_cloud_initial_state_update_set_pending(IotaWeaveCloud* cloud) {
+  cloud->hello_state = kIotaWeaveCloudHelloPending;
+}
+
+void iota_weave_cloud_initial_state_update_set_complete(IotaWeaveCloud* cloud) {
+  cloud->hello_state = kIotaWeaveCloudHelloComplete;
+}
+
 void iota_weave_cloud_device_state_request_full_sync(
     IotaWeaveCloudDeviceStateMachine* device_fsm) {
   device_fsm->device_state = kIotaWeaveCloudDeviceStateUnknown;

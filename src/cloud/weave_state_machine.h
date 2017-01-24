@@ -93,6 +93,21 @@ void iota_weave_cloud_device_state_request_full_sync(
     IotaWeaveCloudDeviceStateMachine* device_fsm);
 
 /**
+ * Set the initial state update state to unknown.
+ */
+void iota_weave_cloud_initial_state_update_set_unknown(IotaWeaveCloud* cloud);
+
+/**
+ * Set the initial state update state to pending.
+ */
+void iota_weave_cloud_initial_state_update_set_pending(IotaWeaveCloud* cloud);
+
+/**
+ * Set the initial state update state to complete.
+ */
+void iota_weave_cloud_initial_state_update_set_complete(IotaWeaveCloud* cloud);
+
+/**
  * Sets the state machine to a pending full sync.
  */
 void iota_weave_cloud_device_state_set_full_sync_pending(

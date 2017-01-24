@@ -33,6 +33,12 @@ extern "C" {
 bool is_iota_weave_cloud_access_expired(IotaWeaveCloud* cloud);
 
 /**
+ * Initiates a hello message.  Returns kIotaStatusSuccess if the request was
+ * initiated.
+ */
+IotaStatus iota_weave_cloud_send_hello(IotaWeaveCloud* cloud);
+
+/**
  * Initiates an asynchronous refresh of the oauth access token.  Returns
  * kIotaStatusSuccess if the request was initiated.
  */

@@ -120,12 +120,10 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  // And it will update the device state.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
@@ -175,12 +173,10 @@ TEST(WeaveOAuthTest, OAuth2RefreshRequestErrorResponse) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  // And it will update the device state.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
@@ -242,32 +238,27 @@ TEST(WeaveOAuthTest, OAuth2RefreshJsonErrorResponse) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  // And it will update the device state.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
   EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
 }
 
-TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
+TEST(WeaveOAuthTest, OAuth2EarlyExpirationHello) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  // Verify calls happen in specified order.
-  InSequence seq;
-
   // Initial state update with failure.
   TestHttpcAuthFailureResponse auth_failure;
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
       .WillOnce(Return(&auth_failure))
       .RetiresOnSaturation();
 
@@ -275,13 +266,6 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
   TestHttpcJsonResponse token_response(kDefaultOAuthToken);
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
-
-  // Successful state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state))
-      .RetiresOnSaturation();
 
   // Initial command queue query.
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
@@ -294,30 +278,12 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationStateUpdate) {
   EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
             daemon.settings()->oauth2_access_token);
 
-  // Trigger a state update, fail the initial update attempt.
-  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
-               GoogOnOff_ON_OFF_STATE_OFF);
-
-  // Verify that the only the on off state is propagated.
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
-                          TestDaemon::OnOffPatchStateUpdate(
-                              GoogOnOff_ON_OFF_STATE_OFF)))
-      .WillOnce(Return(&auth_failure))
-      .RetiresOnSaturation();
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
-  // OAuth Refresh.
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  // Successful state update.
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
-                          TestDaemon::OnOffPatchStateUpdate(
-                              GoogOnOff_ON_OFF_STATE_OFF)))
-      .WillOnce(Return(&server_state))
-      .RetiresOnSaturation();
-
+  daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();
 }
 
@@ -331,12 +297,33 @@ TEST(WeaveOAuthTest, DeviceStateUpdateRequestErrorResponse) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial state update with failure.
+  // Initial hell.
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response))
+      .RetiresOnSaturation();
+
+  // Initial command queue query.
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
+      .WillOnce(Return(&empty_command_queue));
+
+  daemon.RunUntilInactive();
+
+  // Error status on state update.
   TestHttpcAuthFailureResponse auth_failure;
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl, _))
       .WillOnce(Return(&auth_failure))
       .RetiresOnSaturation();
+
+  // Trigger a state update, fail the initial update attempt.
+  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
+               GoogOnOff_ON_OFF_STATE_OFF);
+
   daemon.RunOnce();
 
   // OAuth refresh.
@@ -344,17 +331,6 @@ TEST(WeaveOAuthTest, DeviceStateUpdateRequestErrorResponse) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
   daemon.RunOnce();
-
-  // Error status on state update.
-  TestHttpcRequestErrorResponse error_response;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&error_response))
-      .RetiresOnSaturation();
-  daemon.RunOnce();
-
-  EXPECT_EQ(daemon.cloud()->device_fsm.device_state,
-            kIotaWeaveCloudDeviceStateFullSyncPending);
 }
 
 TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandQueue) {
@@ -367,11 +343,10 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandQueue) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Failing command queue fetch.
   TestHttpcAuthFailureResponse auth_failure;
@@ -408,11 +383,10 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Initial command queue with command.
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);

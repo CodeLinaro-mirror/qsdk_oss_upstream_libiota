@@ -167,6 +167,7 @@ ssize_t claim_registration_(IotaStatus request_status,
 
       IOTA_LOG_INFO("Registration Complete");
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
+      iota_weave_cloud_initial_state_update_set_complete(cloud);
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Initial update baked into the registration process.
       iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);

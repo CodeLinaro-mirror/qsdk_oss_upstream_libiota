@@ -88,10 +88,10 @@ TEST(WeaveTest, GcmConnectionDraining) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -122,10 +122,10 @@ TEST(WeaveTest, GcmConnectionRequestError) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillRepeatedly(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   TestHttpcRequestErrorResponse error_response;
   EXPECT_CALL(
@@ -203,10 +203,10 @@ TEST(WeaveTest, GcmWeaveNotificationToAckRequestError) {
   // Force queue synchronization.
   daemon.FakeGcmSynchronization();
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -270,10 +270,10 @@ TEST(WeaveTest, GcmDuplicateWeaveNotification) {
   // Force queue synchronization.
   daemon.FakeGcmSynchronization();
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -360,10 +360,10 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
   // Force queue synchronization.
   daemon.FakeGcmSynchronization();
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -463,10 +463,10 @@ TEST(WeaveTest, GcmAckOneMessageAtATime) {
   // Force queue synchronization.
   daemon.FakeGcmSynchronization();
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -539,10 +539,10 @@ TEST(WeaveTest, SplitNotification) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Send the first part of a message initially.
   gcm_connect_response.AddChunk(kNotification1.substr(0, kSplitOffset1));
@@ -611,10 +611,10 @@ TEST(WeaveTest, GcmReconnectAfterConnectionLoss) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -664,10 +664,10 @@ TEST(WeaveTest, GcmReconnectAfterDrainlessDisconnect) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -716,10 +716,10 @@ TEST(WeaveTest, GcmDeviceDeletedNotifcation) {
   // Force queue synchronization.
   daemon.FakeGcmSynchronization();
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -777,10 +777,10 @@ TEST(WeaveTest, GcmDeviceDeletedNotificationWrongDeviceId) {
   // Force queue synchronization.
   daemon.FakeGcmSynchronization();
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -839,10 +839,10 @@ TEST(WeaveTest, GcmReconnectAfterTruncatedResponse) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -878,10 +878,10 @@ TEST(WeaveTest, CommandQueuePolling) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Fail GCM bind.
   TestHttpcTransportErrorResponse gcm_registration_error;
@@ -911,16 +911,6 @@ TEST(WeaveTest, CommandQueuePolling) {
   EXPECT_FALSE(iota_weave_cloud_should_poll_command_queue(daemon.cloud()));
 }
 
-TEST(WeaveTest, FullStateEncodingTest) {
-  TestDaemon daemon;
-
-  TestBuffer result;
-  EXPECT_EQ(kIotaStatusSuccess, iota_weave_cloud_encode_full_device_definition(
-                                    daemon.cloud(), &result.buf()));
-
-  EXPECT_EQ(TestDaemon::FullDeviceUpdate(), CompactJson(result.ToString()));
-}
-
 TEST(WeaveTest, StateUpdateTest) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
@@ -936,11 +926,10 @@ TEST(WeaveTest, StateUpdateTest) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -950,12 +939,13 @@ TEST(WeaveTest, StateUpdateTest) {
   IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
 
   // Verify that only the on off state is propagated.
+  TestHttpcJsonResponse empty_server_state(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
                           TestDaemon::OnOffPatchStateUpdate(
                               GoogOnOff_ON_OFF_STATE_OFF)))
       .Times(1)
-      .WillRepeatedly(Return(&server_state));
+      .WillRepeatedly(Return(&empty_server_state));
 
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
@@ -988,11 +978,10 @@ TEST(WeaveTest, TwoPatchesInPatchStateTest) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -1007,49 +996,19 @@ TEST(WeaveTest, TwoPatchesInPatchStateTest) {
 
   // Verify that both on off and brightness state is propagated in a single
   // patchState message.
+  TestHttpcJsonResponse empty_server_state(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
                           TestDaemon::OnOffBrightnessPatchStateUpdate(
                               GoogOnOff_ON_OFF_STATE_OFF, brightness_state)))
       .Times(1)
-      .WillRepeatedly(Return(&server_state));
+      .WillRepeatedly(Return(&empty_server_state));
 
   EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
   daemon.RunUntilInactive();
 
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
-}
-
-TEST(WeaveTest, LargeFullStateUpdateFailure) {
-  TestDaemon daemon;
-
-  // Force a large update that will fail the first update.
-  GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
-  GoogBrightness_State* brightness_state =
-      GoogBrightness_get_state(daemon.brightness());
-  IOTA_MAP_SET(brightness_state, brightness, 0.2);
-  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
-
-  // Shrink the buffer to ensure an overflow.
-  daemon.SetWeaveScratchBufferCapacity(16);
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeGcmConnect();
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
-  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
-
-  // Verify that this terminates.
-  daemon.RunUntilInactive();
-
-  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }
 
 TEST(WeaveTest, LargePartialStateUpdateFailure) {
@@ -1067,11 +1026,10 @@ TEST(WeaveTest, LargePartialStateUpdateFailure) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl,
-                          TestDaemon::FullDeviceUpdate()))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -1123,11 +1081,10 @@ TEST(WeaveTest, BackoffOAuth) {
       .WillOnce(Return(&token_response))
       .RetiresOnSaturation();
 
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Initial command queue.
   TestHttpcJsonResponse empty_command_queue("{}");
@@ -1152,9 +1109,16 @@ TEST(WeaveTest, BackoffStateUpdate) {
 
   TestHttpcTransportErrorResponse transport_error;
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
       .WillOnce(Return(&transport_error))
       .RetiresOnSaturation();
+
+  daemon.RunUntilInactive();
+
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Empty command queue.  Will be fetched even if the state backs off.
   TestHttpcJsonResponse empty_command_queue("{}");
@@ -1163,16 +1127,6 @@ TEST(WeaveTest, BackoffStateUpdate) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue))
       .RetiresOnSaturation();
-
-  daemon.RunUntilInactive();
-  // Verify backoff because there should be no new queries until time advances.
-  daemon.RunUntilInactive();
-
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
 
   daemon.time().AdvanceTime(1);
   daemon.RunUntilInactive();
@@ -1188,11 +1142,10 @@ TEST(WeaveTest, BackoffCommandQueue) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Fail the first command queue query.
   TestHttpcTransportErrorResponse transport_error;
@@ -1228,11 +1181,10 @@ TEST(WeaveTest, BackoffCommandResults) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   // Initial command queue with command.
   TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
@@ -1261,63 +1213,6 @@ TEST(WeaveTest, BackoffCommandResults) {
   daemon.RunUntilInactive();
 }
 
-TEST(WeaveTest, StateFailureToFullUpdate) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 1000);
-
-  // Verify calls happen in specified order.
-  InSequence seq;
-
-  // Initial state update.
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state))
-      .RetiresOnSaturation();
-
-  // Empty command queue.
-  TestHttpcJsonResponse empty_command_queue("{}");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
-  // Run through the initial state updates.
-  daemon.RunUntilInactive();
-
-  // Trigger an on state update by toggling back to the default state so we can
-  // re-use the default full state update string.
-  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
-               GoogOnOff_ON_OFF_STATE_OFF);
-  IOTA_MAP_SET(GoogOnOff_get_state(daemon.on_off()), state,
-               GoogOnOff_ON_OFF_STATE_ON);
-
-  // Return a fatal response to the state update.
-  TestHttpcFatalResponse fatal_response;
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
-                  TestDaemon::OnOffPatchStateUpdate(GoogOnOff_ON_OFF_STATE_ON)))
-      .WillOnce(Return(&fatal_response))
-      .RetiresOnSaturation();
-
-  // Run the state update.
-  daemon.RunUntilInactive();
-  // Verify backoff because there should be no new queries until time advances.
-  daemon.RunUntilInactive();
-
-  // After the backoff, return a valid state response.
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
-
-  daemon.time().AdvanceTime(1);
-  daemon.RunUntilInactive();
-}
-
 TEST(WeaveTest, GcmQueueSynchronization) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
@@ -1339,10 +1234,10 @@ TEST(WeaveTest, GcmQueueSynchronization) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
 
   daemon.RunUntilInactive();
 
@@ -1442,10 +1337,11 @@ TEST(WeaveTest, OnlineStatusEventCallback) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillOnce(Return(&server_state));
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
+
   daemon.RunUntilInactive();
   daemon.FakeGcmConnect();
   daemon.RunUntilInactive();
