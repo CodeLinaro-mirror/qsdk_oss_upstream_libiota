@@ -194,12 +194,12 @@ class TestContext(object):
     m = re.search('ID:(.*)\n', out)
     return m.group(1).strip()
 
-  def register(self):
+  def register(self, retry_cnt=MAX_REGISTRATION_TRIES):
     """Method to register a device to weave_server."""
     device_id = None
     tries = 0
     while device_id is None:
-      if tries > MAX_REGISTRATION_TRIES:
+      if tries > retry_cnt:
         print 'Exhausted max tries for registration.'
         return device_id
       if tries > 0:
