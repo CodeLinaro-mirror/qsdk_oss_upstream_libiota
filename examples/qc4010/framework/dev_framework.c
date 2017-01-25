@@ -65,10 +65,6 @@ A_CHAR last_connect_config[MAX_SSID_LEN + MAX_PASSPHRASE_SIZE + 1];
 // Maximum number of retries to connect to APs.
 static const int kMaxScanRetryCount = 5;
 
-// Number of seconds to wait for SNTP acquisition before proceeding without
-// a time fix
-static const int kMaxSntpWaitSeconds = 5;
-
 // IP assigned by DHCP.
 static A_INT32 g_iota_ip_address_ = 0;
 
@@ -100,23 +96,6 @@ void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
     // security and accuracy.
     IOTA_LOG_INFO("Starting SNTP client");
     qcom_enable_sntp_client(1);
-
-    IOTA_LOG_INFO("Waiting for time sync");
-    tSntpTM now;
-    for (int i = 0; i < kMaxSntpWaitSeconds + 1; ++i) {
-      qcom_sntp_get_time_of_day(g_iota_network_interface_id, &now);
-      if (now.tv_sec > IOTA_BUILD_TIME) {
-        A_PRINTF("\n");
-        IOTA_LOG_INFO("Time acquired %d", now.tv_sec);
-        break;
-      }
-      A_PRINTF(" .");
-      if (i == kMaxSntpWaitSeconds) {
-        IOTA_LOG_WARN("Proceeding without SNTP acquisition...");
-        break;
-      }
-      qcom_thread_msleep(1000);
-    }
 
     qc_iota_daemon_set_connected(g_iota_daemon, true);
     g_is_qc_iota_dev_connected = true;
@@ -158,6 +137,7 @@ void wifi_connect_callback_(A_UINT8 device_id, A_INT32 value) {
                   &gateway_ip);
     store_wifi_credentials_();
   } else {
+    IOTA_LOG_INFO("Wifi connection lost");
     qc_iota_daemon_set_connected(g_iota_daemon, false);
     g_is_qc_iota_dev_connected = false;
   }
@@ -523,6 +503,15 @@ int qc_iota_sdk_version_compare(const char* version) {
 }
 
 void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {
+  // Setting build time during init.
+  // This is expected to be overwritten by time fetched from sntp.
+  tRtcTime rtc_time;
+  sscanf(IOTA_BUILD_TIME_STR, "%d %d %d %d %d %d %d", &rtc_time.Sec,
+         &rtc_time.min, &rtc_time.hour, &rtc_time.mon, &rtc_time.year,
+         &rtc_time.wday, &rtc_time.yday);
+  rtc_time.mon -= 1; // conversion from unix format (1-12) to qc format (0-11)
+  qcom_set_time(rtc_time);
+
   if (tx_byte_pool_create(&iota_console_pool_, "iota console pool",
                           TX_POOL_CREATE_DYNAMIC,
                           kConsolePoolSize) != TX_SUCCESS) {
