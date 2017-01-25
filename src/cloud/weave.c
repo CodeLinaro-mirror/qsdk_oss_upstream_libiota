@@ -532,7 +532,7 @@ static ssize_t get_command_queue_callback_(IotaStatus request_status,
 
   IotaStatus dispatch_status =
       iota_weave_cloud_dispatch_from_queue(cloud, &queue_buf);
-  if (dispatch_status != kIotaStatusCommandListEmpty) {
+  if (dispatch_status == kIotaStatusSuccess) {
     iota_http_backoff_state_set_success(&cloud->poll_backoff);
     IOTA_LOG_INFO("Dispatch result: %d", dispatch_status);
   }
@@ -861,8 +861,10 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     IotaStatus parse_status = iota_weave_cloud_command_queue_parse_ith(
         &json_context, i, commands_index, &next_command_context);
     if (!is_iota_status_success(parse_status)) {
+      IOTA_LOG_WARN("Error while parsing the command queue");
       return parse_status;
     }
+
     // Abort non-"queued" commands.
     if (iota_const_buffer_strcmp(&next_command_context.queue_state, "queued") !=
         0) {
