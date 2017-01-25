@@ -37,13 +37,11 @@
 
 #define IOTA_GCM_URL_BUFFER_LEN 512
 
+// Time in milliseconds to detect inactivity on the gcm channel.
 static const unsigned kGcmConnectInactivityTimeout = 62000;
 
-static const char kGcmRegisterPath[] = "subscribe";
+// The GCM bind url path.
 static const char kGcmConnectPath[] = "bind";
-
-// The GCM field key for authorized entities in the register request.
-static const char kGcmAuthorizedEntityName[] = "authorizedEntity";
 
 // The GCM field key for the data array with the Weave notification.
 static const char kGcmDataName[] = "data";
@@ -58,36 +56,20 @@ static const char kGcmValueName[] = "value";
 // i.e., {"key":"notification","value":"..."}
 static const char kGcmNotification[] = "notification";
 
-// The GCM field key that the Weave server uses to specify the object kind.
-static const char kGcmKindName[] = "kind";
-
-// The GCM value that specifies this kind of object is a Weave notification.
-static const char kGcmWeaveNotification[] = "weave#notification";
-
-// The GCM field key for the notification type.
-static const char kGcmTypeName[] = "type";
-
-// The GCM value that specifies this is a notification for a command created.
-static const char kGcmCommandCreated[] = "COMMAND_CREATED";
-
-// The GCM value that specifies this is a notification for a command cancelled.
-static const char kGcmCommandCancelled[] = "COMMAND_CANCELLED";
+// The GCM value that specifies this is a notification for a command queued.
+static const char kGcmCommandQueued[] = "commandQueued";
 
 // The GCM value that specifies this is a notification for a command expired.
-static const char kGcmCommandExpired[] = "COMMAND_EXPIRED";
+static const char kGcmCommandExpired[] = "commandExpired";
+
+// The GCM value that specifies this is a notification for deleting a device.
+static const char kGcmDeviceDeleted[] = "deviceDeleted";
 
 // The GCM field key for the command.
 static const char kGcmCommandName[] = "command";
 
-// The GCM value that specifies this is a notification for deleting a device.
-static const char kGcmDeviceDeleted[] = "DEVICE_DELETED";
-
-// The GCM value that specifies this is a notification that the device ACL was
-// updated.
-static const char kGcmDeviceAclUpdated[] = "DEVICE_ACL_UPDATED";
-
-// The GCM field key for the device's ID.
-static const char kGcmDeviceId[] = "deviceId";
+// The GCM field key for the device's name.
+static const char kGcmDeviceName[] = "deviceName";
 
 typedef enum {
   kIotaGcmPayloadTypeUnknown = 0,
@@ -109,126 +91,24 @@ typedef enum {
   kIotaGcmNotificationTypeUnknown = 0,
   // "type": "COMMAND_CREATED"
   kIotaGcmNotificationTypeCommandCreated = 1,
-  // "type": "COMMAND_CANCELLED"
-  kIotaGcmNotificationTypeCommandCancelled = 2,
   // "type": "COMMAND_EXPIRED"
-  kIotaGcmNotificationTypeCommandExpired = 3,
+  kIotaGcmNotificationTypeCommandExpired = 2,
   // "type": "DEVICE_DELETED"
-  kIotaGcmNotificationTypeDeviceDeleted = 4,
-  // "type": "DEVICE_ACL_UPDATED"
-  kIotaGcmNotificationTypeDeviceAclUpdated = 5,
+  kIotaGcmNotificationTypeDeviceDeleted = 3,
 } IotaGcmNotificationType;
 
-static bool iota_gcm_get_gcm_registration_id_(
-    const IotaConstBuffer* result_json,
-    IotaConstBuffer* gcm_registration_id) {
-  if (result_json == NULL || gcm_registration_id == NULL) {
-    return false;
-  }
-
-  *gcm_registration_id = iota_const_buffer(NULL, 0);
-
-  IotaJsonContext json_context;
-  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
-  if (!is_iota_status_success(tokenize_status)) {
-    return false;
-  }
-
-  IotaField fields[] = {
-      iota_field_byte_array(kGcmTokenName, gcm_registration_id,
-                            kIotaFieldRequired),
-  };
-
-  IotaStatus scan_status = iota_scan_json(&json_context, fields,
-                                          iota_field_count(sizeof(fields)), 0);
-
-  return is_iota_status_success(scan_status);
-}
-
-static ssize_t iota_gcm_handle_register_(IotaStatus request_status,
-                                         IotaHttpClientResponse* response,
-                                         void* user_data) {
-  IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
-
-  if (!is_iota_status_success(request_status)) {
-    IOTA_LOG_ERROR("Error registering with GCM: status_code=%d",
-                   request_status);
-    iota_http_backoff_state_increase_count(
-        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    iota_gcm_state_set_unknown(&cloud->gcm_fsm);
-    return 0;
-  }
-
-  if (!is_iota_http_success(response)) {
-    IOTA_LOG_ERROR("Error registering with GCM: status_code=%d response=%s",
-                   response->http_status_code,
-                   iota_buffer_str_ptr(&response->data_buf));
-    iota_http_backoff_state_increase_count(
-        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    iota_gcm_state_set_unknown(&cloud->gcm_fsm);
-    return iota_buffer_get_length(&response->data_buf);
-  }
-
-  IotaConstBuffer result_bytes =
-      iota_const_buffer_from_buffer(&response->data_buf);
-
-  IotaConstBuffer gcm_registration_id;
-  if (!iota_gcm_get_gcm_registration_id_(&result_bytes, &gcm_registration_id)) {
-    iota_http_backoff_state_increase_count(
-        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    iota_gcm_state_set_unknown(&cloud->gcm_fsm);
-    return iota_buffer_get_length(&response->data_buf);
-  }
-
+bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
+                                     IotaConstBuffer gcm_registration_id) {
   IotaStatus settings_status = iota_settings_set_gcm_registration_id(
       cloud->settings, &gcm_registration_id);
 
   if (!is_iota_status_success(settings_status)) {
-    iota_http_backoff_state_increase_count(
-        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
-        cloud->providers->time);
     iota_gcm_state_set_unknown(&cloud->gcm_fsm);
-    return iota_buffer_get_length(&response->data_buf);
+    return false;
   }
 
-  iota_http_backoff_state_set_success(&cloud->gcm_backoff);
-  iota_http_backoff_state_set_success(&cloud->poll_backoff);
   iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
-  IOTA_LOG_INFO("Registering with GCM succeeded");
-
-  return iota_buffer_get_length(&response->data_buf);
-}
-
-IotaStatus iota_gcm_register(IotaWeaveCloud* cloud) {
-  IOTA_LOG_INFO("Registering with GCM");
-
-  IotaConstBuffer url_parts[] = {
-      iota_const_buffer_from_string(kGcmRootUrl),
-      iota_const_buffer_from_string(kGcmRegisterPath),
-  };
-
-  IotaHttpFormValue values[] = {
-      iota_http_form_value(kGcmAuthorizedEntityName, kGcmSenderId),
-  };
-
-  iota_buffer_reset(&cloud->scratch_buf);
-  if (!iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
-                             &cloud->scratch_buf)) {
-    IOTA_LOG_ERROR(
-        "GCM register: Failed to encode registration request for authorized "
-        "entity: %s",
-        kGcmSenderId);
-    return kIotaStatusGcmRegistrationRequestCreationFailed;
-  }
-
-  iota_gcm_state_set_registration_pending(&cloud->gcm_fsm);
-  return iota_weave_cloud_send_without_oauth(
-      kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), NULL, NULL, 0,
-      &cloud->scratch_buf, false /* status_only */, iota_gcm_handle_register_);
+  return true;
 }
 
 static IotaConstBuffer iota_gcm_get_message_id_(IotaJsonContext* json_context,
@@ -305,11 +185,16 @@ static IotaGcmPayloadType iota_gcm_determine_payload_type_(
 static IotaGcmNotificationType iota_gcm_determine_notification_type_(
     IotaJsonContext* json_context,
     IotaWeaveCloud* cloud) {
-  IotaConstBuffer kind_buf = {};
-  IotaConstBuffer type_buf = {};
+  int command_queued_index = -1;
+  int command_expired_index = -1;
+  int device_deleted_index = -1;
   IotaField type_fields[] = {
-      iota_field_byte_array(kGcmKindName, &kind_buf, kIotaFieldRequired),
-      iota_field_byte_array(kGcmTypeName, &type_buf, kIotaFieldRequired),
+      iota_field_index(kGcmCommandQueued, &command_queued_index,
+                       kIotaFieldOptional),
+      iota_field_index(kGcmCommandExpired, &command_expired_index,
+                       kIotaFieldOptional),
+      iota_field_index(kGcmDeviceDeleted, &device_deleted_index,
+                       kIotaFieldOptional),
   };
   IotaStatus scan_status = iota_scan_json(
       json_context, type_fields, iota_field_count(sizeof(type_fields)), 0);
@@ -318,73 +203,13 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
     IOTA_LOG_LINES_ERROR(json_context->json);
     return kIotaGcmNotificationTypeUnknown;
   }
-  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
-      iota_const_buffer_strcmp(&type_buf, kGcmCommandCreated) == 0) {
+  if (command_queued_index >= 0) {
     return kIotaGcmNotificationTypeCommandCreated;
-  }
-  // TODO(awolter): Add further parsing and handling for COMMAND_CANCELLED and
-  // COMMAND_EXPIRED GCM notifications.
-  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
-      iota_const_buffer_strcmp(&type_buf, kGcmCommandCancelled) == 0) {
-    return kIotaGcmNotificationTypeCommandCancelled;
-  }
-  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
-      iota_const_buffer_strcmp(&type_buf, kGcmCommandExpired) == 0) {
+  } else if (command_expired_index >= 0) {
     return kIotaGcmNotificationTypeCommandExpired;
-  }
-  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
-      iota_const_buffer_strcmp(&type_buf, kGcmDeviceDeleted) == 0) {
-    IotaConstBuffer device_id_buf = {};
-    IotaField device_id_fields[] = {
-        iota_field_byte_array(kGcmDeviceId, &device_id_buf, kIotaFieldOptional),
-    };
-    scan_status = iota_scan_json(json_context, device_id_fields,
-                                 iota_field_count(sizeof(device_id_fields)), 0);
-    if (!is_iota_status_success(scan_status)) {
-      IOTA_LOG_ERROR(
-          "GCM connect: Failed to find device ID in Weave notification:");
-      IOTA_LOG_LINES_ERROR(json_context->json);
-      return kIotaGcmNotificationTypeUnknown;
-    }
-    if (iota_const_buffer_strcmp(&device_id_buf, cloud->settings->device_id) !=
-        0) {
-      IOTA_LOG_ERROR(
-          "GCM connect: Device ID mismatch in Weave notification. Received "
-          "deviceId:");
-      IOTA_LOG_LINES_ERROR(device_id_buf);
-      IOTA_LOG_ERROR("but cloud->settings->device_id is: %s",
-                     cloud->settings->device_id);
-      return kIotaGcmNotificationTypeUnknown;
-    }
+  } else if (device_deleted_index >= 0) {
     return kIotaGcmNotificationTypeDeviceDeleted;
   }
-  if (iota_const_buffer_strcmp(&kind_buf, kGcmWeaveNotification) == 0 &&
-      iota_const_buffer_strcmp(&type_buf, kGcmDeviceAclUpdated) == 0) {
-    IotaConstBuffer device_id_buf = {};
-    IotaField device_id_fields[] = {
-        iota_field_byte_array(kGcmDeviceId, &device_id_buf, kIotaFieldOptional),
-    };
-    scan_status = iota_scan_json(json_context, device_id_fields,
-                                 iota_field_count(sizeof(device_id_fields)), 0);
-    if (!is_iota_status_success(scan_status)) {
-      IOTA_LOG_ERROR(
-          "GCM connect: Failed to find device ID in Weave notification:");
-      IOTA_LOG_LINES_ERROR(json_context->json);
-      return kIotaGcmNotificationTypeUnknown;
-    }
-    if (iota_const_buffer_strcmp(&device_id_buf, cloud->settings->device_id) !=
-        0) {
-      IOTA_LOG_ERROR(
-          "GCM connect: Device ID mismatch in Weave notification. Received "
-          "deviceId:");
-      IOTA_LOG_LINES_ERROR(device_id_buf);
-      IOTA_LOG_ERROR("but cloud->settings->device_id is: %s",
-                     cloud->settings->device_id);
-      return kIotaGcmNotificationTypeUnknown;
-    }
-    return kIotaGcmNotificationTypeDeviceAclUpdated;
-  }
-
   return kIotaGcmNotificationTypeUnknown;
 }
 
@@ -455,6 +280,81 @@ static void get_command_id_(const IotaConstBuffer* command_json,
     return;
   }
   iota_buffer_append_const_buffer(result_buf, &command_context.command_id);
+}
+
+static bool iota_gcm_get_delete_device_name_(
+    IotaJsonContext* notification_json_context,
+    IotaConstBuffer* device_name) {
+  IotaConstBuffer device_name_json = iota_const_buffer(NULL, 0);
+  IotaField fields[] = {
+      iota_field_byte_array(kGcmDeviceDeleted, &device_name_json,
+                            kIotaFieldRequired),
+  };
+
+  IotaStatus scan_status = iota_scan_json(notification_json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
+
+  if (!is_iota_status_success(scan_status)) {
+    IOTA_LOG_ERROR("GCM failed to extract delete device notification from:");
+    IOTA_LOG_LINES_ERROR(notification_json_context->json);
+    return false;
+  }
+
+  IotaJsonContext device_name_context;
+  IotaStatus tokenize_status =
+      iota_tokenize_json(&device_name_context, &device_name_json);
+  if (!is_iota_status_success(tokenize_status)) {
+    IOTA_LOG_ERROR("Failed parsing device name json context: %d",
+                   tokenize_status);
+    IOTA_LOG_LINES_ERROR(device_name_context.json);
+    return false;
+  }
+
+  IotaField name_field[] = {
+      iota_field_byte_array(kGcmDeviceName, device_name, kIotaFieldRequired),
+  };
+
+  scan_status = iota_scan_json(&device_name_context, name_field,
+                               iota_field_count(sizeof(name_field)), 0);
+
+  if (!is_iota_status_success(scan_status)) {
+    IOTA_LOG_ERROR("Failed to scan for device id in delete notification:");
+    IOTA_LOG_LINES_ERROR(device_name_context.json);
+    return false;
+  }
+  return true;
+}
+
+static bool iota_gcm_extract_command_queued_(
+    IotaJsonContext* json_context,
+    IotaJsonContext* command_queued_context) {
+  IotaConstBuffer command_queued_buf = {};
+  IotaField command_queued_table[] = {
+      iota_field_byte_array(kGcmCommandQueued, &command_queued_buf,
+                            kIotaFieldRequired),
+  };
+
+  IotaStatus status =
+      iota_scan_json(json_context, command_queued_table,
+                     iota_field_count(sizeof(command_queued_table)), 0);
+
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_ERROR("GCM connect: Failed to find command JSON. Status: %d",
+                   status);
+    IOTA_LOG_LINES_ERROR(json_context->json);
+    return false;
+  }
+
+  IotaStatus tokenize_status =
+      iota_tokenize_json(command_queued_context, &command_queued_buf);
+  if (!is_iota_status_success(tokenize_status)) {
+    IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON payload. Status: %d",
+                   tokenize_status);
+    IOTA_LOG_LINES_ERROR(command_queued_buf);
+    return false;
+  }
+
+  return true;
 }
 
 static IotaStatus iota_gcm_process_gcm_json_object_(
@@ -537,8 +437,14 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
             IOTA_LOG_INFO("GCM and command queue synchronized");
           }
 
+          IotaJsonContext command_queued_context = {};
+          if (!iota_gcm_extract_command_queued_(notification_json_context,
+                                                &command_queued_context)) {
+            return kIotaStatusGcmNotificationParseError;
+          }
+
           IotaConstBuffer command_json = {};
-          if (!iota_gcm_extract_command_(notification_json_context,
+          if (!iota_gcm_extract_command_(&command_queued_context,
                                          &command_json)) {
             return kIotaStatusGcmNotificationParseError;
           }
@@ -571,22 +477,30 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
           }
           break;
         }
-        case kIotaGcmNotificationTypeCommandCancelled: {
-          IOTA_LOG_INFO("GCM connect: Command cancelled not supported");
-          // TODO(awolter): Handle command cancelled
-          break;
-        }
         case kIotaGcmNotificationTypeCommandExpired: {
           IOTA_LOG_INFO("GCM connect: Command expired not supported");
           // TODO(awolter): Handle command expired
           break;
         }
         case kIotaGcmNotificationTypeDeviceDeleted: {
+          IotaConstBuffer device_name = iota_const_buffer(NULL, 0);
+          if (!iota_gcm_get_delete_device_name_(notification_json_context,
+                                                &device_name)) {
+            return kIotaStatusGcmNotificationParseError;
+          }
+
+          if (iota_const_buffer_strcmp(&device_name,
+                                       cloud->settings->device_name) != 0) {
+            IOTA_LOG_ERROR(
+                "Device delete failed, device name mismatch, device_name: %s "
+                "received:",
+                cloud->settings->device_name);
+            IOTA_LOG_LINES_ERROR(notification_json_context->json);
+            return kIotaStatusGcmDeviceNotFound;
+          }
+
+          IOTA_LOG_INFO("Device delete notification received");
           cloud->state = kIotaWeaveCloudStateWipeout;
-          break;
-        }
-        case kIotaGcmNotificationTypeDeviceAclUpdated: {
-          IOTA_LOG_INFO("GCM connect: Device ACL updated");
           break;
         }
         case kIotaGcmNotificationTypeUnknown:

@@ -34,6 +34,8 @@ static const char kGcmTokenName[] = "token";
 // The GCM field key for the message ID in the ack request.
 static const char kGcmMessageIdName[] = "message_id";
 
+// TODO(borthakur): deviceapi - Remove the following 6 const chars after device
+// state changes are in.
 static const char kChannelSupportedTypeName[] = "supportedType";
 static const char kChannelSupportedTypePull[] = "pull";
 static const char kChannelSupportedTypeGcm[] = "gcm";
@@ -47,9 +49,11 @@ static const char kGcmSenderId[] = "800881107873";
 static const uint32_t kIotaWeaveCloudGcmBackoffMaxIntervalSeconds = 32;
 
 /**
- * Registers the device with GCM and stores the GCM registration ID in settings.
+ * Update the gcm_registration_id in persistent store and set
+ * the state to start connecting to gcm for notifications.
  */
-IotaStatus iota_gcm_register(IotaWeaveCloud* cloud);
+bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
+                                     IotaConstBuffer gcm_registration_id);
 
 /**
  * Connects to GCM over a long-lived HTTP session to establish the notification

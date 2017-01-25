@@ -47,12 +47,6 @@ bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
 void iota_gcm_state_set_unknown(IotaGcmStateMachine* gcm_fsm);
 
 /**
- * Sets the state machine to denote that the GCM registration request is
- * pending.
- */
-void iota_gcm_state_set_registration_pending(IotaGcmStateMachine* gcm_fsm);
-
-/**
  * Sets the state machine to disconnected.
  */
 void iota_gcm_state_set_disconnected(IotaGcmStateMachine* gcm_fsm);

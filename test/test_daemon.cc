@@ -386,7 +386,7 @@ void TestDaemon::FakeGcmConnect() {
 }
 
 void TestDaemon::FakeGcmDisable() {
-  iota_gcm_state_set_registration_pending(&cloud()->gcm_fsm);
+  iota_gcm_state_set_unknown(&cloud()->gcm_fsm);
   iota_weave_cloud_device_set_channel_type(
       cloud(), kIotaWeaveCloudDeviceChannelTypePull);
 }

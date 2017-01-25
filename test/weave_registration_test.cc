@@ -130,12 +130,6 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
               GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
       .WillOnce(Return(&oauth_token_response));
 
-  // Once the device is OAuth registered, it will register with GCM.
-  TestHttpcJsonResponse gcm_registration_id_response(kGcmToken);
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kGcmSubscribeUrl, _))
-      .WillOnce(Return(&gcm_registration_id_response));
-
   // Once the device is GCM registered, it will also connect to GCM.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   gcm_connect_response.AddChunk("10\n[[0,[{}]]]");

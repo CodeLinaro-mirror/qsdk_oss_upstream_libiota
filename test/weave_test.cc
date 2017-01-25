@@ -115,72 +115,6 @@ TEST(WeaveTest, GcmConnectionDraining) {
   daemon.RunUntilInactive();
 }
 
-TEST(WeaveTest, GcmRegisterRequestError) {
-  TestDaemon daemon;
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillRepeatedly(Return(&empty_command_queue));
-
-  TestHttpcJsonResponse server_state(TestDaemon::FullDeviceUpdate());
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
-      .WillRepeatedly(Return(&server_state));
-
-  TestHttpcRequestErrorResponse error_response;
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, _, _))
-      .WillRepeatedly(Return(&error_response));
-
-  daemon.RunUntilInactive();
-
-  EXPECT_TRUE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
-
-  CheckPollingIntervals(&daemon);
-  daemon.time().AdvanceTime(32);
-
-  TestHttpcJsonResponse gcm_register_response(TestDaemon::GcmRegistrationToken(TestDaemon::kTestGcmRegistrationId));
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, StartsWith(kGcmSubscribeUrl), _))
-      .WillOnce(Return(&gcm_register_response));
-
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillRepeatedly(Return(&empty_command_queue));
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultDeviceStateUrl, _))
-      .WillRepeatedly(Return(&server_state));
-
-  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
-  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
-
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet,
-                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
-      .WillRepeatedly(Return(&gcm_connect_response));
-
-  daemon.RunUntilInactive();
-
-  EXPECT_FALSE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
-  EXPECT_EQ(daemon.cloud()->gcm_backoff.backoff_count, 0);
-
-  daemon.FakeGcmReset();
-
-  TestHttpcAuthFailureResponse auth_failure_response;
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, _, _))
-      .WillOnce(Return(&auth_failure_response));
-
-  daemon.RunUntilInactive();
-
-  EXPECT_TRUE(iota_gcm_state_should_register(&daemon.cloud()->gcm_fsm));
-}
-
 TEST(WeaveTest, GcmConnectionRequestError) {
   TestDaemon daemon;
   daemon.FakeGcmRegister();
@@ -798,9 +732,9 @@ TEST(WeaveTest, GcmDeviceDeletedNotifcation) {
       "data": [
           {
               "key": "notification",
-              "value": "{\"kind\":\"weave#notification\",
-              \"type\":\"DEVICE_DELETED\",
-              \"deviceId\":\"TEST_DEVICE_ID\"}",
+              "value":  "{
+              \"deviceDeleted\": {
+              \"deviceName\": \"devices/TEST_DEVICE_ID\"}}",
           }
       ],
       "message_id": "0:1466444322807000%00000d49f9fd7ece",
@@ -861,9 +795,9 @@ TEST(WeaveTest, GcmDeviceDeletedNotificationWrongDeviceId) {
       "data": [
           {
               "key": "notification",
-              "value": "{\"kind\":\"weave#notification\",
-              \"type\":\"DEVICE_DELETED\",
-              \"deviceId\":\"WRONG_DEVICE_ID\"}",
+              "value": "{
+              \"deviceDeleted\": {
+              \"deviceName\": \"devices/WRONG_DEVICE_ID\"}}",
           }
       ],
       "message_id": "0:1466444322807000%00000d49f9fd7ecd",
@@ -949,10 +883,9 @@ TEST(WeaveTest, CommandQueuePolling) {
               GetResponse(kIotaHttpMethodPut, kDefaultDeviceStateUrl, _))
       .WillOnce(Return(&server_state));
 
-  // Fail the GCM registration
+  // Fail GCM bind.
   TestHttpcTransportErrorResponse gcm_registration_error;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kGcmSubscribeUrl, _))
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodGet, kGcmBindUrl, _))
       .WillRepeatedly(Return(&gcm_registration_error));
 
   daemon.RunUntilInactive();

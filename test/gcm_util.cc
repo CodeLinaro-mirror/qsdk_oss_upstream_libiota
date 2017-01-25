@@ -39,13 +39,18 @@ std::string BuildGcmChunk(const std::string& gcm_payload) {
 std::string BuildGcmCommandChunk(const std::string& json_command,
                                  const std::string& msg_id) {
   std::string compact_command = CompactJson(json_command);
-  IotaJsonObjectPair notification[] = {
-      iota_json_object_pair("kind", iota_json_string("weave#notification")),
-      iota_json_object_pair("type", iota_json_string("COMMAND_CREATED")),
+  IotaJsonObjectPair command_queued[] = {
       // Skipping commandId and deviceId
       iota_json_object_pair("command",
                             iota_json_raw_with_length(compact_command.c_str(),
                                                       compact_command.size())),
+  };
+
+  IotaJsonObjectPair notification[] = {
+      iota_json_object_pair("commandQueued",
+                            iota_json_object_value(iota_json_object(
+                                command_queued, iota_json_object_pair_count(
+                                                    sizeof(command_queued))))),
   };
 
   IotaJsonObject payload = iota_json_object(
@@ -73,7 +78,7 @@ std::string BuildGcmCommandChunk(const std::string& json_command,
       iota_json_object_pair("data", iota_json_array(&data_value, 1)),
       iota_json_object_pair("message_id", iota_json_string_with_length(
                                               msg_id.c_str(), msg_id.size())),
-    iota_json_object_pair("sent", iota_json_uint32(123456778)), 
+      iota_json_object_pair("sent", iota_json_uint32(123456778)),
       iota_json_object_pair("time_to_live", iota_json_uint32(299))};
 
   TestBuffer message_buf;

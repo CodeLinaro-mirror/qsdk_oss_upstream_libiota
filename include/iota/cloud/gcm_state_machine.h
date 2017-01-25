@@ -25,11 +25,10 @@ extern "C" {
 
 typedef enum {
   kIotaGcmUnknown = 0,
-  kIotaGcmRegistrationPending = 1,
-  kIotaGcmDisconnected = 2,
-  kIotaGcmConnectionPending = 3,
-  kIotaGcmConnected = 4,
-  kIotaGcmConnectionDraining = 5,
+  kIotaGcmDisconnected = 1,
+  kIotaGcmConnectionPending = 2,
+  kIotaGcmConnected = 3,
+  kIotaGcmConnectionDraining = 4,
 } IotaGcmState;
 
 typedef struct {

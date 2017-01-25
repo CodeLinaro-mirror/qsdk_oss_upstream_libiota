@@ -21,6 +21,7 @@
 #include "iota/json_parser.h"
 #include "iota/settings.h"
 
+#include "src/cloud/gcm.h"
 #include "src/cloud/weave_encoding.h"
 #include "src/cloud/weave_http.h"
 #include "src/cloud/weave_oauth.h"
@@ -117,6 +118,11 @@ ssize_t claim_registration_(IotaStatus request_status,
           iota_settings_set_device_id(cloud->settings, &device_id);
       if (!is_iota_status_success(settings_status)) {
         register_failure_(cloud, settings_status);
+        break;
+      }
+
+      if (!iota_gcm_update_registration_id(cloud, gcm_registration_id)) {
+        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }
 

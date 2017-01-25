@@ -222,15 +222,6 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return true;
   }
 
-  if (iota_gcm_state_should_register(&cloud->gcm_fsm)) {
-    const time_t next_gcm_request =
-        iota_http_backoff_state_next_retry(&cloud->gcm_backoff);
-    if (next_gcm_request <= now_ticks) {
-      iota_gcm_register(cloud);
-      return true;
-    }
-  }
-
   if (iota_gcm_state_should_connect(&cloud->gcm_fsm, cloud->providers->time)) {
     const time_t next_gcm_request =
         iota_http_backoff_state_next_retry(&cloud->gcm_backoff);

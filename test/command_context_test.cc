@@ -27,22 +27,55 @@ namespace {
 static const char* kOnOffJsonCommandString =
     R"'(
 {
-  "kind": "weave#command",
-  "id":
-  "ab3e7e5c-ede6-8980-d437-06c1746644227eb4e3e5-9123-dc01-5976-6f62591d6574",
-  "deviceId": "c63a1a1f-8ad1-8b33-9362-5986330024d9",
-  "creatorEmail": "boaty@mcboatface.uk",
-  "component": "light",
-  "name": "onOff.setConfig",
+  "name": "commands/3fa2b8ca-be4b-4e7e-823e-231f006d53c7",
+  "deviceName": "devices/0-a5e86cb9-6f61-76ca-8d9f-2d1d255a04c2",
+  "commandName": "light/onOff.setConfig",
+  "state": "QUEUED",
   "parameters": {
     "state": "on"
   },
-  "state": "queued",
-  "creationTimeMs": "1460571993849",
-  "expirationTimeMs": "1460572293849",
-  "expirationTimeoutMs": "300000"
+  "createTimeMs": "1485372196799",
+  "expireTimeMs": "1485375796799",
+  "lastUpdateTimeMs": "1485372196799"
 }
 )'";
+
+static const char* kOnOffJsonCommandStringMissingCommandPrefix =
+    R"'(
+{
+  "name": "3fa2b8ca-be4b-4e7e-823e-231f006d53c7",
+  "deviceName": "devices/0-a5e86cb9-6f61-76ca-8d9f-2d1d255a04c2",
+  "commandName": "light/onOff.setConfig",
+  "state": "QUEUED",
+  "parameters": {
+    "state": "on"
+  },
+}
+)'";
+
+static const char* kOnOffJsonCommandStringMissingCommandName =
+    R"'(
+{
+    "name": "commands/3fa2b8ca-be4b-4e7e-823e-231f006d53c7",
+    "deviceName": "devices/0-a5e86cb9-6f61-76ca-8d9f-2d1d255a04c2",
+    "commandName": "light/",
+    "state": "QUEUED",
+    "parameters": {
+      "state": "on"
+     },
+})'";
+
+static const char* kOnOffJsonCommandStringMissingComponentName =
+    R"'(
+{
+    "name": "commands/3fa2b8ca-be4b-4e7e-823e-231f006d53c7",
+    "deviceName": "devices/0-a5e86cb9-6f61-76ca-8d9f-2d1d255a04c2",
+    "commandName": "onOff.setConfig",
+    "state": "QUEUED",
+    "parameters": {
+      "state": "on"
+    },
+})'";
 
 TEST(IotaTraitCommandContextTest, ParseCommand) {
   IotaTraitCommandContext ctx;
@@ -51,13 +84,34 @@ TEST(IotaTraitCommandContextTest, ParseCommand) {
   ASSERT_EQ(kIotaStatusSuccess,
             iota_trait_command_context_parse_json(&ctx, &cmd_buf.const_buf()));
 
-  EXPECT_EQ(
-      "ab3e7e5c-ede6-8980-d437-06c1746644227eb4e3e5-9123-dc01-5976-"
-      "6f62591d6574",
-      ToString(ctx.command_id));
+  EXPECT_EQ("3fa2b8ca-be4b-4e7e-823e-231f006d53c7", ToString(ctx.command_id));
   EXPECT_EQ("light", ToString(ctx.component_name));
   EXPECT_EQ("onOff.setConfig", ToString(ctx.command_name));
-  EXPECT_EQ(14, ctx.parameter_index);
+  EXPECT_EQ(10, ctx.parameter_index);
+}
+
+TEST(IotaTraitCommandContextTest, MissingCommandPrefix) {
+  IotaTraitCommandContext ctx;
+
+  TestBuffer cmd_buf(kOnOffJsonCommandStringMissingCommandPrefix);
+  ASSERT_EQ(kIotaStatusCommandParseFailure,
+            iota_trait_command_context_parse_json(&ctx, &cmd_buf.const_buf()));
+}
+
+TEST(IotaTraitCommandContextTest, MissingCommandName) {
+  IotaTraitCommandContext ctx;
+
+  TestBuffer cmd_buf(kOnOffJsonCommandStringMissingCommandName);
+  ASSERT_EQ(kIotaStatusCommandParseFailure,
+            iota_trait_command_context_parse_json(&ctx, &cmd_buf.const_buf()));
+}
+
+TEST(IotaTraitCommandContextTest, MissingComponent) {
+  IotaTraitCommandContext ctx;
+
+  TestBuffer cmd_buf(kOnOffJsonCommandStringMissingComponentName);
+  ASSERT_EQ(kIotaStatusCommandParseFailure,
+            iota_trait_command_context_parse_json(&ctx, &cmd_buf.const_buf()));
 }
 
 }  //  namespace

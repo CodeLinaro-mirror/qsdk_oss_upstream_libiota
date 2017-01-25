@@ -30,18 +30,16 @@ namespace testing {
 namespace {
 
 static constexpr char kDeviceCommand[] = R"'({
-    "kind": "weave#command",
-    "id": "an_id",
-    "deviceId": "TEST_DEVICE_ID",
+    "name": "commands/an_id",
+    "deviceName": "devices/TEST_DEVICE_ID",
     "creatorEmail": "fakeItUntilYouMakeIt",
-    "component": "dev",
-    "name": "device.setConfig",
+    "commandName": "dev/device.setConfig",
     "parameters": {
       "name": "bob",
       "location": "ether",
       "description": "owl"
     },
-    "state": "queued",
+    "state": "QUEUED",
     "creationTimeMs": "1461703157481",
     "expirationTimeMs": "1461703457481",
     "expirationTimeoutMs": "300000"
