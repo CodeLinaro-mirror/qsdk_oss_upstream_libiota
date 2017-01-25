@@ -28,15 +28,22 @@ extern "C" {
 #include "iota/schema/trait.h"
 #include "iota/schema/interface.h"
 
+#define IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID 6
+#define IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION 100
+#define IOTA_DEVICE_SIZEOF_SERIAL_NUMBER 100
+#define IOTA_DEVICE_SIZEOF_INTERFACE_VERSION 100
+
 typedef struct IotaDevice_ IotaDevice;
 
 /**
- * Model manifest id used in the device draft sent to the server.
+ * Device info used to define the device draft sent to the server.
  */
 typedef struct {
-  // Model manifest ids are a null terminated five byte string.
-  char bytes[6];
-} IotaModelManifestId;
+  char model_manifest_id[IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID];
+  char firmware_version[IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION];
+  char serial_number[IOTA_DEVICE_SIZEOF_SERIAL_NUMBER];
+  char interface_version[IOTA_DEVICE_SIZEOF_INTERFACE_VERSION];
+} IotaDeviceInfo;
 
 /**
  * Enumeration of device kinds to be used in the device draft.
@@ -60,7 +67,7 @@ typedef enum {
 IotaDevice* iota_device_create(IotaTrait** traits,
                                size_t trait_count,
                                const IotaDeviceKind device_kind,
-                               const IotaModelManifestId model_manifest_id);
+                               const IotaDeviceInfo device_info);
 
 /**
  * Mallocs and initializes an IotaDevice, based on the given interface.
@@ -68,9 +75,8 @@ IotaDevice* iota_device_create(IotaTrait** traits,
  * Takes ownership of the interface object, which will be deleted from
  * iota_device_destroy.
  */
-IotaDevice* iota_device_create_from_interface(
-    IotaInterface* interface,
-    const IotaModelManifestId model_manifest_id);
+IotaDevice* iota_device_create_from_interface(IotaInterface* interface,
+                                              const IotaDeviceInfo device_info);
 
 /**
  * Destroys the device and associated traits.

@@ -22,7 +22,7 @@ extern "C" {
 #endif
 
 #include "iota/daemon.h"
-#include "iota/schema/interfaces/goog_hvac_controller_device.h"
+#include "iota/schema/interfaces/goog_hvac_controller.h"
 
 extern IotaStatus (*hvac_controller_app_subsystem_set_controller_mode)(
     GoogHvacSubsystemController_ControllerMode controller_mode);
@@ -30,13 +30,6 @@ extern IotaStatus (*hvac_controller_app_subsystem_set_display_units)(
     GoogTempUnitsSetting_TemperatureUnits units);
 extern IotaStatus (*hvac_controller_app_subsystem_set_temperature_setting)(
     float degrees_celsius);
-
-IotaTraitCallbackStatus hvac_controller_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_heat_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,

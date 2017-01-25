@@ -31,14 +31,13 @@
 #include "iota/map.h"
 #include "iota/oauth_keys.h"
 #include "iota/provider/log.h"
-#include "iota/schema/traits/goog_device.h"
-#include "iota/schema/interfaces/goog_light_device.h"
+#include "iota/schema/interfaces/goog_light.h"
 #include "iota/version.h"
 #include "platform/mw302/daemon.h"
 #include "platform/mw302/mw_log.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-GoogLightDevice* g_light_;
+GoogLight* g_light_;
 
 /**
  * ## CODELAB Step 1 -- Add state variables
@@ -66,38 +65,6 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
 /**
  * ## CODELAB Step 4 -- Add brightness handling functions
  */
-
-/**
- * Handles the GoogDevice.SetConfig trait callback. The libiota framework
- * handles all serialization and deserialization.
- *
- * @param params specifies the received parameters.
- * @param result allows for a (currently empty) result to be populated.
- * @param errors allows for a (currently empty) error message to be populated.
- *
- * If the return value is kIotaTraitCallbackStatusSuccess, the handler is deemed
- * a success.  If the return value is kIotaTraitCallbackStatusFailure, the
- * handler is deemed a failure.
- */
-static IotaTraitCallbackStatus device_setconfig_(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data) {
-  GoogDevice_State* device_state = GoogDevice_get_state(self);
-  IOTA_MAP_COPY_IF(params, device_state, name);
-  IOTA_MAP_COPY_IF(params, device_state, location);
-  IOTA_MAP_COPY_IF(params, device_state, description);
-
-  IotaStatus status =
-      iota_daemon_write_device_state(g_iota_daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-  }
-
-  return kIotaTraitCallbackStatusSuccess;
-}
 
 /**
  * Handles the GoogOnOff.SetConfig trait callback.  The libiota framework
@@ -133,10 +100,10 @@ IotaDaemon* create_daemon_() {
   /**
    * ## CODELAB Step 6 -- Change the device to include a dimmer trait
    */
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITHOUT_OPTIONAL_COMPONENTS);
+  g_light_ = GoogLight_create(GoogLight_WITHOUT_OPTIONAL_COMPONENTS);
 
   // Register the callback for the power switch trait
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+  GoogOnOff* on_off = GoogLight_get_power_switch(g_light_);
   GoogOnOff_set_callbacks(
       on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
   light_set_state_(on_off, GoogOnOff_ON_OFF_STATE_OFF);
@@ -147,10 +114,16 @@ IotaDaemon* create_daemon_() {
    */
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_light_, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light_,
+      (IotaDeviceInfo){
+          .model_manifest_id = "AIAAA",
+          .firmware_version =
+              "Example Light Codelab v95, libiota " IOTA_VERSION_STRING,
+          .serial_number = "1.0.0",
+          .interface_version = "0"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogLightDevice_destroy(g_light_);
+    GoogLight_destroy(g_light_);
     return NULL;
   }
 
@@ -164,31 +137,6 @@ IotaDaemon* create_daemon_() {
   };
 
   g_iota_daemon = mw_iota_daemon_create(iota_device, "light", &oauth2_keys);
-
-  // Set the GoogDevice callbacks.
-  GoogDevice* device_trait = GoogLightDevice_get_device(g_light_);
-  GoogDevice_set_callbacks(
-      device_trait, NULL,
-      (GoogDevice_Handlers){.set_config = &device_setconfig_});
-
-  // In a fully integrated application, the user can read the device state from
-  // other storage sources.
-  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
-  IotaStatus status =
-      iota_daemon_read_device_state(g_iota_daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_WARN("Unable to restore device state: %i", status);
-  }
-
-  IOTA_MAP_SET_DEFAULT(device_state, name, "SAL");
-  IOTA_MAP_SET_DEFAULT(device_state, description, "SAL 9000");
-
-  IOTA_MAP_SET(device_state, hardware_id, "SAL 9000 v1.0");
-  IOTA_MAP_SET(device_state, serial_number, "1");
-  // The firmware version should start with your version number and end with
-  // 'libiota IOTA_VERSION_STRING' as shown below.
-  IOTA_MAP_SET(device_state, firmware_version,
-               "Example Light v95, libiota " IOTA_VERSION_STRING);
 
   return g_iota_daemon;
 }

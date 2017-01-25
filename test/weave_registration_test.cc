@@ -402,25 +402,6 @@ TEST(WeaveRegistrationTest, RegistrationFlow_OAuthRequestErrorResponse) {
             iota_weave_cloud_get_state(daemon.cloud()));
 }
 
-TEST(WeaveRegistrationTest, LargeDeviceStateRegistrationFailure) {
-  TestDaemon daemon;
-  daemon.SetWeaveScratchBufferCapacity(1024);
-
-  // Maximally fill in the device state such that it overflows the scratch
-  // buffer, and ensure that the registration fails out early.
-  daemon.SetMaximalGoogDeviceState();
-
-  ClaimCallbackData callback_data;
-
-  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
-                            &claim_callback_,
-                            reinterpret_cast<void*>(&callback_data));
-
-  daemon.RunUntilInactive();
-
-  EXPECT_NE(kIotaStatusSuccess, callback_data.claim_status);
-}
-
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota

@@ -21,7 +21,7 @@
 extern "C" {
 #endif
 
-#include "iota/schema/interfaces/goog_light_device.h"
+#include "iota/schema/interfaces/goog_light.h"
 
 extern IotaStatus (*light_app_on_off_trait_set_state)(
     GoogOnOff_OnOffState onoff);
@@ -29,13 +29,6 @@ extern IotaStatus (*light_app_brightness_trait_set_state)(float brightness);
 extern IotaStatus (*light_app_color_xy_trait_set_state)(float color_x,
                                                         float color_y);
 extern IotaStatus (*light_app_color_temp_trait_set_state)(int32_t color_temp);
-
-IotaTraitCallbackStatus light_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data);
 
 IotaTraitCallbackStatus light_on_off_trait_setconfig(
     GoogOnOff* self,

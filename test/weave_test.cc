@@ -1025,7 +1025,12 @@ TEST(WeaveTest, LargeFullStateUpdateFailure) {
   TestDaemon daemon;
 
   // Force a large update that will fail the first update.
-  daemon.SetMaximalGoogDeviceState();
+  GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
+  GoogBrightness_State* brightness_state =
+      GoogBrightness_get_state(daemon.brightness());
+  IOTA_MAP_SET(brightness_state, brightness, 0.2);
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
+
   // Shrink the buffer to ensure an overflow.
   daemon.SetWeaveScratchBufferCapacity(16);
 
@@ -1072,10 +1077,15 @@ TEST(WeaveTest, LargePartialStateUpdateFailure) {
 
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
-  // Set the device state to be too big to serialize.  This update should fail
+  // Set the state update to be too big to serialize.  This update should fail
   // and we want to ensure that the system is in a
   // state-update-failing-but-servicable state.
-  daemon.SetMaximalGoogDeviceState();
+  GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
+  GoogBrightness_State* brightness_state =
+      GoogBrightness_get_state(daemon.brightness());
+  IOTA_MAP_SET(brightness_state, brightness, 0.2);
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
+
   // Shrink the buffer to ensure an overflow.
   daemon.SetWeaveScratchBufferCapacity(16);
 

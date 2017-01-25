@@ -20,7 +20,7 @@
 #include "iota/provider/daemon.h"
 #include "iota/status.h"
 
-extern GoogWallSwitchDevice* g_wall_switch;
+extern GoogWallSwitch* g_wall_switch;
 
 IotaStatus (*wall_switch_app_on_off_trait_set_state)(
     GoogOnOff_OnOffState onoff) = NULL;
@@ -59,37 +59,6 @@ void wall_switch_brightness_trait_set_state(GoogBrightness* brightness,
                brightness_state);
 }
 
-IotaTraitCallbackStatus wall_switch_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data) {
-  GoogDevice_State* device_state = GoogDevice_get_state(self);
-  IOTA_MAP_COPY_IF(params, device_state, name);
-  IOTA_MAP_COPY_IF(params, device_state, location);
-  IOTA_MAP_COPY_IF(params, device_state, description);
-
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  IotaStatus status = iota_daemon_write_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-  } else {
-    if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
-    }
-    if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_INFO("Device Location set to %s",
-                    IOTA_MAP_GET(params, location));
-    }
-    if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_INFO("Device Description set to %s",
-                    IOTA_MAP_GET(params, description));
-    }
-  }
-  return kIotaTraitCallbackStatusSuccess;
-}
-
 IotaTraitCallbackStatus wall_switch_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
@@ -121,7 +90,7 @@ IotaTraitCallbackStatus wall_switch_brightness_trait_setconfig(
     return kIotaTraitCallbackStatusFailure;
   }
 
-  GoogOnOff* on_off = GoogWallSwitchDevice_get_power_switch(g_wall_switch);
+  GoogOnOff* on_off = GoogWallSwitch_get_power_switch(g_wall_switch);
   GoogOnOff_OnOffState on_off_state =
       IOTA_MAP_GET(GoogOnOff_get_state(on_off), state);
 

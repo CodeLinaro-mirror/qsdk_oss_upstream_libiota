@@ -19,7 +19,7 @@
 #include "iota/log.h"
 #include "iota/provider/daemon.h"
 
-extern GoogOutletDevice* g_outlet;
+extern GoogOutlet* g_outlet;
 
 IotaStatus (*outlet_app_on_off_trait_set_state)(GoogOnOff_OnOffState onoff) =
     NULL;
@@ -57,37 +57,6 @@ void outlet_brightness_trait_set_state(GoogBrightness* brightness,
                brightness_state);
 }
 
-IotaTraitCallbackStatus outlet_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data) {
-  GoogDevice_State* device_state = GoogDevice_get_state(self);
-  IOTA_MAP_COPY_IF(params, device_state, name);
-  IOTA_MAP_COPY_IF(params, device_state, location);
-  IOTA_MAP_COPY_IF(params, device_state, description);
-
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  IotaStatus status = iota_daemon_write_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-  } else {
-    if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
-    }
-    if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_INFO("Device Location set to %s",
-                    IOTA_MAP_GET(params, location));
-    }
-    if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_INFO("Device Description set to %s",
-                    IOTA_MAP_GET(params, description));
-    }
-  }
-  return kIotaTraitCallbackStatusSuccess;
-}
-
 IotaTraitCallbackStatus outlet_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
@@ -119,7 +88,7 @@ IotaTraitCallbackStatus outlet_brightness_trait_setconfig(
     return kIotaTraitCallbackStatusFailure;
   }
 
-  GoogOnOff* on_off = GoogOutletDevice_get_power_switch(g_outlet);
+  GoogOnOff* on_off = GoogOutlet_get_power_switch(g_outlet);
   GoogOnOff_OnOffState on_off_state =
       IOTA_MAP_GET(GoogOnOff_get_state(on_off), state);
 

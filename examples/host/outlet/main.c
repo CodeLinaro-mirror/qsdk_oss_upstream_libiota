@@ -17,28 +17,34 @@
 #include "examples/host/framework/dev_framework.h"
 
 #include "iota/log.h"
+#include "iota/version.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-GoogOutletDevice* g_outlet = NULL;
+GoogOutlet* g_outlet = NULL;
 
 static IotaDaemon* create_outlet_daemon_(void) {
   IOTA_LOG_INFO("Inside create_outlet_daemon_");
 
   // Create the example outlet interface.
-  g_outlet = GoogOutletDevice_create(GoogOutletDevice_WITH_ALL_COMPONENTS);
+  g_outlet = GoogOutlet_create(GoogOutlet_WITH_ALL_COMPONENTS);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_outlet, (IotaModelManifestId){"AGAAA"});
+      (IotaInterface*)g_outlet,
+      (IotaDeviceInfo){.model_manifest_id = "AGAAA",
+                       .firmware_version =
+                           "Example Outlet v95, libiota " IOTA_VERSION_STRING,
+                       .serial_number = "1.0.0",
+                       .interface_version = "0"});
   if (iota_device == NULL) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogOutletDevice_destroy(g_outlet);
+    GoogOutlet_destroy(g_outlet);
     return NULL;
   }
 
   g_iota_daemon = host_framework_create_daemon("outlet", iota_device);
 
   // Set default state of traits on the outlet.
-  example_outlet_configure(g_outlet, g_iota_daemon, "Host Outlet");
+  example_outlet_configure(g_outlet, g_iota_daemon);
 
   return g_iota_daemon;
 }

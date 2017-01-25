@@ -29,7 +29,10 @@ struct IotaDevice_ {
   size_t trait_count;
   IotaInterface* interface;
   const char* device_kind_name;
-  IotaModelManifestId model_manifest_id;
+  char model_manifest_id[IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID];
+  char firmware_version[IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION];
+  char serial_number[IOTA_DEVICE_SIZEOF_SERIAL_NUMBER];
+  char interface_version[IOTA_DEVICE_SIZEOF_INTERFACE_VERSION];
   IotaStateVersion state_version;
   IotaStorageProvider* storage;
 };

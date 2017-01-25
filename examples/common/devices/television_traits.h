@@ -21,14 +21,7 @@
 extern "C" {
 #endif
 
-#include "iota/schema/interfaces/goog_television_device.h"
-
-IotaTraitCallbackStatus television_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data);
+#include "iota/schema/interfaces/goog_television.h"
 
 IotaTraitCallbackStatus television_on_off_trait_setconfig(
     GoogOnOff* self,

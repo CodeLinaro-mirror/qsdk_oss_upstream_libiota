@@ -128,8 +128,6 @@ class TestDaemon {
 
   IotaSettings* settings();
 
-  GoogDevice* goog_device() { return iota_daemon_get_goog_device(daemon()); }
-
   GoogOnOff* on_off() { return onoff_; }
 
   GoogBrightness* brightness() { return brightness_; }
@@ -164,9 +162,6 @@ class TestDaemon {
 
   // Fake succesful notification/queue synchronization.
   void FakeGcmSynchronization();
-
-  // Sets all strings in the GoogDevice_State to the longest possible values.
-  void SetMaximalGoogDeviceState();
 
   // Sets the capacity of the weave scratch buffer to enable forcing overflows.
   // Can currently only shrink the capacity.

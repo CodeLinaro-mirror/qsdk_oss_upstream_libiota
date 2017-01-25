@@ -23,41 +23,10 @@
 #include "iota/status.h"
 #include "iota/version.h"
 
-extern GoogTelevisionDevice* g_television;
+extern GoogTelevision* g_television;
 
-IotaTraitCallbackStatus television_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data) {
-  GoogDevice_State* device_state = GoogDevice_get_state(self);
-  IOTA_MAP_COPY_IF(params, device_state, name);
-  IOTA_MAP_COPY_IF(params, device_state, location);
-  IOTA_MAP_COPY_IF(params, device_state, description);
-
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  IotaStatus status = iota_daemon_write_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-  } else {
-    if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
-    }
-    if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_INFO("Device Location set to %s",
-                    IOTA_MAP_GET(params, location));
-    }
-    if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_INFO("Device Description set to %s",
-                    IOTA_MAP_GET(params, description));
-    }
-  }
-  return kIotaTraitCallbackStatusSuccess;
-}
-
-bool is_power_switch_on_(GoogTelevisionDevice* self) {
-  GoogOnOff* power_switch = GoogTelevisionDevice_get_power_switch(self);
+bool is_power_switch_on_(GoogTelevision* self) {
+  GoogOnOff* power_switch = GoogTelevision_get_power_switch(self);
   return IOTA_MAP_GET(GoogOnOff_get_state(power_switch), state) ==
          GoogOnOff_ON_OFF_STATE_ON;
 }

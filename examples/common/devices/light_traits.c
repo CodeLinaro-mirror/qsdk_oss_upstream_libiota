@@ -27,7 +27,7 @@ IotaStatus (*light_app_color_xy_trait_set_state)(float color_x,
                                                  float color_y) = NULL;
 IotaStatus (*light_app_color_temp_trait_set_state)(int32_t color_temp) = NULL;
 
-extern GoogLightDevice* g_light;
+extern GoogLight* g_light;
 
 void light_on_off_trait_set_state(GoogOnOff* on_off,
                                   GoogOnOff_OnOffState on_off_state) {
@@ -46,7 +46,7 @@ void light_on_off_trait_set_state(GoogOnOff* on_off,
 
 void light_brightness_trait_set_state(GoogBrightness* brightness,
                                       float brightness_state) {
-  IOTA_LOG_INFO("Brightness: %d", (int) (brightness_state * 100));
+  IOTA_LOG_INFO("Brightness: %d", (int)(brightness_state * 100));
 
   IotaStatus status =
       (light_app_brightness_trait_set_state)
@@ -97,38 +97,6 @@ void light_color_mode_trait_set_state(
   IOTA_MAP_SET(GoogColorMode_get_state(color_mode), mode, color_mode_state);
   IOTA_LOG_INFO("ColorMode: %s",
                 GoogColorMode_ColorModeEnum_value_to_str(color_mode_state));
-}
-
-IotaTraitCallbackStatus light_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data) {
-  GoogDevice_State* device_state = GoogDevice_get_state(self);
-  IOTA_MAP_COPY_IF(params, device_state, name);
-  IOTA_MAP_COPY_IF(params, device_state, location);
-  IOTA_MAP_COPY_IF(params, device_state, description);
-
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  IotaStatus status =
-      iota_daemon_write_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-  } else {
-    if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
-    }
-    if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_INFO("Device Location set to %s",
-                    IOTA_MAP_GET(params, location));
-    }
-    if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_INFO("Device Description set to %s",
-                    IOTA_MAP_GET(params, description));
-    }
-  }
-  return kIotaTraitCallbackStatusSuccess;
 }
 
 static bool is_point_enclosed_in_triangle_(GoogColorXy_State* state,
@@ -272,7 +240,7 @@ IotaTraitCallbackStatus light_brightness_trait_setconfig(
     return kIotaTraitCallbackStatusFailure;
   }
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light);
+  GoogOnOff* on_off = GoogLight_get_power_switch(g_light);
   GoogOnOff_OnOffState on_off_state =
       IOTA_MAP_GET(GoogOnOff_get_state(on_off), state);
 
@@ -301,7 +269,7 @@ IotaTraitCallbackStatus light_color_xy_trait_setconfig(
     return kIotaTraitCallbackStatusSuccess;
   }
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light);
+  GoogOnOff* on_off = GoogLight_get_power_switch(g_light);
   light_on_off_trait_set_state(on_off, GoogOnOff_ON_OFF_STATE_ON);
 
   GoogColorXy_State* color_xy_state = GoogColorXy_get_state(self);
@@ -311,7 +279,7 @@ IotaTraitCallbackStatus light_color_xy_trait_setconfig(
                                  IOTA_MAP_GET(&valid_color_setting, color_x),
                                  IOTA_MAP_GET(&valid_color_setting, color_y));
 
-  light_color_mode_trait_set_state(GoogLightDevice_get_color_mode(g_light),
+  light_color_mode_trait_set_state(GoogLight_get_color_mode(g_light),
                                    GoogColorMode_COLOR_MODE_ENUM_COLOR_XY);
 
   return kIotaTraitCallbackStatusSuccess;
@@ -335,12 +303,12 @@ IotaTraitCallbackStatus light_color_temp_trait_setconfig(
     return kIotaTraitCallbackStatusFailure;
   }
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light);
+  GoogOnOff* on_off = GoogLight_get_power_switch(g_light);
   light_on_off_trait_set_state(on_off, GoogOnOff_ON_OFF_STATE_ON);
 
   light_color_temp_trait_set_state(self, IOTA_MAP_GET(params, color_temp));
 
-  light_color_mode_trait_set_state(GoogLightDevice_get_color_mode(g_light),
+  light_color_mode_trait_set_state(GoogLight_get_color_mode(g_light),
                                    GoogColorMode_COLOR_MODE_ENUM_COLOR_TEMP);
   return kIotaTraitCallbackStatusSuccess;
 }

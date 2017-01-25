@@ -20,7 +20,6 @@
 #include <string.h>
 
 #include "iota/alloc.h"
-#include "iota/schema/traits/goog_device.h"
 #include "src/iota_assert.h"
 #include "src/log.h"
 
@@ -46,21 +45,6 @@ const char* device_kind_to_str_(IotaDeviceKind kind) {
 
 // Common initialization code shared between the two create functions.
 bool init_(IotaDevice* device) {
-  GoogDevice* device_trait = NULL;
-
-  for (uint16_t i = 0; i < device->trait_count; i++) {
-    IotaTrait* trait = device->traits[i];
-    if (iota_trait_get_trait_id(trait) == kGoogDevice_Id) {
-      device_trait = (GoogDevice*)trait;
-      break;
-    }
-  }
-
-  if (!device_trait) {
-    IOTA_LOG_ERROR("Missing GoogDevice trait.");
-    return false;
-  }
-
   for (size_t i = 0; i < device->trait_count; ++i) {
     iota_trait_set_parent_device(device->traits[i], device);
     iota_trait_reset_state_version(device->traits[i]);
@@ -72,26 +56,33 @@ bool init_(IotaDevice* device) {
 IotaDevice* iota_device_create(IotaTrait** traits,
                                size_t trait_count,
                                const IotaDeviceKind device_kind,
-                               const IotaModelManifestId model_manifest_id) {
-  if (strnlen(&model_manifest_id.bytes[0], 6) != 5) {
+                               const IotaDeviceInfo device_info) {
+  if (strnlen(device_info.model_manifest_id,
+              IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID) !=
+      IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID - 1) {
     IOTA_ASSERT(false, "Invalid model manifest id: %s",
-                &model_manifest_id.bytes[0]);
+                device_info.model_manifest_id);
     return NULL;
   }
 
   IotaDevice* device = (IotaDevice*)IOTA_ALLOC(sizeof(IotaDevice));
   *device = (IotaDevice){
       .traits = (IotaTrait**)IOTA_ALLOC((trait_count + 1) * sizeof(IotaTrait*)),
-      .trait_count = trait_count + 1,
+      .trait_count = trait_count,
       .device_kind_name = device_kind_to_str_(device_kind),
-      .model_manifest_id = model_manifest_id,
       .interface = NULL};
 
-  GoogDevice* goog_device = GoogDevice_create("device");
-  device->traits[0] = (IotaTrait*)goog_device;
+  strncpy(device->model_manifest_id, device_info.model_manifest_id,
+          IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID);
+  strncpy(device->firmware_version, device_info.firmware_version,
+          IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION);
+  strncpy(device->serial_number, device_info.serial_number,
+          IOTA_DEVICE_SIZEOF_SERIAL_NUMBER);
+  strncpy(device->interface_version, device_info.interface_version,
+          IOTA_DEVICE_SIZEOF_INTERFACE_VERSION);
 
   for (size_t i = 0; i < trait_count; ++i) {
-    device->traits[i + 1] = traits[i];
+    device->traits[i] = traits[i];
   }
 
   if (!init_(device)) {
@@ -104,17 +95,19 @@ IotaDevice* iota_device_create(IotaTrait** traits,
 
 IotaDevice* iota_device_create_from_interface(
     IotaInterface* interface,
-    const IotaModelManifestId model_manifest_id) {
-  if (strnlen(&model_manifest_id.bytes[0], 6) != 5) {
+    const IotaDeviceInfo device_info) {
+  if (strnlen(device_info.model_manifest_id,
+              IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID) !=
+      IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID - 1) {
     IOTA_ASSERT(false, "Invalid model manifest id: %s",
-                &model_manifest_id.bytes[0]);
+                device_info.model_manifest_id);
     return NULL;
   }
 
   const IotaDeviceKindCode* code =
       iota_interface_get_device_kind_code(interface);
-  if (code->bytes[0] != model_manifest_id.bytes[0] ||
-      code->bytes[1] != model_manifest_id.bytes[1]) {
+  if (code->bytes[0] != device_info.model_manifest_id[0] ||
+      code->bytes[1] != device_info.model_manifest_id[1]) {
     IOTA_LOG_ERROR("Model manifest id and device code do not match.");
     return NULL;
   }
@@ -125,8 +118,16 @@ IotaDevice* iota_device_create_from_interface(
       .traits = (IotaTrait**)IOTA_ALLOC((trait_count) * sizeof(IotaTrait*)),
       .trait_count = trait_count,
       .device_kind_name = iota_interface_get_device_kind_name(interface),
-      .model_manifest_id = model_manifest_id,
       .interface = interface};
+
+  strncpy(device->model_manifest_id, device_info.model_manifest_id,
+          IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID);
+  strncpy(device->firmware_version, device_info.firmware_version,
+          IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION);
+  strncpy(device->serial_number, device_info.serial_number,
+          IOTA_DEVICE_SIZEOF_SERIAL_NUMBER);
+  strncpy(device->interface_version, device_info.interface_version,
+          IOTA_DEVICE_SIZEOF_INTERFACE_VERSION);
 
   // Copy the interface's traits into this device's trait list.  We let
   // the interface own them for now, in case the caller wants to keep a

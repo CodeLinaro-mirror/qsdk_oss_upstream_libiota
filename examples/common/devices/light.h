@@ -22,16 +22,13 @@ extern "C" {
 #endif
 
 #include "iota/daemon.h"
-#include "iota/schema/interfaces/goog_light_device.h"
+#include "iota/schema/interfaces/goog_light.h"
 #include <inttypes.h>
 
 /**
- * Sets the default state of every trait. The 'name' parameter will be used to
- * set the 'name' field in the device trait.
+ * Sets the default state of every trait.
  */
-void example_light_configure(GoogLightDevice* light,
-                             IotaDaemon* daemon,
-                             const char* name);
+void example_light_configure(GoogLight* light, IotaDaemon* daemon);
 
 int32_t example_light_update_power_switch_with_status(int32_t argc,
                                                       char** argv);

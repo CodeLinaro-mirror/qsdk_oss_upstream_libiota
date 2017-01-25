@@ -18,12 +18,13 @@
 #include "examples/qc4010/framework/dev_framework.h"
 
 #include "iota/log.h"
+#include "iota/version.h"
 
 #include "base.h"
 #include "qcom_cli.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-GoogLightDevice* g_light = NULL;
+GoogLight* g_light = NULL;
 
 /**
  * CLI function to handle power switch on off toggle.
@@ -49,19 +50,24 @@ static IotaDaemon* create_light_daemon_(void) {
 
   // If the SDK version is not at least 5.0.0.64, create a simple light device
   // as larger body lengths are not supported until this version.
-  int optional_components = GoogLightDevice_WITH_DIMMER;
+  int optional_components = GoogLight_WITH_DIMMER;
   if (qc_iota_sdk_version_compare("5.0.0.64") >= 0) {
-    optional_components = GoogLightDevice_WITH_ALL_COMPONENTS;
+    optional_components = GoogLight_WITH_ALL_COMPONENTS;
   }
 
-  g_light = GoogLightDevice_create(optional_components);
+  g_light = GoogLight_create(optional_components);
 
   // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light,
+      (IotaDeviceInfo){
+          .model_manifest_id = "AIAAA",
+          .firmware_version = "Example Light v95, libiota " IOTA_VERSION_STRING,
+          .serial_number = "1.0.0",
+          .interface_version = "0"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogLightDevice_destroy(g_light);
+    GoogLight_destroy(g_light);
     return NULL;
   }
 
@@ -70,7 +76,7 @@ static IotaDaemon* create_light_daemon_(void) {
   // once it is finished initializing.
   g_iota_daemon = qc_fraemwork_create_daemon("light", iota_device);
 
-  example_light_configure(g_light, g_iota_daemon, "QC4010 Light");
+  example_light_configure(g_light, g_iota_daemon);
   return g_iota_daemon;
 }
 

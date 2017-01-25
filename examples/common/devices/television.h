@@ -22,15 +22,13 @@ extern "C" {
 #endif
 
 #include "iota/daemon.h"
-#include "iota/schema/interfaces/goog_television_device.h"
+#include "iota/schema/interfaces/goog_television.h"
 
 /**
- * Sets the default state of every trait. The 'name' parameter will be used to
- * set the 'name' field in the device trait.
+ * Sets the default state of every trait.
  */
-void example_television_configure(GoogTelevisionDevice* television,
-                                  IotaDaemon* daemon,
-                                  const char* name);
+void example_television_configure(GoogTelevision* television,
+                                  IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

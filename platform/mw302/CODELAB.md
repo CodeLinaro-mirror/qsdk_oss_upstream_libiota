@@ -102,7 +102,7 @@ void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
 
   IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+  GoogOnOff* on_off = GoogLight_get_power_switch(g_light_);
 
   if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
     IOTA_LOG_INFO("Brightness is zero, turning light off.");
@@ -140,7 +140,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 Change the device initialization so that it is created with a dimmer trait.
 
 ```c
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
+  g_light_ = GoogLight_create(GoogLight_WITH_DIMMER);
 ```
 
 ## CODELAB Step 7 -- Register dimmer trait
@@ -148,7 +148,7 @@ Change the device initialization so that it is created with a dimmer trait.
 Register the callback for the dimmer trait. Set the initial value.
 
 ```c
-  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
+  GoogBrightness* dimmer = GoogLight_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
       dimmer, NULL,
       (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});

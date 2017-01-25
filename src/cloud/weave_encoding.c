@@ -254,8 +254,7 @@ static bool device_definition_callback_(IotaJsonObjectCallbackContext* context,
 
   if (!encoder_context->partial) {
     IotaJsonObjectPair model_manifest_id = iota_json_object_pair(
-        kModelManifestIdName,
-        iota_json_string(&device->model_manifest_id.bytes[0]));
+        kModelManifestIdName, iota_json_string(device->model_manifest_id));
     if (!iota_json_object_callback_append(context, &model_manifest_id)) {
       return false;
     }

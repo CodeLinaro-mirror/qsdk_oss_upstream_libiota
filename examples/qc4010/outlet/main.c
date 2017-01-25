@@ -18,23 +18,29 @@
 #include "examples/qc4010/framework/dev_framework.h"
 
 #include "iota/log.h"
+#include "iota/version.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-GoogOutletDevice* g_outlet = NULL;
+GoogOutlet* g_outlet = NULL;
 
 static IotaDaemon* create_outlet_daemon_(void) {
-  g_outlet = GoogOutletDevice_create(GoogOutletDevice_WITH_ALL_COMPONENTS);
+  g_outlet = GoogOutlet_create(GoogOutlet_WITH_ALL_COMPONENTS);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_outlet, (IotaModelManifestId){"AGAAA"});
+      (IotaInterface*)g_outlet,
+      (IotaDeviceInfo){.model_manifest_id = "AGAAA",
+                       .firmware_version =
+                           "Example Outlet v95, libiota " IOTA_VERSION_STRING,
+                       .serial_number = "1.0.0",
+                       .interface_version = "0"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogOutletDevice_destroy(g_outlet);
+    GoogOutlet_destroy(g_outlet);
     return NULL;
   }
 
   g_iota_daemon = qc_fraemwork_create_daemon("outlet", iota_device);
-  example_outlet_configure(g_outlet, g_iota_daemon, "QC4010 Outlet");
+  example_outlet_configure(g_outlet, g_iota_daemon);
 
   return g_iota_daemon;
 }

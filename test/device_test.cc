@@ -23,8 +23,10 @@ namespace testing {
 namespace {
 
 TEST(DeviceTest, Constructor) {
-  IotaDevice* device = iota_device_create(NULL, 0, kIotaDeviceKindLight,
-                                          (IotaModelManifestId){"AIAAA"});
+  IotaDevice* device = iota_device_create(
+      NULL, 0, kIotaDeviceKindLight,
+      (IotaDeviceInfo){"AIAAA", "DeviceTest.Constructor firmwareVersion",
+                       "1.0.0", "0"});
   iota_device_destroy(device);
 }
 

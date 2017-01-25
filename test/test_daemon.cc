@@ -57,19 +57,6 @@ std::string TestDaemon::DeviceClaim() {
       "interfaceVersion": "0",
       "firmwareVersion": "temp_firmware_version",
       "state": {
-        "device": {
-          "traits": ["device"],
-          "state": {
-            "device": {
-              "name": "test_device",
-              "location": "test_location",
-              "description": "test_desc",
-              "serialNumber": "test_serial",
-              "hardwareId": "test_id",
-              "firmwareVersion": "test_ver"
-            }
-          }
-        },
         "powerSwitch": {
           "traits": ["onOff"],
           "state": {
@@ -94,25 +81,6 @@ std::string TestDaemon::DeviceClaim() {
 std::string TestDaemon::FullDeviceUpdate() {
   return CompactJson(R"'({
     "traits": {
-      "device":{
-        "commands":{
-          "setConfig":{
-            "parameters":{
-              "name":{"type":"string"},
-              "location":{"type":"string"},
-              "description":{"type":"string"}
-            }
-          }
-        },
-        "state":{
-          "name":{"type":"string","isRequired":true},
-          "location":{"type":"string"},
-          "description":{"type":"string","isRequired":true},
-          "serialNumber":{"type":"string","isRequired":true},
-          "hardwareId":{"type":"string","isRequired":true},
-          "firmwareVersion":{"type":"string","isRequired":true}
-        }
-      },
       "onOff": {
         "commands": {
           "setConfig": {
@@ -156,19 +124,6 @@ std::string TestDaemon::FullDeviceUpdate() {
       }
     },
     "components": {
-      "device": {
-        "traits":["device"],
-        "state":{
-          "device":{
-            "name":"test_device",
-            "location":"test_location",
-            "description":"test_desc",
-            "serialNumber":"test_serial",
-            "hardwareId":"test_id",
-            "firmwareVersion":"test_ver"
-           }
-        }
-      },
       "powerSwitch": {
         "traits": ["onOff"],
         "state": {
@@ -303,19 +258,11 @@ void TestDaemon::Reset() {
   // The daemon will take ownership of this device.
   IotaDevice* device =
       iota_device_create(traits.data(), traits.size(), kIotaDeviceKindLight,
-                         (IotaModelManifestId){"AIAAA"});
+                         (IotaDeviceInfo){"AIAAA", "temp_firmware_version",
+                                          "temp_serial_number", "0"});
 
   daemon_ =
       host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
-
-  GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
-  GoogDevice_State* device_state = GoogDevice_get_state(goog_device);
-  IOTA_MAP_SET(device_state, name, "test_device");
-  IOTA_MAP_SET(device_state, location, "test_location");
-  IOTA_MAP_SET(device_state, description, "test_desc");
-  IOTA_MAP_SET(device_state, serial_number, "test_serial");
-  IOTA_MAP_SET(device_state, hardware_id, "test_id");
-  IOTA_MAP_SET(device_state, firmware_version, "test_ver");
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();
@@ -393,22 +340,6 @@ void TestDaemon::FakeGcmDisable() {
 
 void TestDaemon::FakeGcmSynchronization() {
   cloud()->gcm_fsm.queue_desynchronized = false;
-}
-
-void TestDaemon::SetMaximalGoogDeviceState() {
-  GoogDevice_State* device_state = GoogDevice_get_state(goog_device());
-
-  // The IOTA_MAP_SET will fill as much of the string as possible, so we just
-  // need a buffer that is as big as the largest piece of device state.
-  char buf[GoogDevice_State_SIZEOF_DESCRIPTION] = {};
-  memset(buf, 'a', sizeof(buf) - 1);
-
-  IOTA_MAP_SET(device_state, name, buf);
-  IOTA_MAP_SET(device_state, description, buf);
-  IOTA_MAP_SET(device_state, location, buf);
-  IOTA_MAP_SET(device_state, serial_number, buf);
-  IOTA_MAP_SET(device_state, firmware_version, buf);
-  IOTA_MAP_SET(device_state, hardware_id, buf);
 }
 
 void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
