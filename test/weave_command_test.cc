@@ -46,6 +46,9 @@ namespace iota {
 namespace testing {
 namespace {
 
+static constexpr char kError[] = "ERROR";
+static constexpr char kQueued[] = "QUEUED";
+
 TEST(WeaveCommandTest, CommandQueueDispatch) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
@@ -68,7 +71,7 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
   TestHttpcJsonResponse patch_result("");
 
   std::string expected = CompactJson(R"'({
-      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "id" : "fe6b7b41e-b228-ef70-3c45-51f560f62826",
       "state" : "done"
     })'");
 
@@ -88,8 +91,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
   // A command queue where the first element is in an unexpected state.
   TestHttpcJsonResponse error_queue(
       TestCommandQueue(
-          {TestCommand::BuildOnOff("TEST_DEVICE_ID_error", "on", "error"),
-           TestCommand::BuildOnOff("TEST_DEVICE_ID_good", "on", "queued")})
+          {TestCommand::BuildOnOff("TEST_DEVICE_ID_error", "on", kError),
+           TestCommand::BuildOnOff("TEST_DEVICE_ID_good", "on", kQueued)})
           .ToString());
   EXPECT_CALL(
       daemon.httpc(),
@@ -148,7 +151,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
   TestHttpcJsonResponse patch_result("");
 
   std::string expected = CompactJson(R"'({
-      "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "id" : "fe6b7b41e-b228-ef70-3c45-51f560f62826",
       "state" : "aborted",
       "error": {"code": "unknown"}
     })'");
@@ -268,11 +271,14 @@ TEST(WeaveCommandTest, DispatchPresent) {
   TestDaemon daemon;
 
   TestBuffer command_json(R"'({
-    "component": "powerSwitch",
-    "name": "onOff.setConfig",
+    "name": "commands/McOven",
+    "deviceName": "devices/TEST_DEVICE_ID",
+    "commandName": "powerSwitch/onOff.setConfig",
     "parameters": {"state": "on"},
-    "id": "McOven",
-    "state": "queued"
+    "state": "QUEUED"
+    "creationTimeMs": "1461703157481",
+    "expirationTimeMs": "1461703457481",
+    "lastUpdateTimeMs": "1461703157481"
     })'");
   IotaTraitCommandContext command_context =
       ParseCommandContextOrDie(&command_json.const_buf());
@@ -291,11 +297,14 @@ TEST(WeaveCommandTest, DispatchNoHandler) {
   daemon.ClearOnOffCallbacks();
 
   TestBuffer command_json(R"'({
-    "component": "powerSwitch",
-    "name": "onOff.setConfig",
+    "name": "commands/McOven",
+    "deviceName": "devices/TEST_DEVICE_ID",
+    "commandName": "powerSwitch/onOff.setConfig",
     "parameters": {"state": "on"},
-    "id": "McOven",
-    "state": "queued"
+    "state": "QUEUED"
+    "creationTimeMs": "1461703157481",
+    "expirationTimeMs": "1461703457481",
+    "lastUpdateTimeMs": "1461703157481"
     })'");
   IotaTraitCommandContext command_context =
       ParseCommandContextOrDie(&command_json.const_buf());
@@ -312,11 +321,14 @@ TEST(WeaveCommandTest, DispatchNoHandler) {
 TEST(WeaveCommandTest, DispatchInvalidParameters) {
   TestDaemon daemon;
   TestBuffer command_json(R"'({
-    "component": "powerSwitch",
-    "name": "onOff.setConfig",
+    "name": "commands/McOven",
+    "deviceName": "devices/TEST_DEVICE_ID",
+    "commandName": "powerSwitch/onOff.setConfig",
     "parameters": {"state": "helicopter"},
-    "id": "McOven",
-    "state": "queued"
+    "state": "QUEUED"
+    "creationTimeMs": "1461703157481",
+    "expirationTimeMs": "1461703457481",
+    "lastUpdateTimeMs": "1461703157481"
     })'");
   IotaTraitCommandContext command_context =
       ParseCommandContextOrDie(&command_json.const_buf());
@@ -334,11 +346,14 @@ TEST(WeaveCommandTest, DispatchComponentNotPresent) {
   TestDaemon daemon;
 
   TestBuffer command_json(R"'({
-    "component": "not_a_present_component",
-    "name": "trait.name",
-    "parameters": {"state": "on"},
-    "id": "McOven",
-    "state": "queued"
+    "name": "commands/McOven",
+    "deviceName": "devices/TEST_DEVICE_ID",
+    "commandName": "not_a_present_component/onOff.setConfig",
+    "parameters": {"state": "helicopter"},
+    "state": "QUEUED"
+    "creationTimeMs": "1461703157481",
+    "expirationTimeMs": "1461703457481",
+    "lastUpdateTimeMs": "1461703157481"
     })'");
   IotaTraitCommandContext command_context =
       ParseCommandContextOrDie(&command_json.const_buf());
@@ -354,9 +369,14 @@ TEST(WeaveCommandTest, DispatchComponentNotPresent) {
 
 TEST(WeaveCommandTest, DispatchCommandNameMissing) {
   TestBuffer command_json(R"'({
-    "component": "powerSwitch",
+    "name": "commands/McOven",
+    "deviceName": "devices/TEST_DEVICE_ID",
+    "commandName": "not_a_present_component",
     "parameters": {"state": "on"},
-    "id": "McOven"
+    "state": "QUEUED"
+    "creationTimeMs": "1461703157481",
+    "expirationTimeMs": "1461703457481",
+    "lastUpdateTimeMs": "1461703157481"
     })'");
 
   IotaTraitCommandContext command_context = {};
@@ -453,7 +473,7 @@ TEST(WeaveCommandTest, TestCommandQueueCompletion) {
 
   EXPECT_NE("{}", cmdq.ToString());
 
-  cmdq.SetStateForId("one", "done");
+  cmdq.SetStateForName("commands/one", "DONE");
 
   EXPECT_EQ("{}", cmdq.ToString());
 }
@@ -532,7 +552,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
       EXPECT_CALL(daemon.httpc(),
                   GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
           .WillOnce(DoAll(
-              WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
+              WithArgs<1>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
               Return(i == kPauseTarget ? &paused_patch_success
                                        : &patch_success)))
           .RetiresOnSaturation();
@@ -602,7 +622,7 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
     EXPECT_CALL(daemon.httpc(),
                 GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
         .WillOnce(DoAll(
-            WithArgs<2>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
+            WithArgs<1>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
             Return(&patch_success)))
         .RetiresOnSaturation();
   }
@@ -680,8 +700,8 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
       .WillOnce(Return(&empty_hello_response));
 
   TestHttpcRequestErrorResponse error_response;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+                                          StartsWith(kDefaultCommandUrl), _))
       .WillOnce(Return(&error_response));
 
   daemon.RunUntilInactive();
@@ -691,19 +711,23 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
 
   TestHttpcJsonResponse patch_result("");
   std::string expected = CompactJson(R"'({
-                                     "id" : "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
+                                     "id" : "fe6b7b41e-b228-ef70-3c45-51f560f62826",
                                      "state" : "done"
 })'");
 
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
+              GetResponse(kIotaHttpMethodPatch, StartsWith(kDefaultCommandUrl),
+                          expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
 }
 
 TEST(WeaveCommandTest, CommandResponseSerializationError) {
-  auto empty_state = [](IotaJsonValue*) { return true; };
+  auto test_state = [](IotaJsonValue* value) {
+    *value = iota_json_string("test");
+    return true;
+  };
   auto dispatch = [](IotaTraitCommandContext*, IotaBuffer* result) {
     std::string long_str(
         IOTA_WEAVE_COMMAND_RESULT_SIZE - 3 /* space for json quotes and \0. */,
@@ -712,7 +736,7 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
     assert(iota_json_encode_value(&long_json_str, result));
     return kIotaStatusSuccess;
   };
-  LambdaTestTrait tt("foo", empty_state, dispatch);
+  LambdaTestTrait tt("foo", test_state, dispatch);
   TestDaemon daemon(
       [&tt]() { return std::vector<IotaTrait*>{tt.CreateTrait()}; });
   daemon.FakeGcmConnect();
@@ -746,7 +770,7 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL "/commands/cmd1",
-                          ::testing::HasSubstr("Result_encoding_error")))
+                          ::testing::HasSubstr("aborted")))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 }

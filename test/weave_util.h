@@ -30,32 +30,30 @@ static constexpr char kDefaultOAuthToken[] = R"'({
   })'";
 
 static constexpr char kDefaultCommandQueue[] = R"'({
-  "commands": [
-    {
-    "kind": "weave#command",
-    "id": "TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826",
-    "deviceId": "TEST_DEVICE_ID",
-    "creatorEmail": "fakeItUntilYouMakeIt",
-    "component": "powerSwitch",
-    "name": "onOff.setConfig",
-    "parameters": {"state": "on"},
-    "state": "queued",
-    "creationTimeMs": "1461703157481",
-    "expirationTimeMs": "1461703457481",
-    "expirationTimeoutMs": "300000"
-    }
-  ]})'";
+    "commands": [
+      {
+      "name": "commands/fe6b7b41e-b228-ef70-3c45-51f560f62826",
+      "deviceName": "devices/TEST_DEVICE_ID",
+      "commandName": "powerSwitch/onOff.setConfig",
+      "parameters": {"state": "on"},
+      "results": {},
+      "state": "QUEUED",
+      "creationTimeMs": "1461703157481",
+      "expirationTimeMs": "1461703457481",
+      "lastUpdateTimeMs": "1461703157481"
+      }
+    ]
+  })'";
 
-static constexpr char kDefaultCommandUrl[] = IOTA_WEAVE_URL
-    "/commands/TEST_DEVICE_IDfe6b7b41e-b228-ef70-3c45-51f560f62826";
+static constexpr char kDefaultCommandUrl[] =
+    IOTA_WEAVE_URL "/commands/fe6b7b41e-b228-ef70-3c45-51f560f62826";
 
 static constexpr char kDefaultOAuthAccessToken[] = "beep beep";
 
 static constexpr char kRegistrationTicket[] =
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
-static constexpr char kDefaultCommandQueueUrl[] =
-    IOTA_WEAVE_URL "/commands/queue?deviceId=TEST_DEVICE_ID&maxResults=3";
+static constexpr char kDefaultCommandQueueUrl[] = IOTA_WEAVE_URL "/commands";
 
 static constexpr char kDefaultDeviceStateUrl[] =
     IOTA_WEAVE_URL "/devices/TEST_DEVICE_ID";

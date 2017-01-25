@@ -50,6 +50,7 @@ static const char kHelloVerb[] = "hello";
 static const char kCommandsPiece[] = "commands";
 static const char kQueuePiece[] = "queue";
 static const char kPatchState[] = "patchState";
+static const char kQueued[] = "QUEUED";
 
 static const char kFirmwareVersion[] = "firmwareVersion";
 static const char kInterfaceVersion[] = "interfaceVersion";
@@ -556,17 +557,9 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Fetching Command Queue");
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kWeaveServiceUrl),
-      iota_const_buffer_from_string(kCommandsPiece),
-      iota_const_buffer_from_string(kQueuePiece),
-  };
+      iota_const_buffer_from_string(kCommandsPiece)};
 
-  // Get at least two commands to detect if more commands are available in the
-  // queue.
-  IotaHttpFormValue values[] = {
-      iota_http_form_value("deviceId", cloud->settings->device_id),
-      iota_http_form_value("maxResults", "3"),
-      iota_http_form_value("reason",
-                           iota_gcm_state_to_string(cloud->gcm_fsm.state))};
+  IotaHttpFormValue values[] = {iota_http_form_value("page_size", "3")};
 
   iota_weave_cloud_command_queue_state_set_pending(&cloud->cmdq_fsm,
                                                    cloud->providers->time);
@@ -932,8 +925,11 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
   }
 
   int commands_index = -1;
+  int next_page_token_index = -1;
   IotaField fields[] = {
       iota_field_index("commands", &commands_index, kIotaFieldOptional),
+      iota_field_index("nextPageToken", &next_page_token_index,
+                       kIotaFieldOptional),
   };
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
@@ -947,20 +943,16 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     IOTA_LOG_LINES_INFO(*cloud_command_queue_buf);
   }
 
-  int count = json_context.tokens[commands_index].size;
-  // There are potentially more commands in the queue if the returned result has
-  // filled our requested result count.  We do not want to error out on a
-  // regression on the server in returned lengths so long as the result was not
-  // truncated (checked earlier).
-  bool additional_commands = (count >= MAX_RESULTS_);
-  // Default to requerying the queue if the result was full and we expect more
-  // to arrive.
-  cloud->command_queue->pending_commands = additional_commands;
+  // Check for the nextPageToken to determine if more commands exist and the
+  // command queue should be polled again.
+  bool should_poll_again = (next_page_token_index >= 0);
+  cloud->command_queue->pending_commands = should_poll_again;
 
+  int count = json_context.tokens[commands_index].size;
   for (int i = 0; i < count; ++i) {
     if (!iota_weave_local_command_queue_has_available_space(
             cloud->command_queue)) {
-      additional_commands = true;
+      should_poll_again = true;
       break;
     }
 
@@ -972,14 +964,14 @@ IotaStatus iota_weave_cloud_dispatch_from_queue(
     }
 
     // Abort non-"queued" commands.
-    if (iota_const_buffer_strcmp(&next_command_context.queue_state, "queued") !=
+    if (iota_const_buffer_strcmp(&next_command_context.queue_state, kQueued) !=
         0) {
       iota_weave_cloud_abort_helper_(cloud, &next_command_context);
       continue;
     }
     iota_weave_cloud_dispatch_helper_(cloud, &next_command_context);
   }
-  cloud->command_queue->pending_commands = additional_commands;
+  cloud->command_queue->pending_commands = should_poll_again;
   return kIotaStatusSuccess;
 }
 

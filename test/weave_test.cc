@@ -1267,7 +1267,7 @@ TEST(WeaveTest, GcmQueueSynchronization) {
     EXPECT_CALL(daemon.httpc(),
                 GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
         .WillOnce(DoAll(
-            WithArgs<2>(Invoke(&cmdq1, &TestCommandQueue::SetStateFromUpdate)),
+            WithArgs<1>(Invoke(&cmdq1, &TestCommandQueue::SetStateFromUpdate)),
             Return(&patch_success)))
         .RetiresOnSaturation();
   }
