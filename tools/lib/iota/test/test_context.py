@@ -177,10 +177,18 @@ class TestContext(object):
                                   WEAVE_ROOT + r'devices/([-a-f0-9]{10,})']],
                                 REGISTRATION_TIMEOUT_SECS)
 
-    device_id = ''
+    device_id = None
     if device_fd.match:
       device_id = device_fd.match.group(1)
-      print 'Registration successful.  The device id is %s' % device_id
+
+    if device_id:
+      time.sleep(WAIT_AFTER_REGISTRATION_SECS)
+      device_id = self.__get_full_deviceid(device_id)
+
+      if device_id:
+        print 'Registration successful.  The device id is %s' % device_id
+      else:
+        print 'Device id not found in weave_server.'
       return device_id
     else:
       print 'Device id not found in ' + device_fd.before
@@ -192,7 +200,10 @@ class TestContext(object):
     cmd = [self.get_weave_client()] + ['device', '-s', '-d'] + [device_id]
     out = subprocess.check_output(cmd)
     m = re.search('ID:(.*)\n', out)
-    return m.group(1).strip()
+    if m:
+      return m.group(1).strip()
+    else:
+      return None
 
   def register(self, retry_cnt=MAX_REGISTRATION_TRIES):
     """Method to register a device to weave_server."""
@@ -206,9 +217,8 @@ class TestContext(object):
         print 'Retry #%d to register device.' % (tries)
       device_id = self.__register()
       tries += 1
-    time.sleep(WAIT_AFTER_REGISTRATION_SECS)
     self.device_status = DeviceStatus.DEVICE_REGISTERED
-    self.device_id = self.__get_full_deviceid(device_id)
+    self.device_id = device_id
     return self.device_id
 
   def get_delay(self):
