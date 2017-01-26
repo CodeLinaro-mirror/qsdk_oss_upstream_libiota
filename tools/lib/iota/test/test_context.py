@@ -111,7 +111,7 @@ class TestContext(object):
                   'wifi_ssid': WIFI_SSID,
                   'wifi_pwd': WIFI_PASSWORD,
                   'usb_port': None,
-                  'reset_test': False,
+                  'reset_test': True,
                   'wipeout': False,
                   'force': False,
                   'binary_path': None,
@@ -253,6 +253,14 @@ class TestContext(object):
     device_fd = self.get_device_fd()
     return expect_pattern_list(device_fd, expect_pattern, tmout)
 
+  def daemon_create(self):
+    return self.device_send_and_expect(IOTA_DAEMON_CREATE_CLI_CMD,
+                                       [r'\[.*\] Iota Daemon created'])
+
+  def daemon_destroy(self):
+    return self.device_send_and_expect(IOTA_DAEMON_DESTROY_CLI_CMD,
+                                       [r'\[.*\] Daemon thread terminated'])
+
   def connect_to_wifi(self):
     """Method to connect platform to wifi using credentials passed."""
     if not self.devobj.wait_for_shell():
@@ -354,6 +362,8 @@ class TestContext(object):
       total_tests: Total tests that will be run.
       strict: strict mode leads to fast failure.
       error: object used to raise Error on failure.
+    Raises:
+      RuntimeError: The threshold value passed is not between 0 and 1.
     """
     self.fail_thresh_strict = strict
     self.fail_thresh = fail_thresh
@@ -361,7 +371,10 @@ class TestContext(object):
     self.total_tests = total_tests
     self.error = error
     if self.fail_thresh:
-      for key, _ in self.fail_thresh.iteritems():
+      for key, value in self.fail_thresh.iteritems():
+        if value < 0 or value > 1:
+          raise RuntimeError(
+              'Failure threshold value %s not between 0 and 1' % str(value))
         self.fail_cnt[self.get_cnt_key(key)] = 0
 
   def fail_handle(self, key, msg, timeout=FAIL_SLEEP_SECS):

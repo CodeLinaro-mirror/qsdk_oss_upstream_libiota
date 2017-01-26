@@ -26,7 +26,7 @@ import serial
 import test_context
 
 SERIAL_TIMEOUT_SECS = 10
-WAIT_AFTER_RESET_SECS = 3
+WAIT_AFTER_RESET_SECS = 10
 VM_SCRIPT_COMMAND = ['ssh', 'iota', '--', '/home/iota/vm_script.sh']
 VM_SCRIPT = '''#!/bin/bash
 
