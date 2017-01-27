@@ -109,14 +109,14 @@ void TestCommandQueue::SetStateForName(const std::string& name,
   ASSERT_FALSE(true) << "Command " << name << " not found";
 }
 
-// TODO(awolter): Add asserts to test colon_loc and status
-
 void TestCommandQueue::SetStateFromUpdate(const std::string& url) {
   std::string id_and_status = url.substr(url.find("commands/"));
   size_t colon_loc = id_and_status.find(":");
+  ASSERT_NE(colon_loc, -1);
   std::string name = id_and_status.substr(0, colon_loc);
   std::string status = id_and_status.substr(colon_loc + 1);
 
+  ASSERT_TRUE(status == "complete" || status == "abort");
   std::string state = status == "complete" ? "DONE" : "ABORTED";
   SetStateForName(name, state);
 }

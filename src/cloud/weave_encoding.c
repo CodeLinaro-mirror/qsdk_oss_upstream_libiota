@@ -28,6 +28,7 @@ static const char kChannelName[] = "channel";
 
 static const char kPatches[] = "patches";
 static const char kComponent[] = "component";
+static const char kStatePatch[] = "statePatch";
 static const char kPatch[] = "patch";
 
 static bool device_definition_trait_callback_(
@@ -103,6 +104,18 @@ static bool trait_state_callback_(
                   trait_state_data,
                   iota_json_object_pair_count(sizeof(trait_state_data)))));
   if (!iota_json_object_callback_append(context, &patch_pair)) {
+    return false;
+  }
+
+  return true;
+}
+
+static bool command_state_patch_callback_(
+    IotaJsonObjectCallbackContext* context,
+    const void* data) {
+  IotaJsonObjectPair patches = iota_json_object_pair(
+      kStatePatch, iota_weave_cloud_full_device_state_value_(data));
+  if (!iota_json_object_callback_append(context, &patches)) {
     return false;
   }
 
@@ -290,6 +303,12 @@ IotaJsonValue iota_weave_cloud_full_device_state_value_(
 IotaJsonValue iota_weave_cloud_device_definition_value_(
     const IotaWeaveEncoderContext* context) {
   return iota_json_object_callback(device_definition_callback_,
+                                   (const void*)context);
+}
+
+IotaJsonValue iota_weave_cloud_command_state_patch_value_(
+    const IotaWeaveEncoderContext* context) {
+  return iota_json_object_callback(command_state_patch_callback_,
                                    (const void*)context);
 }
 

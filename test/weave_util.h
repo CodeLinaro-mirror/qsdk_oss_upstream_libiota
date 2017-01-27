@@ -48,6 +48,12 @@ static constexpr char kDefaultCommandQueue[] = R"'({
 static constexpr char kDefaultCommandUrl[] =
     IOTA_WEAVE_URL "/commands/fe6b7b41e-b228-ef70-3c45-51f560f62826";
 
+static constexpr char kDefaultCommandCompleteUrl[] =
+    IOTA_WEAVE_URL "/commands/fe6b7b41e-b228-ef70-3c45-51f560f62826:complete";
+
+static constexpr char kDefaultCommandAbortUrl[] =
+    IOTA_WEAVE_URL "/commands/fe6b7b41e-b228-ef70-3c45-51f560f62826:abort";
+
 static constexpr char kDefaultOAuthAccessToken[] = "beep beep";
 
 static constexpr char kRegistrationTicket[] =

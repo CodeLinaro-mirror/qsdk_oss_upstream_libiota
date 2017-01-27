@@ -398,7 +398,7 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
   // Failure to update command state.
   TestHttpcAuthFailureResponse auth_failure;
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
       .WillOnce(Return(&auth_failure))
       .RetiresOnSaturation();
 
@@ -409,7 +409,7 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
 
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();

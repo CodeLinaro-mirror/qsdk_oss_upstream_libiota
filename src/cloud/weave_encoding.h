@@ -44,6 +44,12 @@ IotaJsonValue iota_weave_cloud_device_definition_value_(
 IotaJsonValue iota_weave_cloud_device_patch_state_value_(
     const IotaWeaveEncoderContext* context);
 
+/** Returns an IotaJsonValue to callback-encode the state of the traits changed
+ * from a command.
+ */
+IotaJsonValue iota_weave_cloud_command_state_patch_value_(
+    const IotaWeaveEncoderContext* context);
+
 /** Returns an IotaJsonValue to callback-encode the entire state of the device.
  */
 IotaJsonValue iota_weave_cloud_full_device_state_value_(

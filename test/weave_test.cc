@@ -225,9 +225,10 @@ TEST(WeaveTest, GcmWeaveNotificationToAckRequestError) {
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
-                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
-                                          _))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/TEST_COMMAND_ID_FROM_GCM:complete",
+                          _))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 
@@ -292,9 +293,10 @@ TEST(WeaveTest, GcmDuplicateWeaveNotification) {
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
-                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
-                                          _))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/TEST_COMMAND_ID_FROM_GCM:complete",
+                          _))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 
@@ -316,9 +318,10 @@ TEST(WeaveTest, GcmDuplicateWeaveNotification) {
       "0:1462829773509639%00000d49f9fd7ecd"));
 
   // Update the command that we were notified about.
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
-                                          "/commands/TEST_COMMAND_ID_FROM_GCM_",
-                                          _))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/TEST_COMMAND_ID_FROM_GCM_:complete",
+                          _))
       .WillOnce(Return(&patch_result));
 
   // Expect that we only ack the new command, and drop the old command.
@@ -381,9 +384,10 @@ TEST(WeaveTest, GcmWeaveNotificationToAck) {
 
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
-                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
-                                          _))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/TEST_COMMAND_ID_FROM_GCM:complete",
+                          _))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 
@@ -562,9 +566,10 @@ TEST(WeaveTest, SplitNotification) {
       .WillOnce(Return(&ack_success));
 
   TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
-                                          "/commands/TEST_COMMAND_ID_FROM_GCM",
-                                          _))
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/TEST_COMMAND_ID_FROM_GCM:complete",
+                          _))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
@@ -581,8 +586,8 @@ TEST(WeaveTest, SplitNotification) {
       .WillOnce(Return(&ack_success));
 
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL
-                          "/commands/ANOTHER_TEST_COMMAND_ID_FROM_GCM",
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/ANOTHER_TEST_COMMAND_ID_FROM_GCM:complete",
                           _))
       .WillOnce(Return(&patch_result));
 
@@ -1196,7 +1201,7 @@ TEST(WeaveTest, BackoffCommandResults) {
   // Failure to update command state.
   TestHttpcTransportErrorResponse transport_error;
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
       .WillOnce(Return(&transport_error))
       .RetiresOnSaturation();
 
@@ -1206,7 +1211,7 @@ TEST(WeaveTest, BackoffCommandResults) {
 
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, _))
+              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
       .WillOnce(Return(&patch_result));
 
   daemon.time().AdvanceTime(1);
@@ -1265,7 +1270,7 @@ TEST(WeaveTest, GcmQueueSynchronization) {
                                             GcmAckPayload(msg_id)))
         .WillOnce(Return(&ack_success));
     EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
+                GetResponse(kIotaHttpMethodPost, cmd.GetUrl() + ":complete", _))
         .WillOnce(DoAll(
             WithArgs<1>(Invoke(&cmdq1, &TestCommandQueue::SetStateFromUpdate)),
             Return(&patch_success)))
@@ -1286,7 +1291,7 @@ TEST(WeaveTest, GcmQueueSynchronization) {
                                             GcmAckPayload(msg_id)))
         .WillOnce(Return(&ack_success));
     EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
+                GetResponse(kIotaHttpMethodPost, cmd.GetUrl() + ":complete", _))
         .WillOnce(Return(&patch_success))
         .RetiresOnSaturation();
   }

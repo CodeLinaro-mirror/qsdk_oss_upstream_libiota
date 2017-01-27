@@ -69,14 +69,9 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
       .WillOnce(Return(&empty_hello_response));
 
   TestHttpcJsonResponse patch_result("");
-
-  std::string expected = CompactJson(R"'({
-      "id" : "fe6b7b41e-b228-ef70-3c45-51f560f62826",
-      "state" : "done"
-    })'");
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
+  std::string expected = CompactJson("");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
+                                          kDefaultCommandCompleteUrl, expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
@@ -105,25 +100,18 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
       .WillOnce(Return(&empty_hello_response));
 
   TestHttpcJsonResponse patch_result("");
-
-  std::string good_expected = CompactJson(R"'({
-      "id" : "TEST_DEVICE_ID_good",
-      "state" : "done"
-    })'");
-
-  const char kGoodCommandUrl[] = IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_good";
+  std::string good_expected = CompactJson("");
+  const char kGoodCommandUrl[] =
+      IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_good:complete";
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kGoodCommandUrl, good_expected))
+              GetResponse(kIotaHttpMethodPost, kGoodCommandUrl, good_expected))
       .WillOnce(Return(&patch_result));
 
-  std::string error_expected = CompactJson(R"'({
-      "id" : "TEST_DEVICE_ID_error",
-      "state" : "aborted"
-    })'");
+  std::string error_expected = CompactJson("");
   const char kErrorCommandUrl[] =
-      IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_error";
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
-                                          kErrorCommandUrl, error_expected))
+      IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_error:abort";
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kErrorCommandUrl,
+                                          error_expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
@@ -149,15 +137,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
       .WillOnce(Return(&empty_hello_response));
 
   TestHttpcJsonResponse patch_result("");
-
-  std::string expected = CompactJson(R"'({
-      "id" : "fe6b7b41e-b228-ef70-3c45-51f560f62826",
-      "state" : "aborted",
-      "error": {"code": "unknown"}
-    })'");
-
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, kDefaultCommandUrl, expected))
+  std::string expected = CompactJson("");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
+                                          kDefaultCommandAbortUrl, expected))
       .WillOnce(Return(&patch_result));
 
   EXPECT_CALL(daemon.on_off_handler(), SetConfig(_, _, _, _))
@@ -194,8 +176,9 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
 
   TestHttpcJsonResponse first_patch_result("");
 
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, first_command.GetUrl(), _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost, first_command.GetUrl() + ":complete", _))
       .WillOnce(Return(&first_patch_result));
 
   // Pause the patch result to verify that we do not re-query the command queue
@@ -208,7 +191,8 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
 
   TestHttpcJsonResponse second_patch_result("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, second_command.GetUrl(), _))
+              GetResponse(kIotaHttpMethodPost,
+                          second_command.GetUrl() + ":complete", _))
       .WillOnce(Return(&second_patch_result))
       .RetiresOnSaturation();
 
@@ -248,13 +232,11 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
         .RetiresOnSaturation();
 
     // Verify that the i-th command is completed.
-    std::string expected = CompactJson(StringPrintf(R"'({
-      "id" : "%s",
-      "state" : "done"
-    })'", id.c_str()));
+    std::string expected = CompactJson("");
     TestHttpcJsonResponse patch_result("");
-    EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), expected))
+    EXPECT_CALL(
+        daemon.httpc(),
+        GetResponse(kIotaHttpMethodPost, cmd.GetUrl() + ":complete", expected))
         .WillOnce(Return(&patch_result))
         .RetiresOnSaturation();
 
@@ -406,14 +388,12 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&command_queue));
 
-  std::string expected = CompactJson(R"'({
-      "id" : "THE_ONE_COMMAND_ID",
-      "state" : "done"
-    })'");
-
+  std::string expected = CompactJson("");
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), expected))
+              GetResponse(kIotaHttpMethodPost, IOTA_WEAVE_URL
+                          "/commands/THE_ONE_COMMAND_ID:complete",
+                          expected))
       .WillOnce(Return(&patch_result));
 
   // The device polls the queue, dispatches the command, and patches the command
@@ -550,7 +530,7 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
       // the test command queue to record the ack, and then return the desired
       // result.
       EXPECT_CALL(daemon.httpc(),
-                  GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
+                  GetResponse(kIotaHttpMethodPost, StartsWith(cmd.GetUrl()), _))
           .WillOnce(DoAll(
               WithArgs<1>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
               Return(i == kPauseTarget ? &paused_patch_success
@@ -620,7 +600,7 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
     // the test command queue to record the ack, and then return the desired
     // result.
     EXPECT_CALL(daemon.httpc(),
-                GetResponse(kIotaHttpMethodPatch, cmd.GetUrl(), _))
+                GetResponse(kIotaHttpMethodPost, cmd.GetUrl() + ":complete", _))
         .WillOnce(DoAll(
             WithArgs<1>(Invoke(&cmdq, &TestCommandQueue::SetStateFromUpdate)),
             Return(&patch_success)))
@@ -700,7 +680,7 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
       .WillOnce(Return(&empty_hello_response));
 
   TestHttpcRequestErrorResponse error_response;
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPatch,
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
                                           StartsWith(kDefaultCommandUrl), _))
       .WillOnce(Return(&error_response));
 
@@ -710,14 +690,10 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
   daemon.time().AdvanceTime(5);
 
   TestHttpcJsonResponse patch_result("");
-  std::string expected = CompactJson(R"'({
-                                     "id" : "fe6b7b41e-b228-ef70-3c45-51f560f62826",
-                                     "state" : "done"
-})'");
-
+  std::string expected = CompactJson("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, StartsWith(kDefaultCommandUrl),
-                          expected))
+              GetResponse(kIotaHttpMethodPost,
+                          StartsWith(kDefaultCommandCompleteUrl), expected))
       .WillOnce(Return(&patch_result));
 
   daemon.RunUntilInactive();
@@ -769,8 +745,8 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
   // Update the command that we were notified about.
   TestHttpcJsonResponse patch_result("");
   EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPatch, IOTA_WEAVE_URL "/commands/cmd1",
-                          ::testing::HasSubstr("aborted")))
+              GetResponse(kIotaHttpMethodPost,
+                          IOTA_WEAVE_URL "/commands/cmd1:abort", _))
       .WillOnce(Return(&patch_result));
   daemon.RunUntilInactive();
 }
