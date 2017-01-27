@@ -107,12 +107,12 @@ static IotaStatus TestStateTypesTest_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool TestStateTypesTest_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool TestStateTypesTest_encode_state_(const IotaTrait* self,
+                                             IotaJsonValue* state) {
   TestStateTypesTest* trait = (TestStateTypesTest*)self;
-  return TestStateTypesTest_State_json_encode_callback(context,
-                                                       (void*)(&trait->state));
+  *state = iota_json_object_callback(
+      TestStateTypesTest_State_json_encode_callback, (void*)(&trait->state));
+  return true;
 }
 
 static void TestStateTypesTest_on_state_change_(TestStateTypesTest_State* state,
