@@ -192,8 +192,9 @@ TEST_F(GoogDeviceTest, DispatchFailure) {
 }
 
 TEST_F(GoogDeviceTest, StateEncoding) {
-  IotaJsonValue pre_value = iota_json_object_callback(iota_trait_encode_state,
-                                                      (const void*)GetTrait());
+  IotaJsonValue pre_value;
+  iota_trait_encode_state(GetTrait(), &pre_value);
+
   TestBuffer pre_result;
   EXPECT_TRUE(iota_json_encode_value(&pre_value, &pre_result.buf()));
   EXPECT_THAT(pre_result.ToString(),
@@ -201,8 +202,9 @@ TEST_F(GoogDeviceTest, StateEncoding) {
 
   IOTA_MAP_SET(GoogDevice_get_state(GetDeviceTrait()), name, "foo");
 
-  IotaJsonValue post_value = iota_json_object_callback(iota_trait_encode_state,
-                                                       (const void*)GetTrait());
+  IotaJsonValue post_value;
+  iota_trait_encode_state(GetTrait(), &post_value);
+
   TestBuffer post_result;
   EXPECT_TRUE(iota_json_encode_value(&post_value, &post_result.buf()));
   EXPECT_THAT(post_result.ToString(), ::testing::HasSubstr("foo"));

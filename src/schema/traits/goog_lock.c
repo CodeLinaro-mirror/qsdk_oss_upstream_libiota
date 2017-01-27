@@ -104,9 +104,11 @@ static IotaStatus GoogLock_dispatch_(IotaTrait* self,
 
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogLock_encode_state_(const IotaTrait* self,
-                                   IotaJsonObjectCallbackContext* context) {
+                                   IotaJsonValue* state) {
   GoogLock* trait = (GoogLock*)self;
-  return GoogLock_State_json_encode_callback(context, (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogLock_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogLock_on_state_change_(GoogLock_State* state, void* data) {

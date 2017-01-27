@@ -40,7 +40,7 @@ class TestTrait {
   // maintains ownership.
   IotaTrait* CreateTrait();
 
-  virtual bool EncodeState(IotaJsonObjectCallbackContext* context) = 0;
+  virtual bool EncodeState(IotaJsonValue* state) = 0;
 
   virtual IotaStatus Dispatch(IotaTraitCommandContext* command,
                               IotaBuffer* result) = 0;
@@ -54,8 +54,7 @@ class TestTrait {
 
 class LambdaTestTrait : public TestTrait {
  public:
-  using EncodeStateFunction =
-      std::function<bool(IotaJsonObjectCallbackContext*)>;
+  using EncodeStateFunction = std::function<bool(IotaJsonValue*)>;
   using DispatchFunction =
       std::function<IotaStatus(IotaTraitCommandContext*, IotaBuffer* result)>;
 
@@ -70,7 +69,7 @@ class LambdaTestTrait : public TestTrait {
                   EncodeStateFunction encode_func,
                   DispatchFunction dispatch_func);
 
-  bool EncodeState(IotaJsonObjectCallbackContext* context) override;
+  bool EncodeState(IotaJsonValue* state) override;
 
   IotaStatus Dispatch(IotaTraitCommandContext* command,
                       IotaBuffer* result) override;

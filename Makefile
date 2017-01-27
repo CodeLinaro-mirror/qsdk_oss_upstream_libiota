@@ -23,6 +23,7 @@ DEPTH := .
 include $(DEPTH)/build/common.mk
 include $(DEPTH)/integration_tests/common.mk
 include $(DEPTH)/test/common.mk
+include $(DEPTH)/tools/common.mk
 
 all: lib tests
 
@@ -57,9 +58,12 @@ clean:
 test_break: $(TEST_RUNNER_BIN)
 	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) \
 	  --gtest_break_on_failure $(TEST_FLAGS)
+	@$(UPDATE_TEST_SUCCESS_TIMESTAMP)
 
 test: $(TEST_RUNNER_BIN)
 	HEAPCHECK=$(HEAPCHECK) $(QEMU) $(TEST_RUNNER_BIN) $(TEST_FLAGS)
+	@$(UPDATE_TEST_SUCCESS_TIMESTAMP)
+
 # Common alias in the open source build world.
 check: test
 

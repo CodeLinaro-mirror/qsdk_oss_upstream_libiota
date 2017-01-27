@@ -104,10 +104,11 @@ static IotaStatus GoogColorXy_dispatch_(IotaTrait* self,
 
 /** Generic encode_state callback for the IotaTrait vtable. */
 static bool GoogColorXy_encode_state_(const IotaTrait* self,
-                                      IotaJsonObjectCallbackContext* context) {
+                                      IotaJsonValue* state) {
   GoogColorXy* trait = (GoogColorXy*)self;
-  return GoogColorXy_State_json_encode_callback(context,
-                                                (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogColorXy_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogColorXy_on_state_change_(GoogColorXy_State* state, void* data) {

@@ -57,12 +57,12 @@ static IotaStatus GoogHumiditySensor_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogHumiditySensor_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogHumiditySensor_encode_state_(const IotaTrait* self,
+                                             IotaJsonValue* state) {
   GoogHumiditySensor* trait = (GoogHumiditySensor*)self;
-  return GoogHumiditySensor_State_json_encode_callback(context,
-                                                       (void*)(&trait->state));
+  *state = iota_json_object_callback(
+      GoogHumiditySensor_State_json_encode_callback, (void*)(&trait->state));
+  return true;
 }
 
 static void GoogHumiditySensor_on_state_change_(GoogHumiditySensor_State* state,

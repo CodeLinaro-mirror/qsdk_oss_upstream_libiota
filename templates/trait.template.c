@@ -132,12 +132,13 @@ static IotaStatus {{ c_type(trait, 'dispatch_') }}(
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool {{ c_type(trait, 'encode_state_') }}(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool {{c_type(trait, 'encode_state_')}}(const IotaTrait* self,
+                                              IotaJsonValue* state) {
   {{ c_type(trait) }}* trait = ({{ c_type(trait) }}*)self;
-  return {{ c_type(trait.state_list, 'json_encode_callback') }}(
-      context, (void*)(&trait->state));
+  *state = iota_json_object_callback(
+      {{c_type(trait.state_list, 'json_encode_callback')}},
+      (void*)(&trait->state));
+  return true;
 }
 
 static void {{ c_type(trait, 'on_state_change_') }}(

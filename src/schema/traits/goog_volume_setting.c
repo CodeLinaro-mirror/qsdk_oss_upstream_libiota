@@ -106,12 +106,12 @@ static IotaStatus GoogVolumeSetting_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogVolumeSetting_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogVolumeSetting_encode_state_(const IotaTrait* self,
+                                            IotaJsonValue* state) {
   GoogVolumeSetting* trait = (GoogVolumeSetting*)self;
-  return GoogVolumeSetting_State_json_encode_callback(context,
-                                                      (void*)(&trait->state));
+  *state = iota_json_object_callback(
+      GoogVolumeSetting_State_json_encode_callback, (void*)(&trait->state));
+  return true;
 }
 
 static void GoogVolumeSetting_on_state_change_(GoogVolumeSetting_State* state,

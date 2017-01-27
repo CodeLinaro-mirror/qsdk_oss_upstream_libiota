@@ -109,12 +109,12 @@ static IotaStatus GoogTempRangeSetting_dispatch_(
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogTempRangeSetting_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogTempRangeSetting_encode_state_(const IotaTrait* self,
+                                               IotaJsonValue* state) {
   GoogTempRangeSetting* trait = (GoogTempRangeSetting*)self;
-  return GoogTempRangeSetting_State_json_encode_callback(
-      context, (void*)(&trait->state));
+  *state = iota_json_object_callback(
+      GoogTempRangeSetting_State_json_encode_callback, (void*)(&trait->state));
+  return true;
 }
 
 static void GoogTempRangeSetting_on_state_change_(

@@ -56,12 +56,12 @@ static IotaStatus GoogTempSensor_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogTempSensor_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogTempSensor_encode_state_(const IotaTrait* self,
+                                         IotaJsonValue* state) {
   GoogTempSensor* trait = (GoogTempSensor*)self;
-  return GoogTempSensor_State_json_encode_callback(context,
-                                                   (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogTempSensor_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogTempSensor_on_state_change_(GoogTempSensor_State* state,

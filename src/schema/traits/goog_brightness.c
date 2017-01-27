@@ -104,12 +104,12 @@ static IotaStatus GoogBrightness_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogBrightness_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogBrightness_encode_state_(const IotaTrait* self,
+                                         IotaJsonValue* state) {
   GoogBrightness* trait = (GoogBrightness*)self;
-  return GoogBrightness_State_json_encode_callback(context,
-                                                   (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogBrightness_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogBrightness_on_state_change_(GoogBrightness_State* state,
