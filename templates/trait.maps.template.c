@@ -26,7 +26,7 @@
 
 {% import "macros/map.macros" as map_macros %}
 
-%% for trait_struct in trait.struct_list
+%% for trait_struct in trait.struct_list + trait.get_map_entry_structs()
 {{ map_macros.implement_map(c_type(trait_struct), trait_struct.field_list) }}
 {{ map_macros.implement_array(c_type(trait_struct)) }}
 %% endfor

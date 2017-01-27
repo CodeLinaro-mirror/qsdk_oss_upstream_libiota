@@ -139,6 +139,348 @@ IotaStatus TestStateTypesTest_TestNested_Array_resize(
     TestStateTypesTest_TestNested_Array* self,
     uint32_t count);
 
+typedef struct TestStateTypesTest_TestCollection_Array_
+    TestStateTypesTest_TestCollection_Array;
+
+typedef void (*TestStateTypesTest_TestCollection_Array_OnChange)(
+    TestStateTypesTest_TestCollection_Array* self,
+    void* data);
+
+typedef struct TestStateTypesTest_TestCollection_
+    TestStateTypesTest_TestCollection;
+
+typedef void (*TestStateTypesTest_TestCollection_OnChange)(
+    TestStateTypesTest_TestCollection* self,
+    void* data);
+
+/** Allocate and initialize a new TestStateTypesTest_TestCollection instance. */
+TestStateTypesTest_TestCollection* TestStateTypesTest_TestCollection_create(
+    TestStateTypesTest_TestCollection_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestStateTypesTest_TestCollection
+ * instance. */
+void TestStateTypesTest_TestCollection_destroy(
+    TestStateTypesTest_TestCollection* self);
+
+/** Initializes the given TestStateTypesTest_TestCollection instance. */
+void TestStateTypesTest_TestCollection_init(
+    TestStateTypesTest_TestCollection* self,
+    TestStateTypesTest_TestCollection_OnChange on_change,
+    void* on_change_data);
+
+/** De-initializes the given TestStateTypesTest_TestCollection instance. */
+void TestStateTypesTest_TestCollection_deinit(
+    TestStateTypesTest_TestCollection* self);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool TestStateTypesTest_TestCollection_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus TestStateTypesTest_TestCollection_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus TestStateTypesTest_TestCollection_to_json(
+    const TestStateTypesTest_TestCollection* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus TestStateTypesTest_TestCollection_update_from_json(
+    TestStateTypesTest_TestCollection* self,
+    const IotaConstBuffer* json);
+
+// The TestStateTypesTest_TestCollection_Data and
+// TestStateTypesTest_TestCollection structs should only be accessed through the
+// macros defined in include/iota/map.h.
+
+typedef struct {
+  // These 2 fields should be accessed via IOTA_MAP_HAS,
+  // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
+  uint32_t test_id;
+  TestStateTypesTest_TestEnum test_collection_value;
+
+  // The following fields should never be directly accessed.
+  unsigned int has_test_id : 1;
+  unsigned int has_test_collection_value : 1;
+} TestStateTypesTest_TestCollection_Data;
+
+struct TestStateTypesTest_TestCollection_ {
+  TestStateTypesTest_TestCollection_Data data_;
+  TestStateTypesTest_TestCollection_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_test_id_)(TestStateTypesTest_TestCollection* self,
+                       const uint32_t value);
+
+  void (*del_test_id_)(TestStateTypesTest_TestCollection* self);
+
+  void (*set_test_collection_value_)(TestStateTypesTest_TestCollection* self,
+                                     const TestStateTypesTest_TestEnum value);
+
+  void (*del_test_collection_value_)(TestStateTypesTest_TestCollection* self);
+};
+
+struct TestStateTypesTest_TestCollection_Array_ {
+  TestStateTypesTest_TestCollection** items;
+  uint32_t count;
+  TestStateTypesTest_TestCollection_Array_OnChange on_change_;
+  void* on_change_data_;
+};
+
+void TestStateTypesTest_TestCollection_Array_init(
+    TestStateTypesTest_TestCollection_Array* self,
+    TestStateTypesTest_TestCollection_Array_OnChange on_change,
+    void* on_change_data);
+
+IotaStatus TestStateTypesTest_TestCollection_Array_resize(
+    TestStateTypesTest_TestCollection_Array* self,
+    uint32_t count);
+
+typedef struct TestStateTypesTest_TestCollectionUpdate_Array_
+    TestStateTypesTest_TestCollectionUpdate_Array;
+
+typedef void (*TestStateTypesTest_TestCollectionUpdate_Array_OnChange)(
+    TestStateTypesTest_TestCollectionUpdate_Array* self,
+    void* data);
+
+typedef struct TestStateTypesTest_TestCollectionUpdate_
+    TestStateTypesTest_TestCollectionUpdate;
+
+typedef void (*TestStateTypesTest_TestCollectionUpdate_OnChange)(
+    TestStateTypesTest_TestCollectionUpdate* self,
+    void* data);
+
+/** Allocate and initialize a new TestStateTypesTest_TestCollectionUpdate
+ * instance. */
+TestStateTypesTest_TestCollectionUpdate*
+TestStateTypesTest_TestCollectionUpdate_create(
+    TestStateTypesTest_TestCollectionUpdate_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given
+ * TestStateTypesTest_TestCollectionUpdate instance. */
+void TestStateTypesTest_TestCollectionUpdate_destroy(
+    TestStateTypesTest_TestCollectionUpdate* self);
+
+/** Initializes the given TestStateTypesTest_TestCollectionUpdate instance. */
+void TestStateTypesTest_TestCollectionUpdate_init(
+    TestStateTypesTest_TestCollectionUpdate* self,
+    TestStateTypesTest_TestCollectionUpdate_OnChange on_change,
+    void* on_change_data);
+
+/** De-initializes the given TestStateTypesTest_TestCollectionUpdate instance.
+ */
+void TestStateTypesTest_TestCollectionUpdate_deinit(
+    TestStateTypesTest_TestCollectionUpdate* self);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool TestStateTypesTest_TestCollectionUpdate_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus TestStateTypesTest_TestCollectionUpdate_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus TestStateTypesTest_TestCollectionUpdate_to_json(
+    const TestStateTypesTest_TestCollectionUpdate* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus TestStateTypesTest_TestCollectionUpdate_update_from_json(
+    TestStateTypesTest_TestCollectionUpdate* self,
+    const IotaConstBuffer* json);
+
+// The TestStateTypesTest_TestCollectionUpdate_Data and
+// TestStateTypesTest_TestCollectionUpdate structs should only be accessed
+// through the macros defined in include/iota/map.h.
+
+typedef struct {
+  // This field should be accessed via IOTA_MAP_HAS, IOTA_MAP_GET,
+  // IOTA_MAP_SET, and IOTA_MAP_DEL.
+  TestStateTypesTest_TestEnum test_collection_value;
+
+  // This field should never be directly accessed.
+  unsigned int has_test_collection_value : 1;
+} TestStateTypesTest_TestCollectionUpdate_Data;
+
+struct TestStateTypesTest_TestCollectionUpdate_ {
+  TestStateTypesTest_TestCollectionUpdate_Data data_;
+  TestStateTypesTest_TestCollectionUpdate_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_test_collection_value_)(
+      TestStateTypesTest_TestCollectionUpdate* self,
+      const TestStateTypesTest_TestEnum value);
+
+  void (*del_test_collection_value_)(
+      TestStateTypesTest_TestCollectionUpdate* self);
+};
+
+struct TestStateTypesTest_TestCollectionUpdate_Array_ {
+  TestStateTypesTest_TestCollectionUpdate** items;
+  uint32_t count;
+  TestStateTypesTest_TestCollectionUpdate_Array_OnChange on_change_;
+  void* on_change_data_;
+};
+
+void TestStateTypesTest_TestCollectionUpdate_Array_init(
+    TestStateTypesTest_TestCollectionUpdate_Array* self,
+    TestStateTypesTest_TestCollectionUpdate_Array_OnChange on_change,
+    void* on_change_data);
+
+IotaStatus TestStateTypesTest_TestCollectionUpdate_Array_resize(
+    TestStateTypesTest_TestCollectionUpdate_Array* self,
+    uint32_t count);
+
+typedef struct TestStateTypesTest_TestCollectionEntry_Array_
+    TestStateTypesTest_TestCollectionEntry_Array;
+
+typedef void (*TestStateTypesTest_TestCollectionEntry_Array_OnChange)(
+    TestStateTypesTest_TestCollectionEntry_Array* self,
+    void* data);
+
+typedef struct TestStateTypesTest_TestCollectionEntry_
+    TestStateTypesTest_TestCollectionEntry;
+
+typedef void (*TestStateTypesTest_TestCollectionEntry_OnChange)(
+    TestStateTypesTest_TestCollectionEntry* self,
+    void* data);
+
+/** Allocate and initialize a new TestStateTypesTest_TestCollectionEntry
+ * instance. */
+TestStateTypesTest_TestCollectionEntry*
+TestStateTypesTest_TestCollectionEntry_create(
+    TestStateTypesTest_TestCollectionEntry_OnChange on_change,
+    void* on_change_data);
+
+/** Deinitialize and deallocate the given TestStateTypesTest_TestCollectionEntry
+ * instance. */
+void TestStateTypesTest_TestCollectionEntry_destroy(
+    TestStateTypesTest_TestCollectionEntry* self);
+
+/** Initializes the given TestStateTypesTest_TestCollectionEntry instance. */
+void TestStateTypesTest_TestCollectionEntry_init(
+    TestStateTypesTest_TestCollectionEntry* self,
+    TestStateTypesTest_TestCollectionEntry_OnChange on_change,
+    void* on_change_data);
+
+/** De-initializes the given TestStateTypesTest_TestCollectionEntry instance. */
+void TestStateTypesTest_TestCollectionEntry_deinit(
+    TestStateTypesTest_TestCollectionEntry* self);
+
+/**
+ * This function can be used as an IotaJsonObjectCallback (defined in
+ * include/iota/json_encoder.h), in order to encode the contents of this map
+ * as JSON.
+ */
+bool TestStateTypesTest_TestCollectionEntry_json_encode_callback(
+    IotaJsonObjectCallbackContext* context,
+    const void* data);
+
+/**
+ * This function can be used as an IotaJsonDecodeCallback (defined in
+ * include/iota/json_parser.h), in order to update the this map with tokenized
+ * JSON data.
+ */
+IotaStatus TestStateTypesTest_TestCollectionEntry_json_decode_callback(
+    const IotaJsonContext* json_context,
+    size_t parent_token,
+    void* data);
+
+/**
+ * Writes a json represntation of the map to the provided buffer.
+ */
+IotaStatus TestStateTypesTest_TestCollectionEntry_to_json(
+    const TestStateTypesTest_TestCollectionEntry* self,
+    IotaBuffer* result);
+
+/**
+ * Updates the map according to the data in the provided json buffer.
+ */
+IotaStatus TestStateTypesTest_TestCollectionEntry_update_from_json(
+    TestStateTypesTest_TestCollectionEntry* self,
+    const IotaConstBuffer* json);
+
+// The TestStateTypesTest_TestCollectionEntry_Data and
+// TestStateTypesTest_TestCollectionEntry structs should only be accessed
+// through the macros defined in include/iota/map.h.
+
+typedef struct {
+  // These 2 fields should be accessed via IOTA_MAP_HAS,
+  // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
+  uint32_t key;
+  TestStateTypesTest_TestCollectionUpdate* value;
+
+  // The following fields should never be directly accessed.
+  TestStateTypesTest_TestCollectionUpdate store_value;
+  unsigned int has_key : 1;
+  unsigned int has_value : 1;
+} TestStateTypesTest_TestCollectionEntry_Data;
+
+struct TestStateTypesTest_TestCollectionEntry_ {
+  TestStateTypesTest_TestCollectionEntry_Data data_;
+  TestStateTypesTest_TestCollectionEntry_OnChange on_change_;
+  void* on_change_data_;
+
+  void (*set_key_)(TestStateTypesTest_TestCollectionEntry* self,
+                   const uint32_t value);
+
+  void (*del_key_)(TestStateTypesTest_TestCollectionEntry* self);
+
+  void (*set_value_)(TestStateTypesTest_TestCollectionEntry* self);
+
+  void (*del_value_)(TestStateTypesTest_TestCollectionEntry* self);
+};
+
+struct TestStateTypesTest_TestCollectionEntry_Array_ {
+  TestStateTypesTest_TestCollectionEntry** items;
+  uint32_t count;
+  TestStateTypesTest_TestCollectionEntry_Array_OnChange on_change_;
+  void* on_change_data_;
+};
+
+void TestStateTypesTest_TestCollectionEntry_Array_init(
+    TestStateTypesTest_TestCollectionEntry_Array* self,
+    TestStateTypesTest_TestCollectionEntry_Array_OnChange on_change,
+    void* on_change_data);
+
+IotaStatus TestStateTypesTest_TestCollectionEntry_Array_resize(
+    TestStateTypesTest_TestCollectionEntry_Array* self,
+    uint32_t count);
+
 typedef struct TestStateTypesTest_SetConfig_Params_
     TestStateTypesTest_SetConfig_Params;
 
@@ -209,15 +551,18 @@ IotaStatus TestStateTypesTest_SetConfig_Params_update_from_json(
 // the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 2 fields should be accessed via IOTA_MAP_HAS,
+  // These 3 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   char test_string[TestStateTypesTest_SetConfig_Params_SIZEOF_TEST_STRING];
   TestStateTypesTest_TestNested* test_nested;
+  TestStateTypesTest_TestCollectionEntry_Array* test_collection_updates;
 
   // The following fields should never be directly accessed.
   TestStateTypesTest_TestNested store_test_nested;
+  TestStateTypesTest_TestCollectionEntry_Array store_test_collection_updates;
   unsigned int has_test_string : 1;
   unsigned int has_test_nested : 1;
+  unsigned int has_test_collection_updates : 1;
 } TestStateTypesTest_SetConfig_Params_Data;
 
 struct TestStateTypesTest_SetConfig_Params_ {
@@ -233,6 +578,12 @@ struct TestStateTypesTest_SetConfig_Params_ {
   void (*set_test_nested_)(TestStateTypesTest_SetConfig_Params* self);
 
   void (*del_test_nested_)(TestStateTypesTest_SetConfig_Params* self);
+
+  void (*set_test_collection_updates_)(
+      TestStateTypesTest_SetConfig_Params* self);
+
+  void (*del_test_collection_updates_)(
+      TestStateTypesTest_SetConfig_Params* self);
 };
 
 typedef struct TestStateTypesTest_SetConfig_Results_
@@ -374,19 +725,22 @@ IotaStatus TestStateTypesTest_State_update_from_json(
 // only be accessed through the macros defined in include/iota/map.h.
 
 typedef struct {
-  // These 4 fields should be accessed via IOTA_MAP_HAS,
+  // These 5 fields should be accessed via IOTA_MAP_HAS,
   // IOTA_MAP_GET, IOTA_MAP_SET, and IOTA_MAP_DEL.
   float test_float;
   TestStateTypesTest_TestEnum test_enum;
   char test_string[TestStateTypesTest_State_SIZEOF_TEST_STRING];
   TestStateTypesTest_TestNested* test_nested;
+  TestStateTypesTest_TestCollection_Array* test_collection;
 
   // The following fields should never be directly accessed.
   TestStateTypesTest_TestNested store_test_nested;
+  TestStateTypesTest_TestCollection_Array store_test_collection;
   unsigned int has_test_float : 1;
   unsigned int has_test_enum : 1;
   unsigned int has_test_string : 1;
   unsigned int has_test_nested : 1;
+  unsigned int has_test_collection : 1;
 } TestStateTypesTest_State_Data;
 
 struct TestStateTypesTest_State_ {
@@ -410,6 +764,10 @@ struct TestStateTypesTest_State_ {
   void (*set_test_nested_)(TestStateTypesTest_State* self);
 
   void (*del_test_nested_)(TestStateTypesTest_State* self);
+
+  void (*set_test_collection_)(TestStateTypesTest_State* self);
+
+  void (*del_test_collection_)(TestStateTypesTest_State* self);
 };
 
 #ifdef __cplusplus
