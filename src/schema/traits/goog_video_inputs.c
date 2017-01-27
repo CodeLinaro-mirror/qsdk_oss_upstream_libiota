@@ -105,12 +105,12 @@ static IotaStatus GoogVideoInputs_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogVideoInputs_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogVideoInputs_encode_state_(const IotaTrait* self,
+                                          IotaJsonValue* state) {
   GoogVideoInputs* trait = (GoogVideoInputs*)self;
-  return GoogVideoInputs_State_json_encode_callback(context,
-                                                    (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogVideoInputs_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogVideoInputs_on_state_change_(GoogVideoInputs_State* state,

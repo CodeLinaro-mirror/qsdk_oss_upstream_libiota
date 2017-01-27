@@ -15,12 +15,11 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/basic_arrays.proto
+// SOURCE: gwv/test/array_test.proto
 
-#include "test/schema/include/traits/test_simple_arrays_enums.h"
+#include "test/schema/include/traits/test_array_test_enums.h"
 
-const char* TestSimpleArrays_Errors_value_to_str(
-    TestSimpleArrays_Errors value) {
+const char* TestArrayTest_Errors_value_to_str(TestArrayTest_Errors value) {
   switch (value) {
     case 1:
       return "unexpectedError";
@@ -29,10 +28,10 @@ const char* TestSimpleArrays_Errors_value_to_str(
   }
 }
 
-TestSimpleArrays_Errors TestSimpleArrays_Errors_buffer_to_value(
+TestArrayTest_Errors TestArrayTest_Errors_buffer_to_value(
     const IotaConstBuffer* buffer) {
   if (iota_const_buffer_strcmp(buffer, "unexpectedError") == 0) {
-    return TestSimpleArrays_ERROR_UNEXPECTED_ERROR;
+    return TestArrayTest_ERROR_UNEXPECTED_ERROR;
   }
-  return (TestSimpleArrays_Errors)0;
+  return (TestArrayTest_Errors)0;
 }

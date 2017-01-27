@@ -48,7 +48,8 @@ def main():
   subprocess.check_call(
       [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
        '-p', os.path.join(schema_root,
-                          'test/proto/gwv/test/basic_arrays.proto'),
+                          'proto/gwv/test/array_test.proto'),
+             os.path.join(schema_root, 'proto/gwv/test/state_types_test.proto'),
        '--proto_root', os.path.join(schema_root, 'test/proto/'),
        '-D', 'src_dir=test/schema',
        '-D', 'include_dir=test/schema/include',

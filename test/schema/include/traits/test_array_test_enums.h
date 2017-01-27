@@ -15,10 +15,10 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/basic_arrays.proto
+// SOURCE: gwv/test/array_test.proto
 
-#ifndef LIBIOTA_INCLUDE_IOTA_TEST_SIMPLE_ARRAYS_ENUMS_H_
-#define LIBIOTA_INCLUDE_IOTA_TEST_SIMPLE_ARRAYS_ENUMS_H_
+#ifndef LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_ENUMS_H_
+#define LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_ENUMS_H_
 
 #include "iota/const_buffer.h"
 
@@ -27,20 +27,20 @@ extern "C" {
 #endif
 
 typedef enum {
-  TestSimpleArrays_ERROR_UNKNOWN = 0,
-  TestSimpleArrays_ERROR_UNEXPECTED_ERROR = 1,
-} TestSimpleArrays_Errors;
+  TestArrayTest_ERROR_UNKNOWN = 0,
+  TestArrayTest_ERROR_UNEXPECTED_ERROR = 1,
+} TestArrayTest_Errors;
 
-/** Convert a TestSimpleArrays_Errors enum value to a string. */
-const char* TestSimpleArrays_Errors_value_to_str(TestSimpleArrays_Errors value);
+/** Convert a TestArrayTest_Errors enum value to a string. */
+const char* TestArrayTest_Errors_value_to_str(TestArrayTest_Errors value);
 
-/** Convert a TestSimpleArrays_Errors enum string from an IotaConstBuffer to a
+/** Convert a TestArrayTest_Errors enum string from an IotaConstBuffer to a
  * value. */
-TestSimpleArrays_Errors TestSimpleArrays_Errors_buffer_to_value(
+TestArrayTest_Errors TestArrayTest_Errors_buffer_to_value(
     const IotaConstBuffer* buffer);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif  // LIBIOTA_INCLUDE_IOTA_TEST_SIMPLE_ARRAYS_ENUMS_H_
+#endif  // LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_ENUMS_H_

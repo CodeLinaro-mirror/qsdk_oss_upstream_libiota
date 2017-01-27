@@ -34,7 +34,7 @@ typedef IotaStatus (*IotaTraitDispatch)(IotaTrait* trait,
                                         IotaTraitCommandContext* command,
                                         IotaBuffer* result);
 typedef bool (*IotaTraitEncodeState)(const IotaTrait* trait,
-                                     IotaJsonObjectCallbackContext* context);
+                                     IotaJsonValue* state);
 typedef void (*IotaTraitDestroy)(IotaTrait* trait);
 
 typedef struct IotaTraitVtable {

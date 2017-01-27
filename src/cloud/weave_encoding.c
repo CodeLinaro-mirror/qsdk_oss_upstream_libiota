@@ -89,15 +89,19 @@ static bool trait_state_callback_(
     return false;
   }
 
-  IotaJsonObjectPair state_data[] = {
-        iota_json_object_pair(iota_trait_get_trait_name(trait),
-                              iota_json_object_callback(iota_trait_encode_state,
-                                                        (const void*)trait)),
+  IotaJsonValue state;
+  if (!iota_trait_encode_state(trait, &state)) {
+    return false;
+  }
+
+  IotaJsonObjectPair trait_state_data[] = {
+      iota_json_object_pair(iota_trait_get_trait_name(trait), state),
   };
-  IotaJsonObjectPair patch_pair =
-        iota_json_object_pair(kPatch,
-            iota_json_object_value(iota_json_object(
-                state_data, iota_json_object_pair_count(sizeof(state_data)))));
+
+  IotaJsonObjectPair patch_pair = iota_json_object_pair(
+      kPatch, iota_json_object_value(iota_json_object(
+                  trait_state_data,
+                  iota_json_object_pair_count(sizeof(trait_state_data)))));
   if (!iota_json_object_callback_append(context, &patch_pair)) {
     return false;
   }
@@ -150,10 +154,13 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
     IotaJsonValue trait_names[] = {
         iota_json_string(iota_trait_get_trait_name(trait))};
 
-    IotaJsonObjectPair state_data[] = {
-        iota_json_object_pair(iota_trait_get_trait_name(trait),
-                              iota_json_object_callback(iota_trait_encode_state,
-                                                        (const void*)trait)),
+    IotaJsonValue state;
+    if (!iota_trait_encode_state(trait, &state)) {
+      return false;
+    }
+
+    IotaJsonObjectPair trait_state_data[] = {
+        iota_json_object_pair(iota_trait_get_trait_name(trait), state),
     };
 
     IotaJsonObjectPair component_data[] = {
@@ -162,9 +169,9 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
             iota_json_array(trait_names,
                             iota_json_array_count(sizeof(trait_names)))),
         iota_json_object_pair(
-            kStateName,
-            iota_json_object_value(iota_json_object(
-                state_data, iota_json_object_pair_count(sizeof(state_data))))),
+            kStateName, iota_json_object_value(iota_json_object(
+                            trait_state_data, iota_json_object_pair_count(
+                                                  sizeof(trait_state_data))))),
     };
 
     IotaJsonObjectPair component_pair = iota_json_object_pair(

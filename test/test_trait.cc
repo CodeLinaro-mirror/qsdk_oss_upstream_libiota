@@ -32,10 +32,10 @@ static IotaStatus test_trait_dispatch_(IotaTrait* self,
 }
 
 static bool test_trait_encode_state_(const IotaTrait* self,
-                                     IotaJsonObjectCallbackContext* context) {
+                                     IotaJsonValue* state) {
   iota::testing::TestTrait* tt =
       static_cast<iota::testing::TestTrait*>(self->user_data);
-  return tt->EncodeState(context);
+  return tt->EncodeState(state);
 }
 
 static const IotaTraitVtable kTestTraitVtable = {
@@ -84,8 +84,8 @@ LambdaTestTrait::LambdaTestTrait(std::string name,
       encode_func_(std::move(encode_func)),
       dispatch_func_(std::move(dispatch_func)) {}
 
-bool LambdaTestTrait::EncodeState(IotaJsonObjectCallbackContext* context) {
-  return encode_func_(context);
+bool LambdaTestTrait::EncodeState(IotaJsonValue* state) {
+  return encode_func_(state);
 }
 
 IotaStatus LambdaTestTrait::Dispatch(IotaTraitCommandContext* command,

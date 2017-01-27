@@ -76,8 +76,7 @@ IotaStateVersion iota_trait_get_state_version(const IotaTrait* trait);
  * Encodes the state into the provided object callback. Suitable for an
  * iota_json_object_callback call.
  */
-bool iota_trait_encode_state(IotaJsonObjectCallbackContext* context,
-                             const void* trait);
+bool iota_trait_encode_state(const IotaTrait* trait, IotaJsonValue* state);
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command_context,

@@ -45,7 +45,7 @@ class sanity_registration(test.test):
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
       # wipeout and register
-      if tctxt.register() is None:
+      if tctxt.register(retry_cnt=0) is None:
         tctxt.fail_handle('registration', 'Device failed registration.')
         continue
 

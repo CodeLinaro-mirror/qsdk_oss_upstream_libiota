@@ -104,12 +104,12 @@ static IotaStatus GoogColorTemp_dispatch_(IotaTrait* self,
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogColorTemp_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogColorTemp_encode_state_(const IotaTrait* self,
+                                        IotaJsonValue* state) {
   GoogColorTemp* trait = (GoogColorTemp*)self;
-  return GoogColorTemp_State_json_encode_callback(context,
-                                                  (void*)(&trait->state));
+  *state = iota_json_object_callback(GoogColorTemp_State_json_encode_callback,
+                                     (void*)(&trait->state));
+  return true;
 }
 
 static void GoogColorTemp_on_state_change_(GoogColorTemp_State* state,

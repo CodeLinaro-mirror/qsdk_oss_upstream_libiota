@@ -110,12 +110,13 @@ static IotaStatus GoogHvacSubsystemController_dispatch_(
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
-static bool GoogHvacSubsystemController_encode_state_(
-    const IotaTrait* self,
-    IotaJsonObjectCallbackContext* context) {
+static bool GoogHvacSubsystemController_encode_state_(const IotaTrait* self,
+                                                      IotaJsonValue* state) {
   GoogHvacSubsystemController* trait = (GoogHvacSubsystemController*)self;
-  return GoogHvacSubsystemController_State_json_encode_callback(
-      context, (void*)(&trait->state));
+  *state = iota_json_object_callback(
+      GoogHvacSubsystemController_State_json_encode_callback,
+      (void*)(&trait->state));
+  return true;
 }
 
 static void GoogHvacSubsystemController_on_state_change_(
