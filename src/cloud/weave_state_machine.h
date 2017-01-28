@@ -71,14 +71,6 @@ void iota_weave_cloud_command_queue_state_set_complete(
 bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud);
 
 /**
- * Returns true if the device state has not been fully synced.
- */
-static inline bool is_iota_weave_cloud_device_state_full_sync_required(
-    IotaWeaveCloudDeviceStateMachine* device_fsm) {
-  return device_fsm->device_state == kIotaWeaveCloudDeviceStateUnknown;
-}
-
-/**
  * Returns the version that has been synced with the service.
  */
 static inline IotaStateVersion iota_weave_cloud_device_state_get_synced_version(
@@ -86,10 +78,7 @@ static inline IotaStateVersion iota_weave_cloud_device_state_get_synced_version(
   return device_fsm->synced_state_version;
 }
 
-/**
- * Request a full sync to recover from failures in partial state updates.
- */
-void iota_weave_cloud_device_state_request_full_sync(
+void iota_weave_cloud_device_state_request_sync(
     IotaWeaveCloudDeviceStateMachine* device_fsm);
 
 /**
@@ -108,17 +97,9 @@ void iota_weave_cloud_initial_state_update_set_pending(IotaWeaveCloud* cloud);
 void iota_weave_cloud_initial_state_update_set_complete(IotaWeaveCloud* cloud);
 
 /**
- * Sets the state machine to a pending full sync.
+ * Sets the state machine to a pending sync.
  */
-void iota_weave_cloud_device_state_set_full_sync_pending(
-    IotaWeaveCloudDeviceStateMachine* device_fsm,
-    IotaStateVersion pending,
-    IotaTimeProvider* time_provider);
-
-/**
- * Sets the state machine to a pending partial sync.
- */
-void iota_weave_cloud_device_state_set_partial_sync_pending(
+void iota_weave_cloud_device_state_set_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
     IotaStateVersion pending,
     IotaTimeProvider* time_provider);
@@ -143,14 +124,6 @@ void iota_weave_cloud_device_state_set_failure(
 void iota_weave_cloud_log_timing(const char* label,
                                  int64_t start_ms,
                                  IotaTimeProvider* time_provider);
-
-/**
- * Sets the device channel to the specified type and notes the change on the
- * device.
- */
-void iota_weave_cloud_device_set_channel_type(
-    IotaWeaveCloud* cloud,
-    IotaWeaveCloudDeviceChannelType device_channel_type);
 
 #ifdef __cplusplus
 }

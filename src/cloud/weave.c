@@ -49,6 +49,7 @@ static const char kWeaveServiceUrl[] = IOTA_WEAVE_URL;
 static const char kHelloVerb[] = "hello";
 static const char kAbortVerb[] = "abort";
 static const char kCompleteVerb[] = "complete";
+static const char kPatchStateVerb[] = "patchState";
 static const char kCommandsPiece[] = "commands";
 static const char kPatchState[] = "patchState";
 static const char kQueued[] = "QUEUED";
@@ -101,6 +102,8 @@ static void reset_state_(IotaWeaveCloud* cloud) {
 
   iota_gcm_ack_queue_clear_all(cloud->gcm_ack_queue);
 
+  cloud->device_fsm.device_state = kIotaWeaveCloudDeviceStateComplete;
+
   if (strlen(cloud->settings->oauth2_refresh_token) > 0) {
     cloud->state = kIotaWeaveCloudStateRegistrationComplete;
     cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
@@ -108,7 +111,6 @@ static void reset_state_(IotaWeaveCloud* cloud) {
 
   if (strlen(cloud->settings->gcm_registration_id) > 0) {
     iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
-    cloud->device_fsm.device_channel_type = kIotaWeaveCloudDeviceChannelTypeGcm;
   }
   // Initially consider the gcm notification channel and the command queue as
   // desynchronized.
@@ -213,6 +215,12 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
     return false;
   }
 
+  if (iota_weave_local_command_queue_has_results_to_send(
+          cloud->command_queue)) {
+    iota_weave_cloud_dispatch_command_results(cloud);
+    return true;
+  }
+
   if (iota_weave_cloud_should_update_device_state(cloud)) {
     const time_t next_device_state =
         iota_http_backoff_state_next_retry(&cloud->device_state_backoff);
@@ -220,12 +228,6 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
       iota_weave_cloud_update_device_state(cloud);
       return true;
     }
-  }
-
-  if (iota_weave_local_command_queue_has_results_to_send(
-          cloud->command_queue)) {
-    iota_weave_cloud_dispatch_command_results(cloud);
-    return true;
   }
 
   // Bootup command queue query.
@@ -441,8 +443,8 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
       iota_buffer_reset(&cloud->scratch_buf);
       data = &cloud->scratch_buf;
 
-      IotaWeaveEncoderContext state_context = {
-          .cloud = cloud, .since = synced_version, .partial = true};
+      IotaWeaveEncoderContext state_context = {.cloud = cloud,
+                                               .since = synced_version};
       IotaJsonValue complete_object =
           iota_weave_cloud_command_state_patch_value_(&state_context);
       if (!iota_json_encode_value(&complete_object, data)) {
@@ -452,7 +454,7 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
 
     // TODO(awolter): Send ErrorData with abort messages.
 
-    iota_weave_cloud_device_state_set_partial_sync_pending(
+    iota_weave_cloud_device_state_set_sync_pending(
         &cloud->device_fsm, pending_version, cloud->providers->time);
   }
 
@@ -568,41 +570,15 @@ IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud) {
   return kIotaStatusSuccess;
 }
 
-IotaStatus iota_weave_cloud_encode_full_device_definition(IotaWeaveCloud* cloud,
-                                                          IotaBuffer* buffer) {
-  IotaWeaveEncoderContext state_context = {.cloud = cloud};
-  IotaJsonValue state_object =
-      iota_weave_cloud_device_definition_value_(&state_context);
-  if (!iota_json_encode_value(&state_object, buffer)) {
-    return kIotaStatusBufferTooSmall;
-  }
-  return kIotaStatusSuccess;
-}
-
-IotaStatus iota_weave_cloud_encode_partial_device_state(
-    IotaWeaveCloud* cloud,
-    IotaStateVersion since_version,
-    IotaBuffer* buffer) {
-  IotaWeaveEncoderContext state_context = {
-      .cloud = cloud, .since = since_version, .partial = true};
-
-  IotaJsonValue state_object =
-      iota_weave_cloud_device_definition_value_(&state_context);
-  if (!iota_json_encode_value(&state_object, buffer)) {
-    return kIotaStatusBufferTooSmall;
-  }
-  return kIotaStatusSuccess;
-}
-
 IotaStatus iota_weave_cloud_encode_patch_state(
     IotaWeaveCloud* cloud,
     IotaStateVersion since_version,
     IotaBuffer* buffer) {
-  IotaWeaveEncoderContext state_context = {
-      .cloud = cloud, .since = since_version, .partial = true};
+  IotaWeaveEncoderContext state_context = {.cloud = cloud,
+                                           .since = since_version};
 
   IotaJsonValue state_object =
-      iota_weave_cloud_device_patch_state_value_(&state_context);
+      iota_weave_cloud_device_state_patch_value_(&state_context);
   if (!iota_json_encode_value(&state_object, buffer)) {
     return kIotaStatusBufferTooSmall;
   }
@@ -660,7 +636,7 @@ static ssize_t patch_device_state_callback_(IotaStatus request_status,
         &cloud->device_state_backoff,
         kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,
         cloud->providers->time);
-    iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
+    iota_weave_cloud_device_state_request_sync(&cloud->device_fsm);
     return 0;
   }
 
@@ -677,8 +653,7 @@ static ssize_t patch_device_state_callback_(IotaStatus request_status,
     } else {
       IOTA_LOG_ERROR("Device state fatal error, status_code=%d",
                      response->http_status_code);
-      // Try again with a full sync next time.
-      iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
+      iota_weave_cloud_device_state_request_sync(&cloud->device_fsm);
       // Record as a failure to back-off.
       iota_http_backoff_state_increase_count(
           &cloud->device_state_backoff,
@@ -711,9 +686,7 @@ IotaStatus iota_weave_cloud_send_hello(IotaWeaveCloud* cloud) {
   IotaStateVersion pending_version =
       iota_device_get_state_version(cloud->device);
 
-  IotaWeaveEncoderContext state_context = {
-      .cloud = cloud, .partial = false,
-  };
+  IotaWeaveEncoderContext state_context = {.cloud = cloud, .full = true};
 
   IotaJsonObjectPair hello_details[] = {
       iota_json_object_pair(kInterfaceVersion,
@@ -721,7 +694,7 @@ IotaStatus iota_weave_cloud_send_hello(IotaWeaveCloud* cloud) {
       iota_json_object_pair(kFirmwareVersion,
                             iota_json_string(cloud->device->firmware_version)),
       iota_json_object_pair(
-          "state", iota_weave_cloud_full_device_state_value_(&state_context)),
+          "state", iota_weave_cloud_device_state_value_(&state_context)),
   };
 
   IotaConstBuffer hello_verb = iota_const_buffer_from_string(kHelloVerb);
@@ -745,7 +718,7 @@ IotaStatus iota_weave_cloud_send_hello(IotaWeaveCloud* cloud) {
       sizeof(url_parts) / sizeof(url_parts[0]), &hello_verb,
       &cloud->scratch_buf, send_hello_callback_, false);
 
-  iota_weave_cloud_device_state_set_partial_sync_pending(
+  iota_weave_cloud_device_state_set_sync_pending(
       &cloud->device_fsm, pending_version, cloud->providers->time);
 
   if (!is_iota_status_success(send_status)) {
@@ -764,99 +737,42 @@ IotaStatus iota_weave_cloud_send_hello(IotaWeaveCloud* cloud) {
 IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Updating Device State");
 
-  static const size_t url_parts_without_patchstate = 2;
-  static const size_t url_parts_with_patchstate = 3;
-
   IotaConstBuffer url_parts[] = {
       iota_const_buffer_from_string(kWeaveServiceUrl),
       iota_const_buffer_from_string(cloud->settings->device_name),
-      iota_const_buffer_from_string(kPatchState),
   };
-  size_t url_parts_cnt = url_parts_without_patchstate;
 
-  // Record the pending version first.  If any changes race with the encoding,
-  // we will still be correct.
+  IotaConstBuffer patch_verb = iota_const_buffer_from_string(kPatchStateVerb);
+
   IotaStateVersion pending_version =
       iota_device_get_state_version(cloud->device);
 
-  bool full_sync =
-      is_iota_weave_cloud_device_state_full_sync_required(&cloud->device_fsm);
-
-  // Clear the buffer before either full or partial sync.
+  // Clear the buffer before a sync.
   iota_buffer_reset(&cloud->scratch_buf);
 
-  IotaHttpMethod send_method;
-
-  // Initiate full sync from unknown state
-  if (full_sync) {
-    send_method = kIotaHttpMethodPut;
-    IotaStatus encode_status = iota_weave_cloud_encode_full_device_definition(
-        cloud, &cloud->scratch_buf);
-    if (!is_iota_status_success(encode_status)) {
-      // TODO(jmccullough): How to recover?
-      iota_http_backoff_state_increase_count(
-          &cloud->device_state_backoff,
-          kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,
-          cloud->providers->time);
-      return IOTA_STATUS_AND_LOG_WARN(
-          encode_status, "Full state encoding error: %d", encode_status);
-    }
-    iota_weave_cloud_device_state_set_full_sync_pending(
-        &cloud->device_fsm, pending_version, cloud->providers->time);
-  // Initiate partial sync to update trait and non-trait changes.
-  } else if (!is_iota_state_version_before_equal(
-      cloud->device_fsm.device_channel_state_version,
-      iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm))) {
-    // TODO(shyamsundarp): If there are more non-trait changes that needs to use
-    // PATCH method, the above check should be replaced with a state.
-    // Methods setting the non-trait change should also be responsible for
-    // setting the new state. And the new state should be cleared within this
-    // block.
-    send_method = kIotaHttpMethodPatch;
-    IotaStatus encode_status = iota_weave_cloud_encode_partial_device_state(
-        cloud,
-        iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
-        &cloud->scratch_buf);
-    if (!is_iota_status_success(encode_status)) {
-      // TODO(jmccullough): How to recover?
-      iota_http_backoff_state_increase_count(
-          &cloud->device_state_backoff,
-          kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,
-          cloud->providers->time);
-      return IOTA_STATUS_AND_LOG_WARN(
-          encode_status, "Partial state encoding error: %d", encode_status);
-    }
-    iota_weave_cloud_device_state_set_partial_sync_pending(
-        &cloud->device_fsm, pending_version, cloud->providers->time);
-  // Initiate partial sync only for trait changes.
-  } else {
-    send_method = kIotaHttpMethodPost;
-    url_parts_cnt = url_parts_with_patchstate;
-    IotaStatus encode_status = iota_weave_cloud_encode_patch_state(
-        cloud,
-        iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
-        &cloud->scratch_buf);
-    if (!is_iota_status_success(encode_status)) {
-      // TODO(jmccullough): How to recover?
-      iota_http_backoff_state_increase_count(
-          &cloud->device_state_backoff,
-          kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,
-          cloud->providers->time);
-      return IOTA_STATUS_AND_LOG_WARN(
-          encode_status, "Patch state encoding error: %d", encode_status);
-    }
-    iota_weave_cloud_device_state_set_partial_sync_pending(
-        &cloud->device_fsm, pending_version, cloud->providers->time);
+  IotaStatus encode_status = iota_weave_cloud_encode_patch_state(
+      cloud,
+      iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm),
+      &cloud->scratch_buf);
+  if (!is_iota_status_success(encode_status)) {
+    // TODO(jmccullough): How to recover?
+    iota_http_backoff_state_increase_count(
+        &cloud->device_state_backoff,
+        kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,
+        cloud->providers->time);
+    return IOTA_STATUS_AND_LOG_WARN(
+        encode_status, "Patch state encoding error: %d", encode_status);
   }
+  iota_weave_cloud_device_state_set_sync_pending(
+      &cloud->device_fsm, pending_version, cloud->providers->time);
 
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
-      send_method, kIotaHttpContentTypeJson, cloud, url_parts, url_parts_cnt,
-      NULL, &cloud->scratch_buf, patch_device_state_callback_,
+      kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
+      sizeof(url_parts) / sizeof(url_parts[0]), &patch_verb,
+      &cloud->scratch_buf, patch_device_state_callback_,
       true /* status_only */);
 
   if (!is_iota_status_success(send_status)) {
-    // Try again with a full sync next time.
-    iota_weave_cloud_device_state_request_full_sync(&cloud->device_fsm);
     iota_http_backoff_state_increase_count(
         &cloud->device_state_backoff,
         kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,

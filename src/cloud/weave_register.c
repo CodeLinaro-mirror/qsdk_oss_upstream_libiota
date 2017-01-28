@@ -208,9 +208,7 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
   IotaStateVersion pending_version =
       iota_device_get_state_version(cloud->device);
 
-  IotaWeaveEncoderContext state_context = {
-      .cloud = cloud, .partial = false,
-  };
+  IotaWeaveEncoderContext state_context = {.cloud = cloud, .full = true};
 
   IotaJsonObjectPair device_details[] = {
       iota_json_object_pair(
@@ -225,7 +223,7 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
       iota_json_object_pair(kFirmwareVersion,
                             iota_json_string(cloud->device->firmware_version)),
       iota_json_object_pair(
-          "state", iota_weave_cloud_full_device_state_value_(&state_context)),
+          "state", iota_weave_cloud_device_state_value_(&state_context)),
   };
 
   IotaJsonObject device = iota_json_object(
@@ -245,7 +243,7 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
     return kIotaStatusJsonSerializationFailed;
   }
 
-  iota_weave_cloud_device_state_set_partial_sync_pending(
+  iota_weave_cloud_device_state_set_sync_pending(
       &cloud->device_fsm, pending_version, cloud->providers->time);
 
   return iota_weave_cloud_send_without_oauth(

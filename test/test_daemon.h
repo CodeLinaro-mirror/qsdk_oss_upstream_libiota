@@ -67,32 +67,20 @@ class TestDaemon {
   static std::string DeviceClaim();
 
   /**
-   * Returns a hard-coded state update string corresponding to the specified
-   * state.
-   */
-  static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
-
-  /**
    * Returns a hard-coded patch state update string corresponding to the
    * specified state.
    */
-  static std::string OnOffPatchStateUpdate(GoogOnOff_OnOffState state);
+  static std::string OnOffPatchStateUpdate(int version,
+                                           GoogOnOff_OnOffState state);
 
   /**
    * Returns a hard-coded patch state update string corresponding to the
    * specified state.
    */
   static std::string OnOffBrightnessPatchStateUpdate(
+      int version,
       GoogOnOff_OnOffState onoff_state,
       GoogBrightness_State* brightness_state);
-
-  /**
-   * Returns a hard-coded device channel update corresponding to the specified
-   * channel type.
-   */
-  static std::string DeviceChannelUpdate(
-      IotaWeaveCloudDeviceChannelType device_channel_type,
-      std::string gcm_registration_id);
 
   /**
    * Returns a hard-coded GCM registration response corresponding to the

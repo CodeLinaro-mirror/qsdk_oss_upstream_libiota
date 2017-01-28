@@ -78,74 +78,70 @@ std::string TestDaemon::DeviceClaim() {
   })'");
 }
 
-std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
-  return CompactJson(
-      StringPrintf(R"'({
-        "components":{
-          "powerSwitch":{
-            "traits":["onOff"],
-            "state":{"onOff":{"state":"%s"}}
-          }
-        }
-      })'",
-                   (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
-}
-
-std::string TestDaemon::OnOffPatchStateUpdate(GoogOnOff_OnOffState state) {
-  return CompactJson(
-      StringPrintf(R"'({
-        "patches": [
+std::string TestDaemon::OnOffPatchStateUpdate(int version,
+                                              GoogOnOff_OnOffState state) {
+  return CompactJson(StringPrintf(
+      R"'({
+        "name": "devices/TEST_DEVICE_ID",
+        "updateTimeMs": %d,
+        "statePatches": [
           {
-            "component": "powerSwitch",
             "patch": {
-                "onOff":{"state":"%s"}
-            }
+              "powerSwitch":{
+                "traits":["onOff"],
+                "state":{
+                  "onOff":{
+                    "state":"%s"
+                  }
+                }
+              }
+            },
+            "updateTimeMs": %d
           }
         ]
       })'",
-                   (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
+      version, (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"), version));
 }
 
 std::string TestDaemon::OnOffBrightnessPatchStateUpdate(
+    int version,
     GoogOnOff_OnOffState onoff_state,
     GoogBrightness_State* brightness_state) {
-  return CompactJson(
-      StringPrintf(R"'({
-        "patches": [
+  return CompactJson(StringPrintf(
+      R"'({
+        "name": "devices/TEST_DEVICE_ID",
+        "updateTimeMs": %d,
+        "statePatches": [
           {
-            "component": "powerSwitch",
             "patch": {
-                "onOff":{"state":"%s"}
-            }
+              "powerSwitch":{
+                "traits":["onOff"],
+                "state":{
+                  "onOff":{
+                    "state":"%s"
+                  }
+                }
+              }
+            },
+            "updateTimeMs": %d
           },
           {
-            "component": "dimmer",
             "patch": {
-                "brightness":{"brightness":%f}
-            }
+              "dimmer":{
+                "traits":["brightness"],
+                "state":{
+                  "brightness":{
+                    "brightness":%f
+                  }
+                }
+              }
+            },
+            "updateTimeMs": %d
           }
         ]
       })'",
-                   (onoff_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"),
-                   IOTA_MAP_GET(brightness_state, brightness)));
-}
-
-std::string TestDaemon::DeviceChannelUpdate(
-    IotaWeaveCloudDeviceChannelType device_channel_type,
-    std::string gcm_registration_id) {
-  if (device_channel_type == kIotaWeaveCloudDeviceChannelTypeGcm) {
-    return CompactJson(StringPrintf(
-        R"'({"channel":{
-          "supportedType":"gcm",
-          "gcmRegistrationId":"%s",
-          "gcmSenderId":"800881107873"}})'",
-        gcm_registration_id.c_str()));
-  }
-  return CompactJson(R"'({
-    "channel": {
-      "supportedType": "pull"
-    }
-  })'");
+      version, (onoff_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"),
+      version, IOTA_MAP_GET(brightness_state, brightness), version));
 }
 
 std::string TestDaemon::GcmRegistrationToken(std::string token) {
@@ -263,8 +259,6 @@ void TestDaemon::FakeGcmConnect() {
 
 void TestDaemon::FakeGcmDisable() {
   iota_gcm_state_set_unknown(&cloud()->gcm_fsm);
-  iota_weave_cloud_device_set_channel_type(
-      cloud(), kIotaWeaveCloudDeviceChannelTypePull);
 }
 
 void TestDaemon::FakeGcmSynchronization() {

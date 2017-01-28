@@ -923,8 +923,6 @@ TEST(WeaveTest, StateUpdateTest) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
-
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(
       daemon.httpc(),
@@ -948,7 +946,7 @@ TEST(WeaveTest, StateUpdateTest) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
                           TestDaemon::OnOffPatchStateUpdate(
-                              GoogOnOff_ON_OFF_STATE_OFF)))
+                              1, GoogOnOff_ON_OFF_STATE_OFF)))
       .Times(1)
       .WillRepeatedly(Return(&empty_server_state));
 
@@ -974,8 +972,6 @@ TEST(WeaveTest, TwoPatchesInPatchStateTest) {
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(
@@ -1005,7 +1001,7 @@ TEST(WeaveTest, TwoPatchesInPatchStateTest) {
   EXPECT_CALL(daemon.httpc(),
               GetResponse(kIotaHttpMethodPost, kDefaultDevicePatchStateUrl,
                           TestDaemon::OnOffBrightnessPatchStateUpdate(
-                              GoogOnOff_ON_OFF_STATE_OFF, brightness_state)))
+                              2, GoogOnOff_ON_OFF_STATE_OFF, brightness_state)))
       .Times(1)
       .WillRepeatedly(Return(&empty_server_state));
 
@@ -1016,14 +1012,12 @@ TEST(WeaveTest, TwoPatchesInPatchStateTest) {
   EXPECT_FALSE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 }
 
-TEST(WeaveTest, LargePartialStateUpdateFailure) {
+TEST(WeaveTest, LargeStateUpdateFailure) {
   TestDaemon daemon;
   daemon.FakeGcmConnect();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
 
   TestHttpcJsonResponse empty_command_queue(R"'({})'");
   EXPECT_CALL(

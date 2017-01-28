@@ -31,17 +31,12 @@ extern "C" {
 typedef struct {
   const IotaWeaveCloud* cloud;
   IotaStateVersion since;
-  bool partial;
+  bool full;
 } IotaWeaveEncoderContext;
-
-/** Returns an IotaJsonValue to callback-encode the full device definition data.
- */
-IotaJsonValue iota_weave_cloud_device_definition_value_(
-    const IotaWeaveEncoderContext* context);
 
 /** Returns an IotaJsonValue to callback-encode the device patch state data.
  */
-IotaJsonValue iota_weave_cloud_device_patch_state_value_(
+IotaJsonValue iota_weave_cloud_device_state_patch_value_(
     const IotaWeaveEncoderContext* context);
 
 /** Returns an IotaJsonValue to callback-encode the state of the traits changed
@@ -52,7 +47,7 @@ IotaJsonValue iota_weave_cloud_command_state_patch_value_(
 
 /** Returns an IotaJsonValue to callback-encode the entire state of the device.
  */
-IotaJsonValue iota_weave_cloud_full_device_state_value_(
+IotaJsonValue iota_weave_cloud_device_state_value_(
     const IotaWeaveEncoderContext* context);
 
 #ifdef __cplusplus
