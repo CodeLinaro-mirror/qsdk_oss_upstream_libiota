@@ -30,15 +30,16 @@ extern "C" {
  * respectively.
  */
 #ifndef IOTA_LOG_LEVEL
-#ifdef NDEBUG
-// By default, no logging in production builds.
-#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
-#define IOTA_TRACE_MEMORY 0
-#else
-// Info level logging in debug builds.
 #define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_INFO
+#endif
+
+#ifndef IOTA_TRACE_MEMORY
 #define IOTA_TRACE_MEMORY 1
 #endif
+
+#ifdef NDEBUG
+#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
+#define IOTA_TRACE_MEMORY 0
 #endif
 
 #ifndef IOTA_OAUTH_URL
