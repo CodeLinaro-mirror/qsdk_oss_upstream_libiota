@@ -58,7 +58,6 @@ std::string TestDaemon::DeviceClaim() {
       "firmwareVersion": "temp_firmware_version",
       "state": {
         "powerSwitch": {
-          "traits": ["onOff"],
           "state": {
             "onOff": {
               "state": "on"
@@ -66,7 +65,6 @@ std::string TestDaemon::DeviceClaim() {
           }
         },
         "dimmer": {
-          "traits": ["brightness"],
           "state": {
             "brightness": {
               "brightness": 0.000000
@@ -82,13 +80,11 @@ std::string TestDaemon::OnOffPatchStateUpdate(int version,
                                               GoogOnOff_OnOffState state) {
   return CompactJson(StringPrintf(
       R"'({
-        "name": "devices/TEST_DEVICE_ID",
         "updateTimeMs": %d,
         "statePatches": [
           {
             "patch": {
               "powerSwitch":{
-                "traits":["onOff"],
                 "state":{
                   "onOff":{
                     "state":"%s"
@@ -109,13 +105,11 @@ std::string TestDaemon::OnOffBrightnessPatchStateUpdate(
     GoogBrightness_State* brightness_state) {
   return CompactJson(StringPrintf(
       R"'({
-        "name": "devices/TEST_DEVICE_ID",
         "updateTimeMs": %d,
         "statePatches": [
           {
             "patch": {
               "powerSwitch":{
-                "traits":["onOff"],
                 "state":{
                   "onOff":{
                     "state":"%s"
@@ -128,7 +122,6 @@ std::string TestDaemon::OnOffBrightnessPatchStateUpdate(
           {
             "patch": {
               "dimmer":{
-                "traits":["brightness"],
                 "state":{
                   "brightness":{
                     "brightness":%f

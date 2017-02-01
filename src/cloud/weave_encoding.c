@@ -20,22 +20,17 @@
 
 
 static const char kComponent[] = "component";
-static const char kName[] = "name";
 static const char kPatch[] = "patch";
 static const char kPatches[] = "patches";
 static const char kStateName[] = "state";
 static const char kStatePatch[] = "statePatch";
 static const char kStatePatches[] = "statePatches";
-static const char kTraitsName[] = "traits";
 static const char kUpdateTimeMs[] = "updateTimeMs";
 
 static bool trait_state_callback_(
     IotaJsonObjectCallbackContext* context,
     const void* data) {
   const IotaTrait* trait = (const IotaTrait*)data;
-
-  IotaJsonValue trait_names[] = {
-      iota_json_string(iota_trait_get_trait_name(trait))};
 
   IotaJsonValue state;
   if (!iota_trait_encode_state(trait, &state)) {
@@ -47,9 +42,6 @@ static bool trait_state_callback_(
   };
 
   IotaJsonObjectPair component_data[] = {
-      iota_json_object_pair(
-          kTraitsName, iota_json_array(trait_names, iota_json_array_count(
-                                                        sizeof(trait_names)))),
       iota_json_object_pair(
           kStateName, iota_json_object_value(iota_json_object(
                           trait_state_data, iota_json_object_pair_count(
@@ -138,9 +130,6 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
       continue;
     }
 
-    IotaJsonValue trait_names[] = {
-        iota_json_string(iota_trait_get_trait_name(trait))};
-
     IotaJsonValue state;
     if (!iota_trait_encode_state(trait, &state)) {
       return false;
@@ -151,10 +140,6 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
     };
 
     IotaJsonObjectPair component_data[] = {
-        iota_json_object_pair(
-            kTraitsName,
-            iota_json_array(trait_names,
-                            iota_json_array_count(sizeof(trait_names)))),
         iota_json_object_pair(
             kStateName, iota_json_object_value(iota_json_object(
                             trait_state_data, iota_json_object_pair_count(
@@ -177,12 +162,6 @@ static bool component_callback_(IotaJsonObjectCallbackContext* context,
 static bool device_state_patch_callback_(IotaJsonObjectCallbackContext* context,
                                          const void* data) {
   IotaWeaveEncoderContext* state_context = (IotaWeaveEncoderContext*)data;
-  IotaJsonObjectPair name_pair = iota_json_object_pair(
-      kName, iota_json_string(state_context->cloud->settings->device_name));
-
-  if (!iota_json_object_callback_append(context, &name_pair)) {
-    return false;
-  }
 
   // Send the time that the patch was assembled. Although the json key states
   // time in milliseconds, we use a monotonically increasing device state
