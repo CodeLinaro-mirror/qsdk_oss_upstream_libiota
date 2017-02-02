@@ -117,3 +117,8 @@ exercise the Weave server and an Iota device during an integration test.
 ## Contributing
 
 See the [repository style guide](/docs/STYLE.md).
+
+## Community
+Join the [IOT developer community](
+https://plus.google.com/communities/107507328426910012281) to post questions and
+to participate in discussions.
