@@ -1,3 +1,23 @@
+# 2017-02-03, 1.1.0
+
+Version 1.1.0 is suitable for use on production devices. There is no code change
+in the iota library since 1.1.0-rc-1 release apart from version change and
+document updates.
+
+## Known Issues
+
+*   QC4010 firmware 5.0.0.71 has the following known issues. Please follow up
+    with Qualcomm for fixes for these issues.
+    *   Rare Wifi connectivity issues are seen, where a previously working and
+        connected device loses Wifi connectivity and cannot reconnect without a
+        device reset.
+    *   A stability issue is seen when numerous https requests are made within a
+        short timespan. This issue has been fixed by Qualcomm but a release has
+        not been posted.
+    *   Time module goes into a bad state on specific dates like Nov 30th, 2016
+        or Jan 31st 2017. Qualcomm has identified a fix for this issue but is
+        not available as part of a released SDK.
+
 # 2017-01-23, 1.1.0-rc-1
 
 This release includes bug fixes, CTS enhancements and improvements in example

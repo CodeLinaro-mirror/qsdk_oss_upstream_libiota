@@ -57,6 +57,9 @@ make clean && make EXTRA_COMMON_FLAGS="-DNDEBUG" -j8
 Note that in this mode, you should not override the `-DIOTA_LOG_LEVEL` explicitly
 on make command line arguments.
 
+Please refer to [PRODUCTION_GUIDELINES](/docs/PRODUCTION_GUIDELINES.md)
+for other recommendations.
+
 ## Create a Flash Image
 
 The qonstruct tool converts the .out file to a flash image that can be installed

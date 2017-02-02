@@ -50,6 +50,9 @@ make clean && make -C examples/host/light EXTRA_COMMON_FLAGS="-DNDEBUG" -j8
 Note that in this mode, you should not override the `-DIOTA_LOG_LEVEL` explicitly
 on make command line arguments.
 
+Please refer to [PRODUCTION_GUIDELINES](/docs/PRODUCTION_GUIDELINES.md)
+for other recommendations.
+
 ## System Time
 
 Please refer to [SYSTEM_TIME](/docs/SYSTEM_TIME.md) for information on system
