@@ -365,6 +365,13 @@ class TestHttpcProvider {
   }
 
   /**
+   * Sets the response of all future calls to send_request. If this is set to a
+   * failure, then all future requests will fail until this is called again to
+   * set the response to a success.
+   */
+  void SetSendRequestResponse(IotaStatus status);
+
+  /**
    * Stub used for executing send_request.
    */
   IotaStatus SendRequest(IotaHttpClientRequest* request,
@@ -400,6 +407,8 @@ class TestHttpcProvider {
   ProviderHeader provider_ = {};
 
   bool is_connected_ = true;
+
+  IotaStatus send_request_response_ = kIotaStatusSuccess;
 
   std::mutex requests_mutex_;
   std::list<std::unique_ptr<TestHttpcActiveRequest>> active_requests_;

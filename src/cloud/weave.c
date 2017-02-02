@@ -772,6 +772,7 @@ IotaStatus iota_weave_cloud_update_device_state(IotaWeaveCloud* cloud) {
       true /* status_only */);
 
   if (!is_iota_status_success(send_status)) {
+    iota_weave_cloud_device_state_request_sync(&cloud->device_fsm);
     iota_http_backoff_state_increase_count(
         &cloud->device_state_backoff,
         kIotaWeaveCloudDeviceStateBackoffMaxIntervalSeconds,

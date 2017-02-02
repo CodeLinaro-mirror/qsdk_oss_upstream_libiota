@@ -1360,6 +1360,44 @@ TEST(WeaveTest, OnlineStatusEventCallback) {
   EXPECT_FALSE(event_data.online_status_changed.online);
 }
 
+TEST(WeaveTest, PatchStateSendRequestFails) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcJsonResponse empty_command_queue(R"'({})'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
+      .WillOnce(Return(&empty_command_queue));
+
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&empty_hello_response));
+
+  daemon.RunUntilInactive();
+
+  daemon.httpc().SetSendRequestResponse(kIotaStatusHttpUrlTooLong);
+
+  GoogOnOff_State* onoff_state = GoogOnOff_get_state(daemon.on_off());
+  IOTA_MAP_SET(onoff_state, state, GoogOnOff_ON_OFF_STATE_OFF);
+
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+  daemon.RunUntilInactive();
+
+  // We should retry the patchState
+  EXPECT_TRUE(iota_weave_cloud_should_update_device_state(daemon.cloud()));
+}
+
 }  //  namespace
 }  //  namespace testing
 }  //  namespace iota
