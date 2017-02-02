@@ -404,8 +404,7 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
                                                    cloud->providers->time);
 
   if (cloud->device_fsm.device_state == kIotaWeaveCloudDeviceStatePending) {
-    iota_weave_cloud_device_state_set_complete(&cloud->device_fsm,
-                                               cloud->providers->time);
+    iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
   }
 
   IOTA_LOG_DEBUG("command_state response: %s",
