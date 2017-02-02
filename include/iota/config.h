@@ -23,6 +23,15 @@ extern "C" {
 
 #include "iota/log_levels.h"
 
+#ifdef NDEBUG
+#ifndef IOTA_LOG_LEVEL
+#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
+#endif
+#ifndef IOTA_TRACE_MEMORY
+#define IOTA_TRACE_MEMORY 0
+#endif
+#endif
+
 /**
  * IOTA_LOG_LEVEL is used to configure the verbosity of logging.
  * Set this to a number between 0 and 4.  Zero turns off logging.  One through
@@ -35,11 +44,6 @@ extern "C" {
 
 #ifndef IOTA_TRACE_MEMORY
 #define IOTA_TRACE_MEMORY 1
-#endif
-
-#ifdef NDEBUG
-#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
-#define IOTA_TRACE_MEMORY 0
 #endif
 
 #ifndef IOTA_OAUTH_URL
