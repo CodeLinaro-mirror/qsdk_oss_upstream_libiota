@@ -41,12 +41,10 @@ static const char kProvisionId[] = "provisionId";
 
 bool iota_weave_get_claim_results_(const IotaConstBuffer* result_json,
                                    IotaConstBuffer* device_id,
-                                   IotaConstBuffer* auth_code,
-                                   IotaConstBuffer* gcm_registration_id) {
+                                   IotaConstBuffer* auth_code) {
   // Initialize the buffers to null.
   *device_id = iota_const_buffer(NULL, 0);
   *auth_code = iota_const_buffer(NULL, 0);
-  *gcm_registration_id = iota_const_buffer(NULL, 0);
 
   IotaJsonContext json_context;
   IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
@@ -56,10 +54,8 @@ bool iota_weave_get_claim_results_(const IotaConstBuffer* result_json,
 
   IotaField fields[] = {
       iota_field_byte_array("deviceId", device_id, kIotaFieldRequired),
-      iota_field_byte_array("authorizationCode", auth_code, kIotaFieldRequired),
-      iota_field_byte_array("gcmRegistrationId", gcm_registration_id,
-                            kIotaFieldRequired),
-  };
+      iota_field_byte_array("authorizationCode", auth_code,
+                            kIotaFieldRequired)};
 
   IotaStatus scan_status = iota_scan_json(&json_context, fields,
                                           iota_field_count(sizeof(fields)), 0);
@@ -104,10 +100,9 @@ ssize_t claim_registration_(IotaStatus request_status,
     case kIotaWeaveCloudStateRegistrationStarted: {
       IotaConstBuffer device_id;
       IotaConstBuffer auth_code;
-      IotaConstBuffer gcm_registration_id;
       if (!is_iota_status_success(request_status) ||
-          !iota_weave_get_claim_results_(&result_bytes, &device_id, &auth_code,
-                                         &gcm_registration_id)) {
+          !iota_weave_get_claim_results_(&result_bytes, &device_id,
+                                         &auth_code)) {
         IOTA_LOG_WARN("Registration claim failed:");
         IOTA_LOG_LINES_WARN(result_bytes);
         // TODO(borthakur): Define new registration failure enums.
@@ -119,11 +114,6 @@ ssize_t claim_registration_(IotaStatus request_status,
           iota_settings_set_device_id(cloud->settings, &device_id);
       if (!is_iota_status_success(settings_status)) {
         register_failure_(cloud, settings_status);
-        break;
-      }
-
-      if (!iota_gcm_update_registration_id(cloud, gcm_registration_id)) {
-        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
         break;
       }
 

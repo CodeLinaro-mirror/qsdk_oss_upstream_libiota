@@ -41,22 +41,20 @@ namespace iota {
 namespace testing {
 namespace {
 
-static constexpr char kRealisticDeviceId[] =
+static const std::string kRealisticDeviceId =
     "460f5b2c-758a-7298-3f2a-60e3c5761234";
 
-static constexpr char kClaimResponse[] =
+static const std::string kClaimResponse =
     R"'({
-    "deviceId":, ")'" +
+    "deviceId": ")'" +
     kRealisticDeviceId + R"'(",
     "authorizationCode": "open the pod bay doors hal",
-    "gcmRegistrationId": "my_push_token"
   })'";
 
-static constexpr char kInvalidClaimResponse[] =
+static const std::string kInvalidClaimResponse =
     R"'({
-    "deviceId":, ")'" +
-    kRealisticDeviceId + R"'(",
-    "authorizationCode": "open the pod bay doors hal"
+    "deviceId": ")'" +
+    kRealisticDeviceId + R"'("
   })'";
 
 static constexpr char kOAuthToken[] =
@@ -135,12 +133,13 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
               GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
       .WillOnce(Return(&oauth_token_response));
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodPost,
-                  IOTA_WEAVE_URL "/devices/" kRealisticDeviceId ":hello", _))
-      .WillOnce(Return(&empty_hello_response));
+  TestHttpcJsonResponse hello_response(
+      R"'({"gcmRegistrationId": "my_push_token"})'");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
+                                          IOTA_WEAVE_URL "/devices/" +
+                                              kRealisticDeviceId + ":hello",
+                                          _))
+      .WillOnce(Return(&hello_response));
 
   // Once the device is GCM registered, it will also connect to GCM.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
@@ -406,6 +405,100 @@ TEST(WeaveRegistrationTest, RegistrationFlow_OAuthRequestErrorResponse) {
   EXPECT_EQ(kIotaStatusRegistrationFailedOAuth, callback_data.claim_status);
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
             iota_weave_cloud_get_state(daemon.cloud()));
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_HelloRequestErrorResponse) {
+  TestDaemon daemon;
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  ClaimCallbackData callback_data;
+
+  TestHttpcJsonResponse claim_response(kClaimResponse);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          std::string(kBaseClaimUrl) + TestDaemon::kApiKey,
+                          TestDaemon::DeviceClaim()))
+      .WillOnce(Return(&claim_response));
+
+  std::string expected_oauth_data =
+      std::string("client_id=") + TestDaemon::kClientId + "&redirect_uri=oob" +
+      "&client_secret=" + TestDaemon::kClientSecret +
+      "&grant_type=authorization_code" + "&code=open+the+pod+bay+doors+hal";
+
+  TestHttpcJsonResponse oauth_token_response(kOAuthToken);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
+      .WillOnce(Return(&oauth_token_response));
+
+  TestHttpcRequestErrorResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          IOTA_WEAVE_URL
+                          "/devices/460f5b2c-758a-7298-3f2a-60e3c5761234:hello",
+                          _))
+      .WillOnce(Return(&error_response));
+
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &claim_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusSuccess, callback_data.claim_status);
+
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  EXPECT_EQ(kIotaWeaveCloudHelloUnknown, daemon.cloud()->hello_state);
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_BadHelloResponse) {
+  TestDaemon daemon;
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  ClaimCallbackData callback_data;
+
+  TestHttpcJsonResponse claim_response(kClaimResponse);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          std::string(kBaseClaimUrl) + TestDaemon::kApiKey,
+                          TestDaemon::DeviceClaim()))
+      .WillOnce(Return(&claim_response));
+
+  std::string expected_oauth_data =
+      std::string("client_id=") + TestDaemon::kClientId + "&redirect_uri=oob" +
+      "&client_secret=" + TestDaemon::kClientSecret +
+      "&grant_type=authorization_code" + "&code=open+the+pod+bay+doors+hal";
+
+  TestHttpcJsonResponse oauth_token_response(kOAuthToken);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
+      .WillOnce(Return(&oauth_token_response));
+
+  TestHttpcJsonResponse empty_response(R"'({})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          IOTA_WEAVE_URL
+                          "/devices/460f5b2c-758a-7298-3f2a-60e3c5761234:hello",
+                          _))
+      .WillOnce(Return(&empty_response));
+
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &claim_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusSuccess, callback_data.claim_status);
+
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  EXPECT_EQ(kIotaWeaveCloudHelloUnknown, daemon.cloud()->hello_state);
 }
 
 }  //  namespace

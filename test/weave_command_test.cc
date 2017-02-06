@@ -63,11 +63,6 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
   TestHttpcJsonResponse patch_result("");
   std::string expected = CompactJson("");
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
@@ -93,11 +88,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchAbortErrors) {
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&error_queue));
-
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
 
   TestHttpcJsonResponse patch_result("");
   std::string good_expected = CompactJson("");
@@ -131,11 +121,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
   TestHttpcJsonResponse patch_result("");
   std::string expected = CompactJson("");
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
@@ -168,11 +153,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchSingleExecution) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&multi_cmdq))
       .RetiresOnSaturation();
-
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
 
   TestHttpcJsonResponse first_patch_result("");
 
@@ -208,11 +188,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchWithPersistentStateFailures) {
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
 
   // Consistently fail the state update requests.
   TestHttpcFatalResponse fatal_error;
@@ -375,11 +350,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchDuplicateCommand) {
 
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
   TestCommand cmd = TestCommand::BuildOnOff("THE_ONE_COMMAND_ID");
 
   TestHttpcJsonResponse command_queue(TestCommandQueue({cmd}).ToString());
@@ -482,11 +452,6 @@ TEST(WeaveCommandTest, TestGcmCommandCompletion) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&empty_command_queue));
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
   daemon.RunUntilInactive();
 
   // After the initial empty command queue, return what hasn't been acked.
@@ -585,11 +550,6 @@ TEST(WeaveCommandTest, TestUnNotifiedCommandCompletion) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillRepeatedly(Return(&queue_response));
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
   TestHttpcJsonResponse patch_success(R"'({})'");
   TestHttpcJsonResponse ack_success(R"'({})'");
 
@@ -617,11 +577,6 @@ TEST(WeaveCommandTest, CommandQueueDispatchRequestErrorResponse) {
   daemon.FakeGcmDisable();
 
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
 
   TestCommand cmd = TestCommand::BuildOnOff("SOME_COMMAND_ID");
 
@@ -674,11 +629,6 @@ TEST(WeaveCommandTest, CommandQueueRequestErrorResponse) {
       GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
       .WillOnce(Return(&non_empty_command_queue));
 
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
   TestHttpcRequestErrorResponse error_response;
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
                                           StartsWith(kDefaultCommandUrl), _))
@@ -719,13 +669,6 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  TestHttpcJsonResponse empty_hello_response(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
-      .WillOnce(Return(&empty_hello_response));
-
-  daemon.RunOnce();
 
   // Set the scratch capacity to slightly lower than the length of the encoded
   // command result (command result len = 31 bytes, error message is 21 bytes).

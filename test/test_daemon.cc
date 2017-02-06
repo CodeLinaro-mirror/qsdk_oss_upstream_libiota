@@ -50,11 +50,11 @@ constexpr const char TestDaemon::kTestGcmRegistrationId[];
 std::string TestDaemon::DeviceClaim() {
   return CompactJson(R"'({
     "provisionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "oauthClientId": "TEST_CLIENT_ID",
     "serialNumber": "temp_serial_number",
     "modelManifestId": "AIAAA",
     "interfaceVersion": "0",
-    "firmwareVersion": "temp_firmware_version",
-    "oauthClientId": "TEST_CLIENT_ID"
+    "firmwareVersion": "temp_firmware_version"
   })'");
 }
 
@@ -214,10 +214,15 @@ bool TestDaemon::RunOnce() {
 void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   cloud()->state = kIotaWeaveCloudStateRegistrationComplete;
   cloud()->oauth_state = kIotaWeaveCloudOAuthStateReady;
+  cloud()->hello_state = kIotaWeaveCloudHelloComplete;
   strcpy(settings()->device_id, kTestDeviceId);
   strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
   strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);
   settings()->oauth2_expiration_time = access_expiration_time;
+}
+
+void TestDaemon::FakeHelloReset() {
+  iota_weave_cloud_initial_state_update_set_unknown(cloud());
 }
 
 void TestDaemon::FakeGcmReset() {

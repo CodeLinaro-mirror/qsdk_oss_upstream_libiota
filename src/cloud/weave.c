@@ -584,30 +584,63 @@ IotaStatus iota_weave_cloud_encode_patch_state(
   return kIotaStatusSuccess;
 }
 
+bool iota_weave_get_hello_results_(const IotaConstBuffer* result_json,
+                                   IotaConstBuffer* provision_id,
+                                   IotaConstBuffer* gcm_registration_id) {
+  // Initialize the buffers to null.
+  *provision_id = iota_const_buffer(NULL, 0);
+  *gcm_registration_id = iota_const_buffer(NULL, 0);
+
+  IotaJsonContext json_context;
+  IotaStatus tokenize_status = iota_tokenize_json(&json_context, result_json);
+  if (!is_iota_status_success(tokenize_status)) {
+    return false;
+  }
+
+  IotaField fields[] = {
+      iota_field_byte_array("provisionId", provision_id, kIotaFieldOptional),
+      iota_field_byte_array("gcmRegistrationId", gcm_registration_id,
+                            kIotaFieldOptional)};
+
+  IotaStatus scan_status = iota_scan_json(&json_context, fields,
+                                          iota_field_count(sizeof(fields)), 0);
+
+  if (!fields[0].is_present && !fields[1].is_present) {
+    return false;
+  }
+  return is_iota_status_success(scan_status);
+}
+
+static void hello_failure_(IotaWeaveCloud* cloud) {
+  iota_http_backoff_state_increase_count(
+      &cloud->weave_backoff, kIotaWeaveCloudWeaveBackoffMaxIntervalSeconds,
+      cloud->providers->time);
+  iota_weave_cloud_device_state_set_failure(&cloud->device_fsm, NULL);
+  iota_weave_cloud_initial_state_update_set_unknown(cloud);
+}
+
 static ssize_t send_hello_callback_(IotaStatus request_status,
                                     IotaHttpClientResponse* response,
                                     void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
+  IotaConstBuffer result_bytes =
+      iota_const_buffer_from_buffer(&response->data_buf);
+  IotaConstBuffer provision_id;
+  IotaConstBuffer gcm_registration_id;
 
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("Device hello error status_code=%d", request_status);
-    iota_http_backoff_state_increase_count(
-        &cloud->weave_backoff, kIotaWeaveCloudWeaveBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    iota_weave_cloud_device_state_set_failure(&cloud->device_fsm, NULL);
-    iota_weave_cloud_initial_state_update_set_unknown(cloud);
+    hello_failure_(cloud);
     return 0;
   }
 
-  if (!is_iota_http_success(response)) {
+  if (!is_iota_http_success(response) ||
+      !iota_weave_get_hello_results_(&result_bytes, &provision_id,
+                                     &gcm_registration_id)) {
     IOTA_LOG_ERROR(
         "Hello received error response.  status_code=%d, response=%s",
         response->http_status_code, iota_buffer_str_ptr(&response->data_buf));
-    iota_http_backoff_state_increase_count(
-        &cloud->weave_backoff, kIotaWeaveCloudWeaveBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    iota_weave_cloud_device_state_set_failure(&cloud->device_fsm, NULL);
-    iota_weave_cloud_initial_state_update_set_unknown(cloud);
+    hello_failure_(cloud);
 
     if (is_iota_http_auth_failure(response)) {
       initiate_oauth_refresh_(cloud);
@@ -616,7 +649,12 @@ static ssize_t send_hello_callback_(IotaStatus request_status,
     return iota_buffer_get_length(&response->data_buf);
   }
 
-  // TODO(awolter): Handle registration migration and updating GCM id.
+  // TODO(awolter): Handle migration on receipt of a provision_id.
+
+  if (!iota_gcm_update_registration_id(cloud, gcm_registration_id)) {
+    hello_failure_(cloud);
+    return iota_buffer_get_length(&response->data_buf);
+  }
 
   IOTA_LOG_INFO("Hello Succeeded");
   iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
