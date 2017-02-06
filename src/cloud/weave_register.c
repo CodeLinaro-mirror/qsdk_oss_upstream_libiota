@@ -37,6 +37,7 @@ static const char kSerialNumber[] = "serialNumber";
 static const char kModelManifestId[] = "modelManifestId";
 static const char kInterfaceVersion[] = "interfaceVersion";
 static const char kFirmwareVersion[] = "firmwareVersion";
+static const char kProvisionId[] = "provisionId";
 
 bool iota_weave_get_claim_results_(const IotaConstBuffer* result_json,
                                    IotaConstBuffer* device_id,
@@ -167,7 +168,7 @@ ssize_t claim_registration_(IotaStatus request_status,
 
       IOTA_LOG_INFO("Registration Complete");
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
-      iota_weave_cloud_initial_state_update_set_complete(cloud);
+      iota_weave_cloud_initial_state_update_set_unknown(cloud);
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
       // Initial update baked into the registration process.
       iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
@@ -188,7 +189,7 @@ ssize_t claim_registration_(IotaStatus request_status,
 }
 
 IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
-                               const char* registration_ticket) {
+                               const char* provision_id) {
   if (!iota_settings_has_oauth2_api_keys(cloud->settings)) {
     return kIotaStatusOAuthCredentialsMissing;
   }
@@ -208,9 +209,8 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
   IotaStateVersion pending_version =
       iota_device_get_state_version(cloud->device);
 
-  IotaWeaveEncoderContext state_context = {.cloud = cloud, .full = true};
-
-  IotaJsonObjectPair device_details[] = {
+  IotaJsonObjectPair values[] = {
+      iota_json_object_pair(kProvisionId, iota_json_string(provision_id)),
       iota_json_object_pair(
           kOauthClientId,
           iota_json_string(cloud->settings->oauth2_keys.oauth2_client_id)),
@@ -221,19 +221,7 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
       iota_json_object_pair(kInterfaceVersion,
                             iota_json_string(cloud->device->interface_version)),
       iota_json_object_pair(kFirmwareVersion,
-                            iota_json_string(cloud->device->firmware_version)),
-      iota_json_object_pair(
-          "state", iota_weave_cloud_device_state_value_(&state_context)),
-  };
-
-  IotaJsonObject device = iota_json_object(
-      device_details, iota_json_object_pair_count(sizeof(device_details)));
-
-  IotaJsonObjectPair values[] = {
-      iota_json_object_pair("provisionId",
-                            iota_json_string(registration_ticket)),
-      iota_json_object_pair("device", iota_json_object_value(device)),
-  };
+                            iota_json_string(cloud->device->firmware_version))};
 
   IotaJsonObject registration_object =
       iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
@@ -254,7 +242,7 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
 }
 
 void iota_weave_cloud_register(IotaWeaveCloud* cloud,
-                               const char* provisioned_id,
+                               const char* provision_id,
                                IotaWeaveCloudRegistrationComplete callback,
                                void* callback_data) {
   if (cloud->registration_callback != NULL || callback == NULL) {
@@ -276,7 +264,7 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
 
   cloud->state = kIotaWeaveCloudStateRegistrationStarted;
 
-  IotaStatus status = send_claim_request_(cloud, provisioned_id);
+  IotaStatus status = send_claim_request_(cloud, provision_id);
 
   if (!is_iota_status_success(status)) {
     register_failure_(cloud, kIotaStatusRegistrationFailedInit);

@@ -41,16 +41,21 @@ namespace iota {
 namespace testing {
 namespace {
 
+static constexpr char kRealisticDeviceId[] =
+    "460f5b2c-758a-7298-3f2a-60e3c5761234";
+
 static constexpr char kClaimResponse[] =
     R"'({
-    "deviceId": "460f5b2c-758a-7298-3f2a-60e3c5761234",
+    "deviceId":, ")'" +
+    kRealisticDeviceId + R"'(",
     "authorizationCode": "open the pod bay doors hal",
     "gcmRegistrationId": "my_push_token"
   })'";
 
 static constexpr char kInvalidClaimResponse[] =
     R"'({
-    "deviceId": "460f5b2c-758a-7298-3f2a-60e3c5761234",
+    "deviceId":, ")'" +
+    kRealisticDeviceId + R"'(",
     "authorizationCode": "open the pod bay doors hal"
   })'";
 
@@ -130,6 +135,13 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
               GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
       .WillOnce(Return(&oauth_token_response));
 
+  TestHttpcJsonResponse empty_hello_response(R"'({})'");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  IOTA_WEAVE_URL "/devices/" kRealisticDeviceId ":hello", _))
+      .WillOnce(Return(&empty_hello_response));
+
   // Once the device is GCM registered, it will also connect to GCM.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   gcm_connect_response.AddChunk("10\n[[0,[{}]]]");
@@ -156,8 +168,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(daemon.cloud()));
 
-  EXPECT_EQ(std::string("460f5b2c-758a-7298-3f2a-60e3c5761234"),
-            daemon.settings()->device_id);
+  EXPECT_EQ(std::string(kRealisticDeviceId), daemon.settings()->device_id);
   EXPECT_EQ(std::string("daisy daisy"), daemon.settings()->oauth2_access_token);
   EXPECT_EQ(daemon.time().now() + 3523,
             daemon.settings()->oauth2_expiration_time);

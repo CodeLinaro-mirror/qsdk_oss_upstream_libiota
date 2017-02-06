@@ -50,29 +50,11 @@ constexpr const char TestDaemon::kTestGcmRegistrationId[];
 std::string TestDaemon::DeviceClaim() {
   return CompactJson(R"'({
     "provisionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "device": {
-      "oauthClientId": "TEST_CLIENT_ID",
-      "serialNumber": "temp_serial_number",
-      "modelManifestId": "AIAAA",
-      "interfaceVersion": "0",
-      "firmwareVersion": "temp_firmware_version",
-      "state": {
-        "powerSwitch": {
-          "state": {
-            "onOff": {
-              "state": "on"
-            }
-          }
-        },
-        "dimmer": {
-          "state": {
-            "brightness": {
-              "brightness": 0.000000
-            }
-          }
-        }
-      }
-    }
+    "serialNumber": "temp_serial_number",
+    "modelManifestId": "AIAAA",
+    "interfaceVersion": "0",
+    "firmwareVersion": "temp_firmware_version",
+    "oauthClientId": "TEST_CLIENT_ID"
   })'");
 }
 

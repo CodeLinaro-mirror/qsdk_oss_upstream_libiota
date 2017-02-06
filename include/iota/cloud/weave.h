@@ -122,7 +122,7 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud);
  * failure.
  */
 void iota_weave_cloud_register(IotaWeaveCloud* cloud,
-                               const char* provisioned_id,
+                               const char* provision_id,
                                IotaWeaveCloudRegistrationComplete callback,
                                void* callback_data);
 
