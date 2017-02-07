@@ -130,6 +130,7 @@ class TestContext(object):
       self.device_delete()
 
   def reset_device(self):
+    print 'Resetting device'
     self.devobj.reset()
 
     if not self.devobj.wait_for_shell():
@@ -205,6 +206,11 @@ class TestContext(object):
     else:
       return None
 
+  def register_complete(self, device_id):
+    self.device_status = DeviceStatus.DEVICE_REGISTERED
+    self.device_id = device_id
+    return self.device_id
+
   def register(self, retry_cnt=MAX_REGISTRATION_TRIES):
     """Method to register a device to weave_server."""
     device_id = None
@@ -212,14 +218,12 @@ class TestContext(object):
     while device_id is None:
       if tries > retry_cnt:
         print 'Exhausted max tries for registration.'
-        return device_id
+        return None
       if tries > 0:
         print 'Retry #%d to register device.' % (tries)
       device_id = self.__register()
       tries += 1
-    self.device_status = DeviceStatus.DEVICE_REGISTERED
-    self.device_id = device_id
-    return self.device_id
+    return self.register_complete(device_id)
 
   def get_delay(self):
     return self.delay
@@ -313,8 +317,6 @@ class TestContext(object):
     except pexpect.TIMEOUT:
       # Normal behavior
       pass
-    except:
-      raise Exception('Failed due to unexpected error in serial output')
 
   def verify_device_resource_output(self, test_delay, out_file, expect_list):
     """API to check expected item is present in device resource output."""
