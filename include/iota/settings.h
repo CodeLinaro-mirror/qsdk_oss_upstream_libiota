@@ -32,7 +32,6 @@ extern "C" {
 static const char kDeviceIdPrefix[] = "devices/";
 
 #define IOTA_MAX_OAUTH2_TOKEN_LEN 512
-#define IOTA_MAX_GCM_REGISTRATION_ID_LEN 256
 #define IOTA_MAX_DEVICE_ID_LEN 64
 #define IOTA_MAX_DEVICE_NAME_LEN \
   IOTA_MAX_DEVICE_ID_LEN + sizeof(kDeviceIdPrefix)
@@ -50,8 +49,6 @@ typedef struct {
   char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_access_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   int32_t oauth2_expiration_time;
-
-  char gcm_registration_id[IOTA_MAX_GCM_REGISTRATION_ID_LEN];
 
   uint32_t version;
   uint32_t persisted_version;
@@ -79,9 +76,6 @@ IotaStatus iota_settings_set_oauth2_refresh_token(IotaSettings* settings,
 IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
                                                  const IotaConstBuffer* token,
                                                  time_t expiration_time);
-
-IotaStatus iota_settings_set_gcm_registration_id(IotaSettings* settings,
-                                                 const IotaConstBuffer* id);
 
 /**
  * Returns true if any of the fields have been mutated by a set_ function and

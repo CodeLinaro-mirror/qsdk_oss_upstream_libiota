@@ -169,8 +169,6 @@ void TestDaemon::Reset() {
   device_settings->oauth2_keys.oauth2_api_key = kApiKey;
   device_settings->oauth2_keys.oauth2_client_id = kClientId;
   device_settings->oauth2_keys.oauth2_client_secret = kClientSecret;
-  strncpy(settings()->gcm_registration_id, kTestGcmRegistrationId,
-          sizeof(kTestGcmRegistrationId));
 }
 
 void TestDaemon::SetConnected(bool is_connected) {
@@ -218,6 +216,8 @@ void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   strcpy(settings()->device_id, kTestDeviceId);
   strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
   strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);
+  strncpy(cloud()->gcm_fsm.gcm_registration_id, kTestGcmRegistrationId,
+          sizeof(kTestGcmRegistrationId));
   settings()->oauth2_expiration_time = access_expiration_time;
 }
 

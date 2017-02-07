@@ -23,6 +23,8 @@ extern "C" {
 
 #include "iota/config.h"
 
+#define IOTA_MAX_GCM_REGISTRATION_ID_LEN 256
+
 typedef enum {
   kIotaGcmUnknown = 0,
   kIotaGcmDisconnected = 1,
@@ -44,6 +46,9 @@ typedef struct {
   // latest notification matches the last command executed.  We track the last
   // command_id notified while in the desynchronized state.
   char latest_notified_command_id[IOTA_WEAVE_COMMAND_ID_SIZE];
+  // Store the GCM registration id so that we can connect to GCM. This is passed
+  // to us with `hello` when we boot up.
+  char gcm_registration_id[IOTA_MAX_GCM_REGISTRATION_ID_LEN];
 } IotaGcmStateMachine;
 
 /**

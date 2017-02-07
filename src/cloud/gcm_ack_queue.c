@@ -88,7 +88,7 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
 
   IotaHttpFormValue values[] = {
       iota_http_form_buffer_value(kGcmMessageIdName, gcm_message_id),
-      iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id),
+      iota_http_form_value(kGcmTokenName, cloud->gcm_fsm.gcm_registration_id),
   };
 
   iota_buffer_reset(&cloud->scratch_buf);
@@ -97,7 +97,7 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
     IOTA_LOG_ERROR(
         "GCM register: Failed to encode ack request for message_id %s and "
         "gcm_registration_id %s",
-        gcm_message_id->bytes, cloud->settings->gcm_registration_id);
+        gcm_message_id->bytes, cloud->gcm_fsm.gcm_registration_id);
     return;
   }
 

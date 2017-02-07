@@ -99,10 +99,11 @@ typedef enum {
 
 bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
                                      IotaConstBuffer gcm_registration_id) {
-  IotaStatus settings_status = iota_settings_set_gcm_registration_id(
-      cloud->settings, &gcm_registration_id);
+  IotaStatus copy_status = iota_const_buffer_copy(
+      &gcm_registration_id, cloud->gcm_fsm.gcm_registration_id,
+      sizeof(cloud->gcm_fsm.gcm_registration_id));
 
-  if (!is_iota_status_success(settings_status)) {
+  if (!is_iota_status_success(copy_status)) {
     iota_gcm_state_set_unknown(&cloud->gcm_fsm);
     return false;
   }
@@ -727,7 +728,7 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IOTA_LOG_INFO("Connecting to GCM");
 
   IotaHttpFormValue registration_value =
-      iota_http_form_value(kGcmTokenName, cloud->settings->gcm_registration_id);
+      iota_http_form_value(kGcmTokenName, cloud->gcm_fsm.gcm_registration_id);
 
   char url_bytes[IOTA_GCM_URL_BUFFER_LEN] = {};
   // Leave space for the trailing \0

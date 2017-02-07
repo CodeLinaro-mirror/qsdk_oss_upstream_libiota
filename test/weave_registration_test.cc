@@ -174,7 +174,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
   EXPECT_EQ(std::string("i can't do that dave"),
             daemon.settings()->oauth2_refresh_token);
   EXPECT_EQ(std::string("my_push_token"),
-            daemon.settings()->gcm_registration_id);
+            daemon.cloud()->gcm_fsm.gcm_registration_id);
 
   EXPECT_NE("", daemon.storage().Get(kIotaStorageFileNameSettings));
 
@@ -184,7 +184,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
                                       &weave_event_callbacks);
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
             iota_weave_cloud_get_state(daemon.cloud()));
-  EXPECT_NE(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
+  EXPECT_EQ(kIotaGcmUnknown, daemon.cloud()->gcm_fsm.state);
 
   // Verify that the wipeout function wipes registration.
   iota_weave_cloud_wipeout(daemon.cloud());

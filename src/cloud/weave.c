@@ -109,9 +109,8 @@ static void reset_state_(IotaWeaveCloud* cloud) {
     cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
   }
 
-  if (strlen(cloud->settings->gcm_registration_id) > 0) {
-    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
-  }
+  iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+
   // Initially consider the gcm notification channel and the command queue as
   // desynchronized.
   cloud->gcm_fsm.queue_desynchronized = true;

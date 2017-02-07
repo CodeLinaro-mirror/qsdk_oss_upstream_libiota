@@ -31,8 +31,7 @@ TEST(SettingsTest, Parse) {
     "device_id": "wakawaka",
     "oauth2_refresh_token": "bonk",
     "oauth2_access_token": "beep",
-    "oauth2_expiration_time": 1234567890,
-    "gcm_registration_id": "push",
+    "oauth2_expiration_time": 1234567890
   })'";
 
   EXPECT_EQ(kIotaStatusSuccess,
@@ -43,7 +42,6 @@ TEST(SettingsTest, Parse) {
   EXPECT_STREQ("bonk", settings.oauth2_refresh_token);
   EXPECT_STREQ("beep", settings.oauth2_access_token);
   EXPECT_EQ(1234567890, settings.oauth2_expiration_time);
-  EXPECT_STREQ("push", settings.gcm_registration_id);
 }
 
 TEST(SettingsTest, ParseMaxLengthFields) {
@@ -54,8 +52,6 @@ TEST(SettingsTest, ParseMaxLengthFields) {
   std::string large_device_name = "devices/" + large_device_id;
   std::string large_oauth_refresh_token(IOTA_MAX_OAUTH2_TOKEN_LEN - 1, 'b');
   std::string large_oauth_access_token(IOTA_MAX_OAUTH2_TOKEN_LEN - 1, 'c');
-  std::string large_gcm_registration_id(IOTA_MAX_GCM_REGISTRATION_ID_LEN - 1,
-                                        'd');
 
   std::string value = R"'({
     "device_id": ")'" +
@@ -64,9 +60,7 @@ TEST(SettingsTest, ParseMaxLengthFields) {
                       large_oauth_refresh_token + R"'(",
     "oauth2_access_token": ")'" +
                       large_oauth_access_token + R"'(",
-    "oauth2_expiration_time": 1234567890,
-    "gcm_registration_id": ")'" +
-                      large_gcm_registration_id + R"'("
+    "oauth2_expiration_time": 1234567890
   })'";
 
   EXPECT_EQ(kIotaStatusSuccess,
@@ -81,9 +75,6 @@ TEST(SettingsTest, ParseMaxLengthFields) {
       strcmp(settings.oauth2_access_token, large_oauth_access_token.c_str()),
       0);
   EXPECT_EQ(1234567890, settings.oauth2_expiration_time);
-  EXPECT_EQ(
-      strcmp(settings.gcm_registration_id, large_gcm_registration_id.c_str()),
-      0);
 }
 
 TEST(SettingsTest, ParseDeviceIdTooLong) {
@@ -93,8 +84,6 @@ TEST(SettingsTest, ParseDeviceIdTooLong) {
   std::string too_large_device_id(IOTA_MAX_DEVICE_ID_LEN, 'a');
   std::string large_oauth_refresh_token(IOTA_MAX_OAUTH2_TOKEN_LEN - 1, 'b');
   std::string large_oauth_access_token(IOTA_MAX_OAUTH2_TOKEN_LEN - 1, 'c');
-  std::string large_gcm_registration_id(IOTA_MAX_GCM_REGISTRATION_ID_LEN - 1,
-                                        'd');
 
   std::string value = R"'({
     "device_id": ")'" +
@@ -103,9 +92,7 @@ TEST(SettingsTest, ParseDeviceIdTooLong) {
                       large_oauth_refresh_token + R"'(",
     "oauth2_access_token": ")'" +
                       large_oauth_access_token + R"'(",
-    "oauth2_expiration_time": 1234567890,
-    "gcm_registration_id": ")'" +
-                      large_gcm_registration_id + R"'("
+    "oauth2_expiration_time": 1234567890
   })'";
 
   EXPECT_EQ(kIotaStatusBufferTooSmall,
@@ -129,16 +116,11 @@ TEST(SettingsTest, Serialize) {
                                         &TestBuffer("woof").const_buf(), 12345);
   EXPECT_TRUE(iota_settings_has_changes(&settings));
 
-  iota_settings_set_gcm_registration_id(&settings,
-                                        &TestBuffer("growl").const_buf());
-  EXPECT_TRUE(iota_settings_has_changes(&settings));
-
   std::string value = R"'({
     "device_id": "yip",
     "oauth2_refresh_token": "arf",
     "oauth2_access_token": "woof",
-    "oauth2_expiration_time": 12345,
-    "gcm_registration_id": "growl"
+    "oauth2_expiration_time": 12345
   })'";
 
   TestBuffer result;
@@ -149,7 +131,7 @@ TEST(SettingsTest, Serialize) {
 
   EXPECT_EQ(CompactJson(value), result.ToString());
 
-  EXPECT_EQ(4U, result_version);
+  EXPECT_EQ(3U, result_version);
 
   EXPECT_TRUE(iota_settings_has_changes(&settings));
   iota_settings_mark_persisted(&settings, result_version);
