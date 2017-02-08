@@ -87,6 +87,10 @@ struct IotaWeaveCloud_ {
   // Must be reset after use.
   IotaBuffer scratch_buf;
 
+  // Store the device_id after registration so that it can be saved in settings
+  // after OAuth is complete.
+  char pending_device_id[IOTA_MAX_DEVICE_ID_LEN];
+
   IotaWeaveCloudRegistrationComplete registration_callback;
   void* registration_data;
 
