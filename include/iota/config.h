@@ -51,8 +51,7 @@ extern "C" {
 #endif
 
 #ifndef IOTA_WEAVE_URL
-#define IOTA_WEAVE_URL \
-  "https://weavedevices-experimental.sandbox.googleapis.com/v1"
+#define IOTA_WEAVE_URL "https://weavedevices.googleapis.com/v1"
 #endif
 
 #ifndef IOTA_GCM_URL
