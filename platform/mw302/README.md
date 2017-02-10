@@ -97,6 +97,9 @@ make clean && make APP=sdk/libiota/examples/mw302/iota_samples.mk CYASSL_FEATURE
 Note that in this mode, you should not override the `-DIOTA_LOG_LEVEL` explicitly
 on make command line arguments.
 
+Please refer to [PRODUCTION_GUIDELINES](/docs/PRODUCTION_GUIDELINES.md)
+for other recommendations.
+
 ## Installation
 
 ### One time installation of layout and secondary boot image

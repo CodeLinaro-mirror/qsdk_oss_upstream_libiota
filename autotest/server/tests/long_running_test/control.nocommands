@@ -27,6 +27,9 @@ Usage: --args='total_test_duration=<test_duration>' # Set total_test_duration
        --args='test_delay=<step_time>'		    # Cadence of cmd execution
        --args='strict=<True/False>'                 # strict mode
        --args='tolerance_time=<time>'               # time in seconds
+       --args='device_id=<device_id>'               # pass device id
+       --args='reset_test=<True/False>'             # reset test
+       --args='wifi_connect=<True/False>'           # wifi connect
 """
 
 args_dict = utils.args_to_dict(args)
@@ -36,8 +39,12 @@ def run(machine):
     dsec = int(args_dict.pop('test_delay', 604800))
     strict_mode = args_dict.pop('strict', 'True')
     tol_time = int(args_dict.pop('tolerance', 600)) # def: 10 mins
+    device_id = args_dict.pop('device_id', None)
+    reset_test = args_dict.pop('reset_test', 'True')
+    wifi_connect = args_dict.pop('wifi_connect', 'True')
     job.run_test('long_running_test', test_duration=test_dur, test_delay=dsec,
                  strict=strict_mode, tolerance_time=tol_time,
-                 host=hosts.create_host(machine))
+                 device_id=device_id, reset_test=reset_test,
+		 wifi_connect=wifi_connect, host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

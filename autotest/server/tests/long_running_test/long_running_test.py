@@ -49,7 +49,8 @@ class long_running_test(test.test):
   version = 1
 
   def run_once(self, test_duration=0, test_delay=0, strict='True',
-               tolerance_time=0, host=None):
+               tolerance_time=0, device_id=None, reset_test='True',
+               wifi_connect='True', host=None):
     """Exercise the long running test on an iota device.
 
     Args:
@@ -58,6 +59,13 @@ class long_running_test(test.test):
       strict: if strict mode is False, test doesn't stop if device is offline.
       tolerance_time: Max time the device can stay offline in order for the test
                       to still pass.
+      device_id: Pass device id of the device. This will prevent test from
+                 registering the device and assumes that the device id passed
+                 is right.
+      reset_test: This controls if the device has to reset during test context
+                  initialization. Default behavior is to reset.
+      wifi_connect: This controls if the device has to connect to wifi. Default
+                    behavior is to connect.
       host: host object representing the device under test.
     """
     global TEST_STATUS
@@ -68,9 +76,15 @@ class long_running_test(test.test):
 
     strict = (strict == 'True')
     self.host = host
+    self.host.test_args['reset_test'] = (reset_test == 'True')
     tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.connect_to_wifi()
-    if tctxt.register() is None:
+
+    if wifi_connect == 'True':
+      tctxt.connect_to_wifi()
+
+    if device_id:
+      tctxt.register_complete(device_id)
+    elif tctxt.register() is None:
       raise error.TestFail('Cannot proceed without successful registration')
 
     log_file = self.job.resultdir + '/long_running_test.log'

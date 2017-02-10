@@ -39,7 +39,7 @@
 extern "C" {
 #endif
 
-%% for trait_struct in trait.struct_list
+%% for trait_struct in trait.struct_list + trait.get_map_entry_structs()
 {{ map_macros.forward_declare_array(c_type(trait_struct)) }}
 {{ map_macros.declare_map(c_type(trait_struct), trait_struct.field_list) }}
 {{ map_macros.declare_array(c_type(trait_struct)) }}

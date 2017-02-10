@@ -18,8 +18,9 @@ import time
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
-from autotest_lib.utils import test_context
 from autotest_lib.utils.test_context import TestContext
+
+ONLINE_WAIT_TIME = 30
 
 
 # pylint: disable=invalid-name
@@ -27,12 +28,13 @@ class daemon_create_destroy(test.test):
   """Runs the daemon create and destroy test on device."""
   version = 1
 
-  def run_once(self, test_delay=0, test_cnt=0, host=None):
+  def run_once(self, test_delay=0, test_cnt=0, fail_thresh=None, host=None):
     """Exercise the daemon create and destroy test on an iota device.
 
     Args:
       test_delay: Delay between commands.
       test_cnt: Number of test iterations.
+      fail_thresh: Failure threshold dict for test.
       host: host object representing the device under test.
     """
     if host is None:
@@ -40,22 +42,26 @@ class daemon_create_destroy(test.test):
     self.host = host
 
     tctxt = TestContext(arg_dict=self.host.test_args)
+    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
     tctxt.connect_to_wifi()
     if tctxt.register() is None:
       raise error.TestFail('Cannot proceed without successful registration')
 
-    create_cmd = test_context.IOTA_DAEMON_CREATE_CLI_CMD
-    destroy_cmd = test_context.IOTA_DAEMON_DESTROY_CLI_CMD
-
+    online_check_file = self.job.resultdir + '/online_check.log'
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
 
-      if tctxt.device_send_and_expect(
-          destroy_cmd, ['Daemon thread terminated']) is False:
+      if not tctxt.daemon_destroy():
         raise error.TestFail('daemon destroy cmd failed')
 
-      if tctxt.device_send_and_expect(
-          create_cmd, ['Iota Daemon created', 'Connecting to GCM']) is False:
+      if not tctxt.daemon_create():
         raise error.TestFail('daemon create failed')
 
+      if not tctxt.verify_connection_status_online(ONLINE_WAIT_TIME,
+                                                   online_check_file):
+        tctxt.fail_handle('online_check',
+                          'Device ' + tctxt.device_id + ' not online.')
+
       time.sleep(test_delay)
+
+    tctxt.print_and_check_test_results()

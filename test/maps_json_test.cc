@@ -214,6 +214,36 @@ TEST_F(MapsJsonTest, NestedMapOptionalDecodeTest) {
   TestStateTypesTest_SetConfig_Params_destroy(params);
 }
 
+TEST_F(MapsJsonTest, CollectionUpdatesDecodeTest) {
+  TestStateTypesTest_SetConfig_Params* params =
+      TestStateTypesTest_SetConfig_Params_create(NULL, NULL);
+
+  TestBuffer json(
+      "{\"testCollectionUpdates\":[{\"key\":123,\"value\":"
+      "{\"testCollectionValue\":\"value1\"}}]}");
+
+  IotaStatus status = TestStateTypesTest_SetConfig_Params_update_from_json(
+      params, &json.const_buf());
+  EXPECT_EQ(status, kIotaStatusSuccess);
+
+  EXPECT_TRUE(IOTA_MAP_HAS(params, test_collection_updates));
+
+  TestStateTypesTest_TestCollectionEntry_Array* test_collection_updates =
+      IOTA_MAP_GET(params, test_collection_updates);
+  EXPECT_EQ(test_collection_updates->count, 1u);
+
+  EXPECT_EQ(IOTA_MAP_GET(test_collection_updates->items[0], key), 123u);
+  EXPECT_TRUE(IOTA_MAP_HAS(test_collection_updates->items[0], value));
+
+  TestStateTypesTest_TestCollectionUpdate* update =
+      IOTA_MAP_GET(test_collection_updates->items[0], value);
+
+  EXPECT_EQ(IOTA_MAP_GET(update, test_collection_value),
+            TestStateTypesTest_TEST_ENUM_VALUE_1);
+
+  TestStateTypesTest_SetConfig_Params_destroy(params);
+}
+
 TEST_F(MapsJsonTest, ArrayDecodeTest) {
   TestArrayTest_NestedParams_Params* params =
       TestArrayTest_NestedParams_Params_create(NULL, NULL);
