@@ -106,6 +106,14 @@ static IotaStatus send_(IotaHttpMethod method,
 
   IOTA_LOG_INFO("Sending %s Request %s", iota_http_method_name(method),
                 url_bytes);
+
+#ifdef IOTA_LOG_HTTP_PACKETS
+  if (data != NULL) {
+    IOTA_LOG_INFO("SENDING");
+    IOTA_LOG_LINES_INFO(iota_const_buffer_from_buffer(data));
+  }
+#endif
+
   return cloud->providers->httpc->send_request(cloud->providers->httpc,
                                                &request, NULL);
 }

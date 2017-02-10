@@ -119,6 +119,12 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
   }
 
   if (ret > 0) {
+#ifdef IOTA_LOG_HTTP_PACKETS
+    IOTA_LOG_INFO("RECEIVED");
+    IotaConstBuffer log_buffer = iota_const_buffer((uint8_t*)buf, ret);
+    IOTA_LOG_LINES_INFO(log_buffer);
+#endif
+
     iota_buffer_set_length(&response->data_buf,
                            iota_buffer_get_length(&response->data_buf) + ret);
     request->timeout_ticks =

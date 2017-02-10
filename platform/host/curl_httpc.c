@@ -89,12 +89,18 @@ static size_t write_response_data_(void* contents,
                                    void* userp) {
   IotaCurlRequest* request = (IotaCurlRequest*)userp;
   IotaHttpClientResponse* response = request->response;
+  size_t realsize = size * nmemb;
+
+#ifdef IOTA_LOG_HTTP_PACKETS
+  IOTA_LOG_INFO("RECEIVED");
+  IotaConstBuffer log_buffer = iota_const_buffer(contents, realsize);
+  IOTA_LOG_LINES_INFO(log_buffer);
+#endif
 
   char* buf;
   size_t remaining_buf;
   iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf, &remaining_buf);
 
-  size_t realsize = size * nmemb;
   if (realsize > remaining_buf) {
     fprintf(stderr,
             "Response data size %d is larger than remaining buffer space %d\n",
