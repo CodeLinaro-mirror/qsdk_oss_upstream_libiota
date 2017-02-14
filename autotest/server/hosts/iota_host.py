@@ -29,6 +29,7 @@ class IotaHost(connected_host.ConnectedHost):
               self.test_args[k] = v
 
         self.test_args['log_file'] = self.job.resultdir + '/iota-console.log'
+        self.test_args['result_dir'] = self.job.resultdir
 
 
     def job_start(self):

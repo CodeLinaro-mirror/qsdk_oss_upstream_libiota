@@ -23,10 +23,9 @@ ATTRIBUTES = 'suite:host-all, suite:iota-stability'
 
 DOC = """
 Executes the Long running test with 1 command every 30 mins.
-Usage: --args='total_test_duration=<test_duration>' # Set total_test_duration
-       --args='test_delay=<step_time>'		    # Cadence of cmd execution
-       --args='strict=<True/False>'		    # strict mode
-       --args='tolerance_time=<time>'		    # time in seconds
+Usage:
+       --args='test_delay=<step_time>'              # Cadence of cmd execution
+       --args='tolerance_time=<time>'               # time in seconds
        --args='device_id=<device_id>'               # pass device id
        --args='reset_test=<True/False>'             # reset test
        --args='wifi_connect=<True/False>'           # wifi connect
@@ -35,15 +34,17 @@ Usage: --args='total_test_duration=<test_duration>' # Set total_test_duration
 args_dict = utils.args_to_dict(args)
 
 def run(machine):
-    test_dur = int(args_dict.pop('total_test_duration', 604800)) # def: 7 days
     dsec = int(args_dict.pop('test_delay', 1800))
-    strict_mode = args_dict.pop('strict', 'True')
     tol_time = int(args_dict.pop('tolerance', 600)) # def: 10 minutes
     device_id = args_dict.pop('device_id', None)
-    reset_test = args_dict.pop('reset_test', 'True')
-    wifi_connect = args_dict.pop('wifi_connect', 'True')
-    job.run_test('long_running_test', test_duration=test_dur, test_delay=dsec,
-                 strict=strict_mode, tolerance_time=tol_time,
+
+    # Modify default values if device id is passed.
+    reset_test_def = 'True' if device_id else 'False'
+    wifi_connect_def = 'True' if device_id else 'False'
+
+    reset_test = args_dict.pop('reset_test', reset_test_def)
+    wifi_connect = args_dict.pop('wifi_connect', wifi_connect_def)
+    job.run_test('long_running_test', test_delay=dsec, tolerance_time=tol_time,
                  device_id=device_id, reset_test=reset_test,
                  wifi_connect=wifi_connect, host=hosts.create_host(machine))
 
