@@ -15,18 +15,18 @@
 from autotest_lib.client.common_lib import utils
 
 AUTHOR = 'shyamsundarp'
-NAME = 'light_device_traits'
+NAME = 'iota_device_traits'
 TIME = 'FAST'
 TEST_TYPE = 'Server'
 DEPENDENCIES = 'os:linux'
 ATTRIBUTES = 'suite:host-all, suite:iota-sanity'
 
 DOC = """
-Executes the light device traits integration test.
+Executes the iota device traits integration test.
 Usage: --args='test_delay=10'    # Set delay time in seconds
        --args='test_cnt=5'       # Set number of iterations
        --args='thresh=0.1'       # Set failure threshold for failure in setting
-                                 # traits for light device.
+                                 # traits for iota device.
 """
 
 args_dict = utils.args_to_dict(args)
@@ -35,7 +35,7 @@ def run(machine):
     dsec = int(args_dict.pop('test_delay', 10))
     cnt = int(args_dict.pop('test_cnt', 5))
     fail_thresh = float(args_dict.pop('thresh', 0.1))
-    job.run_test('light_device_traits', test_delay=dsec, test_cnt=cnt,
+    job.run_test('iota_device_traits', test_delay=dsec, test_cnt=cnt,
                  fail_thresh=fail_thresh, host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

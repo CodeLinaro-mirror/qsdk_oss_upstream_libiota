@@ -18,7 +18,6 @@ import time
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
-from autotest_lib.utils import device_traits
 from autotest_lib.utils.test_context import TestContext
 
 
@@ -53,15 +52,14 @@ class device_delete(test.test):
                           'Registration failed.')
         continue
 
-      if device_traits.check_name_success(tctxt,
-                                          'pass name ' + str(i)) is False:
+      if not tctxt.run_server_sanity_test():
         tctxt.fail_handle('device_delete',
                           'Command failure before device delete.')
         continue
 
       tctxt.device_delete()
 
-      if device_traits.check_name_success(tctxt, 'fail name ' + str(i)) is True:
+      if tctxt.run_server_sanity_test():
         tctxt.fail_handle('device_delete',
                           'Command success after device delete.')
         continue

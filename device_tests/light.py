@@ -12,95 +12,171 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""UnitTests for light device."""
+"""Tests for light device."""
+from iota_device import IotaDevice
+import test_context
 
-import os
-import sys
-import unittest
-
-import light_traits
-
-# Locate the libiota root directory and set up the python include path so
-# we can find the iota_certs library.
-IOTA_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), '../'))
-sys.path.append(os.path.join(IOTA_ROOT, 'tools/lib/iota/test'))
-
-# pylint: disable=g-import-not-at-top
-from test_context import TestContext
+# Time for device state update to reach server.
+DEVICE_STATE_UPDATE_DELAY = 6  # in seconds
+TURNING_LIGHT_OFF_EXPECT = [r'\[.*\] turning light off']
 
 
-class TestLightMethods(unittest.TestCase):
+class Light(IotaDevice):
   """TestCase class for light device."""
 
-  @classmethod
-  def setUpClass(cls):
-    with open('/tmp/light.conf', 'r') as myfile:
-      data = myfile.read().replace('\n', '')
-      args = data.split(' ')
-    cls.tctxt = TestContext(args)
-    cls.tctxt.connect_to_wifi()
-    cls.device_id = cls.tctxt.register()
+  def __init__(self, tctxt):
+    self.tctxt = tctxt
 
-  def setUp(self):
-    self.tctxt = TestLightMethods.tctxt
-    self.assertTrue(self.tctxt and self.tctxt.device_id and
-                    self.tctxt.test_setup())
+  def server_sanity_test(self):
+    val = 0.5  # value used in libiota example code.
+    return self.check_brightness_success(val)
+
+  def local_sanity_test(self, out_file=None):
+    if not self.tctxt.device_send_and_expect(
+        'iota-update-power-switch off\r',
+        self.TURNING_LIGHT_OFF_EXPECT):
+      print 'Light off local test failed'
+      return False
+    if out_file is None:
+      raise Exception('Need to pass file to write server state')
+    if not self.tctxt.verify_powerswitch_server_changes(
+        DEVICE_STATE_UPDATE_DELAY, out_file, False):
+      print 'Light off local command failed in server side'
+      return False
+    return True
 
   def test_light_on(self):
-    self.assertTrue(light_traits.test_light_on(self.tctxt))
+    cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on')
+    return self.tctxt.weave_client_send_and_expect(
+        cmd, [r'\[.*\] turning light on'])
 
   def test_light_off(self):
-    self.assertTrue(light_traits.test_light_off(self.tctxt))
+    cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off')
+    return self.tctxt.weave_client_send_and_expect(cmd,
+                                                   TURNING_LIGHT_OFF_EXPECT)
+
+  def get_brightness_cmd(self, val):
+    return test_context.weave_cmd_arg_constructor('brightness',
+                                                  'brightness',
+                                                  str(val))
+
+  def check_brightness_success(self, val, light_on_check=False):
+    cmd = self.get_brightness_cmd(val)
+    if val == 0:
+      return self.tctxt.weave_client_send_and_expect(
+          cmd,
+          [r'\[.*\] Brightness is zero, turning light off.',
+           r'\[.*\] turning light off'])
+    else:
+      expect_pattern = []
+      if light_on_check:
+        expect_pattern += [r'\[.*\] Brightness is non-zero, turning light on.',
+                           r'\[.*\] turning light on']
+      expect_pattern += [r'\[.*\] Brightness:']
+      return self.tctxt.weave_client_send_and_expect(cmd,
+                                                     expect_pattern)
 
   def test_light_brightness(self):
+    """Brightness test for light device."""
     low_brightness = 0.0
     high_brightness = 1.0
 
     # low value check
     val = low_brightness + 0.01
-    self.assertTrue(light_traits.check_brightness_success(self.tctxt, val))
+    if not self.check_brightness_success(val):
+      return False
 
     # high value check
     val = high_brightness
-    self.assertTrue(light_traits.check_brightness_success(self.tctxt, val))
+    if not self.check_brightness_success(val):
+      return False
 
     # mid value check
     val = 0.5
-    self.assertTrue(light_traits.check_brightness_success(self.tctxt, val))
+    if not self.check_brightness_success(val):
+      return False
 
     # set brightness to 0 and check light off
     val = 0
-    self.assertTrue(light_traits.check_brightness_lightoff(self.tctxt, val))
+    if not self.check_brightness_success(val):
+      return False
 
     # set brightness to > 0 and check light on
     val = 0.3
-    self.assertTrue(light_traits.check_brightness_lighton(self.tctxt, val))
+    if not self.check_brightness_success(val, True):
+      return False
+
+    return True
+
+  def get_colortemp_cmd(self, val):
+    return test_context.weave_cmd_arg_constructor('colorTemp', 'colorTemp',
+                                                  str(val))
+
+  def check_colortemp_success(self, val):
+    cmd = self.get_colortemp_cmd(val)
+    return self.tctxt.weave_client_send_and_expect(
+        cmd,
+        [r'\[.*\] ColorTemp: ' + str(val),
+         r'\[.*\] ColorMode: colorTemp'])
+
+  def check_colortemp_failure(self, val):
+    cmd = self.get_colortemp_cmd(val)
+    return self.tctxt.weave_client_send_and_expect(
+        cmd, [r'\[.*\] ColorTemp: ' + str(val) + ' out of specified bounds'])
 
   def test_light_colortemp(self):
+    """Color temp test for light device."""
     low_temp = 153
     high_temp = 500
 
     # lowest color temp check
     val = low_temp
-    self.assertTrue(light_traits.check_colortemp_success(self.tctxt, val))
+    if not self.check_colortemp_success(val):
+      return False
 
     # less than lowest color temp check
     val = low_temp - 1
-    self.assertTrue(light_traits.check_colortemp_failure(self.tctxt, val))
+    if not self.check_colortemp_failure(val):
+      return False
 
     # mid value
     val = low_temp + (high_temp - low_temp) / 2
-    self.assertTrue(light_traits.check_colortemp_success(self.tctxt, val))
+    if not self.check_colortemp_success(val):
+      return False
 
     # high color temp check
     val = high_temp
-    self.assertTrue(light_traits.check_colortemp_success(self.tctxt, val))
+    if not self.check_colortemp_success(val):
+      return False
 
     # greater than high color temp check
     val = high_temp + 1
-    self.assertTrue(light_traits.check_colortemp_failure(self.tctxt, val))
+    if not self.check_colortemp_failure(val):
+      return False
+
+    return True
+
+  def get_colorxy_cmd(self, x, y):
+    return test_context.weave_cmd_arg_constructor(
+        'colorXy', 'colorSetting',
+        '{\"colorX": ' + str(x) + ', \"colorY\": ' + str(y) + '}')
+
+  def check_colorxy_success(self, x, y):
+    cmd = self.get_colorxy_cmd(x, y)
+    return self.tctxt.weave_client_send_and_expect(
+        cmd, [r'\[.*\] ColorXy.*100:',
+              r'\[.*\] ColorMode: colorXy'])
+
+  def check_colorxy_success_outside_rgb(self, x, y, expected_x, expected_y):
+    cmd = self.get_colorxy_cmd(x, y)
+    # pylint: disable=anomalous-backslash-in-string
+    return self.tctxt.weave_client_send_and_expect(
+        cmd, [r'\[.*\] ColorXy.*100:.* not within RGB triangle',
+              r'\[.*\] ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
+              r'\[.*\] ColorMode: colorXy'])
 
   def test_light_colorxy(self):
+    """Color xy test for light device."""
     low_val = 0.0
     high_val = 1.0
 
@@ -109,28 +185,27 @@ class TestLightMethods(unittest.TestCase):
     y = low_val
     expected_x = '[0-2][0-9]'
     expected_y = '[0-9]'
-    self.assertTrue(light_traits.check_colorxy_success_outside_rgb(self.tctxt,
-                                                                   x, y,
-                                                                   expected_x,
-                                                                   expected_y))
+    if not self.check_colorxy_success_outside_rgb(x,
+                                                  y,
+                                                  expected_x,
+                                                  expected_y):
+      return False
 
     # check high_val outside rgb
     x = high_val
     y = high_val
     expected_x = '[5-7][0-9]'
     expected_y = '[3-5][0-9]'
-    self.assertTrue(light_traits.check_colorxy_success_outside_rgb(self.tctxt,
-                                                                   x, y,
-                                                                   expected_x,
-                                                                   expected_y))
+    if not self.check_colorxy_success_outside_rgb(x,
+                                                  y,
+                                                  expected_x,
+                                                  expected_y):
+      return False
 
     # check random value within rgb
     x = 0.35
     y = 0.42
-    self.assertTrue(light_traits.check_colorxy_success(self.tctxt, x, y))
+    if not self.check_colorxy_success(x, y):
+      return False
 
-  def tearDown(self):
-    self.tctxt.test_teardown()
-
-if __name__ == '__main__':
-  unittest.main()
+    return True
