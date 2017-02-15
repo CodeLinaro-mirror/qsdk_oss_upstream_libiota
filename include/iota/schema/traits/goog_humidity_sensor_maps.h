@@ -26,7 +26,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "include/iota/schema/traits/goog_humidity_sensor_enums.h"
+#include "iota/schema/traits/goog_humidity_sensor_enums.h"
 #include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "iota/map.h"

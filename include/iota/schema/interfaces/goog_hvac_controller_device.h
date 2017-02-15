@@ -93,8 +93,7 @@ void GoogHvacControllerDevice_get_traits(GoogHvacControllerDevice* self,
  * owner of the component traits.  After this call, the interface will NULL out
  * its pointers to the component traits.  It'll be useless except for the fact
  * that the caller still needs to invoke GoogHvacControllerDevice_destroy to
- * free
- * the interface object itself.
+ * free the interface object itself.
  */
 void GoogHvacControllerDevice_release_traits(GoogHvacControllerDevice* self);
 

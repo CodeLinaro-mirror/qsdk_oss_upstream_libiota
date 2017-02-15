@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.include_dir, 'interfaces', c_header(iface))
+%% do set_dest_file(env.include_out_dir, 'interfaces', c_header(iface))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ iface.source_file }}
@@ -22,10 +22,10 @@
 #ifndef {{ c_macro(iface, '_H_') }}
 #define {{ c_macro(iface, '_H_') }}
 
-#include "iota/schema/trait.h"
+#include "{{ env.preprocessor_include_path }}/trait.h"
 
 %% for trait in iface.get_required_traits()
-#include "iota/schema/traits/{{ c_header(trait) }}"
+#include "{{ env.preprocessor_include_path }}/traits/{{ c_header(trait) }}"
 %% endfor
 
 ##
