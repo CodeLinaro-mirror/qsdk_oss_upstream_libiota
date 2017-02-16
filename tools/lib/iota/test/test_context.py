@@ -346,7 +346,7 @@ class TestContext(object):
 
   def verify_firmware_version(self, test_delay, out_file, ver):
     expect_list = ['\'components\'', '\'device\'',
-                   '\'firmwareVersion\': \'%s\'' % ver]
+                   '\'firmwareVersion\': \'.*%s\'' % ver]
     return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
   def verify_connection_status_online(self, test_delay, out_file):
