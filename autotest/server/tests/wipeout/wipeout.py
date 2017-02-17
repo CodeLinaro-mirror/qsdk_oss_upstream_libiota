@@ -18,7 +18,6 @@ import time
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
-from autotest_lib.utils import device_traits
 from autotest_lib.utils.test_context import TestContext
 
 
@@ -52,14 +51,13 @@ class wipeout(test.test):
         tctxt.fail_handle('wipeout', 'Registration failed')
         continue
 
-      if device_traits.check_name_success(tctxt,
-                                          'pass name ' + str(i)) is False:
+      if not tctxt.run_server_sanity_test():
         tctxt.fail_handle('wipeout', 'Command failure before wipeout.')
         continue
 
       tctxt.device_iota_wipeout()
 
-      if device_traits.check_name_success(tctxt, 'fail name ' + str(i)) is True:
+      if tctxt.run_server_sanity_test():
         tctxt.fail_handle('wipeout', 'Command success after wipeout.')
         continue
 

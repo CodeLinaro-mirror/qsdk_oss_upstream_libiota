@@ -17,12 +17,16 @@
 """Test framework code."""
 
 import argparse
+from inspect import getmembers
+from inspect import ismethod
 import re
 import subprocess
 import time
 from distutils.spawn import find_executable
 import iota_common
+import iota_device
 import pexpect.fdpexpect
+
 
 WEAVE_CLIENT = 'weave_client.sh'
 WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
@@ -147,7 +151,7 @@ class TestContext(object):
     time.sleep(self.delay)
 
   def __get_ticket(self):
-    """Use weave_client.sh and generate a regisration ticket."""
+    """Use weave_client.sh and generate a registration ticket."""
     ticket_command = [self.get_weave_client()]
     ticket_command.extend(TICKET_COMMAND)
     print ticket_command
@@ -172,10 +176,7 @@ class TestContext(object):
     device_fd = self.get_device_fd()
     cmd = 'iota-register %s\r' % ticket
     self.device_send_and_expect(cmd,
-                                [[WEAVE_ROOT +
-                                  r'commands/queue\?deviceId=([-a-f0-9]{10,})',
-                                  WEAVE_ROOT + r'commands/([-a-f0-9]{10,})',
-                                  WEAVE_ROOT + r'devices/([-a-f0-9]{10,})']],
+                                [r'Device id: ([-a-f0-9]{10,})'],
                                 REGISTRATION_TIMEOUT_SECS)
 
     device_id = None
@@ -409,6 +410,71 @@ class TestContext(object):
           self.fail_thresh[key] * self.total_tests):
         raise self.error.TestFail(
             '%s test failed to satisfy threshold requirements' % str(key))
+
+  def get_device_kind(self):
+    """Find the device kind."""
+
+    if not hasattr(self, 'device_kind') or self.device_kind is None:
+      # Fetch device kind once and cache in the object.
+      cmd = self.build_weave_client_cmd(['device', '-s', '-d'])
+      device_output = subprocess.check_output(cmd)
+      self.device_kind = None
+      print device_output
+      lines = device_output.splitlines(True)
+      for line in lines:
+        key, val = line.split(': ')
+        if key == 'Device kind':
+          self.device_kind = val.rstrip()
+          break
+    return self.device_kind
+
+  def get_iota_device_obj(self):
+    """Get the object for iota device."""
+
+    if not hasattr(self,
+                   'iota_device_object') or self.iota_device_object is None:
+      device_kind = self.get_device_kind()
+      if device_kind in iota_device.IOTA_DEVICE_DICT:
+        self.iota_device_object = iota_device.IOTA_DEVICE_DICT[
+            device_kind](self)
+      else:
+        print 'Iota Device obj not initialized for %s' % device_kind
+        return None
+    return self.iota_device_object
+
+  def run_server_sanity_test(self):
+    """Runs server sanity test implemented by the iota device."""
+    iota_device_object = self.get_iota_device_obj()
+    if iota_device_object is None:
+      return False
+    return iota_device_object.server_sanity_test()
+
+  def run_local_sanity_test(self, out_file):
+    """Runs local sanity test implemented by the iota device."""
+    iota_device_object = self.get_iota_device_obj()
+    if iota_device_object is None:
+      return False
+    return iota_device_object.local_sanity_test(out_file)
+
+  def get_all_device_test(self):
+    test_list = []
+    iota_device_object = self.get_iota_device_obj()
+    if iota_device_object is None:
+      return test_list
+    for name, _ in getmembers(iota_device_object, ismethod):
+      if name.startswith('test_'):
+        test_list.append(name.lstrip('test_'))
+    return test_list
+
+  def run_all_device_test(self):
+    iota_device_object = self.get_iota_device_obj()
+    if iota_device_object is None:
+      return False
+    for name, data in getmembers(iota_device_object, ismethod):
+      if name.startswith('test_'):
+        if not data() and hasattr(self, 'fail_thresh'):
+          self.fail_handle(name.lstrip('test_'), name + ' failed')
+    return True
 
 
 def expect_pattern_list(device_fd, expect_pattern, tmout):

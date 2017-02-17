@@ -25,6 +25,7 @@ DOC = """
 Executes the CTS test.
 Usage: --args='cts_binary=<binary_path>' # Set cts binary
        --args='verbosity=<log_level>'    # CTS log level
+       --args='test_duration=<duration>' # Total test duration
 """
 
 args_dict = utils.args_to_dict(args)
@@ -32,8 +33,9 @@ args_dict = utils.args_to_dict(args)
 def run(machine):
     cts_binary = args_dict.pop('cts_binary', 'cts') # Expects cts binary in PATH if not passed by user
     verbosity = args_dict.pop('verbosity', 'info')
+    test_duration = int(args_dict.pop('test_duration', 900))
     job.run_test('cts_test', cts_binary=cts_binary, test_mode='standard',
-                 test_timeout=900, strict='True',
+                 test_timeout=test_duration, strict='True',
                  verbosity=verbosity, host=hosts.create_host(machine))
 
 parallel_simple(run, machines)

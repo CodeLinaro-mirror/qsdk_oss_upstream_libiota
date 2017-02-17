@@ -18,8 +18,6 @@ import time
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
-from autotest_lib.utils import device_traits
-from autotest_lib.utils import test_context
 from autotest_lib.utils.test_context import TestContext
 
 
@@ -46,8 +44,6 @@ class device_reset(test.test):
     tctxt.connect_to_wifi()
     if tctxt.register() is None:
       raise error.TestFail('Cannot proceed without successful registration')
-
-    off_cmd = test_context.OFF_CLI_COMMAND
     out_file = self.job.resultdir + '/out.log'
 
     for i in range(test_cnt):
@@ -55,22 +51,13 @@ class device_reset(test.test):
       time.sleep(test_delay)
       tctxt.reset_device()
 
-      if tctxt.device_send_and_expect(off_cmd, ['']) is False:
+      if not tctxt.run_local_sanity_test(out_file):
         tctxt.fail_handle('device_reset_local',
-                          'Off command failed in device side')
-        continue
+                          'Local command failed in device side.')
 
-      if tctxt.verify_powerswitch_server_changes(test_delay, out_file,
-                                                 False) is False:
-        tctxt.fail_handle('device_reset_server',
-                          'Off command test failed in server side')
-        continue
-
-      if device_traits.check_name_success(tctxt,
-                                          'pass name ' + str(i)) is False:
+      if not tctxt.run_server_sanity_test():
         tctxt.fail_handle('device_reset_server',
                           'Server command failure after device reset.')
         continue
 
     tctxt.print_and_check_test_results()
-
