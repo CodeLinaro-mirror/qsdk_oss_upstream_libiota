@@ -47,7 +47,7 @@ struct GoogVolumeSetting_ {
 IotaStatus GoogVolumeSetting_SetConfig_dispatch_(
     GoogVolumeSetting* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result_buffer) {
+    IotaTraitDispatchResponse* response) {
   if (self->handlers.set_config == NULL) {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
@@ -55,40 +55,32 @@ IotaStatus GoogVolumeSetting_SetConfig_dispatch_(
 
   GoogVolumeSetting_SetConfig_Params params = {};
   GoogVolumeSetting_SetConfig_Params_init(&params, NULL, NULL);
-  GoogVolumeSetting_SetConfig_Results results = {};
-  GoogVolumeSetting_SetConfig_Results_init(&results, NULL, NULL);
-  GoogVolumeSetting_Errors error = 0;
+  GoogVolumeSetting_SetConfig_Response set_config_response = {};
+  GoogVolumeSetting_SetConfig_Results_init(&set_config_response.result, NULL,
+                                           NULL);
 
   IotaStatus status = GoogVolumeSetting_SetConfig_Params_json_decode_callback(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
-        self->handlers.set_config(self, &params, &results, &error,
+        self->handlers.set_config(self, &params, &set_config_response,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
       // No results map defined for GoogVolumeSetting_SetConfig, nothing to
       // encode.
     } else {
-      IotaJsonObjectPair values[] = {
-          iota_json_object_pair(
-              "code",
-              iota_json_string(GoogVolumeSetting_Errors_value_to_str(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = set_config_response.error.code;
+      strncpy(
+          response->error.mnemonic,
+          GoogVolumeSetting_Errors_value_to_str(set_config_response.error.code),
+          sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
   }
 
   GoogVolumeSetting_SetConfig_Params_deinit(&params);
-  GoogVolumeSetting_SetConfig_Results_deinit(&results);
 
   return status;
 }
@@ -99,10 +91,12 @@ static void GoogVolumeSetting_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static IotaStatus GoogVolumeSetting_dispatch_(IotaTrait* self,
-                                              IotaTraitCommandContext* command,
-                                              IotaBuffer* result) {
-  return GoogVolumeSetting_dispatch((GoogVolumeSetting*)self, command, result);
+static IotaStatus GoogVolumeSetting_dispatch_(
+    IotaTrait* self,
+    IotaTraitCommandContext* command,
+    IotaTraitDispatchResponse* response) {
+  return GoogVolumeSetting_dispatch((GoogVolumeSetting*)self, command,
+                                    response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -166,7 +160,7 @@ GoogVolumeSetting_State* GoogVolumeSetting_get_state(GoogVolumeSetting* self) {
 /** GoogVolumeSetting specific dispatch method. */
 IotaStatus GoogVolumeSetting_dispatch(GoogVolumeSetting* self,
                                       IotaTraitCommandContext* command,
-                                      IotaBuffer* result) {
+                                      IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
     return kIotaStatusTraitComponentNotFound;
@@ -174,7 +168,7 @@ IotaStatus GoogVolumeSetting_dispatch(GoogVolumeSetting* self,
 
   if (iota_const_buffer_strcmp(&command->command_name,
                                "volumeSetting.setConfig") == 0) {
-    return GoogVolumeSetting_SetConfig_dispatch_(self, command, result);
+    return GoogVolumeSetting_SetConfig_dispatch_(self, command, response);
   }
   return kIotaStatusTraitCommandNotFound;
 }

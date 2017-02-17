@@ -61,7 +61,7 @@ void GoogHumiditySensor_destroy(GoogHumiditySensor* self);
 /** Dispatch a command targeted at this GoogHumiditySensor trait. */
 IotaStatus GoogHumiditySensor_dispatch(GoogHumiditySensor* self,
                                        IotaTraitCommandContext* command_context,
-                                       IotaBuffer* result);
+                                       IotaTraitDispatchResponse* response);
 
 GoogHumiditySensor_State* GoogHumiditySensor_get_state(
     GoogHumiditySensor* self);

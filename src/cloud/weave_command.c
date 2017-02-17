@@ -171,8 +171,8 @@ void iota_weave_command_init(IotaWeaveCommand* cmd) {
   // Ensure space for \0 characters.
   cmd->id_buf =
       iota_buffer((uint8_t*)cmd->id_bytes, 0, sizeof(cmd->id_bytes) - 1);
-  cmd->result_buf = iota_buffer((uint8_t*)cmd->result_bytes, 0,
-                                sizeof(cmd->result_bytes) - 1);
+  cmd->response.result.result_buffer = iota_buffer(
+      (uint8_t*)cmd->result_bytes, 0, sizeof(cmd->result_bytes) - 1);
 }
 
 IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
@@ -180,7 +180,7 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
   cmd->state = kIotaWeaveCommandStateExecuted;
   cmd->status = kIotaStatusUnknown;
   iota_buffer_reset(&cmd->id_buf);
-  iota_buffer_reset(&cmd->result_buf);
+  iota_trait_response_results_reset(&cmd->response);
 
   if (!iota_buffer_append_const_buffer(&cmd->id_buf, id_buf)) {
     return kIotaStatusCommandIdTooLong;

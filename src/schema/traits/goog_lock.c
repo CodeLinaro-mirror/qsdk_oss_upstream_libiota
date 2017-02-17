@@ -46,7 +46,7 @@ struct GoogLock_ {
 /** GoogLock specific dispatch method. */
 IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
                                         IotaTraitCommandContext* command,
-                                        IotaBuffer* result_buffer) {
+                                        IotaTraitDispatchResponse* response) {
   if (self->handlers.set_config == NULL) {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
@@ -54,38 +54,29 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
 
   GoogLock_SetConfig_Params params = {};
   GoogLock_SetConfig_Params_init(&params, NULL, NULL);
-  GoogLock_SetConfig_Results results = {};
-  GoogLock_SetConfig_Results_init(&results, NULL, NULL);
-  GoogLock_Errors error = 0;
+  GoogLock_SetConfig_Response set_config_response = {};
+  GoogLock_SetConfig_Results_init(&set_config_response.result, NULL, NULL);
 
   IotaStatus status = GoogLock_SetConfig_Params_json_decode_callback(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
-        self->handlers.set_config(self, &params, &results, &error,
+        self->handlers.set_config(self, &params, &set_config_response,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
       // No results map defined for GoogLock_SetConfig, nothing to encode.
     } else {
-      IotaJsonObjectPair values[] = {
-          iota_json_object_pair(
-              "code", iota_json_string(GoogLock_Errors_value_to_str(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = set_config_response.error.code;
+      strncpy(response->error.mnemonic,
+              GoogLock_Errors_value_to_str(set_config_response.error.code),
+              sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
   }
 
   GoogLock_SetConfig_Params_deinit(&params);
-  GoogLock_SetConfig_Results_deinit(&results);
 
   return status;
 }
@@ -98,8 +89,8 @@ static void GoogLock_destroy_(IotaTrait* self) {
 /** Generic dispatch callback for the IotaTrait vtable. */
 static IotaStatus GoogLock_dispatch_(IotaTrait* self,
                                      IotaTraitCommandContext* command,
-                                     IotaBuffer* result) {
-  return GoogLock_dispatch((GoogLock*)self, command, result);
+                                     IotaTraitDispatchResponse* response) {
+  return GoogLock_dispatch((GoogLock*)self, command, response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -158,14 +149,14 @@ GoogLock_State* GoogLock_get_state(GoogLock* self) {
 /** GoogLock specific dispatch method. */
 IotaStatus GoogLock_dispatch(GoogLock* self,
                              IotaTraitCommandContext* command,
-                             IotaBuffer* result) {
+                             IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
     return kIotaStatusTraitComponentNotFound;
   }
 
   if (iota_const_buffer_strcmp(&command->command_name, "lock.setConfig") == 0) {
-    return GoogLock_SetConfig_dispatch_(self, command, result);
+    return GoogLock_SetConfig_dispatch_(self, command, response);
   }
   return kIotaStatusTraitCommandNotFound;
 }

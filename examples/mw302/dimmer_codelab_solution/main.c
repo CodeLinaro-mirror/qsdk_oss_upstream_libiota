@@ -130,8 +130,7 @@ void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
  * handles all serialization and deserialization.
  *
  * @param params specifies the received parameters.
- * @param result allows for a (currently empty) result to be populated.
- * @param errors allows for a (currently empty) error message to be populated.
+ * @param response allows for a (currently empty) response to be populated.
  *
  * If the return value is kIotaTraitCallbackStatusSuccess, the handler is deemed
  * a success.  If the return value is kIotaTraitCallbackStatusFailure, the
@@ -140,8 +139,7 @@ void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
 static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, state)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");
@@ -157,8 +155,7 @@ static IotaTraitCallbackStatus onoff_setconfig_(
 static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");

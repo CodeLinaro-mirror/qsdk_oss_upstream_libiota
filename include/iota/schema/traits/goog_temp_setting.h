@@ -42,12 +42,23 @@ static const char kGoogTempSetting_Name[] = "tempSetting";
 // Forward declaration of main trait struct.
 typedef struct GoogTempSetting_ GoogTempSetting;
 
+typedef GoogTempSetting_Errors GoogTempSetting_SetConfig_Errors;
+
+typedef struct {
+  GoogTempSetting_SetConfig_Errors code;
+} GoogTempSetting_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogTempSetting_SetConfig_Error error;
+  GoogTempSetting_SetConfig_Results result;
+} GoogTempSetting_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogTempSetting_SetConfig_Handler)(
     GoogTempSetting* self,
     GoogTempSetting_SetConfig_Params* params,
-    GoogTempSetting_SetConfig_Results* result,
-    GoogTempSetting_Errors* errors,
+    GoogTempSetting_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogTempSetting trait. */
@@ -71,7 +82,7 @@ void GoogTempSetting_destroy(GoogTempSetting* self);
 /** Dispatch a command targeted at this GoogTempSetting trait. */
 IotaStatus GoogTempSetting_dispatch(GoogTempSetting* self,
                                     IotaTraitCommandContext* command_context,
-                                    IotaBuffer* result);
+                                    IotaTraitDispatchResponse* response);
 
 GoogTempSetting_State* GoogTempSetting_get_state(GoogTempSetting* self);
 

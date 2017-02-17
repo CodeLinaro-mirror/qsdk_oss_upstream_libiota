@@ -212,8 +212,7 @@ static GoogColorXy_ColorCoordinate get_valid_color_xy_(
 IotaTraitCallbackStatus light_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, state)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");
@@ -227,8 +226,7 @@ IotaTraitCallbackStatus light_on_off_trait_setconfig(
 IotaTraitCallbackStatus light_brightness_trait_setconfig(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("Dimmer SetConfig missing brightness");
@@ -236,7 +234,7 @@ IotaTraitCallbackStatus light_brightness_trait_setconfig(
   }
   float target_brightness = IOTA_MAP_GET(params, brightness);
   if (target_brightness < 0 || target_brightness > 1) {
-    *errors = GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
+    response->error.code = GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
     return kIotaTraitCallbackStatusFailure;
   }
 
@@ -261,8 +259,7 @@ IotaTraitCallbackStatus light_brightness_trait_setconfig(
 IotaTraitCallbackStatus light_color_xy_trait_setconfig(
     GoogColorXy* self,
     GoogColorXy_SetConfig_Params* params,
-    GoogColorXy_SetConfig_Results* result,
-    GoogColorXy_Errors* errors,
+    GoogColorXy_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, color_setting)) {
     IOTA_LOG_WARN("ColorXy SetConfig missing color_setting");
@@ -288,8 +285,7 @@ IotaTraitCallbackStatus light_color_xy_trait_setconfig(
 IotaTraitCallbackStatus light_color_temp_trait_setconfig(
     GoogColorTemp* self,
     GoogColorTemp_SetConfig_Params* params,
-    GoogColorTemp_SetConfig_Results* result,
-    GoogColorTemp_Errors* errors,
+    GoogColorTemp_SetConfig_Response* response,
     void* user_data) {
   GoogColorTemp_State* color_temp_state = GoogColorTemp_get_state(self);
 
@@ -299,7 +295,7 @@ IotaTraitCallbackStatus light_color_temp_trait_setconfig(
           IOTA_MAP_GET(params, color_temp)) {
     IOTA_LOG_WARN("ColorTemp: %" PRId32 " out of specified bounds",
                   IOTA_MAP_GET(params, color_temp));
-    *errors = GoogColorTemp_ERROR_VALUE_OUT_OF_RANGE;
+    response->error.code = GoogColorTemp_ERROR_VALUE_OUT_OF_RANGE;
     return kIotaTraitCallbackStatusFailure;
   }
 

@@ -37,7 +37,7 @@ static IotaStatus iota_weave_dispatch_internal_(
     if (iota_const_buffer_strcmp(&command_context->component_name,
                                  iota_trait_get_name(trait)) == 0) {
       return iota_trait_dispatch_command(trait, command_context,
-                                         &command->result_buf);
+                                         &command->response);
     }
   }
 
@@ -63,5 +63,6 @@ IotaStatus iota_weave_abort(IotaDevice* device,
   command->status = kIotaStatusWeaveLocalCommandInvalidState;
   // Set the status to executed to update in the cloud.
   command->state = kIotaWeaveCommandStateExecuted;
+  iota_trait_response_error_reset(&command->response);
   return kIotaStatusSuccess;
 }

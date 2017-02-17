@@ -51,8 +51,7 @@ struct {{ c_type(trait) }}_ {
 IotaStatus {{ c_type(command, 'dispatch_') }}(
     {{ c_type(trait) }}* self,
     IotaTraitCommandContext *command,
-    IotaBuffer* result_buffer) {
-
+    IotaTraitDispatchResponse* response) {
   if (self->handlers.{{ command.underscore_name }} == NULL) {
     IOTA_LOG_WARN("No handler for command: %s",
                   {{ quote(command.underscore_name) }});
@@ -61,20 +60,17 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
 
   {{ c_type(command.parameter_list) }} params = {};
   {{ c_type(command.parameter_list, 'init') }}(&params, NULL, NULL);
-  {{ c_type(command.result_list) }} results = {};
-  {{ c_type(command.result_list, 'init') }}(&results, NULL, NULL);
-  {{ c_type(trait.error_list) }} error = 0;
+  {{ c_type(command, 'Response') }} {{ command.underscore_name }}_response = {};
+  {{ c_type(command.result_list, 'init') }}(&{{ command.underscore_name }}_response.result, NULL, NULL);
 
-  IotaStatus status = {{
-      c_type(command.parameter_list, 'json_decode_callback')}}(
+  IotaStatus status = {{ c_type(command.parameter_list, 'json_decode_callback') }}(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
           self->handlers.{{ command.underscore_name }}(
         self,
         &params,
-        &results,
-        &error,
+        &{{ command.underscore_name }}_response,
         iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
@@ -82,34 +78,26 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
       IotaJsonValue value =
           iota_json_object_callback(
               {{ c_type(command.result_list, 'json_encode_callback') }},
-              (void*)self);
+              (void*)&{{ command.underscore_name }}_response.result);
 
-      if (!iota_json_encode_value(&value, result_buffer)) {
+      if (!iota_json_encode_value(&value, &response->result.result_buffer)) {
         status = kIotaStatusTraitErrorEncodingFailure;
       }
 %% else
       // No results map defined for {{ c_type(command) }}, nothing to encode.
 %% endif
     } else {
-      IotaJsonObjectPair values[] = {
-        iota_json_object_pair(
-            "code", iota_json_string(
-                {{ c_type(trait.error_list, 'value_to_str') }}(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = {{ command.underscore_name }}_response.error.code;
+      strncpy(response->error.mnemonic,
+              {{c_type(trait.error_list, 'value_to_str')}}(
+                  {{ command.underscore_name }}_response.error.code),
+              sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
   }
 
   {{ c_type(command.parameter_list, 'deinit') }}(&params);
-  {{ c_type(command.result_list, 'deinit') }}(&results);
 
   return status;
 }
@@ -126,9 +114,9 @@ static void {{ c_type(trait, 'destroy_') }}(
 static IotaStatus {{ c_type(trait, 'dispatch_') }}(
     IotaTrait* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result) {
+    IotaTraitDispatchResponse* response) {
   return {{ c_type(trait, 'dispatch') }}(
-      ({{c_type(trait)}}*)self, command, result);
+      ({{c_type(trait)}}*)self, command, response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -198,9 +186,9 @@ void {{ c_type(trait, 'set_callbacks') }}({{ c_type(trait) }}* self,
 
 /** {{ c_type(trait) }} specific dispatch method. */
 IotaStatus {{ c_type(trait, 'dispatch') }}(
-    {{ c_type(trait) }}* self,
-    IotaTraitCommandContext *command,
-    IotaBuffer* result) {
+    {{ c_type(trait) }} * self,
+    IotaTraitCommandContext* command,
+    IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name,
                                self->base.name) != 0) {
     return kIotaStatusTraitComponentNotFound;
@@ -212,7 +200,7 @@ IotaStatus {{ c_type(trait, 'dispatch') }}(
       {{ quote(('_' if has_visibility(trait, 'ADHOC') else '') +
                trait.camel_name + '.' + command.camel_name) }}) == 0) {
     return {{ c_type(command, 'dispatch_') }}(
-        self, command, result);
+        self, command, response);
   }
 %% endfor
   return kIotaStatusTraitCommandNotFound;

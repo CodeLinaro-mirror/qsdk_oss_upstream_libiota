@@ -81,7 +81,7 @@ extern "C" {
 
 #ifndef IOTA_WEAVE_COMMAND_RESULT_SIZE
 // Must be long enough to store results or error messages.
-#define IOTA_WEAVE_COMMAND_RESULT_SIZE 32
+#define IOTA_WEAVE_COMMAND_RESULT_SIZE 64
 #endif
 
 #ifndef IOTA_DEFAULT_HTTP_TIMEOUT_MS

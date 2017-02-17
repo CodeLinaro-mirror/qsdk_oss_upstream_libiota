@@ -30,15 +30,13 @@ extern IotaStatus (*outlet_app_brightness_trait_set_state)(float brightness);
 IotaTraitCallbackStatus outlet_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus outlet_brightness_trait_setconfig(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data);
 
 void outlet_on_off_trait_set_state(GoogOnOff* on_off,

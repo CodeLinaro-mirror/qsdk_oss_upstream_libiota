@@ -42,12 +42,23 @@ static const char kGoogColorTemp_Name[] = "colorTemp";
 // Forward declaration of main trait struct.
 typedef struct GoogColorTemp_ GoogColorTemp;
 
+typedef GoogColorTemp_Errors GoogColorTemp_SetConfig_Errors;
+
+typedef struct {
+  GoogColorTemp_SetConfig_Errors code;
+} GoogColorTemp_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogColorTemp_SetConfig_Error error;
+  GoogColorTemp_SetConfig_Results result;
+} GoogColorTemp_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogColorTemp_SetConfig_Handler)(
     GoogColorTemp* self,
     GoogColorTemp_SetConfig_Params* params,
-    GoogColorTemp_SetConfig_Results* result,
-    GoogColorTemp_Errors* errors,
+    GoogColorTemp_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogColorTemp trait. */
@@ -71,7 +82,7 @@ void GoogColorTemp_destroy(GoogColorTemp* self);
 /** Dispatch a command targeted at this GoogColorTemp trait. */
 IotaStatus GoogColorTemp_dispatch(GoogColorTemp* self,
                                   IotaTraitCommandContext* command_context,
-                                  IotaBuffer* result);
+                                  IotaTraitDispatchResponse* response);
 
 GoogColorTemp_State* GoogColorTemp_get_state(GoogColorTemp* self);
 

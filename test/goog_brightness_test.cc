@@ -85,13 +85,12 @@ class GoogBrightnessTest : public ::testing::Test {
 static IotaTraitCallbackStatus set_config_handler(
     GoogBrightness* on_off_trait,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* error,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   GoogBrightnessTest* test_fixture = (GoogBrightnessTest*)user_data;
 
   if (test_fixture->callback_should_fail()) {
-    *error = GoogBrightness_ERROR_UNKNOWN;
+    response->error.code = GoogBrightness_ERROR_UNKNOWN;
     return kIotaTraitCallbackStatusFailure;
   }
   return kIotaTraitCallbackStatusSuccess;
@@ -178,10 +177,9 @@ TEST_F(GoogBrightnessTest, DispatchSuccess) {
   IotaTraitCommandContext context =
       ParseCommandContextOrDie(&command.const_buf());
 
-  TestBuffer result;
-  EXPECT_EQ(
-      kIotaStatusSuccess,
-      GoogBrightness_dispatch(GetBrightnessTrait(), &context, &result.buf()));
+  IotaTraitDispatchResponse response;
+  EXPECT_EQ(kIotaStatusSuccess,
+            GoogBrightness_dispatch(GetBrightnessTrait(), &context, &response));
 }
 
 TEST_F(GoogBrightnessTest, DispatchFailure) {
@@ -194,10 +192,9 @@ TEST_F(GoogBrightnessTest, DispatchFailure) {
   IotaTraitCommandContext context =
       ParseCommandContextOrDie(&command.const_buf());
 
-  TestBuffer result;
-  EXPECT_EQ(
-      kIotaStatusTraitCallbackFailure,
-      GoogBrightness_dispatch(GetBrightnessTrait(), &context, &result.buf()));
+  IotaTraitDispatchResponse response;
+  EXPECT_EQ(kIotaStatusTraitCallbackFailure,
+            GoogBrightness_dispatch(GetBrightnessTrait(), &context, &response));
 }
 
 TEST_F(GoogBrightnessTest, StateEncoding) {

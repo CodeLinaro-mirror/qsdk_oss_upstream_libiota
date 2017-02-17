@@ -51,8 +51,8 @@ static void GoogColorMode_destroy_(IotaTrait* self) {
 /** Generic dispatch callback for the IotaTrait vtable. */
 static IotaStatus GoogColorMode_dispatch_(IotaTrait* self,
                                           IotaTraitCommandContext* command,
-                                          IotaBuffer* result) {
-  return GoogColorMode_dispatch((GoogColorMode*)self, command, result);
+                                          IotaTraitDispatchResponse* response) {
+  return GoogColorMode_dispatch((GoogColorMode*)self, command, response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -113,7 +113,7 @@ GoogColorMode_State* GoogColorMode_get_state(GoogColorMode* self) {
 /** GoogColorMode specific dispatch method. */
 IotaStatus GoogColorMode_dispatch(GoogColorMode* self,
                                   IotaTraitCommandContext* command,
-                                  IotaBuffer* result) {
+                                  IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
     return kIotaStatusTraitComponentNotFound;

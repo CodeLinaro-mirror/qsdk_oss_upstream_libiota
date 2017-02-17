@@ -51,8 +51,13 @@ static const char kAbortVerb[] = "abort";
 static const char kCompleteVerb[] = "complete";
 static const char kPatchStateVerb[] = "patchState";
 static const char kCommandsPiece[] = "commands";
-static const char kPatchState[] = "patchState";
 static const char kQueued[] = "QUEUED";
+static const char kStatePatch[] = "statePatch";
+
+static const char kResults[] = "results";
+static const char kError[] = "error";
+static const char kErrorMnemonic[] = "errorCode";
+static const char kErrorMessage[] = "errorMessage";
 
 static const char kFirmwareVersion[] = "firmwareVersion";
 static const char kInterfaceVersion[] = "interfaceVersion";
@@ -412,6 +417,78 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
   return iota_buffer_get_length(&response->data_buf);
 }
 
+// Encode the command as json into the provided buffer.
+static bool encode_command_response_(IotaWeaveCommand* pending_command,
+                                     IotaWeaveCloud* cloud) {
+  IotaJsonObjectPair command_object_parts[2];
+  int pairs = 0;
+
+  IotaStateVersion synced_version =
+      iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm);
+  IotaWeaveEncoderContext state_context = {.cloud = cloud,
+                                           .since = synced_version};
+
+  // Calculate the size of the result_bytes array.
+  size_t result_bytes_length = sizeof(pending_command->result_bytes);
+  result_bytes_length =
+      strnlen(pending_command->result_bytes, result_bytes_length);
+
+  // Encode a "complete" message with a state patch and results.
+  if (is_iota_status_success(pending_command->status)) {
+    if (iota_weave_cloud_should_update_device_state(cloud)) {
+      command_object_parts[pairs++] = iota_json_object_pair(
+          kStatePatch, iota_weave_cloud_device_state_value_(&state_context));
+    }
+    if (pending_command->response.result.result_buffer.length > 0) {
+      command_object_parts[pairs++] = iota_json_object_pair(
+          kResults, iota_json_string_with_length(pending_command->result_bytes,
+                                                 result_bytes_length));
+    }
+
+  } else {
+    // Encode an "abort" message with the error mnemonic and message.
+
+    // Calculate the sizes of the error_code and error_message arrays.
+    size_t error_mnemonic_length =
+        sizeof(pending_command->response.error.mnemonic);
+    error_mnemonic_length = strnlen(pending_command->response.error.mnemonic,
+                                    error_mnemonic_length);
+    size_t error_message_length =
+        sizeof(pending_command->response.error.message);
+    error_message_length =
+        strnlen(pending_command->response.error.message, error_message_length);
+
+    IotaJsonObjectPair error_parts[2];
+    int parts = 0;
+
+    if (error_mnemonic_length > 0) {
+      error_parts[parts++] = iota_json_object_pair(
+          kErrorMnemonic,
+          iota_json_string_with_length(pending_command->response.error.mnemonic,
+                                       error_mnemonic_length));
+    }
+    if (error_message_length > 0) {
+      error_parts[parts++] = iota_json_object_pair(
+          kErrorMessage,
+          iota_json_string_with_length(pending_command->response.error.message,
+                                       error_message_length));
+    }
+
+    if (parts > 0) {
+      command_object_parts[pairs++] = iota_json_object_pair(
+          kError, iota_json_object_value(iota_json_object(error_parts, parts)));
+    }
+  }
+
+  if (pairs > 0) {
+    IotaJsonObject command_object =
+        iota_json_object(command_object_parts, pairs);
+    return iota_json_encode_object(&command_object, &cloud->scratch_buf);
+  } else {
+    return true;
+  }
+}
+
 IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
   IotaWeaveCommand* pending_command =
       iota_weave_local_command_queue_pending_sync_command(cloud->command_queue);
@@ -430,30 +507,23 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
       iota_const_buffer_from_buffer(&pending_command->id_buf),
   };
 
-  IotaBuffer* data = NULL;
-  if (iota_weave_cloud_should_update_device_state(cloud)) {
-    IotaStateVersion pending_version =
-        iota_device_get_state_version(cloud->device);
-    IotaStateVersion synced_version =
-        iota_weave_cloud_device_state_get_synced_version(&cloud->device_fsm);
-
-    if (is_iota_status_success(pending_command->status)) {
-      iota_buffer_reset(&cloud->scratch_buf);
-      data = &cloud->scratch_buf;
-
-      IotaWeaveEncoderContext state_context = {.cloud = cloud,
-                                               .since = synced_version};
-      IotaJsonValue complete_object =
-          iota_weave_cloud_command_state_patch_value_(&state_context);
-      if (!iota_json_encode_value(&complete_object, data)) {
-        return kIotaStatusBufferTooSmall;
-      }
+  iota_buffer_reset(&cloud->scratch_buf);
+  if (encode_command_response_(pending_command, cloud)) {
+    if (iota_weave_cloud_should_update_device_state(cloud) &&
+        is_iota_status_success(pending_command->status)) {
+      IotaStateVersion pending_version =
+          iota_device_get_state_version(cloud->device);
+      iota_weave_cloud_device_state_set_sync_pending(
+          &cloud->device_fsm, pending_version, cloud->providers->time);
     }
+  } else {
+    // TODO(awolter): If we fail to encode, attempt to reencode using a specific
+    // error code like IOTA_DISPATCH_ERROR.
 
-    // TODO(awolter): Send ErrorData with abort messages.
-
-    iota_weave_cloud_device_state_set_sync_pending(
-        &cloud->device_fsm, pending_version, cloud->providers->time);
+    pending_command->status = kIotaStatusBufferTooSmall;
+    iota_weave_local_command_state_set_sync_complete(pending_command,
+                                                     cloud->providers->time);
+    return kIotaStatusBufferTooSmall;
   }
 
   iota_weave_local_command_state_set_pending(pending_command,
@@ -461,8 +531,9 @@ IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud) {
 
   IotaStatus send_status = iota_weave_cloud_send_body_with_oauth_(
       kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
-      sizeof(url_parts) / sizeof(url_parts[0]), &command_status_verb, data,
-      patch_command_state_callback_, true /* status_only */);
+      sizeof(url_parts) / sizeof(url_parts[0]), &command_status_verb,
+      &cloud->scratch_buf, patch_command_state_callback_,
+      true /* status_only */);
 
   if (!is_iota_status_success(send_status)) {
     iota_http_backoff_state_increase_count(

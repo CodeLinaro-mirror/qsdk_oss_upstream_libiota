@@ -42,12 +42,21 @@ static const char kGoogLock_Name[] = "lock";
 // Forward declaration of main trait struct.
 typedef struct GoogLock_ GoogLock;
 
+typedef GoogLock_Errors GoogLock_SetConfig_Errors;
+
+typedef struct { GoogLock_SetConfig_Errors code; } GoogLock_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogLock_SetConfig_Error error;
+  GoogLock_SetConfig_Results result;
+} GoogLock_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogLock_SetConfig_Handler)(
     GoogLock* self,
     GoogLock_SetConfig_Params* params,
-    GoogLock_SetConfig_Results* result,
-    GoogLock_Errors* errors,
+    GoogLock_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogLock trait. */
@@ -69,7 +78,7 @@ void GoogLock_destroy(GoogLock* self);
 /** Dispatch a command targeted at this GoogLock trait. */
 IotaStatus GoogLock_dispatch(GoogLock* self,
                              IotaTraitCommandContext* command_context,
-                             IotaBuffer* result);
+                             IotaTraitDispatchResponse* response);
 
 GoogLock_State* GoogLock_get_state(GoogLock* self);
 

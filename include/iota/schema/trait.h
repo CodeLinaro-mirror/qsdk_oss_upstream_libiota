@@ -23,11 +23,13 @@ extern "C" {
 
 #include <stdlib.h>
 
-#include "iota/buffer.h"
 #include "iota/state_version.h"
 #include "iota/status.h"
 #include "iota/schema/command_context.h"
 #include "iota/json_encoder.h"
+
+#define IOTA_MAX_COMMAND_ERROR_MNEMONIC_LEN 64
+#define IOTA_MAX_COMMAND_ERROR_MESSAGE_LEN 64
 
 typedef struct IotaTrait_ IotaTrait;
 
@@ -39,6 +41,30 @@ typedef enum {
   kIotaTraitCallbackStatusSuccess = 0,
   kIotaTraitCallbackStatusFailure = 1,
 } IotaTraitCallbackStatus;
+
+/**
+ * The expected response of a trait dispatch.
+ */
+typedef union {
+  struct {
+    int16_t code;
+    char mnemonic[IOTA_MAX_COMMAND_ERROR_MNEMONIC_LEN];
+    char message[IOTA_MAX_COMMAND_ERROR_MESSAGE_LEN];
+  } error;
+  struct {
+    IotaBuffer result_buffer;
+  } result;
+} IotaTraitDispatchResponse;
+
+/**
+ * Resets the error code, mnemonic, and message in the trait dispatch response.
+ */
+void iota_trait_response_error_reset(IotaTraitDispatchResponse* response);
+
+/**
+ * Resets the results in the trait dispatch response.
+ */
+void iota_trait_response_results_reset(IotaTraitDispatchResponse* response);
 
 /**
  * Returns the number of trait pointers in a traits array.
@@ -80,7 +106,7 @@ bool iota_trait_encode_state(const IotaTrait* trait, IotaJsonValue* state);
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command_context,
-                                       IotaBuffer* result_buffer);
+                                       IotaTraitDispatchResponse* response);
 
 #ifdef __cplusplus
 }

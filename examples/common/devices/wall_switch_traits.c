@@ -62,8 +62,7 @@ void wall_switch_brightness_trait_set_state(GoogBrightness* brightness,
 IotaTraitCallbackStatus wall_switch_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, state)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");
@@ -77,8 +76,7 @@ IotaTraitCallbackStatus wall_switch_on_off_trait_setconfig(
 IotaTraitCallbackStatus wall_switch_brightness_trait_setconfig(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("Dimmer SetConfig missing brightness");
@@ -86,7 +84,7 @@ IotaTraitCallbackStatus wall_switch_brightness_trait_setconfig(
   }
   float target_brightness = IOTA_MAP_GET(params, brightness);
   if (target_brightness < 0 || target_brightness > 1) {
-    *errors = GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
+    response->error.code = GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
     return kIotaTraitCallbackStatusFailure;
   }
 

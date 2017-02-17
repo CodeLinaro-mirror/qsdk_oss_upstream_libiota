@@ -43,13 +43,25 @@ static const char kGoogHvacSubsystemController_Name[] =
 // Forward declaration of main trait struct.
 typedef struct GoogHvacSubsystemController_ GoogHvacSubsystemController;
 
+typedef GoogHvacSubsystemController_Errors
+    GoogHvacSubsystemController_SetConfig_Errors;
+
+typedef struct {
+  GoogHvacSubsystemController_SetConfig_Errors code;
+} GoogHvacSubsystemController_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogHvacSubsystemController_SetConfig_Error error;
+  GoogHvacSubsystemController_SetConfig_Results result;
+} GoogHvacSubsystemController_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (
     *GoogHvacSubsystemController_SetConfig_Handler)(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
-    GoogHvacSubsystemController_SetConfig_Results* result,
-    GoogHvacSubsystemController_Errors* errors,
+    GoogHvacSubsystemController_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogHvacSubsystemController trait. */
@@ -76,7 +88,7 @@ void GoogHvacSubsystemController_destroy(GoogHvacSubsystemController* self);
 IotaStatus GoogHvacSubsystemController_dispatch(
     GoogHvacSubsystemController* self,
     IotaTraitCommandContext* command_context,
-    IotaBuffer* result);
+    IotaTraitDispatchResponse* response);
 
 GoogHvacSubsystemController_State* GoogHvacSubsystemController_get_state(
     GoogHvacSubsystemController* self);

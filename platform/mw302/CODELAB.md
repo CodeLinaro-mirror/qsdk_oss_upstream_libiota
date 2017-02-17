@@ -123,8 +123,7 @@ Add a function which we will register as the dimmer trait callback.
 static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");

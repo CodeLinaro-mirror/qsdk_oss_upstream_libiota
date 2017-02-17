@@ -43,7 +43,7 @@ class TestTrait {
   virtual bool EncodeState(IotaJsonValue* state) = 0;
 
   virtual IotaStatus Dispatch(IotaTraitCommandContext* command,
-                              IotaBuffer* result) = 0;
+                              IotaTraitDispatchResponse* response) = 0;
 
  protected:
   std::string name_;
@@ -56,7 +56,8 @@ class LambdaTestTrait : public TestTrait {
  public:
   using EncodeStateFunction = std::function<bool(IotaJsonValue*)>;
   using DispatchFunction =
-      std::function<IotaStatus(IotaTraitCommandContext*, IotaBuffer* result)>;
+      std::function<IotaStatus(IotaTraitCommandContext*,
+                               IotaTraitDispatchResponse* response)>;
 
   LambdaTestTrait(std::string name,
                   EncodeStateFunction encode_func,
@@ -72,7 +73,7 @@ class LambdaTestTrait : public TestTrait {
   bool EncodeState(IotaJsonValue* state) override;
 
   IotaStatus Dispatch(IotaTraitCommandContext* command,
-                      IotaBuffer* result) override;
+                      IotaTraitDispatchResponse* response) override;
 
  protected:
   EncodeStateFunction encode_func_;

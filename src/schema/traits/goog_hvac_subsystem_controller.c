@@ -47,7 +47,7 @@ struct GoogHvacSubsystemController_ {
 IotaStatus GoogHvacSubsystemController_SetConfig_dispatch_(
     GoogHvacSubsystemController* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result_buffer) {
+    IotaTraitDispatchResponse* response) {
   if (self->handlers.set_config == NULL) {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
@@ -55,42 +55,33 @@ IotaStatus GoogHvacSubsystemController_SetConfig_dispatch_(
 
   GoogHvacSubsystemController_SetConfig_Params params = {};
   GoogHvacSubsystemController_SetConfig_Params_init(&params, NULL, NULL);
-  GoogHvacSubsystemController_SetConfig_Results results = {};
-  GoogHvacSubsystemController_SetConfig_Results_init(&results, NULL, NULL);
-  GoogHvacSubsystemController_Errors error = 0;
+  GoogHvacSubsystemController_SetConfig_Response set_config_response = {};
+  GoogHvacSubsystemController_SetConfig_Results_init(
+      &set_config_response.result, NULL, NULL);
 
   IotaStatus status =
       GoogHvacSubsystemController_SetConfig_Params_json_decode_callback(
           (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
-        self->handlers.set_config(self, &params, &results, &error,
+        self->handlers.set_config(self, &params, &set_config_response,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
       // No results map defined for GoogHvacSubsystemController_SetConfig,
       // nothing to encode.
     } else {
-      IotaJsonObjectPair values[] = {
-          iota_json_object_pair(
-              "code",
-              iota_json_string(
-                  GoogHvacSubsystemController_Errors_value_to_str(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = set_config_response.error.code;
+      strncpy(response->error.mnemonic,
+              GoogHvacSubsystemController_Errors_value_to_str(
+                  set_config_response.error.code),
+              sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
   }
 
   GoogHvacSubsystemController_SetConfig_Params_deinit(&params);
-  GoogHvacSubsystemController_SetConfig_Results_deinit(&results);
 
   return status;
 }
@@ -104,9 +95,9 @@ static void GoogHvacSubsystemController_destroy_(IotaTrait* self) {
 static IotaStatus GoogHvacSubsystemController_dispatch_(
     IotaTrait* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result) {
+    IotaTraitDispatchResponse* response) {
   return GoogHvacSubsystemController_dispatch(
-      (GoogHvacSubsystemController*)self, command, result);
+      (GoogHvacSubsystemController*)self, command, response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -176,7 +167,7 @@ GoogHvacSubsystemController_State* GoogHvacSubsystemController_get_state(
 IotaStatus GoogHvacSubsystemController_dispatch(
     GoogHvacSubsystemController* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result) {
+    IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
     return kIotaStatusTraitComponentNotFound;
@@ -185,7 +176,7 @@ IotaStatus GoogHvacSubsystemController_dispatch(
   if (iota_const_buffer_strcmp(&command->command_name,
                                "hvacSubsystemController.setConfig") == 0) {
     return GoogHvacSubsystemController_SetConfig_dispatch_(self, command,
-                                                           result);
+                                                           response);
   }
   return kIotaStatusTraitCommandNotFound;
 }

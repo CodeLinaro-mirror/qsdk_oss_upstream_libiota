@@ -122,12 +122,13 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
       .WillOnce(Return(&non_empty_command_queue));
 
   TestHttpcJsonResponse patch_result("");
-  std::string expected = CompactJson("");
+  std::string expected = CompactJson(
+      R"'({"error":{"errorCode":"unknown"}})'");
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost,
                                           kDefaultCommandAbortUrl, expected))
       .WillOnce(Return(&patch_result));
 
-  EXPECT_CALL(daemon.on_off_handler(), SetConfig(_, _, _, _))
+  EXPECT_CALL(daemon.on_off_handler(), SetConfig(_, _, _))
       .WillOnce(Return(kIotaTraitCallbackStatusFailure));
 
   daemon.RunUntilInactive();
@@ -654,12 +655,14 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
     *value = iota_json_string("test");
     return true;
   };
-  auto dispatch = [](IotaTraitCommandContext*, IotaBuffer* result) {
+  auto dispatch = [](IotaTraitCommandContext*,
+                     IotaTraitDispatchResponse* response) {
     std::string long_str(
         IOTA_WEAVE_COMMAND_RESULT_SIZE - 3 /* space for json quotes and \0. */,
         'a');
     IotaJsonValue long_json_str = iota_json_string(long_str.c_str());
-    assert(iota_json_encode_value(&long_json_str, result));
+    assert(iota_json_encode_value(&long_json_str,
+                                  &response->result.result_buffer));
     return kIotaStatusSuccess;
   };
   LambdaTestTrait tt("foo", test_state, dispatch);

@@ -26,14 +26,12 @@ using ::testing::_;
 static IotaTraitCallbackStatus on_off_set_config_handler(
     GoogOnOff* on_off_trait,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* error,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   iota::testing::TestDaemon* daemon =
       static_cast<iota::testing::TestDaemon*>(user_data);
 
-  return daemon->on_off_handler().SetConfig(on_off_trait, params, result,
-                                            error);
+  return daemon->on_off_handler().SetConfig(on_off_trait, params, response);
 }
 
 namespace iota {
@@ -129,7 +127,7 @@ TestDaemon::TestDaemon() : TestDaemon(nullptr) {}
 TestDaemon::TestDaemon(TraitCreationFunction trait_creator)
     : trait_creator_(std::move(trait_creator)) {
   Reset();
-  ON_CALL(on_off_handler(), SetConfig(_, _, _, _))
+  ON_CALL(on_off_handler(), SetConfig(_, _, _))
       .WillByDefault(::testing::Return(kIotaTraitCallbackStatusSuccess));
 }
 

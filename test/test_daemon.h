@@ -37,11 +37,10 @@ class OnOffHandler {
  public:
   virtual ~OnOffHandler() {}
 
-  MOCK_METHOD4(SetConfig,
+  MOCK_METHOD3(SetConfig,
                IotaTraitCallbackStatus(GoogOnOff* on_off_trait,
                                        GoogOnOff_SetConfig_Params* params,
-                                       GoogOnOff_SetConfig_Results* result,
-                                       GoogOnOff_Errors* error));
+                                       GoogOnOff_SetConfig_Response* response));
 };
 
 class TestDaemon {

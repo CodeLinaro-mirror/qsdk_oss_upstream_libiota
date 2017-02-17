@@ -33,29 +33,25 @@ extern IotaStatus (*light_app_color_temp_trait_set_state)(int32_t color_temp);
 IotaTraitCallbackStatus light_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus light_brightness_trait_setconfig(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus light_color_xy_trait_setconfig(
     GoogColorXy* self,
     GoogColorXy_SetConfig_Params* params,
-    GoogColorXy_SetConfig_Results* result,
-    GoogColorXy_Errors* errors,
+    GoogColorXy_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus light_color_temp_trait_setconfig(
     GoogColorTemp* self,
     GoogColorTemp_SetConfig_Params* params,
-    GoogColorTemp_SetConfig_Results* result,
-    GoogColorTemp_Errors* errors,
+    GoogColorTemp_SetConfig_Response* response,
     void* user_data);
 
 void light_on_off_trait_set_state(GoogOnOff* on_off,

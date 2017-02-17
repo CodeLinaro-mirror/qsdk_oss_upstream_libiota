@@ -71,8 +71,7 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
  * handles all serialization and deserialization.
  *
  * @param params specifies the received parameters.
- * @param result allows for a (currently empty) result to be populated.
- * @param errors allows for a (currently empty) error message to be populated.
+ * @param response allows for a (currently empty) response to be populated.
  *
  * If the return value is kIotaTraitCallbackStatusSuccess, the handler is deemed
  * a success.  If the return value is kIotaTraitCallbackStatusFailure, the
@@ -81,8 +80,7 @@ static void light_set_state_(GoogOnOff* on_off, GoogOnOff_OnOffState state) {
 static IotaTraitCallbackStatus onoff_setconfig_(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, state)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");

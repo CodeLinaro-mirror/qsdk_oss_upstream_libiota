@@ -21,9 +21,8 @@
 extern "C" {
 #endif
 
-#include "iota/buffer.h"
 #include "iota/config.h"
-#include "iota/const_buffer.h"
+#include "iota/schema/trait.h"
 #include "iota/status.h"
 
 #ifndef IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT
@@ -41,7 +40,7 @@ typedef struct {
   char id_bytes[IOTA_WEAVE_COMMAND_ID_SIZE];
   char result_bytes[IOTA_WEAVE_COMMAND_RESULT_SIZE];
   IotaBuffer id_buf;
-  IotaBuffer result_buf;
+  IotaTraitDispatchResponse response;
   IotaWeaveCommandState state;
   IotaStatus status;
   int64_t sync_start_ms;

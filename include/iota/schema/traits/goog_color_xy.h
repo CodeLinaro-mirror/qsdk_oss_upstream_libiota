@@ -42,12 +42,23 @@ static const char kGoogColorXy_Name[] = "colorXy";
 // Forward declaration of main trait struct.
 typedef struct GoogColorXy_ GoogColorXy;
 
+typedef GoogColorXy_Errors GoogColorXy_SetConfig_Errors;
+
+typedef struct {
+  GoogColorXy_SetConfig_Errors code;
+} GoogColorXy_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogColorXy_SetConfig_Error error;
+  GoogColorXy_SetConfig_Results result;
+} GoogColorXy_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogColorXy_SetConfig_Handler)(
     GoogColorXy* self,
     GoogColorXy_SetConfig_Params* params,
-    GoogColorXy_SetConfig_Results* result,
-    GoogColorXy_Errors* errors,
+    GoogColorXy_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogColorXy trait. */
@@ -71,7 +82,7 @@ void GoogColorXy_destroy(GoogColorXy* self);
 /** Dispatch a command targeted at this GoogColorXy trait. */
 IotaStatus GoogColorXy_dispatch(GoogColorXy* self,
                                 IotaTraitCommandContext* command_context,
-                                IotaBuffer* result);
+                                IotaTraitDispatchResponse* response);
 
 GoogColorXy_State* GoogColorXy_get_state(GoogColorXy* self);
 

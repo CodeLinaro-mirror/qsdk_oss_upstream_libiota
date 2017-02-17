@@ -23,7 +23,6 @@ static const char kComponent[] = "component";
 static const char kPatch[] = "patch";
 static const char kPatches[] = "patches";
 static const char kStateName[] = "state";
-static const char kStatePatch[] = "statePatch";
 static const char kStatePatches[] = "statePatches";
 static const char kUpdateTimeMs[] = "updateTimeMs";
 
@@ -70,18 +69,6 @@ static bool trait_state_callback_(
   IotaJsonObjectPair update_time_pair = iota_json_object_pair(
       kUpdateTimeMs, iota_json_int32(trait->parent_device->state_version));
   if (!iota_json_object_callback_append(context, &update_time_pair)) {
-    return false;
-  }
-
-  return true;
-}
-
-static bool command_state_patch_callback_(
-    IotaJsonObjectCallbackContext* context,
-    const void* data) {
-  IotaJsonObjectPair patches = iota_json_object_pair(
-      kStatePatch, iota_weave_cloud_device_state_value_(data));
-  if (!iota_json_object_callback_append(context, &patches)) {
     return false;
   }
 
@@ -188,12 +175,6 @@ static bool device_state_patch_callback_(IotaJsonObjectCallbackContext* context,
 IotaJsonValue iota_weave_cloud_device_state_value_(
     const IotaWeaveEncoderContext* context) {
   return iota_json_object_callback(component_callback_, (const void*)context);
-}
-
-IotaJsonValue iota_weave_cloud_command_state_patch_value_(
-    const IotaWeaveEncoderContext* context) {
-  return iota_json_object_callback(command_state_patch_callback_,
-                                   (const void*)context);
 }
 
 IotaJsonValue iota_weave_cloud_device_state_patch_value_(

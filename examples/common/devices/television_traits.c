@@ -34,8 +34,7 @@ bool is_power_switch_on_(GoogTelevision* self) {
 IotaTraitCallbackStatus television_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   GoogOnOff_State* power_switch_state = GoogOnOff_get_state(self);
   IOTA_MAP_COPY_IF(params, power_switch_state, state);
@@ -46,11 +45,10 @@ IotaTraitCallbackStatus television_on_off_trait_setconfig(
 IotaTraitCallbackStatus television_volume_setting_trait_setconfig(
     GoogVolumeSetting* self,
     GoogVolumeSetting_SetConfig_Params* params,
-    GoogVolumeSetting_SetConfig_Results* result,
-    GoogVolumeSetting_Errors* error,
+    GoogVolumeSetting_SetConfig_Response* response,
     void* user_data) {
   if (!is_power_switch_on_(g_television)) {
-    *error = GoogVolumeSetting_ERROR_INVALID_STATE;
+    response->error.code = GoogVolumeSetting_ERROR_INVALID_STATE;
     return kIotaTraitCallbackStatusFailure;
   }
 
@@ -72,11 +70,10 @@ IotaTraitCallbackStatus television_volume_setting_trait_setconfig(
 IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
     GoogVideoInputs* self,
     GoogVideoInputs_SetConfig_Params* params,
-    GoogVideoInputs_SetConfig_Results* result,
-    GoogVideoInputs_Errors* error,
+    GoogVideoInputs_SetConfig_Response* response,
     void* user_data) {
   if (!is_power_switch_on_(g_television)) {
-    *error = GoogVideoInputs_ERROR_INVALID_STATE;
+    response->error.code = GoogVideoInputs_ERROR_INVALID_STATE;
     return kIotaTraitCallbackStatusFailure;
   }
 
@@ -97,7 +94,7 @@ IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
       if (array_index >= input_state_list->count) {
         IOTA_LOG_ERROR("Invalid videoInput index (index=%" PRIu32 ")",
                        array_index);
-        *error = GoogVideoInputs_ERROR_VALUE_OUT_OF_RANGE;
+        response->error.code = GoogVideoInputs_ERROR_VALUE_OUT_OF_RANGE;
         return kIotaTraitCallbackStatusFailure;
       }
 
@@ -105,7 +102,7 @@ IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
                         supports_label_writes)) {
         IOTA_LOG_ERROR("LabelWrite is not supported (index=%" PRIu32 ")",
                        array_index);
-        *error = GoogVideoInputs_ERROR_INVALID_STATE;
+        response->error.code = GoogVideoInputs_ERROR_INVALID_STATE;
         return kIotaTraitCallbackStatusFailure;
       }
     }
@@ -126,7 +123,7 @@ IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
     if (current_input >= input_state_list->count) {
       IOTA_LOG_ERROR("CurrentInput is out of range (index=%" PRIu32 ")",
                      current_input);
-      *error = GoogVideoInputs_ERROR_VALUE_OUT_OF_RANGE;
+      response->error.code = GoogVideoInputs_ERROR_VALUE_OUT_OF_RANGE;
       return kIotaTraitCallbackStatusFailure;
     }
 
