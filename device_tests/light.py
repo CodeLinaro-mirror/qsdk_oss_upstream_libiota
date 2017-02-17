@@ -34,7 +34,7 @@ class Light(IotaDevice):
   def local_sanity_test(self, out_file=None):
     if not self.tctxt.device_send_and_expect(
         'iota-update-power-switch off\r',
-        self.TURNING_LIGHT_OFF_EXPECT):
+        TURNING_LIGHT_OFF_EXPECT):
       print 'Light off local test failed'
       return False
     if out_file is None:
