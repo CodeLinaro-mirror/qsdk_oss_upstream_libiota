@@ -126,12 +126,14 @@ class WeaveClient(object):
       state = self._fetch_value(cmd_output, COMMAND_STATUS_KEY)
     return state
 
-  def get_ticket(self):
+  def get_ticket(self, manifest_id=None):
     cmd = [self.weave_client, 'device', '-n']
+    if manifest_id:
+      cmd += ['-m', manifest_id]
     cmd_output = self.command_executor.run_cmd(cmd, 'get_ticket')
     ticket = None
     if cmd_output:
-      ticket = self._fetch_value(cmd_output, 'Ticket ID')
+      ticket = self._fetch_value(cmd_output, 'Provision ID')
     return ticket
 
   def get_full_deviceid(self, partial_id):

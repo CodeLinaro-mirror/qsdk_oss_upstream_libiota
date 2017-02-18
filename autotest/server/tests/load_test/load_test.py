@@ -62,7 +62,7 @@ class load_test(test.test):
       power_switch_state = not power_switch_state
       if test_mode is 'server':
         cmd = test_context.weave_cmd_arg_constructor(
-            'onOff', 'state', 'on' if power_switch_state else 'off')
+            'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
         tctxt.weave_client_send_and_expect(cmd, [pexpect.EOF],
                                            tmout=test_delay)
       elif test_mode is 'local':
@@ -84,7 +84,7 @@ class load_test(test.test):
     power_switch_state = not power_switch_state
     cmd = tctxt.build_weave_client_cmd(
         test_context.weave_cmd_arg_constructor(
-            'onOff', 'state', 'on' if power_switch_state else 'off'))
+            'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch'))
     final_cmd_log = self.job.resultdir + '/final_cmd.log'
     weave_client_output = pexpect.spawn(' '.join(cmd),
                                         logfile=file(final_cmd_log, 'a'))

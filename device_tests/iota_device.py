@@ -49,8 +49,8 @@ import wall_switch
 # TODO(shyamsundarp): Add implementation for other supported device types.
 # key - 'Device kind' returned by weave_client
 # value - Class of device
-IOTA_DEVICE_DICT = {'light': light.Light,
-                    'switch': wall_switch.WallSwitch,
-                    'outlet': outlet.Outlet,
-                    'tv': television.Television,
-                    'acHeating': hvac_controller.HvacController}
+IOTA_DEVICE_DICT = {'LIGHT': light.Light,
+                    'SWITCH': wall_switch.WallSwitch,
+                    'OUTLET': outlet.Outlet,
+                    'TV': television.Television,
+                    'AC_HEATING': hvac_controller.HvacController}

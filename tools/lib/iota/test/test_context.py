@@ -149,6 +149,7 @@ class TestContext(object):
     self.device_status = DeviceStatus.DEVICE_UNINITIALIZED
     self.delay = args.delay
     self.result_dir = args.result_dir
+    self.manifest_id = args.manifest_id
 
     self.event_file = os.path.join(self.result_dir, 'event.log')
     self.stat_obj = Stats()
@@ -182,6 +183,7 @@ class TestContext(object):
                   'force': False,
                   'binary_path': None,
                   'instance_name': None,
+                  'manifest_id': None,
                   'result_dir': RESULT_DIR,
                   'delay': DELAY_DEFAULT}
       nm_dict = vars(args)
@@ -232,7 +234,7 @@ class TestContext(object):
 
   def __get_ticket(self):
     """Use weave_client and generate a regisration ticket."""
-    ticket = self.client_obj.get_ticket()
+    ticket = self.client_obj.get_ticket(self.manifest_id)
     if not ticket:
       raise RuntimeError('Failed to get registration ticket')
     else:
@@ -394,12 +396,12 @@ class TestContext(object):
     return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
   def verify_firmware_version(self, test_delay, out_file, ver):
-    expect_list = ['\'components\'', '\'device\'',
+    expect_list = ['\'components\'',
                    '\'firmwareVersion\': \'.*%s\'' % ver]
     return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
   def verify_connection_status_online(self, test_delay, out_file):
-    expect_list = [r'Connection status:.*online']
+    expect_list = [r'Connection status:.*ONLINE']
     return self.verify_device_resource_output(test_delay, out_file, expect_list)
 
   def get_cnt_key(self, key):
@@ -518,11 +520,11 @@ class TestContext(object):
 
 
 # TODO(shyamsundarp) move this method to client.py
-def weave_cmd_arg_constructor(category, field, value):
+def weave_cmd_arg_constructor(category, field, value, component):
   cmd = []
   cmd.append('command')
   cmd.append('-n')
-  cmd.append(category + '.setConfig')
+  cmd.append(component + '/' + category + '.setConfig')
   cmd.append(field + '=' + value)
   cmd.append('-d')
   return cmd

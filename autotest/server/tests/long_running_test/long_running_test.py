@@ -79,7 +79,7 @@ class long_running_test(test.test):
       # TODO(shyamsundarp) replace on/off with device sanity test.
       # Generic powerswitch on off test
       cmd = test_context.weave_cmd_arg_constructor(
-          'onOff', 'state', 'on' if power_switch_state else 'off')
+          'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
 
       if not tctxt.weave_client_send_and_expect(cmd, ['']):
         tctxt.event_logger('Turning %s test failed' % (

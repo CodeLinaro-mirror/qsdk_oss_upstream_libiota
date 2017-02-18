@@ -42,7 +42,7 @@ class TestLongRunMethods(unittest.TestCase):
 
     for i in itertools.count():
       print 'iter: #' + str(i)
-      cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on')
+      cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on', 'powerSwitch')
       if tctxt.weave_client_send_and_expect(
           cmd, [r'\[.*\] turning light on']) is False:
         print 'Light on test failed.'
