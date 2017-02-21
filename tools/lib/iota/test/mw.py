@@ -22,7 +22,6 @@ import time
 from device import Device
 import pexpect.fdpexpect
 import serial
-import test_context
 
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
                  'CYASSL_FEATURE_PACK=fp5']
@@ -31,7 +30,8 @@ FLASH_PROG = 'sdk/tools/OpenOCD/flashprog.py'
 SERIAL_TIMEOUT_SECS = 10
 WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_FLASH_SECS = 10
-WAIT_AFTER_RESET_SECS = 10
+SHELL_PROMPT = '# '
+RESET_CMD = 'pm-reboot\r'
 
 
 class Mw300(Device):
@@ -41,6 +41,7 @@ class Mw300(Device):
     Device.__init__(self, 'mw', 'Marvell - Mw300')
     self.sdk_dir = marvell_sdk_root
     self.usb_port = usb_port
+    self.shell_prompt = SHELL_PROMPT
 
   def __get_sdk_dir(self):
     # make sure the sdk_directory exists
@@ -86,20 +87,12 @@ class Mw300(Device):
       raise IOError('Failed to open serial connection with device')
     return ser
 
-  def wait_for_shell(self):
-    return test_context.send_and_expect(self.device_fd, '\r\r', '# ')
-
   def disconnect_wifi(self):
     self.device_fd.send('help\r')
-    return test_context.send_and_expect(self.device_fd,
-                                        'wlan-disconnect\r', '# ')
+    return self.send_and_expect('wlan-disconnect\r', ['# '])
 
-  # Reset and wait till Iota init is done
-  def reset(self):
-    rv = test_context.send_and_expect(self.device_fd, 'pm-reboot\r',
-                                      test_context.reset_expect())
-    time.sleep(WAIT_AFTER_RESET_SECS)
-    return rv
+  def platform_reset(self):
+    self.device_fd.send(RESET_CMD)
 
   def connect(self, log_file, binary_path=None, instance_name=None):
     # Open a connection to the mw302

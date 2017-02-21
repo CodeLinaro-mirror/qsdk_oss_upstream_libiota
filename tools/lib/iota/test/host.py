@@ -20,10 +20,10 @@ import os
 import subprocess
 from device import Device
 import pexpect.fdpexpect
-import test_context
 
 BUILD_EXAMPLES = ['make', '-C', 'examples/host/', '-j']
 CLEAN_COMMAND = ['make', '-j', 'clean']
+SHELL_PROMPT = '> '
 
 
 class Host(Device):
@@ -32,6 +32,7 @@ class Host(Device):
   def __init__(self, sdk_root):
     Device.__init__(self, 'host', 'Linux')
     self.sdk_dir = sdk_root
+    self.shell_prompt = SHELL_PROMPT
 
   def build(self):
     print 'Host build start'
@@ -47,9 +48,6 @@ class Host(Device):
 
   def flash(self):
     print 'No flashing required for host device'
-
-  def wait_for_shell(self):
-    return test_context.send_and_expect(self.device_fd, '\r\r', '> ')
 
   def device_delete(self):
     if self.instance_name is None:
@@ -82,9 +80,8 @@ class Host(Device):
       raise IOError('Failed to create pexpect object')
     self.device_fd.logfile = file(log_file, 'a')
 
-  def reset(self):
+  def platform_reset(self):
     self.device_fd.sendcontrol('c')
     self.device_fd.expect(pexpect.EOF)
     self.connect(self.log_file, self.binary_path, self.instance_name)
-    return True
 

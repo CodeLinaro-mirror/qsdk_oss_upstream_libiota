@@ -16,6 +16,13 @@
 
 """Base class definition for platform."""
 
+import time
+import pexpect.fdpexpect
+
+COMMAND_TIMEOUT_SECS = 10
+WAIT_AFTER_RESET_SECS = 10
+POST_RESET_EXPECT = [r'\[.*\] Iota Daemon created']
+
 
 class Device(object):
   """Methods implemented by base class Device."""
@@ -24,9 +31,11 @@ class Device(object):
     self.short_name = short_name
     self.long_name = long_name
     self.device_fd = None
+    self.reset_cmd = None
+    self.shell_prompt = None
 
   def __print_msg(self, method_name):
-    print("%s method not defined by %s device" %
+    print('%s method not defined by %s device' %
           (method_name, self.long_name))
 
   def get_short_name(self):
@@ -51,23 +60,53 @@ class Device(object):
   # The below methods could be part of the tests and not setup, so the classses
   # implementing these methods should return True for success and False for
   # failure.
-  def reset(self):
-    self.__print_msg("reset")
+  def platform_reset(self):
+    self.__print_msg('platform reset')
     return True
 
+  def reset(self):
+    self.platform_reset()
+    rv = self.send_and_expect('\r', POST_RESET_EXPECT)
+    time.sleep(WAIT_AFTER_RESET_SECS)
+    return rv
+
   def device_delete(self):
-    self.__print_msg("device_delete")
+    self.__print_msg('device_delete')
     return True
 
   def wait_for_shell(self):
-    self.__print_msg("wait_for_shell")
-    return True
+    if self.shell_prompt:
+      return self.send_and_expect('\r\r', self.shell_prompt)
+    else:
+      return False
 
   def disconnect_wifi(self):
-    self.__print_msg("disconnect_wifi")
+    self.__print_msg('disconnect_wifi')
     return True
 
   def __del__(self):
     if self.device_fd:
       self.device_fd.close()
 
+  def send_and_expect(self, command, expect_pattern,
+                      timeout=COMMAND_TIMEOUT_SECS):
+    """Send and expect commands using device_fd."""
+    print 'Sending device cmd: %s' % command
+    self.device_fd.send(command)
+    return expect_pattern_list(self.device_fd, expect_pattern, timeout)
+
+
+def expect_pattern_list(device_fd, expect_pattern, timeout):
+  """List of expected messages in device_fd."""
+  for pattern in expect_pattern:
+    try:
+      device_fd.expect(pattern, timeout=timeout)
+    except pexpect.TIMEOUT:
+      print 'Command timed out.'
+      return False
+    except pexpect.EOF:
+      print 'Expected output not found.'
+      return False
+
+  print 'Command succeeded.'
+  return True

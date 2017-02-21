@@ -22,6 +22,7 @@ from inspect import ismethod
 import re
 import subprocess
 import time
+import device
 from distutils.spawn import find_executable
 import iota_common
 import iota_device
@@ -240,7 +241,7 @@ class TestContext(object):
 
   def device_send_and_expect(self, command, expect_pattern,
                              tmout=COMMAND_TIMEOUT_SECS):
-    return send_and_expect(self.get_device_fd(), command, expect_pattern, tmout)
+    return self.devobj.send_and_expect(command, expect_pattern, tmout)
 
   def build_weave_client_cmd(self, command):
     return [self.get_weave_client()] + command + [self.device_id]
@@ -256,7 +257,7 @@ class TestContext(object):
       print 'Failed to send weave_client command: %s' % cmd
       return False
     device_fd = self.get_device_fd()
-    return expect_pattern_list(device_fd, expect_pattern, tmout)
+    return device.expect_pattern_list(device_fd, expect_pattern, tmout)
 
   def daemon_create(self):
     return self.device_send_and_expect(IOTA_DAEMON_CREATE_CLI_CMD,
@@ -330,9 +331,9 @@ class TestContext(object):
         ['device', '-s', '-v', '-d']))
     weave_client_output = pexpect.spawn(weave_client_cmd,
                                         logfile=file(out_file, 'a'))
-    test_success = expect_pattern_list(weave_client_output,
-                                       expect_list,
-                                       COMMAND_TIMEOUT_SECS)
+    test_success = device.expect_pattern_list(weave_client_output,
+                                              expect_list,
+                                              COMMAND_TIMEOUT_SECS)
     weave_client_output.expect(pexpect.EOF)
     return test_success
 
@@ -475,35 +476,6 @@ class TestContext(object):
         if not data() and hasattr(self, 'fail_thresh'):
           self.fail_handle(name.lstrip('test_'), name + ' failed')
     return True
-
-
-def expect_pattern_list(device_fd, expect_pattern, tmout):
-  """List of expected messages in device_fd."""
-  for pattern in expect_pattern:
-    try:
-      device_fd.expect(pattern, timeout=tmout)
-    except pexpect.TIMEOUT:
-      print 'Command timed out.'
-      return False
-    except pexpect.EOF:
-      print 'Expected output not found.'
-      return False
-
-  print 'Command succeeded.'
-  return True
-
-
-def send_and_expect(device_fd, command, expect_pattern,
-                    tmout=COMMAND_TIMEOUT_SECS):
-  """Send and expect commands using device_fd."""
-  print 'Sending device cmd: %s' % command
-  device_fd.send(command)
-
-  return expect_pattern_list(device_fd, expect_pattern, tmout)
-
-
-def reset_expect():
-  return [r'\[.*\] Iota Daemon created']
 
 
 def weave_cmd_arg_constructor(category, field, value):
