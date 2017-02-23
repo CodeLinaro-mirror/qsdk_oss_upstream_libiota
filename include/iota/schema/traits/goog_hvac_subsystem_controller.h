@@ -24,8 +24,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "include/iota/schema/traits/goog_hvac_subsystem_controller_enums.h"
-#include "include/iota/schema/traits/goog_hvac_subsystem_controller_maps.h"
+#include "iota/schema/traits/goog_hvac_subsystem_controller_enums.h"
+#include "iota/schema/traits/goog_hvac_subsystem_controller_maps.h"
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"

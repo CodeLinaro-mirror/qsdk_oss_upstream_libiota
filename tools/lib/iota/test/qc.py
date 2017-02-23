@@ -19,14 +19,13 @@
 import os
 import stat
 import subprocess
-import time
 from device import Device
 import pexpect.fdpexpect
 import serial
-import test_context
 
 SERIAL_TIMEOUT_SECS = 10
-WAIT_AFTER_RESET_SECS = 10
+RESET_CMD = 'wmiconfig --reset\r'
+SHELL_PROMPT = 'shell> '
 VM_SCRIPT_COMMAND = ['ssh', 'iota', '--', '/home/iota/vm_script.sh']
 VM_SCRIPT = '''#!/bin/bash
 
@@ -81,6 +80,7 @@ class Qc4010(Device):
   def __init__(self, usb_port):
     Device.__init__(self, 'qc', 'Qualcomm - Qc4010')
     self.usb_port = usb_port
+    self.shell_prompt = SHELL_PROMPT
 
   def flash(self):
     print 'Flashing Qualcomm board'
@@ -113,14 +113,8 @@ class Qc4010(Device):
       raise IOError('Failed to open serial connection with device')
     return ser
 
-  def wait_for_shell(self):
-    return test_context.send_and_expect(self.device_fd, '\r\r', 'shell> ')
-
-  def reset(self):
-    rv = test_context.send_and_expect(self.device_fd, 'wmiconfig --reset\r',
-                                      test_context.reset_expect())
-    time.sleep(WAIT_AFTER_RESET_SECS)
-    return rv
+  def platform_reset(self):
+    self.device_fd.send(RESET_CMD)
 
   def connect(self, log_file, binary_path=None, instance_name=None):
     # Open a connection to the qc

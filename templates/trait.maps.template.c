@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.src_dir, 'traits', c_source(trait, 'maps'))
+%% do set_dest_file(env.src_out_dir, 'traits', c_source(trait, 'maps'))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ trait.source_file }}
 
-#include "{{ env.include_dir }}/traits/{{ c_header(trait, 'maps') }}"
+#include "{{ env.include_out_dir }}/traits/{{ c_header(trait, 'maps') }}"
 
 #include "iota/alloc.h"
 #include "iota/macro.h"

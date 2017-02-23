@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-%% do set_dest_file(env.src_dir, 'traits', c_source(trait, 'enums'))
+%% do set_dest_file(env.src_out_dir, 'traits', c_source(trait, 'enums'))
 
 // GENERATED FILE, DO NOT EDIT.
 // SOURCE: {{ trait.source_file }}
 
-#include "{{ env.include_dir }}/traits/{{ c_header(trait, 'enums') }}"
+#include "{{ env.include_out_dir }}/traits/{{ c_header(trait, 'enums') }}"
 
 {% import "macros/enum.macros" as enum_macros %}
 

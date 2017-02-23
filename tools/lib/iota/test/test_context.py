@@ -17,20 +17,24 @@
 """Test framework code."""
 
 import argparse
+import datetime
 from inspect import getmembers
 from inspect import ismethod
-import re
-import subprocess
+import logging
+import os
+import sys
+import threading
 import time
+from client import WeaveClient
+import device
 from distutils.spawn import find_executable
 import iota_common
 import iota_device
 import pexpect.fdpexpect
-
+from stats import Stats
 
 WEAVE_CLIENT = 'weave_client.sh'
 WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
-TICKET_COMMAND = ['device', '-n']
 WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 COMMAND_TIMEOUT_SECS = 10
@@ -46,10 +50,53 @@ IOTA_DAEMON_CREATE_CLI_CMD = 'iota-daemon-create\r'
 IOTA_DAEMON_DESTROY_CLI_CMD = 'iota-daemon-destroy\r'
 ON_CLI_COMMAND = 'iota-update-power-switch on\r'
 OFF_CLI_COMMAND = 'iota-update-power-switch off\r'
+RESULT_DIR = '/tmp'
+STAT_FILE_WRITE_FREQUENCY = 300
+TOLERANCE_TIME_DEFAULT = 600
+DEVICE_CHECK_NAP_TIME = 30
+WEAVE_CLIENT_DELAY = 5
 
 
 class DeviceStatus(object):
   DEVICE_UNINITIALIZED, DEVICE_REGISTERED, DEVICE_DELETED = range(3)
+
+
+def write_stats(stat_obj, result_dir):
+  stats_summary_file = os.path.join(result_dir, 'stats_summary.log')
+  stats_archive_file = os.path.join(result_dir, 'stats_archive.log')
+  while True:
+    time.sleep(STAT_FILE_WRITE_FREQUENCY)
+    fd = file(stats_summary_file, 'w')
+    stat_obj.write_stats(fd)
+    fd.close()
+    fd = file(stats_archive_file, 'a')
+    stat_obj.write_stats(fd)
+    fd.close()
+
+
+def check_device_online(tolerance_time, tctxt):
+  log_file = os.path.join(tctxt.result_dir, 'online_check.log')
+  offline_time = 0
+  tctxt.stat_obj.register_variable('offline_time', finer_stats=True)
+  tctxt.stat_obj.register_variable('online_time', finer_stats=True)
+  while True:
+    if tctxt.device_status is DeviceStatus.DEVICE_REGISTERED:
+      if tctxt.verify_connection_status_online(WEAVE_CLIENT_DELAY, log_file):
+        if not tctxt.device_online_state:
+          tctxt.event_logger('Device switching state from offline to online')
+        tctxt.device_online_state = True
+        offline_time = 0
+        tctxt.stat_obj.add('online_time', DEVICE_CHECK_NAP_TIME, 'test_time')
+      else:
+        if tctxt.device_online_state:
+          tctxt.event_logger('Device switching state from online to offline')
+        if offline_time < tolerance_time and (
+            offline_time + DEVICE_CHECK_NAP_TIME) >= tolerance_time:
+          tctxt.event_logger('Device offline for more than tolerance time')
+        offline_time += DEVICE_CHECK_NAP_TIME
+        tctxt.device_online_state = False
+        tctxt.stat_obj.add('offline_time', DEVICE_CHECK_NAP_TIME, 'test_time')
+    time.sleep(DEVICE_CHECK_NAP_TIME)
 
 
 class TestContext(object):
@@ -87,8 +134,10 @@ class TestContext(object):
     self.devobj = iota_common.init_device_type(args.device_type,
                                                args.usb_port,
                                                args.sdk_root)
-
-    self.devobj.connect(args.log_file, args.binary_path, args.instance_name)
+    self.binary_path = args.binary_path
+    self.instance_name = args.instance_name
+    self.serial_log_file = args.log_file
+    self.connect_to_device()
 
     if args.wipeout:
       self.device_iota_wipeout()
@@ -97,10 +146,23 @@ class TestContext(object):
     if self.reset_test:
       self.reset_device()
 
-    self.device_state = DeviceStatus.DEVICE_UNINITIALIZED
+    self.device_status = DeviceStatus.DEVICE_UNINITIALIZED
     self.delay = args.delay
-    self.weave_client = args.weave_client
+    self.result_dir = args.result_dir
 
+    self.event_file = os.path.join(self.result_dir, 'event.log')
+    self.stat_obj = Stats()
+    self.stat_write_thread = threading.Thread(target=write_stats,
+                                              args=(self.stat_obj,
+                                                    self.result_dir))
+    # TODO(shyamsundarp) verify if usage of daemon thread would work in lab
+    # environment.
+    self.stat_write_thread.daemon = True
+    self.stat_write_thread.start()
+
+    self.client_obj = WeaveClient(self.stat_obj,
+                                  args.weave_client,
+                                  self.event_logger)
     print 'TestContext initialized'
 
   def __init__(self, custom_arg=None, arg_dict=None):
@@ -120,6 +182,7 @@ class TestContext(object):
                   'force': False,
                   'binary_path': None,
                   'instance_name': None,
+                  'result_dir': RESULT_DIR,
                   'delay': DELAY_DEFAULT}
       nm_dict = vars(args)
       nm_dict.update(def_dict)
@@ -130,8 +193,33 @@ class TestContext(object):
     self._init(args)
 
   def __del__(self):
-    if self.device_state is DeviceStatus.DEVICE_REGISTERED:
+    if self.device_status is DeviceStatus.DEVICE_REGISTERED:
       self.device_delete()
+    print 'Printing stats...'
+    self.stat_obj.write_stats(sys.stdout)
+
+  def connect_to_device(self):
+    self.devobj.connect(self.serial_log_file,
+                        self.binary_path,
+                        self.instance_name)
+
+  def event_logger(self, msg):
+    logging.warning(msg)
+    ts = time.time()
+    st = datetime.datetime.fromtimestamp(ts).strftime('[%Y-%m-%d %H:%M:%S]: ')
+    fd = file(self.event_file, 'a')
+    fd.write(st + msg + '\n')
+    fd.close()
+
+  def trigger_device_online_check(self, tolerance_time=TOLERANCE_TIME_DEFAULT):
+    self.device_online_state = False
+    self.device_state_thread = threading.Thread(
+        target=check_device_online, args=(tolerance_time, self))
+    self.device_state_thread.daemon = True
+    self.device_state_thread.start()
+
+  def get_device_online_state(self):
+    return self.device_online_state
 
   def reset_device(self):
     print 'Resetting device'
@@ -142,28 +230,13 @@ class TestContext(object):
       return False
     return True
 
-  def test_setup(self):
-    if self.reset_test:
-      return self.reset_device()
-    return True
-
-  def test_teardown(self):
-    time.sleep(self.delay)
-
   def __get_ticket(self):
-    """Use weave_client.sh and generate a registration ticket."""
-    ticket_command = [self.get_weave_client()]
-    ticket_command.extend(TICKET_COMMAND)
-    print ticket_command
-
-    weave_output = subprocess.check_output(ticket_command)
-    print weave_output
-
-    m = re.match('.*Ticket ID: *([-0-9a-f]+)', weave_output)
-    if m:
-      return m.group(1)
-
-    raise RuntimeError('Failed to get registration ticket')
+    """Use weave_client and generate a regisration ticket."""
+    ticket = self.client_obj.get_ticket()
+    if not ticket:
+      raise RuntimeError('Failed to get registration ticket')
+    else:
+      return ticket
 
   def __register(self):
     """Internal function to register a device."""
@@ -185,8 +258,7 @@ class TestContext(object):
 
     if device_id:
       time.sleep(WAIT_AFTER_REGISTRATION_SECS)
-      device_id = self.__get_full_deviceid(device_id)
-
+      device_id = self.client_obj.get_full_deviceid(device_id)
       if device_id:
         print 'Registration successful.  The device id is %s' % device_id
       else:
@@ -194,17 +266,6 @@ class TestContext(object):
       return device_id
     else:
       print 'Device id not found in ' + device_fd.before
-      return None
-
-  # Device id printed in logs could be stripped due to platform limitations.
-  def __get_full_deviceid(self, device_id):
-    """API to fetch full deviceid."""
-    cmd = [self.get_weave_client()] + ['device', '-s', '-d'] + [device_id]
-    out = subprocess.check_output(cmd)
-    m = re.search('ID:(.*)\n', out)
-    if m:
-      return m.group(1).strip()
-    else:
       return None
 
   def register_complete(self, device_id):
@@ -226,12 +287,6 @@ class TestContext(object):
       tries += 1
     return self.register_complete(device_id)
 
-  def get_delay(self):
-    return self.delay
-
-  def get_weave_client(self):
-    return self.weave_client
-
   def get_device_fd(self):
     if self.devobj:
       return self.devobj.get_device_fd()
@@ -240,23 +295,16 @@ class TestContext(object):
 
   def device_send_and_expect(self, command, expect_pattern,
                              tmout=COMMAND_TIMEOUT_SECS):
-    return send_and_expect(self.get_device_fd(), command, expect_pattern, tmout)
-
-  def build_weave_client_cmd(self, command):
-    return [self.get_weave_client()] + command + [self.device_id]
+    return self.devobj.send_and_expect(command, expect_pattern, tmout)
 
   def weave_client_send_and_expect(self, command, expect_pattern,
                                    tmout=COMMAND_TIMEOUT_SECS):
     """Send commands through weave_client and expect using device_fd."""
-    cmd = self.build_weave_client_cmd(command)
-    print 'Sending weave_client command: %s' % cmd
-    try:
-      subprocess.check_output(cmd)
-    except subprocess.CalledProcessError:
-      print 'Failed to send weave_client command: %s' % cmd
+    print 'Sending weave_client command: %s' % command
+    if self.client_obj.send_command(command, self.device_id) is None:
       return False
     device_fd = self.get_device_fd()
-    return expect_pattern_list(device_fd, expect_pattern, tmout)
+    return device.expect_pattern_list(device_fd, expect_pattern, tmout)
 
   def daemon_create(self):
     return self.device_send_and_expect(IOTA_DAEMON_CREATE_CLI_CMD,
@@ -301,12 +349,13 @@ class TestContext(object):
     return True
 
   def device_delete(self):
-    cmd = self.build_weave_client_cmd(['device', '-r', '-d'])
-    subprocess.check_output(cmd)
+    status = self.client_obj.device_delete(self.device_id)
     self.devobj.device_delete()
     print 'Device deleted'
     self.device_status = DeviceStatus.DEVICE_DELETED
+    return status
 
+  # TODO(shyamsundarp) Move all device specific logic to a seperate file.
   def wait_and_collect_logs(self, delay):
     device_fd = self.get_device_fd()
 
@@ -314,25 +363,25 @@ class TestContext(object):
     # fetch all logs in serial output and write it to logfile.
     try:
       device_fd.expect(pexpect.EOF, timeout=delay)
-      raise Exception('Failed due to unexpected error in serial output')
+      self.event_logger('Failed due to unexpected error in serial output')
+      self.connect_to_device()
     except pexpect.TIMEOUT:
       # Normal behavior
       pass
 
   def verify_device_resource_output(self, test_delay, out_file, expect_list):
     """API to check expected item is present in device resource output."""
-    test_success = True
     self.wait_and_collect_logs(test_delay)
 
     # Check server state after delay so that enough time is provided for
     # state to be updated in server.
-    weave_client_cmd = ' '.join(self.build_weave_client_cmd(
-        ['device', '-s', '-v', '-d']))
+    weave_client_cmd = ' '.join(self.client_obj.device_resource_cmd(
+        self.device_id))
     weave_client_output = pexpect.spawn(weave_client_cmd,
                                         logfile=file(out_file, 'a'))
-    test_success = expect_pattern_list(weave_client_output,
-                                       expect_list,
-                                       COMMAND_TIMEOUT_SECS)
+    test_success = device.expect_pattern_list(weave_client_output,
+                                              expect_list,
+                                              COMMAND_TIMEOUT_SECS)
     weave_client_output.expect(pexpect.EOF)
     return test_success
 
@@ -416,16 +465,7 @@ class TestContext(object):
 
     if not hasattr(self, 'device_kind') or self.device_kind is None:
       # Fetch device kind once and cache in the object.
-      cmd = self.build_weave_client_cmd(['device', '-s', '-d'])
-      device_output = subprocess.check_output(cmd)
-      self.device_kind = None
-      print device_output
-      lines = device_output.splitlines(True)
-      for line in lines:
-        key, val = line.split(': ')
-        if key == 'Device kind':
-          self.device_kind = val.rstrip()
-          break
+      self.device_kind = self.client_obj.get_device_kind(self.device_id)
     return self.device_kind
 
   def get_iota_device_obj(self):
@@ -477,35 +517,7 @@ class TestContext(object):
     return True
 
 
-def expect_pattern_list(device_fd, expect_pattern, tmout):
-  """List of expected messages in device_fd."""
-  for pattern in expect_pattern:
-    try:
-      device_fd.expect(pattern, timeout=tmout)
-    except pexpect.TIMEOUT:
-      print 'Command timed out.'
-      return False
-    except pexpect.EOF:
-      print 'Expected output not found.'
-      return False
-
-  print 'Command succeeded.'
-  return True
-
-
-def send_and_expect(device_fd, command, expect_pattern,
-                    tmout=COMMAND_TIMEOUT_SECS):
-  """Send and expect commands using device_fd."""
-  print 'Sending device cmd: %s' % command
-  device_fd.send(command)
-
-  return expect_pattern_list(device_fd, expect_pattern, tmout)
-
-
-def reset_expect():
-  return [r'\[.*\] Iota Daemon created']
-
-
+# TODO(shyamsundarp) move this method to client.py
 def weave_cmd_arg_constructor(category, field, value):
   cmd = []
   cmd.append('command')
