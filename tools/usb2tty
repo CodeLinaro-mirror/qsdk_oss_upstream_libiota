@@ -1,0 +1,180 @@
+#!/bin/bash
+#
+# Copyright 2017 Google Inc. All rights reserved.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+function usage {
+  echo "usage: $(basename $0) [-h] [device options] [display options]"
+  echo "Return information about connected USB serial devices"
+  echo "  -h --help          this help"
+  echo "Device options:"
+  echo "  -b num             show devices on bus num"
+  echo "  -d [bus:]devnum    show device using device number"
+  echo "  -p [bus-]port      show device using port p.p.p...."
+  echo "  -v vendor:product  show devices with this vendor:product"
+  echo "  -u num             show device matching /dev/ttyUSBnum"
+  echo "  -i num             show only this interface for the device(s)"
+  echo "USB num may be one of ttyUSBnum, USBnum or simply num"
+  echo "Display options:"
+  echo "  --sbp              show bus and port numbers in form b-p.p.p...."
+  echo "  --sbd              show bus and device numbers in form b:d"
+  echo "  --sb               show bus number"
+  echo "  --sp               show port number in form p.p.p...."
+  echo "  --sd               show device number"
+  echo "  --si               show device interface number"
+  echo "  -t                 show tty device path /dev/ttyUSBnum"
+  echo "  --sv               show vendor product numbers"
+  echo "If more than one display option is given then the information is"
+  echo "shown in the above order."
+  echo "Default is to show all information in lsusb style."
+  exit ${1-1}
+}
+
+# Given num, USBnum or ttyUSBnum return ttyUSBnum
+function getTtyName {
+  name=$1
+  [[ "$name" =~ ttyUSB* ]] && echo "$name" && return
+  [[ "$name" =~ USB* ]] && echo "tty$name" && return
+  echo "ttyUSB$name"
+}
+
+#Normalize the --xxx arguments for getopt
+for arg in "$@"; do
+  shift
+  case "$arg" in
+    "--help") set -- "$@" "-h" ;;
+    "--sbp") set -- "$@" "-A" ;;
+    "--sb") set -- "$@" "-B" ;;
+    "--sp") set -- "$@" "-C" ;;
+    "--si") set -- "$@" "-D" ;;
+    "--sbd") set -- "$@" "-E" ;;
+    "--sv") set -- "$@" "-F" ;;
+    "--sd") set -- "$@" "-G" ;;
+    *) set -- "$@" "$arg" ;;
+  esac
+done
+
+while getopts "b:d:i:p:tu:v:ABCDEFGh" opt; do
+  case $opt in
+    b) optBus="$OPTARG" ;;
+    d) optBusDev="$OPTARG" ;;
+    i) optIfNum="$OPTARG" ;;
+    p) optBusPort="$OPTARG" ;;
+    t) optTty=1 ;;
+    u) optShowUSB=$(getTtyName "$OPTARG") ;;
+    v) optVendorProduct="$OPTARG" ;;
+    A) optSbp=1 ;;
+    B) optSb=1 ;;
+    C) optSp=1 ;;
+    D) optSi=1 ;;
+    E) optSbd=1 ;;
+    F) optSv=1 ;;
+    G) optSd=1 ;;
+    h) usage 0 ;;
+    \?)
+      echo "Invalid option: -$OPTARG" >&2
+      usage ;;
+    *) usage ;;
+  esac
+done
+
+# Split up compound arguments [d:]d
+if [ ! -z "$optBusDev" ]; then
+  if [[ "$optBusDev" != *:* ]]; then
+    optDevNum="$optBusDev"
+  else
+    optBus=$(echo "$optBusDev" | cut -f1 -d:)
+    optDevNum=$(echo "$optBusDev" | cut -f2 -d:)
+  fi
+fi
+
+# Split up compound arguments [d-]d.d.d....
+if [ ! -z "$optBusPort" ]; then
+  if [[ "$optBusPort" != *-* ]]; then
+    optPort="$optBusPort"
+  else
+    optBus=$(echo "$optBusPort" | cut -f1 -d-)
+    optPort=$(echo "$optBusPort" | cut -f2 -d-)
+  fi
+fi
+
+# Print whatever has been requested else print everything about the device
+function printInfo {
+  ttyName=$1
+  devttyName="/dev/$ttyName"
+
+  printLine=
+  [ $optSbp ] && printLine="${printLine}$bus-$port "
+  [ $optSbd ] && printLine="${printLine}$bus:$devNum "
+  [ $optSb ] && printLine="${printLine}$bus "
+  [ $optSp ] && printLine="${printLine}$port "
+  [ $optSd ] && printLine="${printLine}$devNum "
+  [ $optSi ] && printLine="${printLine}$ifNum "
+  [ $optTty ] && printLine="${printLine}$devttyName "
+  [ $optSv ] && printLine="${printLine}$vendorProduct "
+  if [ ! -z "$printLine" ]; then
+    echo "$printLine"
+  else
+    echo "Bus $bus Port $port Interface $ifNum Device $devNum:"\
+      "$devttyName $vendorProduct $manufacturer"
+  fi
+}
+
+deviceDir=/sys/bus/usb/devices
+cd "$deviceDir"
+# Run through all the USB devices
+for busPort in [0-9]*; do
+  bus=$(echo "$busPort" | cut -f1 -d-)
+  # Ok for this bus?
+  [ ! -z "$optBus" -a "$optBus" != "$bus" ] && continue
+  port=$(echo "$busPort" | cut -f2 -d-)
+  # Ok for this port?
+  [ ! -z "$optPort" -a "$optPort" != "$port" ] && continue
+  # Make sure we are in the correct directory, it may have changed in the
+  # previous iteration
+  cd "$deviceDir"
+  # There must be a USB device number or we are not interested
+  if [ -f "$busPort/devnum" ]; then
+    cd "$busPort"
+    devNum=$(cat devnum)
+    # Ok for this device number?
+    [ ! -z "$optDevNum" -a "$optDevNum" != "$devNum" ] && continue
+    vendor=$(cat idVendor)
+    product=$(cat idProduct)
+    vendorProduct="$vendor:$product"
+    # Ok for this vendor and product?
+    [ ! -z "$optVendorProduct" \
+      -a "$optVendorProduct" != "$vendorProduct" ] && continue
+    manufacturer=
+    [ -f manufacturer ] && manufacturer=$(cat manufacturer)
+    # Run through the interfaces for this device
+    for interface in [0-9]*; do
+      if [ -d "$interface" ]; then
+        # The interface number is at the end
+        ifNum=$(echo "$interface" | cut -f2 -d: | cut -f2 -d.)
+        # Ok for this interface?
+        [ ! -z "$optIfNum" -a "$optIfNum" != "$ifNum" ] && continue
+        # Check if there is a USB device for this interface
+        if [ -e "$interface"/ttyUSB* ]; then
+          # Get the actual USB device name for this interface
+          tty=$(cd $interface; echo ttyUSB*)
+          # Ok for this USB device?
+          if [ -z "$optShowUSB" -o "$optShowUSB" == "$tty" ]; then
+            printInfo "$tty"
+          fi
+        fi
+      fi
+    done
+  fi
+done
