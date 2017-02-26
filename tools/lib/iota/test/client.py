@@ -36,7 +36,7 @@ class CommandExecutor(object):
   """
 
   def __init__(self, parent_stat_obj, event_logger):
-    self.stat_obj = parent_stat_obj.register_module('client command')
+    self.stat_obj = parent_stat_obj.register_module(self.__class__.__name__)
     self.event_logger = event_logger
 
   def run_cmd(self, cmd, reason):
@@ -84,7 +84,7 @@ class WeaveClient(object):
                event_logger,
                track_commands=True,
                frequency=60):
-    self.stat_obj = parent_stat_obj.register_module('weave client command')
+    self.stat_obj = parent_stat_obj.register_module(self.__class__.__name__)
     if not weave_client:
       raise RuntimeError('Cannot initialize weaveclient object '
                          'without weaveclient path')

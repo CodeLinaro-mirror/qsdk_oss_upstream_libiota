@@ -39,8 +39,8 @@ def run(machine):
     device_id = args_dict.pop('device_id', None)
 
     # Modify default values if device id is passed.
-    reset_test_def = 'True' if device_id else 'False'
-    wifi_connect_def = 'True' if device_id else 'False'
+    reset_test_def = 'False' if device_id else 'True'
+    wifi_connect_def = 'False' if device_id else 'True'
 
     reset_test = args_dict.pop('reset_test', reset_test_def)
     wifi_connect = args_dict.pop('wifi_connect', wifi_connect_def)
