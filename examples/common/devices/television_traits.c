@@ -70,6 +70,11 @@ IotaTraitCallbackStatus television_on_off_trait_setconfig(
     void* user_data) {
   GoogOnOff_State* power_switch_state = GoogOnOff_get_state(self);
   IOTA_MAP_COPY_IF(params, power_switch_state, state);
+  IOTA_LOG_INFO(
+      "turning television %s",
+      (IOTA_MAP_GET(power_switch_state, state) == GoogOnOff_ON_OFF_STATE_ON
+           ? "on"
+           : "off"));
 
   return kIotaTraitCallbackStatusSuccess;
 }
@@ -87,13 +92,16 @@ IotaTraitCallbackStatus television_volume_setting_trait_setconfig(
 
   GoogVolumeSetting_State* volume_state = GoogVolumeSetting_get_state(self);
   IOTA_MAP_COPY_IF(params, volume_state, muted);
+  IOTA_LOG_INFO("setting mute %s", IOTA_MAP_GET(params, muted) ? "on" : "off");
 
   if (IOTA_MAP_HAS(params, volume)) {
     int new_volume = IOTA_MAP_GET(params, volume);
     IOTA_MAP_SET(volume_state, volume, new_volume);
+    IOTA_LOG_INFO("setting television volume to %d", new_volume);
     if (new_volume > 0) {
       // If the volume is set to a non-zero value, unmute.
       IOTA_MAP_SET(volume_state, muted, false);
+      IOTA_LOG_INFO("volume is greater than zero, turning off mute");
     }
   }
 
@@ -148,6 +156,7 @@ IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
       IOTA_MAP_COPY_IF(input_config_list->items[i],
                        input_state_list->items[array_index], label);
     }
+    IOTA_LOG_INFO("setting input list");
   }
 
   if (IOTA_MAP_HAS(params, current_input)) {
@@ -162,6 +171,7 @@ IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
     }
 
     IOTA_MAP_COPY_IF(params, video_inputs_state, current_input);
+    IOTA_LOG_INFO("setting current input to %d", current_input);
   }
 
   return kIotaTraitCallbackStatusSuccess;
