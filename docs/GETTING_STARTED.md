@@ -125,16 +125,15 @@ identify itself to the Weave server.  During the development phase,
 the Weave Python Client can be used to generate tokens.
 
 *   Get the
-    [weave_client](https://developers.google.com/weave/guides/apps-tools/cli-tool)
+    [weave_companion_client](https://developers.google.com/weave/guides/apps-tools/cli-tool)
 *   [Add an account](https://developers.google.com/weave/guides/apps-tools/cli-tool#add_a_new_account)
-*   Get a registration ticket: `./weave_client.sh device -n`
+*   Get a registration ticket: `./weave_companion_client.sh device -n -m <manifest-id>`
 
 Which results in:
 
 ```
-Ticket ID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-User email: youraccount@gmail.com
-Created on: 2016-04-25 07:52:55
+Provision ID: x-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+Device Name: devices/x-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 Expires on: 2016-04-25 07:56:55
 ```
 
@@ -172,58 +171,55 @@ You can send commands and check the state of your device from the Weave
 Developer Console.
 
 *   Make sure the light example is running
-*   Log into the [Weave developer console](https://weave.google.com/console)
+*   Log into the [Weave developer console](https://iot.google.com/console)
 using the same email used to register the device.
 *   Select the *Your devices* tab.
-*   Select the device called *Host Light*.
+*   Select the new device you created.
 *   Click *onOff.setConfig* and set the state to either *on* or *off* then click
     *Run Command*
-*   The light example should reflect the new state as ASCII art in the light
+*   The light example should reflect the new state as log message in the light
     output
 *   Click the *brightness.setConfig* and set the brightness to a value between 0
     and 1 then click *Run Command*
-*   The light example should once again reflect the new state as ASCII art in
+*   The light example should once again reflect the new state as log message in
     the light output
 
 In both cases, the state will also be updated in the developer console quickly
 after having sent the command.
 
-## Send commands using weave_client.sh
+## Send commands using weave_companion_client.sh
 
 With the light host device example continuing to run, start a new terminal to
 run the following commands.
 
 *   Get the id of your device using
 ```
-./weave_client.sh device --list
-...XXXXXX  HAL                   light     2016-05-23 17:35:44  Offline
+./weave_companion_client.sh device --list
+...XXXXXX  HAL                   LIGHT     2016-05-23 17:35:44  Offline
 ```
 
 *   Send an *onOff.setConfig* command with the *state* set to *on* or
     *off*.  (Replace *XXXXXX* with the device id listed above).
 
 ```
-./weave_client.sh command -d XXXXXX -n onOff.setConfig state=on
-./weave_client.sh command -d XXXXXX -n onOff.setConfig state=off
+./weave_companion_client.sh command -d XXXXXX -n powerSwitch/onOff.setConfig state=on
+./weave_companion_client.sh command -d XXXXXX -n powerSwitch/onOff.setConfig state=off
 ```
 
 *   Send an *brightness.setConfig* command with the *brightness* set to a value
 between 0 and 1
 
 ```
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.33
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=0.33
 ```
 
 The light example console should show something similar to the following:
 ```
-[(7611028.331)I light.c:30]  _
-[(7611028.331)I light.c:31] (1)
-[(7611028.331)I light.c:32]  =
-[(7611028.331)I light.c:33] turning light on
-[(7611028.331)I light.c:57] Bright: |*****     |
-[(7611028.331)I light.c:105] ColorMode: colorXy
-[(7611028.331)I light.c:74] ColorXy * 100: (31,32)
-[(7611028.331)I light.c:89] ColorTemp: 370
+[(8208470.268)I light_traits.c:35] turning light on
+[(8208470.268)I light_traits.c:49] Brightness: 50
+[(8208470.268)I light_traits.c:99] ColorMode: colorXy
+[(8208470.268)I light_traits.c:68] ColorXy * 100: (31,32)
+[(8208470.268)I light_traits.c:83] ColorTemp: 370
 ```
 
 *** note

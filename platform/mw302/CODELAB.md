@@ -183,17 +183,17 @@ only iota_dimmer_codelab.bin needs to be installed. If layout and boot2 are
 installed, register the device following instructions in the [MW300 README](/platform/mw302/README.md).
 
 Exercise the new code by setting the brightness using the developers console or
-`weave_client.sh`.
+`weave_companion_client.sh`.
 
 ```
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=1
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.25
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.75
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=1
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=0.25
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=0.75
 ```
 
 Turning the light off and on using the onOff, should retain the previous set
 brightness level.
 
 ```
-./weave_client.sh command -d XXXXXX -n onOff.setConfig state=off
+./weave_companion_client.sh command -d XXXXXX -n powerSwitch/onOff.setConfig state=off
 ```

@@ -220,10 +220,10 @@ You can send commands and check the state of your device from the Weave
 Developer Console.
 
 *   Make sure the light example is running
-*   Log into the [Weave developer console](https://weave.google.com/console)
+*   Log into the [Weave developer console](https://iot.google.com/console)
     using the same email used to register the device.
 *   Select the *Your devices* tab.
-*   Select the device called *MW302 Light*.
+*   Select the new device you created.
 *   Click *onOff.setConfig* and set the state to either *on* or *off* then click
     *Run Command*
 *   The onboard LED of the MW302 should light on and off accordingly.

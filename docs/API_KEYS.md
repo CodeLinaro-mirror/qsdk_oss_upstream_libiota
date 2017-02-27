@@ -19,20 +19,12 @@ You can read more about API Keys in the following documents:
 
 # Create API Keys Using the Weave Developers Console
 
-The Google Weave Developers Console can generate the required API keys if given
-the project and a name.
-
-1. Log into the [Developers Console](https://weave.google.com/console).
-2. Select *Your products* from the sidebar.
-3. Click the *+* button to create a new product.
-4. Enter a project and product name and click *Create*.
-5. Select an operating system and click *Save Changes*.
-6. Select the *Weave Configuration* Tab and click *Enable Weave API With These
-   Credentials*.
-
-The client ID, client secret, and API key should be created and listed on the
-configuration tab. If the keys were generated properly, then you can continue by
-writing a header to contain the keys.
+Follow the steps in [Developers
+Console](https://developers.google.com/weave/guides/apps-tools/developers-console)
+to register your weave product, enable the Weave API and get your OAuth
+credentials.
+If the keys were generated properly, then you can continue by writing a header
+to contain the keys.
 
 # Write a Header to Contain the Keys
 
@@ -53,4 +45,3 @@ in a global environment variable.
 ```
 export IOTA_OAUTH2_KEYS_HEADER=~/path/to/iota_keys_header_file.h
 ```
-
