@@ -10,6 +10,7 @@ import signal
 import stat
 import subprocess
 import sys
+import time
 import tempfile
 import threading
 
@@ -476,6 +477,13 @@ def perform_local_run(afe, autotest_path, tests, remote, fast_mode,
     @returns: A list of return codes each job that has run. Or [1] if
               provision failed prior to running any jobs.
     """
+    # django module as part of its init sets timezone to America/Chicago.
+    # Resetting it back to system timezone.
+    TIMEZONE_FILE = '/etc/timezone'
+    if os.path.isfile(TIMEZONE_FILE):
+      TIMEZONE = subprocess.check_output(['cat', TIMEZONE_FILE]).rstrip()
+      os.environ['TZ'] = TIMEZONE
+      time.tzset()
     # Create host in afe, add board and build labels.
     cros_version_label = provision.cros_version_to_label(build)
     build_label = afe.create_label(cros_version_label)
