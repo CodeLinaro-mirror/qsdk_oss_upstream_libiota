@@ -20,6 +20,7 @@
 #include <pthread.h>
 #include <semaphore.h>
 #include <stdio.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "iota/alloc.h"
@@ -127,9 +128,16 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
   DaemonEvent event;
   unsigned int jobs_posted = 0;
 
-  struct timespec spec = {
-      .tv_sec = (wait_ms / 1000), .tv_nsec = ((wait_ms % 1000) * 1000000L),
-  };
+  struct timespec spec;
+  if (clock_gettime(CLOCK_REALTIME, &spec) == -1) {
+    IOTA_LOG_WARN("clock_gettime error: %d", errno);
+    return;
+  }
+
+  spec.tv_sec += wait_ms / 1000;
+  spec.tv_nsec += (wait_ms % 1000) * 1000000L;
+  spec.tv_sec += spec.tv_nsec / 1000000000L;
+  spec.tv_nsec %= 1000000000L;
 
   if (sem_timedwait(&host_daemon->jobs_available, &spec) == -1) {
     if (errno != ETIMEDOUT) {
@@ -213,7 +221,9 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
   sem_post(&host_daemon->event_queue_lock);
 }
 
-static void registration_callback_(IotaWeaveCloud* cloud, IotaStatus status, void* context) {
+static void registration_callback_(IotaWeaveCloud* cloud,
+                                   IotaStatus status,
+                                   void* context) {
   RegistrationResult_* result = (RegistrationResult_*)context;
   result->status = status;
   if (result->callback != NULL) {
