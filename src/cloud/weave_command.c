@@ -23,19 +23,18 @@
 #include "src/schema/command_context.h"
 #include "src/log.h"
 
-static void iota_weave_local_command_queue_dispatched_init_(
-    IotaWeaveLocalCommandQueue* q) {
-  for (size_t i = 0; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; i++) {
-    iota_weave_command_init(&q->dispatched_set[i]);
-  }
-}
-
 IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create() {
   IotaWeaveLocalCommandQueue* q = (IotaWeaveLocalCommandQueue*)IOTA_ALLOC(
       sizeof(IotaWeaveLocalCommandQueue));
   *q = (IotaWeaveLocalCommandQueue){};
-  iota_weave_local_command_queue_dispatched_init_(q);
+  iota_weave_local_command_queue_clear(q);
   return q;
+}
+
+void iota_weave_local_command_queue_clear(IotaWeaveLocalCommandQueue* q) {
+  for (size_t i = 0; i < IOTA_WEAVE_LOCAL_COMMAND_BUFFER_COUNT; i++) {
+    iota_weave_command_init(&q->dispatched_set[i]);
+  }
 }
 
 void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q) {
