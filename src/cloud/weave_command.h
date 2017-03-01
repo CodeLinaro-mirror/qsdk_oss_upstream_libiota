@@ -31,6 +31,9 @@ extern "C" {
 /** Allocates and initializes a command queue. */
 IotaWeaveLocalCommandQueue* iota_weave_local_command_queue_create();
 
+/** Resets the command queue. */
+void iota_weave_local_command_queue_clear(IotaWeaveLocalCommandQueue* q);
+
 /** Destroys the command queue. */
 void iota_weave_local_command_queue_destroy(IotaWeaveLocalCommandQueue* q);
 

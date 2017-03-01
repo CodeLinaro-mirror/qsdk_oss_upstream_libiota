@@ -55,6 +55,8 @@ STAT_FILE_WRITE_FREQUENCY = 300
 TOLERANCE_TIME_DEFAULT = 600
 DEVICE_CHECK_NAP_TIME = 30
 WEAVE_CLIENT_DELAY = 5
+IOTA_DEVICE_TEST_PREFIX = 'test_'
+IOTA_DEVICE_TEST_PREFIX_LEN = len(IOTA_DEVICE_TEST_PREFIX)
 
 
 class DeviceStatus(object):
@@ -504,8 +506,8 @@ class TestContext(object):
     if iota_device_object is None:
       return test_list
     for name, _ in getmembers(iota_device_object, ismethod):
-      if name.startswith('test_'):
-        test_list.append(name.lstrip('test_'))
+      if name.startswith(IOTA_DEVICE_TEST_PREFIX):
+        test_list.append(name[IOTA_DEVICE_TEST_PREFIX_LEN:])
     return test_list
 
   def run_all_device_test(self):
@@ -513,9 +515,9 @@ class TestContext(object):
     if iota_device_object is None:
       return False
     for name, data in getmembers(iota_device_object, ismethod):
-      if name.startswith('test_'):
+      if name.startswith(IOTA_DEVICE_TEST_PREFIX):
         if not data() and hasattr(self, 'fail_thresh'):
-          self.fail_handle(name.lstrip('test_'), name + ' failed')
+          self.fail_handle(name[IOTA_DEVICE_TEST_PREFIX_LEN:], name + ' failed')
     return True
 
 

@@ -104,6 +104,7 @@ static void reset_state_(IotaWeaveCloud* cloud) {
       .event_callback = cloud->event_callback,
       .event_callback_user_data = cloud->event_callback_user_data,
   };
+  iota_weave_local_command_queue_clear(cloud->command_queue);
 
   iota_gcm_ack_queue_clear_all(cloud->gcm_ack_queue);
 
