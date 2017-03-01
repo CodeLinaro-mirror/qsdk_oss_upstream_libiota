@@ -125,8 +125,8 @@ identify itself to the Weave server.  During the development phase,
 the Weave Python Client can be used to generate tokens.
 
 *   Get the
-    [weave_client](https://developers.google.com/weave/v1/dev-guides/devtools/)
-*   [Add an account](https://developers.google.com/weave/v1/dev-guides/devtools/weave_client#adding_a_new_account)
+    [weave_client](https://developers.google.com/weave/guides/apps-tools/cli-tool)
+*   [Add an account](https://developers.google.com/weave/guides/apps-tools/cli-tool#add_a_new_account)
 *   Get a registration ticket: `./weave_client.sh device -n`
 
 Which results in:
