@@ -39,10 +39,6 @@ void iota_trait_response_error_reset(IotaTraitDispatchResponse* response) {
   response->error.message[0] = 0;
 }
 
-void iota_trait_response_results_reset(IotaTraitDispatchResponse* response) {
-  iota_buffer_reset(&response->result.result_buffer);
-}
-
 void iota_trait_notify_state_change(struct IotaTrait_* trait) {
   if (trait->parent_device != NULL) {
     trait->state_version =

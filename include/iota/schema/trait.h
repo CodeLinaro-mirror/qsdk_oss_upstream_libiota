@@ -62,11 +62,6 @@ typedef union {
 void iota_trait_response_error_reset(IotaTraitDispatchResponse* response);
 
 /**
- * Resets the results in the trait dispatch response.
- */
-void iota_trait_response_results_reset(IotaTraitDispatchResponse* response);
-
-/**
  * Returns the number of trait pointers in a traits array.
  *
  * IotaTrait* traits[] = {(IotaTrait*)foo, (IotaTrait*)bar};
