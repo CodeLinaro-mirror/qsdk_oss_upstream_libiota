@@ -64,10 +64,6 @@ static int dev_event_handler_(int event, void* data) {
       } else {
         os_semaphore_put(&wlan_sem);
       }
-      // Initialize cli.
-      psm_cli_init(sys_psm_get_handle(), NULL);
-      wlan_cli_init();
-      pm_cli_init();
       break;
     }
     case AF_EVT_NORMAL_CONNECTED: {
@@ -272,10 +268,34 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   app_framework_init_();
 
   rv = wmtime_init();
-  if (rv < 0) {
+  if (rv != WM_SUCCESS) {
     IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
     return;
   }
+
+#ifndef DISABLE_CLI
+  rv = psm_cli_init(sys_psm_get_handle(), NULL);
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("psm_cli_init failed: %d", rv);
+    return;
+  }
+  rv = wlan_cli_init();
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("wlan_cli_init failed: %d", rv);
+    return;
+  }
+  rv = pm_cli_init();
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("pm_cli_init failed: %d", rv);
+    return;
+  }
+  rv = wmtime_cli_init();
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("wmtime_cli_init failed: %d", rv);
+    return;
+  }
+#endif
+
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
   mw_iota_daemon_create_and_run((void*)config->builder);
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);

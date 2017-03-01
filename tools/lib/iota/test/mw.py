@@ -32,6 +32,7 @@ WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_FLASH_SECS = 10
 SHELL_PROMPT = '# '
 RESET_CMD = 'pm-reboot\r'
+SET_TIME_CMD = 'time-set-posix'
 
 
 class Mw300(Device):
@@ -104,3 +105,6 @@ class Mw300(Device):
       raise IOError('Failed to create pexpect object')
     self.device_fd.logfile = file(log_file, 'a')
 
+    # As libiota examples for MW doesn't have NTP solution, this is a workaround
+    # to set current time on serial conenct from test.
+    self.device_fd.send(SET_TIME_CMD + ' ' + str(time.time()) + '\r')
