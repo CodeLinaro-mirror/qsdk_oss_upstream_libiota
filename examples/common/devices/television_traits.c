@@ -171,7 +171,7 @@ IotaTraitCallbackStatus television_video_inputs_trait_setconfig(
     }
 
     IOTA_MAP_COPY_IF(params, video_inputs_state, current_input);
-    IOTA_LOG_INFO("setting current input to %d", current_input);
+    IOTA_LOG_INFO("setting current input to %" PRIu32, current_input);
   }
 
   return kIotaTraitCallbackStatusSuccess;
