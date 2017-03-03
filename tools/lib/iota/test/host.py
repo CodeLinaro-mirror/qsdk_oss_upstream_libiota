@@ -19,7 +19,7 @@
 import os
 import subprocess
 from device import Device
-import pexpect.fdpexpect
+from interactive import InteractiveCommand
 
 BUILD_EXAMPLES = ['make', '-C', 'examples/host/', '-j']
 CLEAN_COMMAND = ['make', '-j', 'clean']
@@ -58,7 +58,12 @@ class Host(Device):
     if os.path.exists(device_filename):
       os.remove(device_filename)
 
-  def connect(self, log_file, binary_path=None, instance_name=None):
+  def connect(self,
+              log_file,
+              stat_obj,
+              event_logger,
+              binary_path=None,
+              instance_name=None):
     # Open a connection to the host
     print 'Connecting to host'
     if binary_path is None:
@@ -70,18 +75,26 @@ class Host(Device):
     self.binary_path = binary_path
     self.instance_name = instance_name
     self.log_file = log_file
+    self.stat_obj = stat_obj
+    self.event_logger = event_logger
 
     cmd = binary_path
     if instance_name:
       cmd = ' '.join([cmd, '-n', instance_name])
 
-    self.device_fd = pexpect.spawn(cmd)
+    self.device_fd = InteractiveCommand(os.path.basename(binary_path),
+                                        cmd,
+                                        stat_obj,
+                                        event_logger,
+                                        logfile=file(log_file, 'a'))
     if self.device_fd is None:
-      raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'a')
+      raise IOError('Failed to spawn interactive command')
 
   def platform_reset(self):
     self.device_fd.sendcontrol('c')
-    self.device_fd.expect(pexpect.EOF)
-    self.connect(self.log_file, self.binary_path, self.instance_name)
-
+    self.device_fd.expect_eof()
+    self.connect(self.log_file,
+                 self.stat_obj,
+                 self.event_logger,
+                 self.binary_path,
+                 self.instance_name)

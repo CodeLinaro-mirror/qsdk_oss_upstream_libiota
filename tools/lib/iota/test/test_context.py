@@ -26,15 +26,12 @@ import sys
 import threading
 import time
 from client import WeaveClient
-import device
 from distutils.spawn import find_executable
 import iota_common
 import iota_device
-import pexpect.fdpexpect
 from stats import Stats
 
 WEAVE_CLIENT = 'weave_client.sh'
-WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
 WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 COMMAND_TIMEOUT_SECS = 10
@@ -139,6 +136,9 @@ class TestContext(object):
     self.binary_path = args.binary_path
     self.instance_name = args.instance_name
     self.serial_log_file = args.log_file
+    self.result_dir = args.result_dir
+    self.stat_obj = Stats()
+    self.event_file = os.path.join(self.result_dir, 'event.log')
     self.connect_to_device()
 
     if args.wipeout:
@@ -150,10 +150,7 @@ class TestContext(object):
 
     self.device_status = DeviceStatus.DEVICE_UNINITIALIZED
     self.delay = args.delay
-    self.result_dir = args.result_dir
 
-    self.event_file = os.path.join(self.result_dir, 'event.log')
-    self.stat_obj = Stats()
     self.stat_write_thread = threading.Thread(target=write_stats,
                                               args=(self.stat_obj,
                                                     self.result_dir))
@@ -202,6 +199,8 @@ class TestContext(object):
 
   def connect_to_device(self):
     self.devobj.connect(self.serial_log_file,
+                        self.stat_obj,
+                        self.event_logger,
                         self.binary_path,
                         self.instance_name)
 
@@ -254,9 +253,7 @@ class TestContext(object):
                                 [r'Device id: ([-a-f0-9]{10,})'],
                                 REGISTRATION_TIMEOUT_SECS)
 
-    device_id = None
-    if device_fd.match:
-      device_id = device_fd.match.group(1)
+    device_id = device_fd.find_match(1)
 
     if device_id:
       time.sleep(WAIT_AFTER_REGISTRATION_SECS)
@@ -306,7 +303,7 @@ class TestContext(object):
     if self.client_obj.send_command(command, self.device_id) is None:
       return False
     device_fd = self.get_device_fd()
-    return device.expect_pattern_list(device_fd, expect_pattern, tmout)
+    return device_fd.expect_pattern_list(expect_pattern, tmout)
 
   def daemon_create(self):
     return self.device_send_and_expect(IOTA_DAEMON_CREATE_CLI_CMD,
@@ -357,19 +354,17 @@ class TestContext(object):
     self.device_status = DeviceStatus.DEVICE_DELETED
     return status
 
+  def collect_device_logs(self, delay):
+    while True:
+      self.wait_and_collect_logs(delay)
+      time.sleep(1)
+
   # TODO(shyamsundarp) Move all device specific logic to a seperate file.
   def wait_and_collect_logs(self, delay):
     device_fd = self.get_device_fd()
-
-    # We don't expect any specific serial output. But we want to
-    # fetch all logs in serial output and write it to logfile.
-    try:
-      device_fd.expect(pexpect.EOF, timeout=delay)
+    if not device_fd.collect_logs(delay):
       self.event_logger('Failed due to unexpected error in serial output')
       self.connect_to_device()
-    except pexpect.TIMEOUT:
-      # Normal behavior
-      pass
 
   def verify_device_resource_output(self, test_delay, out_file, expect_list):
     """API to check expected item is present in device resource output."""
@@ -377,32 +372,21 @@ class TestContext(object):
 
     # Check server state after delay so that enough time is provided for
     # state to be updated in server.
-    weave_client_cmd = ' '.join(self.client_obj.device_resource_cmd(
-        self.device_id))
-    weave_client_output = pexpect.spawn(weave_client_cmd,
-                                        logfile=file(out_file, 'a'))
-    test_success = device.expect_pattern_list(weave_client_output,
-                                              expect_list,
-                                              COMMAND_TIMEOUT_SECS)
-    weave_client_output.expect(pexpect.EOF)
-    return test_success
+    return self.client_obj.device_resource_cmd(self.device_id,
+                                               out_file,
+                                               expect_list)
 
   def verify_powerswitch_server_changes(self, test_delay, out_file, is_on):
-    expect_list = ['\'components\'', '\'powerSwitch\'']
-    if is_on:
-      expect_list.append('\'state\': \'on\'')
-    else:
-      expect_list.append('\'state\': \'off\'')
-    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+    return self.verify_device_resource_output(
+        test_delay, out_file, self.client_obj.powerswitch_state(is_on))
 
   def verify_firmware_version(self, test_delay, out_file, ver):
-    expect_list = ['\'components\'', '\'device\'',
-                   '\'firmwareVersion\': \'%s\'' % ver]
-    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+    return self.verify_device_resource_output(
+        test_delay, out_file, self.client_obj.firmware_version(ver))
 
   def verify_connection_status_online(self, test_delay, out_file):
-    expect_list = [r'Connection status:.*online']
-    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+    return self.verify_device_resource_output(
+        test_delay, out_file, self.client_obj.connection_status_online())
 
   def get_cnt_key(self, key):
     return str(key) + '_cnt'

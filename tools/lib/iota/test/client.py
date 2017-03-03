@@ -19,13 +19,16 @@ import logging
 import subprocess
 import threading
 import time
+from interactive import InteractiveCommand
 
 COMMAND_STATUS_KEY = 'State'
 PENDING_COMMAND_STATE = ['queued', 'inProgress']
 COMMAND_STATE_GROUP = 'command_state'
+COMMAND_STATE_DONE = 'done'
 NEW_COMMANDS = []
 DELETED_DEVICE_ID = []
 CommandTuple = collections.namedtuple('CommandTuple', 'command_id device_id')
+WEAVE_CLIENT_OUTPUT_WAITTIME = 5
 
 
 class CommandExecutor(object):
@@ -95,6 +98,22 @@ class WeaveClient(object):
     if track_commands:
       self.start_track_commands()
 
+  def firmware_version(self, ver):
+    expect_list = ['\'components\'', '\'device\'',
+                   '\'firmwareVersion\': \'%s\'' % ver]
+    return expect_list
+
+  def powerswitch_state(self, is_on):
+    expect_list = ['\'components\'', '\'powerSwitch\'']
+    if is_on:
+      expect_list.append('\'state\': \'on\'')
+    else:
+      expect_list.append('\'state\': \'off\'')
+    return expect_list
+
+  def connection_status_online(self):
+    return [r'Connection status:.*online']
+
   def start_track_commands(self):
     if not hasattr(self, 'track_commands') or not self.track_commands:
       self.track_commands = True
@@ -125,6 +144,14 @@ class WeaveClient(object):
     if cmd_output:
       state = self._fetch_value(cmd_output, COMMAND_STATUS_KEY)
     return state
+
+  def check_command_done(self, command_id, device_id):
+    command = CommandTuple(command_id, device_id)
+    state = self.check_command_status(command)
+    if state is COMMAND_STATE_DONE:
+      return True
+    else:
+      return False
 
   def get_ticket(self):
     cmd = [self.weave_client, 'device', '-n']
@@ -159,8 +186,23 @@ class WeaveClient(object):
       device_kind = self._fetch_value(cmd_output, 'Device kind')
     return device_kind
 
-  def device_resource_cmd(self, device_id):
-    return [self.weave_client, 'device', '-s', '-v', '-d', device_id]
+  def device_resource_cmd(self, device_id, out_file, expect_list):
+    """checks if weave_client output has the expected pattern."""
+    weave_client_cmd = ' '.join([self.weave_client,
+                                 'device',
+                                 '-s',
+                                 '-v',
+                                 '-d',
+                                 device_id])
+    weave_client_fd = InteractiveCommand('device_resource',
+                                         weave_client_cmd,
+                                         self.stat_obj,
+                                         self.event_logger,
+                                         logfile=file(out_file, 'a'))
+    test_success = weave_client_fd.expect_pattern_list(
+        expect_list, WEAVE_CLIENT_OUTPUT_WAITTIME)
+    weave_client_fd.expect_eof()
+    return test_success
 
   def device_delete(self, device_id):
     """Weave client command to delete a device."""

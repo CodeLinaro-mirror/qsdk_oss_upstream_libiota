@@ -17,7 +17,6 @@
 """Base class definition for platform."""
 
 import time
-import pexpect.fdpexpect
 
 COMMAND_TIMEOUT_SECS = 10
 WAIT_AFTER_RESET_SECS = 10
@@ -50,7 +49,12 @@ class Device(object):
   def flash(self):
     raise NotImplementedError
 
-  def connect(self, log_file, binary_path=None, instance_name=None):
+  def connect(self,
+              log_file,
+              stat_obj,
+              event_logger,
+              binary_path=None,
+              instance_name=None):
     raise NotImplementedError
 
   # Common functionality for all devices
@@ -93,20 +97,4 @@ class Device(object):
     """Send and expect commands using device_fd."""
     print 'Sending device cmd: %s' % command
     self.device_fd.send(command)
-    return expect_pattern_list(self.device_fd, expect_pattern, timeout)
-
-
-def expect_pattern_list(device_fd, expect_pattern, timeout):
-  """List of expected messages in device_fd."""
-  for pattern in expect_pattern:
-    try:
-      device_fd.expect(pattern, timeout=timeout)
-    except pexpect.TIMEOUT:
-      print 'Command timed out.'
-      return False
-    except pexpect.EOF:
-      print 'Expected output not found.'
-      return False
-
-  print 'Command succeeded.'
-  return True
+    return self.device_fd.expect_pattern_list(expect_pattern, timeout)

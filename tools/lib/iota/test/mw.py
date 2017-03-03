@@ -20,7 +20,7 @@ import os
 import subprocess
 import time
 from device import Device
-import pexpect.fdpexpect
+from interactive import InteractiveFile
 import serial
 
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
@@ -95,15 +95,23 @@ class Mw300(Device):
   def platform_reset(self):
     self.device_fd.send(RESET_CMD)
 
-  def connect(self, log_file, binary_path=None, instance_name=None):
+  def connect(self,
+              log_file,
+              stat_obj,
+              event_logger,
+              binary_path=None,
+              instance_name=None):
     # Open a connection to the mw302
     print 'Connecting to mw302'
     self.ser = self.__open_serial(self.usb_port)
-    self.device_fd = pexpect.fdpexpect.fdspawn(self.ser,
-                                               timeout=SERIAL_TIMEOUT_SECS)
+    self.device_fd = InteractiveFile('mw_connect',
+                                     self.ser,
+                                     stat_obj,
+                                     event_logger,
+                                     timeout=SERIAL_TIMEOUT_SECS,
+                                     logfile=file(log_file, 'a'))
     if self.device_fd is None:
-      raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'a')
+      raise IOError('Failed to create interactive file object')
 
     # As libiota examples for MW doesn't have NTP solution, this is a workaround
     # to set current time on serial conenct from test.
