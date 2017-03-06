@@ -47,6 +47,7 @@ global-cflags-y += \
                    -D__FREERTOS \
                    -DIOTA_BUILD_TIME=$(IOTA_BUILD_TIME) \
                    -DMWSDK_API_VERSION=$(MWSDK_API_VERSION) \
+                   -Wall -Werror \
                    $(IOTA_DEBUG_FLAG)
 
 libiota-cflags-y += -std=c99 -DJSMN_PARENT_LINKS $(EXTRA_COMMON_FLAGS)

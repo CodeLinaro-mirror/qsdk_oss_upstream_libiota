@@ -372,6 +372,8 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
             cloud->command_queue);
     iota_weave_local_command_state_set_failure_and_force_sync(
         pending_command, cloud->providers->time);
+    iota_weave_cloud_device_state_set_failure(&cloud->device_fsm,
+                                              cloud->providers->time);
     iota_http_backoff_state_increase_count(
         &cloud->weave_backoff, kIotaWeaveCloudWeaveBackoffMaxIntervalSeconds,
         cloud->providers->time);
@@ -398,11 +400,15 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
           "response=%s",
           response->http_status_code, iota_buffer_str_ptr(&response->data_buf));
       pending_command->state = kIotaWeaveCommandStateComplete;
+      iota_weave_cloud_device_state_set_failure(&cloud->device_fsm,
+                                                cloud->providers->time);
       return iota_buffer_get_length(&response->data_buf);
     }
     // Force a re-sync after oauth or http transport retry.
     iota_weave_local_command_state_set_failure_and_force_sync(
         pending_command, cloud->providers->time);
+    iota_weave_cloud_device_state_set_failure(&cloud->device_fsm,
+                                              cloud->providers->time);
     return iota_buffer_get_length(&response->data_buf);
   }
   iota_weave_local_command_state_set_sync_complete(pending_command,

@@ -47,12 +47,13 @@ class cts_test(test.test):
 
     tctxt = TestContext(arg_dict=self.host.test_args)
     tctxt.connect_to_wifi()
-    device_id = tctxt.register()
-    if device_id is None:
+    device_name = tctxt.register()
+    if device_name is None:
       raise error.TestFail('Cannot proceed without successful registration')
 
     cts_log_file = self.job.resultdir + '/cts.log'
     print 'CTS results log file: ' + cts_log_file
+    device_id = device_name[len('devices/'):]
     cmd = [cts_binary, '-strict=' + strict, '-verbosity=' + verbosity,
            test_mode, device_id]
     cts_output = pexpect.spawn(' '.join(cmd), logfile=file(cts_log_file, 'w'))
