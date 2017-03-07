@@ -239,10 +239,6 @@ void TestDaemon::FakeGcmDisable() {
   iota_gcm_state_set_unknown(&cloud()->gcm_fsm);
 }
 
-void TestDaemon::FakeGcmSynchronization() {
-  cloud()->gcm_fsm.queue_desynchronized = false;
-}
-
 void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {
   assert(capacity <= iota_buffer_get_capacity(&cloud()->scratch_buf));
   cloud()->scratch_buf = iota_buffer(cloud()->scratch_buf.bytes, 0, capacity);

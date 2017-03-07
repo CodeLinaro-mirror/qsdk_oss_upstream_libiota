@@ -53,13 +53,6 @@ bool iota_weave_local_command_queue_has_available_space(
     IotaWeaveLocalCommandQueue* q);
 
 /**
- * Requests a command queue sync.  If there is an outstanding sync in progress,
- * a new one will be initiated after.
- */
-void iota_weave_local_command_queue_request_query(
-    IotaWeaveLocalCommandQueue* q);
-
-/**
  * Returns the most recently executed command.
  */
 IotaWeaveCommand* iota_weave_local_command_queue_active_command(
@@ -76,10 +69,6 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
     IotaWeaveLocalCommandQueue* q,
     IotaConstBuffer* command_id,
     IotaWeaveCommand** out_cmd);
-
-bool iota_weave_local_command_queue_coalesced_and_matches(
-    IotaWeaveLocalCommandQueue* q,
-    const char* matching_command_id);
 
 /**
  * Initializes an individual command.

@@ -38,14 +38,7 @@ typedef struct {
   // References the most recent http request initiated for the gcm hanging get
   // to identify stale/drained connections.
   uint16_t current_request_id;
-  // Set if gcm and the command queue are in an unknown synchronization state
-  // due to startup or local command queue overflow.  The queue will be
-  // desynchronized on startup, on disconnect, or on command queue overflow.
-  bool queue_desynchronized;
-  // We will resynchronize when the command queue is in steady state and the
-  // latest notification matches the last command executed.  We track the last
-  // command_id notified while in the desynchronized state.
-  char latest_notified_command_id[IOTA_WEAVE_COMMAND_ID_SIZE];
+
   // Store the GCM registration id so that we can connect to GCM. This is passed
   // to us with `hello` when we boot up.
   char gcm_registration_id[IOTA_MAX_GCM_REGISTRATION_ID_LEN];

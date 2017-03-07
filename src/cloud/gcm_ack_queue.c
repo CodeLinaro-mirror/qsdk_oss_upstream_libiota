@@ -58,7 +58,7 @@ static ssize_t iota_gcm_handle_ack_complete_(IotaStatus request_status,
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("GCM Ack error: status_code=%d", request_status);
     iota_http_backoff_state_increase_count(
-        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+        &cloud->gcm_ack_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
         cloud->providers->time);
     out->state = kIotaGcmAckEnqueued;
     return 0;
@@ -66,7 +66,7 @@ static ssize_t iota_gcm_handle_ack_complete_(IotaStatus request_status,
 
   IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
                  response->http_status_code);
-  iota_http_backoff_state_set_success(&cloud->gcm_backoff);
+  iota_http_backoff_state_set_success(&cloud->gcm_ack_backoff);
 
   if (out->state != kIotaGcmAckPending) {
     IOTA_LOG_WARN("Expected GCM message ID %s to be pending, was %d:",

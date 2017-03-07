@@ -79,13 +79,6 @@ static inline IotaWeaveCloudState iota_weave_cloud_get_state(
 }
 
 /**
- * Executes the first non-executed commands from the command queue.
- */
-IotaStatus iota_weave_cloud_dispatch_from_queue(
-    IotaWeaveCloud* cloud,
-    const IotaConstBuffer* cloud_command_queue_buf);
-
-/**
  * Executes the command (in JSON form) received via GCM.
  */
 IotaStatus iota_weave_cloud_dispatch_from_gcm(

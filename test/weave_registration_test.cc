@@ -149,13 +149,6 @@ TEST(WeaveRegistrationTest, RegistrationFlow) {
       GetResponse(kIotaHttpMethodGet, BuildGcmConnectUrl("my_push_token"), _))
       .WillOnce(Return(&gcm_connect_response));
 
-  // Once the device is GCM registered, it will fetch its command queue.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodGet,
-                          ::testing::StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
   iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
                             &claim_callback_,
                             reinterpret_cast<void*>(&callback_data));

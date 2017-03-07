@@ -114,13 +114,6 @@ TEST(WeaveOAuthTest, OAuth2Refresh) {
               GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_refresh))
       .WillOnce(Return(&token_response));
 
-  // Once the oauth is refreshed, the device will fetch its command queue.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
   EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
@@ -161,13 +154,6 @@ TEST(WeaveOAuthTest, OAuth2RefreshRequestErrorResponse) {
   TestHttpcJsonResponse token_response(kDefaultOAuthToken);
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
-
-  // Once the oauth is refreshed, the device will fetch its command queue.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
 
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
@@ -222,13 +208,6 @@ TEST(WeaveOAuthTest, OAuth2RefreshJsonErrorResponse) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
 
-  // Once the oauth is refreshed, the device will fetch its command queue.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
   // Expect the weave cloud will refresh itself.
   daemon.RunUntilInactive();
   EXPECT_FALSE(is_iota_weave_cloud_access_expired(daemon.cloud()));
@@ -253,13 +232,6 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationHello) {
   TestHttpcJsonResponse token_response(kDefaultOAuthToken);
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
-
-  // Initial command queue query.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
 
   daemon.RunUntilInactive();
   EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
@@ -293,15 +265,6 @@ TEST(WeaveOAuthTest, DeviceStateUpdateRequestErrorResponse) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial command queue query.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
-  daemon.RunUntilInactive();
-
   // Error status on state update.
   TestHttpcAuthFailureResponse auth_failure;
   EXPECT_CALL(daemon.httpc(),
@@ -322,44 +285,10 @@ TEST(WeaveOAuthTest, DeviceStateUpdateRequestErrorResponse) {
   daemon.RunOnce();
 }
 
-TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandQueue) {
-  TestDaemon daemon;
-  daemon.FakeGcmConnect();
-
-  // Start a daemon with a long-lived oauth token.
-  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
-
-  // Verify calls happen in specified order.
-  InSequence seq;
-
-  // Failing command queue fetch.
-  TestHttpcAuthFailureResponse auth_failure;
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&auth_failure))
-      .RetiresOnSaturation();
-
-  // OAuth refresh.
-  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
-  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
-      .WillOnce(Return(&token_response));
-
-  // Successful command queue query.
-  TestHttpcJsonResponse empty_command_queue(R"'({})'");
-  EXPECT_CALL(
-      daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&empty_command_queue));
-
-  daemon.RunUntilInactive();
-  EXPECT_EQ(std::string(kDefaultOAuthAccessToken),
-            daemon.settings()->oauth2_access_token);
-}
-
+// borthakur : Add unit test for command results early expiration.
 TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
   TestDaemon daemon;
-  daemon.FakeGcmConnect();
+  daemon.FakeGcmRegister();
 
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
@@ -367,17 +296,24 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
   // Verify calls happen in specified order.
   InSequence seq;
 
-  // Initial command queue with command.
-  TestHttpcJsonResponse non_empty_command_queue(kDefaultCommandQueue);
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  // Add a Weave notification message from GCM.
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand::BuildOnOff("TEST_COMMAND_ID_FROM_GCM").ToString(),
+      "TEST_MESSAGE_ID"));
   EXPECT_CALL(
       daemon.httpc(),
-      GetResponse(kIotaHttpMethodGet, StartsWith(kDefaultCommandQueueUrl), _))
-      .WillOnce(Return(&non_empty_command_queue));
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
 
   // Failure to update command state.
   TestHttpcAuthFailureResponse auth_failure;
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  IOTA_WEAVE_URL "/commands/TEST_COMMAND_ID_FROM_GCM:complete",
+                  _))
       .WillOnce(Return(&auth_failure))
       .RetiresOnSaturation();
 
@@ -386,10 +322,19 @@ TEST(WeaveOAuthTest, OAuth2EarlyExpirationCommandResults) {
   EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl, _))
       .WillOnce(Return(&token_response));
 
-  TestHttpcJsonResponse patch_result("");
-  EXPECT_CALL(daemon.httpc(),
-              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
-      .WillOnce(Return(&patch_result));
+  TestHttpcJsonResponse command_complete_result("");
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  IOTA_WEAVE_URL "/commands/TEST_COMMAND_ID_FROM_GCM:complete",
+                  _))
+      .WillOnce(Return(&command_complete_result));
+
+  TestHttpcJsonResponse ack_success("{}");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl,
+                                          "message_id=TEST_MESSAGE_ID&"
+                                          "token=TEST_GCM_REGISTRATION_ID"))
+      .WillOnce(Return(&ack_success));
 
   daemon.RunUntilInactive();
   EXPECT_EQ(std::string(kDefaultOAuthAccessToken),

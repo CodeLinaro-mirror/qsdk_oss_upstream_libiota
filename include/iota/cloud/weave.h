@@ -64,7 +64,6 @@ struct IotaWeaveCloud_ {
   IotaWeaveCloudOAuthState oauth_state;
   IotaWeaveCloudHelloState hello_state;
 
-  IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;
   IotaGcmStateMachine gcm_fsm;
   IotaGcmState last_gcm_fsm_state;
@@ -81,7 +80,7 @@ struct IotaWeaveCloud_ {
   // Track device state separately from the rest of weave.
   IotaHttpBackoffState device_state_backoff;
   IotaHttpBackoffState gcm_backoff;
-  IotaHttpBackoffState poll_backoff;
+  IotaHttpBackoffState gcm_ack_backoff;
 
   // A heap allocated scratch buffer.
   // Must be reset after use.
