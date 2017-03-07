@@ -94,7 +94,7 @@ tests (but not run them).
 # Run the tests
 
 Run the tests from the root with `make test`, or explore the
-[tests/](/tests/) subdirectory. Individual tests can be run by
+[test/](/test/) subdirectory. Individual tests can be run by
 specifying a test filter.  For example,
 
 ```
