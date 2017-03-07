@@ -16,6 +16,7 @@
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
+from autotest_lib.utils.status import *
 from autotest_lib.utils.test_context import TestContext
 
 
@@ -51,9 +52,9 @@ class sanity_registration(test.test):
 
       # verify online status
       print 'Verifying online status: '
-      if tctxt.verify_connection_status_online(5, reg_log_file) is False:
-        tctxt.fail_handle('online_check',
-                          'Device ' + tctxt.device_id + ' not online.')
+      online_status = tctxt.verify_connection_status_online(5, reg_log_file)
+      if not is_success(online_status):
+        tctxt.fail_handle('online_check', online_status.value)
         continue
       else:
         print 'Device is online'
