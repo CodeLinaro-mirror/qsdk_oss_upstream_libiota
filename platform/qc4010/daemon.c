@@ -177,6 +177,11 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
           daemon->providers.httpc->set_connected(
               daemon->providers.httpc, event.u.connectivity_job.connected);
         }
+
+        // Do not immediately process any more jobs if we get connected.
+        if (qc_daemon->is_connected) {
+          return;
+        }
         break;
       case kDaemonEventTypeWipeout:
         iota_weave_cloud_wipeout(daemon->cloud);
