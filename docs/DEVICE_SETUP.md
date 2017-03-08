@@ -52,31 +52,31 @@ authentication using one of these two libraries:
 These libraries will require an appropriate Android or iOS API Key. See the
 [API_KEYS.md](/docs/API_KEYS.md) document for more information.
 
-3.  The user requests a Registration Ticket from the Weave server.
+3.  The user requests a provisionID from the Weave server.
 
 Our sample code uses `weave_client` again for this step. In the real world, your
 mobile application would call the
-[`RegistrationTickets.insert`](https://developers.google.com/weave/v1/reference/cloud-api/registrationTickets/insert)
-REST API to create a Registration Ticket.
+[`Device.insert`](https://developers.google.com/weave/reference/weavecompanionapi/rest/v1/devices/provision)
+REST API to create a provisionID.
 
-4.  Securely pass the registration ticket to the device.
+4.  Securely pass the provisionID to the device.
 
-The Registration Ticket is a short-lived token. You have a few minutes at most
-to give the ticket to the Iota library running on the device. The ticket should
-be sent to the device over a secure channel. If it is intercepted in flight, the
-eavesdropper could redeem the ticket and impersonate your device.
+The provisionID is a short-lived token. You have a few minutes at most
+to give the provisionID to the Iota library running on the device. The
+provisionID should be sent to the device over a secure channel. If it is intercepted in flight, the
+eavesdropper could redeem the provisionID and impersonate your device.
 
-Our examples accept the registration ticket using the `iota-register` CLI command
+Our examples accept the provisionID using the `iota-register` CLI command
 over the serial interface.
 
-5.  Pass the Registration Ticket to Iota.
+5.  Pass the provisionID to Iota.
 
-After you get the Registration Ticket onto the device you should pass it to the
+After you get the provisionID onto the device you should pass it to the
 Iota library using the host-specific registration function
 (`host_iota_daemon_register`, or `mw_iota_daemon_register`, for example). This
-will redeem the ticket for long lived OAuth2 credentials, and complete the
+will redeem the provisionID for long lived OAuth2 credentials, and complete the
 registration process.
 
-In order for your device to redeem the registration ticket, it must have a
+In order for your device to redeem the provisionID, it must have a
 Server API Key and an OAuth client id and secret. See the
 [API_KEYS.md](/docs/API_KEYS.md) document for more information.

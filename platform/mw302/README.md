@@ -160,13 +160,13 @@ reconnect the device manually. To connect, use the serial shell:
 iota-connect $YOUR_SSID [$PASSWORD if needed]
 ```
 
-To register the device, you must generate a registration ticket, using the
+To register the device, you must generate a provisionID, using the
 mechanism in the [GETTING STARTED](/docs/GETTING_STARTED.md) document.
 
 Then, in the shell, use:
 
 ```
-iota-register $TICKET
+iota-register $provisionID
 ```
 
 ### Debugging

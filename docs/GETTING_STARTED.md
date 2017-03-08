@@ -127,7 +127,7 @@ the Weave Python Client can be used to generate tokens.
 *   Get the
     [weave_companion_client](https://developers.google.com/weave/guides/apps-tools/cli-tool)
 *   [Add an account](https://developers.google.com/weave/guides/apps-tools/cli-tool#add_a_new_account)
-*   Get a registration ticket: `./weave_companion_client.sh device -n -m <manifest-id>`
+*   Get a provisionID: `./weave_companion_client.sh device -n -m <manifest-id>`
 
 Which results in:
 
@@ -161,7 +161,7 @@ no longer needed and host mode light example can be started simply by running:
 Note that `-r` parameter should not be used on an already registered device.
 If you want to cleanup the registration information for this device, stop the
 light example and remove the `~/.iota/light/` directory and then you can
-re-register the device with a new registration ticket.
+re-register the device with a new provisionID.
 
 # Send commands to the device
 
@@ -243,14 +243,13 @@ been provisioned, it must be registered with the Google Weave services to
 receive Weave commands.  The registration process is initiated by the user via
 the provisioning application.  The steps are:
 
-1. User initiates provisioning process, resulting in a new registration ticket.
-2. Provisioning application securely transmits the ticket to the device.
+1. User initiates provisioning process, resulting in a new provisionID.
+2. Provisioning application securely transmits the provisionID to the device.
 3. Device application code invokes the daemon registration call (e.g.
    host_iota_daemon_register or mw_iota_daemon_register).
 4. If the registration process returns kIotaStatusSuccess, the registration was
    successful.  If not, the user should be alerted in the provisioning
-   application with an error message and allow for retry with a new registration
-   ticket.
+   application with an error message and allow for retry with a new provisionID.
 
 # Cross-compiling
 
