@@ -116,12 +116,12 @@ class Qc4010(Device):
   def platform_reset(self):
     self.device_fd.send(RESET_CMD)
 
-  def connect(self,
-              log_file,
-              stat_obj,
-              event_logger,
-              binary_path=None,
-              instance_name=None):
+  def platform_connect(self,
+                       log_file,
+                       stat_obj,
+                       event_logger,
+                       binary_path=None,
+                       instance_name=None):
     # Open a connection to the qc
     print 'Connecting to qc'
     self.ser = self.__open_serial(self.usb_port)

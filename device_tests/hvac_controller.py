@@ -34,4 +34,4 @@ class HvacController(IotaDevice):
     cmd = test_context.weave_cmd_arg_constructor('tempSetting',
                                                  'degreesCelsius', '24')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] Temperature Setting'])
+        cmd, ['Temperature Setting'])

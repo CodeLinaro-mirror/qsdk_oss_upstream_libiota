@@ -29,7 +29,7 @@ IotaStatus (*wall_switch_app_brightness_trait_set_state)(float brightness) =
 
 void wall_switch_on_off_trait_set_state(GoogOnOff* on_off,
                                         GoogOnOff_OnOffState on_off_state) {
-  IOTA_LOG_INFO("turning wall switch %s",
+  IOTA_LOG_TEST("turning wall switch %s",
                 (on_off_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
 
   IotaStatus status = (wall_switch_app_on_off_trait_set_state)
@@ -44,7 +44,7 @@ void wall_switch_on_off_trait_set_state(GoogOnOff* on_off,
 
 void wall_switch_brightness_trait_set_state(GoogBrightness* brightness,
                                             float brightness_state) {
-  IOTA_LOG_INFO("Brightness: %d", (int)(brightness_state * 100));
+  IOTA_LOG_TEST("Brightness: %d", (int)(brightness_state * 100));
 
   IotaStatus status =
       (wall_switch_app_brightness_trait_set_state)
@@ -76,14 +76,14 @@ IotaTraitCallbackStatus wall_switch_device_trait_setconfig(
     IOTA_LOG_ERROR("Error saving device state: %d\n", status);
   } else {
     if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
+      IOTA_LOG_TEST("Device Name set to %s", IOTA_MAP_GET(params, name));
     }
     if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_INFO("Device Location set to %s",
+      IOTA_LOG_TEST("Device Location set to %s",
                     IOTA_MAP_GET(params, location));
     }
     if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_INFO("Device Description set to %s",
+      IOTA_LOG_TEST("Device Description set to %s",
                     IOTA_MAP_GET(params, description));
     }
   }

@@ -39,12 +39,12 @@ def check_name_success(tctxt, name):
   # Some platforms like marvell have a limit on the log message, so we may not
   # be able to print the entire string in the log.
   return tctxt.weave_client_send_and_expect(
-      cmd, [r'\[.*\] Device Name set to', name[:32]])
+      cmd, ['Device Name set to ' + name[:32]])
 
 
 def check_length_failure(tctxt, cmd):
   return tctxt.weave_client_send_and_expect(
-      cmd, [r'\[.*\] Failed to copy string'])
+      cmd, ['Failed to copy string'])
 
 
 def get_location_cmd(location):
@@ -56,7 +56,7 @@ def check_location_success(tctxt, location):
   # Some platforms like marvell have a limit on the log message, so we may not
   # be able to print the entire string in the log.
   return tctxt.weave_client_send_and_expect(
-      cmd, [r'\[.*\] Device Location set to', location[:32]])
+      cmd, ['Device Location set to ' + location[:32]])
 
 
 def get_description_cmd(description):
@@ -70,5 +70,5 @@ def check_description_success(tctxt, description):
   # Some platforms like marvell have a limit on the log message, so we may not
   # be able to print the entire string in the log.
   return tctxt.weave_client_send_and_expect(
-      cmd, [r'\[.*\] Device Description set to', description[:32]])
+      cmd, ['Device Description set to ' + description[:32]])
 

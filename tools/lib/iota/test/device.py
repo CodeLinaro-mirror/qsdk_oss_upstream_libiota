@@ -20,7 +20,8 @@ import time
 
 COMMAND_TIMEOUT_SECS = 10
 WAIT_AFTER_RESET_SECS = 10
-POST_RESET_EXPECT = [r'\[.*\] Iota Daemon created']
+POST_RESET_EXPECT = ['Iota Daemon created']
+EXPECT_LOG_PREFIX = 'AUTOTEST: '
 
 
 class Device(object):
@@ -49,13 +50,22 @@ class Device(object):
   def flash(self):
     raise NotImplementedError
 
+  def platform_connect(self,
+                       log_file,
+                       stat_obj,
+                       event_logger,
+                       binary_path=None,
+                       instance_name=None):
+    raise NotImplementedError
+
   def connect(self,
               log_file,
               stat_obj,
               event_logger,
               binary_path=None,
               instance_name=None):
-    raise NotImplementedError
+    self.platform_connect(log_file, stat_obj, event_logger, binary_path, instance_name)
+    self.device_fd.set_log_prefix(EXPECT_LOG_PREFIX)
 
   # Common functionality for all devices
   def get_device_fd(self):
@@ -80,7 +90,7 @@ class Device(object):
 
   def wait_for_shell(self):
     if self.shell_prompt:
-      return self.send_and_expect('\r\r', self.shell_prompt)
+      return self.send_and_expect('\r\r', self.shell_prompt, ignore_prefix=True)
     else:
       return False
 
@@ -93,8 +103,9 @@ class Device(object):
       self.device_fd.close()
 
   def send_and_expect(self, command, expect_pattern,
-                      timeout=COMMAND_TIMEOUT_SECS):
+                      timeout=COMMAND_TIMEOUT_SECS,
+                      ignore_prefix=False):
     """Send and expect commands using device_fd."""
     print 'Sending device cmd: %s' % command
     self.device_fd.send(command)
-    return self.device_fd.expect_pattern_list(expect_pattern, timeout)
+    return self.device_fd.expect_pattern_list(expect_pattern, timeout, ignore_prefix=ignore_prefix)

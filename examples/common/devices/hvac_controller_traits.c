@@ -97,7 +97,7 @@ void example_hvac_set_temp_setting(GoogTempSetting* temp_setting,
     return;
   }
 
-  IOTA_LOG_INFO("Temperature Setting: %ie-2", (int)(degrees_celsius * 100));
+  IOTA_LOG_TEST("Temperature Setting: %ie-2", (int)(degrees_celsius * 100));
   IOTA_MAP_SET(GoogTempSetting_get_state(temp_setting), degrees_celsius,
                degrees_celsius);
 }
@@ -119,14 +119,14 @@ IotaTraitCallbackStatus hvac_controller_device_trait_setconfig(
     IOTA_LOG_ERROR("Unable to save device state: %d\n", status);
   } else {
     if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_INFO("Device Name set to %s", IOTA_MAP_GET(params, name));
+      IOTA_LOG_TEST("Device Name set to %s", IOTA_MAP_GET(params, name));
     }
     if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_INFO("Device Location set to %s",
+      IOTA_LOG_TEST("Device Location set to %s",
                     IOTA_MAP_GET(params, location));
     }
     if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_INFO("Device Description set to %s",
+      IOTA_LOG_TEST("Device Description set to %s",
                     IOTA_MAP_GET(params, description));
     }
   }

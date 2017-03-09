@@ -912,7 +912,7 @@ void iota_weave_cloud_wipeout(IotaWeaveCloud* cloud) {
                           cloud->event_callback_user_data);
   }
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_WIPEOUT_LOG_STR);
-  IOTA_LOG_INFO("Wipeout complete");
+  IOTA_LOG_TEST("Wipeout complete");
 }
 
 void iota_weave_cloud_set_event_callback(IotaWeaveCloud* cloud,

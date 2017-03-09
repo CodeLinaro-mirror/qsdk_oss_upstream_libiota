@@ -58,12 +58,12 @@ class Host(Device):
     if os.path.exists(device_filename):
       os.remove(device_filename)
 
-  def connect(self,
-              log_file,
-              stat_obj,
-              event_logger,
-              binary_path=None,
-              instance_name=None):
+  def platform_connect(self,
+                       log_file,
+                       stat_obj,
+                       event_logger,
+                       binary_path=None,
+                       instance_name=None):
     # Open a connection to the host
     print 'Connecting to host'
     if binary_path is None:

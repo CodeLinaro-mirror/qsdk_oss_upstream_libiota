@@ -168,7 +168,7 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
         }
         break;
       case kDaemonEventTypeConnectivityJob:
-        IOTA_LOG_INFO("Daemon %sconnected",
+        IOTA_LOG_TEST"Daemon %sconnected",
                       event.u.connectivity_job.connected ? "" : "dis");
         qc_daemon->is_connected = event.u.connectivity_job.connected;
         IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CONNECTED_LOG_STR);
@@ -267,7 +267,7 @@ static void qc_daemon_event_main_(ULONG arg) {
   TX_SEMAPHORE* daemon_stop_semaphore = qc_daemon->stop_semaphore;
   qc_iota_daemon_destroy_(daemon);
   tx_semaphore_put(daemon_stop_semaphore);
-  IOTA_LOG_INFO("Daemon thread terminated");
+  IOTA_LOG_TEST("Daemon thread terminated");
 }
 
 CHAR* qc_iota_daemon_context_create_() {
@@ -370,7 +370,7 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
   daemon->cloud =
       iota_weave_cloud_create(&daemon->settings, device, &daemon->providers);
 
-  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  IOTA_LOG_TEST("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
   return (IotaDaemon*)qc_daemon;
 }

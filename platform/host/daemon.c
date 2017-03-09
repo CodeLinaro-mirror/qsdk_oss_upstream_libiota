@@ -185,7 +185,7 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
           daemon->providers.httpc->set_connected(
               daemon->providers.httpc, event.u.connectivity_job.is_connected);
         }
-        IOTA_LOG_INFO("Daemon %sconnected.",
+        IOTA_LOG_TEST("Daemon %sconnected.",
                       host_daemon->is_connected ? "" : "dis");
         break;
 
@@ -302,7 +302,7 @@ static void host_iota_daemon_run_(void* args) {
 
   host_iota_daemon_destroy_(daemon);
   sem_post(host_daemon->exit_semaphore);
-  IOTA_LOG_INFO("Daemon thread terminated.");
+  IOTA_LOG_TEST("Daemon thread terminated.");
 }
 
 IotaStatus host_iota_daemon_register(
@@ -452,7 +452,7 @@ IotaDaemon* host_iota_daemon_create_with_providers(
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
 
-  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  IOTA_LOG_TEST("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
   return daemon;
 }

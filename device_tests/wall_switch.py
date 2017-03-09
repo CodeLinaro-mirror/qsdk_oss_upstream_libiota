@@ -33,15 +33,15 @@ class WallSwitch(IotaDevice):
   def test_wall_switch_on(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning wall switch on'])
+        cmd, ['turning wall switch on'])
 
   def test_wall_switch_off(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning wall switch off'])
+        cmd, ['turning wall switch off'])
 
   def test_wall_switch_brightness(self):
     val = 0.5  # value used in libiota example code.
     cmd = test_context.weave_cmd_arg_constructor('brightness', 'brightness',
                                                  str(val))
-    return self.tctxt.weave_client_send_and_expect(cmd, [r'\[.*\] Bright'])
+    return self.tctxt.weave_client_send_and_expect(cmd, ['Brightness'])

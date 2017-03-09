@@ -307,11 +307,11 @@ class TestContext(object):
 
   def daemon_create(self):
     return self.device_send_and_expect(IOTA_DAEMON_CREATE_CLI_CMD,
-                                       [r'\[.*\] Iota Daemon created'])
+                                       ['Iota Daemon created'])
 
   def daemon_destroy(self):
     return self.device_send_and_expect(IOTA_DAEMON_DESTROY_CLI_CMD,
-                                       [r'\[.*\] Daemon thread terminated'])
+                                       ['Daemon thread terminated'])
 
   def connect_to_wifi(self):
     """Method to connect platform to wifi using credentials passed."""
@@ -327,7 +327,7 @@ class TestContext(object):
     else:
       cmd = 'iota-connect %s\r' % self.wifi_ssid
 
-    if self.device_send_and_expect(cmd, [r'\[.*\] Daemon connected'],
+    if self.device_send_and_expect(cmd, ['Daemon connected'],
                                    WLAN_CONNECT_TIMEOUT_SECS) is False:
       raise RuntimeError('Unable to connect to wifi')
     print 'Connected to WLAN'
@@ -338,7 +338,7 @@ class TestContext(object):
       print 'Unable to get shell interface'
       return False
     if self.device_send_and_expect(
-        'iota-wipeout\r', [r'\[.*\] Wipeout complete']) is False:
+        'iota-wipeout\r', ['Wipeout complete']) is False:
       print 'Unable to wipeout'
       return False
     self.device_status = DeviceStatus.DEVICE_DELETED

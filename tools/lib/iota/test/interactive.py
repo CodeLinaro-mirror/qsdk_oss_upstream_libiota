@@ -37,11 +37,12 @@ class InteractiveBase(object):
     self.event_logger = event_logger
     self.stat_obj = parent_stat_obj.register_module(name)
     self.obj = None
+    self.log_prefix = None
 
-  def expect_pattern_list(self, expect_pattern, timeout):
+  def expect_pattern_list(self, expect_pattern, timeout, ignore_prefix=False):
     """List of expected messages."""
     for pattern in expect_pattern:
-      if not self.expect(pattern, timeout):
+      if not self.expect(pattern, timeout, ignore_prefix=ignore_prefix):
         print '%s not found' % pattern
         return False
     print 'Command succeeded.'
@@ -53,8 +54,14 @@ class InteractiveBase(object):
   def sendcontrol(self, c):
     self.obj.sendcontrol(c)
 
-  def expect(self, pattern, timeout=None):
+  def set_log_prefix(self, p):
+    self.log_prefix = p
+
+  def expect(self, pattern, timeout=None, ignore_prefix=False):
     """Implements expect functionality and collects stats."""
+    if not ignore_prefix and isinstance(self.log_prefix, basestring):
+      pattern = self.log_prefix + str(pattern)
+
     ret = False
     try:
       if timeout is None:
@@ -69,7 +76,7 @@ class InteractiveBase(object):
     return ret
 
   def expect_eof(self, timeout=None):
-    return self.expect(pexpect.EOF, timeout)
+    return self.expect(pexpect.EOF, timeout, ignore_prefix=True)
 
   def collect_logs(self, delay):
     """Collect stdout from interactive object for 'delay' seconds."""

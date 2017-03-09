@@ -27,8 +27,7 @@ TEST(LogTest, LogLevelOrderings) {
   EXPECT_LT(IOTA_LOG_LEVEL_NONE, IOTA_LOG_LEVEL_ERROR);
   EXPECT_LT(IOTA_LOG_LEVEL_ERROR, IOTA_LOG_LEVEL_WARN);
   EXPECT_LT(IOTA_LOG_LEVEL_WARN, IOTA_LOG_LEVEL_INFO);
-  EXPECT_LT(IOTA_LOG_LEVEL_INFO, IOTA_LOG_LEVEL_TEST);
-  EXPECT_LT(IOTA_LOG_LEVEL_TEST, IOTA_LOG_LEVEL_DEBUG);
+  EXPECT_LT(IOTA_LOG_LEVEL_INFO, IOTA_LOG_LEVEL_DEBUG);
 }
 
 TEST(LogTest, LogTypeCompilation) {
@@ -36,7 +35,6 @@ TEST(LogTest, LogTypeCompilation) {
   IOTA_LOG_ERROR("This is an error log.");
   IOTA_LOG_WARN("This is a warning log.");
   IOTA_LOG_INFO("This is an info log.");
-  IOTA_LOG_TEST("This is a test log.");
   IOTA_LOG_DEBUG("This is a debug log.");
 }
 
@@ -49,8 +47,6 @@ TEST(LogTest, LogLinesTypeCompilation) {
   IOTA_LOG_LINES_WARN(warn.const_buf());
   const TestBuffer info("This is an info log.");
   IOTA_LOG_LINES_INFO(info.const_buf());
-  const TestBuffer test("This is a test log.");
-  IOTA_LOG_LINES_TEST(test.const_buf());
   const TestBuffer debug("This is a debug log.");
   IOTA_LOG_LINES_DEBUG(debug.const_buf());
 }

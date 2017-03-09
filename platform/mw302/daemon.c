@@ -127,7 +127,7 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
         break;
 
       case kDaemonEventTypeConnectivityJob:
-        IOTA_LOG_INFO("Daemon %sconnected",
+        IOTA_LOG_TEST("Daemon %sconnected",
                       event.u.connectivity_job.connected ? "" : "dis");
         ((MwIotaDaemon*)daemon)->is_connected =
             event.u.connectivity_job.connected;
@@ -229,7 +229,7 @@ static void daemon_event_main_(os_thread_arg_t arg) {
   // Indicate to the caller that Daemon thread cleanup is complete.
   os_semaphore_put(daemon_exit_semaphore);
 
-  IOTA_LOG_INFO("Daemon thread terminated");
+  IOTA_LOG_TEST("Daemon thread terminated");
   // Delete the current thread by passing NULL.
   os_thread_delete(NULL);
 }
@@ -282,7 +282,7 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
   daemon->settings.oauth2_keys = *oauth2_keys;
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
-  IOTA_LOG_INFO("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  IOTA_LOG_TEST("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
 
   return daemon;
