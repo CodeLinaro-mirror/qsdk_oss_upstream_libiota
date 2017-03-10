@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/array_test.proto
+// SOURCE: gwv/test/traits/array_test.proto
 
 #include "test/schema/include/traits/test_array_test.h"
 
@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the TestArrayTest trait. */
 struct TestArrayTest_ {

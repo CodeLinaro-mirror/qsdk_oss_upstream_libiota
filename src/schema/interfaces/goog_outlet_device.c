@@ -21,8 +21,8 @@
 
 #include "iota/alloc.h"
 
-#include "src/schema/interface.h"
 #include "src/iota_assert.h"
+#include "src/schema/interface.h"
 
 struct GoogOutletDevice_ {
   IotaInterface base;

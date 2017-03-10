@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/state_types_test.proto
+// SOURCE: gwv/test/traits/state_types_test.proto
 
 #include "test/schema/include/traits/test_state_types_test_enums.h"
 
