@@ -37,9 +37,29 @@ extern "C" {
 typedef struct IotaWeaveCloud_ IotaWeaveCloud;
 
 typedef enum {
+
+  /*
+   * The device failed to register to the Weave server. The application can
+   * retry the registration with a new provision_id.
+   */
   kIotaWeaveCloudRegistrationFailedEvent = 0,
+
+  /*
+   * The device successfully registered with the Weave server.
+   */
   kIotaWeaveCloudRegistrationSucceededEvent = 1,
+
+  /*
+   * The device successfully wiped out all registration details and can be
+   * registered again if desired.
+   */
   kIotaWeaveCloudWipeoutCompletedEvent = 2,
+
+  /*
+   * The connection status of the device to the Weave server changed. The
+   * application can determine whether the status is online or offline by
+   * inspecting the IotaWeaveEventData sent in the callback.
+   */
   kIotaWeaveCloudOnlineStatusChangedEvent = 3,
 } IotaWeaveCloudEventType;
 

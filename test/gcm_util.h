@@ -21,6 +21,7 @@
 
 #include "iota/config.h"
 #include "test/string_util.h"
+#include "test/test_httpc.h"
 
 namespace iota {
 namespace testing {
@@ -48,6 +49,9 @@ std::string BuildGcmCommandChunk(const std::string& json_command,
  * Returns a standard gcm ack payload.
  */
 std::string GcmAckPayload(const std::string& id);
+
+void DefaultGcmRequest(
+    TestHttpcStreamingTextHtmlResponse& gcm_connect_response);
 
 }  // namespace testing
 }  // namespace iota

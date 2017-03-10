@@ -180,6 +180,15 @@ static inline bool is_iota_http_success(
 }
 
 /**
+ * Returns whether the given IotaHttpClientResponse contained a bad request
+ * error code.
+ */
+static inline bool is_iota_http_bad_request_failure(
+    const IotaHttpClientResponse* response) {
+  return response->http_status_code == 400;
+}
+
+/**
  * Returns whether the given IotaHttpClientResponse contained an unauthorized
  * reponse code.
  */
@@ -189,10 +198,37 @@ static inline bool is_iota_http_auth_failure(
 }
 
 /**
+ * Returns whether the given IotaHttpClientResponse contained a not found
+ * error code.
+ */
+static inline bool is_iota_http_not_found_failure(
+    const IotaHttpClientResponse* response) {
+  return response->http_status_code == 404;
+}
+
+/**
+ * Returns whether the given IotaHttpClientResponse contained a not found
+ * error code.
+ */
+static inline bool is_iota_http_too_many_requests_failure(
+    const IotaHttpClientResponse* response) {
+  return response->http_status_code == 429;
+}
+
+/**
+ * Returns whether the given IotaHttpClientResponse contained an error code
+ * indicating a fatal 4xx error.
+ */
+static inline bool is_iota_http_fatal_failure(
+    const IotaHttpClientResponse* response) {
+  return response->http_status_code >= 400 && response->http_status_code < 500;
+}
+
+/**
  * Returns whether the given IotaHttpClientResponse contained an error code
  * indicating a server-size transport failure.
  */
-static inline bool is_iota_transport_failure(
+static inline bool is_iota_http_transport_failure(
     const IotaHttpClientResponse* response) {
   return response->http_status_code >= 500 && response->http_status_code < 600;
 }

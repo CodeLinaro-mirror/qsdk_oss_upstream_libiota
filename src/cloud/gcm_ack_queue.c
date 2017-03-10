@@ -48,41 +48,53 @@ bool iota_gcm_ack_state_should_ack(IotaGcmAckQueue* q) {
   return q->ack_set[q->out_index].state == kIotaGcmAckEnqueued;
 }
 
-static ssize_t iota_gcm_handle_ack_complete_(IotaStatus request_status,
-                                             IotaHttpClientResponse* response,
-                                             void* user_data) {
+static void gcm_ack_backoff_and_retry_(IotaWeaveCloud* cloud,
+                                       IotaStatus status) {
+  IOTA_LOG_ERROR("GCM ACK error: status_code=%d", status);
+  IotaGcmAckQueue* q = cloud->gcm_ack_queue;
+  q->ack_set[q->out_index].state = kIotaGcmAckEnqueued;
+  iota_http_backoff_state_increase_count(
+      &cloud->gcm_ack_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
+      cloud->providers->time);
+}
+
+static ssize_t gcm_ack_callback_(IotaStatus request_status,
+                                 IotaHttpClientResponse* response,
+                                 void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
   IotaGcmAckQueue* q = cloud->gcm_ack_queue;
-  IotaGcmAck* out = &q->ack_set[q->out_index];
+  IotaGcmAck* gcm_ack = &q->ack_set[q->out_index];
 
   if (!is_iota_status_success(request_status)) {
-    IOTA_LOG_ERROR("GCM Ack error: status_code=%d", request_status);
-    iota_http_backoff_state_increase_count(
-        &cloud->gcm_ack_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    out->state = kIotaGcmAckEnqueued;
+    gcm_ack_backoff_and_retry_(cloud, request_status);
     return 0;
   }
 
-  IOTA_LOG_DEBUG("GCM ack: Ack response status code: %d",
-                 response->http_status_code);
-  iota_http_backoff_state_set_success(&cloud->gcm_ack_backoff);
+  if (is_iota_http_transport_failure(response)) {
+    gcm_ack_backoff_and_retry_(cloud, response->http_status_code);
+  } else {
+    if (!is_iota_http_success(response)) {
+      IOTA_LOG_WARN("Dropping GCM ACK: response status_code: %d",
+                    response->http_status_code);
+    }
+    iota_http_backoff_state_set_success(&cloud->gcm_ack_backoff);
 
-  if (out->state != kIotaGcmAckPending) {
-    IOTA_LOG_WARN("Expected GCM message ID %s to be pending, was %d:",
-                  out->message_id, out->state);
+    if (gcm_ack->state != kIotaGcmAckPending) {
+      IOTA_LOG_WARN("Expected GCM message ID %s to be pending, was %d:",
+                    gcm_ack->message_id, gcm_ack->state);
+    }
+
+    gcm_ack->state = kIotaGcmAckComplete;
+
+    if (++q->out_index >= IOTA_GCM_ACK_QUEUE_COUNT) {
+      q->out_index = 0;
+    }
   }
 
-  out->state = kIotaGcmAckComplete;
-
-  if (++q->out_index >= IOTA_GCM_ACK_QUEUE_COUNT) {
-    q->out_index = 0;
-  }
   return iota_buffer_get_length(&response->data_buf);
 }
 
-static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
-                                  IotaWeaveCloud* cloud) {
+static void gcm_ack_(IotaConstBuffer* gcm_message_id, IotaWeaveCloud* cloud) {
   IotaConstBuffer url_parts[] = {iota_const_buffer_from_string(kGcmRootUrl),
                                  iota_const_buffer_from_string(kGcmAckPath)};
 
@@ -104,8 +116,7 @@ static void iota_gcm_ack_message_(IotaConstBuffer* gcm_message_id,
   iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), NULL, NULL, 0,
-      &cloud->scratch_buf, true /* status_only */,
-      iota_gcm_handle_ack_complete_);
+      &cloud->scratch_buf, true /* status_only */, gcm_ack_callback_);
 }
 
 IotaStatus iota_gcm_ack(IotaWeaveCloud* cloud) {
@@ -118,7 +129,7 @@ IotaStatus iota_gcm_ack(IotaWeaveCloud* cloud) {
   IotaConstBuffer gcm_message_id =
       iota_const_buffer_from_string(out->message_id);
   out->state = kIotaGcmAckPending;
-  iota_gcm_ack_message_(&gcm_message_id, cloud);
+  gcm_ack_(&gcm_message_id, cloud);
   return kIotaStatusSuccess;
 }
 

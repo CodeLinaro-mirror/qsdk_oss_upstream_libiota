@@ -36,7 +36,7 @@ bool is_iota_weave_cloud_access_expired(IotaWeaveCloud* cloud);
  * Initiates a hello message.  Returns kIotaStatusSuccess if the request was
  * initiated.
  */
-IotaStatus iota_weave_cloud_send_hello(IotaWeaveCloud* cloud);
+IotaStatus iota_weave_cloud_hello(IotaWeaveCloud* cloud);
 
 /**
  * Initiates an asynchronous refresh of the oauth access token.  Returns
@@ -48,14 +48,7 @@ IotaStatus iota_weave_cloud_refresh_oauth(IotaWeaveCloud* cloud);
  * Initiates a patch of the command queue status.  Returns
  * kIotaStatusSuccess if the request was initiated.
  */
-IotaStatus iota_weave_cloud_dispatch_command_results(IotaWeaveCloud* cloud);
-
-/**
- * Initiates an asynchronous query of the device's command queue.
- *
- * Returns kIotaStatusSuccess if the request was initiated.
- */
-IotaStatus iota_weave_cloud_get_command_queue(IotaWeaveCloud* cloud);
+IotaStatus iota_weave_cloud_update_command_state(IotaWeaveCloud* cloud);
 
 /**
  * Encodes state for only trait changes that came after since_version.

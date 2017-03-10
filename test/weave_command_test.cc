@@ -46,17 +46,6 @@ namespace iota {
 namespace testing {
 namespace {
 
-static constexpr char kError[] = "ERROR";
-static constexpr char kQueued[] = "QUEUED";
-
-void default_gcm_request(
-    TestHttpcStreamingTextHtmlResponse& gcm_connect_response) {
-  std::string command_id = "fe6b7b41e-b228-ef70-3c45-51f560f62826";
-  std::string msg_id = "TEST_MSG_ID";
-  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
-      TestCommand::BuildOnOff(command_id.c_str()).ToString(), msg_id.c_str()));
-}
-
 TEST(WeaveCommandTest, CommandQueueDispatch) {
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   TestDaemon daemon;
@@ -65,7 +54,7 @@ TEST(WeaveCommandTest, CommandQueueDispatch) {
   // Start a daemon with a long-lived oauth token.
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
-  default_gcm_request(gcm_connect_response);
+  DefaultGcmRequest(gcm_connect_response);
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet,
@@ -134,7 +123,7 @@ TEST(WeaveCommandTest, CommandQueueDispatchFailure) {
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
 
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
-  default_gcm_request(gcm_connect_response);
+  DefaultGcmRequest(gcm_connect_response);
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet,
@@ -479,6 +468,163 @@ TEST(WeaveCommandTest, CommandResponseSerializationError) {
                                           "message_id=TEST_MESSAGE_ID&"
                                           "token=TEST_GCM_REGISTRATION_ID"))
       .WillOnce(Return(&ack_success));
+
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandResponseBadRequestError) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  DefaultGcmRequest(gcm_connect_response);
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcFatalResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
+      .WillOnce(Return(&error_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
+      .WillOnce(Return(&ack_success));
+
+  daemon.RunUntilInactive();
+
+  // Advance time to ensure we do not retry but we drop the command.
+  daemon.time().AdvanceTime(5);
+
+  TestHttpcJsonResponse patch_result("");
+  std::string expected = CompactJson("");
+  EXPECT_FALSE(iota_weave_local_command_queue_has_results_to_send(
+      daemon.cloud()->command_queue));
+
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandResponseNotFoundError) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  DefaultGcmRequest(gcm_connect_response);
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcNotFoundResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultCommandCompleteUrl, _))
+      .WillOnce(Return(&error_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
+      .WillOnce(Return(&ack_success));
+
+  daemon.RunUntilInactive();
+
+  // Advance time to ensure we do not retry but we drop the command.
+  daemon.time().AdvanceTime(5);
+
+  TestHttpcJsonResponse patch_result("");
+  std::string expected = CompactJson("");
+  EXPECT_FALSE(iota_weave_local_command_queue_has_results_to_send(
+      daemon.cloud()->command_queue));
+
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandAbortBadRequestError) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand("TEST_DEVICE_ID_error", "foo", "dont.Care", {}, "ERROR")
+          .ToString(),
+      "TEST_MESSAGE_ID"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcFatalResponse error_response;
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_error:abort", _))
+      .WillOnce(Return(&error_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
+      .WillOnce(Return(&ack_success));
+
+  daemon.RunUntilInactive();
+
+  // Advance time to ensure we do not retry but we drop the command.
+  daemon.time().AdvanceTime(5);
+
+  TestHttpcJsonResponse patch_result("");
+  std::string expected = CompactJson("");
+  EXPECT_FALSE(iota_weave_local_command_queue_has_results_to_send(
+      daemon.cloud()->command_queue));
+
+  daemon.RunUntilInactive();
+}
+
+TEST(WeaveCommandTest, CommandAbortNotFoundError) {
+  TestDaemon daemon;
+  daemon.FakeGcmRegister();
+
+  // Start a daemon with a long-lived oauth token.
+  daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  TestHttpcStreamingTextHtmlResponse gcm_connect_response;
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand("TEST_DEVICE_ID_error", "foo", "dont.Care", {}, "ERROR")
+          .ToString(),
+      "TEST_MESSAGE_ID"));
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&gcm_connect_response));
+
+  TestHttpcNotFoundResponse error_response;
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodPost,
+                  IOTA_WEAVE_URL "/commands/TEST_DEVICE_ID_error:abort", _))
+      .WillOnce(Return(&error_response));
+
+  TestHttpcJsonResponse ack_success("{}");
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kGcmAckUrl, _))
+      .WillOnce(Return(&ack_success));
+  daemon.RunUntilInactive();
+
+  // Advance time to ensure we do not retry but we drop the command.
+  daemon.time().AdvanceTime(5);
+
+  TestHttpcJsonResponse patch_result("");
+  std::string expected = CompactJson("");
+  EXPECT_FALSE(iota_weave_local_command_queue_has_results_to_send(
+      daemon.cloud()->command_queue));
 
   daemon.RunUntilInactive();
 }

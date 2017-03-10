@@ -65,6 +65,12 @@ static constexpr char kOAuthToken[] =
     "refresh_token": "i can't do that dave"
   })'";
 
+static constexpr char kDefaultOAuthToken[] = R"'({
+    "access_token": "beep beep",
+    "expires_in": 1234,
+    "token_type": "Bearer",
+  })'";
+
 static constexpr char kGcmToken[] =
     R"'({
     "token": "my_push_token"
@@ -285,6 +291,82 @@ TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureFatal) {
             kIotaWeaveCloudRegistrationFailedEvent);
 }
 
+TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureForbidden) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
+  TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  ClaimCallbackData callback_data;
+
+  TestHttpcForbiddenResponse forbidden_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          std::string(kBaseClaimUrl) + TestDaemon::kApiKey,
+                          TestDaemon::DeviceClaim()))
+      .WillOnce(Return(&forbidden_response));
+
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &claim_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusRegistrationFailedInitResponse,
+            callback_data.claim_status);
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  // Verify that only one callback was sent.
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
+
+  // Verify that the registration failed callback was sent.
+  ASSERT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudRegistrationFailedEvent);
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationFailureNotFound) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
+  TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  ClaimCallbackData callback_data;
+
+  TestHttpcNotFoundResponse not_found_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          std::string(kBaseClaimUrl) + TestDaemon::kApiKey,
+                          TestDaemon::DeviceClaim()))
+      .WillOnce(Return(&not_found_response));
+
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &claim_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusRegistrationFailedInitResponse,
+            callback_data.claim_status);
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  // Verify that only one callback was sent.
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
+
+  // Verify that the registration failed callback was sent.
+  ASSERT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudRegistrationFailedEvent);
+}
+
 TEST(WeaveRegistrationTest, RegistrationFlow_RegistrationRequestErrorResponse) {
   TestDaemon daemon;
 
@@ -368,6 +450,7 @@ TEST(WeaveRegistrationTest, RegistrationFlow_OAuthFailureFatal) {
   EXPECT_EQ(kIotaStatusRegistrationFailedOAuth, callback_data.claim_status);
   EXPECT_EQ(kIotaWeaveCloudStateRegistrationFailed,
             iota_weave_cloud_get_state(daemon.cloud()));
+  EXPECT_FALSE(is_iota_weave_cloud_registered(daemon.cloud()));
 }
 
 TEST(WeaveRegistrationTest, RegistrationFlow_OAuthRequestErrorResponse) {
@@ -445,6 +528,136 @@ TEST(WeaveRegistrationTest, RegistrationFlow_HelloRequestErrorResponse) {
             iota_weave_cloud_get_state(daemon.cloud()));
 
   EXPECT_EQ(kIotaWeaveCloudHelloUnknown, daemon.cloud()->hello_state);
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_HelloBadRequestResponse) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
+  TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  ClaimCallbackData callback_data;
+
+  TestHttpcJsonResponse claim_response(kClaimResponse);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          std::string(kBaseClaimUrl) + TestDaemon::kApiKey,
+                          TestDaemon::DeviceClaim()))
+      .WillOnce(Return(&claim_response));
+
+  std::string expected_oauth_data =
+      std::string("client_id=") + TestDaemon::kClientId + "&redirect_uri=oob" +
+      "&client_secret=" + TestDaemon::kClientSecret +
+      "&grant_type=authorization_code" + "&code=open+the+pod+bay+doors+hal";
+
+  TestHttpcJsonResponse oauth_token_response(kOAuthToken);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
+      .WillOnce(Return(&oauth_token_response));
+
+  TestHttpcFatalResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          IOTA_WEAVE_URL
+                          "/devices/460f5b2c-758a-7298-3f2a-60e3c5761234:hello",
+                          _))
+      .WillOnce(Return(&error_response));
+
+  std::string expected_auth_refresh =
+      std::string("refresh_token=i+can%27t+do+that+dave&client_id=") +
+      TestDaemon::kClientId + std::string("&client_secret=") +
+      TestDaemon::kClientSecret + std::string("&grant_type=refresh_token");
+  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl,
+                                          expected_auth_refresh))
+      .WillOnce(Return(&token_response));
+
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &claim_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusSuccess, callback_data.claim_status);
+
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  EXPECT_EQ(kIotaWeaveCloudHelloUnknown, daemon.cloud()->hello_state);
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
+
+  // Verify that the registration failed callback was sent.
+  ASSERT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudRegistrationSucceededEvent);
+}
+
+TEST(WeaveRegistrationTest, RegistrationFlow_HelloNotFoundResponse) {
+  WeaveEventCallbackVector weave_event_callbacks;
+
+  TestDaemon daemon;
+  iota_weave_cloud_set_event_callback(daemon.cloud(), weave_callback_,
+                                      &weave_event_callbacks);
+
+  EXPECT_EQ(kIotaWeaveCloudStateUnknown,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  ClaimCallbackData callback_data;
+
+  TestHttpcJsonResponse claim_response(kClaimResponse);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          std::string(kBaseClaimUrl) + TestDaemon::kApiKey,
+                          TestDaemon::DeviceClaim()))
+      .WillOnce(Return(&claim_response));
+
+  std::string expected_oauth_data =
+      std::string("client_id=") + TestDaemon::kClientId + "&redirect_uri=oob" +
+      "&client_secret=" + TestDaemon::kClientSecret +
+      "&grant_type=authorization_code" + "&code=open+the+pod+bay+doors+hal";
+
+  TestHttpcJsonResponse oauth_token_response(kOAuthToken);
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kOAuthUrl, expected_oauth_data))
+      .WillOnce(Return(&oauth_token_response));
+
+  TestHttpcNotFoundResponse error_response;
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost,
+                          IOTA_WEAVE_URL
+                          "/devices/460f5b2c-758a-7298-3f2a-60e3c5761234:hello",
+                          _))
+      .WillOnce(Return(&error_response));
+
+  std::string expected_auth_refresh =
+      std::string("refresh_token=i+can%27t+do+that+dave&client_id=") +
+      TestDaemon::kClientId + std::string("&client_secret=") +
+      TestDaemon::kClientSecret + std::string("&grant_type=refresh_token");
+  TestHttpcJsonResponse token_response(kDefaultOAuthToken);
+  EXPECT_CALL(daemon.httpc(), GetResponse(kIotaHttpMethodPost, kOAuthUrl,
+                                          expected_auth_refresh))
+      .WillOnce(Return(&token_response));
+
+  iota_weave_cloud_register(daemon.cloud(), kRegistrationTicket,
+                            &claim_callback_,
+                            reinterpret_cast<void*>(&callback_data));
+
+  daemon.RunUntilInactive();
+
+  EXPECT_EQ(kIotaStatusSuccess, callback_data.claim_status);
+
+  EXPECT_EQ(kIotaWeaveCloudStateRegistrationComplete,
+            iota_weave_cloud_get_state(daemon.cloud()));
+
+  EXPECT_EQ(kIotaWeaveCloudHelloUnknown, daemon.cloud()->hello_state);
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
+
+  // Verify that the registration failed callback was sent.
+  ASSERT_EQ(weave_event_callbacks[0].first,
+            kIotaWeaveCloudRegistrationSucceededEvent);
 }
 
 TEST(WeaveRegistrationTest, RegistrationFlow_BadHelloResponse) {

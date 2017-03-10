@@ -17,8 +17,13 @@
 #ifndef LIBIOTA_TEST_WEAVE_UTIL_H_
 #define LIBIOTA_TEST_WEAVE_UTIL_H_
 
+#include "iota/config.h"
+
 namespace iota {
 namespace testing {
+
+static constexpr char kError[] = "ERROR";
+static constexpr char kQueued[] = "QUEUED";
 
 static constexpr char kOAuthUrl[] =
     "https://accounts.google.com/o/oauth2/token";

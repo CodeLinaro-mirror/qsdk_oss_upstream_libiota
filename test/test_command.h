@@ -19,11 +19,10 @@
 
 #include <string>
 #include <vector>
+#include "test/weave_util.h"
 
 namespace iota {
 namespace testing {
-
-static constexpr char kQueued[] = "QUEUED";
 
 /** A fake on-off command generator. */
 class TestCommand {
