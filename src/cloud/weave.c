@@ -428,6 +428,7 @@ static ssize_t patch_command_state_callback_(IotaStatus request_status,
 static bool encode_command_response_(IotaWeaveCommand* pending_command,
                                      IotaWeaveCloud* cloud) {
   IotaJsonObjectPair command_object_parts[2];
+  IotaJsonObjectPair error_parts[2];
   int pairs = 0;
 
   IotaStateVersion synced_version =
@@ -465,7 +466,6 @@ static bool encode_command_response_(IotaWeaveCommand* pending_command,
     error_message_length =
         strnlen(pending_command->response.error.message, error_message_length);
 
-    IotaJsonObjectPair error_parts[2];
     int parts = 0;
 
     if (error_mnemonic_length > 0) {
