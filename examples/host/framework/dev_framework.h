@@ -53,6 +53,10 @@ int host_framework_main(HostIotaFrameworkConfig* framework_config);
 IotaDaemon* host_framework_create_daemon(const char* default_name,
                                          IotaDevice* iota_device);
 
+void host_cli_init(void);
+
+void host_cli_register_cmds(host_cli_command* cmd, size_t count);
+
 #ifdef __cplusplus
 }
 #endif

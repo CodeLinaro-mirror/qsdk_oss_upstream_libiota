@@ -86,6 +86,7 @@ static host_cli_command cli_common_commands[] = {
 
 static int cli_register_cmd_(host_cli_command cmd) {
   if (!cmd.name[0] || !cmd.function) {
+    IOTA_LOG_ERROR("CLI has bad format");
     return -1;
   }
 
@@ -262,7 +263,7 @@ static void cli_debug_stats_(int argc, char** argv) {
   is_debug_timer_active_ = true;
 }
 
-static void host_cli_register_cmds_(host_cli_command* cmd, size_t count) {
+void host_cli_register_cmds(host_cli_command* cmd, size_t count) {
   for (size_t i = 0; i < count; i++) {
     if (cli_register_cmd_(cmd[i]) > 0) {
       IOTA_LOG_WARN(
@@ -273,10 +274,10 @@ static void host_cli_register_cmds_(host_cli_command* cmd, size_t count) {
   }
 }
 
-static void cli_init_() {
+void host_cli_init() {
   pthread_t cli_thread;
 
-  host_cli_register_cmds_(cli_common_commands, COUNT_OF(cli_common_commands));
+  host_cli_register_cmds(cli_common_commands, COUNT_OF(cli_common_commands));
 
   if (pthread_create(&cli_thread, NULL, (void*)&handle_cli_fn_, NULL)) {
     IOTA_LOG_ERROR("Failed to create CLI thread, err: %s", strerror(errno));
@@ -508,8 +509,8 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   }
 
 #ifndef DISABLE_CLI
-  cli_init_();
-  host_cli_register_cmds_(config_.base.cli_commands, config_.base.num_commands);
+  host_cli_init();
+  host_cli_register_cmds(config_.base.cli_commands, config_.base.num_commands);
 #endif
 }
 

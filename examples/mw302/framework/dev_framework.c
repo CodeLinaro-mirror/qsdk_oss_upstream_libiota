@@ -245,7 +245,7 @@ static struct cli_command dev_cli_commands[] = {
 #endif
 
 /** Performs common framework initialization for the development logic. */
-void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
+void mw_device_init(void* cli_commands, unsigned int num_commands) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
     IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
@@ -254,16 +254,12 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   iota_set_log_function(&mw_iota_log);
   IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
 
-  // At the moment, a shallow copy is sufficient.
-  IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
-  config_ = *framework_config;
-
 #ifndef DISABLE_CLI
   cli_init();
   cli_register_commands(dev_cli_commands,
                         sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
-  cli_register_commands((struct cli_command*)config->cli_commands,
-                        config->num_commands);
+  cli_register_commands((struct cli_command*)cli_commands,
+                        num_commands);
 #endif
   app_framework_init_();
 
@@ -296,6 +292,14 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   }
 #endif
 
+}
+
+void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
+  // At the moment, a shallow copy is sufficient.
+  IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
+  config_ = *framework_config;
+
+  mw_device_init(config->cli_commands, config->num_commands);
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
   mw_iota_daemon_create_and_run((void*)config->builder);
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
