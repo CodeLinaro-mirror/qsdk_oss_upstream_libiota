@@ -2,7 +2,9 @@
 
 ## Weave Device SDK versioning scheme
 
-A libiota version contains four parts `Major.Minor.Patch[-Pre-release]`
+libiota is the library that constitutes the Weave Device SDK.
+
+A Weave Device SDK version contains four parts `Major.Minor.Patch[-Pre-release]`
 
 *   Major&mdash;This field is incremented when a major new feature is added or a
     breaking API change is made.

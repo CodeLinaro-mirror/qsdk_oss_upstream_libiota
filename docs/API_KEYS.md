@@ -31,7 +31,7 @@ to contain the keys.
 
 # Write a header to contain the keys
 
-In order for the the SDKs to get the keys without tracking them, place the keys
+In order for the SDKs to get the keys without tracking them, place the keys
 in a header file, and specify the location of the header file
 in a global environment variable.
 
