@@ -97,11 +97,14 @@ typedef enum {
   kIotaGcmNotificationTypeDeviceDeleted = 3,
 } IotaGcmNotificationType;
 
-static void iota_gcm_handle_connection_change_(IotaWeaveCloud* cloud,
-                                               bool is_connected) {
+static void iota_gcm_handle_connection_change_(
+    IotaWeaveCloud* cloud,
+    IotaWeaveOnlineStatusChangedReason reason) {
   IotaWeaveEventData weave_event_data;
+  bool is_connected = (reason == kIotaWeaveOnlineStatusChangedOnline);
   if (cloud->is_gcm_connected != is_connected) {
     weave_event_data.online_status_changed.online = is_connected;
+    weave_event_data.online_status_changed.reason = reason;
     cloud->is_gcm_connected = is_connected;
     if (cloud->event_callback != NULL) {
       cloud->event_callback(kIotaWeaveCloudOnlineStatusChangedEvent,
@@ -127,7 +130,8 @@ bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
     return false;
   }
 
-  iota_gcm_handle_connection_change_(cloud, false /* is_connected */);
+  iota_gcm_handle_connection_change_(cloud,
+                                     kIotaWeaveOnlineStatusChangedOffline);
   return true;
 }
 
@@ -617,7 +621,8 @@ static void gcm_handle_connect_backoff_and_retry_(IotaWeaveCloud* cloud) {
   iota_http_backoff_state_increase_count(
       &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
       cloud->providers->time);
-  iota_gcm_handle_connection_change_(cloud, false /* is_connected */);
+  iota_gcm_handle_connection_change_(cloud,
+                                     kIotaWeaveOnlineStatusChangedOffline);
 }
 
 static ssize_t gcm_handle_connect_stream_(IotaStatus request_status,
@@ -627,6 +632,11 @@ static ssize_t gcm_handle_connect_stream_(IotaStatus request_status,
 
   // Fail fast if the there are any errors.
   // Returning -1 will cause a GCM disconnect and reconnect after backoff.
+  if (cloud->oauth_state != kIotaWeaveCloudOAuthStateReady) {
+    IOTA_LOG_INFO("OAuth credentials not ready. Closing GCM connection");
+    gcm_handle_connect_backoff_and_retry_(cloud);
+    return -1;
+  }
 
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("GCM connect request error: status_code=%d", request_status);
@@ -667,7 +677,8 @@ static ssize_t gcm_handle_connect_stream_(IotaStatus request_status,
     }
 
     if (cloud->gcm_fsm.state == kIotaGcmConnectionPending) {
-      iota_gcm_handle_connection_change_(cloud, true /* is_connected */);
+      iota_gcm_handle_connection_change_(cloud,
+                                         kIotaWeaveOnlineStatusChangedOnline);
     }
   }
 

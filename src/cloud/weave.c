@@ -315,8 +315,18 @@ static ssize_t oauth_refresh_callback_(IotaStatus request_status,
 
   if (!is_iota_http_success(response)) {
     if (is_iota_weave_oauth_account_removed(&result_bytes)) {
-      IOTA_LOG_WARN("OAuth Credentials invalid, wiping registration");
-      cloud->state = kIotaWeaveCloudStateWipeout;
+      IOTA_LOG_ERROR("OAuth Credentials invalid");
+      IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
+      IotaWeaveEventData weave_event_data;
+      weave_event_data.online_status_changed.online = false;
+      weave_event_data.online_status_changed.reason =
+          kIotaWeaveOnlineStatusChangedCredentialsNotFound;
+      cloud->is_gcm_connected = false;
+      if (cloud->event_callback != NULL) {
+        cloud->event_callback(kIotaWeaveCloudOnlineStatusChangedEvent,
+                              &weave_event_data,
+                              cloud->event_callback_user_data);
+      }
     } else {
       if (response->truncated) {
         IOTA_LOG_ERROR("OAuth Response too large, retrying.");

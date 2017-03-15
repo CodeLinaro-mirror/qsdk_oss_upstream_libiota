@@ -63,10 +63,17 @@ typedef enum {
   kIotaWeaveCloudOnlineStatusChangedEvent = 3,
 } IotaWeaveCloudEventType;
 
+typedef enum {
+  kIotaWeaveOnlineStatusChangedOnline = 0,
+  kIotaWeaveOnlineStatusChangedOffline = 1,
+  kIotaWeaveOnlineStatusChangedCredentialsNotFound = 2,
+} IotaWeaveOnlineStatusChangedReason;
+
 typedef struct {
   union {
     struct {
       bool online;
+      IotaWeaveOnlineStatusChangedReason reason;
     } online_status_changed;
   };
 } IotaWeaveEventData;

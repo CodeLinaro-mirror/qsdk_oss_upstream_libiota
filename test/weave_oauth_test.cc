@@ -444,7 +444,12 @@ TEST(WeaveOAuthTest, WipeOnAccountRemoved) {
   daemon.RunUntilInactive();
   ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
   EXPECT_EQ(weave_event_callbacks[0].first,
-            kIotaWeaveCloudWipeoutCompletedEvent);
+            kIotaWeaveCloudOnlineStatusChangedEvent);
+  EXPECT_EQ(((IotaWeaveEventData)weave_event_callbacks[0].second)
+                .online_status_changed.reason,
+            kIotaWeaveOnlineStatusChangedCredentialsNotFound);
+  EXPECT_FALSE(((IotaWeaveEventData)weave_event_callbacks[0].second)
+                   .online_status_changed.online);
 }
 
 }  //  namespace
