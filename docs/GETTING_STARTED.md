@@ -114,7 +114,7 @@ DeviceTest.StateVersion test.
 
 The light example builds a `host mode` device that can be executed
 on the host workstation (or on most any device running Linux with the
-Curl library).
+cURL library).
 
 Build the light example for the host device:
 
@@ -240,7 +240,7 @@ make -j -C examples/host/light
 
 # Register a device in a product
 
-In a production environment, the WiFi configuration and device provisioning are
+In a production environment, the Wi-Fi configuration and device provisioning are
 managed by a device manufacturer's provisioning application. After a device is
 provisioned, it must be registered with the Google Weave services to
 receive Weave commands. The registration process is initiated by the user via

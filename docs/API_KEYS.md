@@ -1,35 +1,38 @@
 
 # API Keys
 
-Your code needs a unique API Key and OAuth2 token in order to make API
-requests to Google.  These are security credentials that must be handled
-safely on your device.  If an attacker recovers them they will be able to
+Your code needs a unique API key and OAuth2 token in order to make API
+requests to Google. Security credentials must be handled
+safely on your device. If an attacker recovers them, the attacker can
 make API requests on your behalf, stealing your API quota and incurring costs
 for any pay-to-call APIs enabled for the keys.
 
-The steps below walk through the process of setting up a Google Cloud
-Platform project and provisioning OAuth2 and a Server API Key for your
-device.  You should also create an Android API Key and iOS API Key for your
+The following steps walk through the process of setting up a Google Cloud
+Platform project and provisioning OAuth2 and a server API key for your
+device. You should also create an Android API key and iOS API key for your
 mobile applications.
 
-You can read more about API Keys in the following documents:
-* [Setting up API Keys](https://support.google.com/cloud/answer/6158862)
+You can read more about API keys in the following documents:
+
+* [Setting up API keys](https://support.google.com/cloud/answer/6158862)
 * [Best practices for securely using API keys](https://support.google.com/cloud/answer/6310037)
 * [Authorizing with Google for REST APIs](https://developers.google.com/android/guides/http-auth) (Android specific)
 
-# Create API Keys Using the Weave Developers Console
+# Create API keys using the IoT Developer Console
 
-Follow the steps in [Developers
-Console](https://developers.google.com/weave/guides/apps-tools/developers-console)
-to register your weave product, enable the Weave API and get your OAuth
-credentials.
-If the keys were generated properly, then you can continue by writing a header
+To register your product, enable the API, and get your OAuth
+credentials, follow the steps outlined in one of the following documents:
+
+*   [Weave Developer Console](https://developers.google.com/iot/dev-console/developer-console-weave.md)
+*   [Android Things Developer Console](https://developers.google.com/iot/dev-console/developer-console-at.md)
+
+If the keys are generated properly, you can continue by writing a header
 to contain the keys.
 
-# Write a Header to Contain the Keys
+# Write a header to contain the keys
 
-In order for Libiota to get the keys without tracking them, the keys should be
-placed in a header file, and the location of the header file should be specified
+In order for the the SDKs to get the keys without tracking them, place the keys
+in a header file, and specify the location of the header file
 in a global environment variable.
 
 1. Write the header file.

@@ -1,32 +1,32 @@
-# System Time Requirements for libiota
+# System Time Requirements for the Weave Device SDK
 
-libiota depends on relatively accurate time for SSL connections to Google
+The Weave Device SDK depends on relatively accurate time for SSL connections to Google
 servers. It is the responsibility of the application developers to provide a
 mechanism to manage and update system time. Based on platform support, this can
-be achieved by using Bluetooth Current Time Service, SNTP Client or other
+be achieved by using Bluetooth Current Time Service, SNTP Client, or some other
 mechanism.
 
 ## Host
 
-The libiota examples for host assumes that time is already synchronized during
+The host Weave Device SDK examples assume that time is already synchronized during
 bootup of the device. If this is not true for your platform, explicit system
-time acquisition must be performed before setting the Wifi Connection State on
+time acquisition must be performed before setting the Wi-Fi Connection State on
 the daemon using the API `host_iota_daemon_set_connected`.
 
 ## QC4010
 
-QC4010 provides an SNTP client implementation which synchronizes time with
-pool.ntp.org. Please refer to `examples/qc4010/framework/dev_framework.c` for an
-example of how to turn on sntp client. Time acquisition must be complete before
-setting the Wifi connection state on the daemon using the API
+QC4010 provides an SNTP client implementation that synchronizes time with
+pool.ntp.org. See `examples/qc4010/framework/dev_framework.c` for an
+example of how to turn on SNTP client. Time acquisition must be complete before
+setting the Wi-Fi connection state on the daemon using the API
 `qc_iota_daemon_set_connected`.
 
 ## MW302
 
-MW302 does not have any inbuilt SNTP client API support. But you can refer to
+MW302 does not have built-in SNTP client API support. You can refer to
 `$WM_SDK_ROOT/sample_apps/net_demo/ntpc_demo/` for a mechanism to sync time from
 a network time server.
 
-The MW iota examples currently set the BUILD_TIME as the system time, but this
-is just a stop gap workaround to enable testing of libiota and should not be
-used in production devices.
+The MW Weave Device SDK examples currently set the BUILD_TIME as the system time. This
+is a temporary workaround to enable testing of the Weave Device SDK. This workaround
+should not be used in production devices.

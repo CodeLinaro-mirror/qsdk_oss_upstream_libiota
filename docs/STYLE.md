@@ -1,19 +1,19 @@
-# Iota style guide
+# Weave Device SDK Style Guide
 
-This codebase follows most of the rules and regulations of the [Google C++ style
-guide][cpp-root]. However, we've made a few adjustments to the naming rules
+This codebase follows most of the rules and regulations of the [Google C++ style guide][cpp-root]. 
+However, we've made a few adjustments to the naming rules
 because we're working in C rather than C++.
 
 [cpp-root]: https://google.github.io/styleguide/cppguide.html
 
 ## Allocations
 
-Core Iota code should only allocate memory from functions with the word 'create'
-in the name, such as `iota_device_create`. Each create should have a companion
-'destroy', as in `iota_device_destroy` which frees any resources allocated for
-the object.
+Core Weave Device SDK code should only allocate memory from functions with the
+word 'create' in the name, such as `iota_device_create`. Each create should have
+a companion 'destroy', as in `iota_device_destroy` which frees any resources
+allocated for the object.
 
-Platform specific provider code may allocate memory without the naming
+Platform-specific provider code may allocate memory without the naming
 restrictions.
 
 ## Naming
@@ -56,11 +56,11 @@ bool iota_const_buffer_is_null(IotaConstBuffer* const_buffer);
 ***
 
 Struct names should start with a capital letter and have a capital letter for
-each new word (a.k.a. "upper camel case" or "Pascal case"). Such names should
-not have underscores. Prefer to capitalize acronyms as single words (i.e.
+each new word (also known as "upper camel case" or "Pascal case"). Such names should
+not have underscores. Prefer to capitalize acronyms as single words (for example,
 `StartRpc()`, not `StartRPC()`).
 
-Members of structs follow the function name rules...
+Members of structs follow the function name rules.
 
 *** promo
 GOOD:
@@ -122,7 +122,7 @@ GOOD:
 [cpp-enums]: https://google.github.io/styleguide/cppguide.html#Enumerator_Names
 [cpp-macros]: https://google.github.io/styleguide/cppguide.html#Macro_Names
 
-### Public API Prefixes
+### Public API prefixes
 
 All public functions, structs, enums, and macros should start with an
 appropriate prefix. These public symbols must be defined in a header file
@@ -137,7 +137,7 @@ Struct and enum typenames start with `Iota` followed by the header name. So,
 
 Macros start with `IOTA_` and are typically followed by the header name.
 
-### Private Prefixes and Suffixes
+### Private prefixes and suffixes
 
 Private symbols shared between files under `src/` should begin with `iota_` and
 end in with an underscore.
@@ -172,9 +172,9 @@ void iota_device_start(UwDevice* device) {
 ```
 ***
 
-## Function Comments
+## Function comments
 
-Function comments should be formed in a Javadoc style with an active verb
+Function comments should be formed in Javadoc style with an active verb
 phrase.
 
 *** promo
