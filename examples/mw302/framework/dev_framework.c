@@ -244,6 +244,16 @@ static struct cli_command dev_cli_commands[] = {
 };
 #endif
 
+void mw_event_callback_(IotaWeaveCloudEventType event_type,
+                        IotaWeaveEventData* event_callback_weave_data,
+                        void* event_callback_user_data) {
+  IOTA_LOG_INFO("Event callback: %d", event_type);
+  if (event_type == kIotaWeaveCloudOnlineStatusChangedEvent) {
+    bool online = event_callback_weave_data->online_status_changed.online;
+    IOTA_LOG_INFO("Device is %s", online ? "online" : "offline");
+  }
+}
+
 /** Performs common framework initialization for the development logic. */
 void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   int rv = wmstdio_init(UART0_ID, 0);
@@ -298,6 +308,9 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
 
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
   mw_iota_daemon_create_and_run((void*)config->builder);
+
+  mw_iota_daemon_set_event_callback(g_iota_daemon, mw_event_callback_, NULL);
+
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
 }
 

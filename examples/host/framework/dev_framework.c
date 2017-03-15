@@ -452,6 +452,16 @@ const char* host_get_instance_name(void) {
   return host_instance_name_[0] ? host_instance_name_ : NULL;
 }
 
+void host_event_callback_(IotaWeaveCloudEventType event_type,
+                          IotaWeaveEventData* event_callback_weave_data,
+                          void* event_callback_user_data) {
+  IOTA_LOG_INFO("Event callback: %d", event_type);
+  if (event_type == kIotaWeaveCloudOnlineStatusChangedEvent) {
+    bool online = event_callback_weave_data->online_status_changed.online;
+    IOTA_LOG_INFO("Device is %s", online ? "online" : "offline");
+  }
+}
+
 void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   char* registration_ticket = NULL;
   char* network_iface = NULL;
@@ -482,6 +492,9 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
 
   config_ = *framework_config;
   host_iota_daemon_create_and_run(config_.base.builder);
+
+  host_iota_daemon_set_event_callback(g_iota_daemon, host_event_callback_,
+                                      NULL);
 
   // TODO(prashanthsw): Setting network interface will make the daemon connect
   // and disconnect when the interface goes down, but does not guarantee that
