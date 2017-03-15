@@ -51,8 +51,8 @@ def main():
   # Re-generate goog trait and interface code.
   subprocess.check_call(
       [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
-       '--proto_files', 'gwv/goog/*/*.proto',
-       '--proto_root', os.path.join(schema_root, 'proto/'),
+       '--schema_files', 'gwv/goog/*/*.proto',
+       '--schema_root_directories', os.path.join(schema_root, 'proto/'),
        '-D', 'src_out_dir=src/schema',
        '-D', 'include_out_dir=include/iota/schema',
        '-D', 'preprocessor_include_path=iota/schema',
@@ -70,8 +70,8 @@ def main():
   # Re-generate test trait and interface code.
   subprocess.check_call(
       [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
-       '--proto_files', 'gwv/test/*/*.proto',
-       '--proto_root', os.path.join(schema_root, 'proto/'),
+       '--schema_files', 'gwv/test/*.proto',
+       '--schema_root_directories', os.path.join(schema_root, 'proto/'),
        '-D', 'src_out_dir=test/schema',
        '-D', 'include_out_dir=test/schema/include',
        '-D', 'preprocessor_include_path=test/schema/include',
@@ -87,8 +87,8 @@ def main():
   # Re-generate goog trait and interface documentation.
   subprocess.check_call(
       [os.path.join(schema_root, 'tools/gwvc'), 'codegen',
-       '--proto_files', 'gwv/goog/*/*.proto',
-       '--proto_root', os.path.join(schema_root, 'proto/'),
+       '--schema_root_directories', 'gwv/goog/*/*.proto',
+       '--schema_root_directories', os.path.join(schema_root, 'proto/'),
        '-t', os.path.join(schema_root, 'templates/md'),
        '-o', IOTA_ROOT])
 
