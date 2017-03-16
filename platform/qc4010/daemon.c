@@ -168,7 +168,7 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
         }
         break;
       case kDaemonEventTypeConnectivityJob:
-        IOTA_LOG_TEST"Daemon %sconnected",
+        IOTA_LOG_TEST("Daemon %sconnected",
                       event.u.connectivity_job.connected ? "" : "dis");
         qc_daemon->is_connected = event.u.connectivity_job.connected;
         IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CONNECTED_LOG_STR);

@@ -21,7 +21,8 @@ import subprocess
 from device import Device
 from interactive import InteractiveCommand
 
-BUILD_EXAMPLES = ['make', '-C', 'examples/host/', '-j']
+BUILD_EXAMPLES = ['make', '-C', 'examples/host/', '-j',
+                  'EXTRA_COMMON_FLAGS="-DAUTOTEST"']
 CLEAN_COMMAND = ['make', '-j', 'clean']
 SHELL_PROMPT = '> '
 
