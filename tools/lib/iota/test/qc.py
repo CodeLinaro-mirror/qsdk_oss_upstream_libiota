@@ -47,7 +47,7 @@ export IOTA_OAUTH2_KEYS_HEADER=/home/iota/iota_keys_header_file.h
 
 # Build libiota binaries.
 cd ~/libiota/
-make clean && make -C examples/qc4010/ -j
+make clean && make -C examples/qc4010/ -j EXTRA_COMMON_FLAGS="-DAUTOTEST"
 
 # Check if tunable file exist, if exist delete the file.
 if [ -f /home/iota/4010.tx.2.0_sdk/target/tool/tunable/tunable ]; then

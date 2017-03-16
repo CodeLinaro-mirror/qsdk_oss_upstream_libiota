@@ -24,7 +24,7 @@ from interactive import InteractiveFile
 import serial
 
 BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
-                 'CYASSL_FEATURE_PACK=fp5']
+                 'CYASSL_FEATURE_PACK=fp5', 'EXTRA_COMMON_FLAGS="-DAUTOTEST"']
 CLEAN_COMMAND = ['make', '-j', 'clean']
 FLASH_PROG = 'sdk/tools/OpenOCD/flashprog.py'
 SERIAL_TIMEOUT_SECS = 10
