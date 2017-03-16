@@ -33,37 +33,37 @@ class Television(IotaDevice):
   def test_television_on(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning television on'])
+        cmd, ['turning television on'])
 
   def test_television_off(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning television off'])
+        cmd, ['turning television off'])
 
   def test_television_mute_on(self):
     cmd = test_context.weave_cmd_arg_constructor('volumeSetting',
                                                  'muted',
                                                  'true')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] setting mute on'])
+        cmd, ['setting mute on'])
 
   def test_television_mute_off(self):
     cmd = test_context.weave_cmd_arg_constructor('volumeSetting',
                                                  'muted',
                                                  'false')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] setting mute off'])
+        cmd, ['setting mute off'])
 
   def test_television_volume(self, volume=10):
     cmd = test_context.weave_cmd_arg_constructor('volumeSetting',
                                                  'volume',
                                                  str(volume))
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] setting television volume to ' + str(volume)])
+        cmd, ['setting television volume to ' + str(volume)])
 
   def test_television_video_input(self, current_input=2):
     cmd = test_context.weave_cmd_arg_constructor('videoInputs',
                                                  'currentInput',
                                                  str(current_input))
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] setting current input to ' + str(current_input)])
+        cmd, ['setting current input to ' + str(current_input)])

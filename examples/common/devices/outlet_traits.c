@@ -27,7 +27,7 @@ IotaStatus (*outlet_app_brightness_trait_set_state)(float brightness) = NULL;
 
 void outlet_on_off_trait_set_state(GoogOnOff* on_off,
                                    GoogOnOff_OnOffState on_off_state) {
-  IOTA_LOG_INFO("turning outlet %s",
+  IOTA_LOG_TEST("turning outlet %s",
                 (on_off_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"));
 
   IotaStatus status = (outlet_app_on_off_trait_set_state)
@@ -42,7 +42,7 @@ void outlet_on_off_trait_set_state(GoogOnOff* on_off,
 
 void outlet_brightness_trait_set_state(GoogBrightness* brightness,
                                        float brightness_state) {
-  IOTA_LOG_INFO("Brightness: %d", (int)(brightness_state * 100));
+  IOTA_LOG_TEST("Brightness: %d", (int)(brightness_state * 100));
 
   IotaStatus status =
       (outlet_app_brightness_trait_set_state)
@@ -91,12 +91,12 @@ IotaTraitCallbackStatus outlet_brightness_trait_setconfig(
       IOTA_MAP_GET(GoogOnOff_get_state(on_off), state);
 
   if (target_brightness == 0 && on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
-    IOTA_LOG_INFO("Brightness is zero, turning light off.");
+    IOTA_LOG_TEST("Brightness is zero, turning outlet off.");
     outlet_on_off_trait_set_state(on_off, GoogOnOff_ON_OFF_STATE_OFF);
 
   } else if (target_brightness != 0) {
     if (on_off_state == GoogOnOff_ON_OFF_STATE_OFF) {
-      IOTA_LOG_INFO("Brightness is %f, turning light on.", target_brightness);
+      IOTA_LOG_TEST("Brightness is %f, turning outlet on.", target_brightness);
       outlet_on_off_trait_set_state(on_off, GoogOnOff_ON_OFF_STATE_ON);
     }
     outlet_brightness_trait_set_state(self, target_brightness);

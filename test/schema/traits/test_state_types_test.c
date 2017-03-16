@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/state_types_test.proto
+// SOURCE: gwv/test/traits/state_types_test.proto
 
 #include "test/schema/include/traits/test_state_types_test.h"
 
@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the TestStateTypesTest trait. */
 struct TestStateTypesTest_ {

@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the GoogHumiditySensor trait. */
 struct GoogHumiditySensor_ {

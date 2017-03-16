@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/array_test.proto
+// SOURCE: gwv/test/traits/array_test.proto
 
 #ifndef LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_ENUMS_H_

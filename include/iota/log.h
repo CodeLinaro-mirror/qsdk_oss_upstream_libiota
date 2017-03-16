@@ -63,10 +63,17 @@ extern "C" {
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_WARN, (format_), ##__VA_ARGS__)
 #define IOTA_LOG_INFO(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (format_), ##__VA_ARGS__)
-#define IOTA_LOG_TEST(format_, ...) \
-  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_TEST, (format_), ##__VA_ARGS__)
 #define IOTA_LOG_DEBUG(format_, ...) \
   IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_DEBUG, (format_), ##__VA_ARGS__)
+
+#ifdef AUTOTEST
+#define IOTA_LOG_TEST(format_, ...)                                         \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, ("AUTOTEST: " format_), \
+           ##__VA_ARGS__)
+#else
+#define IOTA_LOG_TEST(format_, ...) \
+  IOTA_LOG(__FILE__, __LINE__, IOTA_LOG_LEVEL_INFO, (format_), ##__VA_ARGS__)
+#endif
 
 #define IOTA_LOG_LINES_ERROR(buf_) \
   IOTA_LOG_LINES(__FILE__, __LINE__, IOTA_LOG_LEVEL_ERROR, (buf_));

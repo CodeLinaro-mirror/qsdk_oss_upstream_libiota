@@ -29,8 +29,8 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
-#include "iota/status.h"
 #include "iota/schema/trait.h"
+#include "iota/status.h"
 
 #ifdef __cplusplus
 extern "C" {

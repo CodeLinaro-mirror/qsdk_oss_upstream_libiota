@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/state_types_test.proto
+// SOURCE: gwv/test/traits/state_types_test.proto
 
 #ifndef LIBIOTA_INCLUDE_IOTA_TEST_STATE_TYPES_TEST_MAPS_H_
 #define LIBIOTA_INCLUDE_IOTA_TEST_STATE_TYPES_TEST_MAPS_H_
@@ -26,10 +26,10 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "test/schema/include/traits/test_state_types_test_enums.h"
 #include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "iota/map.h"
+#include "test/schema/include/traits/test_state_types_test_enums.h"
 
 #ifdef __cplusplus
 extern "C" {

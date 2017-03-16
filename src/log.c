@@ -62,10 +62,6 @@ void iota_log_header_(const char* source_path,
       level_name = 'I';
       break;
 
-    case IOTA_LOG_LEVEL_TEST:
-      level_name = 'T';
-      break;
-
     case IOTA_LOG_LEVEL_DEBUG:
       level_name = 'D';
       break;

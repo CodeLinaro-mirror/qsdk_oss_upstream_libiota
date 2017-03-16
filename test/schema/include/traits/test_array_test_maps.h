@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/array_test.proto
+// SOURCE: gwv/test/traits/array_test.proto
 
 #ifndef LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_MAPS_H_
 #define LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_MAPS_H_
@@ -26,10 +26,10 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "test/schema/include/traits/test_array_test_enums.h"
 #include "iota/json_encoder.h"
 #include "iota/json_parser.h"
 #include "iota/map.h"
+#include "test/schema/include/traits/test_array_test_enums.h"
 
 #ifdef __cplusplus
 extern "C" {

@@ -18,7 +18,7 @@ import test_context
 
 # Time for device state update to reach server.
 DEVICE_STATE_UPDATE_DELAY = 6  # in seconds
-TURNING_LIGHT_OFF_EXPECT = [r'\[.*\] turning light off']
+TURNING_LIGHT_OFF_EXPECT = ['turning light off']
 
 
 class Light(IotaDevice):
@@ -48,7 +48,7 @@ class Light(IotaDevice):
   def test_light_on(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on', 'powerSwitch')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning light on'])
+        cmd, ['turning light on'])
 
   def test_light_off(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off', 'powerSwitch')
@@ -65,14 +65,14 @@ class Light(IotaDevice):
     if val == 0:
       return self.tctxt.weave_client_send_and_expect(
           cmd,
-          [r'\[.*\] Brightness is zero, turning light off.',
-           r'\[.*\] turning light off'])
+          ['Brightness is zero, turning light off.',
+           'turning light off'])
     else:
       expect_pattern = []
       if light_on_check:
-        expect_pattern += [r'\[.*\] Brightness is non-zero, turning light on.',
-                           r'\[.*\] turning light on']
-      expect_pattern += [r'\[.*\] Brightness:']
+        expect_pattern += ['Brightness is non-zero, turning light on.',
+                           'turning light on']
+      expect_pattern += ['Brightness:']
       return self.tctxt.weave_client_send_and_expect(cmd,
                                                      expect_pattern)
 
@@ -116,13 +116,13 @@ class Light(IotaDevice):
     cmd = self.get_colortemp_cmd(val)
     return self.tctxt.weave_client_send_and_expect(
         cmd,
-        [r'\[.*\] ColorTemp: ' + str(val),
-         r'\[.*\] ColorMode: colorTemp'])
+        ['ColorTemp: ' + str(val),
+         'ColorMode: colorTemp'])
 
   def check_colortemp_failure(self, val):
     cmd = self.get_colortemp_cmd(val)
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] ColorTemp: ' + str(val) + ' out of specified bounds'])
+        cmd, ['ColorTemp: ' + str(val) + ' out of specified bounds'])
 
   def test_light_colortemp(self):
     """Color temp test for light device."""
@@ -164,16 +164,16 @@ class Light(IotaDevice):
   def check_colorxy_success(self, x, y):
     cmd = self.get_colorxy_cmd(x, y)
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] ColorXy.*100:',
-              r'\[.*\] ColorMode: colorXy'])
+        cmd, ['ColorXy.*100:',
+              'ColorMode: colorXy'])
 
   def check_colorxy_success_outside_rgb(self, x, y, expected_x, expected_y):
     cmd = self.get_colorxy_cmd(x, y)
     # pylint: disable=anomalous-backslash-in-string
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] ColorXy.*100:.* not within RGB triangle',
-              r'\[.*\] ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
-              r'\[.*\] ColorMode: colorXy'])
+        cmd, ['ColorXy.*100:.* not within RGB triangle',
+              'ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
+              'ColorMode: colorXy'])
 
   def test_light_colorxy(self):
     """Color xy test for light device."""
