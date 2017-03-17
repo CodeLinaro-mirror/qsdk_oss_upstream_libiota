@@ -164,15 +164,15 @@ class Light(IotaDevice):
   def check_colorxy_success(self, x, y):
     cmd = self.get_colorxy_cmd(x, y)
     return self.tctxt.weave_client_send_and_expect(
-        cmd, ['ColorXy.*100:',
+        cmd, [r'ColorXy.*100:',
               'ColorMode: colorXy'])
 
   def check_colorxy_success_outside_rgb(self, x, y, expected_x, expected_y):
     cmd = self.get_colorxy_cmd(x, y)
     # pylint: disable=anomalous-backslash-in-string
     return self.tctxt.weave_client_send_and_expect(
-        cmd, ['ColorXy.*100:.* not within RGB triangle',
-              'ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
+        cmd, [r'ColorXy.*100:.* not within RGB triangle',
+              r'ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
               'ColorMode: colorXy'])
 
   def test_light_colorxy(self):

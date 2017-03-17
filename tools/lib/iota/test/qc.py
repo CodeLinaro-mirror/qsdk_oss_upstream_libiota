@@ -125,12 +125,12 @@ class Qc4010(Device):
     # Open a connection to the qc
     print 'Connecting to qc'
     self.ser = self.__open_serial(self.usb_port)
-    self.device_fd = InteractiveFile.fdspawn('qc_serial',
-                                             self.ser,
-                                             stat_obj,
-                                             event_logger,
-                                             timeout=SERIAL_TIMEOUT_SECS,
-                                             logfile=file(log_file, 'a'))
+    self.device_fd = InteractiveFile('qc_serial',
+                                     self.ser,
+                                     stat_obj,
+                                     event_logger,
+                                     timeout=SERIAL_TIMEOUT_SECS,
+                                     logfile=file(log_file, 'a'))
     if self.device_fd is None:
       raise IOError('Failed to create interactive file object')
 

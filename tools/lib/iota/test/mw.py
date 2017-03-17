@@ -90,7 +90,11 @@ class Mw300(Device):
 
   def disconnect_wifi(self):
     self.device_fd.send('help\r')
-    return self.send_and_expect('wlan-disconnect\r', ['# '])
+    status = self.send_and_expect('wlan-disconnect\r', ['# '], ignore_prefix=True)
+    # Sleep to ensure that the disconnect completed before sending other
+    # commands.
+    time.sleep(2)
+    return status
 
   def platform_reset(self):
     self.device_fd.send(RESET_CMD)
@@ -104,7 +108,7 @@ class Mw300(Device):
     # Open a connection to the mw302
     print 'Connecting to mw302'
     self.ser = self.__open_serial(self.usb_port)
-    self.device_fd = InteractiveFile('mw_connect',
+    self.device_fd = InteractiveFile('mw_serial',
                                      self.ser,
                                      stat_obj,
                                      event_logger,
