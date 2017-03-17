@@ -1144,27 +1144,50 @@ TEST(WeaveTest, OnlineStatusEventCallback) {
 
   daemon.FakeGcmRegister();
   daemon.FakeOAuthRegister(daemon.time().now() + 999999);
+
+  // Connecting to GCM, should trigger online callback.
   TestHttpcStreamingTextHtmlResponse gcm_connect_response;
   gcm_connect_response.AddChunk(BuildGcmChunk("{}"));
   EXPECT_CALL(
       daemon.httpc(),
       GetResponse(kIotaHttpMethodGet,
                   BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
-      .WillRepeatedly(Return(&gcm_connect_response));
+      .WillOnce(Return(&gcm_connect_response));
 
   daemon.RunUntilInactive();
-  daemon.FakeGcmConnect();
-  daemon.RunUntilInactive();
 
-  iota_gcm_state_set_disconnected(&daemon.cloud()->gcm_fsm);
-  daemon.RunUntilInactive();
-
-  // Verify that the online callback  was sent.
-  ASSERT_EQ(weave_event_callbacks.size(), (size_t)2);
+  // Verifying that the online callback was sent.
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)1);
   EXPECT_EQ(weave_event_callbacks[0].first,
             kIotaWeaveCloudOnlineStatusChangedEvent);
   IotaWeaveEventData event_data = weave_event_callbacks[0].second;
   EXPECT_TRUE(event_data.online_status_changed.online);
+
+  // Drains the ongoing connection.
+  gcm_connect_response.AddChunk(BuildGcmChunk(CompactJson(R"'({
+      "message_type": "control",
+      "control_type": "CONNECTION_DRAINING"
+    })'")));
+
+  // Failing reconnect to GCM, should trigger offline callback.
+  TestHttpcNotFoundResponse error_response;
+  EXPECT_CALL(
+      daemon.httpc(),
+      GetResponse(kIotaHttpMethodGet,
+                  BuildGcmConnectUrl(TestDaemon::kTestGcmRegistrationId), _))
+      .WillOnce(Return(&error_response));
+
+  // Catching expected hello response when GCM connect fails.
+  TestHttpcJsonResponse hello_response(
+      R"'({"gcmRegistrationId": "TEST_GCM_REGISTRATION_ID"})'");
+  EXPECT_CALL(daemon.httpc(),
+              GetResponse(kIotaHttpMethodPost, kDefaultHelloUrl, _))
+      .WillOnce(Return(&hello_response));
+
+  daemon.RunUntilInactive();
+
+  // Verify that the offline callback was sent.
+  ASSERT_EQ(weave_event_callbacks.size(), (size_t)2);
   EXPECT_EQ(weave_event_callbacks[1].first,
             kIotaWeaveCloudOnlineStatusChangedEvent);
   event_data = weave_event_callbacks[1].second;

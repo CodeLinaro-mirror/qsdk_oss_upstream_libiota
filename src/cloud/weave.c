@@ -139,6 +139,7 @@ static void reset_state_(IotaWeaveCloud* cloud) {
       .providers = cloud->providers,
       .command_queue = cloud->command_queue,
       .gcm_ack_queue = cloud->gcm_ack_queue,
+      .is_gcm_connected = false,
       .scratch_buf = cloud->scratch_buf,
       .event_callback = cloud->event_callback,
       .event_callback_user_data = cloud->event_callback_user_data,
@@ -286,19 +287,6 @@ bool iota_weave_cloud_run_once(IotaWeaveCloud* cloud) {
       iota_gcm_ack(cloud);
       return true;
     }
-  }
-
-  if ((cloud->gcm_fsm.state != cloud->last_gcm_fsm_state) &&
-      (cloud->gcm_fsm.state == kIotaGcmConnected ||
-       cloud->last_gcm_fsm_state == kIotaGcmConnected)) {
-    IotaWeaveEventData weave_event_data;
-    weave_event_data.online_status_changed.online =
-        (cloud->gcm_fsm.state == kIotaGcmConnected);
-    if (cloud->event_callback) {
-      cloud->event_callback(kIotaWeaveCloudOnlineStatusChangedEvent,
-                            &weave_event_data, cloud->event_callback_user_data);
-    }
-    cloud->last_gcm_fsm_state = cloud->gcm_fsm.state;
   }
 
   return false;

@@ -97,6 +97,24 @@ typedef enum {
   kIotaGcmNotificationTypeDeviceDeleted = 3,
 } IotaGcmNotificationType;
 
+static void iota_gcm_handle_connection_change_(IotaWeaveCloud* cloud,
+                                               bool is_connected) {
+  IotaWeaveEventData weave_event_data;
+  if (cloud->is_gcm_connected != is_connected) {
+    weave_event_data.online_status_changed.online = is_connected;
+    cloud->is_gcm_connected = is_connected;
+    if (cloud->event_callback != NULL) {
+      cloud->event_callback(kIotaWeaveCloudOnlineStatusChangedEvent,
+                            &weave_event_data, cloud->event_callback_user_data);
+    }
+  }
+  if (is_connected) {
+    iota_gcm_state_set_connected(&cloud->gcm_fsm);
+  } else {
+    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  }
+}
+
 bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
                                      IotaConstBuffer gcm_registration_id) {
   IotaStatus copy_status = iota_const_buffer_copy(
@@ -109,7 +127,7 @@ bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
     return false;
   }
 
-  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  iota_gcm_handle_connection_change_(cloud, false /* is_connected */);
   return true;
 }
 
@@ -599,7 +617,7 @@ static void gcm_handle_connect_backoff_and_retry_(IotaWeaveCloud* cloud) {
   iota_http_backoff_state_increase_count(
       &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
       cloud->providers->time);
-  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  iota_gcm_handle_connection_change_(cloud, false /* is_connected */);
 }
 
 static ssize_t gcm_handle_connect_stream_(IotaStatus request_status,
@@ -649,7 +667,7 @@ static ssize_t gcm_handle_connect_stream_(IotaStatus request_status,
     }
 
     if (cloud->gcm_fsm.state == kIotaGcmConnectionPending) {
-      iota_gcm_state_set_connected(&cloud->gcm_fsm);
+      iota_gcm_handle_connection_change_(cloud, true /* is_connected */);
     }
   }
 

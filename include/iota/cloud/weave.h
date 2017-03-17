@@ -86,7 +86,7 @@ struct IotaWeaveCloud_ {
 
   IotaWeaveCloudDeviceStateMachine device_fsm;
   IotaGcmStateMachine gcm_fsm;
-  IotaGcmState last_gcm_fsm_state;
+  bool is_gcm_connected;
   IotaGcmAckQueue* gcm_ack_queue;
 
   IotaSettings* settings;
