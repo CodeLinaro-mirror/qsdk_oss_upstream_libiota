@@ -78,6 +78,9 @@ IotaStatus GoogTempSetting_SetConfig_dispatch_(
           sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogTempSetting_SetConfig_Params_deinit(&params);
@@ -160,6 +163,7 @@ IotaStatus GoogTempSetting_dispatch(GoogTempSetting* self,
                                     IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -167,6 +171,7 @@ IotaStatus GoogTempSetting_dispatch(GoogTempSetting* self,
                                "tempSetting.setConfig") == 0) {
     return GoogTempSetting_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

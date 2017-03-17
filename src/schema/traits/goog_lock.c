@@ -74,6 +74,9 @@ IotaStatus GoogLock_SetConfig_dispatch_(GoogLock* self,
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogLock_SetConfig_Params_deinit(&params);
@@ -152,12 +155,14 @@ IotaStatus GoogLock_dispatch(GoogLock* self,
                              IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
   if (iota_const_buffer_strcmp(&command->command_name, "lock.setConfig") == 0) {
     return GoogLock_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

@@ -75,6 +75,9 @@ IotaStatus GoogColorXy_SetConfig_dispatch_(
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogColorXy_SetConfig_Params_deinit(&params);
@@ -154,6 +157,7 @@ IotaStatus GoogColorXy_dispatch(GoogColorXy* self,
                                 IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -161,6 +165,7 @@ IotaStatus GoogColorXy_dispatch(GoogColorXy* self,
       0) {
     return GoogColorXy_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

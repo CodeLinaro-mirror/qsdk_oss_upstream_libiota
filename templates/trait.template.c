@@ -95,6 +95,9 @@ IotaStatus {{ c_type(command, 'dispatch_') }}(
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   {{ c_type(command.parameter_list, 'deinit') }}(&params);
@@ -191,6 +194,7 @@ IotaStatus {{ c_type(trait, 'dispatch') }}(
     IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name,
                                self->base.name) != 0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -203,6 +207,7 @@ IotaStatus {{ c_type(trait, 'dispatch') }}(
         self, command, response);
   }
 %% endfor
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

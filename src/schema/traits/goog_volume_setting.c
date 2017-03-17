@@ -78,6 +78,9 @@ IotaStatus GoogVolumeSetting_SetConfig_dispatch_(
           sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogVolumeSetting_SetConfig_Params_deinit(&params);
@@ -163,6 +166,7 @@ IotaStatus GoogVolumeSetting_dispatch(GoogVolumeSetting* self,
                                       IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -170,6 +174,7 @@ IotaStatus GoogVolumeSetting_dispatch(GoogVolumeSetting* self,
                                "volumeSetting.setConfig") == 0) {
     return GoogVolumeSetting_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 
