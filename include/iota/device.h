@@ -57,19 +57,6 @@ typedef enum {
 } IotaDeviceKind;
 
 /**
- * Mallocs and initializes an IotaDevice.
- *
- * Copies the traits array and takes ownership of the contained traits.  The
- * traits will be valid until iota_device_destroy.
- *
- * Caller maintains ownership of the traits array.
- */
-IotaDevice* iota_device_create(IotaTrait** traits,
-                               size_t trait_count,
-                               const IotaDeviceKind device_kind,
-                               const IotaDeviceInfo device_info);
-
-/**
  * Mallocs and initializes an IotaDevice, based on the given interface.
  *
  * Takes ownership of the interface object, which will be deleted from
@@ -109,6 +96,22 @@ const char* iota_device_get_kind_name(const IotaDevice* device);
  * the state that need to be propagated elsewhere.
  */
 IotaStateVersion iota_device_get_state_version(const IotaDevice* device);
+
+/**
+ * This API is deprecated and should not be called from applications. Please use
+ * iota_device_create_from_interface API instead.
+ *
+ * Mallocs and initializes an IotaDevice.
+ *
+ * Copies the traits array and takes ownership of the contained traits.  The
+ * traits will be valid until iota_device_destroy.
+ *
+ * Caller maintains ownership of the traits array.
+ */
+IotaDevice* iota_device_create(IotaTrait** traits,
+                               size_t trait_count,
+                               const IotaDeviceKind device_kind,
+                               const IotaDeviceInfo device_info);
 
 #ifdef __cplusplus
 }
