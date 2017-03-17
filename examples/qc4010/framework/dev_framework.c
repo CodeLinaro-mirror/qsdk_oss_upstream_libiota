@@ -476,7 +476,7 @@ static void console_setup_(ULONG thread_context) {
   }
 #endif
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
-  console_callback_fn_();
+  console_setup_callback_fn_();
 #ifndef DISABLE_CLI
   task_execute_cli_cmd(); /* Never returns */
 #endif
@@ -577,7 +577,7 @@ void qc_device_init(void* cli_commands,
       .name = "qc_device",
   };
 
-  console_callback_fn_ = fn;
+  console_setup_callback_fn_ = fn;
   qc_iota_dev_framework_init(&config);
 }
 
