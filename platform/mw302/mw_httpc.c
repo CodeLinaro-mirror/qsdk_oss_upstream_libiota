@@ -84,7 +84,8 @@ static IotaStatus add_request_header_(IotaMwRequest* request,
 }
 
 static bool is_request_complete_(IotaMwRequest* request) {
-  return (request->is_complete || !is_iota_status_success(request->request_status));
+  return (request->is_complete ||
+          !is_iota_status_success(request->request_status));
 }
 
 static void read_from_request_(IotaHttpClientProvider* iota_provider,
@@ -115,9 +116,8 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
     }
 
     ret = http_read_content(request->handle, buf, remaining_buf);
-
     if (ret < 0) {
-      // TODO(borthakur): Avoid use of reqeust_error for response errors.
+      // TODO(borthakur): Avoid use of request_error for response errors.
       request->request_status = kIotaStatusHttpRequestFailure;
       return;
     }
@@ -141,7 +141,8 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
           iota_buffer_consume(&response->data_buf, consumed);
         } else if (consumed < 0) {
           IOTA_LOG_ERROR("stream_response_callback rv=%d, closing.", consumed);
-          release_request_(iota_provider, request);
+          request->request_status = kIotaStatusHttpStreamCallbackError;
+          return;
         }
       }
     }
@@ -314,12 +315,13 @@ IotaHttpClientProvider* mw_iota_httpc_create() {
     IOTA_LOG_ERROR("TLS cert loading failed!");
     return NULL;
   }
-  const char cipher[] = "ECDHE-ECDSA-AES128-GCM-SHA256:"\
-                        "ECDHE-RSA-AES128-GCM-SHA256:"\
-                        "ECDHE-ECDSA-CHACHA20-POLY1305:"\
-                        "ECDHE-RSA-CHACHA20-POLY1305:"\
-                        "ECDHE-ECDSA-AES128-SHA256:"\
-                        "ECDHE-RSA-AES128-SHA256";
+  const char cipher[] =
+      "ECDHE-ECDSA-AES128-GCM-SHA256:"
+      "ECDHE-RSA-AES128-GCM-SHA256:"
+      "ECDHE-ECDSA-CHACHA20-POLY1305:"
+      "ECDHE-RSA-CHACHA20-POLY1305:"
+      "ECDHE-ECDSA-AES128-SHA256:"
+      "ECDHE-RSA-AES128-SHA256";
   if (wolfSSL_CTX_set_cipher_list(ssl_ctx, cipher) != SSL_SUCCESS) {
     IOTA_LOG_ERROR("Could not set TLS cipher list.");
     return NULL;
@@ -375,6 +377,7 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
 
   request = mw_httpc->first_request;
   while (request != NULL) {
+    IotaMwRequest* next = request->next;
     // Data available, or the request has failed for some reason.
     int sockfd = http_get_sockfd_from_handle(request->handle);
     if (sockfd >= 0 && FD_ISSET(sockfd, &read_fds)) {
@@ -382,7 +385,10 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
     }
 
     bool request_complete = is_request_complete_(request);
-    if (request_complete || !mw_httpc->is_connected) {
+    if (request->request_status == kIotaStatusHttpStreamCallbackError) {
+      release_request_(provider, request);
+      request = next;
+    } else if (request_complete || !mw_httpc->is_connected) {
       if (!mw_httpc->is_connected) {
         request->request_status = kIotaStatusHttpWifiLoss;
       }
@@ -393,7 +399,6 @@ void mw_iota_httpc_run_once(IotaHttpClientProvider* provider, int wait_ms) {
                                 request->user_data);
       }
 
-      IotaMwRequest* next = request->next;
       release_request_(provider, request);
       request = next;
     } else {

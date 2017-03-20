@@ -19,18 +19,18 @@
 // This header must be included before qcom_common due to definition conflicts.
 #include "iota/provider/time.h"
 
+#include "malloc_api.h"
 #include "qcom/basetypes.h"
 #include "qcom/qcom_common.h"
 #include "qcom/qcom_network.h"
 #include "qcom/qcom_ssl.h"
 #include "qcom/socket_api.h"
-#include "malloc_api.h"
 
 #include "iota/alloc.h"
 #include "iota/config.h"
-#include "iota/status.h"
-#include "iota/root_certs.h"
 #include "iota/log.h"
+#include "iota/root_certs.h"
+#include "iota/status.h"
 
 #ifndef QC_IOTA_MAX_CONCURRENT_CONNECTIONS
 #define QC_IOTA_MAX_CONCURRENT_CONNECTIONS 2
@@ -299,32 +299,33 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
   IotaHttpClientResponse* iota_response = iota_qc_request->response;
   iota_response->http_status_code = iota_qc_response->http_status_code;
 
-  if ((iota_qc_response->length > 0) && !iota_qc_request->status_only) {
-    if (!iota_buffer_append(&iota_response->data_buf, iota_qc_response->data,
-                            iota_qc_response->length)) {
-      iota_response->truncated = true;
-      iota_qc_request->is_complete = true;
-      return false;
+  if (iota_qc_response->length > 0) {
+    if (!iota_qc_request->status_only) {
+      if (!iota_buffer_append(&iota_response->data_buf, iota_qc_response->data,
+                              iota_qc_response->length)) {
+        iota_response->truncated = true;
+        iota_qc_request->is_complete = true;
+        return false;
+      }
+    }
+    if (iota_qc_request->stream_response_callback != NULL) {
+      IotaHttpClientResponse* response = iota_qc_request->response;
+      ssize_t consumed = iota_qc_request->stream_response_callback(
+          kIotaStatusSuccess, response, iota_qc_request->user_data);
+      if (consumed > 0) {
+        iota_buffer_consume(&response->data_buf, consumed);
+      } else if (consumed < 0) {
+        IOTA_LOG_INFO("stream_response_callback rv=%d, closing.", consumed);
+        release_request_(qc_httpc, iota_qc_request);
+        return false;
+      }
     }
   }
 
   // TODO(shyamsundarp) Investigate if it is ok to set request to
-  // complete inspite of data available in socket for status_only case.
+  // complete in spite of data available in socket for status_only case.
   if (iota_qc_response->state == 0) {
     iota_qc_request->is_complete = true;
-    return true;
-  }
-
-  IotaHttpClientResponse* response = iota_qc_request->response;
-  if (iota_qc_request->stream_response_callback != NULL) {
-    ssize_t consumed = iota_qc_request->stream_response_callback(
-        kIotaStatusSuccess, response, iota_qc_request->user_data);
-    if (consumed > 0) {
-      iota_buffer_consume(&response->data_buf, consumed);
-    } else if (consumed < 0) {
-      IOTA_LOG_INFO("stream_response_callback rv=%d, closing.", consumed);
-      release_request_(qc_httpc, iota_qc_request);
-    }
   }
 
   return true;

@@ -39,6 +39,11 @@ static os_thread_stack_define(provider_thread_stack_, 24576);
 static os_thread_t provider_thread_;
 
 static void provider_test_(int argc, char** argv) {
+  if (!time_provider || !storage_provider || !httpc_provider) {
+    IOTA_LOG_ERROR("Some providers are not created yet. Cannot run the test");
+    return;
+  }
+
   run_time_provider_test(time_provider);
   run_storage_provider_test(storage_provider);
   run_httpc_provider_test(httpc_provider, &httpc_context);
@@ -59,8 +64,22 @@ static void execute_http_client_(IotaHttpClientProvider* httpc,
 
 static void provider_main_(os_thread_arg_t arg) {
   time_provider = mw_iota_time_provider_create();
+  if (!time_provider) {
+    IOTA_LOG_ERROR("Failed to create time provider");
+    return;
+  }
+
   storage_provider = mw_iota_storage_provider_create(sys_psm_get_handle());
+  if (!storage_provider) {
+    IOTA_LOG_ERROR("Failed to create storage provider");
+    return;
+  }
+
   httpc_provider = mw_iota_httpc_create();
+  if (!httpc_provider) {
+    IOTA_LOG_ERROR("Failed to create httpc provider");
+    return;
+  }
 
   httpc_context.httpc = httpc_provider;
   httpc_context.time = time_provider;
