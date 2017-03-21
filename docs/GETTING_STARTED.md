@@ -15,6 +15,9 @@ respective platform directories:
 * [Qualcomm qc4010](/platform/qc4010/README.md)
 * [Posix Host](/platform/host/README.md)
 
+Refer to the [New Platform](/provider_testrunner/README.md) guide if you are
+working with a different platform.
+
 ## Prerequisites
 
 The Weave Device SDK is designed to be portable to a variety of systems.

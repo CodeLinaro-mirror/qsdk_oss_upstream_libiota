@@ -89,6 +89,14 @@ natively on Linux-based devices (such as a Raspberry Pi). Additional
 information is available in the [Getting Started](/docs/GETTING_STARTED.md)
 guide.
 
+### provider_testrunner/
+
+The [provider_testrunner/](/provider_testrunner/) directory contains sample
+application to create the providers and exercise the provider test-suite.
+If you are developing for a new platform not currently supported by libiota,
+Refer to the [README](/provider_testrunner/README.md) guide if you are
+developing for a new platform.
+
 ### src/
 
 The [src/](/src/) directory contains the source files for the Iota library.
@@ -122,3 +130,5 @@ See the [repository style guide](/docs/STYLE.md).
 Join the [IOT developer community](
 https://plus.google.com/communities/107507328426910012281) to post questions and
 to participate in discussions.
+You can also post questions in [Stack overflow](
+http://stackoverflow.com/questions/tagged/google-weave) with tag `google-weave`.
