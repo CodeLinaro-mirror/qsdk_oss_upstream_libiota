@@ -32,7 +32,7 @@ import iota_device
 from stats import Stats
 from status import *
 
-WEAVE_CLIENT = 'weave_client.sh'
+WEAVE_CLIENT = 'weave_companion_client.sh'
 WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 COMMAND_TIMEOUT_SECS = 10
