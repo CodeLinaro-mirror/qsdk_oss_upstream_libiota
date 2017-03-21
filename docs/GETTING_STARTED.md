@@ -100,7 +100,7 @@ tests (but does not run them).
 # Run the tests
 
 Run the tests from the root with `make test`, or explore the
-[tests/](/tests/) subdirectory. Individual tests can be run by
+[test/](/test/) subdirectory. Individual tests can be run by
 specifying a test filter.  For example,
 
 ```
@@ -133,7 +133,7 @@ you can use the Weave Python Client to generate tokens.
 *   Get the
     [weave_companion_client](https://developers.google.com/weave/guides/apps-tools/cli-tool)
 *   [Add an account](https://developers.google.com/weave/guides/apps-tools/cli-tool#add_a_new_account)
-*   Get a registration ticket: `./weave_companion_client.sh device -n -m <manifest-id>`
+*   Get a provisionID: `./weave_companion_client.sh device -n -m <manifest-id>`
 
 This results in:
 

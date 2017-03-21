@@ -268,9 +268,9 @@ TEST(WeaveCommandTest, DispatchInvalidParameters) {
   iota_weave_command_init(&command_result);
 
   EXPECT_EQ(
-      kIotaStatusJsonUnexpectedValue,
+      kIotaStatusTraitCallbackFailure,
       iota_weave_dispatch(daemon.device(), &command_context, &command_result));
-  EXPECT_EQ(kIotaStatusJsonUnexpectedValue, command_result.status);
+  EXPECT_EQ(kIotaStatusTraitCallbackFailure, command_result.status);
 }
 
 TEST(WeaveCommandTest, DispatchComponentNotPresent) {

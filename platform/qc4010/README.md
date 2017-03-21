@@ -160,13 +160,13 @@ _dhc_setip Got IP address x.x.x.x
 
 ### Register as a Weave device
 
-To register the device, you must generate a registration ticket, using the
+To register the device, you must generate a provisionID, using the
 mechanism in the [GETTING STARTED](/docs/GETTING_STARTED.md) document.
 
 Then, in the shell, use:
 
 ```
-iota-register $TICKET
+iota-register $provisionID
 ```
 
 Once registration is successful, you can see the device listed on Weave

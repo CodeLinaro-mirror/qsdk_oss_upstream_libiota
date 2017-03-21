@@ -1,3 +1,56 @@
+# 2017-03-07, 2.0.0-beta-1
+
+This is the first beta release for libiota 2.0.0. This release has significant
+changes related to how libiota communicates with the Weave Server and makes some
+breaking changes to the libiota API. It also has minor bug fixes and some
+refactoring of example code.
+
+## Changes in libiota
+
+*   Added support for a new set of optimized server APIs called `Weave Devices
+    API`. This causes minor changes to libiota APIs. Please refer to
+    [2_x_MIGRATION_GUIDE](docs/2_x_MIGRATION_GUIDE.md) for changes you will have
+    to make in your application.
+*   The Weave Server URL is changed to point to `Weave Devices API` endpoint.
+*   Added a new http header `X-Goog-Api-Client` to all http requests. This
+    header carries libiota version and SoC SDK information.
+*   Removed persistence of gcm_registration_id because the server provides it to
+    the device on reboot.
+*   Corrected header paths in all [trait headers](include/iota/schema) so that
+    applications just need to have `include/iota` as their header path.
+*   Set current time as build time on QC4010, and allow SNTP to complete in the
+    background. This is a workaround for now, as there is no callback available
+    on QC SDK when SNTP acquisition completes.
+*   Fixed a bug related to backoff when no commands were found in the server.
+*   Fixed a bug on host daemon where it was polling for jobs without any backoff
+    if the device had no Wifi connectivity. This caused high CPU usage for a
+    device with no Wifi connectivity.
+*   Fixed a bug in `iota-wipeout` where old commands were not cleaned up
+    correctly causing the device to intermittently fail processing of new
+    commands after a re-registration.
+
+## Known Issues
+
+*   Upgrading an already registered libiota 1.x device to libiota 2.x device is
+    not supported. This will be fixed in the next release.
+*   Execution of the first command after a Wifi reconnect takes a couple of
+    extra seconds. This will be optimized in the next release.
+*   Very rarely, a command issued right around the time the device connects to
+    Wifi, may be missed. This is due to a race condition exposed when server
+    responses are delayed and will be fixed in the next release.
+*   QC4010 firmware 5.0.0.71 has the following known issues. Please follow up
+    with Qualcomm for fixes for these issues.
+    *   Rare Wifi connectivity issues are seen, where a previously working and
+        connected device loses Wifi connectivity and cannot reconnect without a
+        device reset.
+    *   A stability issue is seen when numerous https requests are made within a
+        short timespan. This issue has been fixed by Qualcomm but a release has
+        not been posted.
+    *   Time module goes into a bad state on specific dates like Nov 30th, 2016
+        or Jan 31st 2017. Qualcomm has identified a fix for this issue but is
+        not available as part of a released SDK.
+    *   Random crashes and unexpected restarts are occasionally seen.
+
 # 2017-02-03, 1.1.0
 
 Version 1.1.0 is suitable for use on production devices. There is no code change

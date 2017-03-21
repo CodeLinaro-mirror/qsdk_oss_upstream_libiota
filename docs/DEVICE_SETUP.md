@@ -59,14 +59,14 @@ mobile application would call the
 [`RegistrationTickets.insert`](https://developers.google.com/weave/v1/reference/cloud-api/registrationTickets/insert)
 REST API to create a registration ticket.
 
-4.  Securely pass the registration ticket to the device.
+4.  Securely pass the provisionID to the device.
 
 The registration ticket is a short-lived token. You have a few minutes at most
 to give the ticket to the Weave Device SDK library running on the device. The ticket
 should be sent to the device over a secure channel. If it is intercepted in flight,
 the eavesdropper can redeem the ticket and impersonate your device.
 
-Our examples accept the registration ticket using the `iota-register` CLI command
+Our examples accept the provisionID using the `iota-register` CLI command
 over the serial interface.
 
 5.  Pass the registration ticket to the Weave Device SDK.
