@@ -25,10 +25,10 @@ static void test_trait_destroy_(IotaTrait* self) {
 
 static IotaStatus test_trait_dispatch_(IotaTrait* self,
                                        IotaTraitCommandContext* command,
-                                       IotaBuffer* result) {
+                                       IotaTraitDispatchResponse* response) {
   iota::testing::TestTrait* tt =
       static_cast<iota::testing::TestTrait*>(self->user_data);
-  return tt->Dispatch(command, result);
+  return tt->Dispatch(command, response);
 }
 
 static bool test_trait_encode_state_(const IotaTrait* self,
@@ -89,8 +89,8 @@ bool LambdaTestTrait::EncodeState(IotaJsonValue* state) {
 }
 
 IotaStatus LambdaTestTrait::Dispatch(IotaTraitCommandContext* command,
-                                     IotaBuffer* result) {
-  return dispatch_func_(command, result);
+                                     IotaTraitDispatchResponse* response) {
+  return dispatch_func_(command, response);
 }
 
 }  // namespace testing

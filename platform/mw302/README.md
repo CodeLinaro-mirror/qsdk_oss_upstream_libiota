@@ -160,13 +160,13 @@ reconnect the device manually. To connect, use the serial shell:
 iota-connect $YOUR_SSID [$PASSWORD if needed]
 ```
 
-To register the device, you must generate a registration ticket, using the
+To register the device, you must generate a provisionID, using the
 mechanism in the [GETTING STARTED](/docs/GETTING_STARTED.md) document.
 
 Then, in the shell, use:
 
 ```
-iota-register $TICKET
+iota-register $provisionID
 ```
 
 ### Debugging
@@ -220,10 +220,10 @@ You can send commands and check the state of your device from the Weave
 Developer Console.
 
 *   Make sure the light example is running
-*   Log into the [Weave developer console](https://weave.google.com/console)
+*   Log into the [Weave developer console](https://iot.google.com/console)
     using the same email used to register the device.
 *   Select the *Your devices* tab.
-*   Select the device called *MW302 Light*.
+*   Select the new device you created.
 *   Click *onOff.setConfig* and set the state to either *on* or *off* then click
     *Run Command*
 *   The onboard LED of the MW302 should light on and off accordingly.

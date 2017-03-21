@@ -42,12 +42,23 @@ static const char kTestStateTypesTest_Name[] = "_stateTypesTest";
 // Forward declaration of main trait struct.
 typedef struct TestStateTypesTest_ TestStateTypesTest;
 
+typedef TestStateTypesTest_Errors TestStateTypesTest_SetConfig_Errors;
+
+typedef struct {
+  TestStateTypesTest_SetConfig_Errors code;
+} TestStateTypesTest_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  TestStateTypesTest_SetConfig_Error error;
+  TestStateTypesTest_SetConfig_Results result;
+} TestStateTypesTest_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*TestStateTypesTest_SetConfig_Handler)(
     TestStateTypesTest* self,
     TestStateTypesTest_SetConfig_Params* params,
-    TestStateTypesTest_SetConfig_Results* result,
-    TestStateTypesTest_Errors* errors,
+    TestStateTypesTest_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the TestStateTypesTest trait. */
@@ -71,7 +82,7 @@ void TestStateTypesTest_destroy(TestStateTypesTest* self);
 /** Dispatch a command targeted at this TestStateTypesTest trait. */
 IotaStatus TestStateTypesTest_dispatch(TestStateTypesTest* self,
                                        IotaTraitCommandContext* command_context,
-                                       IotaBuffer* result);
+                                       IotaTraitDispatchResponse* response);
 
 TestStateTypesTest_State* TestStateTypesTest_get_state(
     TestStateTypesTest* self);

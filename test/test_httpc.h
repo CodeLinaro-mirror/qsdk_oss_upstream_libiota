@@ -305,6 +305,31 @@ class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
   }
 };
 
+/** Returns a fixed 403 error response. */
+class TestHttpcForbiddenResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcForbiddenResponse() : StaticTestHttpcResponse("text/html", "") {
+    http_status_ = 403;
+  }
+};
+
+/** Returns a fixed 404 error response. */
+class TestHttpcNotFoundResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcNotFoundResponse() : StaticTestHttpcResponse("text/html", "") {
+    http_status_ = 404;
+  }
+};
+
+/** Returns a fixed 429 error response. */
+class TestHttpcTooManyRequestsResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcTooManyRequestsResponse()
+      : StaticTestHttpcResponse("text/html", "") {
+    http_status_ = 429;
+  }
+};
+
 /** Returns a fixed 500 error response. */
 class TestHttpcTransportErrorResponse : public StaticTestHttpcResponse {
  public:
@@ -365,6 +390,13 @@ class TestHttpcProvider {
   }
 
   /**
+   * Sets the response of all future calls to send_request. If this is set to a
+   * failure, then all future requests will fail until this is called again to
+   * set the response to a success.
+   */
+  void SetSendRequestResponse(IotaStatus status);
+
+  /**
    * Stub used for executing send_request.
    */
   IotaStatus SendRequest(IotaHttpClientRequest* request,
@@ -400,6 +432,8 @@ class TestHttpcProvider {
   ProviderHeader provider_ = {};
 
   bool is_connected_ = true;
+
+  IotaStatus send_request_response_ = kIotaStatusSuccess;
 
   std::mutex requests_mutex_;
   std::list<std::unique_ptr<TestHttpcActiveRequest>> active_requests_;

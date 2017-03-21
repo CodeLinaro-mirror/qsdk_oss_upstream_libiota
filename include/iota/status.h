@@ -55,10 +55,9 @@ typedef enum {
   kIotaStatusRegistrationInProgress = 1000,
   kIotaStatusRegistrationFailedInit = 1001,
   kIotaStatusRegistrationFailedInitResponse = 1002,
-  kIotaStatusRegistrationFailedFinalize = 1003,
-  kIotaStatusRegistrationFailedOAuth = 1004,
-  kIotaStatusOAuthRefreshFailed = 1005,
-  kIotaStatusRegistrationExists = 1006,
+  kIotaStatusRegistrationFailedOAuth = 1003,
+  kIotaStatusOAuthRefreshFailed = 1004,
+  kIotaStatusRegistrationExists = 1005,
 
   // JSON Processing Codes.
   kIotaStatusJsonParserFailed = 1200,
@@ -79,10 +78,10 @@ typedef enum {
   kIotaStatusTraitComponentNotFound = 1304,
 
   // GCM Codes.
-  kIotaStatusGcmRegistrationRequestCreationFailed = 1400,
-  kIotaStatusGcmNotificationParseError = 1401,
-  kIotaStatusGcmAckQueueMessageExists = 1402,
-  kIotaStatusGcmAckQueueFull = 1403,
+  kIotaStatusGcmNotificationParseError = 1400,
+  kIotaStatusGcmAckQueueMessageExists = 1401,
+  kIotaStatusGcmAckQueueFull = 1402,
+  kIotaStatusGcmDeviceNotFound = 1403,
 
   // Weave Command Codes.
   kIotaStatusWeaveLocalCommandQueueCommandExists = 1500,

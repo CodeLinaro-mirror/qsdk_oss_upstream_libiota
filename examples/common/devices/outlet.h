@@ -22,15 +22,12 @@ extern "C" {
 #endif
 
 #include "iota/daemon.h"
-#include "iota/schema/interfaces/goog_outlet_device.h"
+#include "iota/schema/interfaces/goog_outlet.h"
 
 /**
- * Sets the default state of every trait. The 'name' parameter will be used to
- * set the 'name' field in the device trait.
+ * Sets the default state of every trait.
  */
-void example_outlet_configure(GoogOutletDevice* outlet,
-                              IotaDaemon* daemon,
-                              const char* name);
+void example_outlet_configure(GoogOutlet* outlet, IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

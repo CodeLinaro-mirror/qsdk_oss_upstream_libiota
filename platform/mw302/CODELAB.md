@@ -102,7 +102,7 @@ void dimmer_set_state_(GoogBrightness* self, float brightness_state) {
 
   IOTA_MAP_SET(GoogBrightness_get_state(self), brightness, brightness_state);
 
-  GoogOnOff* on_off = GoogLightDevice_get_power_switch(g_light_);
+  GoogOnOff* on_off = GoogLight_get_power_switch(g_light_);
 
   if (brightness_state == 0 && g_on_off_state == GoogOnOff_ON_OFF_STATE_ON) {
     IOTA_LOG_INFO("Brightness is zero, turning light off.");
@@ -123,8 +123,7 @@ Add a function which we will register as the dimmer trait callback.
 static IotaTraitCallbackStatus dimmer_setconfig_(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");
@@ -140,7 +139,7 @@ static IotaTraitCallbackStatus dimmer_setconfig_(
 Change the device initialization so that it is created with a dimmer trait.
 
 ```c
-  g_light_ = GoogLightDevice_create(GoogLightDevice_WITH_DIMMER);
+  g_light_ = GoogLight_create(GoogLight_WITH_DIMMER);
 ```
 
 ## CODELAB Step 7 -- Register dimmer trait
@@ -148,7 +147,7 @@ Change the device initialization so that it is created with a dimmer trait.
 Register the callback for the dimmer trait. Set the initial value.
 
 ```c
-  GoogBrightness* dimmer = GoogLightDevice_get_dimmer(g_light_);
+  GoogBrightness* dimmer = GoogLight_get_dimmer(g_light_);
   GoogBrightness_set_callbacks(
       dimmer, NULL,
       (GoogBrightness_Handlers){.set_config = &dimmer_setconfig_});
@@ -184,17 +183,17 @@ only iota_dimmer_codelab.bin needs to be installed. If layout and boot2 are
 installed, register the device following instructions in the [MW300 README](/platform/mw302/README.md).
 
 Exercise the new code by setting the brightness using the developers console or
-`weave_client.sh`.
+`weave_companion_client.sh`.
 
 ```
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=1
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.25
-./weave_client.sh command -d XXXXXX -n brightness.setConfig brightness=0.75
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=1
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=0.25
+./weave_companion_client.sh command -d XXXXXX -n dimmer/brightness.setConfig brightness=0.75
 ```
 
 Turning the light off and on using the onOff, should retain the previous set
 brightness level.
 
 ```
-./weave_client.sh command -d XXXXXX -n onOff.setConfig state=off
+./weave_companion_client.sh command -d XXXXXX -n powerSwitch/onOff.setConfig state=off
 ```

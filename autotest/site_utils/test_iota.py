@@ -80,6 +80,8 @@ def _parse_arguments_internal(argv):
                         action='store', help='wifi pwd.')
     parser.add_argument('--instance_name', metavar='instance name',
                         action='store', help='Instance name of the device.')
+    parser.add_argument('--manifest_id', metavar='manifest_id',
+                        action='store', help='Manifest id of the device.')
     parser.add_argument('-l', '--label', help='String label for local run.',
                         action='append')
     parser.add_argument('-r', '--remote', metavar='REMOTE',
@@ -120,7 +122,8 @@ def main(argv):
                        'weave_client': arguments.weave_client,
                        'wifi_ssid': arguments.wifi_ssid,
                        'wifi_pwd': arguments.wifi_pwd,
-                       'instance_name': arguments.instance_name}
+                       'instance_name': arguments.instance_name,
+                       'manifest_id': arguments.manifest_id}
     labels = arguments.label or []
     if 'os:iota' not in labels:
         labels.append('os:iota')

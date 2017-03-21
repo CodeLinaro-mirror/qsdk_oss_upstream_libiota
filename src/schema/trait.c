@@ -33,6 +33,12 @@ IotaTrait iota_trait_create(const IotaTraitVtable* vtable,
   };
 }
 
+void iota_trait_response_error_reset(IotaTraitDispatchResponse* response) {
+  response->error.code = 0;
+  response->error.mnemonic[0] = 0;
+  response->error.message[0] = 0;
+}
+
 void iota_trait_notify_state_change(struct IotaTrait_* trait) {
   if (trait->parent_device != NULL) {
     trait->state_version =
@@ -68,6 +74,6 @@ bool iota_trait_encode_state(const IotaTrait* trait, IotaJsonValue* state) {
 
 IotaStatus iota_trait_dispatch_command(IotaTrait* trait,
                                        IotaTraitCommandContext* command,
-                                       IotaBuffer* result_buffer) {
-  return trait->vtable->dispatch(trait, command, result_buffer);
+                                       IotaTraitDispatchResponse* response) {
+  return trait->vtable->dispatch(trait, command, response);
 }

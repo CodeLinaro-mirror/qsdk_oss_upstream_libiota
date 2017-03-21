@@ -29,7 +29,7 @@ Usage: --args='test_version=<version>' # Pass expected version
 args_dict = utils.args_to_dict(args)
 
 def run(machine):
-    test_ver = args_dict.pop('test_version', 'libiota 1.1.0')
+    test_ver = args_dict.pop('test_version', 'libiota 2.0.0-rc-1')
     job.run_test('version_verification', test_version=test_ver,
                  host=hosts.create_host(machine))
 

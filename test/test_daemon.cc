@@ -26,14 +26,12 @@ using ::testing::_;
 static IotaTraitCallbackStatus on_off_set_config_handler(
     GoogOnOff* on_off_trait,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* error,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   iota::testing::TestDaemon* daemon =
       static_cast<iota::testing::TestDaemon*>(user_data);
 
-  return daemon->on_off_handler().SetConfig(on_off_trait, params, result,
-                                            error);
+  return daemon->on_off_handler().SetConfig(on_off_trait, params, response);
 }
 
 namespace iota {
@@ -47,284 +45,76 @@ constexpr const char TestDaemon::kTestOAuthRefreshToken[];
 constexpr const char TestDaemon::kTestOAuthAccessToken[];
 constexpr const char TestDaemon::kTestGcmRegistrationId[];
 
-std::string TestDaemon::FullDeviceRegistration() {
+std::string TestDaemon::DeviceClaim() {
   return CompactJson(R"'({
+    "provisionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "oauthClientId": "TEST_CLIENT_ID",
-    "deviceDraft": {
-      "traits": {
-        "device":{
-          "commands":{
-            "setConfig":{
-              "parameters":{
-                "name":{"type":"string"},
-                "location":{"type":"string"},
-                "description":{"type":"string"}
-              }
-            }
-          },
-          "state":{
-            "name":{"type":"string","isRequired":true},
-            "location":{"type":"string"},
-            "description":{"type":"string","isRequired":true},
-            "serialNumber":{"type":"string","isRequired":true},
-            "hardwareId":{"type":"string","isRequired":true},
-            "firmwareVersion":{"type":"string","isRequired":true}
-          }
-        },
-        "onOff": {
-          "commands": {
-            "setConfig": {
-              "parameters": {
-                "state": {
-                  "type": "string",
-                  "enum": ["on",
-                  "off"]
-                }
-              }
-            }
-          },
-          "state": {
-            "state": {
-              "type": "string",
-              "enum": ["on",
-              "off"],
-              "isRequired": true
-            }
-          }
-        },
-        "brightness": {
-          "commands": {
-            "setConfig": {
-              "parameters": {
-                "brightness": {
-                  "type": "number",
-                  "maximum": 1.0,
-                  "minimum": 0.0
-                }
-              }
-            }
-          },
-          "state": {
-            "brightness": {
-              "type": "number",
-              "maximum": 1.0,
-              "minimum": 0.0,
-              "isRequired": true
-            }
-          }
-        }
-      },
-      "components": {
-        "device": {
-          "traits":["device"],
-          "state":{
-            "device":{
-              "name":"test_device",
-              "location":"test_location",
-              "description":"test_desc",
-              "serialNumber":"test_serial",
-              "hardwareId":"test_id",
-              "firmwareVersion":"test_ver"
-            }
-          }
-        },
-        "powerSwitch": {
-          "traits": ["onOff"],
-          "state": {
-            "onOff": {
-              "state": "on"
-            }
-          }
-        },
-        "dimmer": {
-          "traits": ["brightness"],
-          "state": {
-            "brightness": {
-              "brightness": 0.000000
-            }
-          }
-        }
-      },
-      "modelManifestId": "AIAAA",
-      "uiDeviceKind": "light",
-      "channel": {
-        "supportedType": "pull"
-      }
-    }
-  })'");
-}
-
-std::string TestDaemon::FullDeviceUpdate() {
-  return CompactJson(R"'({
-    "traits": {
-      "device":{
-        "commands":{
-          "setConfig":{
-            "parameters":{
-              "name":{"type":"string"},
-              "location":{"type":"string"},
-              "description":{"type":"string"}
-            }
-          }
-        },
-        "state":{
-          "name":{"type":"string","isRequired":true},
-          "location":{"type":"string"},
-          "description":{"type":"string","isRequired":true},
-          "serialNumber":{"type":"string","isRequired":true},
-          "hardwareId":{"type":"string","isRequired":true},
-          "firmwareVersion":{"type":"string","isRequired":true}
-        }
-      },
-      "onOff": {
-        "commands": {
-          "setConfig": {
-            "parameters": {
-              "state": {
-                "type": "string",
-                "enum": ["on", "off"]
-              }
-            }
-          }
-        },
-        "state": {
-          "state": {
-            "type": "string",
-            "enum": ["on",
-            "off"],
-            "isRequired": true
-          }
-        }
-      },
-      "brightness": {
-        "commands": {
-          "setConfig": {
-            "parameters": {
-              "brightness": {
-                "type": "number",
-                "maximum": 1.0,
-                "minimum": 0.0
-              }
-            }
-          }
-        },
-        "state": {
-          "brightness": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "isRequired": true
-          }
-        }
-      }
-    },
-    "components": {
-      "device": {
-        "traits":["device"],
-        "state":{
-          "device":{
-            "name":"test_device",
-            "location":"test_location",
-            "description":"test_desc",
-            "serialNumber":"test_serial",
-            "hardwareId":"test_id",
-            "firmwareVersion":"test_ver"
-           }
-        }
-      },
-      "powerSwitch": {
-        "traits": ["onOff"],
-        "state": {
-          "onOff": {
-            "state": "on"
-          }
-        }
-      },
-      "dimmer": {
-        "traits": ["brightness"],
-        "state": {
-          "brightness": {
-            "brightness": 0.000000
-          }
-        }
-      }
-    },
+    "serialNumber": "temp_serial_number",
     "modelManifestId": "AIAAA",
-    "uiDeviceKind": "light",
-    "channel": {
-      "supportedType": "pull"
-    }
+    "interfaceVersion": "0",
+    "firmwareVersion": "temp_firmware_version"
   })'");
 }
 
-std::string TestDaemon::OnOffStateUpdate(GoogOnOff_OnOffState state) {
-  return CompactJson(
-      StringPrintf(R"'({
-        "components":{
-          "powerSwitch":{
-            "traits":["onOff"],
-            "state":{"onOff":{"state":"%s"}}
-          }
-        }
-      })'",
-                   (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
-}
-
-std::string TestDaemon::OnOffPatchStateUpdate(GoogOnOff_OnOffState state) {
-  return CompactJson(
-      StringPrintf(R"'({
-        "patches": [
+std::string TestDaemon::OnOffPatchStateUpdate(int version,
+                                              GoogOnOff_OnOffState state) {
+  return CompactJson(StringPrintf(
+      R"'({
+        "updateTimeMs": %d,
+        "statePatches": [
           {
-            "component": "powerSwitch",
             "patch": {
-                "onOff":{"state":"%s"}
-            }
+              "powerSwitch":{
+                "state":{
+                  "onOff":{
+                    "state":"%s"
+                  }
+                }
+              }
+            },
+            "updateTimeMs": %d
           }
         ]
       })'",
-                   (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off")));
+      version, (state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"), version));
 }
 
 std::string TestDaemon::OnOffBrightnessPatchStateUpdate(
+    int version,
     GoogOnOff_OnOffState onoff_state,
     GoogBrightness_State* brightness_state) {
-  return CompactJson(
-      StringPrintf(R"'({
-        "patches": [
+  return CompactJson(StringPrintf(
+      R"'({
+        "updateTimeMs": %d,
+        "statePatches": [
           {
-            "component": "powerSwitch",
             "patch": {
-                "onOff":{"state":"%s"}
-            }
+              "powerSwitch":{
+                "state":{
+                  "onOff":{
+                    "state":"%s"
+                  }
+                }
+              }
+            },
+            "updateTimeMs": %d
           },
           {
-            "component": "dimmer",
             "patch": {
-                "brightness":{"brightness":%f}
-            }
+              "dimmer":{
+                "state":{
+                  "brightness":{
+                    "brightness":%f
+                  }
+                }
+              }
+            },
+            "updateTimeMs": %d
           }
         ]
       })'",
-                   (onoff_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"),
-                   IOTA_MAP_GET(brightness_state, brightness)));
-}
-
-std::string TestDaemon::DeviceChannelUpdate(
-    IotaWeaveCloudDeviceChannelType device_channel_type,
-    std::string gcm_registration_id) {
-  if (device_channel_type == kIotaWeaveCloudDeviceChannelTypeGcm) {
-    return CompactJson(StringPrintf(
-        R"'({"channel":{
-          "supportedType":"gcm",
-          "gcmRegistrationId":"%s",
-          "gcmSenderId":"800881107873"}})'",
-        gcm_registration_id.c_str()));
-  }
-  return CompactJson(R"'({
-    "channel": {
-      "supportedType": "pull"
-    }
-  })'");
+      version, (onoff_state == GoogOnOff_ON_OFF_STATE_ON ? "on" : "off"),
+      version, IOTA_MAP_GET(brightness_state, brightness), version));
 }
 
 std::string TestDaemon::GcmRegistrationToken(std::string token) {
@@ -337,7 +127,7 @@ TestDaemon::TestDaemon() : TestDaemon(nullptr) {}
 TestDaemon::TestDaemon(TraitCreationFunction trait_creator)
     : trait_creator_(std::move(trait_creator)) {
   Reset();
-  ON_CALL(on_off_handler(), SetConfig(_, _, _, _))
+  ON_CALL(on_off_handler(), SetConfig(_, _, _))
       .WillByDefault(::testing::Return(kIotaTraitCallbackStatusSuccess));
 }
 
@@ -366,27 +156,17 @@ void TestDaemon::Reset() {
   // The daemon will take ownership of this device.
   IotaDevice* device =
       iota_device_create(traits.data(), traits.size(), kIotaDeviceKindLight,
-                         (IotaModelManifestId){"AIAAA"});
+                         (IotaDeviceInfo){"AIAAA", "temp_firmware_version",
+                                          "temp_serial_number", "0"});
 
   daemon_ =
       host_iota_daemon_create_with_providers(device, &oauth2_keys, providers);
-
-  GoogDevice* goog_device = iota_daemon_get_goog_device(daemon_);
-  GoogDevice_State* device_state = GoogDevice_get_state(goog_device);
-  IOTA_MAP_SET(device_state, name, "test_device");
-  IOTA_MAP_SET(device_state, location, "test_location");
-  IOTA_MAP_SET(device_state, description, "test_desc");
-  IOTA_MAP_SET(device_state, serial_number, "test_serial");
-  IOTA_MAP_SET(device_state, hardware_id, "test_id");
-  IOTA_MAP_SET(device_state, firmware_version, "test_ver");
 
   // TODO(jmccullough): Settings loader hook.
   IotaSettings* device_settings = settings();
   device_settings->oauth2_keys.oauth2_api_key = kApiKey;
   device_settings->oauth2_keys.oauth2_client_id = kClientId;
   device_settings->oauth2_keys.oauth2_client_secret = kClientSecret;
-  strncpy(settings()->gcm_registration_id, kTestGcmRegistrationId,
-          sizeof(kTestGcmRegistrationId));
 }
 
 void TestDaemon::SetConnected(bool is_connected) {
@@ -430,10 +210,17 @@ bool TestDaemon::RunOnce() {
 void TestDaemon::FakeOAuthRegister(time_t access_expiration_time) {
   cloud()->state = kIotaWeaveCloudStateRegistrationComplete;
   cloud()->oauth_state = kIotaWeaveCloudOAuthStateReady;
+  cloud()->hello_state = kIotaWeaveCloudHelloComplete;
   strcpy(settings()->device_id, kTestDeviceId);
   strcpy(settings()->oauth2_refresh_token, kTestOAuthRefreshToken);
   strcpy(settings()->oauth2_access_token, kTestOAuthRefreshToken);
+  strncpy(cloud()->gcm_fsm.gcm_registration_id, kTestGcmRegistrationId,
+          sizeof(kTestGcmRegistrationId));
   settings()->oauth2_expiration_time = access_expiration_time;
+}
+
+void TestDaemon::FakeHelloReset() {
+  iota_weave_cloud_initial_state_update_set_unknown(cloud());
 }
 
 void TestDaemon::FakeGcmReset() {
@@ -449,29 +236,7 @@ void TestDaemon::FakeGcmConnect() {
 }
 
 void TestDaemon::FakeGcmDisable() {
-  iota_gcm_state_set_registration_pending(&cloud()->gcm_fsm);
-  iota_weave_cloud_device_set_channel_type(
-      cloud(), kIotaWeaveCloudDeviceChannelTypePull);
-}
-
-void TestDaemon::FakeGcmSynchronization() {
-  cloud()->gcm_fsm.queue_desynchronized = false;
-}
-
-void TestDaemon::SetMaximalGoogDeviceState() {
-  GoogDevice_State* device_state = GoogDevice_get_state(goog_device());
-
-  // The IOTA_MAP_SET will fill as much of the string as possible, so we just
-  // need a buffer that is as big as the largest piece of device state.
-  char buf[GoogDevice_State_SIZEOF_DESCRIPTION] = {};
-  memset(buf, 'a', sizeof(buf) - 1);
-
-  IOTA_MAP_SET(device_state, name, buf);
-  IOTA_MAP_SET(device_state, description, buf);
-  IOTA_MAP_SET(device_state, location, buf);
-  IOTA_MAP_SET(device_state, serial_number, buf);
-  IOTA_MAP_SET(device_state, firmware_version, buf);
-  IOTA_MAP_SET(device_state, hardware_id, buf);
+  iota_gcm_state_set_unknown(&cloud()->gcm_fsm);
 }
 
 void TestDaemon::SetWeaveScratchBufferCapacity(size_t capacity) {

@@ -47,12 +47,23 @@ static const char {{ c_const(trait, 'Name') }}[] = {{
 typedef struct {{ c_type(trait) }}_ {{ c_type(trait) }};
 
 %% for command in trait.command_list
+typedef {{ c_type(trait.error_list) }} {{ c_type(command, 'Errors') }};
+
+typedef struct {
+  {{ c_type(command, 'Errors') }} code;
+} {{ c_type(command, 'Error') }};
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  {{ c_type(command, 'Error') }} error;
+  {{ c_type(command.result_list) }} result;
+} {{c_type(command, 'Response')}};
+
 /** Callback for the {{ command.name }} command. */
 typedef IotaTraitCallbackStatus (*{{ c_type(command, 'Handler') }})(
         {{ c_type(trait) }}* self,
         {{ c_type(command.parameter_list) }}* params,
-        {{ c_type(command.result_list) }}* result,
-        {{ c_type(trait.error_list) }}* errors,
+        {{ c_type(command, 'Response') }}* response,
         void* user_data);
 
 %% endfor
@@ -84,9 +95,9 @@ void {{ c_type(trait, 'destroy') }}({{ c_type(trait) }}* self);
 
 /** Dispatch a command targeted at this {{ c_type(trait) }} trait. */
 IotaStatus {{ c_type(trait, 'dispatch') }}(
-  {{ c_type(trait) }}* self,
-  IotaTraitCommandContext* command_context,
-  IotaBuffer* result);
+    {{c_type(trait)}} * self,
+    IotaTraitCommandContext * command_context,
+    IotaTraitDispatchResponse * response);
 
 {{ c_type(trait.state_list) }}* {{ c_type(trait, 'get_state') }}(
     {{ c_type(trait) }}* self);

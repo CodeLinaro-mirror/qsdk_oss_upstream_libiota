@@ -22,15 +22,13 @@ extern "C" {
 #endif
 
 #include "iota/daemon.h"
-#include "iota/schema/interfaces/goog_wall_switch_device.h"
+#include "iota/schema/interfaces/goog_wall_switch.h"
 
 /**
- * Sets the default state of every trait. The 'name' parameter will be used to
- * set the 'name' field in the device trait.
+ * Sets the default state of every trait.
  */
-void example_wall_switch_configure(GoogWallSwitchDevice* wall_switch,
-                                   IotaDaemon* daemon,
-                                   const char* name);
+void example_wall_switch_configure(GoogWallSwitch* wall_switch,
+                                   IotaDaemon* daemon);
 
 #ifdef __cplusplus
 }

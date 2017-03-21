@@ -17,26 +17,32 @@
 #include "examples/mw302/framework/dev_framework.h"
 
 #include "iota/log.h"
+#include "iota/version.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-GoogWallSwitchDevice* g_wall_switch = NULL;
+GoogWallSwitch* g_wall_switch = NULL;
 
 static IotaDaemon* create_wall_switch_daemon_(void) {
   g_wall_switch =
-      GoogWallSwitchDevice_create(GoogWallSwitchDevice_WITH_ALL_COMPONENTS);
+      GoogWallSwitch_create(GoogWallSwitch_WITH_ALL_COMPONENTS);
 
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_wall_switch, (IotaModelManifestId){"AQAAA"});
+      (IotaInterface*)g_wall_switch,
+      (IotaDeviceInfo){
+          .model_manifest_id = "AQAAA",
+          .firmware_version =
+              "Example Wall Switch v95, libiota " IOTA_VERSION_STRING,
+          .serial_number = "1.0.0",
+          .interface_version = "0"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogWallSwitchDevice_destroy(g_wall_switch);
+    GoogWallSwitch_destroy(g_wall_switch);
     return NULL;
   }
 
   g_iota_daemon = mw_framework_create_daemon("wall_switch", iota_device);
 
-  example_wall_switch_configure(g_wall_switch, g_iota_daemon,
-                                "MW302 Wall Switch");
+  example_wall_switch_configure(g_wall_switch, g_iota_daemon);
   return g_iota_daemon;
 }
 

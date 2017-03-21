@@ -17,7 +17,8 @@
 #include <string>
 
 #include "gtest/gtest.h"
-#include "iota/http_util.h"
+#include "iota/version.h"
+#include "src/http_util.h"
 #include "test/buffer_util.h"
 #include "test/test_time.h"
 
@@ -77,7 +78,7 @@ TEST(HttpUtilTest, BuildShortUrlNoParams) {
   EXPECT_EQ(
       kIotaStatusSuccess,
       iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
-                          NULL, 0, &url.buf()));
+                          NULL, NULL, 0, &url.buf()));
 
   EXPECT_EQ("https://www.google.com/foo", url.ToString());
 }
@@ -95,7 +96,7 @@ TEST(HttpUtilTest, BuildUrlNoParams) {
   EXPECT_EQ(
       kIotaStatusSuccess,
       iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
-                          NULL, 0, &url.buf()));
+                          NULL, NULL, 0, &url.buf()));
 
   EXPECT_EQ("https://www.google.com/foo/bar/baz", url.ToString());
 }
@@ -111,12 +112,55 @@ TEST(HttpUtilTest, BuildUrlWithParams) {
 
   TestBuffer url;
 
-  EXPECT_EQ(kIotaStatusSuccess,
-            iota_http_build_url(
-                url_parts, sizeof(url_parts) / sizeof(url_parts[0]), get_params,
-                iota_http_form_value_count(sizeof(get_params)), &url.buf()));
+  EXPECT_EQ(
+      kIotaStatusSuccess,
+      iota_http_build_url(
+          url_parts, sizeof(url_parts) / sizeof(url_parts[0]), NULL, get_params,
+          iota_http_form_value_count(sizeof(get_params)), &url.buf()));
 
   EXPECT_EQ("https://www.google.com/foo?q=hithere", url.ToString());
+}
+
+TEST(HttpUtilTest, BuildUrlWithVerbNoParams) {
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string("https://www.google.com"),
+      iota_const_buffer_from_string("foo"),
+      iota_const_buffer_from_string("bar"),
+      iota_const_buffer_from_string("baz"),
+  };
+
+  IotaConstBuffer verb = iota_const_buffer_from_string("bob");
+
+  TestBuffer url;
+
+  EXPECT_EQ(
+      kIotaStatusSuccess,
+      iota_http_build_url(url_parts, sizeof(url_parts) / sizeof(url_parts[0]),
+                          &verb, NULL, 0, &url.buf()));
+
+  EXPECT_EQ("https://www.google.com/foo/bar/baz:bob", url.ToString());
+}
+
+TEST(HttpUtilTest, BuildUrlWithVerbAndParams) {
+  IotaHttpFormValue get_params[] = {
+      iota_http_form_value("q", "hithere"),
+  };
+
+  IotaConstBuffer url_parts[] = {
+      iota_const_buffer_from_string("https://www.google.com/foo"),
+  };
+
+  IotaConstBuffer verb = iota_const_buffer_from_string("bob");
+
+  TestBuffer url;
+
+  EXPECT_EQ(kIotaStatusSuccess,
+            iota_http_build_url(
+                url_parts, sizeof(url_parts) / sizeof(url_parts[0]), &verb,
+                get_params, iota_http_form_value_count(sizeof(get_params)),
+                &url.buf()));
+
+  EXPECT_EQ("https://www.google.com/foo:bob?q=hithere", url.ToString());
 }
 
 TEST(HttpUtilTest, HttpBackoffState) {
@@ -158,6 +202,15 @@ TEST(HttpUtilTest, HttpBackoffState) {
 
   iota_http_backoff_state_set_success(&backoff);
   EXPECT_EQ(0, iota_http_backoff_state_next_retry(&backoff));
+}
+
+TEST(HttpUtilTest, UserAgent) {
+  std::string platform_info("mw302 3.5.22");
+  std::string expected_user_info =
+      "iota/" IOTA_VERSION_STRING + (" " + platform_info);
+
+  iota_http_set_user_agent_platform_info(platform_info.c_str());
+  EXPECT_STREQ(expected_user_info.c_str(), iota_http_get_user_agent());
 }
 
 }  //  namespace

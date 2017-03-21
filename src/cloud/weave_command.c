@@ -62,13 +62,6 @@ bool iota_weave_local_command_queue_has_available_space(
   return !has_results_pending_(&q->dispatched_set[next_index]);
 }
 
-void iota_weave_local_command_queue_request_query(
-    IotaWeaveLocalCommandQueue* q) {
-  // TODO(jmccullough): Handle a gcm pending notification that overlaps with a
-  // command queue request.
-  q->pending_commands = true;
-}
-
 bool iota_weave_local_command_queue_has_results_to_send(
     IotaWeaveLocalCommandQueue* q) {
   IotaWeaveCommand* pending_command =
@@ -145,33 +138,14 @@ IotaStatus iota_weave_local_command_queue_insert_by_command_id(
   return kIotaStatusWeaveLocalCommandQueueFull;
 }
 
-bool iota_weave_local_command_queue_coalesced_and_matches(
-    IotaWeaveLocalCommandQueue* q,
-    const char* matching_command_id) {
-  // Not coalesced.
-  if (q->pending_commands) {
-    return false;
-  }
-  IotaWeaveCommand* active_command =
-      iota_weave_local_command_queue_active_command(q);
-  if (active_command->state == kIotaWeaveCommandStateUnknown) {
-    return false;
-  }
-  if (strncmp(active_command->id_bytes, matching_command_id,
-              sizeof(active_command->id_bytes)) == 0) {
-    return true;
-  }
-  return false;
-}
-
 void iota_weave_command_init(IotaWeaveCommand* cmd) {
   *cmd = (IotaWeaveCommand){};
 
   // Ensure space for \0 characters.
   cmd->id_buf =
       iota_buffer((uint8_t*)cmd->id_bytes, 0, sizeof(cmd->id_bytes) - 1);
-  cmd->result_buf = iota_buffer((uint8_t*)cmd->result_bytes, 0,
-                                sizeof(cmd->result_bytes) - 1);
+  cmd->response.result.result_buffer = iota_buffer(
+      (uint8_t*)cmd->result_bytes, 0, sizeof(cmd->result_bytes) - 1);
 }
 
 IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
@@ -179,7 +153,8 @@ IotaStatus iota_weave_command_reset(IotaWeaveCommand* cmd,
   cmd->state = kIotaWeaveCommandStateExecuted;
   cmd->status = kIotaStatusUnknown;
   iota_buffer_reset(&cmd->id_buf);
-  iota_buffer_reset(&cmd->result_buf);
+  cmd->response.result.result_buffer = iota_buffer(
+      (uint8_t*)cmd->result_bytes, 0, sizeof(cmd->result_bytes) - 1);
 
   if (!iota_buffer_append_const_buffer(&cmd->id_buf, id_buf)) {
     return kIotaStatusCommandIdTooLong;

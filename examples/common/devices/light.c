@@ -23,7 +23,7 @@
 #include "iota/version.h"
 
 extern IotaDaemon* g_iota_daemon;
-extern GoogLightDevice* g_light;
+extern GoogLight* g_light;
 
 /**
  * Set default values for the traits and call the set_state method to let the
@@ -31,32 +31,9 @@ extern GoogLightDevice* g_light;
  * traits are set with default values even when application callback method
  * fails.
  */
-void example_light_configure(GoogLightDevice* light,
-                             IotaDaemon* daemon,
-                             const char* name) {
-  // Set default device configuration.
-  GoogDevice* device_trait = GoogLightDevice_get_device(light);
-  GoogDevice_set_callbacks(
-      device_trait, daemon,
-      (GoogDevice_Handlers){.set_config = &light_device_trait_setconfig});
-
-  GoogDevice_State* device_state = GoogDevice_get_state(device_trait);
-  IotaStatus status = iota_daemon_read_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_WARN("Unable to restore device state: %i", status);
-  }
-
-  IOTA_MAP_SET_DEFAULT(device_state, name, name);
-  IOTA_MAP_SET_DEFAULT(device_state, description, "Iota Example Light Device");
-
-  IOTA_MAP_SET(device_state, hardware_id, "123456789");
-  IOTA_MAP_SET(device_state, serial_number, "1");
-  // The firmware version should start with your version number and end with
-  // 'libiota IOTA_VERSION_STRING' as shown below.
-  IOTA_MAP_SET(device_state, firmware_version, "libiota " IOTA_VERSION_STRING);
-
+void example_light_configure(GoogLight* light, IotaDaemon* daemon) {
   // Set default power switch configuration.
-  GoogOnOff* onoff_trait = GoogLightDevice_get_power_switch(light);
+  GoogOnOff* onoff_trait = GoogLight_get_power_switch(light);
   GoogOnOff_set_callbacks(
       onoff_trait, daemon,
       (GoogOnOff_Handlers){.set_config = &light_on_off_trait_setconfig});
@@ -65,7 +42,7 @@ void example_light_configure(GoogLightDevice* light,
                        GoogOnOff_ON_OFF_STATE_ON);
 
   // Set default brightness configuration, if it exists.
-  GoogBrightness* brightness_trait = GoogLightDevice_get_dimmer(light);
+  GoogBrightness* brightness_trait = GoogLight_get_dimmer(light);
   if (brightness_trait) {
     GoogBrightness_set_callbacks(
         brightness_trait, daemon,
@@ -77,7 +54,7 @@ void example_light_configure(GoogLightDevice* light,
   }
 
   // Set default color mode configuration, if it exists.
-  GoogColorMode* color_mode_trait = GoogLightDevice_get_color_mode(light);
+  GoogColorMode* color_mode_trait = GoogLight_get_color_mode(light);
   if (color_mode_trait) {
     light_color_mode_trait_set_state(color_mode_trait,
                                      GoogColorMode_COLOR_MODE_ENUM_COLOR_XY);
@@ -86,7 +63,7 @@ void example_light_configure(GoogLightDevice* light,
   }
 
   // Set default color xy configuration, if it exists.
-  GoogColorXy* color_xy_trait = GoogLightDevice_get_color_xy(light);
+  GoogColorXy* color_xy_trait = GoogLight_get_color_xy(light);
   if (color_xy_trait) {
     GoogColorXy_set_callbacks(
         color_xy_trait, daemon,
@@ -107,7 +84,7 @@ void example_light_configure(GoogLightDevice* light,
   }
 
   // Set default color temp configuration, if it exists.
-  GoogColorTemp* color_temp_trait = GoogLightDevice_get_color_temp(light);
+  GoogColorTemp* color_temp_trait = GoogLight_get_color_temp(light);
   if (color_temp_trait) {
     GoogColorTemp_set_callbacks(
         color_temp_trait, daemon,
@@ -123,7 +100,7 @@ void example_light_configure(GoogLightDevice* light,
 }
 
 static void example_set_power_switch_callback_(void* context) {
-  GoogOnOff* power_switch = GoogLightDevice_get_power_switch(g_light);
+  GoogOnOff* power_switch = GoogLight_get_power_switch(g_light);
   light_on_off_trait_set_state(power_switch, (GoogOnOff_OnOffState)context);
 }
 

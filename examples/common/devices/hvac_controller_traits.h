@@ -22,7 +22,7 @@ extern "C" {
 #endif
 
 #include "iota/daemon.h"
-#include "iota/schema/interfaces/goog_hvac_controller_device.h"
+#include "iota/schema/interfaces/goog_hvac_controller.h"
 
 extern IotaStatus (*hvac_controller_app_subsystem_set_controller_mode)(
     GoogHvacSubsystemController_ControllerMode controller_mode);
@@ -31,67 +31,52 @@ extern IotaStatus (*hvac_controller_app_subsystem_set_display_units)(
 extern IotaStatus (*hvac_controller_app_subsystem_set_temperature_setting)(
     float degrees_celsius);
 
-IotaTraitCallbackStatus hvac_controller_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data);
-
 IotaTraitCallbackStatus hvac_controller_heat_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
-    GoogHvacSubsystemController_SetConfig_Results* result,
-    GoogHvacSubsystemController_Errors* errors,
+    GoogHvacSubsystemController_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_heat_setting_trait_setconfig(
     GoogTempSetting* self,
     GoogTempSetting_SetConfig_Params* params,
-    GoogTempSetting_SetConfig_Results* result,
-    GoogTempSetting_Errors* errors,
+    GoogTempSetting_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_cool_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
-    GoogHvacSubsystemController_SetConfig_Results* result,
-    GoogHvacSubsystemController_Errors* errors,
+    GoogHvacSubsystemController_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_cool_setting_trait_setconfig(
     GoogTempSetting* self,
     GoogTempSetting_SetConfig_Params* params,
-    GoogTempSetting_SetConfig_Results* result,
-    GoogTempSetting_Errors* errors,
+    GoogTempSetting_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_heat_cool_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
-    GoogHvacSubsystemController_SetConfig_Results* result,
-    GoogHvacSubsystemController_Errors* errors,
+    GoogHvacSubsystemController_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_heat_cool_setting_trait_setconfig(
     GoogTempRangeSetting* self,
     GoogTempRangeSetting_SetConfig_Params* params,
-    GoogTempRangeSetting_SetConfig_Results* result,
-    GoogTempRangeSetting_Errors* errors,
+    GoogTempRangeSetting_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_fan_subsystem_trait_setconfig(
     GoogHvacSubsystemController* self,
     GoogHvacSubsystemController_SetConfig_Params* params,
-    GoogHvacSubsystemController_SetConfig_Results* result,
-    GoogHvacSubsystemController_Errors* errors,
+    GoogHvacSubsystemController_SetConfig_Response* response,
     void* user_data);
 
 IotaTraitCallbackStatus hvac_controller_display_units_trait_setconfig(
     GoogTempUnitsSetting* self,
     GoogTempUnitsSetting_SetConfig_Params* params,
-    GoogTempUnitsSetting_SetConfig_Results* result,
-    GoogTempUnitsSetting_Errors* errors,
+    GoogTempUnitsSetting_SetConfig_Response* response,
     void* user_data);
 
 /**

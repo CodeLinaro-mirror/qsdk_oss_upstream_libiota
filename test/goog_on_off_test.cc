@@ -76,7 +76,7 @@ class GoogOnOffTest : public ::testing::Test {
 
   IotaStatus DispatchOnOffConfig(const char* json_str,
                                  GoogOnOff_SetConfig_Handler handler,
-                                 TestBuffer* result) {
+                                 IotaTraitDispatchResponse* response) {
     GoogOnOff* on_off_trait = GetOnOffTrait();
     GoogOnOff_set_callbacks(on_off_trait, this,
                             (GoogOnOff_Handlers){.set_config = handler});
@@ -103,7 +103,7 @@ class GoogOnOffTest : public ::testing::Test {
                            (const uint8_t*)kOnOffName, strlen(kOnOffName));
 
     IotaStatus dispatch_status = iota_trait_dispatch_command(
-        (IotaTrait*)on_off_trait, &command_context, &result->buf());
+        (IotaTrait*)on_off_trait, &command_context, response);
 
     return dispatch_status;
   }
@@ -119,13 +119,12 @@ constexpr const char GoogOnOffTest::kOnOffName[];
 static IotaTraitCallbackStatus set_config_handler(
     GoogOnOff* on_off_trait,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* error,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   GoogOnOffTest* test_fixture = (GoogOnOffTest*)user_data;
 
   if (test_fixture->callback_should_fail()) {
-    *error = GoogOnOff_ERROR_UNKNOWN;
+    response->error.code = GoogOnOff_ERROR_UNKNOWN;
     return kIotaTraitCallbackStatusFailure;
   }
 
@@ -161,36 +160,42 @@ TEST_F(GoogOnOffTest, ParseState_WrongType) {
 
 TEST_F(GoogOnOffTest, Dispatch_On) {
   const char json_str[] = R"'({ "state": "on" })'";
-  TestBuffer result;
+  TestBuffer buffer;
+  IotaTraitDispatchResponse response;
+  response.result.result_buffer = buffer.buf();
 
   ASSERT_EQ(kIotaStatusSuccess,
-            DispatchOnOffConfig(json_str, set_config_handler, &result));
+            DispatchOnOffConfig(json_str, set_config_handler, &response));
 
   EXPECT_EQ(GoogOnOff_ON_OFF_STATE_ON, switch_state());
-  EXPECT_EQ("", result.ToString());
+  EXPECT_EQ("", ToString(response.result.result_buffer));
 }
 
 TEST_F(GoogOnOffTest, Dispatch_Off) {
   const char json_str[] = R"'({ "state": "off" })'";
-  TestBuffer result;
+  TestBuffer buffer;
+  IotaTraitDispatchResponse response;
+  response.result.result_buffer = buffer.buf();
 
   ASSERT_EQ(kIotaStatusSuccess,
-            DispatchOnOffConfig(json_str, set_config_handler, &result));
+            DispatchOnOffConfig(json_str, set_config_handler, &response));
 
   EXPECT_EQ(GoogOnOff_ON_OFF_STATE_OFF, switch_state());
-  EXPECT_EQ("", result.ToString());
+  EXPECT_EQ("", ToString(response.result.result_buffer));
 }
 
 TEST_F(GoogOnOffTest, Dispatch_Fail) {
   SetCallbackShouldFail();
   const char json_str[] = R"'({ "state": "on" })'";
-  TestBuffer result;
+  TestBuffer buffer;
+  IotaTraitDispatchResponse response;
+  response.result.result_buffer = buffer.buf();
 
   ASSERT_EQ(kIotaStatusTraitCallbackFailure,
-            DispatchOnOffConfig(json_str, set_config_handler, &result));
+            DispatchOnOffConfig(json_str, set_config_handler, &response));
 
   EXPECT_EQ(GoogOnOff_ON_OFF_STATE_UNKNOWN, switch_state());
-  EXPECT_EQ(R"'({"code":"unknown"})'", result.ToString());
+  EXPECT_EQ("unknown", std::string(response.error.mnemonic));
 }
 
 TEST_F(GoogOnOffTest, SetStateVersion) {

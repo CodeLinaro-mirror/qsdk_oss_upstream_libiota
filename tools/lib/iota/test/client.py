@@ -99,8 +99,8 @@ class WeaveClient(object):
       self.start_track_commands()
 
   def firmware_version(self, ver):
-    expect_list = ['\'components\'', '\'device\'',
-                   '\'firmwareVersion\': \'%s\'' % ver]
+    expect_list = ['\'components\'',
+                   '\'firmwareVersion\': \'.*%s\'' % ver]
     return expect_list
 
   def powerswitch_state(self, is_on):
@@ -112,7 +112,7 @@ class WeaveClient(object):
     return expect_list
 
   def connection_status_online(self):
-    return [r'Connection status:.*online']
+    return [r'Connection status:.*ONLINE']
 
   def start_track_commands(self):
     if not hasattr(self, 'track_commands') or not self.track_commands:
@@ -153,12 +153,14 @@ class WeaveClient(object):
     else:
       return False
 
-  def get_ticket(self):
+  def get_ticket(self, manifest_id=None):
     cmd = [self.weave_client, 'device', '-n']
+    if manifest_id:
+      cmd += ['-m', manifest_id]
     cmd_output = self.command_executor.run_cmd(cmd, 'get_ticket')
     ticket = None
     if cmd_output:
-      ticket = self._fetch_value(cmd_output, 'Ticket ID')
+      ticket = self._fetch_value(cmd_output, 'Provision ID')
     return ticket
 
   def get_full_deviceid(self, partial_id):

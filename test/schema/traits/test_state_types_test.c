@@ -47,7 +47,7 @@ struct TestStateTypesTest_ {
 IotaStatus TestStateTypesTest_SetConfig_dispatch_(
     TestStateTypesTest* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result_buffer) {
+    IotaTraitDispatchResponse* response) {
   if (self->handlers.set_config == NULL) {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
@@ -55,40 +55,35 @@ IotaStatus TestStateTypesTest_SetConfig_dispatch_(
 
   TestStateTypesTest_SetConfig_Params params = {};
   TestStateTypesTest_SetConfig_Params_init(&params, NULL, NULL);
-  TestStateTypesTest_SetConfig_Results results = {};
-  TestStateTypesTest_SetConfig_Results_init(&results, NULL, NULL);
-  TestStateTypesTest_Errors error = 0;
+  TestStateTypesTest_SetConfig_Response set_config_response = {};
+  TestStateTypesTest_SetConfig_Results_init(&set_config_response.result, NULL,
+                                            NULL);
 
   IotaStatus status = TestStateTypesTest_SetConfig_Params_json_decode_callback(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
-        self->handlers.set_config(self, &params, &results, &error,
+        self->handlers.set_config(self, &params, &set_config_response,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
       // No results map defined for TestStateTypesTest_SetConfig, nothing to
       // encode.
     } else {
-      IotaJsonObjectPair values[] = {
-          iota_json_object_pair(
-              "code",
-              iota_json_string(TestStateTypesTest_Errors_value_to_str(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = set_config_response.error.code;
+      strncpy(response->error.mnemonic,
+              TestStateTypesTest_Errors_value_to_str(
+                  set_config_response.error.code),
+              sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   TestStateTypesTest_SetConfig_Params_deinit(&params);
-  TestStateTypesTest_SetConfig_Results_deinit(&results);
 
   return status;
 }
@@ -99,11 +94,12 @@ static void TestStateTypesTest_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static IotaStatus TestStateTypesTest_dispatch_(IotaTrait* self,
-                                               IotaTraitCommandContext* command,
-                                               IotaBuffer* result) {
+static IotaStatus TestStateTypesTest_dispatch_(
+    IotaTrait* self,
+    IotaTraitCommandContext* command,
+    IotaTraitDispatchResponse* response) {
   return TestStateTypesTest_dispatch((TestStateTypesTest*)self, command,
-                                     result);
+                                     response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -168,16 +164,18 @@ TestStateTypesTest_State* TestStateTypesTest_get_state(
 /** TestStateTypesTest specific dispatch method. */
 IotaStatus TestStateTypesTest_dispatch(TestStateTypesTest* self,
                                        IotaTraitCommandContext* command,
-                                       IotaBuffer* result) {
+                                       IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
   if (iota_const_buffer_strcmp(&command->command_name,
                                "_stateTypesTest.setConfig") == 0) {
-    return TestStateTypesTest_SetConfig_dispatch_(self, command, result);
+    return TestStateTypesTest_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

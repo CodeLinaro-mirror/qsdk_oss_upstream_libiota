@@ -23,6 +23,15 @@ extern "C" {
 
 #include "iota/log_levels.h"
 
+#ifdef NDEBUG
+#ifndef IOTA_LOG_LEVEL
+#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
+#endif
+#ifndef IOTA_TRACE_MEMORY
+#define IOTA_TRACE_MEMORY 0
+#endif
+#endif
+
 /**
  * IOTA_LOG_LEVEL is used to configure the verbosity of logging.
  * Set this to a number between 0 and 4.  Zero turns off logging.  One through
@@ -30,15 +39,11 @@ extern "C" {
  * respectively.
  */
 #ifndef IOTA_LOG_LEVEL
-#ifdef NDEBUG
-// By default, no logging in production builds.
-#define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_NONE
-#define IOTA_TRACE_MEMORY 0
-#else
-// Info level logging in debug builds.
 #define IOTA_LOG_LEVEL IOTA_LOG_LEVEL_INFO
-#define IOTA_TRACE_MEMORY 1
 #endif
+
+#ifndef IOTA_TRACE_MEMORY
+#define IOTA_TRACE_MEMORY 1
 #endif
 
 #ifndef IOTA_OAUTH_URL
@@ -46,17 +51,11 @@ extern "C" {
 #endif
 
 #ifndef IOTA_WEAVE_URL
-#define IOTA_WEAVE_URL "https://www.googleapis.com/weave/v1"
+#define IOTA_WEAVE_URL "https://weavedevices.googleapis.com/v1"
 #endif
 
 #ifndef IOTA_GCM_URL
 #define IOTA_GCM_URL "https://fcm.googleapis.com/fcm"
-#endif
-
-#ifndef IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD
-// When true, dispatch the command in the body of a GCM message. Otherwise, poll
-// the command queue when receiveing a GCM message.
-#define IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD 1
 #endif
 
 #ifndef IOTA_GCM_MESSAGE_ID_SIZE
@@ -76,7 +75,7 @@ extern "C" {
 
 #ifndef IOTA_WEAVE_COMMAND_RESULT_SIZE
 // Must be long enough to store results or error messages.
-#define IOTA_WEAVE_COMMAND_RESULT_SIZE 32
+#define IOTA_WEAVE_COMMAND_RESULT_SIZE 64
 #endif
 
 #ifndef IOTA_DEFAULT_HTTP_TIMEOUT_MS

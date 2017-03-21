@@ -18,6 +18,7 @@ import time
 
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
+from autotest_lib.utils.status import *
 from autotest_lib.utils.test_context import TestContext
 
 ONLINE_WAIT_TIME = 30
@@ -57,10 +58,10 @@ class daemon_create_destroy(test.test):
       if not tctxt.daemon_create():
         raise error.TestFail('daemon create failed')
 
-      if not tctxt.verify_connection_status_online(ONLINE_WAIT_TIME,
-                                                   online_check_file):
-        tctxt.fail_handle('online_check',
-                          'Device ' + tctxt.device_id + ' not online.')
+      online_status = tctxt.verify_connection_status_online(ONLINE_WAIT_TIME,
+                                                            online_check_file)
+      if not is_success(online_status):
+        tctxt.fail_handle('online_check', online_status.value)
 
       time.sleep(test_delay)
 

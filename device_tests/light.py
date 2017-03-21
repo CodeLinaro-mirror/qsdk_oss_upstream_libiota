@@ -46,19 +46,19 @@ class Light(IotaDevice):
     return True
 
   def test_light_on(self):
-    cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on')
+    cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on', 'powerSwitch')
     return self.tctxt.weave_client_send_and_expect(
         cmd, ['turning light on'])
 
   def test_light_off(self):
-    cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off')
+    cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off', 'powerSwitch')
     return self.tctxt.weave_client_send_and_expect(cmd,
                                                    TURNING_LIGHT_OFF_EXPECT)
 
   def get_brightness_cmd(self, val):
     return test_context.weave_cmd_arg_constructor('brightness',
                                                   'brightness',
-                                                  str(val))
+                                                  str(val), 'dimmer')
 
   def check_brightness_success(self, val, light_on_check=False):
     cmd = self.get_brightness_cmd(val)
@@ -110,7 +110,7 @@ class Light(IotaDevice):
 
   def get_colortemp_cmd(self, val):
     return test_context.weave_cmd_arg_constructor('colorTemp', 'colorTemp',
-                                                  str(val))
+                                                  str(val), 'colorTemp')
 
   def check_colortemp_success(self, val):
     cmd = self.get_colortemp_cmd(val)
@@ -159,20 +159,20 @@ class Light(IotaDevice):
   def get_colorxy_cmd(self, x, y):
     return test_context.weave_cmd_arg_constructor(
         'colorXy', 'colorSetting',
-        '{\"colorX": ' + str(x) + ', \"colorY\": ' + str(y) + '}')
+        '{\"colorX": ' + str(x) + ', \"colorY\": ' + str(y) + '}', 'colorXy')
 
   def check_colorxy_success(self, x, y):
     cmd = self.get_colorxy_cmd(x, y)
     return self.tctxt.weave_client_send_and_expect(
-        cmd, ['ColorXy.*100:',
+        cmd, [r'ColorXy.*100:',
               'ColorMode: colorXy'])
 
   def check_colorxy_success_outside_rgb(self, x, y, expected_x, expected_y):
     cmd = self.get_colorxy_cmd(x, y)
     # pylint: disable=anomalous-backslash-in-string
     return self.tctxt.weave_client_send_and_expect(
-        cmd, ['ColorXy.*100:.* not within RGB triangle',
-              'ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
+        cmd, [r'ColorXy.*100:.* not within RGB triangle',
+              r'ColorXy.*100: \(' + expected_x + ',' + expected_y + '\)',
               'ColorMode: colorXy'])
 
   def test_light_colorxy(self):

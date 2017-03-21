@@ -21,9 +21,10 @@
 #include "examples/mw302/framework/dev_framework.h"
 
 #include "iota/log.h"
+#include "iota/version.h"
 
 IotaDaemon* g_iota_daemon = NULL;
-GoogLightDevice* g_light = NULL;
+GoogLight* g_light = NULL;
 
 // The light traits callback functions are externed here to make it explicit
 // that the methods can be implemented by app developers to perform physical
@@ -65,20 +66,25 @@ static struct cli_command app_cli_commands_[] = {
 static IotaDaemon* create_light_daemon_(void) {
   IOTA_LOG_INFO("Inside create_light_daemon_");
 
-  g_light = GoogLightDevice_create(GoogLightDevice_WITH_ALL_COMPONENTS);
+  g_light = GoogLight_create(GoogLight_WITH_ALL_COMPONENTS);
 
   // A light device must have a model manifest id prefix of AI.
   IotaDevice* iota_device = iota_device_create_from_interface(
-      (IotaInterface*)g_light, (IotaModelManifestId){"AIAAA"});
+      (IotaInterface*)g_light,
+      (IotaDeviceInfo){
+          .model_manifest_id = "AIAAA",
+          .firmware_version = "Example Light v95, libiota " IOTA_VERSION_STRING,
+          .serial_number = "1.0.0",
+          .interface_version = "0"});
   if (!iota_device) {
     IOTA_LOG_ERROR("Device create from interface failed");
-    GoogLightDevice_destroy(g_light);
+    GoogLight_destroy(g_light);
     return NULL;
   }
 
   g_iota_daemon = mw_framework_create_daemon("light", iota_device);
 
-  example_light_configure(g_light, g_iota_daemon, "MW302 Light");
+  example_light_configure(g_light, g_iota_daemon);
 
   return g_iota_daemon;
 }

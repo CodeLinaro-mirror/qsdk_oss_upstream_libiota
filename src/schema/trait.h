@@ -25,14 +25,13 @@ extern "C" {
 
 #include <stdlib.h>
 
-#include "iota/buffer.h"
 #include "iota/device.h"
 #include "iota/status.h"
 #include "iota/schema/command_context.h"
 
 typedef IotaStatus (*IotaTraitDispatch)(IotaTrait* trait,
                                         IotaTraitCommandContext* command,
-                                        IotaBuffer* result);
+                                        IotaTraitDispatchResponse* response);
 typedef bool (*IotaTraitEncodeState)(const IotaTrait* trait,
                                      IotaJsonValue* state);
 typedef void (*IotaTraitDestroy)(IotaTrait* trait);

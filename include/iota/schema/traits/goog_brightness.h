@@ -42,12 +42,23 @@ static const char kGoogBrightness_Name[] = "brightness";
 // Forward declaration of main trait struct.
 typedef struct GoogBrightness_ GoogBrightness;
 
+typedef GoogBrightness_Errors GoogBrightness_SetConfig_Errors;
+
+typedef struct {
+  GoogBrightness_SetConfig_Errors code;
+} GoogBrightness_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogBrightness_SetConfig_Error error;
+  GoogBrightness_SetConfig_Results result;
+} GoogBrightness_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogBrightness_SetConfig_Handler)(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogBrightness trait. */
@@ -71,7 +82,7 @@ void GoogBrightness_destroy(GoogBrightness* self);
 /** Dispatch a command targeted at this GoogBrightness trait. */
 IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
                                    IotaTraitCommandContext* command_context,
-                                   IotaBuffer* result);
+                                   IotaTraitDispatchResponse* response);
 
 GoogBrightness_State* GoogBrightness_get_state(GoogBrightness* self);
 

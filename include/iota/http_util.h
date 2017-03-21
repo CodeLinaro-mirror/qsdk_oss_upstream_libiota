@@ -73,6 +73,7 @@ bool iota_http_form_encode(IotaHttpFormValue form[],
  */
 IotaStatus iota_http_build_url(IotaConstBuffer url_parts[],
                                size_t url_parts_len,
+                               IotaConstBuffer* verb,
                                IotaHttpFormValue* url_params,
                                size_t url_param_count,
                                IotaBuffer* url_buf);

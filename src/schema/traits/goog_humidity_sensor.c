@@ -49,11 +49,12 @@ static void GoogHumiditySensor_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static IotaStatus GoogHumiditySensor_dispatch_(IotaTrait* self,
-                                               IotaTraitCommandContext* command,
-                                               IotaBuffer* result) {
+static IotaStatus GoogHumiditySensor_dispatch_(
+    IotaTrait* self,
+    IotaTraitCommandContext* command,
+    IotaTraitDispatchResponse* response) {
   return GoogHumiditySensor_dispatch((GoogHumiditySensor*)self, command,
-                                     result);
+                                     response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -118,12 +119,14 @@ GoogHumiditySensor_State* GoogHumiditySensor_get_state(
 /** GoogHumiditySensor specific dispatch method. */
 IotaStatus GoogHumiditySensor_dispatch(GoogHumiditySensor* self,
                                        IotaTraitCommandContext* command,
-                                       IotaBuffer* result) {
+                                       IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

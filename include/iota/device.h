@@ -28,15 +28,22 @@ extern "C" {
 #include "iota/schema/trait.h"
 #include "iota/schema/interface.h"
 
+#define IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID 6
+#define IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION 100
+#define IOTA_DEVICE_SIZEOF_SERIAL_NUMBER 100
+#define IOTA_DEVICE_SIZEOF_INTERFACE_VERSION 100
+
 typedef struct IotaDevice_ IotaDevice;
 
 /**
- * Model manifest id used in the device draft sent to the server.
+ * Device info used to define the device draft sent to the server.
  */
 typedef struct {
-  // Model manifest ids are a null terminated five byte string.
-  char bytes[6];
-} IotaModelManifestId;
+  char model_manifest_id[IOTA_DEVICE_SIZEOF_MODEL_MANIFEST_ID];
+  char firmware_version[IOTA_DEVICE_SIZEOF_FIRMWARE_VERSION];
+  char serial_number[IOTA_DEVICE_SIZEOF_SERIAL_NUMBER];
+  char interface_version[IOTA_DEVICE_SIZEOF_INTERFACE_VERSION];
+} IotaDeviceInfo;
 
 /**
  * Enumeration of device kinds to be used in the device draft.
@@ -50,27 +57,13 @@ typedef enum {
 } IotaDeviceKind;
 
 /**
- * Mallocs and initializes an IotaDevice.
- *
- * Copies the traits array and takes ownership of the contained traits.  The
- * traits will be valid until iota_device_destroy.
- *
- * Caller maintains ownership of the traits array.
- */
-IotaDevice* iota_device_create(IotaTrait** traits,
-                               size_t trait_count,
-                               const IotaDeviceKind device_kind,
-                               const IotaModelManifestId model_manifest_id);
-
-/**
  * Mallocs and initializes an IotaDevice, based on the given interface.
  *
  * Takes ownership of the interface object, which will be deleted from
  * iota_device_destroy.
  */
-IotaDevice* iota_device_create_from_interface(
-    IotaInterface* interface,
-    const IotaModelManifestId model_manifest_id);
+IotaDevice* iota_device_create_from_interface(IotaInterface* interface,
+                                              const IotaDeviceInfo device_info);
 
 /**
  * Destroys the device and associated traits.
@@ -103,6 +96,22 @@ const char* iota_device_get_kind_name(const IotaDevice* device);
  * the state that need to be propagated elsewhere.
  */
 IotaStateVersion iota_device_get_state_version(const IotaDevice* device);
+
+/**
+ * This API is deprecated and should not be called from applications. Please use
+ * iota_device_create_from_interface API instead.
+ *
+ * Mallocs and initializes an IotaDevice.
+ *
+ * Copies the traits array and takes ownership of the contained traits.  The
+ * traits will be valid until iota_device_destroy.
+ *
+ * Caller maintains ownership of the traits array.
+ */
+IotaDevice* iota_device_create(IotaTrait** traits,
+                               size_t trait_count,
+                               const IotaDeviceKind device_kind,
+                               const IotaDeviceInfo device_info);
 
 #ifdef __cplusplus
 }

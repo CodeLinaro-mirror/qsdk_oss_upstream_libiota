@@ -42,12 +42,23 @@ static const char kGoogVideoInputs_Name[] = "videoInputs";
 // Forward declaration of main trait struct.
 typedef struct GoogVideoInputs_ GoogVideoInputs;
 
+typedef GoogVideoInputs_Errors GoogVideoInputs_SetConfig_Errors;
+
+typedef struct {
+  GoogVideoInputs_SetConfig_Errors code;
+} GoogVideoInputs_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogVideoInputs_SetConfig_Error error;
+  GoogVideoInputs_SetConfig_Results result;
+} GoogVideoInputs_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogVideoInputs_SetConfig_Handler)(
     GoogVideoInputs* self,
     GoogVideoInputs_SetConfig_Params* params,
-    GoogVideoInputs_SetConfig_Results* result,
-    GoogVideoInputs_Errors* errors,
+    GoogVideoInputs_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogVideoInputs trait. */
@@ -71,7 +82,7 @@ void GoogVideoInputs_destroy(GoogVideoInputs* self);
 /** Dispatch a command targeted at this GoogVideoInputs trait. */
 IotaStatus GoogVideoInputs_dispatch(GoogVideoInputs* self,
                                     IotaTraitCommandContext* command_context,
-                                    IotaBuffer* result);
+                                    IotaTraitDispatchResponse* response);
 
 GoogVideoInputs_State* GoogVideoInputs_get_state(GoogVideoInputs* self);
 

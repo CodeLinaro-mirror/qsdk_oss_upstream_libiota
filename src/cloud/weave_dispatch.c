@@ -25,22 +25,17 @@ static IotaStatus iota_weave_dispatch_internal_(
     IotaDevice* device,
     IotaTraitCommandContext* command_context,
     IotaWeaveCommand* command) {
-  IotaStatus command_reset_status =
-      iota_weave_command_reset(command, &command_context->command_id);
-  if (!is_iota_status_success(command_reset_status)) {
-    return command_reset_status;
-  }
-
   const size_t trait_count = iota_device_get_trait_count(device);
   for (size_t i = 0; i < trait_count; ++i) {
     IotaTrait* trait = iota_device_get_trait(device, i);
     if (iota_const_buffer_strcmp(&command_context->component_name,
                                  iota_trait_get_name(trait)) == 0) {
       return iota_trait_dispatch_command(trait, command_context,
-                                         &command->result_buf);
+                                         &command->response);
     }
   }
 
+  iota_trait_response_error_reset(&command->response);
   return kIotaStatusCommandComponentNotFound;
 }
 
@@ -63,5 +58,6 @@ IotaStatus iota_weave_abort(IotaDevice* device,
   command->status = kIotaStatusWeaveLocalCommandInvalidState;
   // Set the status to executed to update in the cloud.
   command->state = kIotaWeaveCommandStateExecuted;
+  iota_trait_response_error_reset(&command->response);
   return kIotaStatusSuccess;
 }

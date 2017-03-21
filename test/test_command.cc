@@ -20,12 +20,13 @@
 #include "iota/json_parser.h"
 #include "test/buffer_util.h"
 #include "test/string_util.h"
+#include "test/weave_util.h"
 
 namespace iota {
 namespace testing {
 
 bool TestCommand::IsTerminated() const {
-  return command_state_ == "done" || command_state_ == "aborted";
+  return command_state_ == "DONE" || command_state_ == "ABORTED";
 }
 
 std::string TestCommand::ToString() const {
@@ -43,20 +44,19 @@ std::string TestCommand::ToString() const {
   }
 
   static const char fmt[] = R"'({
-      "id": "%s",
-      "deviceId": "TEST_DEVICE_ID",
-      "component": "%s",
       "name": "%s",
+      "deviceName": "devices/TEST_DEVICE_ID",
+      "commandName": "%s/%s",
       "parameters": {%s},
       "state": "%s",
       })'";
-  return StringPrintf(fmt, id_.c_str(), component_.c_str(), name_.c_str(),
-                      parameters.c_str(), command_state_.c_str());
+  return StringPrintf(fmt, name_.c_str(), component_.c_str(),
+                      command_name_.c_str(), parameters.c_str(),
+                      command_state_.c_str());
 }
 
 std::string TestCommand::GetUrl() const {
-  return StringPrintf("https://www.googleapis.com/weave/v1/commands/%s",
-                      id_.c_str());
+  return StringPrintf("%s/%s", IOTA_WEAVE_URL, name_.c_str());
 }
 
 void TestCommand::set_command_state(std::string command_state) {
@@ -98,40 +98,27 @@ std::string TestCommandQueue::ToString() const {
   return cmdq;
 }
 
-void TestCommandQueue::SetStateForId(const std::string& id,
-                                     std::string command_state) {
+void TestCommandQueue::SetStateForName(const std::string& name,
+                                       std::string command_state) {
   for (TestCommand& cmd : commands_) {
-    if (cmd.id() == id) {
+    if (cmd.name() == name) {
       cmd.set_command_state(std::move(command_state));
       return;
     }
   }
-  ASSERT_FALSE(true) << "Command " << id << " not found";
+  ASSERT_FALSE(true) << "Command " << name << " not found";
 }
 
-void TestCommandQueue::SetStateFromUpdate(const std::string& state_json) {
-  IotaJsonContext json_context = {};
-  TestBuffer state_buf(state_json);
-  IotaStatus status = iota_tokenize_json(&json_context, &state_buf.const_buf());
-  ASSERT_EQ(kIotaStatusSuccess, status);
+void TestCommandQueue::SetStateFromUpdate(const std::string& url) {
+  std::string id_and_status = url.substr(url.find("commands/"));
+  size_t colon_loc = id_and_status.find(":");
+  ASSERT_NE(colon_loc, -1);
+  std::string name = id_and_status.substr(0, colon_loc);
+  std::string status = id_and_status.substr(colon_loc + 1);
 
-  // Parse out the id and state.
-  IotaConstBuffer id = {};
-  IotaConstBuffer state = {};
-  IotaField fields[] = {
-      iota_field_byte_array("id", &id, kIotaFieldRequired),
-      iota_field_byte_array("state", &state, kIotaFieldRequired),
-  };
-
-  status = iota_scan_json(&json_context, fields,
-                          iota_field_count(sizeof(fields)), 0);
-  ASSERT_EQ(kIotaStatusSuccess, status);
-
-  printf("%s: Command id %s state:%s patch: %s\n", __func__,
-         iota::testing::ToString(id).c_str(),
-         iota::testing::ToString(state).c_str(), state_json.c_str());
-
-  SetStateForId(iota::testing::ToString(id), iota::testing::ToString(state));
+  ASSERT_TRUE(status == "complete" || status == "abort");
+  std::string state = status == "complete" ? "DONE" : "ABORTED";
+  SetStateForName(name, state);
 }
 
 size_t TestCommandQueue::CountActiveCommands() const {

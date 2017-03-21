@@ -118,14 +118,11 @@ shell> Free Mem:    439984  Iota dev framework initialized
 [(9428000.507)I daemon.c:377] Iota Daemon created, version: 1.0.0-rc-1
 [(9428000.508)W qc_storage.c:42] dataset:65539 not found error code:10
 [(9428000.508)W light.c:370] Unable to restore device state: 113
-[(9428000.509)I light.c:30]  _
-[(9428000.509)I light.c:31] (1)
-[(9428000.509)I light.c:32]  =
-[(9428000.510)I light.c:33] turning light on
-[(9428000.510)I light.c:57] Bright: |*****     |
-[(9428000.510)I light.c:105] ColorMode: colorXy
-[(9428000.511)I light.c:74] ColorXy * 100: (31,32)
-[(9428000.511)I light.c:89] ColorTemp: 370
+[(9428000.510)I light_traits.c:35] turning light on
+[(9428000.510)I light_traits.c:49] Brightness: 50
+[(9428000.511)I light_traits.c:99] ColorMode: colorXy
+[(9428000.511)I light_traits.c:68] ColorXy * 100: (31,32)
+[(9428000.511)I light_traits.c:83] ColorTemp: 370
 [(9428000.512)I daemon.c:247] Running iota_daemon, registration=0, is_connected=0
 [(9428000.512)W qc_storage.c:42] dataset:131173 not found error code:10
 [(9428000.513)W daemon.c:249] Daemon not connected, try iota-connect
@@ -163,13 +160,13 @@ _dhc_setip Got IP address x.x.x.x
 
 ### Register as a Weave device
 
-To register the device, you must generate a registration ticket, using the
+To register the device, you must generate a provisionID, using the
 mechanism in the [GETTING STARTED](/docs/GETTING_STARTED.md) document.
 
 Then, in the shell, use:
 
 ```
-iota-register $TICKET
+iota-register $provisionID
 ```
 
 Once registration is successful, you can see the device listed on Weave
@@ -179,10 +176,7 @@ When a `on` command is processed by the device, you will see the following logs
 on the serial terminal.
 
 ```
-[(5709724.400)I iota_light.c:50]  _
-[(5709724.401)I iota_light.c:52] (1)
-[(5709724.401)I iota_light.c:53]  =
-[(5709724.401)I iota_light.c:56] turning light on
+[(9428000.510)I light_traits.c:35] turning light on
 ```
 
 ## Increasing Maximum Concurrent Connections

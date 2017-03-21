@@ -19,6 +19,7 @@
 
 #include <string>
 #include <vector>
+#include "test/weave_util.h"
 
 namespace iota {
 namespace testing {
@@ -36,24 +37,27 @@ class TestCommand {
   }
 
   static TestCommand BuildOnOff(std::string id, std::string on_off_state) {
-    return BuildOnOff(std::move(id), std::move(on_off_state), "queued");
+    return BuildOnOff(std::move(id), std::move(on_off_state), kQueued);
   }
 
   static TestCommand BuildOnOff(std::string id) {
-    return BuildOnOff(std::move(id), "on", "queued");
+    return BuildOnOff(std::move(id), "on", kQueued);
   }
 
   TestCommand(std::string id,
               std::string component,
-              std::string name,
+              std::string command_name,
               Parameters parameters,
               std::string command_state)
       : id_(std::move(id)),
         component_(std::move(component)),
-        name_(std::move(name)),
+        command_name_(std::move(command_name)),
         parameters_(std::move(parameters)),
-        command_state_(std::move(command_state)) {}
+        command_state_(std::move(command_state)) {
+    name_ = "commands/" + id_;
+  }
 
+  const std::string& name() const { return name_; }
   const std::string& id() const { return id_; }
   const std::string& command_state() const { return command_state_; }
 
@@ -67,8 +71,9 @@ class TestCommand {
 
  private:
   std::string id_;
-  std::string component_;
   std::string name_;
+  std::string component_;
+  std::string command_name_;
   Parameters parameters_;
   std::string command_state_;
 };
@@ -90,9 +95,9 @@ class TestCommandQueue {
 
   // Set the state for command with the specified id to command_state.
   // Asserts if the id is not present in the queue.
-  void SetStateForId(const std::string& id, std::string command_state);
+  void SetStateForName(const std::string& name, std::string command_state);
 
-  void SetStateFromUpdate(const std::string& state_json);
+  void SetStateFromUpdate(const std::string& url);
 
   size_t CountActiveCommands() const;
 

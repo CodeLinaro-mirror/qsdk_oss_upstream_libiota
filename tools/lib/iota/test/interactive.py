@@ -124,8 +124,8 @@ class InteractiveFile(InteractiveBase):
   def __init__(self,
                name,
                fd,
-               event_logger,
                parent_stat_obj,
+               event_logger,
                timeout=10,
                logfile=None):
     InteractiveBase.__init__(self, event_logger, parent_stat_obj, name)

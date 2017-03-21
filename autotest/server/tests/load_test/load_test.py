@@ -60,7 +60,7 @@ class load_test(test.test):
       power_switch_state = not power_switch_state
       if test_mode is 'server':
         cmd = test_context.weave_cmd_arg_constructor(
-            'onOff', 'state', 'on' if power_switch_state else 'off')
+            'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
         tctxt.weave_client_send_and_expect(cmd, [''], tmout=test_delay)
       elif test_mode is 'local':
         tctxt.device_send_and_expect(on_cmd if power_switch_state else off_cmd,
@@ -75,7 +75,7 @@ class load_test(test.test):
     print 'Checking if device is still responsive by sending a command'
     power_switch_state = not power_switch_state
     cmd = test_context.weave_cmd_arg_constructor(
-        'onOff', 'state', 'on' if power_switch_state else 'off')
+        'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
     cmd_id = tctxt.client_obj.send_command(cmd, device_id)
     print 'Final cmd id: ' + cmd_id
 

@@ -13,13 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "iota/http_util.h"
+#include "src/http_util.h"
 
 #include <stdio.h>
 #include <string.h>
 
+#include "iota/version.h"
 #include "src/log.h"
+
+#define IOTA_MAX_USER_AGENT_LEN 100
+static char user_agent_header_value_[IOTA_MAX_USER_AGENT_LEN] =
+    "iota/" IOTA_VERSION_STRING;
 
 IotaHttpFormValue iota_http_form_buffer_value(
     const char* name,
@@ -99,6 +103,7 @@ bool iota_http_form_encode(IotaHttpFormValue form[],
 
 IotaStatus iota_http_build_url(IotaConstBuffer url_parts[],
                                size_t url_parts_len,
+                               IotaConstBuffer* verb,
                                IotaHttpFormValue* url_params,
                                size_t url_param_count,
                                IotaBuffer* url_buf) {
@@ -108,6 +113,17 @@ IotaStatus iota_http_build_url(IotaConstBuffer url_parts[],
       return kIotaStatusHttpUrlTooLong;
     }
     if (!iota_buffer_append_const_buffer(url_buf, &url_parts[i])) {
+      IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
+      return kIotaStatusHttpUrlTooLong;
+    }
+  }
+
+  if (verb != NULL) {
+    if (!iota_buffer_append_byte(url_buf, ':')) {
+      IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
+      return kIotaStatusHttpUrlTooLong;
+    }
+    if (!iota_buffer_append_const_buffer(url_buf, verb)) {
       IOTA_LOG_ERROR("URL too long: %s", (const char*)url_buf->bytes);
       return kIotaStatusHttpUrlTooLong;
     }
@@ -147,4 +163,13 @@ void iota_http_backoff_state_increase_count(IotaHttpBackoffState* state,
   }
 
   state->next_retry_ticks = time_provider->get_ticks(time_provider) + delta;
+}
+
+void iota_http_set_user_agent_platform_info(const char* platform_info) {
+  snprintf(user_agent_header_value_, IOTA_MAX_USER_AGENT_LEN, "iota/%s %s",
+           IOTA_VERSION_STRING, platform_info);
+}
+
+const char* iota_http_get_user_agent() {
+  return &user_agent_header_value_[0];
 }

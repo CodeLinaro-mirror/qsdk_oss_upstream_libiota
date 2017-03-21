@@ -61,7 +61,7 @@ void GoogTempSensor_destroy(GoogTempSensor* self);
 /** Dispatch a command targeted at this GoogTempSensor trait. */
 IotaStatus GoogTempSensor_dispatch(GoogTempSensor* self,
                                    IotaTraitCommandContext* command_context,
-                                   IotaBuffer* result);
+                                   IotaTraitDispatchResponse* response);
 
 GoogTempSensor_State* GoogTempSensor_get_state(GoogTempSensor* self);
 

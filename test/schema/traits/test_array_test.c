@@ -47,7 +47,7 @@ struct TestArrayTest_ {
 IotaStatus TestArrayTest_NestedParams_dispatch_(
     TestArrayTest* self,
     IotaTraitCommandContext* command,
-    IotaBuffer* result_buffer) {
+    IotaTraitDispatchResponse* response) {
   if (self->handlers.nested_params == NULL) {
     IOTA_LOG_WARN("No handler for command: %s", "nested_params");
     return kIotaStatusTraitNoHandlerForCommand;
@@ -55,47 +55,43 @@ IotaStatus TestArrayTest_NestedParams_dispatch_(
 
   TestArrayTest_NestedParams_Params params = {};
   TestArrayTest_NestedParams_Params_init(&params, NULL, NULL);
-  TestArrayTest_NestedParams_Results results = {};
-  TestArrayTest_NestedParams_Results_init(&results, NULL, NULL);
-  TestArrayTest_Errors error = 0;
+  TestArrayTest_NestedParams_Response nested_params_response = {};
+  TestArrayTest_NestedParams_Results_init(&nested_params_response.result, NULL,
+                                          NULL);
 
   IotaStatus status = TestArrayTest_NestedParams_Params_json_decode_callback(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status = self->handlers.nested_params(
-        self, &params, &results, &error,
+        self, &params, &nested_params_response,
         iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
       // No results map defined for TestArrayTest_NestedParams, nothing to
       // encode.
     } else {
-      IotaJsonObjectPair values[] = {
-          iota_json_object_pair(
-              "code",
-              iota_json_string(TestArrayTest_Errors_value_to_str(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = nested_params_response.error.code;
+      strncpy(
+          response->error.mnemonic,
+          TestArrayTest_Errors_value_to_str(nested_params_response.error.code),
+          sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   TestArrayTest_NestedParams_Params_deinit(&params);
-  TestArrayTest_NestedParams_Results_deinit(&results);
 
   return status;
 }
 /** TestArrayTest specific dispatch method. */
-IotaStatus TestArrayTest_SetConfig_dispatch_(TestArrayTest* self,
-                                             IotaTraitCommandContext* command,
-                                             IotaBuffer* result_buffer) {
+IotaStatus TestArrayTest_SetConfig_dispatch_(
+    TestArrayTest* self,
+    IotaTraitCommandContext* command,
+    IotaTraitDispatchResponse* response) {
   if (self->handlers.set_config == NULL) {
     IOTA_LOG_WARN("No handler for command: %s", "set_config");
     return kIotaStatusTraitNoHandlerForCommand;
@@ -103,39 +99,32 @@ IotaStatus TestArrayTest_SetConfig_dispatch_(TestArrayTest* self,
 
   TestArrayTest_SetConfig_Params params = {};
   TestArrayTest_SetConfig_Params_init(&params, NULL, NULL);
-  TestArrayTest_SetConfig_Results results = {};
-  TestArrayTest_SetConfig_Results_init(&results, NULL, NULL);
-  TestArrayTest_Errors error = 0;
+  TestArrayTest_SetConfig_Response set_config_response = {};
+  TestArrayTest_SetConfig_Results_init(&set_config_response.result, NULL, NULL);
 
   IotaStatus status = TestArrayTest_SetConfig_Params_json_decode_callback(
       (const IotaJsonContext*)command, command->parameter_index, &params);
   if (is_iota_status_success(status)) {
     IotaTraitCallbackStatus callback_status =
-        self->handlers.set_config(self, &params, &results, &error,
+        self->handlers.set_config(self, &params, &set_config_response,
                                   iota_trait_get_user_data((IotaTrait*)self));
 
     if (callback_status == kIotaTraitCallbackStatusSuccess) {
       // No results map defined for TestArrayTest_SetConfig, nothing to encode.
     } else {
-      IotaJsonObjectPair values[] = {
-          iota_json_object_pair(
-              "code",
-              iota_json_string(TestArrayTest_Errors_value_to_str(error))),
-      };
-
-      IotaJsonObject object =
-          iota_json_object(values, iota_json_object_pair_count(sizeof(values)));
-
-      if (!iota_json_encode_object(&object, result_buffer)) {
-        status = kIotaStatusTraitErrorEncodingFailure;
-      } else {
-        status = kIotaStatusTraitCallbackFailure;
-      }
+      iota_trait_response_error_reset(response);
+      response->error.code = set_config_response.error.code;
+      strncpy(response->error.mnemonic,
+              TestArrayTest_Errors_value_to_str(set_config_response.error.code),
+              sizeof(response->error.mnemonic));
+      status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   TestArrayTest_SetConfig_Params_deinit(&params);
-  TestArrayTest_SetConfig_Results_deinit(&results);
 
   return status;
 }
@@ -148,8 +137,8 @@ static void TestArrayTest_destroy_(IotaTrait* self) {
 /** Generic dispatch callback for the IotaTrait vtable. */
 static IotaStatus TestArrayTest_dispatch_(IotaTrait* self,
                                           IotaTraitCommandContext* command,
-                                          IotaBuffer* result) {
-  return TestArrayTest_dispatch((TestArrayTest*)self, command, result);
+                                          IotaTraitDispatchResponse* response) {
+  return TestArrayTest_dispatch((TestArrayTest*)self, command, response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -210,20 +199,22 @@ TestArrayTest_State* TestArrayTest_get_state(TestArrayTest* self) {
 /** TestArrayTest specific dispatch method. */
 IotaStatus TestArrayTest_dispatch(TestArrayTest* self,
                                   IotaTraitCommandContext* command,
-                                  IotaBuffer* result) {
+                                  IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
   if (iota_const_buffer_strcmp(&command->command_name,
                                "_arrayTest.nestedParams") == 0) {
-    return TestArrayTest_NestedParams_dispatch_(self, command, result);
+    return TestArrayTest_NestedParams_dispatch_(self, command, response);
   }
   if (iota_const_buffer_strcmp(&command->command_name,
                                "_arrayTest.setConfig") == 0) {
-    return TestArrayTest_SetConfig_dispatch_(self, command, result);
+    return TestArrayTest_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

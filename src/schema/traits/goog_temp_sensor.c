@@ -49,10 +49,11 @@ static void GoogTempSensor_destroy_(IotaTrait* self) {
 }
 
 /** Generic dispatch callback for the IotaTrait vtable. */
-static IotaStatus GoogTempSensor_dispatch_(IotaTrait* self,
-                                           IotaTraitCommandContext* command,
-                                           IotaBuffer* result) {
-  return GoogTempSensor_dispatch((GoogTempSensor*)self, command, result);
+static IotaStatus GoogTempSensor_dispatch_(
+    IotaTrait* self,
+    IotaTraitCommandContext* command,
+    IotaTraitDispatchResponse* response) {
+  return GoogTempSensor_dispatch((GoogTempSensor*)self, command, response);
 }
 
 /** Generic encode_state callback for the IotaTrait vtable. */
@@ -114,12 +115,14 @@ GoogTempSensor_State* GoogTempSensor_get_state(GoogTempSensor* self) {
 /** GoogTempSensor specific dispatch method. */
 IotaStatus GoogTempSensor_dispatch(GoogTempSensor* self,
                                    IotaTraitCommandContext* command,
-                                   IotaBuffer* result) {
+                                   IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

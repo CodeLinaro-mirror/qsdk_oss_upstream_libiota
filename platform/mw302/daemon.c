@@ -136,6 +136,11 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
           daemon->providers.httpc->set_connected(
               daemon->providers.httpc, event.u.connectivity_job.connected);
         }
+
+        // Do not wait for any more jobs if we get connected.
+        if (((MwIotaDaemon*)daemon)->is_connected) {
+          return;
+        }
         break;
 
       case kDaemonEventTypeWipeout:
@@ -282,7 +287,9 @@ IotaDaemon* mw_iota_daemon_create(IotaDevice* device,
   daemon->settings.oauth2_keys = *oauth2_keys;
   daemon->cloud = iota_weave_cloud_create(&daemon->settings, daemon->device,
                                           &daemon->providers);
-  IOTA_LOG_TEST("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  iota_daemon_set_platform_info("mw302", SDK_VERSION);
+  IOTA_LOG_TEST("Iota Daemon created");
+
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
 
   return daemon;

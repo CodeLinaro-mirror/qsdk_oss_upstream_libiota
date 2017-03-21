@@ -26,11 +26,16 @@ typedef enum {
   kIotaWeaveCloudStateUnknown = 0,
   kIotaWeaveCloudStateRegistrationFailed = 1,
   kIotaWeaveCloudStateRegistrationStarted = 2,
-  kIotaWeaveCloudStateRegistrationFinalizing = 3,
-  kIotaWeaveCloudStateRegistrationOAuth = 4,
-  kIotaWeaveCloudStateRegistrationComplete = 5,
-  kIotaWeaveCloudStateWipeout = 6,
+  kIotaWeaveCloudStateRegistrationOAuth = 3,
+  kIotaWeaveCloudStateRegistrationComplete = 4,
+  kIotaWeaveCloudStateWipeout = 5,
 } IotaWeaveCloudState;
+
+typedef enum {
+  kIotaWeaveCloudHelloUnknown = 0,
+  kIotaWeaveCloudHelloPending = 1,
+  kIotaWeaveCloudHelloComplete = 2
+} IotaWeaveCloudHelloState;
 
 typedef enum {
   kIotaWeaveCloudOAuthStateUnknown = 0,
@@ -40,37 +45,15 @@ typedef enum {
 } IotaWeaveCloudOAuthState;
 
 typedef enum {
-  kIotaWeaveCloudCommandQueueFetchStateUnknown = 0,
-  kIotaWeaveCloudCommandQueueFetchStatePending = 1,
-  kIotaWeaveCloudCommandQueueFetchStateComplete = 2,
-} IotaWeaveCloudCommandQueueFetchState;
-
-typedef enum {
-  kIotaWeaveCloudDeviceStateUnknown = 0,
-  kIotaWeaveCloudDeviceStateFullSyncPending = 1,
-  kIotaWeaveCloudDeviceStateFullSyncComplete = 2,
-  kIotaWeaveCloudDeviceStatePending = 3,
-  kIotaWeaveCloudDeviceStateComplete = 4,
+  kIotaWeaveCloudDeviceStateComplete = 0,
+  kIotaWeaveCloudDeviceStatePending = 1,
 } IotaWeaveCloudDeviceState;
-
-typedef enum {
-  kIotaWeaveCloudDeviceChannelTypeUnknown = 0,
-  kIotaWeaveCloudDeviceChannelTypePull = 1,
-  kIotaWeaveCloudDeviceChannelTypeGcm = 2,
-} IotaWeaveCloudDeviceChannelType;
-
-typedef struct {
-  IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
-  int64_t fetch_start_ms;
-} IotaWeaveCloudCommandQueueStateMachine;
 
 // TODO(jmccullough): Rate-limit.
 typedef struct {
   IotaWeaveCloudDeviceState device_state;
-  IotaWeaveCloudDeviceChannelType device_channel_type;
   IotaStateVersion pending_state_version;
   IotaStateVersion synced_state_version;
-  IotaStateVersion device_channel_state_version;
   int64_t sync_start_ms;
 } IotaWeaveCloudDeviceStateMachine;
 

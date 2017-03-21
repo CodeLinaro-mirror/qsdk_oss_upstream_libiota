@@ -265,6 +265,13 @@ static bool extract_hostname_path_(const char* url,
 static bool handle_response_(QcHttpClientProvider* qc_httpc,
                              IotaQcRequest* iota_qc_request,
                              IotaQcResponse* iota_qc_response) {
+#ifdef IOTA_LOG_HTTP_PACKETS
+  IOTA_LOG_INFO("RECEIVED");
+  IotaConstBuffer log_buffer =
+      iota_const_buffer(iota_qc_response->data, iota_qc_response->length);
+  IOTA_LOG_LINES_INFO(log_buffer);
+#endif
+
   IOTA_LOG_INFO(
       "Response for request:%d length:%d http_status_code:%d response_state:%d",
       iota_qc_request->response->request_id, iota_qc_response->length,
@@ -288,13 +295,6 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
   if (iota_qc_response->state < 0) {
     return false;
   }
-
-// TODO(borthakur): Remove debug logging of response payload.
-#if 0
-  for (int i = 0; i < iota_qc_response->length; i++) {
-    A_PRINTF("%c", iota_qc_response->data[i]);
-  }
-#endif
 
   IotaHttpClientResponse* iota_response = iota_qc_request->response;
   iota_response->http_status_code = iota_qc_response->http_status_code;

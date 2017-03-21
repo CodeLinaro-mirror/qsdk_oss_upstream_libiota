@@ -17,6 +17,7 @@
 #include "platform/qc4010/daemon.h"
 
 #include "base.h"
+#include "qcom_misc.h"
 #include "qcom_timer.h"
 
 #include "threadx/tx_api.h"
@@ -175,6 +176,11 @@ static void process_queue_(IotaDaemon* daemon, unsigned long wait_ms) {
         if (daemon->providers.httpc->set_connected != NULL) {
           daemon->providers.httpc->set_connected(
               daemon->providers.httpc, event.u.connectivity_job.connected);
+        }
+
+        // Do not immediately process any more jobs if we get connected.
+        if (qc_daemon->is_connected) {
+          return;
         }
         break;
       case kDaemonEventTypeWipeout:
@@ -370,7 +376,15 @@ IotaDaemon* qc_iota_daemon_create(IotaDevice* device,
   daemon->cloud =
       iota_weave_cloud_create(&daemon->settings, device, &daemon->providers);
 
-  IOTA_LOG_TEST("Iota Daemon created, version: %s", IOTA_VERSION_STRING);
+  A_CHAR ignore[20];
+  A_CHAR system_version_str[20];
+  memset(system_version_str, 0, sizeof(system_version_str));
+  if (qcom_firmware_version_get(ignore, ignore, system_version_str, ignore) ==
+      A_OK) {
+    iota_daemon_set_platform_info("qc4010", system_version_str);
+  }
+
+  IOTA_LOG_TEST("Iota Daemon created");
   IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_CREATE_LOG_STR);
   return (IotaDaemon*)qc_daemon;
 }

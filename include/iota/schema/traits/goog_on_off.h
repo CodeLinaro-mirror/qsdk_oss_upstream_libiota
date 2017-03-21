@@ -42,12 +42,21 @@ static const char kGoogOnOff_Name[] = "onOff";
 // Forward declaration of main trait struct.
 typedef struct GoogOnOff_ GoogOnOff;
 
+typedef GoogOnOff_Errors GoogOnOff_SetConfig_Errors;
+
+typedef struct { GoogOnOff_SetConfig_Errors code; } GoogOnOff_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogOnOff_SetConfig_Error error;
+  GoogOnOff_SetConfig_Results result;
+} GoogOnOff_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogOnOff_SetConfig_Handler)(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogOnOff trait. */
@@ -69,7 +78,7 @@ void GoogOnOff_destroy(GoogOnOff* self);
 /** Dispatch a command targeted at this GoogOnOff trait. */
 IotaStatus GoogOnOff_dispatch(GoogOnOff* self,
                               IotaTraitCommandContext* command_context,
-                              IotaBuffer* result);
+                              IotaTraitDispatchResponse* response);
 
 GoogOnOff_State* GoogOnOff_get_state(GoogOnOff* self);
 

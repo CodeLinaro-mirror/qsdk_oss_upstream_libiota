@@ -30,6 +30,7 @@ from distutils.spawn import find_executable
 import iota_common
 import iota_device
 from stats import Stats
+from status import *
 
 WEAVE_CLIENT = 'weave_client.sh'
 WLAN_CONNECT_TIMEOUT_SECS = 30
@@ -80,7 +81,8 @@ def check_device_online(tolerance_time, tctxt):
   tctxt.stat_obj.register_variable('online_time', finer_stats=True)
   while True:
     if tctxt.device_status is DeviceStatus.DEVICE_REGISTERED:
-      if tctxt.verify_connection_status_online(WEAVE_CLIENT_DELAY, log_file):
+      if is_success(tctxt.verify_connection_status_online(WEAVE_CLIENT_DELAY,
+                                                          log_file)):
         if not tctxt.device_online_state:
           tctxt.event_logger('Device switching state from offline to online')
         tctxt.device_online_state = True
@@ -150,6 +152,8 @@ class TestContext(object):
 
     self.device_status = DeviceStatus.DEVICE_UNINITIALIZED
     self.delay = args.delay
+    self.result_dir = args.result_dir
+    self.manifest_id = args.manifest_id
 
     self.stat_write_thread = threading.Thread(target=write_stats,
                                               args=(self.stat_obj,
@@ -181,6 +185,7 @@ class TestContext(object):
                   'force': False,
                   'binary_path': None,
                   'instance_name': None,
+                  'manifest_id': None,
                   'result_dir': RESULT_DIR,
                   'delay': DELAY_DEFAULT}
       nm_dict = vars(args)
@@ -233,7 +238,7 @@ class TestContext(object):
 
   def __get_ticket(self):
     """Use weave_client and generate a regisration ticket."""
-    ticket = self.client_obj.get_ticket()
+    ticket = self.client_obj.get_ticket(self.manifest_id)
     if not ticket:
       raise RuntimeError('Failed to get registration ticket')
     else:
@@ -372,9 +377,13 @@ class TestContext(object):
 
     # Check server state after delay so that enough time is provided for
     # state to be updated in server.
-    return self.client_obj.device_resource_cmd(self.device_id,
-                                               out_file,
-                                               expect_list)
+    test_success = self.client_obj.device_resource_cmd(self.device_id,
+                                                       out_file,
+                                                       expect_list)
+    if test_success:
+      return StatusCode.SUCCESS
+    else:
+      return StatusCode.CONNECTION_STATUS_OFFLINE
 
   def verify_powerswitch_server_changes(self, test_delay, out_file, is_on):
     return self.verify_device_resource_output(
@@ -504,11 +513,11 @@ class TestContext(object):
 
 
 # TODO(shyamsundarp) move this method to client.py
-def weave_cmd_arg_constructor(category, field, value):
+def weave_cmd_arg_constructor(category, field, value, component):
   cmd = []
   cmd.append('command')
   cmd.append('-n')
-  cmd.append(category + '.setConfig')
+  cmd.append(component + '/' + category + '.setConfig')
   cmd.append(field + '=' + value)
   cmd.append('-d')
   return cmd

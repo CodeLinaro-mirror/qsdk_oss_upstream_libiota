@@ -42,20 +42,42 @@ static const char kTestArrayTest_Name[] = "_arrayTest";
 // Forward declaration of main trait struct.
 typedef struct TestArrayTest_ TestArrayTest;
 
+typedef TestArrayTest_Errors TestArrayTest_NestedParams_Errors;
+
+typedef struct {
+  TestArrayTest_NestedParams_Errors code;
+} TestArrayTest_NestedParams_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  TestArrayTest_NestedParams_Error error;
+  TestArrayTest_NestedParams_Results result;
+} TestArrayTest_NestedParams_Response;
+
 /** Callback for the NestedParams command. */
 typedef IotaTraitCallbackStatus (*TestArrayTest_NestedParams_Handler)(
     TestArrayTest* self,
     TestArrayTest_NestedParams_Params* params,
-    TestArrayTest_NestedParams_Results* result,
-    TestArrayTest_Errors* errors,
+    TestArrayTest_NestedParams_Response* response,
     void* user_data);
+
+typedef TestArrayTest_Errors TestArrayTest_SetConfig_Errors;
+
+typedef struct {
+  TestArrayTest_SetConfig_Errors code;
+} TestArrayTest_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  TestArrayTest_SetConfig_Error error;
+  TestArrayTest_SetConfig_Results result;
+} TestArrayTest_SetConfig_Response;
 
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*TestArrayTest_SetConfig_Handler)(
     TestArrayTest* self,
     TestArrayTest_SetConfig_Params* params,
-    TestArrayTest_SetConfig_Results* result,
-    TestArrayTest_Errors* errors,
+    TestArrayTest_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the TestArrayTest trait. */
@@ -80,7 +102,7 @@ void TestArrayTest_destroy(TestArrayTest* self);
 /** Dispatch a command targeted at this TestArrayTest trait. */
 IotaStatus TestArrayTest_dispatch(TestArrayTest* self,
                                   IotaTraitCommandContext* command_context,
-                                  IotaBuffer* result);
+                                  IotaTraitDispatchResponse* response);
 
 TestArrayTest_State* TestArrayTest_get_state(TestArrayTest* self);
 

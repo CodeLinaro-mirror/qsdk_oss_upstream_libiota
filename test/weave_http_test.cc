@@ -30,11 +30,12 @@ namespace iota {
 namespace testing {
 namespace {
 
-static ssize_t unreachable_callback_(IotaStatus request_status,
-                                     IotaHttpClientResponse* response,
-                                     void* user_data) {
-  assert(false);
-  return iota_buffer_get_length(&response->data_buf);
+IotaStatus requestStatus = kIotaStatusSuccess;
+static ssize_t callback_(IotaStatus request_status,
+                         IotaHttpClientResponse* response,
+                         void* user_data) {
+  requestStatus = request_status;
+  return 0;
 }
 
 TEST(WeaveHttpTest, GetFailEarlyUrl) {
@@ -50,10 +51,10 @@ TEST(WeaveHttpTest, GetFailEarlyUrl) {
       iota_const_buffer_from_string(big_path.data()),
   };
 
-  EXPECT_NE(kIotaStatusSuccess, iota_weave_cloud_send_get_with_oauth_(
-                                    daemon.cloud(), url_pieces,
-                                    sizeof(url_pieces) / sizeof(url_pieces[0]),
-                                    nullptr, 0, unreachable_callback_));
+  iota_weave_cloud_send_get_with_oauth_(
+      daemon.cloud(), url_pieces, sizeof(url_pieces) / sizeof(url_pieces[0]),
+      NULL, nullptr, 0, callback_);
+  EXPECT_EQ(kIotaStatusHttpUrlTooLong, requestStatus);
 }
 
 }  //  namespace

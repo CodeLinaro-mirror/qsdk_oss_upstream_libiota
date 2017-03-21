@@ -29,8 +29,12 @@ extern "C" {
 #include "iota/provider/storage.h"
 #include "iota/status.h"
 
+static const char kDeviceIdPrefix[] = "devices/";
+
 #define IOTA_MAX_OAUTH2_TOKEN_LEN 512
-#define IOTA_MAX_GCM_REGISTRATION_ID_LEN 256
+#define IOTA_MAX_DEVICE_ID_LEN 64
+#define IOTA_MAX_DEVICE_NAME_LEN \
+  IOTA_MAX_DEVICE_ID_LEN + sizeof(kDeviceIdPrefix)
 
 typedef struct {
   const char* oauth2_api_key;
@@ -40,17 +44,21 @@ typedef struct {
 
 typedef struct {
   IotaOauth2Keys oauth2_keys;
-
-  char device_id[IOTA_MAX_OAUTH2_TOKEN_LEN];
+  char device_name[IOTA_MAX_DEVICE_NAME_LEN];
+  char* device_id;
   char oauth2_refresh_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   char oauth2_access_token[IOTA_MAX_OAUTH2_TOKEN_LEN];
   int32_t oauth2_expiration_time;
 
-  char gcm_registration_id[IOTA_MAX_GCM_REGISTRATION_ID_LEN];
-
   uint32_t version;
   uint32_t persisted_version;
 } IotaSettings;
+
+/**
+ * Initialize the settings by adding the devices prefix to the device name and
+ * setting the device_id pointer to after the prefix.
+ */
+void iota_settings_init(IotaSettings* settings);
 
 bool iota_settings_has_oauth2_api_keys(const IotaSettings* settings);
 
@@ -68,9 +76,6 @@ IotaStatus iota_settings_set_oauth2_refresh_token(IotaSettings* settings,
 IotaStatus iota_settings_set_oauth2_access_token(IotaSettings* settings,
                                                  const IotaConstBuffer* token,
                                                  time_t expiration_time);
-
-IotaStatus iota_settings_set_gcm_registration_id(IotaSettings* settings,
-                                                 const IotaConstBuffer* id);
 
 /**
  * Returns true if any of the fields have been mutated by a set_ function and

@@ -25,15 +25,6 @@ extern "C" {
 #endif
 
 /**
- * Returns true if the device is not registered with GCM and should request a
- * new GCM registration ID.
- */
-static inline bool iota_gcm_state_should_register(
-    IotaGcmStateMachine* gcm_fsm) {
-  return gcm_fsm->state == kIotaGcmUnknown;
-}
-
-/**
  * Returns true if the device is registered with GCM and should connect to
  * establish the notification channel.
  */
@@ -45,12 +36,6 @@ bool iota_gcm_state_should_connect(IotaGcmStateMachine* gcm_fsm,
  * state is unknown.
  */
 void iota_gcm_state_set_unknown(IotaGcmStateMachine* gcm_fsm);
-
-/**
- * Sets the state machine to denote that the GCM registration request is
- * pending.
- */
-void iota_gcm_state_set_registration_pending(IotaGcmStateMachine* gcm_fsm);
 
 /**
  * Sets the state machine to disconnected.

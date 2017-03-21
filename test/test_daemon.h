@@ -37,11 +37,10 @@ class OnOffHandler {
  public:
   virtual ~OnOffHandler() {}
 
-  MOCK_METHOD4(SetConfig,
+  MOCK_METHOD3(SetConfig,
                IotaTraitCallbackStatus(GoogOnOff* on_off_trait,
                                        GoogOnOff_SetConfig_Params* params,
-                                       GoogOnOff_SetConfig_Results* result,
-                                       GoogOnOff_Errors* error));
+                                       GoogOnOff_SetConfig_Response* response));
 };
 
 class TestDaemon {
@@ -61,44 +60,26 @@ class TestDaemon {
   using TraitCreationFunction = std::function<std::vector<IotaTrait*>(void)>;
 
   /**
-   * Returns a hard-coded full registration string corresponding to the default
+   * Returns a hard-coded full claim string corresponding to the default
    * traits in the TestDaemon.
    */
-  static std::string FullDeviceRegistration();
-
-  /**
-   * Returns a hard-coded full state update string corresponding to the default
-   * device update for the traits in the TestDaemon.
-   */
-  static std::string FullDeviceUpdate();
-
-  /**
-   * Returns a hard-coded state update string corresponding to the specified
-   * state.
-   */
-  static std::string OnOffStateUpdate(GoogOnOff_OnOffState state);
+  static std::string DeviceClaim();
 
   /**
    * Returns a hard-coded patch state update string corresponding to the
    * specified state.
    */
-  static std::string OnOffPatchStateUpdate(GoogOnOff_OnOffState state);
+  static std::string OnOffPatchStateUpdate(int version,
+                                           GoogOnOff_OnOffState state);
 
   /**
    * Returns a hard-coded patch state update string corresponding to the
    * specified state.
    */
   static std::string OnOffBrightnessPatchStateUpdate(
+      int version,
       GoogOnOff_OnOffState onoff_state,
       GoogBrightness_State* brightness_state);
-
-  /**
-   * Returns a hard-coded device channel update corresponding to the specified
-   * channel type.
-   */
-  static std::string DeviceChannelUpdate(
-      IotaWeaveCloudDeviceChannelType device_channel_type,
-      std::string gcm_registration_id);
 
   /**
    * Returns a hard-coded GCM registration response corresponding to the
@@ -128,8 +109,6 @@ class TestDaemon {
 
   IotaSettings* settings();
 
-  GoogDevice* goog_device() { return iota_daemon_get_goog_device(daemon()); }
-
   GoogOnOff* on_off() { return onoff_; }
 
   GoogBrightness* brightness() { return brightness_; }
@@ -154,6 +133,8 @@ class TestDaemon {
 
   void FakeOAuthRegister(time_t access_expiration_time);
 
+  void FakeHelloReset();
+
   void FakeGcmReset();
 
   void FakeGcmRegister();
@@ -161,12 +142,6 @@ class TestDaemon {
   void FakeGcmConnect();
 
   void FakeGcmDisable();
-
-  // Fake succesful notification/queue synchronization.
-  void FakeGcmSynchronization();
-
-  // Sets all strings in the GoogDevice_State to the longest possible values.
-  void SetMaximalGoogDeviceState();
 
   // Sets the capacity of the weave scratch buffer to enable forcing overflows.
   // Can currently only shrink the capacity.

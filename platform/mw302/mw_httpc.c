@@ -123,20 +123,25 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
     }
 
     if (ret > 0) {
-      iota_buffer_set_length(&response->data_buf,
-                             iota_buffer_get_length(&response->data_buf) + ret);
-      request->timeout_ticks =
-          os_total_ticks_get() + os_msec_to_ticks(request->timeout);
+#ifdef IOTA_LOG_HTTP_PACKETS
+    IOTA_LOG_INFO("RECEIVED");
+    IotaConstBuffer log_buffer = iota_const_buffer((uint8_t*)buf, ret);
+    IOTA_LOG_LINES_INFO(log_buffer);
+#endif
 
-      if (request->stream_response_callback != NULL) {
-        ssize_t consumed = request->stream_response_callback(
-            request->request_status, response, request->user_data);
-        if (consumed > 0) {
-          iota_buffer_consume(&response->data_buf, consumed);
-        } else if (consumed < 0) {
-          IOTA_LOG_ERROR("stream_response_callback rv=%d, closing.", consumed);
-          release_request_(iota_provider, request);
-        }
+    iota_buffer_set_length(&response->data_buf,
+                           iota_buffer_get_length(&response->data_buf) + ret);
+    request->timeout_ticks =
+        os_total_ticks_get() + os_msec_to_ticks(request->timeout);
+
+    if (request->stream_response_callback != NULL) {
+      ssize_t consumed = request->stream_response_callback(
+          request->request_status, response, request->user_data);
+      if (consumed > 0) {
+        iota_buffer_consume(&response->data_buf, consumed);
+      } else if (consumed < 0) {
+        IOTA_LOG_ERROR("stream_response_callback rv=%d, closing.", consumed);
+        release_request_(iota_provider, request);
       }
     }
   }

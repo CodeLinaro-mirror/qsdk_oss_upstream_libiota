@@ -17,7 +17,6 @@
 import time
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
-from autotest_lib.utils import device_traits
 from autotest_lib.utils.test_context import TestContext
 
 
@@ -45,27 +44,13 @@ class iota_device_traits(test.test):
       raise error.TestFail('Cannot proceed test with registration failure')
 
     fail_thresh_dict = {}
-    sub_tests = ['name',
-                 'description',
-                 'location'] + tctxt.get_all_device_test()
+    sub_tests = tctxt.get_all_device_test()
     for sub_test in sub_tests:
       fail_thresh_dict[sub_test] = fail_thresh
     tctxt.register_failure_threshold(fail_thresh_dict, test_cnt, False, error)
 
     for i in range(test_cnt):
       print 'Test iteration: %d' % i
-
-      # device tests
-      if device_traits.check_name_success(tctxt, 'autotest name') is False:
-        tctxt.fail_handle('name', 'set name test failed.')
-
-      if device_traits.check_description_success(
-          tctxt, 'autotest desc') is False:
-        tctxt.fail_handle('description', 'set description test failed.')
-
-      if device_traits.check_location_success(
-          tctxt, 'autotest loc') is False:
-        tctxt.fail_handle('location', 'set location test failed.')
 
       # iota device tests
       tctxt.run_all_device_test()

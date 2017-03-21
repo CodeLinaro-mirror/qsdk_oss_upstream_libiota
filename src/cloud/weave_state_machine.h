@@ -25,58 +25,10 @@ extern "C" {
 #endif
 
 /**
- * Returns true if the device has not made the device boot command queue query.
- */
-bool iota_weave_cloud_should_get_initial_command_queue(IotaWeaveCloud* cloud);
-
-/**
- * Returns true if the device should poll the command queue based on the polling
- * interval and other configuration.  Predicated on the device being registered
- * and oauth being up to date.
- */
-bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud);
-
-/**
- * Sets the state machine to initiate a command queue fetch at the next
- * opportunity.
- */
-void iota_weave_cloud_command_queue_state_request_fetch(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm);
-
-/**
- * Logs the failure timing of the last fetch and requests a new sync.
- */
-void iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
-    IotaTimeProvider* time_provider);
-
-/**
- * Sets the state machine into the pending state.
- */
-void iota_weave_cloud_command_queue_state_set_pending(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
-    IotaTimeProvider* time_provider);
-
-/**
- * Sets the state machine to complete and updates the next poll time.
- */
-void iota_weave_cloud_command_queue_state_set_complete(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
-    IotaTimeProvider* time_provider);
-
-/**
  * Returns true if the device state should be updated based on whether it is up
  * to date for this boot or the device state has changed.
  */
 bool iota_weave_cloud_should_update_device_state(IotaWeaveCloud* cloud);
-
-/**
- * Returns true if the device state has not been fully synced.
- */
-static inline bool is_iota_weave_cloud_device_state_full_sync_required(
-    IotaWeaveCloudDeviceStateMachine* device_fsm) {
-  return device_fsm->device_state == kIotaWeaveCloudDeviceStateUnknown;
-}
 
 /**
  * Returns the version that has been synced with the service.
@@ -86,24 +38,28 @@ static inline IotaStateVersion iota_weave_cloud_device_state_get_synced_version(
   return device_fsm->synced_state_version;
 }
 
-/**
- * Request a full sync to recover from failures in partial state updates.
- */
-void iota_weave_cloud_device_state_request_full_sync(
+void iota_weave_cloud_device_state_request_sync(
     IotaWeaveCloudDeviceStateMachine* device_fsm);
 
 /**
- * Sets the state machine to a pending full sync.
+ * Set the initial state update state to unknown.
  */
-void iota_weave_cloud_device_state_set_full_sync_pending(
-    IotaWeaveCloudDeviceStateMachine* device_fsm,
-    IotaStateVersion pending,
-    IotaTimeProvider* time_provider);
+void iota_weave_cloud_initial_state_update_set_unknown(IotaWeaveCloud* cloud);
 
 /**
- * Sets the state machine to a pending partial sync.
+ * Set the initial state update state to pending.
  */
-void iota_weave_cloud_device_state_set_partial_sync_pending(
+void iota_weave_cloud_initial_state_update_set_pending(IotaWeaveCloud* cloud);
+
+/**
+ * Set the initial state update state to complete.
+ */
+void iota_weave_cloud_initial_state_update_set_complete(IotaWeaveCloud* cloud);
+
+/**
+ * Sets the state machine to a pending sync.
+ */
+void iota_weave_cloud_device_state_set_sync_pending(
     IotaWeaveCloudDeviceStateMachine* device_fsm,
     IotaStateVersion pending,
     IotaTimeProvider* time_provider);
@@ -128,14 +84,6 @@ void iota_weave_cloud_device_state_set_failure(
 void iota_weave_cloud_log_timing(const char* label,
                                  int64_t start_ms,
                                  IotaTimeProvider* time_provider);
-
-/**
- * Sets the device channel to the specified type and notes the change on the
- * device.
- */
-void iota_weave_cloud_device_set_channel_type(
-    IotaWeaveCloud* cloud,
-    IotaWeaveCloudDeviceChannelType device_channel_type);
 
 #ifdef __cplusplus
 }

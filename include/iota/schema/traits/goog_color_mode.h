@@ -61,7 +61,7 @@ void GoogColorMode_destroy(GoogColorMode* self);
 /** Dispatch a command targeted at this GoogColorMode trait. */
 IotaStatus GoogColorMode_dispatch(GoogColorMode* self,
                                   IotaTraitCommandContext* command_context,
-                                  IotaBuffer* result);
+                                  IotaTraitDispatchResponse* response);
 
 GoogColorMode_State* GoogColorMode_get_state(GoogColorMode* self);
 

@@ -33,6 +33,10 @@ using ::testing::_;
 namespace iota {
 namespace testing {
 
+void TestHttpcProvider::SetSendRequestResponse(IotaStatus status) {
+  send_request_response_ = status;
+}
+
 static IotaStatus send_request_(IotaHttpClientProvider* provider,
                                 IotaHttpClientRequest* request,
                                 IotaHttpClientRequestId* request_id) {
@@ -128,8 +132,10 @@ TestHttpcProvider::TestHttpcProvider() {
 
 IotaStatus TestHttpcProvider::SendRequest(IotaHttpClientRequest* request,
                                           IotaHttpClientRequestId* request_id) {
-  SendRequestInternal(request, request_id);
-  return kIotaStatusSuccess;
+  if (send_request_response_ == kIotaStatusSuccess) {
+    SendRequestInternal(request, request_id);
+  }
+  return send_request_response_;
 }
 
 void TestHttpcProvider::SendRequestInternal(

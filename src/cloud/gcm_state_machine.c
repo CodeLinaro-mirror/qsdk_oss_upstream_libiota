@@ -21,9 +21,6 @@ const char* iota_gcm_state_to_string(IotaGcmState state) {
     case kIotaGcmUnknown:
       return "GcmUnknown";
 
-    case kIotaGcmRegistrationPending:
-      return "GcmRegistrationPending";
-
     case kIotaGcmDisconnected:
       return "GcmDisconnected";
 
@@ -51,13 +48,8 @@ void iota_gcm_state_set_unknown(IotaGcmStateMachine* gcm_fsm) {
   gcm_fsm->state = kIotaGcmUnknown;
 }
 
-void iota_gcm_state_set_registration_pending(IotaGcmStateMachine* gcm_fsm) {
-  gcm_fsm->state = kIotaGcmRegistrationPending;
-}
-
 void iota_gcm_state_set_disconnected(IotaGcmStateMachine* gcm_fsm) {
   gcm_fsm->state = kIotaGcmDisconnected;
-  gcm_fsm->queue_desynchronized = true;
 }
 
 void iota_gcm_state_set_connection_pending(IotaGcmStateMachine* gcm_fsm) {

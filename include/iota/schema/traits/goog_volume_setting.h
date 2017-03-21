@@ -42,12 +42,23 @@ static const char kGoogVolumeSetting_Name[] = "volumeSetting";
 // Forward declaration of main trait struct.
 typedef struct GoogVolumeSetting_ GoogVolumeSetting;
 
+typedef GoogVolumeSetting_Errors GoogVolumeSetting_SetConfig_Errors;
+
+typedef struct {
+  GoogVolumeSetting_SetConfig_Errors code;
+} GoogVolumeSetting_SetConfig_Error;
+
+/** Definition for either an error or result response on setconfig. */
+typedef union {
+  GoogVolumeSetting_SetConfig_Error error;
+  GoogVolumeSetting_SetConfig_Results result;
+} GoogVolumeSetting_SetConfig_Response;
+
 /** Callback for the SetConfig command. */
 typedef IotaTraitCallbackStatus (*GoogVolumeSetting_SetConfig_Handler)(
     GoogVolumeSetting* self,
     GoogVolumeSetting_SetConfig_Params* params,
-    GoogVolumeSetting_SetConfig_Results* result,
-    GoogVolumeSetting_Errors* errors,
+    GoogVolumeSetting_SetConfig_Response* response,
     void* user_data);
 
 /** Command handlers for the GoogVolumeSetting trait. */
@@ -71,7 +82,7 @@ void GoogVolumeSetting_destroy(GoogVolumeSetting* self);
 /** Dispatch a command targeted at this GoogVolumeSetting trait. */
 IotaStatus GoogVolumeSetting_dispatch(GoogVolumeSetting* self,
                                       IotaTraitCommandContext* command_context,
-                                      IotaBuffer* result);
+                                      IotaTraitDispatchResponse* response);
 
 GoogVolumeSetting_State* GoogVolumeSetting_get_state(GoogVolumeSetting* self);
 

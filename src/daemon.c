@@ -19,7 +19,10 @@
 #include "iota/alloc.h"
 #include "iota/json_parser.h"
 #include "iota/json_encoder.h"
+#include "src/http_util.h"
 #include "src/log.h"
+
+#include <stdio.h>
 
 IotaDevice* iota_daemon_get_device(IotaDaemon* daemon) {
   return daemon->device;
@@ -44,54 +47,11 @@ void iota_daemon_destroy(IotaDaemon* daemon) {
   IOTA_FREE(daemon);
 }
 
-GoogDevice* iota_daemon_get_goog_device(IotaDaemon* daemon) {
-  return (GoogDevice*)iota_device_get_trait(daemon->device, 0);
-}
-
-IotaStatus iota_daemon_read_device_state(IotaDaemon* daemon,
-                                         GoogDevice_State* state) {
-  if (daemon->providers.storage == NULL) {
-    return kIotaStatusStorageError;
-  }
-  iota_buffer_reset(&daemon->cloud->scratch_buf);
-  uint8_t* bytes;
-  size_t length;
-  size_t capacity;
-  iota_buffer_get_bytes(&daemon->cloud->scratch_buf, &bytes, &length,
-                        &capacity);
-
-  size_t result_len = 0;
-  IotaStatus status = daemon->providers.storage->get(
-      daemon->providers.storage, kIotaStorageFileNameGoogDeviceState, bytes,
-      capacity, &result_len);
-
-  if (!is_iota_status_success(status)) {
-    return status;
-  }
-
-  IotaConstBuffer json_buffer = iota_const_buffer(bytes, result_len);
-
-  return GoogDevice_State_update_from_json(state, &json_buffer);
-}
-
-IotaStatus iota_daemon_write_device_state(IotaDaemon* daemon,
-                                          const GoogDevice_State* state) {
-  if (daemon->providers.storage == NULL) {
-    return kIotaStatusStorageError;
-  }
-  iota_buffer_reset(&daemon->cloud->scratch_buf);
-  if (!is_iota_status_success(
-          GoogDevice_State_to_json(state, &daemon->cloud->scratch_buf))) {
-    return kIotaStatusJsonSerializationFailed;
-  }
-
-  uint8_t* bytes;
-  size_t length;
-  size_t capacity;
-  iota_buffer_get_bytes(&daemon->cloud->scratch_buf, &bytes, &length,
-                        &capacity);
-
-  return daemon->providers.storage->put(daemon->providers.storage,
-                                        kIotaStorageFileNameGoogDeviceState,
-                                        bytes, length);
+void iota_daemon_set_platform_info(const char* platform_name,
+                                   const char* sdk_version) {
+  char system_info_str[32];
+  snprintf(system_info_str, sizeof(system_info_str), "%s/%s", platform_name,
+           sdk_version);
+  iota_http_set_user_agent_platform_info(system_info_str);
+  IOTA_LOG_INFO("Firmware Info: %s", iota_http_get_user_agent());
 }

@@ -19,7 +19,7 @@
 #include "iota/log.h"
 #include "iota/provider/daemon.h"
 
-extern GoogOutletDevice* g_outlet;
+extern GoogOutlet* g_outlet;
 
 IotaStatus (*outlet_app_on_off_trait_set_state)(GoogOnOff_OnOffState onoff) =
     NULL;
@@ -57,42 +57,10 @@ void outlet_brightness_trait_set_state(GoogBrightness* brightness,
                brightness_state);
 }
 
-IotaTraitCallbackStatus outlet_device_trait_setconfig(
-    GoogDevice* self,
-    GoogDevice_SetConfig_Params* params,
-    GoogDevice_SetConfig_Results* result,
-    GoogDevice_Errors* errors,
-    void* user_data) {
-  GoogDevice_State* device_state = GoogDevice_get_state(self);
-  IOTA_MAP_COPY_IF(params, device_state, name);
-  IOTA_MAP_COPY_IF(params, device_state, location);
-  IOTA_MAP_COPY_IF(params, device_state, description);
-
-  IotaDaemon* daemon = (IotaDaemon*)user_data;
-  IotaStatus status = iota_daemon_write_device_state(daemon, device_state);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_ERROR("Error saving device state: %d\n", status);
-  } else {
-    if (IOTA_MAP_HAS(params, name)) {
-      IOTA_LOG_TEST("Device Name set to %s", IOTA_MAP_GET(params, name));
-    }
-    if (IOTA_MAP_HAS(params, location)) {
-      IOTA_LOG_TEST("Device Location set to %s",
-                    IOTA_MAP_GET(params, location));
-    }
-    if (IOTA_MAP_HAS(params, description)) {
-      IOTA_LOG_TEST("Device Description set to %s",
-                    IOTA_MAP_GET(params, description));
-    }
-  }
-  return kIotaTraitCallbackStatusSuccess;
-}
-
 IotaTraitCallbackStatus outlet_on_off_trait_setconfig(
     GoogOnOff* self,
     GoogOnOff_SetConfig_Params* params,
-    GoogOnOff_SetConfig_Results* result,
-    GoogOnOff_Errors* errors,
+    GoogOnOff_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, state)) {
     IOTA_LOG_WARN("OnOff SetConfig missing state");
@@ -106,8 +74,7 @@ IotaTraitCallbackStatus outlet_on_off_trait_setconfig(
 IotaTraitCallbackStatus outlet_brightness_trait_setconfig(
     GoogBrightness* self,
     GoogBrightness_SetConfig_Params* params,
-    GoogBrightness_SetConfig_Results* result,
-    GoogBrightness_Errors* errors,
+    GoogBrightness_SetConfig_Response* response,
     void* user_data) {
   if (!IOTA_MAP_HAS(params, brightness)) {
     IOTA_LOG_WARN("Dimmer SetConfig missing brightness");
@@ -115,11 +82,11 @@ IotaTraitCallbackStatus outlet_brightness_trait_setconfig(
   }
   float target_brightness = IOTA_MAP_GET(params, brightness);
   if (target_brightness < 0 || target_brightness > 1) {
-    *errors = GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
+    response->error.code = GoogBrightness_ERROR_VALUE_OUT_OF_RANGE;
     return kIotaTraitCallbackStatusFailure;
   }
 
-  GoogOnOff* on_off = GoogOutletDevice_get_power_switch(g_outlet);
+  GoogOnOff* on_off = GoogOutlet_get_power_switch(g_outlet);
   GoogOnOff_OnOffState on_off_state =
       IOTA_MAP_GET(GoogOnOff_get_state(on_off), state);
 
