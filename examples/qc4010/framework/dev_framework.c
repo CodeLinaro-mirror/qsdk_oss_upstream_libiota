@@ -87,6 +87,10 @@ extern A_INT32 swat_wmiconfig_handle(A_INT32 argc, A_CHAR* argv[]);
 // Forward declarations.
 static A_INT32 store_wifi_credentials_(void);
 static A_INT32 attempt_wifi_reconnect_(void);
+static void daemon_create_and_connect_(void);
+
+static console_setup_callback_fn console_setup_callback_fn_ =
+    daemon_create_and_connect_;
 
 void dhcp_success_callback_(A_UINT32 ip, A_UINT32 mask, A_UINT32 gateway) {
   IOTA_LOG_INFO("Acquired dhcp");
@@ -165,7 +169,7 @@ void qc_event_callback_(IotaWeaveCloudEventType event_type,
   }
 }
 
-void daemon_create_and_connect_(void) {
+static void daemon_create_and_connect_(void) {
   qc_iota_daemon_create_and_run(config_.base.builder);
   qc_iota_daemon_set_event_callback(g_iota_daemon, qc_event_callback_, NULL);
   attempt_wifi_reconnect_();
@@ -470,7 +474,7 @@ static console_cmd_t dev_cli_commands[] = {
 #endif
 
 // Set up Iota console.
-void iota_console_setup(ULONG thread_context) {
+static void console_setup_(ULONG thread_context) {
   user_pre_init();
 
 #ifndef DISABLE_CLI
@@ -481,12 +485,11 @@ void iota_console_setup(ULONG thread_context) {
   if (config_.base.num_commands) {
     console_reg_cmds(config_.base.cli_commands, config_.base.num_commands);
   }
+#endif
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
-  daemon_create_and_connect_();
+  console_setup_callback_fn_();
+#ifndef DISABLE_CLI
   task_execute_cli_cmd(); /* Never returns */
-#else
-  IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
-  daemon_create_and_connect_();
 #endif
 }
 
@@ -559,14 +562,34 @@ void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {
              cli_command_size_in_bytes);
 
     if (tx_thread_create(&iota_console_thread_, "iota console thread",
-                         iota_console_setup, 0, thread_stack, kConsoleStackSize,
-                         16, 16, 4, TX_AUTO_START) != TX_SUCCESS) {
+                         console_setup_, 0, thread_stack, kConsoleStackSize, 16,
+                         16, 4, TX_AUTO_START) != TX_SUCCESS) {
       IOTA_LOG_ERROR("Error creating console thread");
       return;
     }
   }
 
   cdr_threadx_thread_init();
+}
+
+void qc_device_init(void* cli_commands,
+                    unsigned int num_commands,
+                    console_setup_callback_fn fn) {
+  // TODO(shyamsundarp): Usage of IotaFrameworkConfig should be avoided for
+  // device specific init.
+  QcIotaFrameworkConfig config = (QcIotaFrameworkConfig){
+      .base =
+          (IotaFrameworkConfig){
+              .cli_commands = cli_commands,
+              .num_commands = num_commands,
+              .builder = NULL,
+          },
+      .user_data = NULL,
+      .name = "qc_device",
+  };
+
+  console_setup_callback_fn_ = fn;
+  qc_iota_dev_framework_init(&config);
 }
 
 void qc_framework_main(QcIotaFrameworkConfig* config) {

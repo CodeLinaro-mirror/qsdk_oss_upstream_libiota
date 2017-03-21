@@ -50,7 +50,10 @@ struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
   void* user_data;
   IotaStatus request_status;
+  // TODO(shyamsundarp): Fold all bools into a single bitmask variable when
+  // there is a need to reduce memory usage.
   bool is_complete;
+  bool status_only;
   IotaHttpClientCallback stream_response_callback;
   IotaHttpClientCallback final_callback;
   A_INT32 http_client_handle;
@@ -296,7 +299,7 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
   IotaHttpClientResponse* iota_response = iota_qc_request->response;
   iota_response->http_status_code = iota_qc_response->http_status_code;
 
-  if (iota_qc_response->length > 0) {
+  if ((iota_qc_response->length > 0) && !iota_qc_request->status_only) {
     if (!iota_buffer_append(&iota_response->data_buf, iota_qc_response->data,
                             iota_qc_response->length)) {
       iota_response->truncated = true;
@@ -305,6 +308,8 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
     }
   }
 
+  // TODO(shyamsundarp) Investigate if it is ok to set request to
+  // complete inspite of data available in socket for status_only case.
   if (iota_qc_response->state == 0) {
     iota_qc_request->is_complete = true;
     return true;
@@ -537,6 +542,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .user_data = iota_request->user_data,
       .request_status = kIotaStatusSuccess,
       .is_complete = false,
+      .status_only = iota_request->status_only,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .is_http_connected = false,
@@ -766,8 +772,10 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
       // Disconnect so that other requests originating from the final callback
       // can proceed.
       disconnect_(qc_httpc, request);
-      request->final_callback(request->request_status, request->response,
-                              request->user_data);
+      if (request->final_callback) {
+        request->final_callback(request->request_status, request->response,
+                                request->user_data);
+      }
 
       IotaQcRequest* next = request->next;
       release_request_(qc_httpc, request);

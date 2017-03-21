@@ -41,8 +41,10 @@ struct IotaMwRequest_ {
   http_session_t handle;
   http_req_t req;
   http_resp_t* resp;
-
+  // TODO(shyamsundarp): Fold all bools into a single bitmask variable when
+  // there is a need to reduce memory usage.
   bool is_complete;
+  bool status_only;
   uint64_t timeout_ticks;
   uint32_t timeout;
   IotaStatus request_status;
@@ -100,25 +102,27 @@ static void read_from_request_(IotaHttpClientProvider* iota_provider,
 
   char* buf;
   size_t remaining_buf;
+  int ret = 0;
   iota_buffer_get_remaining_bytes(&response->data_buf, (uint8_t**)&buf,
                                   &remaining_buf);
 
-  // No space remaining.
-  if (remaining_buf <= 0) {
-    response->truncated = true;
-    request->is_complete = true;
-    return;
-  }
+  if (!request->status_only) {
+    // No space remaining.
+    if (remaining_buf <= 0) {
+      response->truncated = true;
+      request->is_complete = true;
+      return;
+    }
 
-  int ret = http_read_content(request->handle, buf, remaining_buf);
+    ret = http_read_content(request->handle, buf, remaining_buf);
 
-  if (ret < 0) {
-    // TODO(borthakur): Avoid use of reqeust_error for response errors.
-    request->request_status = kIotaStatusHttpRequestFailure;
-    return;
-  }
+    if (ret < 0) {
+      // TODO(borthakur): Avoid use of reqeust_error for response errors.
+      request->request_status = kIotaStatusHttpRequestFailure;
+      return;
+    }
 
-  if (ret > 0) {
+    if (ret > 0) {
 #ifdef IOTA_LOG_HTTP_PACKETS
     IOTA_LOG_INFO("RECEIVED");
     IotaConstBuffer log_buffer = iota_const_buffer((uint8_t*)buf, ret);
@@ -174,6 +178,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .response = iota_httpc_response_create(
           iota_request->status_only ? 0 : IOTA_HTTP_MAX_DATA_LENGTH),
       .user_data = iota_request->user_data,
+      .status_only = iota_request->status_only,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .next = mw_httpc->first_request,

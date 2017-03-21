@@ -72,6 +72,8 @@ typedef struct {
  */
 void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config);
 
+void mw_device_init(void* cli_commands, unsigned int num_commands);
+
 IotaDaemon* mw_framework_create_daemon(const char* name,
                                        IotaDevice* iota_device);
 int mw_framework_main(MwIotaFrameworkConfig* config);
