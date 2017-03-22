@@ -15,6 +15,10 @@ mkdir -p ~/src/iota_dimmer_codelab
 cp examples/mw302/dimmer_codelab/{build.mk,main.c} ~/src/iota_dimmer_codelab
 ```
 
+Modify the build.mk file as highlighted in [Building outside libiota
+tree](
+/platform/mw302/README.md#Building-a-device-outside-of-the-Iota-source-tree)
+
 # Handle the hardware state
 
 Copy the provided example snippets into the respective location in

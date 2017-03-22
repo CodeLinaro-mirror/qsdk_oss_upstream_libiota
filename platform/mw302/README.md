@@ -192,17 +192,22 @@ mkdir ~/src/my_iota_light
 cp examples/mw302/light/* ~/src/my_iota_light
 ```
 
-Next, edit `~/src/my_iota_light/build.mk` and change `iota_light` to be the
-desired name of your project, for example, here it is changed to
-`my_iota_light`:
+Next, replace `~/src/my_iota_light/build.mk` contents with the following:
 
 ```
+IOTA_ROOT ?= sdk/libiota
+# Include the common examples and dev-framework.
+real-subdir-y += $(IOTA_ROOT)/examples/common
+real-subdir-y += $(IOTA_ROOT)/examples/mw302/framework
+
 exec-y += my_iota_light
-my_iota_light-cflags-y := -I$(d)/. --specs=nosys.specs --std=c99
+my_iota_light-cflags-y := -I$(d)/. --std=c99
+my_iota_light-lflags-y := --specs=nosys.specs
 my_iota_light-objs-y := main.c
 ```
+*Note: The name is changed to `my_iota_light`.*
 
-Finally, cd to the top of the MW SDK bundle and build your app. *Note: the `make
+Finally, `cd` to the top of the MW SDK bundle and build your app. *Note: the `make
 clean` step is optional*.
 
 ```
