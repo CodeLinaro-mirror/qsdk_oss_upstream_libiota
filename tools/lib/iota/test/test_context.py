@@ -269,7 +269,7 @@ class TestContext(object):
         print 'Device id not found in weave_server.'
       return device_id
     else:
-      print 'Device id not found in ' + device_fd.before
+      print 'Device id not found in interactive stdout'
       return None
 
   def register_complete(self, device_id):
