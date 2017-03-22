@@ -43,7 +43,6 @@ class IotaDevice(object):
 import hvac_controller
 import light
 import outlet
-import television
 import wall_switch
 
 # TODO(shyamsundarp): Add implementation for other supported device types.
@@ -52,5 +51,4 @@ import wall_switch
 IOTA_DEVICE_DICT = {'LIGHT': light.Light,
                     'SWITCH': wall_switch.WallSwitch,
                     'OUTLET': outlet.Outlet,
-                    'TV': television.Television,
                     'AC_HEATING': hvac_controller.HvacController}
