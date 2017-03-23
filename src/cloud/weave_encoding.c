@@ -19,9 +19,7 @@
 #include "src/device.h"
 
 
-static const char kComponent[] = "component";
 static const char kPatch[] = "patch";
-static const char kPatches[] = "patches";
 static const char kStateName[] = "state";
 static const char kStatePatches[] = "statePatches";
 static const char kUpdateTimeMs[] = "updateTimeMs";
