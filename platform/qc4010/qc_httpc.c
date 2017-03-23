@@ -347,15 +347,15 @@ void http_response_callback_(void* context,
   UINT result =
       tx_queue_send(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
   if (result == TX_QUEUE_FULL) {
-    IOTA_LOG_WARN("Response queue full, dropping response for request: %d",
-                  request_id);
+    A_PRINTF("Response queue full, dropping response for request: %d\n",
+             request_id);
     if (response_state <= 0) {
       queue_full_failure_ = true;
     }
     iota_qc_response_destroy(iota_qc_response);
   } else if (result != TX_SUCCESS) {
-    IOTA_LOG_WARN(
-        "Response could not be enqueued, dropping response for request: %d",
+    A_PRINTF(
+        "Response could not be enqueued, dropping response for request: %d\n",
         request_id);
   }
 }
