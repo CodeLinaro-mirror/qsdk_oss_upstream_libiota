@@ -111,10 +111,10 @@ class TestContext(object):
     """Initialize Test Context object."""
 
     # Validate args
-    if args.device_type is None:
-      raise Exception('Cannot run test without device_type')
+    if args.platform is None:
+      raise Exception('Cannot run test without specifying platform type')
 
-    if args.device_type == 'host':
+    if args.platform == 'host':
       if args.binary_path is None:
         raise Exception('Cannot run test on host object without binary path.')
       if args.instance_name is None:
@@ -132,9 +132,8 @@ class TestContext(object):
     self.wifi_ssid = args.wifi_ssid
     self.wifi_pwd = args.wifi_pwd
 
-    self.devobj = iota_common.init_device_type(args.device_type,
-                                               args.usb_port,
-                                               args.sdk_root)
+    self.devobj = iota_common.init_board_type(args.platform,
+                                              args.usb_port)
     self.binary_path = args.binary_path
     self.instance_name = args.instance_name
     self.serial_log_file = args.log_file
@@ -173,7 +172,7 @@ class TestContext(object):
       args = parse_args(custom_arg)
     elif isinstance(arg_dict, dict):
       args = argparse.Namespace()
-      def_dict = {'device_type': None,
+      def_dict = {'platform': None,
                   'sdk_root': None,
                   'log_file': LOGFILE_DEFAULT,
                   'weave_client': WEAVE_CLIENT,
@@ -529,6 +528,13 @@ def parse_args(custom_arg=None):
       description='Iota Test Framework.')
 
   parser = iota_common.common_args(parser)
+
+  parser.add_argument(
+      '--platform',
+      help='type of platform - host/mw/qc',
+      type=str, default='host')
+  parser.add_argument('-f', '--force', dest='force', action='store_true',
+                      default=False)
 
   parser.add_argument(
       '-w', '--weave_client',

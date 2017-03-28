@@ -44,10 +44,10 @@ class Device(object):
   def get_long_name(self):
     return self.long_name
 
-  def build(self):
+  def build(self, iota_device, build_flags):
     raise NotImplementedError
 
-  def flash(self):
+  def flash(self, iota_device):
     raise NotImplementedError
 
   def platform_connect(self,
@@ -64,7 +64,11 @@ class Device(object):
               event_logger,
               binary_path=None,
               instance_name=None):
-    self.platform_connect(log_file, stat_obj, event_logger, binary_path, instance_name)
+    self.platform_connect(log_file,
+                          stat_obj,
+                          event_logger,
+                          binary_path,
+                          instance_name)
     self.device_fd.set_log_prefix(EXPECT_LOG_PREFIX)
 
   # Common functionality for all devices
@@ -108,4 +112,6 @@ class Device(object):
     """Send and expect commands using device_fd."""
     print 'Sending device cmd: %s' % command
     self.device_fd.send(command)
-    return self.device_fd.expect_pattern_list(expect_pattern, timeout, ignore_prefix=ignore_prefix)
+    return self.device_fd.expect_pattern_list(expect_pattern,
+                                              timeout,
+                                              ignore_prefix=ignore_prefix)

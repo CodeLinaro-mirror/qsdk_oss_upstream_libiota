@@ -21,7 +21,7 @@ class IotaHost(connected_host.ConnectedHost):
         self.test_args = {}
         if 'afe_host' in dargs:
           afe_host = dargs['afe_host']
-          keys = ['device_type', 'usb_port', 'binary_path', 'weave_client',
+          keys = ['platform', 'usb_port', 'binary_path', 'weave_client',
                   'wifi_ssid', 'wifi_pwd', 'instance_name', 'manifest_id']
           for k in keys:
             v = afe_host.attributes.get(k)

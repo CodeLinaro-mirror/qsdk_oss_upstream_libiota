@@ -23,9 +23,6 @@ from device import Device
 from interactive import InteractiveFile
 import serial
 
-BUILD_COMMAND = ['make', '-j', 'APP=sdk/libiota/examples/mw302/iota_samples.mk',
-                 'CYASSL_FEATURE_PACK=fp5', 'EXTRA_COMMON_FLAGS="-DAUTOTEST"']
-CLEAN_COMMAND = ['make', '-j', 'clean']
 FLASH_PROG = 'sdk/tools/OpenOCD/flashprog.py'
 SERIAL_TIMEOUT_SECS = 10
 WLAN_CONNECT_TIMEOUT_SECS = 30
@@ -38,49 +35,67 @@ SET_TIME_CMD = 'time-set-posix'
 class Mw300(Device):
   """Mw300 device specific code."""
 
-  def __init__(self, usb_port, marvell_sdk_root):
+  @classmethod
+  def init_args(cls, platform_parser):
+    """MW argument parser options."""
+    parser = platform_parser.add_parser('mw', help='MW platform args')
+    parser.add_argument(
+        '--full_flash', dest='full_flash',
+        help='set this to flash all firmware to mw', action='store_true')
+    parser.add_argument(
+        '--no_full_flash', dest='full_flash',
+        help='set this to flash only mcu firmware to mw', action='store_false')
+    parser.set_defaults(full_flash=True)
+    parser.add_argument(
+        '--sdk_root', help='Directory holding the MW SDK', required=True)
+
+  def __init__(self, usb_port, args):
     Device.__init__(self, 'mw', 'Marvell - Mw300')
-    self.sdk_dir = marvell_sdk_root
     self.usb_port = usb_port
     self.shell_prompt = SHELL_PROMPT
+    self.args = args
 
   def __get_sdk_dir(self):
     # make sure the sdk_directory exists
-    if not self.sdk_dir:
+    if not self.args.sdk_root:
       raise IOError('marvell_sdk_root not defined')
 
-    self.sdk_dir = os.path.expanduser(self.sdk_dir)
-    if not os.path.isdir(self.sdk_dir):
-      raise IOError(self.sdk_dir + ' is not a valid directory')
+    self.args.sdk_root = os.path.expanduser(self.args.sdk_root)
+    if not os.path.isdir(self.args.sdk_root):
+      raise IOError(self.args.sdk_root + ' is not a valid directory')
 
-    return self.sdk_dir
+    return self.args.sdk_root
 
-  def build(self):
+  def build(self, iota_device, build_flags):
     print 'Marvell build start'
     sdk_dir = self.__get_sdk_dir()
-    subprocess.check_call(CLEAN_COMMAND, cwd=sdk_dir)
-    subprocess.check_call(BUILD_COMMAND, cwd=sdk_dir)
+    clean_command = ['make', '-j', 'clean']
+    subprocess.check_call(clean_command, cwd=sdk_dir)
+    build_command = ['make', '-j',
+                     'APP=sdk/libiota/examples/mw302/iota_samples.mk',
+                     'CYASSL_FEATURE_PACK=fp5', build_flags]
+    subprocess.check_call(build_command, cwd=sdk_dir)
     print 'Marvell build done'
 
-  def flash(self):
+  def flash(self, iota_device):
     print 'Flashing Marvell board'
     sdk_dir = self.__get_sdk_dir()
 
-    # TODO(shyamsundarp): It would be good to avoid flashing layout, boot2,
-    # wififw as these are needed only in cases where the sdk is changed.
-    # An option to only flash the iota binary would significantly reduce the
-    # flash time.
-    flash_command = [
-        FLASH_PROG, '-l', 'sdk/libiota/examples/mw302/framework/layout.txt',
-        '--boot2', 'bin/mw300_defconfig/boot2.bin',
-        '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz',
-        '--mcufw',
-        'bin/mw300_defconfig/mw300_rd/iota_light.bin',
+    flash_command = [FLASH_PROG]
+    if self.args.full_flash:
+      flash_command += [
+          '-l', 'sdk/libiota/examples/mw302/framework/layout.txt',
+          '--boot2', 'bin/mw300_defconfig/boot2.bin',
+          '--wififw', 'wifi-firmware/mw30x/mw30x_uapsta_14.76.36.p103.bin.xz']
+
+    flash_command += [
+        '--mcufw', 'bin/mw300_defconfig/mw300_rd/iota_' + iota_device + '.bin',
         '-r']
     print flash_command
 
     subprocess.check_call(flash_command, cwd=sdk_dir)
     time.sleep(WAIT_AFTER_FLASH_SECS)
+    print 'Flashing Marvell board done'
 
   def __open_serial(self, serial_device):
     ser = serial.Serial(serial_device, 115200, timeout=SERIAL_TIMEOUT_SECS)
@@ -90,7 +105,8 @@ class Mw300(Device):
 
   def disconnect_wifi(self):
     self.device_fd.send('help\r')
-    status = self.send_and_expect('wlan-disconnect\r', ['# '], ignore_prefix=True)
+    status = self.send_and_expect('wlan-disconnect\r', ['# '],
+                                  ignore_prefix=True)
     # Sleep to ensure that the disconnect completed before sending other
     # commands.
     time.sleep(2)

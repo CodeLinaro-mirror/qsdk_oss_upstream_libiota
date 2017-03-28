@@ -116,7 +116,7 @@ def main(argv):
     realpath = os.path.realpath(__file__)
     site_utils_path = os.path.realpath(site_utils_path)
     host_attributes = {'os_type': 'iota',
-                       'device_type': arguments.board,
+                       'platform': arguments.board,
                        'binary_path': arguments.binary_path,
                        'usb_port': arguments.usb_port,
                        'weave_client': arguments.weave_client,
