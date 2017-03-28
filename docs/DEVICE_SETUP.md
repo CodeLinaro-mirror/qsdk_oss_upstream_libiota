@@ -30,7 +30,8 @@ information on system time requirements.
 The Weave Device SDK library connects your device with a particular Weave account.
 The user must provide permission before your device can act on the user's behalf.
 
-1.  You create a Google Cloud Platform project to represent your device.
+1.  Use the [IoT Developer Console](https://iot.google.com/console/) to create or
+    select a Google Cloud Platform project to represent your device.
 
 Your Google Cloud Platform project acts as the entity requesting permission from
 the user. It is also where you can track API usage, quota configuration, and
