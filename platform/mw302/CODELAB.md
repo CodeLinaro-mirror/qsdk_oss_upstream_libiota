@@ -7,8 +7,8 @@ building a basic light as outlined in the
 
 # Set up the project
 
-Copy the dimmer codelab example files from the `libiota-beta` folder to a
-project folder.
+Copy the dimmer codelab example files from the `libiota` folder to a project
+folder.
 
 ```
 mkdir -p ~/src/iota_dimmer_codelab
