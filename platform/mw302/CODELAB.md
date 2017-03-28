@@ -1,9 +1,62 @@
 # Mw300 Codelab
 
-This codelab will walk you through the process of adding a new trait to the
-existing on/off example light.  You should have already completed the process of
-building a basic light as outlined in the
-[MW300 README](/platform/mw302/README.md).
+This codelab walks you through the process of adding a new trait to the
+existing on/off example light.
+
+# Prerequisite
+
+Build a basic light as outlined in the [MW300 README](/platform/mw302/README.md).
+
+# Code overview
+
+Before changing the code, it is helpful to understand the execution flow and
+structure of the existing code.
+
+The [example code](/examples/mw302/dimmer_codelab/main.c) is structured as follows.
+
+1. The application creates an IotaInterface for the light device.
+
+   ```
+   g_light_ = GoogLight_create(GoogLight_WITHOUT_OPTIONAL_COMPONENTS);
+   ```
+
+2. The light interface registers a callback function for the `powerSwitch` component.
+
+   ```
+   GoogOnOff* on_off = GoogLight_get_power_switch(g_light_);
+   GoogOnOff_set_callbacks(
+      on_off, NULL, (GoogOnOff_Handlers){.set_config = &onoff_setconfig_});
+   ```
+
+3. The callbacks are registered.
+
+   ```
+   GoogOnOff_set_callbacks(
+      ...);
+   ```
+
+4. The IotaDevice is created.
+
+   ```
+   IotaDevice* iota_device = iota_device_create_from_interface(
+      ...);
+   ```
+
+   The resulting IotaDevice owns the light interface created in Step 1.
+
+5. A callback gets called every time there is a command.
+
+   ```
+   static IotaTraitCallbackStatus onoff_setconfig_(
+      ...);
+   ```
+
+6. Command callbacks update the state using a helper function.
+
+   ```
+   light_set_state_(self, IOTA_MAP_GET(params, state));
+   ```
+
 
 # Set up the project
 
