@@ -36,7 +36,7 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 # This file must be in the same directory as the board flash programs
-FLASHMW = os.path.join(SCRIPT_DIR, 'flashmw.py')
+FLASHMW = os.path.join(SCRIPT_DIR, 'flashmw')
 FLASHQC = os.path.join(SCRIPT_DIR, 'flashqc')
 
 
