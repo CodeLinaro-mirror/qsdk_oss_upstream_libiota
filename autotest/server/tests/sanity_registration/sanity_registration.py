@@ -37,29 +37,29 @@ class sanity_registration(test.test):
       raise error.TestFail('sanity_registration test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
-    tctxt.connect_to_wifi()
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
+      tctxt.connect_to_wifi()
 
-    reg_log_file = self.job.resultdir + '/registration.log'
-    # Run registration test test_cnt times.
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
-      # wipeout and register
-      if tctxt.register(retry_cnt=0) is None:
-        tctxt.fail_handle('registration', 'Device failed registration.')
-        continue
+      reg_log_file = self.job.resultdir + '/registration.log'
+      # Run registration test test_cnt times.
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
+        # wipeout and register
+        if tctxt.register(retry_cnt=0) is None:
+          tctxt.fail_handle('registration', 'Device failed registration.')
+          continue
 
-      # verify online status
-      print 'Verifying online status: '
-      online_status = tctxt.verify_connection_status_online(5, reg_log_file)
-      if not is_success(online_status):
-        tctxt.fail_handle('online_check', online_status.value)
-        continue
-      else:
-        print 'Device is online'
+        # verify online status
+        print 'Verifying online status: '
+        online_status = tctxt.verify_connection_status_online(5, reg_log_file)
+        if not is_success(online_status):
+          tctxt.fail_handle('online_check', online_status.value)
+          continue
+        else:
+          print 'Device is online'
 
-      # Delete device on success
-      tctxt.device_delete()
+        # Delete device on success
+        tctxt.device_delete()
 
-    tctxt.print_and_check_test_results()
+      tctxt.print_and_check_test_results()

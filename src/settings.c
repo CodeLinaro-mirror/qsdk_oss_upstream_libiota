@@ -71,7 +71,7 @@ IotaStatus iota_settings_set_device_id(IotaSettings* settings,
     ++settings->version;
   }
 
-  IOTA_LOG_TEST("Device id: %s", settings->device_id);
+  IOTA_LOG_INFO("Device id: %s", settings->device_id);
 
   return status;
 }

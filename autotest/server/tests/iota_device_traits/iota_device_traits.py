@@ -38,23 +38,24 @@ class iota_device_traits(test.test):
       raise error.TestFail('iota device traits test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.connect_to_wifi()
-    if tctxt.register() is None:
-      raise error.TestFail('Cannot proceed test with registration failure')
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.connect_to_wifi()
+      if tctxt.register() is None:
+        raise error.TestFail('Cannot proceed test with registration failure')
 
-    fail_thresh_dict = {}
-    sub_tests = tctxt.get_all_device_test()
-    for sub_test in sub_tests:
-      fail_thresh_dict[sub_test] = fail_thresh
-    tctxt.register_failure_threshold(fail_thresh_dict, test_cnt, False, error)
+      fail_thresh_dict = {}
+      sub_tests = tctxt.get_all_device_test()
+      for sub_test in sub_tests:
+        fail_thresh_dict[sub_test] = fail_thresh
+      tctxt.register_failure_threshold(fail_thresh_dict, test_cnt, False, error)
 
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
 
-      # iota device tests
-      tctxt.run_all_device_test()
+        # iota device tests
+        tctxt.run_all_device_test()
 
-      time.sleep(test_delay)
+        time.sleep(test_delay)
 
-    tctxt.print_and_check_test_results()
+      tctxt.print_and_check_test_results()
+      tctxt.device_delete()

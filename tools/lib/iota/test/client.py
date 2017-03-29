@@ -159,9 +159,11 @@ class WeaveClient(object):
       cmd += ['-m', manifest_id]
     cmd_output = self.command_executor.run_cmd(cmd, 'get_ticket')
     ticket = None
+    device_name = None
     if cmd_output:
       ticket = self._fetch_value(cmd_output, 'Provision ID')
-    return ticket
+      device_name = self._fetch_value(cmd_output, 'Device Name')
+    return ticket, device_name
 
   def get_full_deviceid(self, partial_id):
     """Get full Device id.

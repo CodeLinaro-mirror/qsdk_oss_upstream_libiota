@@ -44,55 +44,58 @@ class load_test(test.test):
     if test_mode is None:
       raise error.TestFail('load test executed without passing test_mode')
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.connect_to_wifi()
-    device_id = tctxt.register()
-    if device_id is None:
-      raise error.TestFail('Cannot proceed without successful registration')
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.connect_to_wifi()
+      device_id = tctxt.register()
+      if device_id is None:
+        raise error.TestFail('Cannot proceed without successful registration')
 
-    power_switch_state = True
-    on_cmd = test_context.ON_CLI_COMMAND
-    off_cmd = test_context.OFF_CLI_COMMAND
+      power_switch_state = True
+      on_cmd = test_context.ON_CLI_COMMAND
+      off_cmd = test_context.OFF_CLI_COMMAND
 
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
-      # Flip state for each iteration
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
+        # Flip state for each iteration
+        power_switch_state = not power_switch_state
+        if test_mode is 'server':
+          cmd = test_context.weave_cmd_arg_constructor(
+              'onOff', 'state', 'on' if power_switch_state else 'off',
+              'powerSwitch')
+          tctxt.weave_client_send_and_expect(cmd, [''], tmout=test_delay)
+        elif test_mode is 'local':
+          tctxt.device_send_and_expect(
+              on_cmd if power_switch_state else off_cmd, [''], tmout=test_delay)
+
+      print 'Waiting for commands to complete'
+      max_wait_time_for_one_command = 3  # in seconds
+      max_wait_time_after_test = (test_cnt * max_wait_time_for_one_command)
+      tctxt.wait_and_collect_logs(max_wait_time_after_test)
+
+      print 'Checking if device is still responsive by sending a command'
       power_switch_state = not power_switch_state
-      if test_mode is 'server':
-        cmd = test_context.weave_cmd_arg_constructor(
-            'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
-        tctxt.weave_client_send_and_expect(cmd, [''], tmout=test_delay)
-      elif test_mode is 'local':
-        tctxt.device_send_and_expect(on_cmd if power_switch_state else off_cmd,
-                                     [''],
-                                     tmout=test_delay)
+      cmd = test_context.weave_cmd_arg_constructor(
+          'onOff', 'state', 'on' if power_switch_state else 'off',
+          'powerSwitch')
+      cmd_id = tctxt.client_obj.send_command(cmd, device_id)
+      print 'Final cmd id: ' + cmd_id
 
-    print 'Waiting for commands to complete'
-    max_wait_time_for_one_command = 3  # in seconds
-    max_wait_time_after_test = (test_cnt * max_wait_time_for_one_command)
-    tctxt.wait_and_collect_logs(max_wait_time_after_test)
+      weave_client_cmd_timeout = 20
+      print 'Waiting %s seconds for last command to be done.' % str(
+          weave_client_cmd_timeout)
+      tctxt.wait_and_collect_logs(weave_client_cmd_timeout)
 
-    print 'Checking if device is still responsive by sending a command'
-    power_switch_state = not power_switch_state
-    cmd = test_context.weave_cmd_arg_constructor(
-        'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
-    cmd_id = tctxt.client_obj.send_command(cmd, device_id)
-    print 'Final cmd id: ' + cmd_id
+      # Check if command is done
+      if tctxt.client_obj.check_command_done(cmd_id, device_id):
+        raise error.TestFail('Final command is not done')
 
-    weave_client_cmd_timeout = 20
-    print 'Waiting %s seconds for last command to be done.' % str(
-        weave_client_cmd_timeout)
-    tctxt.wait_and_collect_logs(weave_client_cmd_timeout)
+      # Number of seconds to delay before getting weave_client output.
+      # The delay is mostly to flush serial out
+      weave_client_delay = 2
+      weave_out_file = self.job.resultdir + '/weave_out.log'
+      if tctxt.verify_powerswitch_server_changes(
+          weave_client_delay, weave_out_file, power_switch_state) is False:
+        raise error.TestFail('%s command test failed in server side' % (
+            'On' if power_switch_state else 'Off'))
 
-    # Check if command is done
-    if tctxt.client_obj.check_command_done(cmd_id, device_id):
-      raise error.TestFail('Final command is not done')
-
-    # Number of seconds to delay before getting weave_client output.
-    # The delay is mostly to flush serial out
-    weave_client_delay = 2
-    weave_out_file = self.job.resultdir + '/weave_out.log'
-    if tctxt.verify_powerswitch_server_changes(
-        weave_client_delay, weave_out_file, power_switch_state) is False:
-      raise error.TestFail('%s command test failed in server side' % (
-          'On' if power_switch_state else 'Off'))
+      tctxt.device_delete()

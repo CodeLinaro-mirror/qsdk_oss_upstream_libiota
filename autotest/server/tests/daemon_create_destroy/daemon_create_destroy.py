@@ -42,27 +42,28 @@ class daemon_create_destroy(test.test):
       raise error.TestFail('daemon create destroy test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
-    tctxt.connect_to_wifi()
-    if tctxt.register() is None:
-      raise error.TestFail('Cannot proceed without successful registration')
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
+      tctxt.connect_to_wifi()
+      if tctxt.register() is None:
+        raise error.TestFail('Cannot proceed without successful registration')
 
-    online_check_file = self.job.resultdir + '/online_check.log'
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
+      online_check_file = self.job.resultdir + '/online_check.log'
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
 
-      if not tctxt.daemon_destroy():
-        raise error.TestFail('daemon destroy cmd failed')
+        if not tctxt.daemon_destroy():
+          raise error.TestFail('daemon destroy cmd failed')
 
-      if not tctxt.daemon_create():
-        raise error.TestFail('daemon create failed')
+        if not tctxt.daemon_create():
+          raise error.TestFail('daemon create failed')
 
-      online_status = tctxt.verify_connection_status_online(ONLINE_WAIT_TIME,
-                                                            online_check_file)
-      if not is_success(online_status):
-        tctxt.fail_handle('online_check', online_status.value)
+        online_status = tctxt.verify_connection_status_online(ONLINE_WAIT_TIME,
+                                                              online_check_file)
+        if not is_success(online_status):
+          tctxt.fail_handle('online_check', online_status.value)
 
-      time.sleep(test_delay)
+        time.sleep(test_delay)
 
-    tctxt.print_and_check_test_results()
+      tctxt.print_and_check_test_results()
+      tctxt.device_delete()

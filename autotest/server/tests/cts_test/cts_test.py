@@ -47,44 +47,47 @@ class cts_test(test.test):
       raise error.TestFail('cts_test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.connect_to_wifi()
-    device_name = tctxt.register()
-    if device_name is None:
-      raise error.TestFail('Cannot proceed without successful registration')
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.connect_to_wifi()
+      device_name = tctxt.register()
+      if device_name is None:
+        raise error.TestFail('Cannot proceed without successful registration')
 
-    cts_log_file = self.job.resultdir + '/cts.log'
-    print 'CTS results log file: ' + cts_log_file
-    device_id = device_name[len('devices/'):]
-    cmd = [cts_binary, '-strict=' + strict, '-verbosity=' + verbosity,
-           test_mode, device_id]
-    cts_fd = InteractiveCommand('cts',
-                                ' '.join(cmd),
-                                tctxt.stat_obj,
-                                tctxt.event_logger,
-                                logfile=file(cts_log_file, 'w'))
+      cts_log_file = self.job.resultdir + '/cts.log'
+      print 'CTS results log file: ' + cts_log_file
+      device_id = device_name[len('devices/'):]
+      cmd = [cts_binary, '-strict=' + strict, '-verbosity=' + verbosity,
+             test_mode, device_id]
+      cts_fd = InteractiveCommand('cts',
+                                  ' '.join(cmd),
+                                  tctxt.stat_obj,
+                                  tctxt.event_logger,
+                                  logfile=file(cts_log_file, 'w'))
 
-    # Spawn thread to keep collecting serial logs.
-    t = threading.Thread(target=tctxt.collect_device_logs,
-                         args=(LOG_COLLECTION_FREQUENCY,))
-    t.daemon = True
-    t.start()
+      # Spawn thread to keep collecting serial logs.
+      t = threading.Thread(target=tctxt.collect_device_logs,
+                           args=(LOG_COLLECTION_FREQUENCY,))
+      t.daemon = True
+      t.start()
 
-    status_code = StatusCode.SUCCESS
-    if test_mode == 'reliability':
-      if cts_fd.expect('## Reliability Test Result ##', timeout=test_timeout):
-        if cts_fd.expect('Reliability test failed.', timeout=CTS_LOG_WAIT_TIME):
-          status_code = StatusCode.CTS_TEST_FAILED
+      status_code = StatusCode.SUCCESS
+      if test_mode == 'reliability':
+        if cts_fd.expect('## Reliability Test Result ##', timeout=test_timeout):
+          if cts_fd.expect('Reliability test failed.',
+                           timeout=CTS_LOG_WAIT_TIME):
+            status_code = StatusCode.CTS_TEST_FAILED
+        else:
+          status_code = StatusCode.CTS_TEST_TIMEOUT
+        cts_fd.expect_eof()
       else:
-        status_code = StatusCode.CTS_TEST_TIMEOUT
-      cts_fd.expect_eof()
-    else:
-      if cts_fd.expect('## Standard Test Result ##', timeout=test_timeout):
-        if cts_fd.expect('"FAIL"', timeout=CTS_LOG_WAIT_TIME):
-          status_code = StatusCode.CTS_TEST_FAILED
-      else:
-        status_code = StatusCode.CTS_TEST_TIMEOUT
-      cts_fd.expect_eof()
+        if cts_fd.expect('## Standard Test Result ##', timeout=test_timeout):
+          if cts_fd.expect('"FAIL"', timeout=CTS_LOG_WAIT_TIME):
+            status_code = StatusCode.CTS_TEST_FAILED
+        else:
+          status_code = StatusCode.CTS_TEST_TIMEOUT
+        cts_fd.expect_eof()
 
-    if not status.is_success(status_code):
-      raise error.TestFail(status_code.value)
+      if not status.is_success(status_code):
+        raise error.TestFail(status_code.value)
+
+      tctxt.device_delete()
