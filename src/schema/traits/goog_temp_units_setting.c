@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the GoogTempUnitsSetting trait. */
 struct GoogTempUnitsSetting_ {
@@ -79,6 +79,9 @@ IotaStatus GoogTempUnitsSetting_SetConfig_dispatch_(
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogTempUnitsSetting_SetConfig_Params_deinit(&params);
@@ -167,6 +170,7 @@ IotaStatus GoogTempUnitsSetting_dispatch(GoogTempUnitsSetting* self,
                                          IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -174,6 +178,7 @@ IotaStatus GoogTempUnitsSetting_dispatch(GoogTempUnitsSetting* self,
                                "tempUnitsSetting.setConfig") == 0) {
     return GoogTempUnitsSetting_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

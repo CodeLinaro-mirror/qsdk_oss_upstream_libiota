@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the GoogColorMode trait. */
 struct GoogColorMode_ {
@@ -116,9 +116,11 @@ IotaStatus GoogColorMode_dispatch(GoogColorMode* self,
                                   IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

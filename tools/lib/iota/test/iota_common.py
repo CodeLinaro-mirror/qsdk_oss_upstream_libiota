@@ -21,37 +21,27 @@ from mw import Mw300
 from qc import Qc4010
 
 
-def common_args(parser):
-  """Add common argument parser options."""
-  parser.add_argument(
-      '-dt', '--device_type',
-      help='type of device - host/mw/qc',
-      type=str, default='host')
-
-  parser.add_argument('-f', '--force', dest='force', action='store_true',
-                      default=False)
-
-  parser.add_argument(
-      '--sdk_root', help='Directory holding the Platform source',
-      type=str)
-
-  return parser
+PLATFORM_CLASSES = [
+    Mw300,
+    Host,
+    Qc4010
+]
 
 
-def init_device_type(device_type, usb_port, sdk_root):
-  """Initialize device based on type and return."""
-  print 'Device setup start'
-  if device_type == 'mw':
-    devobj = Mw300(usb_port, sdk_root)
-  elif device_type == 'qc':
-    devobj = Qc4010(usb_port)
-  elif device_type == 'host':
-    devobj = Host(sdk_root)
+def init_board_type(platform_type, usb_port, args=None):
+  """Initialize board based on platform type and return."""
+  print 'Platform setup start'
+  if platform_type == 'mw':
+    boardobj = Mw300(usb_port, args)
+  elif platform_type == 'qc':
+    boardobj = Qc4010(usb_port, args)
+  elif platform_type == 'host':
+    boardobj = Host(args)
   else:
-    devobj = None
+    boardobj = None
 
-  assert devobj is not None, 'Device Object cannot be None.'
+  assert boardobj is not None, 'Board Object cannot be None.'
 
-  print ('Device name: ' + devobj.get_long_name() + ' (' +
-         devobj.get_short_name() + ')')
-  return devobj
+  print ('Device name: ' + boardobj.get_long_name() + ' (' +
+         boardobj.get_short_name() + ')')
+  return boardobj

@@ -97,6 +97,27 @@ typedef enum {
   kIotaGcmNotificationTypeDeviceDeleted = 3,
 } IotaGcmNotificationType;
 
+static void iota_gcm_handle_connection_change_(
+    IotaWeaveCloud* cloud,
+    IotaWeaveOnlineStatusChangedReason reason) {
+  IotaWeaveEventData weave_event_data;
+  bool is_connected = (reason == kIotaWeaveOnlineStatusChangedOnline);
+  if (cloud->is_gcm_connected != is_connected) {
+    weave_event_data.online_status_changed.online = is_connected;
+    weave_event_data.online_status_changed.reason = reason;
+    cloud->is_gcm_connected = is_connected;
+    if (cloud->event_callback != NULL) {
+      cloud->event_callback(kIotaWeaveCloudOnlineStatusChangedEvent,
+                            &weave_event_data, cloud->event_callback_user_data);
+    }
+  }
+  if (is_connected) {
+    iota_gcm_state_set_connected(&cloud->gcm_fsm);
+  } else {
+    iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  }
+}
+
 bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
                                      IotaConstBuffer gcm_registration_id) {
   IotaStatus copy_status = iota_const_buffer_copy(
@@ -105,10 +126,12 @@ bool iota_gcm_update_registration_id(IotaWeaveCloud* cloud,
 
   if (!is_iota_status_success(copy_status)) {
     iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+    IOTA_LOG_INFO("Cannot update GCM registration ID");
     return false;
   }
 
-  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  iota_gcm_handle_connection_change_(cloud,
+                                     kIotaWeaveOnlineStatusChangedOffline);
   return true;
 }
 
@@ -214,9 +237,9 @@ static IotaGcmNotificationType iota_gcm_determine_notification_type_(
   return kIotaGcmNotificationTypeUnknown;
 }
 
-static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
-                                                 int payload_id,
-                                                 IotaBuffer* dest) {
+static bool gcm_extract_weave_notification_(IotaJsonContext* json_context,
+                                            int payload_id,
+                                            IotaBuffer* dest) {
   int data_index = iota_gcm_scan_data_field_(json_context, payload_id);
 
   IotaConstBuffer key = {};
@@ -226,9 +249,9 @@ static bool iota_gcm_extract_weave_notification_(IotaJsonContext* json_context,
                         dest->capacity),
   };
 
-  IotaStatus status = iota_scan_json(json_context, data_table,
-                          iota_field_count(sizeof(data_table)),
-                          data_index + 1);
+  IotaStatus status =
+      iota_scan_json(json_context, data_table,
+                     iota_field_count(sizeof(data_table)), data_index + 1);
 
   // We must set the length manually because iota_field_string() doesn't know
   // the string is part of an IotaBuffer.
@@ -270,17 +293,6 @@ static bool iota_gcm_extract_command_(IotaJsonContext* json_context,
   }
 
   return true;
-}
-
-static void get_command_id_(const IotaConstBuffer* command_json,
-                            IotaBuffer* result_buf) {
-  IotaTraitCommandContext command_context;
-  IotaStatus parse_status =
-      iota_trait_command_context_parse_json(&command_context, command_json);
-  if (!is_iota_status_success(parse_status)) {
-    return;
-  }
-  iota_buffer_append_const_buffer(result_buf, &command_context.command_id);
 }
 
 static bool iota_gcm_get_delete_device_name_(
@@ -392,12 +404,23 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
     case kIotaGcmPayloadTypeWeaveNotification: {
       IotaConstBuffer gcm_message_id_buffer =
           iota_gcm_get_message_id_(json_context, payload_id);
+
+      // GCM notification acks should not be sent only if the notification is a
+      // command and there is no space in the command queue. But this check is
+      // done before determining the notification type (CommandCreated or
+      // DeviceDeleted) to keep the code clean and avoid having to enqueue acks
+      // in multiple places within this function. On GCM reconnect, all
+      // notifications that have not been acked will be redelivered.
+      if (!iota_weave_local_command_queue_has_available_space(
+              cloud->command_queue)) {
+        return kIotaStatusWeaveLocalCommandQueueFull;
+      }
       iota_gcm_ack_enqueue(&gcm_message_id_buffer, cloud);
 
       iota_buffer_reset(&cloud->scratch_buf);
       IotaBuffer* weave_notification_buf = &cloud->scratch_buf;
-      if (!iota_gcm_extract_weave_notification_(json_context, payload_id,
-                                                weave_notification_buf)) {
+      if (!gcm_extract_weave_notification_(json_context, payload_id,
+                                           weave_notification_buf)) {
         IOTA_LOG_ERROR(
             "GCM connect: Failed to extract Weave notification from:");
         IOTA_LOG_LINES_ERROR(json_context->json);
@@ -430,14 +453,6 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
 
       switch (gcm_notification_type) {
         case kIotaGcmNotificationTypeCommandCreated: {
-          // Check whether we can re-synchronize the queue.
-          if (iota_weave_local_command_queue_coalesced_and_matches(
-                  cloud->command_queue,
-                  cloud->gcm_fsm.latest_notified_command_id)) {
-            cloud->gcm_fsm.queue_desynchronized = false;
-            IOTA_LOG_INFO("GCM and command queue synchronized");
-          }
-
           IotaJsonContext command_queued_context = {};
           if (!iota_gcm_extract_command_queued_(notification_json_context,
                                                 &command_queued_context)) {
@@ -450,31 +465,13 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
             return kIotaStatusGcmNotificationParseError;
           }
 
-          if (cloud->gcm_fsm.queue_desynchronized ||
-              !IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD) {
-            IOTA_LOG_INFO("Requesting command queue query.");
-            IotaBuffer latest_command_id_buf = iota_buffer(
-                (uint8_t*)cloud->gcm_fsm.latest_notified_command_id, 0,
-                sizeof(cloud->gcm_fsm.latest_notified_command_id) - 1);
-            get_command_id_(&command_json, &latest_command_id_buf);
-            iota_weave_local_command_queue_request_query(cloud->command_queue);
-          } else {
-            if (!iota_weave_local_command_queue_has_available_space(
-                    cloud->command_queue)) {
-              // TODO(jmccullough): Recover queue synchronization.
-              iota_weave_local_command_queue_request_query(
-                  cloud->command_queue);
-              cloud->gcm_fsm.queue_desynchronized = true;
-              return kIotaStatusWeaveLocalCommandQueueFull;
-            }
-            IotaStatus dispatch_status =
-                iota_weave_cloud_dispatch_from_gcm(cloud, &command_json);
-            if (!is_iota_status_success(dispatch_status)) {
-              IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
-              IOTA_LOG_LINES_ERROR(command_json);
-              IOTA_LOG_ERROR("GCM connect: Status: %d", dispatch_status);
-              return dispatch_status;
-            }
+          IotaStatus dispatch_status =
+              iota_weave_cloud_dispatch_from_gcm(cloud, &command_json);
+          if (!is_iota_status_success(dispatch_status)) {
+            IOTA_LOG_ERROR("GCM connect: Failed to dispatch command:");
+            IOTA_LOG_LINES_ERROR(command_json);
+            IOTA_LOG_ERROR("GCM connect: Status: %d", dispatch_status);
+            return dispatch_status;
           }
           break;
         }
@@ -520,8 +517,8 @@ static IotaStatus iota_gcm_process_gcm_json_object_(
   return kIotaStatusSuccess;
 }
 
-static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
-                                      IotaConstBuffer* payload) {
+static IotaStatus gcm_process_payload_(IotaWeaveCloud* cloud,
+                                       IotaConstBuffer* payload) {
   // The GCM payload format is [[<integer counter>,[<actual JSON object>]]]. For
   // example, the first (empty) message GCM sends is [[0,[{}]]]. We are
   // interested in only the actual JSON object. The nested arrays and integer
@@ -532,7 +529,7 @@ static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
     IOTA_LOG_ERROR("GCM connect: Failed to tokenize JSON payload. Status: %d",
                    tokenize_status);
     IOTA_LOG_LINES_ERROR(*payload);
-    return;
+    return kIotaStatusGcmNotificationParseError;
   }
 
   int outer_index1 = iota_get_ith_array_element(&json_context, 0, 0);
@@ -542,20 +539,15 @@ static void iota_gcm_process_payload_(IotaWeaveCloud* cloud,
   if (object_index < 0) {
     IOTA_LOG_ERROR("GCM connect: Failed to find JSON in:");
     IOTA_LOG_LINES_ERROR(*payload);
-    return;
+    return kIotaStatusGcmNotificationParseError;
   }
 
-  IotaStatus process_status =
-      iota_gcm_process_gcm_json_object_(cloud, &json_context, object_index);
-  if (!is_iota_status_success(process_status)) {
-    IOTA_LOG_ERROR("GCM: processing error %d", process_status);
-  }
+  return iota_gcm_process_gcm_json_object_(cloud, &json_context, object_index);
 }
 
-static bool iota_gcm_extract_and_process_json_payloads_(
-    IotaWeaveCloud* cloud,
-    IotaBuffer* response_data,
-    size_t* processed_length) {
+static bool gcm_extract_and_process_json_payloads_(IotaWeaveCloud* cloud,
+                                                   IotaBuffer* response_data,
+                                                   size_t* processed_length) {
   IotaConstBuffer remaining = iota_const_buffer_from_buffer(response_data);
   *processed_length = 0;
   while (!is_iota_const_buffer_null(&remaining)) {
@@ -612,7 +604,11 @@ static bool iota_gcm_extract_and_process_json_payloads_(
                    (int)gcm_payload_body.length);
     IOTA_LOG_LINES_DEBUG(gcm_payload_body);
 
-    iota_gcm_process_payload_(cloud, &gcm_payload_body);
+    if (gcm_process_payload_(cloud, &gcm_payload_body) ==
+        kIotaStatusWeaveLocalCommandQueueFull) {
+      IOTA_LOG_ERROR("GCM connect: No space in command queue.");
+      return false;
+    }
 
     iota_const_buffer_consume(&remaining, gcm_body_length);
     *processed_length =
@@ -621,84 +617,82 @@ static bool iota_gcm_extract_and_process_json_payloads_(
   return true;
 }
 
-static void iota_gcm_handle_connect_failure_(IotaWeaveCloud* cloud) {
+static void gcm_handle_connect_backoff_and_retry_(IotaWeaveCloud* cloud) {
   iota_http_backoff_state_increase_count(
       &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
       cloud->providers->time);
-  iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
+  iota_gcm_handle_connection_change_(cloud,
+                                     kIotaWeaveOnlineStatusChangedOffline);
 }
 
-static ssize_t iota_gcm_handle_connect_stream_(IotaStatus request_status,
-                                               IotaHttpClientResponse* response,
-                                               void* user_data) {
+static ssize_t gcm_handle_connect_stream_(IotaStatus request_status,
+                                          IotaHttpClientResponse* response,
+                                          void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   // Fail fast if the there are any errors.
-  // Returning -1 will cause a GCM reconnect (which will cause a command queue
-  // poll).
+  // Returning -1 will cause a GCM disconnect and reconnect after backoff.
+  if (cloud->oauth_state != kIotaWeaveCloudOAuthStateReady) {
+    IOTA_LOG_INFO("OAuth credentials not ready. Closing GCM connection");
+    gcm_handle_connect_backoff_and_retry_(cloud);
+    return -1;
+  }
 
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("GCM connect request error: status_code=%d", request_status);
-    iota_gcm_handle_connect_failure_(cloud);
+    gcm_handle_connect_backoff_and_retry_(cloud);
     return -1;
   }
 
+  size_t processed_length = 0;
   if (!is_iota_http_success(response)) {
-    IOTA_LOG_ERROR("GCM connect response error: status_code=%d",
+    IOTA_LOG_ERROR("GCM connect error: status_code=%d",
                    response->http_status_code);
-    IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
-    iota_http_backoff_state_increase_count(
-        &cloud->gcm_backoff, kIotaWeaveCloudGcmBackoffMaxIntervalSeconds,
-        cloud->providers->time);
-    if (is_iota_http_auth_failure(response)) {
-      iota_gcm_state_set_unknown(&cloud->gcm_fsm);
+    if (is_iota_http_auth_failure(response) ||
+        is_iota_http_not_found_failure(response)) {
+      IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
       // Force a hello message to get a new gcm_registration_id.
       iota_weave_cloud_initial_state_update_set_unknown(cloud);
-    } else {
-      iota_gcm_state_set_disconnected(&cloud->gcm_fsm);
     }
+
+    else if (response->truncated) {
+      IOTA_LOG_ERROR("GCM connect error: response has been truncated.");
+      IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
+    }
+    gcm_handle_connect_backoff_and_retry_(cloud);
     return -1;
-  }
+  } else {
+    // Populated by extract_and_process_json_payloads, then returned to the
+    // httpc provider.
+    if (!gcm_extract_and_process_json_payloads_(cloud, &response->data_buf,
+                                                &processed_length)) {
+      IOTA_LOG_ERROR("GCM connect error: failed to process payload.");
+      gcm_handle_connect_backoff_and_retry_(cloud);
+      return -1;
+    }
 
-  if (response->truncated) {
-    IOTA_LOG_ERROR("GCM connect error: response has been truncated.");
-    IOTA_LOG_LINES_ERROR(iota_const_buffer_from_buffer(&response->data_buf));
-    iota_gcm_handle_connect_failure_(cloud);
-    return -1;
-  }
+    // Keep the connection marked as healthy.
+    if (response->request_id == cloud->gcm_fsm.current_request_id) {
+      iota_http_backoff_state_set_success(&cloud->gcm_backoff);
+    }
 
-  // Populated by extract_and_process_json_payloads, then returned to the httpc
-  // provider.
-  size_t processed_length;
-  if (!iota_gcm_extract_and_process_json_payloads_(cloud, &response->data_buf,
-                                                   &processed_length)) {
-    IOTA_LOG_ERROR("GCM connect error: failed to parse json payload.");
-    iota_gcm_handle_connect_failure_(cloud);
-    return -1;
-  }
-
-  // Keep the connection marked as healthy.
-  if (response->request_id == cloud->gcm_fsm.current_request_id) {
-    iota_http_backoff_state_set_success(&cloud->gcm_backoff);
-    iota_http_backoff_state_set_success(&cloud->poll_backoff);
-  }
-
-  if (cloud->gcm_fsm.state == kIotaGcmConnectionPending) {
-    iota_gcm_state_set_connected(&cloud->gcm_fsm);
+    if (cloud->gcm_fsm.state == kIotaGcmConnectionPending) {
+      iota_gcm_handle_connection_change_(cloud,
+                                         kIotaWeaveOnlineStatusChangedOnline);
+    }
   }
 
   return processed_length;
 }
 
-static ssize_t iota_gcm_handle_connect_complete_(
-    IotaStatus request_status,
-    IotaHttpClientResponse* response,
-    void* user_data) {
+static ssize_t gcm_handle_connect_complete_(IotaStatus request_status,
+                                            IotaHttpClientResponse* response,
+                                            void* user_data) {
   IotaWeaveCloud* cloud = (IotaWeaveCloud*)user_data;
 
   if (!is_iota_status_success(request_status)) {
     IOTA_LOG_ERROR("GCM connect request error: status_code=%d", request_status);
-    iota_gcm_handle_connect_failure_(cloud);
+    gcm_handle_connect_backoff_and_retry_(cloud);
     return 0;
   }
 
@@ -720,7 +714,7 @@ static ssize_t iota_gcm_handle_connect_complete_(
     if (is_iota_http_success(response)) {
       IOTA_LOG_WARN("GCM disconnect without drain");
     }
-    iota_gcm_handle_connect_failure_(cloud);
+    gcm_handle_connect_backoff_and_retry_(cloud);
   }
 
   return iota_buffer_get_length(&response->data_buf);
@@ -754,8 +748,8 @@ IotaStatus iota_gcm_connect(IotaWeaveCloud* cloud) {
   IotaHttpClientRequest request = (IotaHttpClientRequest){
       .method = kIotaHttpMethodGet,
       .url = url_bytes,
-      .final_callback = iota_gcm_handle_connect_complete_,
-      .stream_response_callback = iota_gcm_handle_connect_stream_,
+      .final_callback = gcm_handle_connect_complete_,
+      .stream_response_callback = gcm_handle_connect_stream_,
       .user_data = cloud,
       .timeout = kGcmConnectInactivityTimeout};
 

@@ -71,10 +71,12 @@ IotaStatus iota_weave_oauth_send_initial_request(
       iota_const_buffer_from_string(IOTA_OAUTH_URL),
   };
 
-  return iota_weave_cloud_send_without_oauth(
+  iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), NULL, NULL, 0,
       &cloud->scratch_buf, false /* status_only */, callback);
+
+  return kIotaStatusSuccess;
 }
 
 bool iota_weave_get_initial_oauth_results(const IotaConstBuffer* result_json,
@@ -130,10 +132,12 @@ bool iota_weave_oauth_send_refresh_request(IotaWeaveCloud* cloud,
   iota_http_form_encode(values, iota_http_form_value_count(sizeof(values)),
                         &cloud->scratch_buf);
 
-  return iota_weave_cloud_send_without_oauth(
+  iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeFormUrlEncoded, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), NULL, NULL, 0,
       &cloud->scratch_buf, false /* status_only */, callback);
+
+  return true;
 }
 
 bool iota_weave_get_refresh_oauth_results(const IotaConstBuffer* result_json,

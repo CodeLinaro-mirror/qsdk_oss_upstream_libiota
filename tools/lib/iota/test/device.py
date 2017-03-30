@@ -17,11 +17,11 @@
 """Base class definition for platform."""
 
 import time
-import pexpect.fdpexpect
 
 COMMAND_TIMEOUT_SECS = 10
 WAIT_AFTER_RESET_SECS = 10
-POST_RESET_EXPECT = [r'\[.*\] Iota Daemon created']
+POST_RESET_EXPECT = ['Iota Daemon created']
+EXPECT_LOG_PREFIX = 'AUTOTEST: '
 
 
 class Device(object):
@@ -44,14 +44,32 @@ class Device(object):
   def get_long_name(self):
     return self.long_name
 
-  def build(self):
+  def build(self, iota_device, build_flags):
     raise NotImplementedError
 
-  def flash(self):
+  def flash(self, iota_device):
     raise NotImplementedError
 
-  def connect(self, log_file, binary_path=None, instance_name=None):
+  def platform_connect(self,
+                       log_file,
+                       stat_obj,
+                       event_logger,
+                       binary_path=None,
+                       instance_name=None):
     raise NotImplementedError
+
+  def connect(self,
+              log_file,
+              stat_obj,
+              event_logger,
+              binary_path=None,
+              instance_name=None):
+    self.platform_connect(log_file,
+                          stat_obj,
+                          event_logger,
+                          binary_path,
+                          instance_name)
+    self.device_fd.set_log_prefix(EXPECT_LOG_PREFIX)
 
   # Common functionality for all devices
   def get_device_fd(self):
@@ -76,7 +94,7 @@ class Device(object):
 
   def wait_for_shell(self):
     if self.shell_prompt:
-      return self.send_and_expect('\r\r', self.shell_prompt)
+      return self.send_and_expect('\r\r', self.shell_prompt, ignore_prefix=True)
     else:
       return False
 
@@ -89,24 +107,11 @@ class Device(object):
       self.device_fd.close()
 
   def send_and_expect(self, command, expect_pattern,
-                      timeout=COMMAND_TIMEOUT_SECS):
+                      timeout=COMMAND_TIMEOUT_SECS,
+                      ignore_prefix=False):
     """Send and expect commands using device_fd."""
     print 'Sending device cmd: %s' % command
     self.device_fd.send(command)
-    return expect_pattern_list(self.device_fd, expect_pattern, timeout)
-
-
-def expect_pattern_list(device_fd, expect_pattern, timeout):
-  """List of expected messages in device_fd."""
-  for pattern in expect_pattern:
-    try:
-      device_fd.expect(pattern, timeout=timeout)
-    except pexpect.TIMEOUT:
-      print 'Command timed out.'
-      return False
-    except pexpect.EOF:
-      print 'Expected output not found.'
-      return False
-
-  print 'Command succeeded.'
-  return True
+    return self.device_fd.expect_pattern_list(expect_pattern,
+                                              timeout,
+                                              ignore_prefix=ignore_prefix)

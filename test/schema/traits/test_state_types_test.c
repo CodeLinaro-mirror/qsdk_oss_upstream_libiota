@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/state_types_test.proto
+// SOURCE: gwv/test/traits/state_types_test.proto
 
 #include "test/schema/include/traits/test_state_types_test.h"
 
@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the TestStateTypesTest trait. */
 struct TestStateTypesTest_ {
@@ -78,6 +78,9 @@ IotaStatus TestStateTypesTest_SetConfig_dispatch_(
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   TestStateTypesTest_SetConfig_Params_deinit(&params);
@@ -164,6 +167,7 @@ IotaStatus TestStateTypesTest_dispatch(TestStateTypesTest* self,
                                        IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -171,6 +175,7 @@ IotaStatus TestStateTypesTest_dispatch(TestStateTypesTest* self,
                                "_stateTypesTest.setConfig") == 0) {
     return TestStateTypesTest_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

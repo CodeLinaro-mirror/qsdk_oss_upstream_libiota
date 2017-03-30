@@ -25,46 +25,6 @@ extern "C" {
 #endif
 
 /**
- * Returns true if the device has not made the device boot command queue query.
- */
-bool iota_weave_cloud_should_get_initial_command_queue(IotaWeaveCloud* cloud);
-
-/**
- * Returns true if the device should poll the command queue based on the polling
- * interval and other configuration.  Predicated on the device being registered
- * and oauth being up to date.
- */
-bool iota_weave_cloud_should_poll_command_queue(IotaWeaveCloud* cloud);
-
-/**
- * Sets the state machine to initiate a command queue fetch at the next
- * opportunity.
- */
-void iota_weave_cloud_command_queue_state_request_fetch(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm);
-
-/**
- * Logs the failure timing of the last fetch and requests a new sync.
- */
-void iota_weave_cloud_command_queue_state_set_failure_and_request_fetch(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
-    IotaTimeProvider* time_provider);
-
-/**
- * Sets the state machine into the pending state.
- */
-void iota_weave_cloud_command_queue_state_set_pending(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
-    IotaTimeProvider* time_provider);
-
-/**
- * Sets the state machine to complete and updates the next poll time.
- */
-void iota_weave_cloud_command_queue_state_set_complete(
-    IotaWeaveCloudCommandQueueStateMachine* cmdq_fsm,
-    IotaTimeProvider* time_provider);
-
-/**
  * Returns true if the device state should be updated based on whether it is up
  * to date for this boot or the device state has changed.
  */

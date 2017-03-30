@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/array_test.proto
+// SOURCE: gwv/test/traits/array_test.proto
 
 #include "test/schema/include/traits/test_array_test.h"
 
@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the TestArrayTest trait. */
 struct TestArrayTest_ {
@@ -78,6 +78,9 @@ IotaStatus TestArrayTest_NestedParams_dispatch_(
           sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   TestArrayTest_NestedParams_Params_deinit(&params);
@@ -116,6 +119,9 @@ IotaStatus TestArrayTest_SetConfig_dispatch_(
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   TestArrayTest_SetConfig_Params_deinit(&params);
@@ -196,6 +202,7 @@ IotaStatus TestArrayTest_dispatch(TestArrayTest* self,
                                   IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -207,6 +214,7 @@ IotaStatus TestArrayTest_dispatch(TestArrayTest* self,
                                "_arrayTest.setConfig") == 0) {
     return TestArrayTest_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

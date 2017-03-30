@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/array_test.proto
+// SOURCE: gwv/test/traits/array_test.proto
 
 #ifndef LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_H_
 #define LIBIOTA_INCLUDE_IOTA_TEST_ARRAY_TEST_H_
@@ -29,8 +29,8 @@
 
 #include "iota/buffer.h"
 #include "iota/const_buffer.h"
-#include "iota/status.h"
 #include "iota/schema/trait.h"
+#include "iota/status.h"
 
 #ifdef __cplusplus
 extern "C" {

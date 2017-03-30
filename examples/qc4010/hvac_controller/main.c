@@ -44,7 +44,6 @@ static IotaDaemon* create_hvac_controller_daemon_(void) {
   g_iota_daemon = qc_fraemwork_create_daemon("hvac_controller", iota_device);
   example_hvac_controller_configure(g_hvac_controller, g_iota_daemon);
 
-  
   return g_iota_daemon;
 }
 

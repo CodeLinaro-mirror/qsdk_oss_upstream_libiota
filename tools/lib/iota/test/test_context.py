@@ -26,15 +26,13 @@ import sys
 import threading
 import time
 from client import WeaveClient
-import device
 from distutils.spawn import find_executable
 import iota_common
 import iota_device
-import pexpect.fdpexpect
 from stats import Stats
+from status import *
 
-WEAVE_CLIENT = 'weave_client.sh'
-WEAVE_ROOT = 'https://www.googleapis.com/weave/v1/'
+WEAVE_CLIENT = 'weave_companion_client.sh'
 WLAN_CONNECT_TIMEOUT_SECS = 30
 WAIT_AFTER_REGISTRATION_SECS = 10
 COMMAND_TIMEOUT_SECS = 10
@@ -83,7 +81,8 @@ def check_device_online(tolerance_time, tctxt):
   tctxt.stat_obj.register_variable('online_time', finer_stats=True)
   while True:
     if tctxt.device_status is DeviceStatus.DEVICE_REGISTERED:
-      if tctxt.verify_connection_status_online(WEAVE_CLIENT_DELAY, log_file):
+      if is_success(tctxt.verify_connection_status_online(WEAVE_CLIENT_DELAY,
+                                                          log_file)):
         if not tctxt.device_online_state:
           tctxt.event_logger('Device switching state from offline to online')
         tctxt.device_online_state = True
@@ -112,10 +111,10 @@ class TestContext(object):
     """Initialize Test Context object."""
 
     # Validate args
-    if args.device_type is None:
-      raise Exception('Cannot run test without device_type')
+    if args.platform is None:
+      raise Exception('Cannot run test without specifying platform type')
 
-    if args.device_type == 'host':
+    if args.platform == 'host':
       if args.binary_path is None:
         raise Exception('Cannot run test on host object without binary path.')
       if args.instance_name is None:
@@ -133,12 +132,14 @@ class TestContext(object):
     self.wifi_ssid = args.wifi_ssid
     self.wifi_pwd = args.wifi_pwd
 
-    self.devobj = iota_common.init_device_type(args.device_type,
-                                               args.usb_port,
-                                               args.sdk_root)
+    self.devobj = iota_common.init_board_type(args.platform,
+                                              args.usb_port)
     self.binary_path = args.binary_path
     self.instance_name = args.instance_name
     self.serial_log_file = args.log_file
+    self.result_dir = args.result_dir
+    self.stat_obj = Stats()
+    self.event_file = os.path.join(self.result_dir, 'event.log')
     self.connect_to_device()
 
     if args.wipeout:
@@ -153,8 +154,6 @@ class TestContext(object):
     self.result_dir = args.result_dir
     self.manifest_id = args.manifest_id
 
-    self.event_file = os.path.join(self.result_dir, 'event.log')
-    self.stat_obj = Stats()
     self.stat_write_thread = threading.Thread(target=write_stats,
                                               args=(self.stat_obj,
                                                     self.result_dir))
@@ -173,7 +172,7 @@ class TestContext(object):
       args = parse_args(custom_arg)
     elif isinstance(arg_dict, dict):
       args = argparse.Namespace()
-      def_dict = {'device_type': None,
+      def_dict = {'platform': None,
                   'sdk_root': None,
                   'log_file': LOGFILE_DEFAULT,
                   'weave_client': WEAVE_CLIENT,
@@ -204,6 +203,8 @@ class TestContext(object):
 
   def connect_to_device(self):
     self.devobj.connect(self.serial_log_file,
+                        self.stat_obj,
+                        self.event_logger,
                         self.binary_path,
                         self.instance_name)
 
@@ -256,9 +257,7 @@ class TestContext(object):
                                 [r'Device id: ([-a-f0-9]{10,})'],
                                 REGISTRATION_TIMEOUT_SECS)
 
-    device_id = None
-    if device_fd.match:
-      device_id = device_fd.match.group(1)
+    device_id = device_fd.find_match(1)
 
     if device_id:
       time.sleep(WAIT_AFTER_REGISTRATION_SECS)
@@ -269,7 +268,7 @@ class TestContext(object):
         print 'Device id not found in weave_server.'
       return device_id
     else:
-      print 'Device id not found in ' + device_fd.before
+      print 'Device id not found in interactive stdout'
       return None
 
   def register_complete(self, device_id):
@@ -308,15 +307,15 @@ class TestContext(object):
     if self.client_obj.send_command(command, self.device_id) is None:
       return False
     device_fd = self.get_device_fd()
-    return device.expect_pattern_list(device_fd, expect_pattern, tmout)
+    return device_fd.expect_pattern_list(expect_pattern, tmout)
 
   def daemon_create(self):
     return self.device_send_and_expect(IOTA_DAEMON_CREATE_CLI_CMD,
-                                       [r'\[.*\] Iota Daemon created'])
+                                       ['Iota Daemon created'])
 
   def daemon_destroy(self):
     return self.device_send_and_expect(IOTA_DAEMON_DESTROY_CLI_CMD,
-                                       [r'\[.*\] Daemon thread terminated'])
+                                       ['Daemon thread terminated'])
 
   def connect_to_wifi(self):
     """Method to connect platform to wifi using credentials passed."""
@@ -332,7 +331,7 @@ class TestContext(object):
     else:
       cmd = 'iota-connect %s\r' % self.wifi_ssid
 
-    if self.device_send_and_expect(cmd, [r'\[.*\] Daemon connected'],
+    if self.device_send_and_expect(cmd, ['Daemon connected'],
                                    WLAN_CONNECT_TIMEOUT_SECS) is False:
       raise RuntimeError('Unable to connect to wifi')
     print 'Connected to WLAN'
@@ -343,7 +342,7 @@ class TestContext(object):
       print 'Unable to get shell interface'
       return False
     if self.device_send_and_expect(
-        'iota-wipeout\r', [r'\[.*\] Wipeout complete']) is False:
+        'iota-wipeout\r', ['Wipeout complete']) is False:
       print 'Unable to wipeout'
       return False
     self.device_status = DeviceStatus.DEVICE_DELETED
@@ -359,19 +358,17 @@ class TestContext(object):
     self.device_status = DeviceStatus.DEVICE_DELETED
     return status
 
+  def collect_device_logs(self, delay):
+    while True:
+      self.wait_and_collect_logs(delay)
+      time.sleep(1)
+
   # TODO(shyamsundarp) Move all device specific logic to a seperate file.
   def wait_and_collect_logs(self, delay):
     device_fd = self.get_device_fd()
-
-    # We don't expect any specific serial output. But we want to
-    # fetch all logs in serial output and write it to logfile.
-    try:
-      device_fd.expect(pexpect.EOF, timeout=delay)
+    if not device_fd.collect_logs(delay):
       self.event_logger('Failed due to unexpected error in serial output')
       self.connect_to_device()
-    except pexpect.TIMEOUT:
-      # Normal behavior
-      pass
 
   def verify_device_resource_output(self, test_delay, out_file, expect_list):
     """API to check expected item is present in device resource output."""
@@ -379,32 +376,25 @@ class TestContext(object):
 
     # Check server state after delay so that enough time is provided for
     # state to be updated in server.
-    weave_client_cmd = ' '.join(self.client_obj.device_resource_cmd(
-        self.device_id))
-    weave_client_output = pexpect.spawn(weave_client_cmd,
-                                        logfile=file(out_file, 'a'))
-    test_success = device.expect_pattern_list(weave_client_output,
-                                              expect_list,
-                                              COMMAND_TIMEOUT_SECS)
-    weave_client_output.expect(pexpect.EOF)
-    return test_success
+    test_success = self.client_obj.device_resource_cmd(self.device_id,
+                                                       out_file,
+                                                       expect_list)
+    if test_success:
+      return StatusCode.SUCCESS
+    else:
+      return StatusCode.CONNECTION_STATUS_OFFLINE
 
   def verify_powerswitch_server_changes(self, test_delay, out_file, is_on):
-    expect_list = ['\'components\'', '\'powerSwitch\'']
-    if is_on:
-      expect_list.append('\'state\': \'on\'')
-    else:
-      expect_list.append('\'state\': \'off\'')
-    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+    return self.verify_device_resource_output(
+        test_delay, out_file, self.client_obj.powerswitch_state(is_on))
 
   def verify_firmware_version(self, test_delay, out_file, ver):
-    expect_list = ['\'components\'',
-                   '\'firmwareVersion\': \'.*%s\'' % ver]
-    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+    return self.verify_device_resource_output(
+        test_delay, out_file, self.client_obj.firmware_version(ver))
 
   def verify_connection_status_online(self, test_delay, out_file):
-    expect_list = [r'Connection status:.*ONLINE']
-    return self.verify_device_resource_output(test_delay, out_file, expect_list)
+    return self.verify_device_resource_output(
+        test_delay, out_file, self.client_obj.connection_status_online())
 
   def get_cnt_key(self, key):
     return str(key) + '_cnt'
@@ -538,6 +528,13 @@ def parse_args(custom_arg=None):
       description='Iota Test Framework.')
 
   parser = iota_common.common_args(parser)
+
+  parser.add_argument(
+      '--platform',
+      help='type of platform - host/mw/qc',
+      type=str, default='host')
+  parser.add_argument('-f', '--force', dest='force', action='store_true',
+                      default=False)
 
   parser.add_argument(
       '-w', '--weave_client',

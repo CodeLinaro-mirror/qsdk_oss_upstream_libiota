@@ -14,12 +14,10 @@
 
 """Load test."""
 
-import time
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
 from autotest_lib.utils import test_context
 from autotest_lib.utils.test_context import TestContext
-import pexpect.fdpexpect
 
 # Arbitrary sleep time to check test complete.
 TEST_COMPLETE_NAP_TIME = 5
@@ -63,82 +61,38 @@ class load_test(test.test):
       if test_mode is 'server':
         cmd = test_context.weave_cmd_arg_constructor(
             'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
-        tctxt.weave_client_send_and_expect(cmd, [pexpect.EOF],
-                                           tmout=test_delay)
+        tctxt.weave_client_send_and_expect(cmd, [''], tmout=test_delay)
       elif test_mode is 'local':
         tctxt.device_send_and_expect(on_cmd if power_switch_state else off_cmd,
-                                     [pexpect.EOF], tmout=test_delay)
+                                     [''],
+                                     tmout=test_delay)
 
+    print 'Waiting for commands to complete'
     max_wait_time_for_one_command = 3  # in seconds
     max_wait_time_after_test = (test_cnt * max_wait_time_for_one_command)
-    end_time = time.time() + max_wait_time_after_test
+    tctxt.wait_and_collect_logs(max_wait_time_after_test)
 
-    # Wait for test to complete
-    if test_mode is 'local':
-      wait_for_local_test_to_complete(tctxt, end_time)
-    elif test_mode is 'server':
-      cmd_out_file = self.job.resultdir + '/cmd_out.log'
-      wait_for_server_test_to_complete(tctxt, device_id, cmd_out_file, end_time)
-
-    # Check if device is still responsive by sending one command
+    print 'Checking if device is still responsive by sending a command'
     power_switch_state = not power_switch_state
-    cmd = tctxt.build_weave_client_cmd(
-        test_context.weave_cmd_arg_constructor(
-            'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch'))
-    final_cmd_log = self.job.resultdir + '/final_cmd.log'
-    weave_client_output = pexpect.spawn(' '.join(cmd),
-                                        logfile=file(final_cmd_log, 'a'))
-    try:
-      weave_client_output.expect(r'ID: \x1b\[0m([0-9a-f-]+)\r\n')
-    except:
-      raise error.TestFail('Failed to get command ID')
-    cmd_id = ''
-    if weave_client_output.match:
-      cmd_id = weave_client_output.match.group(1)
-    else:
-      raise error.TestFail('Failed to extract command ID')
+    cmd = test_context.weave_cmd_arg_constructor(
+        'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
+    cmd_id = tctxt.client_obj.send_command(cmd, device_id)
     print 'Final cmd id: ' + cmd_id
 
-    # Number of seconds to wait for command to be done.
-    weave_client_cmd_tmout = 20
-    time.sleep(weave_client_cmd_tmout)
+    weave_client_cmd_timeout = 20
+    print 'Waiting %s seconds for last command to be done.' % str(
+        weave_client_cmd_timeout)
+    tctxt.wait_and_collect_logs(weave_client_cmd_timeout)
 
     # Check if command is done
-    cmd = ' '.join([tctxt.get_weave_client(), 'command', '-s', '-c', cmd_id,
-                    '-d', device_id])
-    weave_client_output = pexpect.spawn(cmd,
-                                        logfile=file(final_cmd_log, 'a'))
-    try:
-      weave_client_output.expect(r'State: \x1b\[0mdone\r\n')
-    except:
+    if tctxt.client_obj.check_command_done(cmd_id, device_id):
       raise error.TestFail('Final command is not done')
 
-    weave_out_file = self.job.resultdir + '/weave_out.log'
     # Number of seconds to delay before getting weave_client output.
     # The delay is mostly to flush serial out
     weave_client_delay = 2
+    weave_out_file = self.job.resultdir + '/weave_out.log'
     if tctxt.verify_powerswitch_server_changes(
         weave_client_delay, weave_out_file, power_switch_state) is False:
       raise error.TestFail('%s command test failed in server side' % (
           'On' if power_switch_state else 'Off'))
-
-
-def wait_for_local_test_to_complete(tctxt, end_time):
-  wait_for_test_complete = True
-  while wait_for_test_complete and time.time() < end_time:
-    if tctxt.device_send_and_expect('\r', 'Updating Device State') is False:
-      wait_for_test_complete = False
-    else:
-      time.sleep(TEST_COMPLETE_NAP_TIME)
-
-
-def wait_for_server_test_to_complete(tctxt, device_id, cmd_out_file, end_time):
-  cmd = ' '.join([tctxt.get_weave_client(), 'command', '-l', '-d', device_id])
-  wait_for_test_complete = True
-  while wait_for_test_complete and time.time() < end_time:
-    weave_client_output = pexpect.spawn(cmd, logfile=file(cmd_out_file, 'a'))
-    try:
-      weave_client_output.expect('queued', timeout=10)
-      time.sleep(TEST_COMPLETE_NAP_TIME)
-    except pexpect.EOF:
-      wait_for_test_complete = False

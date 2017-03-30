@@ -305,6 +305,31 @@ class TestHttpcAuthFailureResponse : public StaticTestHttpcResponse {
   }
 };
 
+/** Returns a fixed 403 error response. */
+class TestHttpcForbiddenResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcForbiddenResponse() : StaticTestHttpcResponse("text/html", "") {
+    http_status_ = 403;
+  }
+};
+
+/** Returns a fixed 404 error response. */
+class TestHttpcNotFoundResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcNotFoundResponse() : StaticTestHttpcResponse("text/html", "") {
+    http_status_ = 404;
+  }
+};
+
+/** Returns a fixed 429 error response. */
+class TestHttpcTooManyRequestsResponse : public StaticTestHttpcResponse {
+ public:
+  TestHttpcTooManyRequestsResponse()
+      : StaticTestHttpcResponse("text/html", "") {
+    http_status_ = 429;
+  }
+};
+
 /** Returns a fixed 500 error response. */
 class TestHttpcTransportErrorResponse : public StaticTestHttpcResponse {
  public:

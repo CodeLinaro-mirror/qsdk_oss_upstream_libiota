@@ -63,7 +63,8 @@ bool iota_weave_get_claim_results_(const IotaConstBuffer* result_json,
   return is_iota_status_success(scan_status);
 }
 
-static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
+static void call_registration_callback_(IotaWeaveCloud* cloud,
+                                        IotaStatus status) {
   IotaWeaveCloudRegistrationComplete callback = cloud->registration_callback;
   if (callback != NULL) {
     callback(cloud, status, cloud->registration_data);
@@ -73,20 +74,19 @@ static void register_failure_(IotaWeaveCloud* cloud, IotaStatus status) {
   // to invoke register from the callback fail immediately in the register call.
   cloud->registration_callback = NULL;
   cloud->registration_data = NULL;
+}
 
-  // Actual failure.
-  if (!is_iota_status_success(status)) {
-    // Flush the registration settings.
-    iota_settings_clear_registration(cloud->settings);
-    memset(cloud->pending_device_id, 0, sizeof(cloud->pending_device_id));
-    cloud->state = kIotaWeaveCloudStateRegistrationFailed;
+static void claim_registration_failure_(IotaWeaveCloud* cloud,
+                                        IotaStatus status) {
+  call_registration_callback_(cloud, status);
 
-    if (cloud->event_callback) {
-      cloud->event_callback(kIotaWeaveCloudRegistrationFailedEvent, NULL,
-                            cloud->event_callback_user_data);
-    }
+  iota_settings_clear_registration(cloud->settings);
+  memset(cloud->pending_device_id, 0, sizeof(cloud->pending_device_id));
+  cloud->state = kIotaWeaveCloudStateRegistrationFailed;
 
-    iota_weave_cloud_device_state_set_failure(&cloud->device_fsm, NULL);
+  if (cloud->event_callback) {
+    cloud->event_callback(kIotaWeaveCloudRegistrationFailedEvent, NULL,
+                          cloud->event_callback_user_data);
   }
 }
 
@@ -101,26 +101,32 @@ ssize_t claim_registration_(IotaStatus request_status,
     case kIotaWeaveCloudStateRegistrationStarted: {
       IotaConstBuffer device_id;
       IotaConstBuffer auth_code;
+
+      // Claim failure.
       if (!is_iota_status_success(request_status) ||
+          !is_iota_http_success(response) ||
           !iota_weave_get_claim_results_(&result_bytes, &device_id,
                                          &auth_code)) {
         IOTA_LOG_WARN("Registration claim failed:");
         IOTA_LOG_LINES_WARN(result_bytes);
-        // TODO(borthakur): Define new registration failure enums.
-        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        break;
+
+        claim_registration_failure_(cloud,
+                                    kIotaStatusRegistrationFailedInitResponse);
       }
 
-      iota_const_buffer_copy(&device_id, cloud->pending_device_id,
-                             sizeof(cloud->pending_device_id));
+      // Successful Claim.
+      else {
+        iota_const_buffer_copy(&device_id, cloud->pending_device_id,
+                               sizeof(cloud->pending_device_id));
 
-      cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
-      IOTA_LOG_INFO("Sending Registration OAuth Request");
-      IotaStatus status = iota_weave_oauth_send_initial_request(
-          cloud, &auth_code, claim_registration_);
-      if (!is_iota_status_success(status)) {
-        register_failure_(cloud, kIotaStatusRegistrationFailedInitResponse);
-        break;
+        cloud->state = kIotaWeaveCloudStateRegistrationOAuth;
+        IOTA_LOG_INFO("Sending Registration OAuth Request");
+        IotaStatus status = iota_weave_oauth_send_initial_request(
+            cloud, &auth_code, claim_registration_);
+        if (!is_iota_status_success(status)) {
+          claim_registration_failure_(
+              cloud, kIotaStatusRegistrationFailedInitResponse);
+        }
       }
 
       break;
@@ -134,7 +140,7 @@ ssize_t claim_registration_(IotaStatus request_status,
       if (!is_iota_status_success(request_status) ||
           !iota_weave_get_initial_oauth_results(&result_bytes, &access_token,
                                                 &expires_in, &refresh_token)) {
-        register_failure_(cloud, kIotaStatusRegistrationFailedOAuth);
+        claim_registration_failure_(cloud, kIotaStatusRegistrationFailedOAuth);
         break;
       }
 
@@ -143,14 +149,14 @@ ssize_t claim_registration_(IotaStatus request_status,
       IotaStatus settings_status =
           iota_settings_set_device_id(cloud->settings, &device_id);
       if (!is_iota_status_success(settings_status)) {
-        register_failure_(cloud, settings_status);
+        claim_registration_failure_(cloud, settings_status);
         break;
       }
 
       IotaStatus refresh_status = iota_settings_set_oauth2_refresh_token(
           cloud->settings, &refresh_token);
       if (!is_iota_status_success(refresh_status)) {
-        register_failure_(cloud, refresh_status);
+        claim_registration_failure_(cloud, refresh_status);
         break;
       }
 
@@ -158,19 +164,15 @@ ssize_t claim_registration_(IotaStatus request_status,
       IotaStatus access_status = iota_settings_set_oauth2_access_token(
           cloud->settings, &access_token, now + expires_in);
       if (!is_iota_status_success(access_status)) {
-        register_failure_(cloud, access_status);
+        claim_registration_failure_(cloud, access_status);
         break;
       }
 
       IOTA_LOG_INFO("Registration Complete");
       cloud->state = kIotaWeaveCloudStateRegistrationComplete;
-      iota_weave_cloud_initial_state_update_set_unknown(cloud);
       cloud->oauth_state = kIotaWeaveCloudOAuthStateReady;
-      // Initial update baked into the registration process.
-      iota_weave_cloud_device_state_set_complete(&cloud->device_fsm, NULL);
-      // Not really a failure, but forces a callback to the daemon with
-      // success status.
-      register_failure_(cloud, kIotaStatusSuccess);
+      iota_weave_cloud_initial_state_update_set_unknown(cloud);
+      call_registration_callback_(cloud, kIotaStatusSuccess);
 
       if (cloud->event_callback) {
         cloud->event_callback(kIotaWeaveCloudRegistrationSucceededEvent, NULL,
@@ -202,9 +204,6 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
                            cloud->settings->oauth2_keys.oauth2_api_key),
   };
 
-  IotaStateVersion pending_version =
-      iota_device_get_state_version(cloud->device);
-
   IotaJsonObjectPair values[] = {
       iota_json_object_pair(kProvisionId, iota_json_string(provision_id)),
       iota_json_object_pair(
@@ -227,14 +226,13 @@ IotaStatus send_claim_request_(IotaWeaveCloud* cloud,
     return kIotaStatusJsonSerializationFailed;
   }
 
-  iota_weave_cloud_device_state_set_sync_pending(
-      &cloud->device_fsm, pending_version, cloud->providers->time);
-
-  return iota_weave_cloud_send_without_oauth(
+  iota_weave_cloud_send_without_oauth(
       kIotaHttpMethodPost, kIotaHttpContentTypeJson, cloud, url_parts,
       sizeof(url_parts) / sizeof(url_parts[0]), &claim_verb, url_params,
       iota_http_form_value_count(sizeof(url_params)), &cloud->scratch_buf,
       false, claim_registration_);
+
+  return kIotaStatusSuccess;
 }
 
 void iota_weave_cloud_register(IotaWeaveCloud* cloud,
@@ -263,7 +261,7 @@ void iota_weave_cloud_register(IotaWeaveCloud* cloud,
   IotaStatus status = send_claim_request_(cloud, provision_id);
 
   if (!is_iota_status_success(status)) {
-    register_failure_(cloud, kIotaStatusRegistrationFailedInit);
+    claim_registration_failure_(cloud, kIotaStatusRegistrationFailedInit);
     return;
   }
 }

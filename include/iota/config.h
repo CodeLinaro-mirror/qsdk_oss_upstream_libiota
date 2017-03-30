@@ -58,12 +58,6 @@ extern "C" {
 #define IOTA_GCM_URL "https://fcm.googleapis.com/fcm"
 #endif
 
-#ifndef IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD
-// When true, dispatch the command in the body of a GCM message. Otherwise, poll
-// the command queue when receiveing a GCM message.
-#define IOTA_GCM_DISPATCH_COMMANDS_FROM_PAYLOAD 1
-#endif
-
 #ifndef IOTA_GCM_MESSAGE_ID_SIZE
 #define IOTA_GCM_MESSAGE_ID_SIZE 40
 #endif

@@ -9,9 +9,9 @@ latest cURL builds and are often several versions behind. You cannot rely on
 `apt-get` to upgrade your cURL libraries. **
 
 1) [Download cURL](https://curl.haxx.se/download.html) and extract.
-2) Inside of the repository, run the following to configure and build it. To
+2) Inside the repository, run the following to configure and build it. To
 avoid conflicts between different versions of cURL, we recommend installing cURL
-to a location inside your home directory. Note that during configuration, the
+inside your home directory. Note that during configuration, the
 absolute path must be used in **<custom-curl-install-path>**.
 
 ```

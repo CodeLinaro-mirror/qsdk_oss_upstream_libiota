@@ -86,6 +86,7 @@ static host_cli_command cli_common_commands[] = {
 
 static int cli_register_cmd_(host_cli_command cmd) {
   if (!cmd.name[0] || !cmd.function) {
+    IOTA_LOG_ERROR("CLI has bad format");
     return -1;
   }
 
@@ -262,7 +263,7 @@ static void cli_debug_stats_(int argc, char** argv) {
   is_debug_timer_active_ = true;
 }
 
-static void host_cli_register_cmds_(host_cli_command* cmd, size_t count) {
+void host_cli_register_cmds(host_cli_command* cmd, size_t count) {
   for (size_t i = 0; i < count; i++) {
     if (cli_register_cmd_(cmd[i]) > 0) {
       IOTA_LOG_WARN(
@@ -273,10 +274,10 @@ static void host_cli_register_cmds_(host_cli_command* cmd, size_t count) {
   }
 }
 
-static void cli_init_() {
+void host_cli_init() {
   pthread_t cli_thread;
 
-  host_cli_register_cmds_(cli_common_commands, COUNT_OF(cli_common_commands));
+  host_cli_register_cmds(cli_common_commands, COUNT_OF(cli_common_commands));
 
   if (pthread_create(&cli_thread, NULL, (void*)&handle_cli_fn_, NULL)) {
     IOTA_LOG_ERROR("Failed to create CLI thread, err: %s", strerror(errno));
@@ -452,6 +453,16 @@ const char* host_get_instance_name(void) {
   return host_instance_name_[0] ? host_instance_name_ : NULL;
 }
 
+void host_event_callback_(IotaWeaveCloudEventType event_type,
+                          IotaWeaveEventData* event_callback_weave_data,
+                          void* event_callback_user_data) {
+  IOTA_LOG_INFO("Event callback: %d", event_type);
+  if (event_type == kIotaWeaveCloudOnlineStatusChangedEvent) {
+    bool online = event_callback_weave_data->online_status_changed.online;
+    IOTA_LOG_INFO("Device is %s", online ? "online" : "offline");
+  }
+}
+
 void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   char* registration_ticket = NULL;
   char* network_iface = NULL;
@@ -483,6 +494,9 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   config_ = *framework_config;
   host_iota_daemon_create_and_run(config_.base.builder);
 
+  host_iota_daemon_set_event_callback(g_iota_daemon, host_event_callback_,
+                                      NULL);
+
   // TODO(prashanthsw): Setting network interface will make the daemon connect
   // and disconnect when the interface goes down, but does not guarantee that
   // the underlying http provider uses the interface. i.e. you can be connected
@@ -508,8 +522,8 @@ void host_iota_dev_framework_init(HostIotaFrameworkConfig* framework_config) {
   }
 
 #ifndef DISABLE_CLI
-  cli_init_();
-  host_cli_register_cmds_(config_.base.cli_commands, config_.base.num_commands);
+  host_cli_init();
+  host_cli_register_cmds(config_.base.cli_commands, config_.base.num_commands);
 #endif
 }
 

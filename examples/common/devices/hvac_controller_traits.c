@@ -97,7 +97,7 @@ void example_hvac_set_temp_setting(GoogTempSetting* temp_setting,
     return;
   }
 
-  IOTA_LOG_INFO("Temperature Setting: %ie-2", (int)(degrees_celsius * 100));
+  IOTA_LOG_TEST("Temperature Setting: %ie-2", (int)(degrees_celsius * 100));
   IOTA_MAP_SET(GoogTempSetting_get_state(temp_setting), degrees_celsius,
                degrees_celsius);
 }

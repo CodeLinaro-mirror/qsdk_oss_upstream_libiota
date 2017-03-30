@@ -18,5 +18,4 @@ subdir-y += light
 subdir-y += outlet
 subdir-y += sanity
 subdir-y += dimmer_codelab_solution
-subdir-y += television
 subdir-y += wall_switch

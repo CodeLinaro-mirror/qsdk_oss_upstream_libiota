@@ -17,10 +17,11 @@
 import threading
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
+from autotest_lib.utils.interactive import InteractiveCommand
 from autotest_lib.utils.test_context import TestContext
-import pexpect.fdpexpect
 
-THREAD_STOP = False
+LOG_COLLECTION_FREQUENCY = 5
+CTS_LOG_WAIT_TIME = 5
 
 
 # pylint: disable=invalid-name
@@ -40,7 +41,6 @@ class cts_test(test.test):
       verbosity: CTS log level.
       host: host object representing the device under test.
     """
-    global THREAD_STOP
     if host is None:
       raise error.TestFail('cts_test executed without a host')
     self.host = host
@@ -56,35 +56,31 @@ class cts_test(test.test):
     device_id = device_name[len('devices/'):]
     cmd = [cts_binary, '-strict=' + strict, '-verbosity=' + verbosity,
            test_mode, device_id]
-    cts_output = pexpect.spawn(' '.join(cmd), logfile=file(cts_log_file, 'w'))
-    t = threading.Thread(target=fetch_console_output,
-                         args=(tctxt.get_device_fd(),))
+    cts_fd = InteractiveCommand('cts',
+                                ' '.join(cmd),
+                                tctxt.stat_obj,
+                                tctxt.event_logger,
+                                logfile=file(cts_log_file, 'w'))
+
+    # Spawn thread to keep collecting serial logs.
+    t = threading.Thread(target=tctxt.collect_device_logs,
+                         args=(LOG_COLLECTION_FREQUENCY,))
+    t.daemon = True
+    t.start()
+
     test_failed = False
-    try:
-      t.start()
-      cts_output.expect(r'Test Result.*\n', timeout=test_timeout)
-      try:
-        if test_mode == 'reliability':
-          cts_output.expect('Reliability test failed.', timeout=5)
-        else:
-          cts_output.expect(r'FAIL.*\n', timeout=5)
-        test_failed = True
-      except (pexpect.TIMEOUT, pexpect.EOF):
-        pass
-      cts_output.expect(pexpect.EOF)
-    finally:
-      THREAD_STOP = True
-      t.join()
+    error_msg = 'CTS tests failed. Check the cts.log file'
+    if cts_fd.expect(r'Test Result.*\n', timeout=test_timeout):
+      if test_mode == 'reliability':
+        if cts_fd.expect('Reliability test failed.', timeout=CTS_LOG_WAIT_TIME):
+          test_failed = True
+      else:
+        if cts_fd.expect(r'FAIL.*\n', timeout=CTS_LOG_WAIT_TIME):
+          test_failed = True
+      cts_fd.expect_eof()
+    else:
+      error_msg = 'CTS test did not complete in specified time'
+      test_failed = True
 
     if test_failed is True:
-      raise error.TestFail('CTS tests failed. Check the cts.log file')
-
-
-def fetch_console_output(device_fd):
-  """Method to extract the console output of device in log file."""
-
-  while THREAD_STOP is False:
-    try:
-      device_fd.expect(pexpect.EOF, timeout=10)
-    except pexpect.TIMEOUT:
-      pass
+      raise error.TestFail(error_msg)

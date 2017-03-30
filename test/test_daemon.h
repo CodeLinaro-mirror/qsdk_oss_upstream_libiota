@@ -143,9 +143,6 @@ class TestDaemon {
 
   void FakeGcmDisable();
 
-  // Fake succesful notification/queue synchronization.
-  void FakeGcmSynchronization();
-
   // Sets the capacity of the weave scratch buffer to enable forcing overflows.
   // Can currently only shrink the capacity.
   void SetWeaveScratchBufferCapacity(size_t capacity);

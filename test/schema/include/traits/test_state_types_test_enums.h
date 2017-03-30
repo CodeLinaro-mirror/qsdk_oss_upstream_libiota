@@ -15,7 +15,7 @@
  */
 
 // GENERATED FILE, DO NOT EDIT.
-// SOURCE: gwv/test/state_types_test.proto
+// SOURCE: gwv/test/traits/state_types_test.proto
 
 #ifndef LIBIOTA_INCLUDE_IOTA_TEST_STATE_TYPES_TEST_ENUMS_H_
 #define LIBIOTA_INCLUDE_IOTA_TEST_STATE_TYPES_TEST_ENUMS_H_

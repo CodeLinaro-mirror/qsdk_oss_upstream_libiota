@@ -6,11 +6,18 @@ on your device. If an attacker recovers them, they'll be able to make API
 requests on your behalf, stealing your API quota and incurring costs for any
 pay-to-call APIs enabled for the keys.
 
-The following steps below walk you through the process of provisioning Server
-API key and OAuth2 credentials for your device. You should also create an
-Android API key and iOS API key for your mobile applications.
+Your code needs a unique API key and OAuth2 token in order to make API
+requests to Google. Security credentials must be handled
+safely on your device. If an attacker recovers them, the attacker can
+make API requests on your behalf, stealing your API quota and incurring costs
+for any pay-to-call APIs enabled for the keys.
 
-You can read more about API Keys in the following documents:
+The following steps walk through the process of setting up a Google Cloud
+Platform project and provisioning OAuth2 and a server API key for your
+device. You should also create an Android API key and iOS API key for your
+mobile applications.
+
+You can read more about API keys in the following documents:
 
 * [Setting up API keys](https://support.google.com/cloud/answer/6158862)
 * [Best practices for securely using API keys](https://support.google.com/cloud/answer/6310037)
@@ -21,17 +28,22 @@ You can read more about API Keys in the following documents:
 Use the IoT Developer Console to generate the required [API key and OAuth 2.0
 client ID credentials](https://developers.google.com/weave/guides/apps-tools/developers-console).
 
-The OAuth 2.0 client ID, OAuth 2.0 client secret, and API key appear in the
-console after you generate them. If the credentials were generated properly,
-then you can continue by writing a header to contain the credentials.
+# Create API keys using the IoT Developer Console
 
-# Write a header to contain the credentials
+To register your product, enable the API, and get your OAuth
+credentials, follow the steps outlined in one of the following documents:
 
-For `libiota` to get the credentials without tracking them, the credentials
-should be placed in a header file, and the location of the header file should be
-specified in a global environment variable.
+*   [Weave Developer Console](https://developers.google.com/iot/dev-console/developer-console-weave.md)
+*   [Android Things Developer Console](https://developers.google.com/iot/dev-console/developer-console-at.md)
 
-Follow these steps:
+If the keys are generated properly, you can continue by writing a header
+to contain the keys.
+
+# Write a header to contain the keys
+
+In order for the SDKs to get the keys without tracking them, place the keys
+in a header file, and specify the location of the header file
+in a global environment variable.
 
 1.  Write the header file.
 

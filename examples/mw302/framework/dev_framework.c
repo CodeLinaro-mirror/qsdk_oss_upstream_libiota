@@ -64,10 +64,6 @@ static int dev_event_handler_(int event, void* data) {
       } else {
         os_semaphore_put(&wlan_sem);
       }
-      // Initialize cli.
-      psm_cli_init(sys_psm_get_handle(), NULL);
-      wlan_cli_init();
-      pm_cli_init();
       break;
     }
     case AF_EVT_NORMAL_CONNECTED: {
@@ -248,8 +244,18 @@ static struct cli_command dev_cli_commands[] = {
 };
 #endif
 
+void mw_event_callback_(IotaWeaveCloudEventType event_type,
+                        IotaWeaveEventData* event_callback_weave_data,
+                        void* event_callback_user_data) {
+  IOTA_LOG_INFO("Event callback: %d", event_type);
+  if (event_type == kIotaWeaveCloudOnlineStatusChangedEvent) {
+    bool online = event_callback_weave_data->online_status_changed.online;
+    IOTA_LOG_INFO("Device is %s", online ? "online" : "offline");
+  }
+}
+
 /** Performs common framework initialization for the development logic. */
-void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
+void mw_device_init(void* cli_commands, unsigned int num_commands) {
   int rv = wmstdio_init(UART0_ID, 0);
   if (rv < 0) {
     IOTA_LOG_ERROR("wmstdio_init failed: %d", rv);
@@ -258,26 +264,55 @@ void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
   iota_set_log_function(&mw_iota_log);
   IOTA_LOG_MEMORY_STATS(IOTA_APP_START_LOG_STR);
 
-  // At the moment, a shallow copy is sufficient.
-  IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
-  config_ = *framework_config;
-
 #ifndef DISABLE_CLI
   cli_init();
   cli_register_commands(dev_cli_commands,
                         sizeof(dev_cli_commands) / sizeof(dev_cli_commands[0]));
-  cli_register_commands((struct cli_command*)config->cli_commands,
-                        config->num_commands);
+  cli_register_commands((struct cli_command*)cli_commands, num_commands);
 #endif
   app_framework_init_();
 
   rv = wmtime_init();
-  if (rv < 0) {
+  if (rv != WM_SUCCESS) {
     IOTA_LOG_ERROR("wmtime_init failed: %d", rv);
     return;
   }
+
+#ifndef DISABLE_CLI
+  rv = psm_cli_init(sys_psm_get_handle(), NULL);
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("psm_cli_init failed: %d", rv);
+    return;
+  }
+  rv = wlan_cli_init();
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("wlan_cli_init failed: %d", rv);
+    return;
+  }
+  rv = pm_cli_init();
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("pm_cli_init failed: %d", rv);
+    return;
+  }
+  rv = wmtime_cli_init();
+  if (rv != WM_SUCCESS) {
+    IOTA_LOG_ERROR("wmtime_cli_init failed: %d", rv);
+    return;
+  }
+#endif
+}
+
+void mw_iota_dev_framework_init(MwIotaFrameworkConfig* framework_config) {
+  // At the moment, a shallow copy is sufficient.
+  IotaFrameworkConfig* config = (IotaFrameworkConfig*)framework_config;
+  config_ = *framework_config;
+
+  mw_device_init(config->cli_commands, config->num_commands);
   IOTA_LOG_MEMORY_STATS(IOTA_DEV_FRAMEWORK_INIT_LOG_STR);
   mw_iota_daemon_create_and_run((void*)config->builder);
+
+  mw_iota_daemon_set_event_callback(g_iota_daemon, mw_event_callback_, NULL);
+
   mw_iota_daemon_set_connected(g_iota_daemon, is_mw_iota_dev_connected_);
 }
 

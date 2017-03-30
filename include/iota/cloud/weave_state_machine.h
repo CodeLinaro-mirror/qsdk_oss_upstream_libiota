@@ -45,20 +45,9 @@ typedef enum {
 } IotaWeaveCloudOAuthState;
 
 typedef enum {
-  kIotaWeaveCloudCommandQueueFetchStateUnknown = 0,
-  kIotaWeaveCloudCommandQueueFetchStatePending = 1,
-  kIotaWeaveCloudCommandQueueFetchStateComplete = 2,
-} IotaWeaveCloudCommandQueueFetchState;
-
-typedef enum {
   kIotaWeaveCloudDeviceStateComplete = 0,
   kIotaWeaveCloudDeviceStatePending = 1,
 } IotaWeaveCloudDeviceState;
-
-typedef struct {
-  IotaWeaveCloudCommandQueueFetchState cmdq_fetch_state;
-  int64_t fetch_start_ms;
-} IotaWeaveCloudCommandQueueStateMachine;
 
 // TODO(jmccullough): Rate-limit.
 typedef struct {

@@ -221,7 +221,7 @@ IotaStatus iota_scan_json(const IotaJsonContext* json_context,
                 field_table[j].max_length);
             if (!is_iota_status_success(status)) {
               char buffer[TOKEN_BUFFER_SIZE];
-              IOTA_LOG_WARN(
+              IOTA_LOG_TEST(
                   "Failed to copy string (status = %d) token value [[%s]]",
                   status,
                   token_to_string(buffer, sizeof(buffer), json_bytes, token));

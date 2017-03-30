@@ -19,18 +19,18 @@
 // This header must be included before qcom_common due to definition conflicts.
 #include "iota/provider/time.h"
 
+#include "malloc_api.h"
 #include "qcom/basetypes.h"
 #include "qcom/qcom_common.h"
 #include "qcom/qcom_network.h"
 #include "qcom/qcom_ssl.h"
 #include "qcom/socket_api.h"
-#include "malloc_api.h"
 
 #include "iota/alloc.h"
 #include "iota/config.h"
-#include "iota/status.h"
-#include "iota/root_certs.h"
 #include "iota/log.h"
+#include "iota/root_certs.h"
+#include "iota/status.h"
 
 #ifndef QC_IOTA_MAX_CONCURRENT_CONNECTIONS
 #define QC_IOTA_MAX_CONCURRENT_CONNECTIONS 2
@@ -50,7 +50,10 @@ struct IotaQcRequest_ {
   IotaHttpClientResponse* response;
   void* user_data;
   IotaStatus request_status;
+  // TODO(shyamsundarp): Fold all bools into a single bitmask variable when
+  // there is a need to reduce memory usage.
   bool is_complete;
+  bool status_only;
   IotaHttpClientCallback stream_response_callback;
   IotaHttpClientCallback final_callback;
   A_INT32 http_client_handle;
@@ -262,6 +265,13 @@ static bool extract_hostname_path_(const char* url,
 static bool handle_response_(QcHttpClientProvider* qc_httpc,
                              IotaQcRequest* iota_qc_request,
                              IotaQcResponse* iota_qc_response) {
+#ifdef IOTA_LOG_HTTP_PACKETS
+  IOTA_LOG_INFO("RECEIVED");
+  IotaConstBuffer log_buffer =
+      iota_const_buffer(iota_qc_response->data, iota_qc_response->length);
+  IOTA_LOG_LINES_INFO(log_buffer);
+#endif
+
   IOTA_LOG_INFO(
       "Response for request:%d length:%d http_status_code:%d response_state:%d",
       iota_qc_request->response->request_id, iota_qc_response->length,
@@ -286,40 +296,36 @@ static bool handle_response_(QcHttpClientProvider* qc_httpc,
     return false;
   }
 
-// TODO(borthakur): Remove debug logging of response payload.
-#if 0
-  for (int i = 0; i < iota_qc_response->length; i++) {
-    A_PRINTF("%c", iota_qc_response->data[i]);
-  }
-#endif
-
   IotaHttpClientResponse* iota_response = iota_qc_request->response;
   iota_response->http_status_code = iota_qc_response->http_status_code;
 
   if (iota_qc_response->length > 0) {
-    if (!iota_buffer_append(&iota_response->data_buf, iota_qc_response->data,
-                            iota_qc_response->length)) {
-      iota_response->truncated = true;
-      iota_qc_request->is_complete = true;
-      return false;
+    if (!iota_qc_request->status_only) {
+      if (!iota_buffer_append(&iota_response->data_buf, iota_qc_response->data,
+                              iota_qc_response->length)) {
+        iota_response->truncated = true;
+        iota_qc_request->is_complete = true;
+        return false;
+      }
+    }
+    if (iota_qc_request->stream_response_callback != NULL) {
+      IotaHttpClientResponse* response = iota_qc_request->response;
+      ssize_t consumed = iota_qc_request->stream_response_callback(
+          kIotaStatusSuccess, response, iota_qc_request->user_data);
+      if (consumed > 0) {
+        iota_buffer_consume(&response->data_buf, consumed);
+      } else if (consumed < 0) {
+        IOTA_LOG_INFO("stream_response_callback rv=%d, closing.", consumed);
+        release_request_(qc_httpc, iota_qc_request);
+        return false;
+      }
     }
   }
 
+  // TODO(shyamsundarp) Investigate if it is ok to set request to
+  // complete in spite of data available in socket for status_only case.
   if (iota_qc_response->state == 0) {
     iota_qc_request->is_complete = true;
-    return true;
-  }
-
-  IotaHttpClientResponse* response = iota_qc_request->response;
-  if (iota_qc_request->stream_response_callback != NULL) {
-    ssize_t consumed = iota_qc_request->stream_response_callback(
-        kIotaStatusSuccess, response, iota_qc_request->user_data);
-    if (consumed > 0) {
-      iota_buffer_consume(&response->data_buf, consumed);
-    } else if (consumed < 0) {
-      IOTA_LOG_INFO("stream_response_callback rv=%d, closing.", consumed);
-      release_request_(qc_httpc, iota_qc_request);
-    }
   }
 
   return true;
@@ -341,15 +347,15 @@ void http_response_callback_(void* context,
   UINT result =
       tx_queue_send(&qc_response_queue_, &iota_qc_response, TX_NO_WAIT);
   if (result == TX_QUEUE_FULL) {
-    IOTA_LOG_WARN("Response queue full, dropping response for request: %d",
-                  request_id);
+    A_PRINTF("Response queue full, dropping response for request: %d\n",
+             request_id);
     if (response_state <= 0) {
       queue_full_failure_ = true;
     }
     iota_qc_response_destroy(iota_qc_response);
   } else if (result != TX_SUCCESS) {
-    IOTA_LOG_WARN(
-        "Response could not be enqueued, dropping response for request: %d",
+    A_PRINTF(
+        "Response could not be enqueued, dropping response for request: %d\n",
         request_id);
   }
 }
@@ -537,6 +543,7 @@ static IotaStatus send_request_(IotaHttpClientProvider* iota_provider,
       .user_data = iota_request->user_data,
       .request_status = kIotaStatusSuccess,
       .is_complete = false,
+      .status_only = iota_request->status_only,
       .final_callback = iota_request->final_callback,
       .stream_response_callback = iota_request->stream_response_callback,
       .is_http_connected = false,
@@ -766,8 +773,10 @@ void qc_iota_httpc_run_once(IotaHttpClientProvider* iota_provider,
       // Disconnect so that other requests originating from the final callback
       // can proceed.
       disconnect_(qc_httpc, request);
-      request->final_callback(request->request_status, request->response,
-                              request->user_data);
+      if (request->final_callback) {
+        request->final_callback(request->request_status, request->response,
+                                request->user_data);
+      }
 
       IotaQcRequest* next = request->next;
       release_request_(qc_httpc, request);

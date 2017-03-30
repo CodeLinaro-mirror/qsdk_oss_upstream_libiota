@@ -33,15 +33,15 @@ class Outlet(IotaDevice):
   def test_outlet_on(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'on', 'powerSwitch')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning outlet on'])
+        cmd, ['turning outlet on'])
 
   def test_outlet_off(self):
     cmd = test_context.weave_cmd_arg_constructor('onOff', 'state', 'off', 'powerSwitch')
     return self.tctxt.weave_client_send_and_expect(
-        cmd, [r'\[.*\] turning outlet off'])
+        cmd, ['turning outlet off'])
 
   def test_outlet_brightness(self):
     val = 0.5  # value used in libiota example code.
     cmd = test_context.weave_cmd_arg_constructor('brightness', 'brightness',
                                                  str(val), 'dimmer')
-    return self.tctxt.weave_client_send_and_expect(cmd, [r'\[.*\] Bright'])
+    return self.tctxt.weave_client_send_and_expect(cmd, ['Brightness'])

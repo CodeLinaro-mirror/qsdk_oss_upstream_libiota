@@ -25,8 +25,7 @@ extern "C" {
 #define IOTA_LOG_LEVEL_ERROR 10
 #define IOTA_LOG_LEVEL_WARN 20
 #define IOTA_LOG_LEVEL_INFO 30
-#define IOTA_LOG_LEVEL_TEST 40
-#define IOTA_LOG_LEVEL_DEBUG 50
+#define IOTA_LOG_LEVEL_DEBUG 40
 
 #ifdef __cplusplus
 }

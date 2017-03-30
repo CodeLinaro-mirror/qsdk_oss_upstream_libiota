@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the GoogColorTemp trait. */
 struct GoogColorTemp_ {
@@ -75,6 +75,9 @@ IotaStatus GoogColorTemp_SetConfig_dispatch_(
               sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogColorTemp_SetConfig_Params_deinit(&params);
@@ -155,6 +158,7 @@ IotaStatus GoogColorTemp_dispatch(GoogColorTemp* self,
                                   IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -162,6 +166,7 @@ IotaStatus GoogColorTemp_dispatch(GoogColorTemp* self,
       0) {
     return GoogColorTemp_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

@@ -37,16 +37,43 @@ extern "C" {
 typedef struct IotaWeaveCloud_ IotaWeaveCloud;
 
 typedef enum {
+
+  /*
+   * The device failed to register to the Weave server. The application can
+   * retry the registration with a new provision_id.
+   */
   kIotaWeaveCloudRegistrationFailedEvent = 0,
+
+  /*
+   * The device successfully registered with the Weave server.
+   */
   kIotaWeaveCloudRegistrationSucceededEvent = 1,
+
+  /*
+   * The device successfully wiped out all registration details and can be
+   * registered again if desired.
+   */
   kIotaWeaveCloudWipeoutCompletedEvent = 2,
+
+  /*
+   * The connection status of the device to the Weave server changed. The
+   * application can determine whether the status is online or offline by
+   * inspecting the IotaWeaveEventData sent in the callback.
+   */
   kIotaWeaveCloudOnlineStatusChangedEvent = 3,
 } IotaWeaveCloudEventType;
+
+typedef enum {
+  kIotaWeaveOnlineStatusChangedOnline = 0,
+  kIotaWeaveOnlineStatusChangedOffline = 1,
+  kIotaWeaveOnlineStatusChangedCredentialsNotFound = 2,
+} IotaWeaveOnlineStatusChangedReason;
 
 typedef struct {
   union {
     struct {
       bool online;
+      IotaWeaveOnlineStatusChangedReason reason;
     } online_status_changed;
   };
 } IotaWeaveEventData;
@@ -64,10 +91,9 @@ struct IotaWeaveCloud_ {
   IotaWeaveCloudOAuthState oauth_state;
   IotaWeaveCloudHelloState hello_state;
 
-  IotaWeaveCloudCommandQueueStateMachine cmdq_fsm;
   IotaWeaveCloudDeviceStateMachine device_fsm;
   IotaGcmStateMachine gcm_fsm;
-  IotaGcmState last_gcm_fsm_state;
+  bool is_gcm_connected;
   IotaGcmAckQueue* gcm_ack_queue;
 
   IotaSettings* settings;
@@ -81,7 +107,7 @@ struct IotaWeaveCloud_ {
   // Track device state separately from the rest of weave.
   IotaHttpBackoffState device_state_backoff;
   IotaHttpBackoffState gcm_backoff;
-  IotaHttpBackoffState poll_backoff;
+  IotaHttpBackoffState gcm_ack_backoff;
 
   // A heap allocated scratch buffer.
   // Must be reset after use.

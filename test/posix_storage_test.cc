@@ -103,7 +103,7 @@ TEST_F(PosixStorageTest, PutGet) {
 TEST_F(PosixStorageTest, GetError) {
   size_t out_result_len = 0;
   EXPECT_EQ(
-      kIotaStatusStorageError,
+      kIotaStatusStorageNotFound,
       storage_provider->get(storage_provider, kIotaStorageFileNameSettings,
                             nullptr, 0, &out_result_len));
   EXPECT_EQ(

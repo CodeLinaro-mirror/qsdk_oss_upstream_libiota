@@ -33,8 +33,8 @@
 #include <stdlib.h>
 
 #include "src/log.h"
-#include "src/schema/trait.h"
 #include "src/schema/command_context.h"
+#include "src/schema/trait.h"
 
 /** Root struct for the GoogBrightness trait. */
 struct GoogBrightness_ {
@@ -77,6 +77,9 @@ IotaStatus GoogBrightness_SetConfig_dispatch_(
           sizeof(response->error.mnemonic));
       status = kIotaStatusTraitCallbackFailure;
     }
+  } else {
+    iota_trait_response_error_reset(response);
+    status = kIotaStatusTraitCallbackFailure;
   }
 
   GoogBrightness_SetConfig_Params_deinit(&params);
@@ -159,6 +162,7 @@ IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
                                    IotaTraitDispatchResponse* response) {
   if (iota_const_buffer_strcmp(&command->component_name, self->base.name) !=
       0) {
+    iota_trait_response_error_reset(response);
     return kIotaStatusTraitComponentNotFound;
   }
 
@@ -166,6 +170,7 @@ IotaStatus GoogBrightness_dispatch(GoogBrightness* self,
                                "brightness.setConfig") == 0) {
     return GoogBrightness_SetConfig_dispatch_(self, command, response);
   }
+  iota_trait_response_error_reset(response);
   return kIotaStatusTraitCommandNotFound;
 }
 

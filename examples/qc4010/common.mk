@@ -42,7 +42,7 @@ $(EXAMPLE_OUT): $(LIBIOTA_STATIC_LIB) $(PLATFORM_STATIC_LIB) \
 all: $(EXAMPLE_OUT)
 
 clean:
-	rm -rf $(OUT_DIR)
+	rm -rf $(ARCH_OUT_DIR)
 	rm -f $(EXAMPLE_OUT)
 
 mkdbg:

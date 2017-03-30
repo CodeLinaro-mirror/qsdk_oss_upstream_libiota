@@ -95,5 +95,13 @@ std::string GcmAckPayload(const std::string& id) {
                       id.c_str());
 }
 
+void DefaultGcmRequest(
+    TestHttpcStreamingTextHtmlResponse& gcm_connect_response) {
+  std::string command_id = "fe6b7b41e-b228-ef70-3c45-51f560f62826";
+  std::string msg_id = "TEST_MSG_ID";
+  gcm_connect_response.AddChunk(BuildGcmCommandChunk(
+      TestCommand::BuildOnOff(command_id.c_str()).ToString(), msg_id.c_str()));
+}
+
 }  // namespace testing
 }  // namespace iota

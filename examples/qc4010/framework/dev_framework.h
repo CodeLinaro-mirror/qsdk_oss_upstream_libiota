@@ -82,6 +82,18 @@ extern bool g_is_qc_iota_dev_connected;
  */
 void qc_iota_dev_framework_init(QcIotaFrameworkConfig* config);
 
+typedef void (*console_setup_callback_fn)(void);
+
+/**
+ * Initializes the qc device.
+ * @param cli_commands  contains array of CLI commands.
+ *        num_commands  cli_commands array size.
+ *        fn            callback function for console.
+ */
+void qc_device_init(void* cli_commands,
+                    unsigned int num_commands,
+                    console_setup_callback_fn fn);
+
 /*
  * Compares 'version' against the sdk version. Return value is positive if sdk
  * version is greater than 'version', and negative if less than 'version'. If

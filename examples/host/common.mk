@@ -40,7 +40,7 @@ $(EXAMPLE_BIN): $(LIBIOTA_STATIC_LIB) $(PLATFORM_STATIC_LIB) \
 all: $(EXAMPLE_BIN)
 
 clean:
-	rm -rf $(OUT_DIR)
+	rm -rf $(ARCH_OUT_DIR)
 
 .DEFAULT_GOAL := all
 .PHONY: all clean

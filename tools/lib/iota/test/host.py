@@ -19,34 +19,42 @@
 import os
 import subprocess
 from device import Device
-import pexpect.fdpexpect
+from interactive import InteractiveCommand
 
-BUILD_EXAMPLES = ['make', '-C', 'examples/host/', '-j']
-CLEAN_COMMAND = ['make', '-j', 'clean']
 SHELL_PROMPT = '> '
 
 
 class Host(Device):
   """Host device specific code."""
 
-  def __init__(self, sdk_root):
+  @classmethod
+  def init_args(cls, platform_parser):
+    parser = platform_parser.add_parser('host', help='Host platform args.')
+    parser.add_argument(
+        '--sdk_root', help='Directory holding the libiota source', type=str)
+
+  def __init__(self, args):
     Device.__init__(self, 'host', 'Linux')
-    self.sdk_dir = sdk_root
+    self.args = args
     self.shell_prompt = SHELL_PROMPT
 
-  def build(self):
+  def build(self, iota_device, build_flags):
     print 'Host build start'
-    if not self.sdk_dir:
+    if not self.args.sdk_root:
       raise IOError('sdk_root not defined')
-    self.sdk_dir = os.path.expanduser(self.sdk_dir)
-    if not os.path.isdir(self.sdk_dir):
-      raise IOError(self.sdk_dir + ' is not a valid directory')
-    sdk_dir = self.sdk_dir
-    subprocess.check_call(CLEAN_COMMAND, cwd=sdk_dir)
-    subprocess.check_call(BUILD_EXAMPLES, cwd=sdk_dir)
+    self.args.sdk_root = os.path.expanduser(self.args.sdk_root)
+    if not os.path.isdir(self.args.sdk_root):
+      raise IOError(self.args.sdk_root + ' is not a valid directory')
+    sdk_dir = self.args.sdk_root
+    clean_command = ['make', '-C', 'examples/host/' + iota_device,
+                     '-j', 'clean']
+    subprocess.check_call(clean_command, cwd=sdk_dir)
+    build_command = ['make', '-C', 'examples/host/' + iota_device, '-j',
+                     build_flags]
+    subprocess.check_call(build_command, cwd=sdk_dir)
     print 'Host build done'
 
-  def flash(self):
+  def flash(self, iota_device):
     print 'No flashing required for host device'
 
   def device_delete(self):
@@ -58,7 +66,12 @@ class Host(Device):
     if os.path.exists(device_filename):
       os.remove(device_filename)
 
-  def connect(self, log_file, binary_path=None, instance_name=None):
+  def platform_connect(self,
+                       log_file,
+                       stat_obj,
+                       event_logger,
+                       binary_path=None,
+                       instance_name=None):
     # Open a connection to the host
     print 'Connecting to host'
     if binary_path is None:
@@ -70,18 +83,26 @@ class Host(Device):
     self.binary_path = binary_path
     self.instance_name = instance_name
     self.log_file = log_file
+    self.stat_obj = stat_obj
+    self.event_logger = event_logger
 
     cmd = binary_path
     if instance_name:
       cmd = ' '.join([cmd, '-n', instance_name])
 
-    self.device_fd = pexpect.spawn(cmd)
+    self.device_fd = InteractiveCommand(os.path.basename(binary_path),
+                                        cmd,
+                                        stat_obj,
+                                        event_logger,
+                                        logfile=file(log_file, 'a'))
     if self.device_fd is None:
-      raise IOError('Failed to create pexpect object')
-    self.device_fd.logfile = file(log_file, 'a')
+      raise IOError('Failed to spawn interactive command')
 
   def platform_reset(self):
     self.device_fd.sendcontrol('c')
-    self.device_fd.expect(pexpect.EOF)
-    self.connect(self.log_file, self.binary_path, self.instance_name)
-
+    self.device_fd.expect_eof()
+    self.connect(self.log_file,
+                 self.stat_obj,
+                 self.event_logger,
+                 self.binary_path,
+                 self.instance_name)
