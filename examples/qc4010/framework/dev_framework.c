@@ -359,9 +359,10 @@ A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
 
   IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
   IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
-  IOTA_LOG_INFO("Registration success=%d status_code=%d",
-                is_iota_status_success(status), status);
-
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_INFO("Registration failed with status_code=%d",
+                  status);
+  }
   return A_OK;
 }
 
