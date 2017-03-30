@@ -16,6 +16,7 @@
 AUTOTEST_ROOT := $(IOTA_ROOT)/../autotest
 AUTOTEST_OUT_DIR := $(OUT_DIR)/autotest
 AUTOTEST_OUT_UTILS_DIR := $(AUTOTEST_OUT_DIR)/utils
+THIRDPARTY_AUTOTEST_DIR := $(IOTA_ROOT)/third_party/autotest
 AUTOTEST_TEST_DIR := $(IOTA_ROOT)/autotest
 IOTA_DEVICE_TESTS_DIR := $(IOTA_ROOT)/device_tests
 IOTA_SCRIPTS_DIR := $(IOTA_ROOT)/tools/lib/iota/test
@@ -47,6 +48,7 @@ autotest: autotest_dirs integration_binaries
 autotest_dirs:
 	mkdir -p $(AUTOTEST_OUT_DIR)
 	rsync -r $(AUTOTEST_ROOT)/* $(AUTOTEST_OUT_DIR)
+	rsync -r $(THIRDPARTY_AUTOTEST_DIR)/* $(AUTOTEST_OUT_DIR)
 	rsync -r $(AUTOTEST_TEST_DIR)/* $(AUTOTEST_OUT_DIR)
 	rsync -r $(IOTA_SCRIPTS_DIR)/* $(AUTOTEST_OUT_UTILS_DIR)
 	rsync -r $(IOTA_DEVICE_TESTS_DIR)/* $(AUTOTEST_OUT_UTILS_DIR)
