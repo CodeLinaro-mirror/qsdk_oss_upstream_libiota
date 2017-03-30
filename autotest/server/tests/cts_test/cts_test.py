@@ -17,7 +17,9 @@
 import threading
 from autotest_lib.client.common_lib import error
 from autotest_lib.server import test
+from autotest_lib.utils import status
 from autotest_lib.utils.interactive import InteractiveCommand
+from autotest_lib.utils.status import StatusCode
 from autotest_lib.utils.test_context import TestContext
 
 LOG_COLLECTION_FREQUENCY = 5
@@ -68,19 +70,21 @@ class cts_test(test.test):
     t.daemon = True
     t.start()
 
-    test_failed = False
-    error_msg = 'CTS tests failed. Check the cts.log file'
-    if cts_fd.expect(r'Test Result.*\n', timeout=test_timeout):
-      if test_mode == 'reliability':
+    status_code = StatusCode.SUCCESS
+    if test_mode == 'reliability':
+      if cts_fd.expect('## Reliability Test Result ##', timeout=test_timeout):
         if cts_fd.expect('Reliability test failed.', timeout=CTS_LOG_WAIT_TIME):
-          test_failed = True
+          status_code = StatusCode.CTS_TEST_FAILED
       else:
-        if cts_fd.expect(r'FAIL.*\n', timeout=CTS_LOG_WAIT_TIME):
-          test_failed = True
+        status_code = StatusCode.CTS_TEST_TIMEOUT
       cts_fd.expect_eof()
     else:
-      error_msg = 'CTS test did not complete in specified time'
-      test_failed = True
+      if cts_fd.expect('## Standard Test Result ##', timeout=test_timeout):
+        if cts_fd.expect('"FAIL"', timeout=CTS_LOG_WAIT_TIME):
+          status_code = StatusCode.CTS_TEST_FAILED
+      else:
+        status_code = StatusCode.CTS_TEST_TIMEOUT
+      cts_fd.expect_eof()
 
-    if test_failed is True:
-      raise error.TestFail(error_msg)
+    if not status.is_success(status_code):
+      raise error.TestFail(status_code.value)
