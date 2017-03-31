@@ -1,5 +1,5 @@
 /*
- * Copyright 2016 Google Inc.
+ * Copyright 2017 Google Inc.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,8 +30,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: 49:79:04:b0:eb:87:19:ac:47:b0:bc:11:51:9b:74:d0
     // SHA1 Fingerprint:
-    // d1:eb:23:a4:6d:17:d6:8f:d9:25:64:c2:f1:f1:60:17:64:d8:e3:49
-    // SHA256 Fingerprint:
+    // d1:eb:23:a4:6d:17:d6:8f:d9:25:64:c2:f1:f1:60:17:64:d8:e3:49 SHA256
+    // Fingerprint:
     // d7:a7:a0:fb:5d:7e:27:31:d7:71:e9:48:4e:bc:de:f7:1d:5f:0c:3e:0a:29:48:78:2b:c8:3e:e0:ea:69:9e:f4
     // Not after: 2028-12-31T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -63,12 +63,9 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Comodo Group
     // Issuer: CN=AddTrust Class 1 CA Root O=AddTrust AB OU=AddTrust TTP Network
     // Subject: CN=AddTrust Class 1 CA Root O=AddTrust AB OU=AddTrust TTP
-    // Network
-    // Label: "AddTrust Low-Value Services Root"
-    // Serial: 1
-    // MD5 Fingerprint: 1e:42:95:02:33:92:6b:b9:5f:c0:7f:da:d6:b2:4b:fc
-    // SHA1 Fingerprint:
-    // cc:ab:0e:a0:4c:23:01:d6:69:7b:dd:37:9f:cd:12:eb:24:e3:94:9d
+    // Network Label: "AddTrust Low-Value Services Root" Serial: 1 MD5
+    // Fingerprint: 1e:42:95:02:33:92:6b:b9:5f:c0:7f:da:d6:b2:4b:fc SHA1
+    // Fingerprint: cc:ab:0e:a0:4c:23:01:d6:69:7b:dd:37:9f:cd:12:eb:24:e3:94:9d
     // SHA256 Fingerprint:
     // 8c:72:09:27:9a:c0:4e:27:5e:16:d0:7f:d3:b7:75:e8:01:54:b5:96:80:46:e3:1f:52:dd:25:76:63:24:e9:a7
     // Not after: 2020-05-30T10:38:31
@@ -99,14 +96,10 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: Comodo Group
     // Issuer: CN=AddTrust External CA Root O=AddTrust AB OU=AddTrust External
-    // TTP Network
-    // Subject: CN=AddTrust External CA Root O=AddTrust AB OU=AddTrust External
-    // TTP Network
-    // Label: "AddTrust External Root"
-    // Serial: 1
-    // MD5 Fingerprint: 1d:35:54:04:85:78:b0:3f:42:42:4d:bf:20:73:0a:3f
-    // SHA1 Fingerprint:
-    // 02:fa:f3:e2:91:43:54:68:60:78:57:69:4d:f5:e4:5b:68:85:18:68
+    // TTP Network Subject: CN=AddTrust External CA Root O=AddTrust AB
+    // OU=AddTrust External TTP Network Label: "AddTrust External Root" Serial:
+    // 1 MD5 Fingerprint: 1d:35:54:04:85:78:b0:3f:42:42:4d:bf:20:73:0a:3f SHA1
+    // Fingerprint: 02:fa:f3:e2:91:43:54:68:60:78:57:69:4d:f5:e4:5b:68:85:18:68
     // SHA256 Fingerprint:
     // 68:7f:a4:51:38:22:78:ff:f0:c8:b1:1f:8d:43:d5:76:67:1c:6e:b2:bc:ea:b4:13:fb:83:d9:65:d0:6d:2f:f2
     // Not after: 2020-05-30T10:48:38
@@ -143,8 +136,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: c1:62:3e:23:c5:82:73:9c:03:59:4b:2b:e9:77:49:7f
     // SHA1 Fingerprint:
-    // 2a:b6:28:48:5e:78:fb:f3:ad:9e:79:10:dd:6b:df:99:72:2c:96:e5
-    // SHA256 Fingerprint:
+    // 2a:b6:28:48:5e:78:fb:f3:ad:9e:79:10:dd:6b:df:99:72:2c:96:e5 SHA256
+    // Fingerprint:
     // 07:91:ca:07:49:b2:07:82:aa:d3:c7:d7:bd:0c:df:c9:48:58:35:84:3e:b2:d7:99:60:09:ce:43:ab:6c:69:27
     // Not after: 2020-05-30T10:41:50
     "-----BEGIN CERTIFICATE-----\n"
@@ -174,14 +167,10 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: Comodo Group
     // Issuer: CN=AddTrust Qualified CA Root O=AddTrust AB OU=AddTrust TTP
-    // Network
-    // Subject: CN=AddTrust Qualified CA Root O=AddTrust AB OU=AddTrust TTP
-    // Network
-    // Label: "AddTrust Qualified Certificates Root"
-    // Serial: 1
-    // MD5 Fingerprint: 27:ec:39:47:cd:da:5a:af:e2:9a:01:65:21:a9:4c:bb
-    // SHA1 Fingerprint:
-    // 4d:23:78:ec:91:95:39:b5:00:7f:75:8f:03:3b:21:1e:c5:4d:8b:cf
+    // Network Subject: CN=AddTrust Qualified CA Root O=AddTrust AB OU=AddTrust
+    // TTP Network Label: "AddTrust Qualified Certificates Root" Serial: 1 MD5
+    // Fingerprint: 27:ec:39:47:cd:da:5a:af:e2:9a:01:65:21:a9:4c:bb SHA1
+    // Fingerprint: 4d:23:78:ec:91:95:39:b5:00:7f:75:8f:03:3b:21:1e:c5:4d:8b:cf
     // SHA256 Fingerprint:
     // 80:95:21:08:05:db:4b:bc:35:5e:44:28:d8:fd:6e:c2:cd:e3:ab:5f:b9:7a:99:42:98:8e:b8:f4:dc:d0:60:16
     // Not after: 2020-05-30T10:44:50
@@ -218,8 +207,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 104350513648249232941998508985834464573
     // MD5 Fingerprint: 5c:48:dc:f7:42:72:ec:56:94:6d:1c:cc:71:35:80:75
     // SHA1 Fingerprint:
-    // 66:31:bf:9e:f7:4f:9e:b6:c9:d5:a6:0c:ba:6a:be:d1:f7:bd:ef:7b
-    // SHA256 Fingerprint:
+    // 66:31:bf:9e:f7:4f:9e:b6:c9:d5:a6:0c:ba:6a:be:d1:f7:bd:ef:7b SHA256
+    // Fingerprint:
     // 0c:2c:d6:3d:f7:80:6f:a3:99:ed:e8:09:11:6b:57:5b:f8:79:89:f0:65:18:f9:80:8c:86:05:03:17:8b:af:66
     // Not after: 2029-12-31T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -255,8 +244,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 41578283867086692638256921589707938090
     // MD5 Fingerprint: 7c:62:ff:74:9d:31:53:5e:68:4a:d5:78:aa:1e:bf:23
     // SHA1 Fingerprint:
-    // 9f:74:4e:9f:2b:4d:ba:ec:0f:31:2c:50:b6:56:3b:8e:2d:93:c3:11
-    // SHA256 Fingerprint:
+    // 9f:74:4e:9f:2b:4d:ba:ec:0f:31:2c:50:b6:56:3b:8e:2d:93:c3:11 SHA256
+    // Fingerprint:
     // 17:93:92:7a:06:14:54:97:89:ad:ce:2f:8f:34:f7:f0:b6:6d:0f:3a:e3:a3:b8:4d:21:ec:15:db:ba:4f:ad:c7
     // Not after: 2038-01-18T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -283,8 +272,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 101909084537582093308941363524873193117
     // MD5 Fingerprint: 1b:31:b0:71:40:36:cc:14:36:91:ad:c4:3e:fd:ec:18
     // SHA1 Fingerprint:
-    // af:e5:d2:44:a8:d1:19:42:30:ff:47:9f:e2:f8:97:bb:cd:7a:8c:b4
-    // SHA256 Fingerprint:
+    // af:e5:d2:44:a8:d1:19:42:30:ff:47:9f:e2:f8:97:bb:cd:7a:8c:b4 SHA256
+    // Fingerprint:
     // 52:f0:e1:c4:e5:8e:c6:29:29:1b:60:31:7f:07:46:71:b8:5d:7e:a8:0d:5b:07:27:34:63:53:4b:32:b4:02:34
     // Not after: 2038-01-18T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -329,8 +318,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: d3:d9:bd:ae:9f:ac:67:24:b3:c8:1b:52:e1:b9:a9:bd
     // SHA1 Fingerprint:
-    // 4a:65:d5:f4:1d:ef:39:b8:b8:90:4a:4a:d3:64:81:33:cf:c7:a1:d1
-    // SHA256 Fingerprint:
+    // 4a:65:d5:f4:1d:ef:39:b8:b8:90:4a:4a:d3:64:81:33:cf:c7:a1:d1 SHA256
+    // Fingerprint:
     // bd:81:ce:3b:4f:65:91:d1:1a:67:b5:fc:7a:47:fd:ef:25:52:1b:f9:aa:4e:18:b9:e3:df:2e:34:a7:80:3b:e8
     // Not after: 2028-12-31T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -366,8 +355,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: 91:1b:3f:6e:cd:9e:ab:ee:07:fe:1f:71:d2:b3:61:27
     // SHA1 Fingerprint:
-    // e1:9f:e3:0e:8b:84:60:9e:80:9b:17:0d:72:a8:c5:ba:6e:14:09:bd
-    // SHA256 Fingerprint:
+    // e1:9f:e3:0e:8b:84:60:9e:80:9b:17:0d:72:a8:c5:ba:6e:14:09:bd SHA256
+    // Fingerprint:
     // 3f:06:e5:56:81:d4:96:f5:be:16:9e:b5:38:9f:9f:2b:8f:f6:1e:17:08:df:68:81:72:48:49:cd:5d:27:cb:69
     // Not after: 2028-12-31T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -403,8 +392,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 123013823720199481456569720443997572134
     // MD5 Fingerprint: fa:68:bc:d9:b5:7f:ad:fd:c9:1d:06:83:28:cc:24:c1
     // SHA1 Fingerprint:
-    // d1:cb:ca:5d:b2:d5:2a:7f:69:3b:67:4d:e5:f0:5a:1d:0c:95:7d:f0
-    // SHA256 Fingerprint:
+    // d1:cb:ca:5d:b2:d5:2a:7f:69:3b:67:4d:e5:f0:5a:1d:0c:95:7d:f0 SHA256
+    // Fingerprint:
     // 4f:f4:60:d5:4b:9c:86:da:bf:bc:fc:57:12:e0:40:0d:2b:ed:3f:bc:4d:4f:bd:aa:86:e0:6a:dc:d2:a9:ad:7a
     // Not after: 2038-01-18T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -431,8 +420,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 2645093764781058787591871645665788717
     // MD5 Fingerprint: 1b:fe:69:d1:91:b7:19:33:a3:72:a8:0f:e1:55:e5:b5
     // SHA1 Fingerprint:
-    // 2b:8f:1b:57:33:0d:bb:a2:d0:7a:6c:51:f7:0e:e9:0d:da:b9:ad:8e
-    // SHA256 Fingerprint:
+    // 2b:8f:1b:57:33:0d:bb:a2:d0:7a:6c:51:f7:0e:e9:0d:da:b9:ad:8e SHA256
+    // Fingerprint:
     // e7:93:c9:b0:2f:d8:aa:13:e2:1c:31:22:8a:cc:b0:81:19:64:3b:74:9c:89:89:64:b1:74:6d:46:c3:d4:cb:d2
     // Not after: 2038-01-18T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -472,14 +461,11 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: Comodo Group
     // Issuer: CN=UTN-USERFirst-Hardware O=The USERTRUST Network
-    // OU=http://www.usertrust.com
-    // Subject: CN=UTN-USERFirst-Hardware O=The USERTRUST Network
-    // OU=http://www.usertrust.com
-    // Label: "UTN USERFirst Hardware Root CA"
-    // Serial: 91374294542884704022267039221184531197
-    // MD5 Fingerprint: 4c:56:41:e5:0d:bb:2b:e8:ca:a3:ed:18:08:ad:43:39
-    // SHA1 Fingerprint:
-    // 04:83:ed:33:99:ac:36:08:05:87:22:ed:bc:5e:46:00:e3:be:f9:d7
+    // OU=http://www.usertrust.com Subject: CN=UTN-USERFirst-Hardware O=The
+    // USERTRUST Network OU=http://www.usertrust.com Label: "UTN USERFirst
+    // Hardware Root CA" Serial: 91374294542884704022267039221184531197 MD5
+    // Fingerprint: 4c:56:41:e5:0d:bb:2b:e8:ca:a3:ed:18:08:ad:43:39 SHA1
+    // Fingerprint: 04:83:ed:33:99:ac:36:08:05:87:22:ed:bc:5e:46:00:e3:be:f9:d7
     // SHA256 Fingerprint:
     // 6e:a5:47:41:d0:04:66:7e:ed:1b:48:16:63:4a:a3:a7:9e:6e:4b:96:95:0f:82:79:da:fc:8d:9b:d8:81:21:37
     // Not after: 2019-07-09T18:19:22
@@ -517,8 +503,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 33554617
     // MD5 Fingerprint: ac:b6:94:a5:9c:17:e0:d7:91:52:9b:b1:97:06:a6:e4
     // SHA1 Fingerprint:
-    // d4:de:20:d0:5e:66:fc:53:fe:1a:50:88:2c:78:db:28:52:ca:e4:74
-    // SHA256 Fingerprint:
+    // d4:de:20:d0:5e:66:fc:53:fe:1a:50:88:2c:78:db:28:52:ca:e4:74 SHA256
+    // Fingerprint:
     // 16:af:57:a9:f6:76:b0:ab:12:60:95:aa:5e:ba:de:f2:2a:b3:11:19:d6:44:ac:95:cd:4b:93:db:f3:f2:6a:eb
     // Not after: 2025-05-12T23:59:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -550,8 +536,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 4835703278459682877484360
     // MD5 Fingerprint: 72:e4:4a:87:e3:69:40:80:77:ea:bc:e3:f4:ff:f0:e1
     // SHA1 Fingerprint:
-    // 5f:43:e5:b1:bf:f8:78:8c:ac:1c:c7:ca:4a:9a:c6:22:2b:cc:34:c6
-    // SHA256 Fingerprint:
+    // 5f:43:e5:b1:bf:f8:78:8c:ac:1c:c7:ca:4a:9a:c6:22:2b:cc:34:c6 SHA256
+    // Fingerprint:
     // 96:0a:df:00:63:e9:63:56:75:0c:29:65:dd:0a:08:67:da:0b:9c:bd:6e:77:71:4a:ea:fb:23:49:ab:39:3d:a3
     // Not after: 2021-12-15T08:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -580,13 +566,11 @@ const char kIotaRootCertsPem[] =
     // Operating CA: DigiCert
     // Issuer: CN=DigiCert Assured ID Root CA O=DigiCert Inc OU=www.digicert.com
     // Subject: CN=DigiCert Assured ID Root CA O=DigiCert Inc
-    // OU=www.digicert.com
-    // Label: "DigiCert Assured ID Root CA"
-    // Serial: 17154717934120587862167794914071425081
-    // MD5 Fingerprint: 87:ce:0b:7b:2a:0e:49:00:e1:58:71:9b:37:a8:93:72
-    // SHA1 Fingerprint:
-    // 05:63:b8:63:0d:62:d7:5a:bb:c8:ab:1e:4b:df:b5:a8:99:b2:4d:43
-    // SHA256 Fingerprint:
+    // OU=www.digicert.com Label: "DigiCert Assured ID Root CA" Serial:
+    // 17154717934120587862167794914071425081 MD5 Fingerprint:
+    // 87:ce:0b:7b:2a:0e:49:00:e1:58:71:9b:37:a8:93:72 SHA1 Fingerprint:
+    // 05:63:b8:63:0d:62:d7:5a:bb:c8:ab:1e:4b:df:b5:a8:99:b2:4d:43 SHA256
+    // Fingerprint:
     // 3e:90:99:b5:01:5e:8f:48:6c:00:bc:ea:9d:11:1e:e7:21:fa:ba:35:5a:89:bc:f1:df:69:56:1e:3d:c6:32:5c
     // Not after: 2031-11-10T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -615,13 +599,11 @@ const char kIotaRootCertsPem[] =
     // Operating CA: DigiCert
     // Issuer: CN=DigiCert Assured ID Root G2 O=DigiCert Inc OU=www.digicert.com
     // Subject: CN=DigiCert Assured ID Root G2 O=DigiCert Inc
-    // OU=www.digicert.com
-    // Label: "DigiCert Assured ID Root G2"
-    // Serial: 15385348160840213938643033620894905419
-    // MD5 Fingerprint: 92:38:b9:f8:63:24:82:65:2c:57:33:e6:fe:81:8f:9d
-    // SHA1 Fingerprint:
-    // a1:4b:48:d9:43:ee:0a:0e:40:90:4f:3c:e0:a4:c0:91:93:51:5d:3f
-    // SHA256 Fingerprint:
+    // OU=www.digicert.com Label: "DigiCert Assured ID Root G2" Serial:
+    // 15385348160840213938643033620894905419 MD5 Fingerprint:
+    // 92:38:b9:f8:63:24:82:65:2c:57:33:e6:fe:81:8f:9d SHA1 Fingerprint:
+    // a1:4b:48:d9:43:ee:0a:0e:40:90:4f:3c:e0:a4:c0:91:93:51:5d:3f SHA256
+    // Fingerprint:
     // 7d:05:eb:b6:82:33:9f:8c:94:51:ee:09:4e:eb:fe:fa:79:53:a1:14:ed:b2:f4:49:49:45:2f:ab:7d:2f:c1:85
     // Not after: 2038-01-15T12:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -650,13 +632,11 @@ const char kIotaRootCertsPem[] =
     // Operating CA: DigiCert
     // Issuer: CN=DigiCert Assured ID Root G3 O=DigiCert Inc OU=www.digicert.com
     // Subject: CN=DigiCert Assured ID Root G3 O=DigiCert Inc
-    // OU=www.digicert.com
-    // Label: "DigiCert Assured ID Root G3"
-    // Serial: 15459312981008553731928384953135426796
-    // MD5 Fingerprint: 7c:7f:65:31:0c:81:df:8d:ba:3e:99:e2:5c:ad:6e:fb
-    // SHA1 Fingerprint:
-    // f5:17:a2:4f:9a:48:c6:c9:f8:a2:00:26:9f:dc:0f:48:2c:ab:30:89
-    // SHA256 Fingerprint:
+    // OU=www.digicert.com Label: "DigiCert Assured ID Root G3" Serial:
+    // 15459312981008553731928384953135426796 MD5 Fingerprint:
+    // 7c:7f:65:31:0c:81:df:8d:ba:3e:99:e2:5c:ad:6e:fb SHA1 Fingerprint:
+    // f5:17:a2:4f:9a:48:c6:c9:f8:a2:00:26:9f:dc:0f:48:2c:ab:30:89 SHA256
+    // Fingerprint:
     // 7e:37:cb:8b:4c:47:09:0c:ab:36:55:1b:a6:f4:5d:b8:40:68:0f:ba:16:6a:95:2d:b1:00:71:7f:43:05:3f:c2
     // Not after: 2038-01-15T12:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -682,8 +662,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 10944719598952040374951832963794454346
     // MD5 Fingerprint: 79:e4:a9:84:0d:7d:3a:96:d7:c0:4f:e2:43:4c:89:2e
     // SHA1 Fingerprint:
-    // a8:98:5d:3a:65:e5:e5:c4:b2:d7:d6:6d:40:c6:dd:2f:b1:9c:54:36
-    // SHA256 Fingerprint:
+    // a8:98:5d:3a:65:e5:e5:c4:b2:d7:d6:6d:40:c6:dd:2f:b1:9c:54:36 SHA256
+    // Fingerprint:
     // 43:48:a0:e9:44:4c:78:cb:26:5e:05:8d:5e:89:44:b4:d8:4f:96:62:bd:26:db:25:7f:89:34:a4:43:c7:01:61
     // Not after: 2031-11-10T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -716,8 +696,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 4293743540046975378534879503202253541
     // MD5 Fingerprint: e4:a6:8a:c8:54:ac:52:42:46:0a:fd:72:48:1b:2a:44
     // SHA1 Fingerprint:
-    // df:3c:24:f9:bf:d6:66:76:1b:26:80:73:fe:06:d1:cc:8d:4f:82:a4
-    // SHA256 Fingerprint:
+    // df:3c:24:f9:bf:d6:66:76:1b:26:80:73:fe:06:d1:cc:8d:4f:82:a4 SHA256
+    // Fingerprint:
     // cb:3c:cb:b7:60:31:e5:e0:13:8f:8d:d3:9a:23:f9:de:47:ff:c3:5e:43:c1:14:4c:ea:27:d4:6a:5a:b1:cb:5f
     // Not after: 2038-01-15T12:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -750,8 +730,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 7089244469030293291760083333884364146
     // MD5 Fingerprint: f5:5d:a4:50:a5:fb:28:7e:1e:0f:0d:cc:96:57:56:ca
     // SHA1 Fingerprint:
-    // 7e:04:de:89:6a:3e:66:6d:00:e6:87:d3:3f:fa:d9:3b:e8:3d:34:9e
-    // SHA256 Fingerprint:
+    // 7e:04:de:89:6a:3e:66:6d:00:e6:87:d3:3f:fa:d9:3b:e8:3d:34:9e SHA256
+    // Fingerprint:
     // 31:ad:66:48:f8:10:41:38:c7:38:f3:9e:a4:32:01:33:39:3e:3a:18:cc:02:29:6e:f9:7c:2a:c9:ef:67:31:d0
     // Not after: 2038-01-15T12:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -772,15 +752,12 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: DigiCert
     // Issuer: CN=DigiCert High Assurance EV Root CA O=DigiCert Inc
-    // OU=www.digicert.com
-    // Subject: CN=DigiCert High Assurance EV Root CA O=DigiCert Inc
-    // OU=www.digicert.com
-    // Label: "DigiCert High Assurance EV Root CA"
-    // Serial: 3553400076410547919724730734378100087
-    // MD5 Fingerprint: d4:74:de:57:5c:39:b2:d3:9c:85:83:c5:c0:65:49:8a
-    // SHA1 Fingerprint:
-    // 5f:b7:ee:06:33:e2:59:db:ad:0c:4c:9a:e6:d3:8f:1a:61:c7:dc:25
-    // SHA256 Fingerprint:
+    // OU=www.digicert.com Subject: CN=DigiCert High Assurance EV Root CA
+    // O=DigiCert Inc OU=www.digicert.com Label: "DigiCert High Assurance EV
+    // Root CA" Serial: 3553400076410547919724730734378100087 MD5 Fingerprint:
+    // d4:74:de:57:5c:39:b2:d3:9c:85:83:c5:c0:65:49:8a SHA1 Fingerprint:
+    // 5f:b7:ee:06:33:e2:59:db:ad:0c:4c:9a:e6:d3:8f:1a:61:c7:dc:25 SHA256
+    // Fingerprint:
     // 74:31:e5:f4:c3:c1:ce:46:90:77:4f:0b:61:e0:54:40:88:3b:a9:a0:1e:d0:0b:a6:ab:d7:80:6e:d3:b1:18:cf
     // Not after: 2031-11-10T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -814,8 +791,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 7451500558977370777930084869016614236
     // MD5 Fingerprint: 78:f2:fc:aa:60:1f:2f:b4:eb:c9:37:ba:53:2e:75:49
     // SHA1 Fingerprint:
-    // dd:fb:16:cd:49:31:c9:73:a2:03:7d:3f:c8:3a:4d:7d:77:5d:05:e4
-    // SHA256 Fingerprint:
+    // dd:fb:16:cd:49:31:c9:73:a2:03:7d:3f:c8:3a:4d:7d:77:5d:05:e4 SHA256
+    // Fingerprint:
     // 55:2f:7b:dc:f1:a7:af:9e:6c:e6:72:01:7f:4f:12:ab:f7:72:40:c7:8e:76:1a:c2:03:d1:d9:d2:0a:c8:99:88
     // Not after: 2038-01-15T12:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -854,15 +831,11 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Entrust Datacard
     // Issuer: CN=Entrust Root Certification Authority O=Entrust, Inc.
     // OU=www.entrust.net/CPS is incorporated by reference/(c) 2006 Entrust,
-    // Inc.
-    // Subject: CN=Entrust Root Certification Authority O=Entrust, Inc.
+    // Inc. Subject: CN=Entrust Root Certification Authority O=Entrust, Inc.
     // OU=www.entrust.net/CPS is incorporated by reference/(c) 2006 Entrust,
-    // Inc.
-    // Label: "Entrust Root Certification Authority"
-    // Serial: 1164660820
-    // MD5 Fingerprint: d6:a5:c3:ed:5d:dd:3e:00:c1:3d:87:92:1f:1d:3f:e4
-    // SHA1 Fingerprint:
-    // b3:1e:b1:b7:40:e3:6c:84:02:da:dc:37:d4:4d:f5:d4:67:49:52:f9
+    // Inc. Label: "Entrust Root Certification Authority" Serial: 1164660820 MD5
+    // Fingerprint: d6:a5:c3:ed:5d:dd:3e:00:c1:3d:87:92:1f:1d:3f:e4 SHA1
+    // Fingerprint: b3:1e:b1:b7:40:e3:6c:84:02:da:dc:37:d4:4d:f5:d4:67:49:52:f9
     // SHA256 Fingerprint:
     // 73:c1:76:43:4f:1b:c6:d5:ad:f4:5b:0e:76:e7:27:28:7c:8d:e5:76:16:c1:e6:e6:14:1a:2b:2c:bc:7d:8e:4c
     // Not after: 2026-11-27T20:53:42
@@ -897,16 +870,13 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Entrust Datacard
     // Issuer: CN=Entrust Root Certification Authority - EC1 O=Entrust, Inc.
     // OU=See www.entrust.net/legal-terms/(c) 2012 Entrust, Inc. - for
-    // authorized use only
-    // Subject: CN=Entrust Root Certification Authority - EC1 O=Entrust, Inc.
-    // OU=See www.entrust.net/legal-terms/(c) 2012 Entrust, Inc. - for
-    // authorized use only
-    // Label: "Entrust Root Certification Authority - EC1"
-    // Serial: 51543124481930649114116133369
-    // MD5 Fingerprint: b6:7e:1d:f0:58:c5:49:6c:24:3b:3d:ed:98:18:ed:bc
-    // SHA1 Fingerprint:
-    // 20:d8:06:40:df:9b:25:f5:12:25:3a:11:ea:f7:59:8a:eb:14:b5:47
-    // SHA256 Fingerprint:
+    // authorized use only Subject: CN=Entrust Root Certification Authority -
+    // EC1 O=Entrust, Inc. OU=See www.entrust.net/legal-terms/(c) 2012 Entrust,
+    // Inc. - for authorized use only Label: "Entrust Root Certification
+    // Authority - EC1" Serial: 51543124481930649114116133369 MD5 Fingerprint:
+    // b6:7e:1d:f0:58:c5:49:6c:24:3b:3d:ed:98:18:ed:bc SHA1 Fingerprint:
+    // 20:d8:06:40:df:9b:25:f5:12:25:3a:11:ea:f7:59:8a:eb:14:b5:47 SHA256
+    // Fingerprint:
     // 02:ed:0e:b2:8c:14:da:45:16:5c:56:67:91:70:0d:64:51:d7:fb:56:f0:b2:ab:1d:3b:8e:b0:70:e5:6e:df:f5
     // Not after: 2037-12-18T15:55:36
     "-----BEGIN CERTIFICATE-----\n"
@@ -931,16 +901,13 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Entrust Datacard
     // Issuer: CN=Entrust Root Certification Authority - G2 O=Entrust, Inc.
     // OU=See www.entrust.net/legal-terms/(c) 2009 Entrust, Inc. - for
-    // authorized use only
-    // Subject: CN=Entrust Root Certification Authority - G2 O=Entrust, Inc.
-    // OU=See www.entrust.net/legal-terms/(c) 2009 Entrust, Inc. - for
-    // authorized use only
-    // Label: "Entrust Root Certification Authority - G2"
-    // Serial: 1246989352
-    // MD5 Fingerprint: 4b:e2:c9:91:96:65:0c:f4:0e:5a:93:92:a0:0a:fe:b2
-    // SHA1 Fingerprint:
-    // 8c:f4:27:fd:79:0c:3a:d1:66:06:8d:e8:1e:57:ef:bb:93:22:72:d4
-    // SHA256 Fingerprint:
+    // authorized use only Subject: CN=Entrust Root Certification Authority - G2
+    // O=Entrust, Inc. OU=See www.entrust.net/legal-terms/(c) 2009 Entrust, Inc.
+    // - for authorized use only Label: "Entrust Root Certification Authority -
+    // G2" Serial: 1246989352 MD5 Fingerprint:
+    // 4b:e2:c9:91:96:65:0c:f4:0e:5a:93:92:a0:0a:fe:b2 SHA1 Fingerprint:
+    // 8c:f4:27:fd:79:0c:3a:d1:66:06:8d:e8:1e:57:ef:bb:93:22:72:d4 SHA256
+    // Fingerprint:
     // 43:df:57:74:b0:3e:7f:ef:5f:e4:0d:93:1a:7b:ed:f1:bb:2e:6b:42:73:8c:4e:6d:38:41:10:3d:3a:a7:f3:39
     // Not after: 2030-12-07T17:55:54
     "-----BEGIN CERTIFICATE-----\n"
@@ -972,16 +939,13 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Entrust Datacard
     // Issuer: CN=Entrust.net Certification Authority (2048) O=Entrust.net
     // OU=www.entrust.net/CPS_2048 incorp. by ref. (limits liab.)/(c) 1999
-    // Entrust.net Limited
-    // Subject: CN=Entrust.net Certification Authority (2048) O=Entrust.net
-    // OU=www.entrust.net/CPS_2048 incorp. by ref. (limits liab.)/(c) 1999
-    // Entrust.net Limited
-    // Label: "Entrust.net Premium 2048 Secure Server CA"
-    // Serial: 946069240
-    // MD5 Fingerprint: ee:29:31:bc:32:7e:9a:e6:e8:b5:f7:51:b4:34:71:90
-    // SHA1 Fingerprint:
-    // 50:30:06:09:1d:97:d4:f5:ae:39:f7:cb:e7:92:7d:7d:65:2d:34:31
-    // SHA256 Fingerprint:
+    // Entrust.net Limited Subject: CN=Entrust.net Certification Authority
+    // (2048) O=Entrust.net OU=www.entrust.net/CPS_2048 incorp. by ref. (limits
+    // liab.)/(c) 1999 Entrust.net Limited Label: "Entrust.net Premium 2048
+    // Secure Server CA" Serial: 946069240 MD5 Fingerprint:
+    // ee:29:31:bc:32:7e:9a:e6:e8:b5:f7:51:b4:34:71:90 SHA1 Fingerprint:
+    // 50:30:06:09:1d:97:d4:f5:ae:39:f7:cb:e7:92:7d:7d:65:2d:34:31 SHA256
+    // Fingerprint:
     // 6d:c4:71:72:e0:1c:bc:b0:bf:62:58:0d:89:5f:e2:b8:ac:9a:d4:f8:73:80:1e:0c:10:b9:c8:37:d2:1e:b1:77
     // Not after: 2029-07-24T14:15:12
     "-----BEGIN CERTIFICATE-----\n"
@@ -1017,8 +981,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 4835703278459707669005204
     // MD5 Fingerprint: 3e:45:52:15:09:51:92:e1:b7:5d:37:9f:b1:87:29:8a
     // SHA1 Fingerprint:
-    // b1:bc:96:8b:d4:f4:9d:62:2a:a8:9a:81:f2:15:01:52:a4:1d:82:9c
-    // SHA256 Fingerprint:
+    // b1:bc:96:8b:d4:f4:9d:62:2a:a8:9a:81:f2:15:01:52:a4:1d:82:9c SHA256
+    // Fingerprint:
     // eb:d4:10:40:e4:bb:3e:c7:42:c9:e3:81:d3:1e:f2:a4:1a:48:b6:68:5c:96:e7:ce:f3:c1:df:6c:d4:33:1c:99
     // Not after: 2028-01-28T12:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1050,8 +1014,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 4835703278459682885658125
     // MD5 Fingerprint: 94:14:77:7e:3e:5e:fd:8f:30:bd:41:b0:cf:e7:d0:30
     // SHA1 Fingerprint:
-    // 75:e0:ab:b6:13:85:12:27:1c:04:f8:5f:dd:de:38:e4:b7:24:2e:fe
-    // SHA256 Fingerprint:
+    // 75:e0:ab:b6:13:85:12:27:1c:04:f8:5f:dd:de:38:e4:b7:24:2e:fe SHA256
+    // Fingerprint:
     // ca:42:dd:41:74:5f:d0:b8:1e:b9:02:36:2c:f9:d8:bf:71:9d:a1:bd:1b:1e:fc:94:6f:5b:4c:99:f4:2c:1b:9e
     // Not after: 2021-12-15T08:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1084,8 +1048,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 4835703278459759426209954
     // MD5 Fingerprint: c5:df:b8:49:ca:05:13:55:ee:2d:ba:1a:c3:3e:b0:28
     // SHA1 Fingerprint:
-    // d6:9b:56:11:48:f0:1c:77:c5:45:78:c1:09:26:df:5b:85:69:76:ad
-    // SHA256 Fingerprint:
+    // d6:9b:56:11:48:f0:1c:77:c5:45:78:c1:09:26:df:5b:85:69:76:ad SHA256
+    // Fingerprint:
     // cb:b5:22:d7:b7:f1:27:ad:6a:01:13:86:5b:df:1c:d4:10:2e:7d:07:59:af:63:5a:7c:f4:72:0d:c9:63:c5:3b
     // Not after: 2029-03-18T10:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1117,8 +1081,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 14367148294922964480859022125800977897474
     // MD5 Fingerprint: 20:f0:27:68:d1:7e:a0:9d:0e:e6:2a:ca:df:5c:89:8e
     // SHA1 Fingerprint:
-    // 69:69:56:2e:40:80:f4:24:a1:e7:19:9f:14:ba:f3:ee:58:ab:6a:bb
-    // SHA256 Fingerprint:
+    // 69:69:56:2e:40:80:f4:24:a1:e7:19:9f:14:ba:f3:ee:58:ab:6a:bb SHA256
+    // Fingerprint:
     // be:c9:49:11:c2:95:56:76:db:6c:0a:55:09:86:d7:6e:3b:a0:05:66:7c:44:2c:97:62:b4:fb:b7:73:de:22:8c
     // Not after: 2038-01-19T03:14:07
     "-----BEGIN CERTIFICATE-----\n"
@@ -1142,8 +1106,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 32785792099990507226680698011560947931244
     // MD5 Fingerprint: 9f:ad:3b:1c:02:1e:8a:ba:17:74:38:81:0c:a2:bc:08
     // SHA1 Fingerprint:
-    // 1f:24:c6:30:cd:a4:18:ef:20:69:ff:ad:4f:dd:5f:46:3a:1b:69:aa
-    // SHA256 Fingerprint:
+    // 1f:24:c6:30:cd:a4:18:ef:20:69:ff:ad:4f:dd:5f:46:3a:1b:69:aa SHA256
+    // Fingerprint:
     // 17:9f:bc:14:8a:3d:d0:0f:d2:4e:a1:34:58:cc:43:bf:a7:f5:9c:81:82:d7:83:a5:13:f6:eb:ec:10:0c:89:24
     // Not after: 2038-01-19T03:14:07
     "-----BEGIN CERTIFICATE-----\n"
@@ -1161,6 +1125,78 @@ const char kIotaRootCertsPem[] =
     "xwy8p2Fp8fc74SrL+SvzZpA3\n"
     "-----END CERTIFICATE-----\n"
 
+    // Operating CA: GlobalSign
+    // Issuer: CN=GlobalSign O=GlobalSign OU=GlobalSign Root CA - R6
+    // Subject: CN=GlobalSign O=GlobalSign OU=GlobalSign Root CA - R6
+    // Label: "GlobalSign Root CA - R6"
+    // Serial: 1417766617973444989252670301619537
+    // MD5 Fingerprint: 4f:dd:07:e4:d4:22:64:39:1e:0c:37:42:ea:d1:c6:ae
+    // SHA1 Fingerprint:
+    // 80:94:64:0e:b5:a7:a1:ca:11:9c:1f:dd:d5:9f:81:02:63:a7:fb:d1 SHA256
+    // Fingerprint:
+    // 2c:ab:ea:fe:37:d0:6c:a2:2a:ba:73:91:c0:03:3d:25:98:29:52:c4:53:64:73:49:76:3a:3a:b5:ad:6c:cf:69
+    // Not after: 2034-12-10T00:00:00
+    "-----BEGIN CERTIFICATE-----\n"
+    "MIIFgzCCA2ugAwIBAgIORea7A4Mzw4VlSOb/RVEwDQYJKoZIhvcNAQEMBQAwTDEg\n"
+    "MB4GA1UECxMXR2xvYmFsU2lnbiBSb290IENBIC0gUjYxEzARBgNVBAoTCkdsb2Jh\n"
+    "bFNpZ24xEzARBgNVBAMTCkdsb2JhbFNpZ24wHhcNMTQxMjEwMDAwMDAwWhcNMzQx\n"
+    "MjEwMDAwMDAwWjBMMSAwHgYDVQQLExdHbG9iYWxTaWduIFJvb3QgQ0EgLSBSNjET\n"
+    "MBEGA1UEChMKR2xvYmFsU2lnbjETMBEGA1UEAxMKR2xvYmFsU2lnbjCCAiIwDQYJ\n"
+    "KoZIhvcNAQEBBQADggIPADCCAgoCggIBAJUH6HPKZvnsFMp7PPcNCPG0RQssgrRI\n"
+    "xutbPK6DuEGSMxSkb3/pKszGsIhrxbaJ0cay/xTOURQh7ErdG1rG1ofuTToVBu1k\n"
+    "ZguSgMpE3nOUTvOniX9PeGMIyBJQbUJmL025eShNUhqKGoC3GYEOfsSKvGRMIRxD\n"
+    "aNc9PIrFsmbVkJq3MQbFvuJtMgamHvm566qjuL++gmNQ0PAYid/kD3n16qIfKtJw\n"
+    "LnvnvJO7bVPiSHyMEAc4/2ayd2F+4OqMPKq0pPbzlUoSB239jLKJz9CgYXfIWHSw\n"
+    "1CM69106yqLbnQneXUQtkPGBzVeS+n68UARjNN9rkxi+azayOeSsJDa38O+2HBNX\n"
+    "k7besvjihbdzorg1qkXy4J02oW9UivFyVm4uiMVRQkQVlO6jxTiWm05OWgtH8wY2\n"
+    "SXcwvHE35absIQh1/OZhFj931dmRl4QKbNQCTXTAFO39OfuD8l4UoQSwC+n+7o/h\n"
+    "bguyCLNhZglqsQY6ZZZZwPA1/cnaKI0aEYdwgQqomnUdnjqGBQCe24DWJfncBZ4n\n"
+    "WUx2OVvq+aWh2IMP0f/fMBH5hc8zSPXKbWQULHpYT9NLCEnFlWQaYw55PfWzjMpY\n"
+    "rZxCRXluDocZXFSxZba/jJvcE+kNb7gu3GduyYsRtYQUigAZcIN5kZeR1Bonvzce\n"
+    "MgfYFGM8KEyvAgMBAAGjYzBhMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTAD\n"
+    "AQH/MB0GA1UdDgQWBBSubAWjkxPioufi1xzWx/B/yGdToDAfBgNVHSMEGDAWgBSu\n"
+    "bAWjkxPioufi1xzWx/B/yGdToDANBgkqhkiG9w0BAQwFAAOCAgEAgyXt6NH9lVLN\n"
+    "nsAEoJFp5lzQhN7craJP6Ed41mWYqVuoPId8AorRbrcWc+ZfwFSY1XS+wc3iEZGt\n"
+    "Ixg93eFyRJa0lV7Ae46ZeBZDE1ZXs6KzO7V33EByrKPrmzU+sQghoefEQzd5Mr61\n"
+    "55wsTLxDKZmOMNOsIeDjHfrYBzN2VAAiKrlNIC5waNrlU/yDXNOd8v9EDERm8tLj\n"
+    "vUYAGm0CuiVdjaExUd1URhxN25mW7xocBFymFe944Hn+Xds+qkxV/ZoVqW/hpvvf\n"
+    "cDDpw+5CRu3CkwWJ+n1jez/QcYF8AOiYrg54NMMl+68KnyBr3TsTjxKM4kEaSHpz\n"
+    "oHdpx7Zcf4LIHv5YGygrqGytXm3ABdJ7t+uA/iU3/gKbaKxCXcPu9czc8FB10jZp\n"
+    "nOZ7BN9uBmm23goJSFmH63sUYHpkqmlD75HHTOwY3WzvUy2MmeFe8nI+z1TIvWfs\n"
+    "pA9MRf/TuTAjB0yPEL+GltmZWrSZVxykzLsViVO6LAUP5MSeGbEYNNVMnbrt9x+v\n"
+    "JJUEeKgDu+6B5dpffItKoZB0JaezPkvILFa9x8jvOOJckvB595yEunQtYQEgfn7R\n"
+    "8k8HWV+LLUNS60YMlOH1Zkd5d9VUWx+tJDfLRVpOoERIyNiwmcUVhAn21klJwGW4\n"
+    "5hpxbqCo8YLoRT5s1gLXCmeDBVrJpBA=\n"
+    "-----END CERTIFICATE-----\n"
+
+    // Note: "GlobalSign Root CA - R7" not added on purpose. It is P-521.
+    //
+    // Operating CA: GlobalSign
+    // Issuer: C=BE, O=GlobalSign nv-sa, OU=Root CA, CN=GlobalSign Root CA - R8
+    // Subject: C=BE, O=GlobalSign nv-sa, OU=Root CA, CN=GlobalSign Root CA - R8
+    // Label: "GlobalSign Root CA - R8"
+    // Serial: 1462505469299036457243287072048861
+    // MD5 Fingerprint: 26:15:db:de:38:b4:45:5e:19:3f:1b:57:af:53:2b:36
+    // SHA1 Fingerprint:
+    // 62:01:ff:ce:4f:09:cd:c7:e0:2f:e1:10:f4:fd:67:f0:37:1a:2f:2a SHA256
+    // Fingerprint:
+    // ae:48:51:ff:42:03:9b:ad:e0:58:27:91:51:d8:26:83:04:1d:25:98:e2:40:68:3c:c5:6d:76:fb:8c:f5:3d:42
+    // Not after: 2036-06-15T00:00:00
+    "-----BEGIN CERTIFICATE-----\n"
+    "MIICMzCCAbmgAwIBAgIOSBtqCfT5YHE6/oHMht0wCgYIKoZIzj0EAwMwXDELMAkG\n"
+    "A1UEBhMCQkUxGTAXBgNVBAoTEEdsb2JhbFNpZ24gbnYtc2ExEDAOBgNVBAsTB1Jv\n"
+    "b3QgQ0ExIDAeBgNVBAMTF0dsb2JhbFNpZ24gUm9vdCBDQSAtIFI4MB4XDTE2MDYx\n"
+    "NTAwMDAwMFoXDTM2MDYxNTAwMDAwMFowXDELMAkGA1UEBhMCQkUxGTAXBgNVBAoT\n"
+    "EEdsb2JhbFNpZ24gbnYtc2ExEDAOBgNVBAsTB1Jvb3QgQ0ExIDAeBgNVBAMTF0ds\n"
+    "b2JhbFNpZ24gUm9vdCBDQSAtIFI4MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAEuO58\n"
+    "MIfYlB9Ua22Ynfx1+1uIq0K6jX05ft1EPTk84QWhSmRgrDemc7D5yUVLCwbQOuDx\n"
+    "bV/6XltaUrV240bb1R6MdHpCyUE1T8bU4ihgqzSKzrFAI0alrhkkUnyQVUTOo0Iw\n"
+    "QDAOBgNVHQ8BAf8EBAMCAQYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQULzoS\n"
+    "JoDoisJQeG0GxDR+4kk5V3YwCgYIKoZIzj0EAwMDaAAwZQIxAMehPbKSkPrKXeAn\n"
+    "hII7Icz0jfiUVvIgXxHArLxfFaULyBZDp/jFf40goH9e/BYcJwIwHoz1Vr8425zm\n"
+    "pteEKebfDVMu6CsBt30JPLEyahqauArq6K0I8nQ51SsiNtzvRmbY\n"
+    "-----END CERTIFICATE-----\n"
+
     // Operating CA: GoDaddy
     // Issuer: CN=Go Daddy Root Certificate Authority - G2 O=GoDaddy.com, Inc.
     // Subject: CN=Go Daddy Root Certificate Authority - G2 O=GoDaddy.com, Inc.
@@ -1168,8 +1204,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 0
     // MD5 Fingerprint: 80:3a:bc:22:c1:e6:fb:8d:9b:3b:27:4a:32:1b:9a:01
     // SHA1 Fingerprint:
-    // 47:be:ab:c9:22:ea:e8:0e:78:78:34:62:a7:9f:45:c2:54:fd:e6:8b
-    // SHA256 Fingerprint:
+    // 47:be:ab:c9:22:ea:e8:0e:78:78:34:62:a7:9f:45:c2:54:fd:e6:8b SHA256
+    // Fingerprint:
     // 45:14:0b:32:47:eb:9c:c8:c5:b4:f0:d7:b5:30:91:f7:32:92:08:9e:6e:5a:63:e2:74:9d:d3:ac:a9:19:8e:da
     // Not after: 2037-12-31T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1198,15 +1234,12 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: GoDaddy
     // Issuer: CN=Starfield Root Certificate Authority - G2 O=Starfield
-    // Technologies, Inc.
-    // Subject: CN=Starfield Root Certificate Authority - G2 O=Starfield
-    // Technologies, Inc.
-    // Label: "Starfield Root Certificate Authority - G2"
-    // Serial: 0
-    // MD5 Fingerprint: d6:39:81:c6:52:7e:96:69:fc:fc:ca:66:ed:05:f2:96
-    // SHA1 Fingerprint:
-    // b5:1c:06:7c:ee:2b:0c:3d:f8:55:ab:2d:92:f4:fe:39:d4:e7:0f:0e
-    // SHA256 Fingerprint:
+    // Technologies, Inc. Subject: CN=Starfield Root Certificate Authority - G2
+    // O=Starfield Technologies, Inc. Label: "Starfield Root Certificate
+    // Authority - G2" Serial: 0 MD5 Fingerprint:
+    // d6:39:81:c6:52:7e:96:69:fc:fc:ca:66:ed:05:f2:96 SHA1 Fingerprint:
+    // b5:1c:06:7c:ee:2b:0c:3d:f8:55:ab:2d:92:f4:fe:39:d4:e7:0f:0e SHA256
+    // Fingerprint:
     // 2c:e1:cb:0b:f9:d2:f9:e1:02:99:3f:be:21:51:52:c3:b2:dd:0c:ab:de:1c:68:e5:31:9b:83:91:54:db:b7:f5
     // Not after: 2037-12-31T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1235,14 +1268,10 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: GoDaddy
     // Issuer: O=Starfield Technologies, Inc. OU=Starfield Class 2 Certification
-    // Authority
-    // Subject: O=Starfield Technologies, Inc. OU=Starfield Class 2
-    // Certification Authority
-    // Label: "Starfield Class 2 CA"
-    // Serial: 0
-    // MD5 Fingerprint: 32:4a:4b:bb:c8:63:69:9b:be:74:9a:c6:dd:1d:46:24
-    // SHA1 Fingerprint:
-    // ad:7e:1c:28:b0:64:ef:8f:60:03:40:20:14:c3:d0:e3:37:0e:b5:8a
+    // Authority Subject: O=Starfield Technologies, Inc. OU=Starfield Class 2
+    // Certification Authority Label: "Starfield Class 2 CA" Serial: 0 MD5
+    // Fingerprint: 32:4a:4b:bb:c8:63:69:9b:be:74:9a:c6:dd:1d:46:24 SHA1
+    // Fingerprint: ad:7e:1c:28:b0:64:ef:8f:60:03:40:20:14:c3:d0:e3:37:0e:b5:8a
     // SHA256 Fingerprint:
     // 14:65:fa:20:53:97:b8:76:fa:a6:f0:a9:95:8e:55:90:e4:0f:cc:7f:aa:4f:b7:c2:c8:67:75:21:fb:5f:b6:58
     // Not after: 2034-06-29T17:39:16
@@ -1273,14 +1302,10 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: GoDaddy
     // Issuer: O=The Go Daddy Group, Inc. OU=Go Daddy Class 2 Certification
-    // Authority
-    // Subject: O=The Go Daddy Group, Inc. OU=Go Daddy Class 2 Certification
-    // Authority
-    // Label: "Go Daddy Class 2 CA"
-    // Serial: 0
-    // MD5 Fingerprint: 91:de:06:25:ab:da:fd:32:17:0c:bb:25:17:2a:84:67
-    // SHA1 Fingerprint:
-    // 27:96:ba:e6:3f:18:01:e2:77:26:1b:a0:d7:77:70:02:8f:20:ee:e4
+    // Authority Subject: O=The Go Daddy Group, Inc. OU=Go Daddy Class 2
+    // Certification Authority Label: "Go Daddy Class 2 CA" Serial: 0 MD5
+    // Fingerprint: 91:de:06:25:ab:da:fd:32:17:0c:bb:25:17:2a:84:67 SHA1
+    // Fingerprint: 27:96:ba:e6:3f:18:01:e2:77:26:1b:a0:d7:77:70:02:8f:20:ee:e4
     // SHA256 Fingerprint:
     // c3:84:6b:f2:4b:9e:93:ca:64:27:4c:0e:c6:7c:1e:cc:5e:02:4f:fc:ac:d2:d7:40:19:35:0e:81:fe:54:6a:e4
     // Not after: 2034-06-29T17:06:20
@@ -1316,8 +1341,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 903804111
     // MD5 Fingerprint: 67:cb:9d:c0:13:24:8a:82:9b:b2:17:1e:d1:1b:ec:d4
     // SHA1 Fingerprint:
-    // d2:32:09:ad:23:d3:14:23:21:74:e4:0d:7f:9d:62:13:97:86:63:3a
-    // SHA256 Fingerprint:
+    // d2:32:09:ad:23:d3:14:23:21:74:e4:0d:7f:9d:62:13:97:86:63:3a SHA256
+    // Fingerprint:
     // 08:29:7a:40:47:db:a2:36:80:c7:31:db:6e:31:76:53:ca:78:48:e1:be:bd:3a:0b:01:79:a7:07:f9:2c:f1:78
     // Not after: 2018-08-22T16:41:51
     "-----BEGIN CERTIFICATE-----\n"
@@ -1347,8 +1372,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 144470
     // MD5 Fingerprint: f7:75:ab:29:fb:51:4e:b7:77:5e:ff:05:3c:99:8e:f5
     // SHA1 Fingerprint:
-    // de:28:f4:a4:ff:e5:b9:2f:a3:c5:03:d1:a3:49:a7:f9:96:2a:82:12
-    // SHA256 Fingerprint:
+    // de:28:f4:a4:ff:e5:b9:2f:a3:c5:03:d1:a3:49:a7:f9:96:2a:82:12 SHA256
+    // Fingerprint:
     // ff:85:6a:2d:25:1d:cd:88:d3:66:56:f4:50:12:67:98:cf:ab:aa:de:40:79:9c:72:2d:e4:d2:b5:db:36:a7:3a
     // Not after: 2022-05-21T04:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1379,8 +1404,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: 0e:40:a7:6c:de:03:5d:8f:d1:0f:e4:d1:8d:f9:6c:a9
     // SHA1 Fingerprint:
-    // a9:e9:78:08:14:37:58:88:f2:05:19:b0:6d:2b:0d:2b:60:16:90:7d
-    // SHA256 Fingerprint:
+    // a9:e9:78:08:14:37:58:88:f2:05:19:b0:6d:2b:0d:2b:60:16:90:7d SHA256
+    // Fingerprint:
     // ca:2d:82:a0:86:77:07:2f:8a:b6:76:4f:f0:35:67:6c:fe:3e:5e:32:5e:01:21:72:df:3f:92:09:6d:b7:9b:85
     // Not after: 2019-03-04T05:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1412,8 +1437,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 32798226551256963324313806436981982369
     // MD5 Fingerprint: 02:26:c3:01:5e:08:30:37:43:a9:d0:7d:cf:37:e6:bf
     // SHA1 Fingerprint:
-    // 32:3c:11:8e:1b:f7:b8:b6:52:54:e2:e2:10:0d:d6:02:90:37:f0:96
-    // SHA256 Fingerprint:
+    // 32:3c:11:8e:1b:f7:b8:b6:52:54:e2:e2:10:0d:d6:02:90:37:f0:96 SHA256
+    // Fingerprint:
     // 37:d5:10:06:c5:12:ea:ab:62:64:21:f1:ec:8c:92:01:3f:c5:f8:2a:e9:8e:e5:33:eb:46:19:b8:de:b4:d0:6c
     // Not after: 2036-07-16T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1440,14 +1465,12 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: Symantec (GeoTrust)
     // Issuer: CN=GeoTrust Primary Certification Authority - G2 O=GeoTrust Inc.
-    // OU=(c) 2007 GeoTrust Inc. - For authorized use only
-    // Subject: CN=GeoTrust Primary Certification Authority - G2 O=GeoTrust Inc.
-    // OU=(c) 2007 GeoTrust Inc. - For authorized use only
-    // Label: "GeoTrust Primary Certification Authority - G2"
-    // Serial: 80682863203381065782177908751794619243
-    // MD5 Fingerprint: 01:5e:d8:6b:bd:6f:3d:8e:a1:31:f8:12:e0:98:73:6a
-    // SHA1 Fingerprint:
-    // 8d:17:84:d5:37:f3:03:7d:ec:70:fe:57:8b:51:9a:99:e6:10:d7:b0
+    // OU=(c) 2007 GeoTrust Inc. - For authorized use only Subject: CN=GeoTrust
+    // Primary Certification Authority - G2 O=GeoTrust Inc. OU=(c) 2007 GeoTrust
+    // Inc. - For authorized use only Label: "GeoTrust Primary Certification
+    // Authority - G2" Serial: 80682863203381065782177908751794619243 MD5
+    // Fingerprint: 01:5e:d8:6b:bd:6f:3d:8e:a1:31:f8:12:e0:98:73:6a SHA1
+    // Fingerprint: 8d:17:84:d5:37:f3:03:7d:ec:70:fe:57:8b:51:9a:99:e6:10:d7:b0
     // SHA256 Fingerprint:
     // 5e:db:7a:c4:3b:82:a0:6a:87:61:e8:d7:be:49:79:eb:f2:61:1f:7d:d7:9b:f9:1c:1c:6b:56:6a:21:9e:d7:66
     // Not after: 2038-01-18T23:59:59
@@ -1471,14 +1494,12 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: Symantec (GeoTrust)
     // Issuer: CN=GeoTrust Primary Certification Authority - G3 O=GeoTrust Inc.
-    // OU=(c) 2008 GeoTrust Inc. - For authorized use only
-    // Subject: CN=GeoTrust Primary Certification Authority - G3 O=GeoTrust Inc.
-    // OU=(c) 2008 GeoTrust Inc. - For authorized use only
-    // Label: "GeoTrust Primary Certification Authority - G3"
-    // Serial: 28809105769928564313984085209975885599
-    // MD5 Fingerprint: b5:e8:34:36:c9:10:44:58:48:70:6d:2e:83:d4:b8:05
-    // SHA1 Fingerprint:
-    // 03:9e:ed:b8:0b:e7:a0:3c:69:53:89:3b:20:d2:d9:32:3a:4c:2a:fd
+    // OU=(c) 2008 GeoTrust Inc. - For authorized use only Subject: CN=GeoTrust
+    // Primary Certification Authority - G3 O=GeoTrust Inc. OU=(c) 2008 GeoTrust
+    // Inc. - For authorized use only Label: "GeoTrust Primary Certification
+    // Authority - G3" Serial: 28809105769928564313984085209975885599 MD5
+    // Fingerprint: b5:e8:34:36:c9:10:44:58:48:70:6d:2e:83:d4:b8:05 SHA1
+    // Fingerprint: 03:9e:ed:b8:0b:e7:a0:3c:69:53:89:3b:20:d2:d9:32:3a:4c:2a:fd
     // SHA256 Fingerprint:
     // b4:78:b8:12:25:0d:f8:78:63:5c:2a:a7:ec:7d:15:5e:aa:62:5e:e8:29:16:e2:cd:29:43:61:88:6c:d1:fb:d4
     // Not after: 2037-12-01T23:59:59
@@ -1514,8 +1535,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: 92:65:58:8b:a2:1a:31:72:73:68:5c:b4:a5:7a:07:48
     // SHA1 Fingerprint:
-    // e6:21:f3:35:43:79:05:9a:4b:68:30:9d:8a:2f:74:22:15:87:ec:79
-    // SHA256 Fingerprint:
+    // e6:21:f3:35:43:79:05:9a:4b:68:30:9d:8a:2f:74:22:15:87:ec:79 SHA256
+    // Fingerprint:
     // a0:45:9b:9f:63:b2:25:59:f5:fa:5d:4c:6d:b3:f9:f7:2f:f1:93:42:03:35:78:f0:73:bf:1d:1b:46:cb:b9:12
     // Not after: 2029-03-04T05:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1557,8 +1578,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 1
     // MD5 Fingerprint: 34:fc:b8:d0:36:db:9e:14:b3:c2:f2:db:8f:e4:94:c7
     // SHA1 Fingerprint:
-    // 37:9a:19:7b:41:85:45:35:0c:a6:03:69:f3:3c:2e:af:47:4f:20:79
-    // SHA256 Fingerprint:
+    // 37:9a:19:7b:41:85:45:35:0c:a6:03:69:f3:3c:2e:af:47:4f:20:79 SHA256
+    // Fingerprint:
     // a0:23:4f:3b:c8:52:7c:a5:62:8e:ec:81:ad:5d:69:89:5d:a5:68:0d:c9:1d:1c:b8:47:7f:33:f8:78:b9:5b:0b
     // Not after: 2029-03-04T05:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -1597,13 +1618,12 @@ const char kIotaRootCertsPem[] =
     // Issuer: CN=thawte Primary Root CA O=thawte, Inc. OU=Certification
     // Services Division/(c) 2006 thawte, Inc. - For authorized use only
     // Subject: CN=thawte Primary Root CA O=thawte, Inc. OU=Certification
-    // Services Division/(c) 2006 thawte, Inc. - For authorized use only
-    // Label: "thawte Primary Root CA"
-    // Serial: 69529181992039203566298953787712940909
+    // Services Division/(c) 2006 thawte, Inc. - For authorized use only Label:
+    // "thawte Primary Root CA" Serial: 69529181992039203566298953787712940909
     // MD5 Fingerprint: 8c:ca:dc:0b:22:ce:f5:be:72:ac:41:1a:11:a8:d8:12
     // SHA1 Fingerprint:
-    // 91:c6:d6:ee:3e:8a:c8:63:84:e5:48:c2:99:29:5c:75:6c:81:7b:81
-    // SHA256 Fingerprint:
+    // 91:c6:d6:ee:3e:8a:c8:63:84:e5:48:c2:99:29:5c:75:6c:81:7b:81 SHA256
+    // Fingerprint:
     // 8d:72:2f:81:a9:c1:13:c0:79:1d:f1:36:a2:96:6d:b2:6c:95:0a:97:1d:b4:6b:41:99:f4:ea:54:b7:8b:fb:9f
     // Not after: 2036-07-16T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1634,15 +1654,13 @@ const char kIotaRootCertsPem[] =
 
     // Operating CA: Symantec (Thawte)
     // Issuer: CN=thawte Primary Root CA - G2 O=thawte, Inc. OU=(c) 2007 thawte,
-    // Inc. - For authorized use only
-    // Subject: CN=thawte Primary Root CA - G2 O=thawte, Inc. OU=(c) 2007
-    // thawte, Inc. - For authorized use only
-    // Label: "thawte Primary Root CA - G2"
-    // Serial: 71758320672825410020661621085256472406
-    // MD5 Fingerprint: 74:9d:ea:60:24:c4:fd:22:53:3e:cc:3a:72:d9:29:4f
-    // SHA1 Fingerprint:
-    // aa:db:bc:22:23:8f:c4:01:a1:27:bb:38:dd:f4:1d:db:08:9e:f0:12
-    // SHA256 Fingerprint:
+    // Inc. - For authorized use only Subject: CN=thawte Primary Root CA - G2
+    // O=thawte, Inc. OU=(c) 2007 thawte, Inc. - For authorized use only Label:
+    // "thawte Primary Root CA - G2" Serial:
+    // 71758320672825410020661621085256472406 MD5 Fingerprint:
+    // 74:9d:ea:60:24:c4:fd:22:53:3e:cc:3a:72:d9:29:4f SHA1 Fingerprint:
+    // aa:db:bc:22:23:8f:c4:01:a1:27:bb:38:dd:f4:1d:db:08:9e:f0:12 SHA256
+    // Fingerprint:
     // a4:31:0d:50:af:18:a6:44:71:90:37:2a:86:af:af:8b:95:1f:fb:43:1d:83:7f:1e:56:88:b4:59:71:ed:15:57
     // Not after: 2038-01-18T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1666,13 +1684,12 @@ const char kIotaRootCertsPem[] =
     // Issuer: CN=thawte Primary Root CA - G3 O=thawte, Inc. OU=Certification
     // Services Division/(c) 2008 thawte, Inc. - For authorized use only
     // Subject: CN=thawte Primary Root CA - G3 O=thawte, Inc. OU=Certification
-    // Services Division/(c) 2008 thawte, Inc. - For authorized use only
-    // Label: "thawte Primary Root CA - G3"
-    // Serial: 127614157056681299805556476275995414779
-    // MD5 Fingerprint: fb:1b:5d:43:8a:94:cd:44:c6:76:f2:43:4b:47:e7:31
-    // SHA1 Fingerprint:
-    // f1:8b:53:8d:1b:e9:03:b6:a6:f0:56:43:5b:17:15:89:ca:f3:6b:f2
-    // SHA256 Fingerprint:
+    // Services Division/(c) 2008 thawte, Inc. - For authorized use only Label:
+    // "thawte Primary Root CA - G3" Serial:
+    // 127614157056681299805556476275995414779 MD5 Fingerprint:
+    // fb:1b:5d:43:8a:94:cd:44:c6:76:f2:43:4b:47:e7:31 SHA1 Fingerprint:
+    // f1:8b:53:8d:1b:e9:03:b6:a6:f0:56:43:5b:17:15:89:ca:f3:6b:f2 SHA256
+    // Fingerprint:
     // 4b:03:f4:58:07:ad:70:f2:1b:fc:2c:ae:71:c9:fd:e4:60:4c:06:4c:f5:ff:b6:86:ba:e5:db:aa:d7:fd:d3:4c
     // Not after: 2037-12-01T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1704,16 +1721,14 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Symantec (VeriSign)
     // Issuer: CN=VeriSign Class 3 Public Primary Certification Authority - G3
     // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 1999 VeriSign, Inc. - For
-    // authorized use only
-    // Subject: CN=VeriSign Class 3 Public Primary Certification Authority - G3
-    // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 1999 VeriSign, Inc. - For
-    // authorized use only
-    // Label: "Verisign Class 3 Public Primary Certification Authority - G3"
-    // Serial: 206684696279472310254277870180966723415
-    // MD5 Fingerprint: cd:68:b6:a7:c7:c4:ce:75:e0:1d:4f:57:44:61:92:09
-    // SHA1 Fingerprint:
-    // 13:2d:0d:45:53:4b:69:97:cd:b2:d5:c3:39:e2:55:76:60:9b:5c:c6
-    // SHA256 Fingerprint:
+    // authorized use only Subject: CN=VeriSign Class 3 Public Primary
+    // Certification Authority - G3 O=VeriSign, Inc. OU=VeriSign Trust
+    // Network/(c) 1999 VeriSign, Inc. - For authorized use only Label:
+    // "Verisign Class 3 Public Primary Certification Authority - G3" Serial:
+    // 206684696279472310254277870180966723415 MD5 Fingerprint:
+    // cd:68:b6:a7:c7:c4:ce:75:e0:1d:4f:57:44:61:92:09 SHA1 Fingerprint:
+    // 13:2d:0d:45:53:4b:69:97:cd:b2:d5:c3:39:e2:55:76:60:9b:5c:c6 SHA256
+    // Fingerprint:
     // eb:04:cf:5e:b1:f3:9a:fa:76:2f:2b:b1:20:f2:96:cb:a5:20:c1:b9:7d:b1:58:95:65:b8:1c:b9:a1:7b:72:44
     // Not after: 2036-07-16T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1744,16 +1759,14 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Symantec (VeriSign)
     // Issuer: CN=VeriSign Class 3 Public Primary Certification Authority - G4
     // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 2007 VeriSign, Inc. - For
-    // authorized use only
-    // Subject: CN=VeriSign Class 3 Public Primary Certification Authority - G4
-    // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 2007 VeriSign, Inc. - For
-    // authorized use only
-    // Label: "VeriSign Class 3 Public Primary Certification Authority - G4"
-    // Serial: 63143484348153506665311985501458640051
-    // MD5 Fingerprint: 3a:52:e1:e7:fd:6f:3a:e3:6f:f3:6f:99:1b:f9:22:41
-    // SHA1 Fingerprint:
-    // 22:d5:d8:df:8f:02:31:d1:8d:f7:9d:b7:cf:8a:2d:64:c9:3f:6c:3a
-    // SHA256 Fingerprint:
+    // authorized use only Subject: CN=VeriSign Class 3 Public Primary
+    // Certification Authority - G4 O=VeriSign, Inc. OU=VeriSign Trust
+    // Network/(c) 2007 VeriSign, Inc. - For authorized use only Label:
+    // "VeriSign Class 3 Public Primary Certification Authority - G4" Serial:
+    // 63143484348153506665311985501458640051 MD5 Fingerprint:
+    // 3a:52:e1:e7:fd:6f:3a:e3:6f:f3:6f:99:1b:f9:22:41 SHA1 Fingerprint:
+    // 22:d5:d8:df:8f:02:31:d1:8d:f7:9d:b7:cf:8a:2d:64:c9:3f:6c:3a SHA256
+    // Fingerprint:
     // 69:dd:d7:ea:90:bb:57:c9:3e:13:5d:c8:5e:a6:fc:d5:48:0b:60:32:39:bd:c4:54:fc:75:8b:2a:26:cf:7f:79
     // Not after: 2038-01-18T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1781,16 +1794,14 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Symantec (VeriSign)
     // Issuer: CN=VeriSign Class 3 Public Primary Certification Authority - G5
     // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 2006 VeriSign, Inc. - For
-    // authorized use only
-    // Subject: CN=VeriSign Class 3 Public Primary Certification Authority - G5
-    // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 2006 VeriSign, Inc. - For
-    // authorized use only
-    // Label: "VeriSign Class 3 Public Primary Certification Authority - G5"
-    // Serial: 33037644167568058970164719475676101450
-    // MD5 Fingerprint: cb:17:e4:31:67:3e:e2:09:fe:45:57:93:f3:0a:fa:1c
-    // SHA1 Fingerprint:
-    // 4e:b6:d5:78:49:9b:1c:cf:5f:58:1e:ad:56:be:3d:9b:67:44:a5:e5
-    // SHA256 Fingerprint:
+    // authorized use only Subject: CN=VeriSign Class 3 Public Primary
+    // Certification Authority - G5 O=VeriSign, Inc. OU=VeriSign Trust
+    // Network/(c) 2006 VeriSign, Inc. - For authorized use only Label:
+    // "VeriSign Class 3 Public Primary Certification Authority - G5" Serial:
+    // 33037644167568058970164719475676101450 MD5 Fingerprint:
+    // cb:17:e4:31:67:3e:e2:09:fe:45:57:93:f3:0a:fa:1c SHA1 Fingerprint:
+    // 4e:b6:d5:78:49:9b:1c:cf:5f:58:1e:ad:56:be:3d:9b:67:44:a5:e5 SHA256
+    // Fingerprint:
     // 9a:cf:ab:7e:43:c8:d8:80:d0:6b:26:2a:94:de:ee:e4:b4:65:99:89:c3:d0:ca:f1:9b:af:64:05:e4:1a:b7:df
     // Not after: 2036-07-16T23:59:59
     "-----BEGIN CERTIFICATE-----\n"
@@ -1825,15 +1836,12 @@ const char kIotaRootCertsPem[] =
     // Operating CA: Symantec (VeriSign)
     // Issuer: CN=VeriSign Universal Root Certification Authority O=VeriSign,
     // Inc. OU=VeriSign Trust Network/(c) 2008 VeriSign, Inc. - For authorized
-    // use only
-    // Subject: CN=VeriSign Universal Root Certification Authority O=VeriSign,
-    // Inc. OU=VeriSign Trust Network/(c) 2008 VeriSign, Inc. - For authorized
-    // use only
-    // Label: "VeriSign Universal Root Certification Authority"
-    // Serial: 85209574734084581917763752644031726877
-    // MD5 Fingerprint: 8e:ad:b5:01:aa:4d:81:e4:8c:1d:d1:e1:14:00:95:19
-    // SHA1 Fingerprint:
-    // 36:79:ca:35:66:87:72:30:4d:30:a5:fb:87:3b:0f:a7:7b:b7:0d:54
+    // use only Subject: CN=VeriSign Universal Root Certification Authority
+    // O=VeriSign, Inc. OU=VeriSign Trust Network/(c) 2008 VeriSign, Inc. - For
+    // authorized use only Label: "VeriSign Universal Root Certification
+    // Authority" Serial: 85209574734084581917763752644031726877 MD5
+    // Fingerprint: 8e:ad:b5:01:aa:4d:81:e4:8c:1d:d1:e1:14:00:95:19 SHA1
+    // Fingerprint: 36:79:ca:35:66:87:72:30:4d:30:a5:fb:87:3b:0f:a7:7b:b7:0d:54
     // SHA256 Fingerprint:
     // 23:99:56:11:27:a5:71:25:de:8c:ef:ea:61:0d:df:2f:a0:78:b5:c8:06:7f:4e:82:82:90:bf:b8:60:e8:4b:3c
     // Not after: 2037-12-01T23:59:59
@@ -1873,8 +1881,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 8608355977964138876
     // MD5 Fingerprint: 82:92:ba:5b:ef:cd:8a:6f:a6:3d:55:f9:84:f6:d6:b7
     // SHA1 Fingerprint:
-    // f9:b5:b6:32:45:5f:9c:be:ec:57:5f:80:dc:e9:6e:2c:c7:b2:78:b7
-    // SHA256 Fingerprint:
+    // f9:b5:b6:32:45:5f:9c:be:ec:57:5f:80:dc:e9:6e:2c:c7:b2:78:b7 SHA256
+    // Fingerprint:
     // 03:76:ab:1d:54:c5:f9:80:3c:e4:b2:e2:01:a0:ee:7e:ef:7b:57:b6:36:e8:a9:3c:9b:8d:48:60:c9:6f:5f:a7
     // Not after: 2030-12-31T14:06:06
     "-----BEGIN CERTIFICATE-----\n"
@@ -1905,8 +1913,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 8957382827206547757
     // MD5 Fingerprint: 42:65:ca:be:01:9a:9a:4c:a9:8c:41:49:cd:c0:d5:7f
     // SHA1 Fingerprint:
-    // 29:36:21:02:8b:20:ed:02:f5:66:c5:32:d1:d6:ed:90:9f:45:00:2f
-    // SHA256 Fingerprint:
+    // 29:36:21:02:8b:20:ed:02:f5:66:c5:32:d1:d6:ed:90:9f:45:00:2f SHA256
+    // Fingerprint:
     // 0a:81:ec:5a:92:97:77:f1:45:90:4a:f3:8d:5d:50:9f:66:b5:e2:c5:8f:cd:b5:31:05:8b:0e:17:f3:f0:b4:1b
     // Not after: 2030-12-31T14:08:24
     "-----BEGIN CERTIFICATE-----\n"
@@ -1937,8 +1945,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 7893706540734352110
     // MD5 Fingerprint: c4:5d:0e:48:b6:ac:28:30:4e:0a:bc:f9:38:16:87:57
     // SHA1 Fingerprint:
-    // d8:a6:33:2c:e0:03:6f:b1:85:f6:63:4f:7d:6a:06:65:26:32:28:27
-    // SHA256 Fingerprint:
+    // d8:a6:33:2c:e0:03:6f:b1:85:f6:63:4f:7d:6a:06:65:26:32:28:27 SHA256
+    // Fingerprint:
     // 70:a7:3f:7f:37:6b:60:07:42:48:90:45:34:b1:14:82:d5:bf:0e:69:8e:cc:49:8d:f5:25:77:eb:f2:e9:3b:9a
     // Not after: 2040-12-31T14:10:36
     "-----BEGIN CERTIFICATE-----\n"
@@ -1980,8 +1988,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 8401224907861490260
     // MD5 Fingerprint: 64:b0:09:55:cf:b1:d5:99:e2:be:13:ab:a6:5d:ea:4d
     // SHA1 Fingerprint:
-    // b8:23:6b:00:2f:1d:16:86:53:01:55:6c:11:a4:37:ca:eb:ff:c3:bb
-    // SHA256 Fingerprint:
+    // b8:23:6b:00:2f:1d:16:86:53:01:55:6c:11:a4:37:ca:eb:ff:c3:bb SHA256
+    // Fingerprint:
     // bd:71:fd:f6:da:97:e4:cf:62:d1:64:7a:dd:25:81:b0:7d:79:ad:f8:39:7e:b4:ec:ba:9c:5e:84:88:82:14:23
     // Not after: 2040-12-31T14:20:24
     "-----BEGIN CERTIFICATE-----\n"
@@ -2005,8 +2013,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 6e:47:a9:c5:4b:47:0c:0d:ec:33:d0:89:b9:1c:f4:e1
     // MD5 Fingerprint: 82:1A:EF:D4:D2:4A:F2:9F:E2:3D:97:06:14:70:72:85
     // SHA1 Fingerprint:
-    // E1:C9:50:E6:EF:22:F8:4C:56:45:72:8B:92:20:60:D7:D5:A7:A3:E8
-    // SHA256 Fingerprint:
+    // E1:C9:50:E6:EF:22:F8:4C:56:45:72:8B:92:20:60:D7:D5:A7:A3:E8 SHA256
+    // Fingerprint:
     // 2A:57:54:71:E3:13:40:BC:21:58:1C:BD:2C:F1:3E:15:84:63:20:3E:CE:94:BC:F9:D3:CC:19:6B:F0:9A:54:72
     // Not after: 2036-06-22T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -2048,8 +2056,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 6e:47:a9:c6:5a:b3:e7:20:c5:30:9a:3f:68:52:f2:6f
     // MD5 Fingerprint: 44:ED:9A:0E:A4:09:3B:00:F2:AE:4C:A3:C6:61:B0:8B
     // SHA1 Fingerprint:
-    // D2:73:96:2A:2A:5E:39:9F:73:3F:E1:C7:1E:64:3F:03:38:34:FC:4D
-    // SHA256 Fingerprint:
+    // D2:73:96:2A:2A:5E:39:9F:73:3F:E1:C7:1E:64:3F:03:38:34:FC:4D SHA256
+    // Fingerprint:
     // C4:5D:7B:B0:8E:6D:67:E6:2E:42:35:11:0B:56:4E:5F:78:FD:92:EF:05:8C:84:0A:EA:4E:64:55:D7:58:5C:60
     // Not after: 2036-06-22T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -2091,8 +2099,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 6e:47:a9:c7:6c:a9:73:24:40:89:0f:03:55:dd:8d:1d
     // MD5 Fingerprint: 1A:79:5B:6B:04:52:9C:5D:C7:74:33:1B:25:9A:F9:25
     // SHA1 Fingerprint:
-    // 30:D4:24:6F:07:FF:DB:91:89:8A:0B:E9:49:66:11:EB:8C:5E:46:E5
-    // SHA256 Fingerprint:
+    // 30:D4:24:6F:07:FF:DB:91:89:8A:0B:E9:49:66:11:EB:8C:5E:46:E5 SHA256
+    // Fingerprint:
     // 15:D5:B8:77:46:19:EA:7D:54:CE:1C:A6:D0:B0:C4:03:E0:37:A9:17:F1:31:E8:A0:4E:1E:6B:7A:71:BA:BC:E5
     // Not after: 2036-06-22T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -2116,8 +2124,8 @@ const char kIotaRootCertsPem[] =
     // Serial: 6e:47:a9:c8:8b:94:b6:e8:bb:3b:2a:d8:a2:b2:c1:99
     // MD5 Fingerprint: 5D:B6:6A:C4:60:17:24:6A:1A:99:A8:4B:EE:5E:B4:26
     // SHA1 Fingerprint:
-    // 2A:1D:60:27:D9:4A:B1:0A:1C:4D:91:5C:CD:33:A0:CB:3E:2D:54:CB
-    // SHA256 Fingerprint:
+    // 2A:1D:60:27:D9:4A:B1:0A:1C:4D:91:5C:CD:33:A0:CB:3E:2D:54:CB SHA256
+    // Fingerprint:
     // 71:CC:A5:39:1F:9E:79:4B:04:80:25:30:B3:63:E1:21:DA:8A:30:43:BB:26:66:2F:EA:4D:CA:7F:C9:51:A4:BD
     // Not after: 2036-06-22T00:00:00
     "-----BEGIN CERTIFICATE-----\n"
@@ -2137,4 +2145,4 @@ const char kIotaRootCertsPem[] =
     ;
 
 const unsigned int kIotaRootCertsPemSize = sizeof(kIotaRootCertsPem) - 1;
-const unsigned int kIotaRootCertsPemCount = 59;
+const unsigned int kIotaRootCertsPemCount = 61;
