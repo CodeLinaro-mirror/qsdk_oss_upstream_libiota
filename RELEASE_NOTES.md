@@ -1,3 +1,56 @@
+# 2017-04-06, 2.0.0-rc-1
+
+This is a release candidate for libiota 2.0.0. If this version is found to be
+stable, we will essentially rename this to 2.0.0 without making changes to the
+production portions of the codebase.
+
+## Changes in libiota
+
+*   Added a `reason` field to `IotaWeaveEventData` for the online/offline state
+    changes. This interface change is backward compatible with libiota-v1.x.
+*   Improved handling of loss of OAuth credentials. When OAuth refresh tokens
+    are lost, an offline event is triggered with reason
+    `kIotaWeaveOnlineStatusChangedCredentialsNotFound`. Libiota will attempt to
+    renew the tokens in the background using the project credentials. The
+    application can choose to wait or call iota_wipeout to cleanup the device.
+*   Removed logic to poll the Weave server for commands. This improves
+    performance of handling commands over the GCM notification channel. With
+    this change, commands can be delivered only over the GCM notification
+    channel.
+*   Added provider validation test suite. Refer to
+    [provider_testrunner/README.md](provider_testrunner/README.md) for more
+    details.
+*   Added a MACRO to enable logging of http packets. You can pass
+    `EXTRA_COMMON_FLAGS="-DIOTA_LOG_HTTP_PACKETS"` to the make command to enable
+    it.
+*   Improved handling of http error responses.
+*   Improved handling of Wifi connection state changes.
+*   Added event handling sample code in examples.
+*   Fixed a memory corruption in the handling of command aborts.
+*   Fixed a bug related to offline event callbacks. Offline events were not
+    firing immediately after connection to the GCM notification server was lost.
+*   Fixed a bug related to backoff of hello and command-complete requests.
+*   Fixed a memory access bug in MW302 http provider.
+*   Fixed a bug in the QC4010 http provider where the last chunk of a response
+    stream was getting dropped in edge case scenarios.
+
+## Known Issues
+
+*   Upgrading an already registered libiota 1.x device to libiota 2.x device is
+    not supported.
+*   QC4010 firmware 5.0.0.71 has the following known issues. Please follow up
+    with Qualcomm for fixes for these issues.
+    *   Rare Wifi connectivity issues are seen, where a previously working and
+        connected device loses Wifi connectivity and cannot reconnect without a
+        device reset.
+    *   A stability issue is seen when numerous https requests are made within a
+        short timespan. This issue has been fixed by Qualcomm but a release has
+        not been posted.
+    *   Time module goes into a bad state on specific dates like Nov 30th, 2016
+        or Jan 31st 2017. Qualcomm has identified a fix for this issue but is
+        not available as part of a released SDK.
+    *   Random crashes and unexpected restarts are occasionally seen.
+
 # 2017-03-07, 2.0.0-beta-1
 
 This is the first beta release for libiota 2.0.0. This release has significant
@@ -32,7 +85,7 @@ refactoring of example code.
 ## Known Issues
 
 *   Upgrading an already registered libiota 1.x device to libiota 2.x device is
-    not supported. This will be fixed in the next release.
+    not supported.
 *   Execution of the first command after a Wifi reconnect takes a couple of
     extra seconds. This will be optimized in the next release.
 *   Very rarely, a command issued right around the time the device connects to
