@@ -167,6 +167,7 @@ def main(args):
   binary_certs = '\n'.join(lines)
 
   binary_data = {
+      'year': str(utcnow.year),
       'binary_certs': binary_certs
   }
 
