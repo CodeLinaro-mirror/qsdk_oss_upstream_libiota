@@ -64,8 +64,23 @@ typedef enum {
 } IotaWeaveCloudEventType;
 
 typedef enum {
+
+  /*
+   * The connection status changed from offline to online.
+   */
   kIotaWeaveOnlineStatusChangedOnline = 0,
+
+  /*
+   * The connection status changed from online to offline.
+   */
   kIotaWeaveOnlineStatusChangedOffline = 1,
+
+  /*
+   * The connection status changed from online to offline due to the
+   * authentication server being unable to find the provided credentials. If the
+   * application wants to re-register the device to get new credentials, then
+   * the cloud should first be wiped out.
+   */
   kIotaWeaveOnlineStatusChangedCredentialsNotFound = 2,
 } IotaWeaveOnlineStatusChangedReason;
 
