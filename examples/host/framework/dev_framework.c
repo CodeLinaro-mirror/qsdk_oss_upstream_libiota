@@ -77,7 +77,10 @@ static host_cli_command cli_common_commands[] = {
     {.name = "iota-connect",
      .help = "<SSID> [pass phrase]",
      .function = cli_wifi_connect_},
-    {.name = "iota-register", .help = "<ticket_id>", .function = cli_register_},
+    {.name = "iota-register",
+     .help = "[ticket_id]"
+             " (an empty id will return the registration state)",
+     .function = cli_register_},
     {.name = "iota-wipeout", .function = cli_wipeout_},
     {.name = "iota-daemon-create", .function = cli_daemon_create_},
     {.name = "iota-daemon-destroy", .function = cli_daemon_destroy_},
@@ -183,15 +186,23 @@ static void cli_wifi_connect_(int argc, char** argv) {
 static void cli_register_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
-    return;
+  } else if (argc == 1) {
+    bool is_registered = false;
+    IotaStatus status =
+        host_iota_daemon_is_registered(g_iota_daemon, &is_registered);
+    if (!is_iota_status_success(status)) {
+      IOTA_LOG_ERROR("Failed to get registration state.");
+      return;
+    }
+    IOTA_LOG_INFO("The device has%sbeen registered.",
+                  (is_registered) ? " " : " not ");
+  } else if (argc == 2) {
+    IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
+    host_iota_daemon_register(g_iota_daemon, argv[1], registration_complete_,
+                              (void*)argv[1]);
+  } else {
+    IOTA_LOG_ERROR("Unexpected number of arguments.");
   }
-  if (argc != 2) {
-    IOTA_LOG_ERROR("Expected registration token");
-    return;
-  }
-  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
-  host_iota_daemon_register(g_iota_daemon, argv[1], registration_complete_,
-                            (void*)argv[1]);
 }
 
 static void cli_wipeout_(int argc, char** argv) {

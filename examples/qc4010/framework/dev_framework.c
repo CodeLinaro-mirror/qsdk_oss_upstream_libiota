@@ -245,9 +245,8 @@ A_INT32 attempt_wifi_connect_(A_CHAR* ssid, A_CHAR* password) {
     }
   }
 
-  if (password &&
-      qcom_sec_set_passphrase(g_iota_network_interface_id, password) ==
-          A_ERROR) {
+  if (password && qcom_sec_set_passphrase(g_iota_network_interface_id,
+                                          password) == A_ERROR) {
     IOTA_LOG_ERROR("Unable to set passphrase");
     return A_ERROR;
   }
@@ -352,16 +351,28 @@ A_INT32 cli_connect_(A_INT32 argc, A_CHAR* argv[]) {
 
 // Register with weave server.
 A_INT32 cli_register_(A_INT32 argc, A_CHAR* argv[]) {
-  if (argc != 2) {
-    IOTA_LOG_ERROR("Expected registration token");
+  if (g_iota_daemon == NULL) {
+    IOTA_LOG_ERROR("Daemon not initialized");
     return A_ERROR;
-  }
-
-  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
-  IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_INFO("Registration failed with status_code=%d",
-                  status);
+  } else if (argc == 1) {
+    bool is_registered = false;
+    IotaStatus status =
+        qc_iota_daemon_is_registered(g_iota_daemon, &is_registered);
+    if (!is_iota_status_success(status)) {
+      IOTA_LOG_ERROR("Failed to get registration state.");
+      return A_ERROR;
+    }
+    IOTA_LOG_INFO("The device has%sbeen registered.",
+                  (is_registered) ? " " : " not ");
+  } else if (argc == 2) {
+    IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
+    IotaStatus status = qc_iota_daemon_register(g_iota_daemon, argv[1]);
+    if (!is_iota_status_success(status)) {
+      IOTA_LOG_INFO("Registration failed with status_code=%d", status);
+    }
+  } else {
+    IOTA_LOG_ERROR("Unexpected number of arguments.");
+    return A_ERROR;
   }
   return A_OK;
 }
@@ -452,7 +463,8 @@ static console_cmd_t dev_cli_commands[] = {
      .execute = cli_connect_},
     {.name = (A_CHAR*)"iota-register",
      .description =
-         (A_CHAR*)"iota-register <ticket_id>: register with weave server",
+         (A_CHAR*)"iota-register [ticket_id]: register with weave server"
+                  " (an empty id will return the registration state)",
      .execute = cli_register_},
     {.name = (A_CHAR*)"iota-wipeout",
      .description = (A_CHAR*)"iota-wipeout: wipeout all settings and keys",
@@ -524,7 +536,7 @@ void qc_iota_dev_framework_init(QcIotaFrameworkConfig* framework_config) {
   sscanf(IOTA_BUILD_TIME_STR, "%d %d %d %d %d %d %d", &rtc_time.Sec,
          &rtc_time.min, &rtc_time.hour, &rtc_time.mon, &rtc_time.year,
          &rtc_time.wday, &rtc_time.yday);
-  rtc_time.mon -= 1; // conversion from unix format (1-12) to qc format (0-11)
+  rtc_time.mon -= 1;  // conversion from unix format (1-12) to qc format (0-11)
   qcom_set_time(rtc_time);
 
   if (tx_byte_pool_create(&iota_console_pool_, "iota console pool",

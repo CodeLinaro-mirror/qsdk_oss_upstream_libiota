@@ -94,6 +94,12 @@ typedef struct {
   IotaStatus status;
 } RegistrationResult_;
 
+typedef struct {
+  IotaDaemon* daemon;
+  bool* is_registered;
+  os_semaphore_t sem;
+} CheckRegisteredResult_;
+
 static os_thread_stack_define(daemon_event_thread_stack_, 24576);
 static os_thread_t daemon_event_thread_;
 
@@ -311,6 +317,44 @@ static void register_callback_(IotaWeaveCloud* cloud,
   os_semaphore_put(&result->sem);
 }
 
+static void is_registered_callback_(void* context) {
+  CheckRegisteredResult_* result = (CheckRegisteredResult_*)context;
+  *(result->is_registered) =
+      is_iota_weave_cloud_registered(result->daemon->cloud);
+  os_semaphore_put(&result->sem);
+}
+
+IotaStatus mw_iota_daemon_is_registered(IotaDaemon* daemon,
+                                        bool* is_registered) {
+  CheckRegisteredResult_ result = {
+      .daemon = daemon, .is_registered = is_registered,
+  };
+
+  int rv = os_semaphore_create(&result.sem, "iota_is_registered_sem");
+  if (rv) {
+    IOTA_LOG_ERROR("registration semaphore creation failed: %d", rv);
+    return kIotaStatusJobQueueEnqueueFailure;
+  }
+  // Consume initial put.
+  os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
+
+  DaemonEvent is_registered_event = {
+      .type = kDaemonEventTypeApplicationJob,
+      .u.application_job = {.callback = is_registered_callback_,
+                            .user_data = &result}};
+
+  IotaStatus status = enqueue_job_(&is_registered_event);
+  if (!is_iota_status_success(status)) {
+    os_semaphore_delete(&result.sem);
+    return status;
+  }
+
+  IOTA_LOG_INFO("Waiting for registration check result.");
+  os_semaphore_get(&result.sem, OS_WAIT_FOREVER);
+  os_semaphore_delete(&result.sem);
+  return kIotaStatusSuccess;
+}
+
 IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket) {
   MwIotaDaemon* mw_daemon = (MwIotaDaemon*)daemon;
@@ -336,6 +380,7 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
 
   IotaStatus status = enqueue_job_(&registration_event);
   if (!is_iota_status_success(status)) {
+    os_semaphore_delete(&result.sem);
     return status;
   }
 

@@ -91,6 +91,12 @@ typedef struct {
   sem_t semaphore;
 } RegistrationResult_;
 
+typedef struct {
+  IotaDaemon* daemon;
+  bool* is_registered;
+  sem_t semaphore;
+} CheckRegisteredResult_;
+
 static IotaStatus enqueue_job_(IotaDaemon* daemon, DaemonEvent* event) {
   HostIotaDaemon* host_daemon = (HostIotaDaemon*)daemon;
   if (!host_daemon) {
@@ -344,6 +350,41 @@ IotaStatus host_iota_daemon_queue_application_job(
       .type = kDaemonEventTypeApplicationJob,
       .u.application_job = {.callback = callback, .user_data = context}};
   return enqueue_job_(daemon, &application_event);
+}
+
+static void is_registered_callback_(void* context) {
+  CheckRegisteredResult_* result = (CheckRegisteredResult_*) context;
+  *(result->is_registered) = is_iota_weave_cloud_registered(result->daemon->cloud);
+  sem_post(&result->semaphore);
+}
+
+IotaStatus host_iota_daemon_is_registered(IotaDaemon* daemon,
+                                          bool* is_registered) {
+  CheckRegisteredResult_ result = {
+    .daemon = daemon,
+    .is_registered = is_registered,
+  };
+
+  if (sem_init(&result.semaphore, 0, 0) == -1) {
+    IOTA_LOG_ERROR("Unable to create semaphore");
+    return kIotaStatusJobQueueEnqueueFailure;
+  }
+
+  DaemonEvent is_registered_event = {
+      .type = kDaemonEventTypeApplicationJob,
+      .u.application_job = {.callback = is_registered_callback_,
+                            .user_data = &result }};
+
+  IotaStatus status = enqueue_job_(daemon, &is_registered_event);
+  if (!is_iota_status_success(status)) {
+    sem_destroy(&result.semaphore);
+    return status;
+  }
+
+  IOTA_LOG_INFO("Waiting for registration check result.");
+  sem_wait(&result.semaphore);
+  sem_destroy(&result.semaphore);
+  return kIotaStatusSuccess;
 }
 
 IotaStatus host_iota_daemon_wipeout(IotaDaemon* daemon) {

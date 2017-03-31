@@ -65,6 +65,14 @@ IotaStatus mw_iota_daemon_register(IotaDaemon* daemon,
                                    const char* registration_ticket);
 
 /**
+ * Checks if daemon is registered by enqueuing a job on the daemon. If this
+ * method returns a success status, 'is_registered' will be populated with
+ * the result of whether the daemon has registered with the server.
+ */
+IotaStatus mw_iota_daemon_is_registered(IotaDaemon* daemon,
+                                        bool* is_registered);
+
+/**
  * Clears all registration and state information.
  */
 IotaStatus mw_iota_daemon_wipeout(IotaDaemon* daemon);

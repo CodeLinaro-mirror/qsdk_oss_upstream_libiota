@@ -18,8 +18,8 @@
 #include <app_framework.h>
 #include <cli.h>
 #include <led_indicator.h>
-#include <psm.h>
 #include <psm-utils.h>
+#include <psm.h>
 #include <wm_os.h>
 #include <wmsysinfo.h>
 
@@ -153,17 +153,24 @@ static void cli_wifi_connect_(int argc, char** argv) {
 void cli_register_(int argc, char** argv) {
   if (g_iota_daemon == NULL) {
     IOTA_LOG_ERROR("Daemon not initialized");
-    return;
-  }
-  if (argc != 2) {
-    IOTA_LOG_ERROR("Expected registration token");
-    return;
-  }
-  IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
-  IotaStatus status = mw_iota_daemon_register(g_iota_daemon, argv[1]);
-  if (!is_iota_status_success(status)) {
-    IOTA_LOG_INFO("Registration failed with status_code=%d",
-                  status);
+  } else if (argc == 1) {
+    bool is_registered = false;
+    IotaStatus status =
+        mw_iota_daemon_is_registered(g_iota_daemon, &is_registered);
+    if (!is_iota_status_success(status)) {
+      IOTA_LOG_ERROR("Failed to get registration state.");
+      return;
+    }
+    IOTA_LOG_INFO("The device has%sbeen registered.",
+                  (is_registered) ? " " : " not ");
+  } else if (argc == 2) {
+    IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
+    IotaStatus status = mw_iota_daemon_register(g_iota_daemon, argv[1]);
+    if (!is_iota_status_success(status)) {
+      IOTA_LOG_INFO("Registration failed with status_code=%d", status);
+    }
+  } else {
+    IOTA_LOG_ERROR("Unexpected number of arguments.");
   }
 }
 
@@ -233,7 +240,10 @@ void cli_debug_stats_(int argc, char** argv) {
 
 // Statically declared struct to ensure it is alive for cli interaction.
 static struct cli_command dev_cli_commands[] = {
-    {.name = "iota-register", .help = "<ticket_id>", .function = cli_register_},
+    {.name = "iota-register",
+     .help = "[ticket_id]"
+             " (an empty id will return the registration state)",
+     .function = cli_register_},
     {.name = "iota-connect",
      .help = "<SSID> [pass phrase]",
      .function = cli_wifi_connect_},

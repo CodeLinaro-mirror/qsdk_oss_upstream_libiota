@@ -124,6 +124,14 @@ IotaStatus host_iota_daemon_queue_application_job(
     void* context);
 
 /**
+ * Checks if daemon is registered by enqueuing a job on the daemon. If this
+ * method returns a success status, 'is_registered' will be populated with
+ * the result of whether the daemon has registered with the server.
+ */
+IotaStatus host_iota_daemon_is_registered(IotaDaemon* daemon,
+                                          bool* is_registered);
+
+/**
  * Stops the daemon thread and destroys the providers and daemon.
  */
 void host_iota_daemon_stop_and_destroy(IotaDaemon* daemon);
