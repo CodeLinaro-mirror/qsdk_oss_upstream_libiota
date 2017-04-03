@@ -36,8 +36,11 @@
 #define QC_IOTA_MAX_CONCURRENT_CONNECTIONS 2
 #endif
 
+// HTTP Port
+static A_UINT32 qc_iota_http_port = 80;
+
 // SSL port.
-static A_UINT32 qc_iota_http_port = 443;
+static A_UINT32 qc_iota_https_port = 443;
 static bool queue_full_failure_ = false;
 
 static const int ssl_inbuf_size_ = 18000;
@@ -366,7 +369,8 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
                      IotaHttpClientRequest* iota_request) {
   const char* url = iota_request->url;
   SSL_CONFIG* ssl_config = &qc_request->ssl_config;
-  SSL_CTX* ssl_ctx = qc_request->ssl_ctx;
+  SSL_CTX* ssl_ctx = NULL;
+  A_UINT32 port = qc_iota_http_port;
 
   if (qc_request == NULL) {
     return false;
@@ -389,18 +393,21 @@ static bool connect_(QcHttpClientProvider* qc_httpc,
   IOTA_LOG_INFO("request: %d Connecting to: %s path: %s", request_id,
                 qc_request->hostname, url + path_start_index);
 
-  strncpy(ssl_config->matchName, qc_request->hostname,
-          sizeof(ssl_config->matchName));
-
-  if (qcom_SSL_context_configure(ssl_ctx, ssl_config) != 1) {
-    IOTA_LOG_ERROR("Failed to configure ssl context");
-    return false;
+  if (strncmp(url, "https", 5) == 0) {
+    port = qc_iota_https_port;
+    ssl_ctx = qc_request->ssl_ctx;
+    strncpy(ssl_config->matchName, qc_request->hostname,
+            sizeof(ssl_config->matchName));
+    if (qcom_SSL_context_configure(ssl_ctx, ssl_config) != 1) {
+      IOTA_LOG_ERROR("Failed to configure ssl context");
+      return false;
+    }
   }
 
-  // Connect to gcm/weave server.
+  // Connect to url.
   A_INT32 http_client_handle = qcom_http_client_connect(
-      (A_CHAR*)qc_request->hostname, qc_iota_http_port, iota_request->timeout,
-      ssl_ctx, http_response_callback_, (int*)request_id);
+      (A_CHAR*)qc_request->hostname, port, iota_request->timeout, ssl_ctx,
+      http_response_callback_, (int*)request_id);
 
   if (http_client_handle == A_ERROR) {
     IOTA_LOG_ERROR("Error connecting to %s, request id: %d",
