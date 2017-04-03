@@ -15,6 +15,7 @@
  */
 
 #include "iota/provider/storage.h"
+#include "iota/log.h"
 #include "iota_unity.h"
 
 #include <string.h>
@@ -22,6 +23,12 @@
 #include "unity.h"
 
 #define RUN_STORAGE_TEST(TestFunc) RUN_TEST(TestFunc, storage)
+
+static void tearDown_(IotaStorageProvider* storage) {
+  if (storage->clear(storage) != kIotaStatusSuccess) {
+    IOTA_LOG_ERROR("Failed to clear storage in tearDown");
+  }
+}
 
 static const int MAX_BUFFER_LENGTH = 1000;
 

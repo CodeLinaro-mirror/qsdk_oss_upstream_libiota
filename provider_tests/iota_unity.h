@@ -24,13 +24,18 @@ extern "C" {
 void iota_putchar(int);
 void iota_flush(void);
 
-#define RUN_TEST(TestFunc, arg)        \
-  {                                    \
-    Unity.CurrentTestName = #TestFunc; \
-    Unity.CurrentTestLineNumber = 0;   \
-    Unity.NumberOfTests++;             \
-    TestFunc(arg);                     \
-    UnityConcludeTest();               \
+#define RUN_TEST(TestFunc, arg)               \
+  {                                           \
+    Unity.CurrentTestName = #TestFunc;        \
+    Unity.CurrentTestLineNumber = 0;          \
+    Unity.NumberOfTests++;                    \
+    if (TEST_PROTECT()) {                     \
+      TestFunc(arg);                          \
+    }                                         \
+    if (TEST_PROTECT() && !TEST_IS_IGNORED) { \
+      tearDown_(arg);                         \
+    }                                         \
+    UnityConcludeTest();                      \
   }
 
 #ifdef __cplusplus

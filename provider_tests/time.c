@@ -22,6 +22,10 @@
 
 #define RUN_TIME_TEST(TestFunc) RUN_TEST(TestFunc, time)
 
+static void tearDown_(IotaTimeProvider* time) {
+  return;
+}
+
 static void test_GetEpochSeconds_(IotaTimeProvider* time) {
   time_t epoch_seconds = time->get(time);
 #ifndef IOTA_BUILD_TIME

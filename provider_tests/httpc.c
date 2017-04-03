@@ -29,6 +29,11 @@
 
 #define RUN_HTTPC_TEST(TestFunc) RUN_TEST(TestFunc, httpc_context)
 
+static void tearDown_(IUnityHttpcContext* context) {
+  IotaHttpClientProvider* httpc = context->httpc;
+  httpc->flush_requests(httpc);
+}
+
 typedef struct {
   IotaStatus status;
   const char* data_buf;
@@ -162,8 +167,6 @@ static void test_RequestGetMethod_(IUnityHttpcContext* context) {
   run_until(context, 2000 /* ms wait */);
   // Check that we saw the final callback call for the request.
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  // Flush the request in case this test ran into failures.
-  httpc->flush_requests(httpc);
 }
 
 static void test_RequestPutMethod_(IUnityHttpcContext* context) {
@@ -197,8 +200,6 @@ static void test_RequestPutMethod_(IUnityHttpcContext* context) {
 
   // Check that we saw the final callback call for the request.
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  // Flush the request in case this test ran into failures.
-  httpc->flush_requests(httpc);
 }
 
 static void test_RequestPostMethod_(IUnityHttpcContext* context) {
@@ -232,8 +233,6 @@ static void test_RequestPostMethod_(IUnityHttpcContext* context) {
 
   // Check that we saw the final callback call for the request.
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  // Flush the request in case this test ran into failures.
-  httpc->flush_requests(httpc);
 }
 
 static void test_RequestPatchMethod_(IUnityHttpcContext* context) {
@@ -267,8 +266,6 @@ static void test_RequestPatchMethod_(IUnityHttpcContext* context) {
 
   // Check that we saw the final callback call for the request.
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  // Flush the request in case this test ran into failures.
-  httpc->flush_requests(httpc);
 }
 
 static void test_UniqueRequestIds_(IUnityHttpcContext* context) {
@@ -355,7 +352,6 @@ static void test_Header_(IUnityHttpcContext* context) {
               NULL);
   TEST_ASSERT(strstr(expect.response_buf, "\"Test-Two\": \"Test-Val-Two\"") !=
               NULL);
-  httpc->flush_requests(httpc);
 }
 
 static void test_StreamingGet_(IUnityHttpcContext* context) {
@@ -385,7 +381,6 @@ static void test_StreamingGet_(IUnityHttpcContext* context) {
 
   run_until(context, 2000 /* ms wait */);
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  httpc->flush_requests(httpc);
 }
 
 static void test_StreamingFailure_(IUnityHttpcContext* context) {
@@ -416,7 +411,6 @@ static void test_StreamingFailure_(IUnityHttpcContext* context) {
 
   run_until(context, 2000 /* ms wait */);
   TEST_ASSERT_EQUAL_UINT(expect.stream_cb_count, 1);
-  httpc->flush_requests(httpc);
 }
 
 static void test_RepeatedFlush_(IUnityHttpcContext* context) {
@@ -480,7 +474,6 @@ static void test_BadRequest_(IUnityHttpcContext* context) {
 
   run_until(context, 2000 /* ms wait */);
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  httpc->flush_requests(httpc);
 }
 
 static void test_Timeout_(IUnityHttpcContext* context) {
@@ -511,7 +504,6 @@ static void test_Timeout_(IUnityHttpcContext* context) {
 
   run_until(context, 2000 /* ms wait */);
   TEST_ASSERT_EQUAL_UINT(expect.final_cb_count, 1);
-  httpc->flush_requests(httpc);
 }
 
 int run_httpc_provider_test(IotaHttpClientProvider* httpc,
