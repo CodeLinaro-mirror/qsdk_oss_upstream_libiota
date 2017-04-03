@@ -39,7 +39,8 @@ IotaStatus qc_iota_storage_get_(IotaStorageProvider* provider,
   A_STATUS status =
       qcom_dset_open(&handle, dataset_id, DSET_MEDIA_NVRAM, NULL, NULL);
   if (status != A_OK) {
-    IOTA_LOG_WARN("dataset:%d not found error code:%d", dataset_id, status);
+    // As this can happen on device's first boot pre-registration, logs are not
+    // printed.
     return kIotaStatusStorageNotFound;
   }
 

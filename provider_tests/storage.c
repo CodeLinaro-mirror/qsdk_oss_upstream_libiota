@@ -56,8 +56,7 @@ static void test_InputOutput_(IotaStorageProvider* storage) {
   TEST_ASSERT(status == kIotaStatusSuccess);
   status =
       storage->get(storage, file_name, buffer, MAX_BUFFER_LENGTH, &result_len);
-  TEST_ASSERT((status == kIotaStatusStorageNotFound) ||
-              (status == kIotaStatusStorageError));
+  TEST_ASSERT(status == kIotaStatusStorageNotFound);
 }
 
 static void test_ReadWriteAll_(IotaStorageProvider* storage) {

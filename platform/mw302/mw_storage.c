@@ -65,6 +65,12 @@ IotaStatus mw_iota_storage_get_(IotaStorageProvider* provider,
     return kIotaStatusStorageUnsupportedType;
   }
 
+  if (!psm_is_variable_present(psm_handle, psm_object_name)) {
+    // As this can happen on device's first boot pre-registration, logs are not
+    // printed.
+    return kIotaStatusStorageNotFound;
+  }
+
   if (buf_len == 0) {
     *result_len = psm_get_variable_size(psm_handle, psm_object_name);
     if (*result_len < 0) {

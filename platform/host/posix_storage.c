@@ -113,9 +113,15 @@ FILE* open_file(IotaStorageProvider* provider,
 
   FILE* fp = fopen(full_filename, mode);
   if (fp == NULL) {
-    IOTA_LOG_ERROR("File open for %s failed, errno: %d", full_filename, errno);
-    *status = (errno == ENOENT) ? kIotaStatusStorageNotFound
-                                : kIotaStatusStorageError;
+    if (errno == ENOENT) {
+      // As this can happen on device's first boot pre-registration, error logs
+      // are not printed.
+      *status = kIotaStatusStorageNotFound;
+    } else {
+      IOTA_LOG_ERROR("File open for %s failed, errno: %d", full_filename,
+                     errno);
+      *status = kIotaStatusStorageError;
+    }
   }
 
   IOTA_FREE(full_filename);
