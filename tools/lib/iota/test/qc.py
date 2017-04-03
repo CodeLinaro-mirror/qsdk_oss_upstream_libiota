@@ -144,7 +144,6 @@ class Qc4010(Device):
     self.device_fd.send(RESET_CMD)
 
   def platform_connect(self,
-                       log_file,
                        stat_obj,
                        event_logger,
                        binary_path=None,
@@ -157,7 +156,7 @@ class Qc4010(Device):
                                      stat_obj,
                                      event_logger,
                                      timeout=SERIAL_TIMEOUT_SECS,
-                                     logfile=file(log_file, 'a'))
+                                     logfile=self.log_file)
     if self.device_fd is None:
       raise IOError('Failed to create interactive file object')
 

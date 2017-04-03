@@ -67,7 +67,6 @@ class Host(Device):
       os.remove(device_filename)
 
   def platform_connect(self,
-                       log_file,
                        stat_obj,
                        event_logger,
                        binary_path=None,
@@ -82,7 +81,6 @@ class Host(Device):
     # Cache binary path and instance name to the host object
     self.binary_path = binary_path
     self.instance_name = instance_name
-    self.log_file = log_file
     self.stat_obj = stat_obj
     self.event_logger = event_logger
 
@@ -94,14 +92,14 @@ class Host(Device):
                                         cmd,
                                         stat_obj,
                                         event_logger,
-                                        logfile=file(log_file, 'a'))
+                                        logfile=self.log_file)
     if self.device_fd is None:
       raise IOError('Failed to spawn interactive command')
 
   def platform_reset(self):
     self.device_fd.sendcontrol('c')
     self.device_fd.expect_eof()
-    self.connect(self.log_file,
+    self.connect(None,
                  self.stat_obj,
                  self.event_logger,
                  self.binary_path,

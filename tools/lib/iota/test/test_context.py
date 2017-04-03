@@ -30,7 +30,8 @@ from distutils.spawn import find_executable
 import iota_common
 import iota_device
 from stats import Stats
-from status import *
+import status
+from status import StatusCode
 
 WEAVE_CLIENT = 'weave_companion_client.sh'
 WLAN_CONNECT_TIMEOUT_SECS = 30
@@ -83,8 +84,8 @@ def check_device_online(tolerance_time, tctxt):
   tctxt.stat_obj.register_variable('online_time', finer_stats=True)
   while True:
     if tctxt.device_status is DeviceStatus.DEVICE_REGISTERED:
-      if is_success(tctxt.verify_connection_status_online(WEAVE_CLIENT_DELAY,
-                                                          log_file)):
+      if status.is_success(tctxt.verify_connection_status_online(
+          WEAVE_CLIENT_DELAY, log_file)):
         if not tctxt.device_online_state:
           tctxt.event_logger('Device switching state from offline to online')
         tctxt.device_online_state = True
@@ -252,7 +253,6 @@ class TestContext(object):
       raise RuntimeError('Failed to get device name from client')
 
     print 'Attempting to register device'
-    device_fd = self.get_device_fd()
     cmd = 'iota-register %s\r' % ticket
     if self.device_send_and_expect(cmd,
                                    ['Registration Succeeded.'],
@@ -357,11 +357,11 @@ class TestContext(object):
     return True
 
   def device_delete(self):
-    status = self.client_obj.device_delete(self.device_id)
+    status_code = self.client_obj.device_delete(self.device_id)
     self.devobj.device_delete()
     print 'Device deleted'
     self.device_status = DeviceStatus.DEVICE_DELETED
-    return status
+    return status_code
 
   def collect_device_logs(self, delay):
     while True:
@@ -381,13 +381,9 @@ class TestContext(object):
 
     # Check server state after delay so that enough time is provided for
     # state to be updated in server.
-    test_success = self.client_obj.device_resource_cmd(self.device_id,
-                                                       out_file,
-                                                       expect_list)
-    if test_success:
-      return StatusCode.SUCCESS
-    else:
-      return StatusCode.CONNECTION_STATUS_OFFLINE
+    return self.client_obj.device_resource_cmd(self.device_id,
+                                               out_file,
+                                               expect_list)
 
   def verify_powerswitch_server_changes(self, test_delay, out_file, is_on):
     return self.verify_device_resource_output(
@@ -398,8 +394,12 @@ class TestContext(object):
         test_delay, out_file, self.client_obj.firmware_version(ver))
 
   def verify_connection_status_online(self, test_delay, out_file):
-    return self.verify_device_resource_output(
+    status_code = self.verify_device_resource_output(
         test_delay, out_file, self.client_obj.connection_status_online())
+    if not status.is_success(status_code):
+      return StatusCode.CONNECTION_STATUS_OFFLINE
+    else:
+      return status_code
 
   def get_cnt_key(self, key):
     return str(key) + '_cnt'

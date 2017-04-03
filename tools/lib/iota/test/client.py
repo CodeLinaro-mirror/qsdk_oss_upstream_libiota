@@ -16,10 +16,11 @@
 
 import collections
 import logging
+import re
 import subprocess
 import threading
 import time
-from interactive import InteractiveCommand
+from status import StatusCode
 
 COMMAND_STATUS_KEY = 'State'
 PENDING_COMMAND_STATE = ['queued', 'inProgress']
@@ -42,14 +43,15 @@ class CommandExecutor(object):
     self.stat_obj = parent_stat_obj.register_module(self.__class__.__name__)
     self.event_logger = event_logger
 
-  def run_cmd(self, cmd, reason):
+  def run_cmd(self, cmd, reason, print_output=True):
     """Executes command using subprocess."""
     cmd_output = None
 
     try:
       cmd_output = subprocess.check_output(cmd)
       self.stat_obj.increment(reason + '_success', reason)
-      logging.info('subprocess output: %s', cmd_output)
+      if print_output:
+        logging.info('subprocess output: %s', cmd_output)
     except subprocess.CalledProcessError:
       self.event_logger('Failed to execute command: ' + str(cmd))
       self.stat_obj.increment(reason + '_failure', reason)
@@ -154,6 +156,7 @@ class WeaveClient(object):
       return False
 
   def get_ticket(self, manifest_id=None):
+    """Gets Provision ID and device_name from weave server."""
     cmd = [self.weave_client, 'device', '-n']
     if manifest_id:
       cmd += ['-m', manifest_id]
@@ -192,21 +195,23 @@ class WeaveClient(object):
 
   def device_resource_cmd(self, device_id, out_file, expect_list):
     """checks if weave_client output has the expected pattern."""
-    weave_client_cmd = ' '.join([self.weave_client,
-                                 'device',
-                                 '-s',
-                                 '-v',
-                                 '-d',
-                                 device_id])
-    weave_client_fd = InteractiveCommand('device_resource',
-                                         weave_client_cmd,
-                                         self.stat_obj,
-                                         self.event_logger,
-                                         logfile=file(out_file, 'a'))
-    test_success = weave_client_fd.expect_pattern_list(
-        expect_list, WEAVE_CLIENT_OUTPUT_WAITTIME)
-    weave_client_fd.expect_eof()
-    return test_success
+    cmd = [self.weave_client, 'device', '-s', '-v', '-d', device_id]
+    cmd_output = self.command_executor.run_cmd(cmd, 'get_device_resource',
+                                               print_output=False)
+    if cmd_output:
+      with file(out_file, 'a') as fd:
+        fd.write(cmd_output)
+      begin_index = 0
+      for pattern in expect_list:
+        match_obj = re.search(pattern, cmd_output[begin_index:])
+        if not match_obj:
+          self.event_logger(str(pattern) +
+                            ' not found in device resource output')
+          return StatusCode.SEARCH_PATTERN_NOT_FOUND
+        begin_index = match_obj.end(0)
+    else:
+      return StatusCode.COMMAND_EXECUTOR_FAILURE
+    return StatusCode.SUCCESS
 
   def device_delete(self, device_id):
     """Weave client command to delete a device."""

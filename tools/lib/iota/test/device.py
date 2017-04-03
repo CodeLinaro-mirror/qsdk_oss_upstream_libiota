@@ -33,6 +33,7 @@ class Device(object):
     self.device_fd = None
     self.reset_cmd = None
     self.shell_prompt = None
+    self.log_file = None
 
   def __print_msg(self, method_name):
     print('%s method not defined by %s device' %
@@ -51,7 +52,6 @@ class Device(object):
     raise NotImplementedError
 
   def platform_connect(self,
-                       log_file,
                        stat_obj,
                        event_logger,
                        binary_path=None,
@@ -59,13 +59,14 @@ class Device(object):
     raise NotImplementedError
 
   def connect(self,
-              log_file,
+              log_file_name,
               stat_obj,
               event_logger,
               binary_path=None,
               instance_name=None):
-    self.platform_connect(log_file,
-                          stat_obj,
+    if not self.log_file and log_file_name:
+      self.log_file = file(log_file_name, 'a')
+    self.platform_connect(stat_obj,
                           event_logger,
                           binary_path,
                           instance_name)

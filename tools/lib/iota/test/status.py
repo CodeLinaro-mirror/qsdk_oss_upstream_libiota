@@ -23,6 +23,8 @@ class StatusCode(Enum):
   CONNECTION_STATUS_OFFLINE = 'Device is offline'
   CTS_TEST_TIMEOUT = 'CTS test did not complete in allotted time.'
   CTS_TEST_FAILED = 'CTS test failed. Check cts.log file for details.'
+  SEARCH_PATTERN_NOT_FOUND = 'Search string not found'
+  COMMAND_EXECUTOR_FAILURE = 'Failed to execute given command'
 
 
 def is_success(status_code):
