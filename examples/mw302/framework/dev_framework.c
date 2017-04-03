@@ -161,8 +161,10 @@ void cli_register_(int argc, char** argv) {
   }
   IOTA_LOG_INFO("Registering with ticket %s", argv[1]);
   IotaStatus status = mw_iota_daemon_register(g_iota_daemon, argv[1]);
-  IOTA_LOG_INFO("Registration success=%d status_code=%d",
-                is_iota_status_success(status), status);
+  if (!is_iota_status_success(status)) {
+    IOTA_LOG_INFO("Registration failed with status_code=%d",
+                  status);
+  }
 }
 
 void cli_wipeout_(int argc, char** argv) {

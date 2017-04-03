@@ -175,13 +175,13 @@ re-register the device with a new registration ticket.
 
 ## Send commands from the IoT Developer Console
 
-You can send commands and check the state of your device from the 
+You can send commands and check the state of your device from the
 [IoT developer console](https://iot.google.com/console).
 
 *   Make sure the light example is running.
 *   Log into the [IoT developer console](https://iot.google.com/console) using
     the same email used to register the device.
-*   Navigate to the [Weave Test Lab](https://developers.google.com/weave/guides/apps-tools/developers-console#testlab).
+*   Navigate to the [Weave Test Lab](https://developers.google.com/iot/dev-console/developer-console-weave#testlab).
 *   Select the device you created.
 *   Click *onOff.setConfig* and set the state to either *on* or *off*. Then click
     *Run Command*.

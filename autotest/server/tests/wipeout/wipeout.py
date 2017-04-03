@@ -39,29 +39,29 @@ class wipeout(test.test):
       raise error.TestFail('wipeout test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
-    tctxt.connect_to_wifi()
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
+      tctxt.connect_to_wifi()
 
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
-      time.sleep(test_delay)
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
+        time.sleep(test_delay)
 
-      if tctxt.register() is None:
-        tctxt.fail_handle('wipeout', 'Registration failed')
-        continue
+        if tctxt.register() is None:
+          tctxt.fail_handle('wipeout', 'Registration failed')
+          continue
 
-      if not tctxt.run_server_sanity_test():
-        tctxt.fail_handle('wipeout', 'Command failure before wipeout.')
-        continue
+        if not tctxt.run_server_sanity_test():
+          tctxt.fail_handle('wipeout', 'Command failure before wipeout.')
+          continue
 
-      tctxt.device_iota_wipeout()
+        tctxt.device_iota_wipeout()
 
-      if tctxt.run_server_sanity_test():
-        tctxt.fail_handle('wipeout', 'Command success after wipeout.')
-        continue
+        if tctxt.run_server_sanity_test():
+          tctxt.fail_handle('wipeout', 'Command success after wipeout.')
+          continue
 
-      # Delete device on success
-      tctxt.device_delete()
+        # Delete device on success
+        tctxt.device_delete()
 
-    tctxt.print_and_check_test_results()
+      tctxt.print_and_check_test_results()

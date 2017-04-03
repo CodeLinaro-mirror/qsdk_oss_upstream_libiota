@@ -39,25 +39,26 @@ class device_reset(test.test):
       raise error.TestFail('device reset test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
-    tctxt.connect_to_wifi()
-    if tctxt.register() is None:
-      raise error.TestFail('Cannot proceed without successful registration')
-    out_file = self.job.resultdir + '/out.log'
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
+      tctxt.connect_to_wifi()
+      if tctxt.register() is None:
+        raise error.TestFail('Cannot proceed without successful registration')
+      out_file = self.job.resultdir + '/out.log'
 
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
-      time.sleep(test_delay)
-      tctxt.reset_device()
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
+        time.sleep(test_delay)
+        tctxt.reset_device()
 
-      if not tctxt.run_local_sanity_test(out_file):
-        tctxt.fail_handle('device_reset_local',
-                          'Local command failed in device side.')
+        if not tctxt.run_local_sanity_test(out_file):
+          tctxt.fail_handle('device_reset_local',
+                            'Local command failed in device side.')
 
-      if not tctxt.run_server_sanity_test():
-        tctxt.fail_handle('device_reset_server',
-                          'Server command failure after device reset.')
-        continue
+        if not tctxt.run_server_sanity_test():
+          tctxt.fail_handle('device_reset_server',
+                            'Server command failure after device reset.')
+          continue
 
-    tctxt.print_and_check_test_results()
+      tctxt.print_and_check_test_results()
+      tctxt.device_delete()

@@ -57,53 +57,55 @@ class long_running_test(test.test):
 
     self.host = host
     self.host.test_args['reset_test'] = (reset_test == 'True')
-    tctxt = TestContext(arg_dict=self.host.test_args)
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      if wifi_connect == 'True':
+        tctxt.connect_to_wifi()
+      if device_id:
+        tctxt.register_complete(device_id)
+      elif tctxt.register() is None:
+        raise error.TestFail('Cannot proceed without successful registration')
 
-    if wifi_connect == 'True':
-      tctxt.connect_to_wifi()
+      # Start device online check thread
+      tctxt.trigger_device_online_check(tolerance_time)
 
-    if device_id:
-      tctxt.register_complete(device_id)
-    elif tctxt.register() is None:
-      raise error.TestFail('Cannot proceed without successful registration')
+      out_file = self.job.resultdir + '/out.log'
+      power_switch_state = False
 
-    # Start device online check thread
-    tctxt.trigger_device_online_check(tolerance_time)
+      while True:
+        time.sleep(test_delay)
+        power_switch_state = not power_switch_state
+        # TODO(shyamsundarp) replace on/off with device sanity test.
+        # Generic powerswitch on off test
+        cmd = test_context.weave_cmd_arg_constructor(
+            'onOff', 'state', 'on' if power_switch_state else 'off',
+            'powerSwitch')
 
-    out_file = self.job.resultdir + '/out.log'
-    power_switch_state = False
+        if not tctxt.weave_client_send_and_expect(cmd, ['']):
+          tctxt.event_logger('Turning %s test failed' % (
+              'on' if power_switch_state else 'off'))
+          continue
 
-    while True:
-      time.sleep(test_delay)
-      power_switch_state = not power_switch_state
-      # TODO(shyamsundarp) replace on/off with device sanity test.
-      # Generic powerswitch on off test
-      cmd = test_context.weave_cmd_arg_constructor(
-          'onOff', 'state', 'on' if power_switch_state else 'off', 'powerSwitch')
+        cmd_passed = True
+        for _ in range(CMD_CHECK_RETRIES):
+          if not tctxt.get_device_online_state():
+            cmd_passed = True
+            break
+          # Command could still fail when device is online because:
+          # 1) Device just went offline and is not detected by our thread yet.
+          # 2) GCM connection is broken and the device has not retried
+          # connection yet.
+          # So try CMD_CHECK_RETRIES times
+          if tctxt.verify_powerswitch_server_changes(
+              WEAVE_CLIENT_DELAY, out_file, power_switch_state):
+            cmd_passed = True
+            break
+          else:
+            cmd_passed = False
+            time.sleep(CONN_BROKEN_TIMEOUT)
 
-      if not tctxt.weave_client_send_and_expect(cmd, ['']):
-        tctxt.event_logger('Turning %s test failed' % (
-            'on' if power_switch_state else 'off'))
-        continue
+        if not cmd_passed:
+          tctxt.event_logger('%s command test failed in server side' % (
+              'On' if power_switch_state else 'Off'))
 
-      cmd_passed = True
-      for _ in range(CMD_CHECK_RETRIES):
-        if not tctxt.get_device_online_state():
-          cmd_passed = True
-          break
-        # Command could still fail when device is online because:
-        # 1) Device just went offline and is not detected by our thread yet.
-        # 2) GCM connection is broken and the device has not retried connection
-        # yet.
-        # So try CMD_CHECK_RETRIES times
-        if tctxt.verify_powerswitch_server_changes(
-            WEAVE_CLIENT_DELAY, out_file, power_switch_state):
-          cmd_passed = True
-          break
-        else:
-          cmd_passed = False
-          time.sleep(CONN_BROKEN_TIMEOUT)
-
-      if not cmd_passed:
-        tctxt.event_logger('%s command test failed in server side' % (
-            'On' if power_switch_state else 'Off'))
+      # No device_delete necessary as the program is not expected to terminate.
+      # And the user knowns what they are doing.

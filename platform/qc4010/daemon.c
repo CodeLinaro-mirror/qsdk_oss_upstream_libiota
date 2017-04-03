@@ -397,7 +397,7 @@ static void register_callback_(IotaWeaveCloud* cloud,
   if (!is_iota_status_success(status)) {
     IOTA_LOG_WARN("Registration Failed, Status=%d.", status);
   } else {
-    IOTA_LOG_INFO("Registration Succeeded.");
+    IOTA_LOG_TEST("Registration Succeeded.");
     IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_REGISTERED_LOG_STR);
   }
 

@@ -39,11 +39,12 @@ class version_verification(test.test):
       raise error.TestFail('version verification test executed without '
                            'expected version')
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.connect_to_wifi()
-    if tctxt.register() is None:
-      raise error.TestFail('Cannot proceed without successful registration')
-    out_file = self.job.resultdir + '/out.log'
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.connect_to_wifi()
+      if tctxt.register() is None:
+        raise error.TestFail('Cannot proceed without successful registration')
+      out_file = self.job.resultdir + '/out.log'
 
-    if tctxt.verify_firmware_version(1, out_file, test_version) is False:
-      raise error.TestFail('Unexpected firmware version')
+      if tctxt.verify_firmware_version(1, out_file, test_version) is False:
+        raise error.TestFail('Unexpected firmware version')
+      tctxt.device_delete()

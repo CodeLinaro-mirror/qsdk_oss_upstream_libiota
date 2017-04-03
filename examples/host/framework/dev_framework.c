@@ -295,7 +295,7 @@ static void registration_complete_(IotaStatus status, void* context) {
     IOTA_LOG_INFO("Registration Failed, Status=%d.", status);
   } else {
     IOTA_LOG_MEMORY_STATS(IOTA_DAEMON_REGISTERED_LOG_STR);
-    IOTA_LOG_INFO("Registration Succeeded.");
+    IOTA_LOG_TEST("Registration Succeeded.");
   }
 }
 

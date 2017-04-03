@@ -21,6 +21,8 @@ class StatusCode(Enum):
   SUCCESS = 'Success'
   CONNECTION_STATUS_UNKNOWN = 'Device connection status unknown'
   CONNECTION_STATUS_OFFLINE = 'Device is offline'
+  CTS_TEST_TIMEOUT = 'CTS test did not complete in allotted time.'
+  CTS_TEST_FAILED = 'CTS test failed. Check cts.log file for details.'
 
 
 def is_success(status_code):

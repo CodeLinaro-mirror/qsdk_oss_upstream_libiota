@@ -61,17 +61,19 @@ class DeviceStatus(object):
   DEVICE_UNINITIALIZED, DEVICE_REGISTERED, DEVICE_DELETED = range(3)
 
 
-def write_stats(stat_obj, result_dir):
+def write_to_stats_file(stat_obj, result_dir):
   stats_summary_file = os.path.join(result_dir, 'stats_summary.log')
   stats_archive_file = os.path.join(result_dir, 'stats_archive.log')
+  with file(stats_summary_file, 'w') as fd:
+    stat_obj.write_stats(fd)
+  with file(stats_archive_file, 'a') as fd:
+    stat_obj.write_stats(fd)
+
+
+def write_stats_thread_fn(stat_obj, result_dir):
   while True:
     time.sleep(STAT_FILE_WRITE_FREQUENCY)
-    fd = file(stats_summary_file, 'w')
-    stat_obj.write_stats(fd)
-    fd.close()
-    fd = file(stats_archive_file, 'a')
-    stat_obj.write_stats(fd)
-    fd.close()
+    write_to_stats_file(stat_obj, result_dir)
 
 
 def check_device_online(tolerance_time, tctxt):
@@ -154,7 +156,7 @@ class TestContext(object):
     self.result_dir = args.result_dir
     self.manifest_id = args.manifest_id
 
-    self.stat_write_thread = threading.Thread(target=write_stats,
+    self.stat_write_thread = threading.Thread(target=write_stats_thread_fn,
                                               args=(self.stat_obj,
                                                     self.result_dir))
     # TODO(shyamsundarp) verify if usage of daemon thread would work in lab
@@ -195,11 +197,13 @@ class TestContext(object):
 
     self._init(args)
 
-  def __del__(self):
-    if self.device_status is DeviceStatus.DEVICE_REGISTERED:
-      self.device_delete()
+  def __enter__(self):
+    return self
+
+  def __exit__(self, exc_type, exc_value, traceback):
     print 'Printing stats...'
     self.stat_obj.write_stats(sys.stdout)
+    write_to_stats_file(self.stat_obj, self.result_dir)
 
   def connect_to_device(self):
     self.devobj.connect(self.serial_log_file,
@@ -212,9 +216,8 @@ class TestContext(object):
     logging.warning(msg)
     ts = time.time()
     st = datetime.datetime.fromtimestamp(ts).strftime('[%Y-%m-%d %H:%M:%S]: ')
-    fd = file(self.event_file, 'a')
-    fd.write(st + msg + '\n')
-    fd.close()
+    with file(self.event_file, 'a') as fd:
+      fd.write(st + msg + '\n')
 
   def trigger_device_online_check(self, tolerance_time=TOLERANCE_TIME_DEFAULT):
     self.device_online_state = False
@@ -235,40 +238,42 @@ class TestContext(object):
       return False
     return True
 
-  def __get_ticket(self):
-    """Use weave_client and generate a regisration ticket."""
-    ticket = self.client_obj.get_ticket(self.manifest_id)
-    if not ticket:
-      raise RuntimeError('Failed to get registration ticket')
-    else:
-      return ticket
-
-  def __register(self):
+  def _register(self):
     """Internal function to register a device."""
-    # Get a registration ticket
-    ticket = self.__get_ticket()
-
+    # wipeout is a pre-requisite for register
     if not self.device_iota_wipeout():
       return None
+
+    # Get a registration ticket
+    ticket, device_name = self.client_obj.get_ticket(self.manifest_id)
+    if not ticket:
+      raise RuntimeError('Failed to get registration ticket')
+    if not device_name:
+      raise RuntimeError('Failed to get device name from client')
+
     print 'Attempting to register device'
     device_fd = self.get_device_fd()
     cmd = 'iota-register %s\r' % ticket
-    self.device_send_and_expect(cmd,
-                                [r'Device id: ([-a-f0-9]{10,})'],
-                                REGISTRATION_TIMEOUT_SECS)
-
-    device_id = device_fd.find_match(1)
-
-    if device_id:
+    if self.device_send_and_expect(cmd,
+                                   ['Registration Succeeded.'],
+                                   REGISTRATION_TIMEOUT_SECS):
       time.sleep(WAIT_AFTER_REGISTRATION_SECS)
-      device_id = self.client_obj.get_full_deviceid(device_id)
+      # Check if device is added to Weave server
+      device_id = self.client_obj.get_full_deviceid(device_name)
       if device_id:
         print 'Registration successful.  The device id is %s' % device_id
       else:
         print 'Device id not found in weave_server.'
       return device_id
     else:
-      print 'Device id not found in interactive stdout'
+      print 'Registration failed'
+      # There could be a race condition where device successfully registers
+      # after REGISTRATION_TIMEOUT_SECS. We want to make sure that the device is
+      # still deleted from the server.
+      # Perform wipeout on device so that any on going registration call is
+      # flushed and then perform device_delete on server side.
+      self.device_iota_wipeout()
+      self.client_obj.device_delete(device_name)
       return None
 
   def register_complete(self, device_id):
@@ -286,7 +291,7 @@ class TestContext(object):
         return None
       if tries > 0:
         print 'Retry #%d to register device.' % (tries)
-      device_id = self.__register()
+      device_id = self._register()
       tries += 1
     return self.register_complete(device_id)
 

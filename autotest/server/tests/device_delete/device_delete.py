@@ -39,29 +39,29 @@ class device_delete(test.test):
       raise error.TestFail('device delete test executed without a host')
     self.host = host
 
-    tctxt = TestContext(arg_dict=self.host.test_args)
-    tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
-    tctxt.connect_to_wifi()
+    with TestContext(arg_dict=self.host.test_args) as tctxt:
+      tctxt.register_failure_threshold(fail_thresh, test_cnt, False, error)
+      tctxt.connect_to_wifi()
 
-    for i in range(test_cnt):
-      print 'Test iteration: %d' % i
-      time.sleep(test_delay)
+      for i in range(test_cnt):
+        print 'Test iteration: %d' % i
+        time.sleep(test_delay)
 
-      if tctxt.register() is None:
-        tctxt.fail_handle('device_delete',
-                          'Registration failed.')
-        continue
+        if tctxt.register() is None:
+          tctxt.fail_handle('device_delete',
+                            'Registration failed.')
+          continue
 
-      if not tctxt.run_server_sanity_test():
-        tctxt.fail_handle('device_delete',
-                          'Command failure before device delete.')
-        continue
+        if not tctxt.run_server_sanity_test():
+          tctxt.fail_handle('device_delete',
+                            'Command failure before device delete.')
+          continue
 
-      tctxt.device_delete()
+        tctxt.device_delete()
 
-      if tctxt.run_server_sanity_test():
-        tctxt.fail_handle('device_delete',
-                          'Command success after device delete.')
-        continue
+        if tctxt.run_server_sanity_test():
+          tctxt.fail_handle('device_delete',
+                            'Command success after device delete.')
+          continue
 
-    tctxt.print_and_check_test_results()
+      tctxt.print_and_check_test_results()
